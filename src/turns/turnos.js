@@ -521,13 +521,23 @@ class TurnManager {
         if (!ator.travadoNoAtaque && !ator.estaAndando) {
           const heroi = window.player;
           if (heroi && !heroi.estaMorrendo) {
+            // Se a IA decidiu ATTACK (independente da distância), executa o ataque;
+            // o motor de skills resolve alcance internamente (projetil a distância,
+            // investida dash etc.). Antes o código só atacava se o inimigo estivesse
+            // adjacente (dx<=1 && dy<=1) — bug que deixa inimigos a 2+ SQMs parados.
+            const iaDecidiuAtaque = ator.ultimaAcaoIA === "ATTACK";
             const dx = Math.abs(heroi.gridX - ator.gridX), dy = Math.abs(heroi.gridY - ator.gridY);
-            if (dx <= 1 && dy <= 1) {
+            if (iaDecidiuAtaque || (dx <= 1 && dy <= 1)) {
               this._performNpcMeleeAttack(ator, heroi);
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });
               this._monitorNpcCompletion(ator, { action: true, moved: false });
+              ator.ultimaAcaoIA = null;
+              ator.ultimaSkillIA = null;
               return;
+            } else {
+              ator.ultimaAcaoIA = null;
+              ator.ultimaSkillIA = null;
             }
           }
         }

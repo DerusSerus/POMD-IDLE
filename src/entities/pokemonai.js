@@ -913,6 +913,9 @@ class PokemonAI {
  if (acao.tipo === "ATTACK") {
  // Skill escolhida pela IA (AttackPattern): o turno do NPC usa esta (fallback: sorteio)
  inimigo.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
+ // Flag para o turnos.js saber que a IA decidiu atacar (independentemente da distância)
+ inimigo.ultimaAcaoIA = "ATTACK";
+ inimigo.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
  inimigo.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
  } else if (acao.tipo === "MOVE") {
   if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo))) return; // Imobilizado/biding/charge: nao pode andar
