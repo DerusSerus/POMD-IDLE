@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Inimigos sem tipos elementais (eram todos NORMAL)
+- **`src/entities/entidades.js`** (InimigoSelvagem, construtor): os inimigos selvagens SEMPRE nasciam com `tiposElementais = ['NORMAL']` - os nomes de especie (gyarados, venonat, caterpie...) existiam em `window.MONSTER_STATS` com `element1`/`element2`, mas nada os aplicava. Agora o constructor popula `tiposElementais` a partir da especie (normalizacao: minuscula + NFD sem acentos + apenas [a-z0-9]; conversao EN -> PT-BR via `elementoSkillParaPt`). Verificado no browser: Gyarados -> ["ÁGUA", "VOADOR"]; Venonat -> ["INSETO", "VENENOSO"]; Caterpie -> ["INSETO"].
+- **Por que o Freeze-Dry dava o mesmo dano no Venonat e no Gyarados**: ambos eram ['NORMAL'] no motor - o elemento do alvo nunca chegava a efetividade (e o Freeze-Dry cai em qualquer alvo NORMAL como GELO -> ×1.0; com os tipos corretos, Gyarados ("ÁGUA", "VOADOR") toma GELO -> ×2/×2 = ×4).
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - elementEffects do dump restaurado (Flying Press / Freeze-Dry / Salt Cure)
 - **`src/combat/SkillLogic.js`** (calcularDanoDeStrike): extrai os `elementEffects` do dump (via `ficha.battle.events.elementEffects`): `TypeAddEvent` -> `tipoExtraAtaque` (elementos adicionais EN -> PT-BR via elementoSkillParaPt), `TypeSuperEvent` -> `superEfetivoExtra`. Passa ambos no pack de dano.
 - **`src/combat/combate.js`** (calcularDanoFinal): a efetividade composta aceita `tipoExtraAtaque` (a melhor efetividade entre os elementos prevalece - GetDualEffectiveness) e `superEfetivoExtra` (os slots do defensor listados no TypeSuperEvent contam como 2.0 na conta composta, dividindo/multiplicando como a efetividade normal).

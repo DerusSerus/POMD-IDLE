@@ -1073,6 +1073,19 @@ class InimigoSelvagem extends Personagem {
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
         this.expYield = 10;
+        // Tipos elementais da especie (MONSTER_STATS: element1/element2 do dump)
+        // - Ex.: Gyarados = water/flying; Venonat = bug/poison
+        try {
+            const chave = String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+            const stats = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS[chave] : null;
+            if (stats) {
+                const elems = [stats.element1, stats.element2]
+                    .map(e => String(e || '').trim().toLowerCase())
+                    .filter(e => e && e !== 'none')
+                    .map(e => (typeof window.elementoSkillParaPt === 'function' ? window.elementoSkillParaPt(e) : e.toUpperCase()));
+                if (elems.length) this.tiposElementais = elems;
+            }
+        } catch (_) {}
         this.hpAtual = this.obterVidaMaxima();
     }
 }
