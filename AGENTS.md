@@ -19,3 +19,8 @@ Use este guia de caminhos exatos para encontrar as mecânicas e códigos do jogo
 ## 📋 Regras Estritas do Projeto
 @[Regras PMD Idle](.gemini/rules/pmd-rules.md)
 - **Siga estritamente** as regras de idioma e diretrizes contidas no arquivo `/.gemini/rules/pmd-rules.md`. O pensamento interno (thought) e as respostas devem ser 100% em Português (Brasil).
+
+## Controle de Versão (Git/GitHub) e Backup
+- **Commits e push pelo assistente**: o assistente pode (e deve, quando apropriado) realizar `git add`, `git commit` e `git push` para registrar e preservar o trabalho no repositório, desde que o ambiente e a autenticação permitam.
+- **Boas práticas**: revisar `git status`/diff, respeitar `.gitignore`, evitar versionar temporários/logs/lixo, usar mensagens de commit claras (pt-BR), manter `CHANGELOG.md` atualizado após implementações relevantes e validar alterações quando viável antes de commitar.
+- **Cuidados e objetivo**: não sobrescrever trabalho do usuário sem necessidade; tratar erros de push (autenticação, conflitos, arquivos grandes/LFS/histórico) com transparência e manter histórico/backup remoto no GitHub atualizado para reduzir risco de perda de arquivos. Ver também a seção correspondente em `.gemini/rules/pmd-rules.md`.
