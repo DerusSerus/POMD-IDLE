@@ -134,7 +134,7 @@ class SkillLogicEngine {
  // =========================================================================
  // DANO CANÔNICO DE UM GOLPE CONTRA UM ALVO
  // (PMDO: DirectDamageBattleEvent / DamageFormulaEvent)
- // Usado na montagem do ataquePendente e recalculado a cada strike de um
+ // Usado na montagem do action e recalculado a cada strike de um
  // golpe multi-hit — cada golpe tem sua própria rolagem (90..100) e seu
  // próprio multiplicador de efetividade.
  // =========================================================================
@@ -480,17 +480,33 @@ class SkillLogicEngine {
  });
  }
 
+ // Instancia a CombatAction canonica (CharAction.cs) para o golpe - fabrica
+ // do CombatAction.js; fallback minimo se ele ainda nao estiver carregado.
+ _criarActionDeGolpe(dadosGolpe, idSkill) {
+ if (typeof window !== 'undefined' && window.criarCombatAction) {
+ return window.criarCombatAction(dadosGolpe || {}, Number(idSkill));
+ }
+ const f = dadosGolpe || {};
+ return {
+ ficha: f, hitboxType: String(f.hitboxType || 'AttackAction'), idSkill: Number(idSkill),
+ alvo: null, alvos: [], dano: 0, danosPorAlvo: [], statusExtra: null,
+ elementoSkill: f.element || null, strikes: Math.max(1, Number(f.strikes) || 1),
+ _acertos: 0, _danosTotais: 0, aplicado: false, _fila: [], _filaIndex: 0,
+ _filaIniciada: false, _ticksDecorridos: 0, atrasoDanoTicks: 0, atrasoPorAlvo: []
+ };
+ }
+
  // Arremesso de acerto único: agenda o dano/HitFX/status para a aterrissagem.
  // O atrasoDanoTicks fica como fallback caso o callback não seja executado.
  // dispararExplosaoNoImpacto=true: aciona playSkillExplosao no momento da aterrissagem,
  // sincronizndo a explosao visual com o objeto chegar no alvo (ThrowAction canonico).
- _prepararArremessoPendente(idSkill, atacante, alvo, dadosGolpe, ataquePendente, dispararExplosaoNoImpacto = false) {
+ _prepararArremessoPendente(idSkill, atacante, alvo, dadosGolpe, action, dispararExplosaoNoImpacto = false) {
  if (!atacante || atacante.estaMorrendo) return null;
  const arremesso = this._dispararArremessoDeGolpe(idSkill, atacante, alvo, dadosGolpe, {
  onLanding: () => {
  if (!atacante || atacante.estaMorrendo) return;
- if (atacante.ataquePendente && !atacante.ataquePendente.aplicado) {
- atacante._aplicarDanoPendente();
+ if (atacante.action && !atacante.action.aplicado) {
+ atacante._aplicarDanoAction();
  }
  // Explosao visual dispara apos o objeto aterrissar (ThrowAction canonico)
  if (dispararExplosaoNoImpacto && window.effectManager && typeof window.effectManager.playSkillExplosao === 'function') {
@@ -498,8 +514,8 @@ class SkillLogicEngine {
  }
  }
  });
- if (arremesso && ataquePendente) {
- ataquePendente.atrasoDanoTicks = Math.max(Number(ataquePendente.atrasoDanoTicks) || 0, arremesso.totalTicks);
+ if (arremesso && action) {
+ action.atrasoDanoTicks = Math.max(Number(action.atrasoDanoTicks) || 0, arremesso.totalTicks);
  }
  return arremesso;
  }
@@ -852,15 +868,16 @@ class SkillLogicEngine {
                      animacaoIniciada = this._definirAnimacaoDeGolpe(atacante, dadosGolpe);
                  }
                  atacante.travadoNoAtaque = Boolean(animacaoIniciada);
-                 atacante.ataquePendente = {
-                     alvo: null, alvos: [], dano: 0, danosPorAlvo: [],
-                     aplicado: false, statusExtra: null, elementoSkill: dadosGolpe.element || null,
-                     idSkill: Number(idSkill), atrasoDanoTicks: (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill))
-                 };
+                 atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
+                 atacante.action.alvo = null;
+                 atacante.action.alvos = [];
+                 atacante.action.dano = 0;
+                 atacante.action.danosPorAlvo = [];
+                 atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
                  window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
                  const arremessoSemAlvo = String(dadosGolpe.hitboxType) === 'ThrowAction';
                  if (arremessoSemAlvo) {
-                     this._prepararArremessoPendente(idSkill, atacante, null, dadosGolpe, atacante.ataquePendente, true);
+                     this._prepararArremessoPendente(idSkill, atacante, null, dadosGolpe, atacante.action, true);
                  }
                  const opcoesSemAlvo = { pularExplosao: true };
                  if (arremessoSemAlvo) opcoesSemAlvo.pularStream = true;
@@ -875,12 +892,12 @@ class SkillLogicEngine {
                  animacaoIniciada = this._definirAnimacaoDeGolpe(atacante, dadosGolpe);
              }
              atacante.travadoNoAtaque = Boolean(animacaoIniciada);
-             atacante.ataquePendente = {
-                 alvo: alvo || alvos3[0], alvos: alvos3, dano: 0,
-                 danosPorAlvo: alvos3.map(() => 0),
-                 aplicado: false, statusExtra: null, elementoSkill: dadosGolpe.element || null,
-                 idSkill: Number(idSkill), atrasoDanoTicks: (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill))
-             };
+             atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
+             atacante.action.alvo = alvo || alvos3[0];
+             atacante.action.alvos = alvos3;
+             atacante.action.dano = 0;
+             atacante.action.danosPorAlvo = alvos3.map(() => 0);
+             atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
              window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
              // Fase 5 (onda 3): ON_ACTIONS (ramo status/sem alvo direto com resolução de área).
              if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
@@ -890,7 +907,7 @@ class SkillLogicEngine {
              // ThrowAction de status: arremessa até o alvo e só aplica o efeito na aterrissagem
              const arremessoStatus = String(dadosGolpe.hitboxType) === 'ThrowAction';
              if (arremessoStatus) {
-                 this._prepararArremessoPendente(idSkill, atacante, alvo || alvos3[0], dadosGolpe, atacante.ataquePendente, true);
+                 this._prepararArremessoPendente(idSkill, atacante, alvo || alvos3[0], dadosGolpe, atacante.action, true);
              }
              const opcoesStatus = { pularExplosao: true };
              if (arremessoStatus) opcoesStatus.pularStream = true;
@@ -905,7 +922,7 @@ class SkillLogicEngine {
 
 
   
-// FINAL DO GOLPE (pose + matemática de dano + ataquePendente + VFX)
+// FINAL DO GOLPE (pose + matemática de dano + action + VFX)
  // Extraído de calcularEExecutarAtaque para ser reusado na ATERRISSAGEM da
  // investida (DashAction). alvosPreCalculados congela a rota do rush —
  // recalcular no tile de chegada devolveria uma rota errada (o atacante já
@@ -1018,7 +1035,18 @@ class SkillLogicEngine {
  atacante.danoPendenteParaAplicar = danoFinal;
  const statusExtra = (window.SKILLS_STATUSES && window.SKILLS_STATUSES[String(idSkill)]) || null;
  const elementoSkill = dadosGolpe && dadosGolpe.element ? dadosGolpe.element : null;
- atacante.ataquePendente = { alvo: alvo || alvosAoE[0], alvos: alvosAoE, dano: danoFinal, danosPorAlvo, aplicado: false, statusExtra, elementoSkill, idSkill: Number(idSkill), strikes, _acertos: 0, hitboxType: String(dadosGolpe.hitboxType || "AttackAction"), atrasoDanoTicks: (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill)) + introTicks, speed, atrasoPorAlvo };
+ atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
+ atacante.action.alvo = alvo || alvosAoE[0];
+ atacante.action.alvos = alvosAoE;
+ atacante.action.dano = danoFinal;
+ atacante.action.danosPorAlvo = danosPorAlvo;
+ atacante.action.statusExtra = statusExtra;
+ atacante.action.elementoSkill = elementoSkill;
+ atacante.action.strikes = strikes;
+ atacante.action.hitboxType = String(dadosGolpe.hitboxType || "AttackAction");
+ atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill)) + introTicks;
+ atacante.action.speed = speed;
+ atacante.action.atrasoPorAlvo = atrasoPorAlvo;
 
  // THROW (arremesso): o projétil sobe em arco e o dano/HitFX só caem no
  // onLanding. Em multi-hit (Barrage), cada strike dispara o próprio arremesso
@@ -1027,7 +1055,7 @@ class SkillLogicEngine {
  if (ehArremesso && strikes <= 1) {
  // dispararExplosaoNoImpacto=true: a explosão da skill NAO dispara no playSkillVfx
  // — fica agendada para o onLanding (quando o objeto chega ao alvo).
- this._prepararArremessoPendente(idSkill, atacante, alvo || alvosAoE[0], dadosGolpe, atacante.ataquePendente, true);
+ this._prepararArremessoPendente(idSkill, atacante, alvo || alvosAoE[0], dadosGolpe, atacante.action, true);
  }
 
  // Cospe a mensagem tipográfica de madeira, indicando quantos alvos foram atingidos se AoE

@@ -85,7 +85,7 @@ class Personagem {
         this.travadoNoAtaque = false;
         this.opacidadeVisual = 1;
         // Ataque pendente (fase 1; virá a ser a CombatAction na reconstrução)
-        this.ataquePendente = null;
+        this.action = null;
         this.pendenteOcultoCharge = null;
         // CharAction atual: sempre existe exatamente uma (canônico)
         this.currentAction = null;
@@ -250,7 +250,7 @@ class Personagem {
         if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Idle']) ? 'Idle' : animMorte;
         try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao(animMorte, { loop: false }); } catch (_) {}
         this.travadoNoAtaque = false;
-        this.ataquePendente = null;
+        this.action = null;
         this.movendo = false;
         this.estaAndando = false;
         this.alturaVoo = 0;
@@ -559,7 +559,7 @@ class Personagem {
         // Todos os frames tocados? -> volta para Idle (can�nico WantsToEnd)
         if (a.actionTimeTicks >= a.totalTimeTicks) {
             this.animacaoConcluida = true;
-            const estaPendente = this.ataquePendente && !this.ataquePendente.aplicado;
+            const estaPendente = this.action && !this.action.aplicado;
             if (!estaPendente) {
                 this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
             }
@@ -656,8 +656,8 @@ class Personagem {
             }
         }
     }    // Inicia a fila de strikes (com delay por alvo/dist??ncia entre atacante e alvo)
-    _iniciarFilaAtaquePendente() {
-        const pend = this.ataquePendente;
+    _iniciarFilaAction() {
+        const pend = this.action;
         if (!pend || pend._filaIniciada) return;
         const alvos = Array.isArray(pend.alvos) && pend.alvos.length
             ? pend.alvos
@@ -691,18 +691,18 @@ class Personagem {
     }
 
     // Processa UMA parte da fila (apenas quando o contador de ticks atingir o delay do item)
-    _processarPassoAtaquePendente() {
-        const pend = this.ataquePendente;
+    _processarPassoAction() {
+        const pend = this.action;
         if (!pend || !pend._filaIniciada || pend.aplicado) return;
         if (pend._ticksDecorridos == null) pend._ticksDecorridos = 0;
         pend._ticksDecorridos += 1;
         if (this.estaMorrendo || this.dead) {
-            this._finalizarAtaquePendente();
+            this._finalizarAction();
             return;
         }
         const idx = pend._filaIndex | 0;
         if (idx >= pend._fila.length) {
-            this._finalizarAtaquePendente();
+            this._finalizarAction();
             return;
         }
         const item = pend._fila[idx];
@@ -713,11 +713,11 @@ class Personagem {
         if (pend._ticksDecorridos < Number(item.delay)) {
             return; // ainda n??o chegou a hora deste alvo
         }
-        this._resolverDanoDoStrikePendente(pend);
+        this._resolverDanoDoStrike(pend);
     }
 
     // Receber o ataque: verifica acerto, aplica dano, efeitos, explos??o, TileFX/HitFX, status, etc.
-    _resolverDanoDoStrikePendente(pend) {
+    _resolverDanoDoStrike(pend) {
         if (!pend || pend.aplicado) return;
         const strikes = Math.max(1, Number(pend.strikes) || 1);
         const multiStrike = strikes > 1;
@@ -859,22 +859,22 @@ class Personagem {
         }
         // Se a fila estourou, finalize
         if (pend._filaIndex >= pend._fila.length) {
-            this._finalizarAtaquePendente();
+            this._finalizarAction();
         }
     }
 
-    _aplicarDanoPendente() {
-        const pend = this.ataquePendente;
+    _aplicarDanoAction() {
+        const pend = this.action;
         if (!pend || pend.aplicado) return;
-        if (!this._filaIniciadaControle && !pend._filaIniciada) {
-            this._iniciarFilaAtaquePendente();
+        if (!pend._filaIniciada) {
+            this._iniciarFilaAction();
         }
         // s?? processa um strike por chamada (time-step chamado por atualizarEAnimar)
-        this._processarPassoAtaquePendente();
+        this._processarPassoAction();
     }
 
-    _finalizarAtaquePendente() {
-        const pend = this.ataquePendente;
+    _finalizarAction() {
+        const pend = this.action;
         if (!pend) return;
         // Fase 5: AfterActions canonico (apos o ultimo strike resolvido)
         try {
@@ -891,10 +891,10 @@ class Personagem {
         if (typeof window !== 'undefined' && window.skillEffects && Number(pend.idSkill) && typeof window.skillEffects.executarEfeitosFinaisAtaque === 'function') {
             try { window.skillEffects.executarEfeitosFinaisAtaque(this, Number(pend.idSkill)); } catch (_) {}
         }
-        // HP do caster -> 1 etc. (executado por _finalizarAtaquePendente original)
+        // HP do caster -> 1 etc. (executado por _finalizarAction original)
         pend.aplicado = true;
         this.travadoNoAtaque = false;
-        this.ataquePendente = null;
+        this.action = null;
         // N�o marcar a pose de ataque como conclu�da: a transi��o natural de
         // _avancarAnimacao devolve para Walk/Idle quando os frames da pose de ataque terminam.
         const __poseDeAtaque = this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop' || this.acaoAtual === 'Swing';
@@ -928,27 +928,28 @@ class Personagem {
         if (tipoAnimacao != null) {
             try { this.definirAnimacaoParaGolpe(tipoAnimacao, {}); } catch (_) {}
         }
-        // Cria o ataque pendente
+        // Cria a CombatAction canonica (CharAction.cs): ataque basico = AttackAction
         const damageValue = Number(dano) || 0;
-        this.ataquePendente = {
-            alvo: alvo || null,
-            alvos: alvo ? [alvo] : [],
-            dano: damageValue,
-            danosPorAlvo: [damageValue],
-            atrasoPorAlvo: [0],
-            atrasoDanoTicks: id === 449 ? 120 : 0,
-            idSkill: id,
-            strikes: 1,
-            _acertos: 0,
-            hitboxType: 'AttackAction',
-            aplicado: false,
-            strikes_: 1
-        };
+        const fichaBasic = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+            ? (window.skillDataBank.obterFichaTecnica(Number.isFinite(id) && id >= 0 ? id : 0) || { hitboxType: 'AttackAction', nome: 'Attack', element: 'normal', category: 1, range: 1, strikes: 1, targetAlignments: 4, hitRate: 100 })
+            : { hitboxType: 'AttackAction', nome: 'Attack', element: 'normal', category: 1, range: 1, strikes: 1, targetAlignments: 4, hitRate: 100 };
+        this.action = (typeof window !== 'undefined' && window.criarCombatAction)
+            ? window.criarCombatAction(fichaBasic, Number.isFinite(id) && id >= 0 ? id : 0)
+            : null;
+        if (this.action) {
+            this.action.alvo = alvo || null;
+            this.action.alvos = alvo ? [alvo] : [];
+            this.action.dano = damageValue;
+            this.action.danosPorAlvo = [damageValue];
+            this.action.atrasoPorAlvo = [0];
+            this.action.atrasoDanoTicks = id === 449 ? 120 : 0;
+            this.action.strikes = 1;
+        }
         this.travadoNoAtaque = true;
         this.animacaoConcluida = false;
 
         if (alvo && damageValue > 0 && typeof alvo.receberDano === 'function') {
-            this._iniciarFilaAtaquePendente();
+            this._iniciarFilaAction();
         }
     }
 
@@ -1014,12 +1015,12 @@ class Personagem {
         // 2. Avanco de frames da animacao PRIMEIRO (canonico: os hitboxes so sao liberados em ActionPassed)
         this._avancarAnimacao();
         // 3. CombatAction canonico: espera ActionPassed para resolver os strikes
-        if (this.ataquePendente && !this.ataquePendente.aplicado) {
-            if (Number(this.ataquePendente.atrasoDanoTicks) > 0 && !Number.isFinite(this.ataquePendente._atrasoRestante)) {
-                this.ataquePendente._atrasoRestante = this.ataquePendente.atrasoDanoTicks;
+        if (this.action && !this.action.aplicado) {
+            if (Number(this.action.atrasoDanoTicks) > 0 && !Number.isFinite(this.action._atrasoRestante)) {
+                this.action._atrasoRestante = this.action.atrasoDanoTicks;
             }
             if (this.ActionPassed()) {
-                this._aplicarDanoPendente();
+                this._aplicarDanoAction();
             }
         } else {
             // se ja terminou, libera a trava de ataque
@@ -1032,10 +1033,10 @@ class Personagem {
         // 3.5 Virada enfileirada (canonico: espera a animacao terminar)
         this._processarViradaPendente();
         // 4. Fallback para finalizar pendente se a anima????o acabou
-        if (this.animacaoConcluida && this.ataquePendente && !this.ataquePendente.aplicado) {
-            const pend = this.ataquePendente;
+        if (this.animacaoConcluida && this.action && !this.action.aplicado) {
+            const pend = this.action;
             if (Array.isArray(pend._fila) && Number(pend._filaIndex) >= pend._fila.length) {
-                this._finalizarAtaquePendente();
+                this._finalizarAction();
             }
         }
     }
