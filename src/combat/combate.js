@@ -106,6 +106,10 @@ class CalculadoraCombate {
         if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
             stab = 4 / 3;
         }
+        // Tinted Lens (canônico MultiplyEffectiveEvent Reverse=true): se a efetividade seria < 1, x(3/2)
+        if (String(dadosCombate.intrinsicAtacante || '') === 'tinted_lens' && M > 0 && M < 1.0) {
+            M = M * (3 / 2);
+        }
 
         // Terrains (PMDO canônico): Electric/Psychic Terrain dão +50% para os golpes do tipo do terrain
         if (typeof window !== "undefined" && window.mapStatus && window.mapStatus.id) {
@@ -148,7 +152,12 @@ class CalculadoraCombate {
         // 8 >> 0 = 8 (default), 8 >> 1 = 4 (1 AddCrit), 8 >> 2 = 2 (2 AddCrits), 8 >> 3 = 1 (sempre crítico)
         const modCritico = Math.floor(Math.random() * (8 >> critBoost));
         const critico = (dadosCombate.critico === true) || (modCritico === 0);
-        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
+        // Overgrow/Blaze/Torrent (canonico PinchEvent): HP <= MaxHP/4, x2 em golpes do tipo
+        let pinchMult = 1;
+        if (typeof window !== "undefined" && window.abilities && typeof window.abilities.pinchGolpe === 'function') {
+            pinchMult = window.abilities.pinchGolpe(dadosCombate.atacanteRef, tipoAtaque);
+        }
+        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1) * pinchMult);
         if (danoFinalLiquido < 1) danoFinalLiquido = 1;
 
         return {

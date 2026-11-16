@@ -5,6 +5,15 @@ class Player extends Personagem {
  super(gx, gy, nomePoke, () => xmlConfig);
 
  this.ehLider = true;
+ // Intrinsic natural do lider (Data/Monster/<nome>.json -> Intrinsic1)
+ const _nat = String(nomePoke || "").toLowerCase();
+ this.intrinsic =
+   _nat === "bulbasaur" ? "overgrow"
+   : _nat === "charmander" ? "blaze"
+   : _nat === "squirtle" ? "torrent"
+   : _nat === "cyndaquil" ? "blaze"
+   : _nat === "pikachu" ? "static"
+   : null;
 
  // --- EXCLUSIVO PLAYER: ESTADO FÍSICO DE MIRA TÁTICA ---
  this.segurandoMira = false;

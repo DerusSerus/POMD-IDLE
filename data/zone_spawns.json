@@ -28,7 +28,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "bayleef",
@@ -48,7 +49,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "meganium",
@@ -68,7 +70,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "cyndaquil",
@@ -88,7 +91,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "quilava",
@@ -108,7 +112,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "typhlosion",
@@ -128,7 +133,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "totodile",
@@ -148,7 +154,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "croconaw",
@@ -168,7 +175,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         },
         {
           "especie": "feraligatr",
@@ -188,7 +196,8 @@
           "spawnFeatures": [
             "MobSpawnWeak"
           ],
-          "movesOffStartAt": []
+          "movesOffStartAt": [],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -794,7 +803,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cleffa",
@@ -819,7 +829,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "buneary",
@@ -845,7 +856,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pidgey",
@@ -871,7 +883,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "togepi",
@@ -896,7 +909,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slakoth",
@@ -921,7 +935,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wurmple",
@@ -947,7 +962,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shinx",
@@ -973,7 +989,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cherubi",
@@ -999,7 +1016,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nincada",
@@ -1026,7 +1044,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "budew",
@@ -1053,7 +1072,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chingling",
@@ -1079,7 +1099,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "eevee",
@@ -1105,7 +1126,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "houndour",
@@ -1132,7 +1154,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pichu",
@@ -1158,7 +1181,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "treecko",
@@ -1184,7 +1208,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "torchic",
@@ -1210,7 +1235,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mudkip",
@@ -1236,7 +1262,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "silcoon",
@@ -1262,7 +1289,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cascoon",
@@ -1288,7 +1316,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "riolu",
@@ -1314,7 +1343,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shellder",
@@ -1340,7 +1370,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "exeggcute",
@@ -1366,7 +1397,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "aipom",
@@ -1393,7 +1425,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "paras",
@@ -1419,7 +1452,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "finneon",
@@ -1445,7 +1479,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poochyena",
@@ -1471,7 +1506,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuppet",
@@ -1496,7 +1532,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swinub",
@@ -1521,7 +1558,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lickitung",
@@ -1547,7 +1585,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kecleon",
@@ -1572,7 +1611,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pachirisu",
@@ -1598,7 +1638,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mankey",
@@ -1624,7 +1665,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowth",
@@ -1650,7 +1692,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gulpin",
@@ -1676,7 +1719,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "clefairy",
@@ -1702,7 +1746,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "carnivine",
@@ -1729,7 +1774,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scyther",
@@ -1755,7 +1801,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -1780,7 +1827,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pinsir",
@@ -1806,7 +1854,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drowzee",
@@ -1833,7 +1882,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bonsly",
@@ -1860,7 +1910,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chatot",
@@ -1886,7 +1937,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mime_jr",
@@ -1912,7 +1964,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tyrogue",
@@ -1938,7 +1991,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vigoroth",
@@ -1965,7 +2019,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "trapinch",
@@ -1991,7 +2046,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "munchlax",
@@ -2018,7 +2074,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "larvitar",
@@ -2044,7 +2101,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "voltorb",
@@ -2070,7 +2128,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzor",
@@ -2096,7 +2155,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "makuhita",
@@ -2122,7 +2182,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cubone",
@@ -2148,7 +2209,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "murkrow",
@@ -2175,7 +2237,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "baltoy",
@@ -2202,7 +2265,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magikarp",
@@ -2228,7 +2292,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bagon",
@@ -2255,7 +2320,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "phanpy",
@@ -2281,7 +2347,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -2306,7 +2373,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "clefairy",
@@ -2333,7 +2401,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dunsparce",
@@ -2360,7 +2429,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wooper",
@@ -2387,7 +2457,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sudowoodo",
@@ -2414,7 +2485,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spinarak",
@@ -2440,7 +2512,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "luxio",
@@ -2466,7 +2539,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "natu",
@@ -2492,7 +2566,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "numel",
@@ -2517,7 +2592,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "onix",
@@ -2543,7 +2619,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "smoochum",
@@ -2569,7 +2646,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kecleon",
@@ -2595,7 +2673,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "misdreavus",
@@ -2622,7 +2701,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hitmonchan",
@@ -2648,7 +2728,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -2673,7 +2754,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -2699,7 +2781,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nosepass",
@@ -2725,7 +2808,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slugma",
@@ -2751,7 +2835,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flareon",
@@ -2776,7 +2861,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lickilicky",
@@ -2804,7 +2890,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "probopass",
@@ -2831,7 +2918,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuppet",
@@ -2857,7 +2945,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flareon",
@@ -2883,7 +2972,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "claydol",
@@ -2910,7 +3000,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hitmonlee",
@@ -2936,7 +3027,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "koffing",
@@ -2962,7 +3054,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magcargo",
@@ -2988,7 +3081,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -3015,7 +3109,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mawile",
@@ -3042,7 +3137,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "charizard",
@@ -3069,6 +3165,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 100
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 100
+            },
+            {
+              "id": "gummi_black",
+              "rate": 100
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 100
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 100
+            },
+            {
+              "id": "gummi_green",
+              "rate": 100
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 100
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 100
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 100
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 100
+            },
+            {
+              "id": "gummi_red",
+              "rate": 100
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 100
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 100
+            },
+            {
+              "id": "gummi_white",
+              "rate": 100
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 100
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 100
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 100
+            }
           ]
         },
         {
@@ -3095,7 +3269,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swalot",
@@ -3121,7 +3296,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chimecho",
@@ -3148,7 +3324,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shedinja",
@@ -3175,7 +3352,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "jigglypuff",
@@ -3201,7 +3379,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "banette",
@@ -3227,7 +3406,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hypno",
@@ -3254,7 +3434,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spiritomb",
@@ -3280,7 +3461,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pidgeotto",
@@ -3306,7 +3488,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snorunt",
@@ -3332,7 +3515,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sneasel",
@@ -3359,7 +3543,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mismagius",
@@ -3385,7 +3570,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kecleon",
@@ -3412,7 +3598,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "persian",
@@ -3440,6 +3627,28 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "held_toxic_orb",
+              "rate": 100
+            },
+            {
+              "id": "held_flame_orb",
+              "rate": 100
+            },
+            {
+              "id": "held_iron_ball",
+              "rate": 100
+            },
+            {
+              "id": "held_ring_target",
+              "rate": 100
+            },
+            {
+              "id": "held_choice_scarf",
+              "rate": 100
+            }
           ]
         },
         {
@@ -3467,7 +3676,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dustox",
@@ -3494,7 +3704,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beautifly",
@@ -3522,7 +3733,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninjask",
@@ -3548,7 +3760,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "umbreon",
@@ -3574,7 +3787,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mightyena",
@@ -3601,7 +3815,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "piloswine",
@@ -3628,7 +3843,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "electrode",
@@ -3655,7 +3871,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "delibird",
@@ -3680,7 +3897,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "marowak",
@@ -3707,7 +3925,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cloyster",
@@ -3734,7 +3953,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "froslass",
@@ -3760,7 +3980,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weezing",
@@ -3787,6 +4008,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 100
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 100
+            },
+            {
+              "id": "gummi_black",
+              "rate": 100
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 100
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 100
+            },
+            {
+              "id": "gummi_green",
+              "rate": 100
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 100
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 100
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 100
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 100
+            },
+            {
+              "id": "gummi_red",
+              "rate": 100
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 100
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 100
+            },
+            {
+              "id": "gummi_white",
+              "rate": 100
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 100
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 100
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 100
+            }
           ]
         },
         {
@@ -3813,7 +4112,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lumineon",
@@ -3840,7 +4140,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "espeon",
@@ -3866,7 +4167,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "blastoise",
@@ -3891,7 +4193,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gallade",
@@ -3919,7 +4222,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gardevoir",
@@ -3946,7 +4250,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzong",
@@ -3974,7 +4279,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chimecho",
@@ -4001,7 +4307,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slaking",
@@ -4028,7 +4335,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weavile",
@@ -4056,7 +4364,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "raichu",
@@ -4081,7 +4390,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vaporeon",
@@ -4108,7 +4418,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "roserade",
@@ -4135,7 +4446,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pidgeot",
@@ -4162,7 +4474,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninetales",
@@ -4189,7 +4502,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venusaur",
@@ -4215,7 +4529,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cherrim",
@@ -4242,7 +4557,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flygon",
@@ -4268,7 +4584,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -4938,7 +5255,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "starly",
@@ -4963,7 +5281,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sunkern",
@@ -4988,7 +5307,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seedot",
@@ -5013,7 +5333,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weedle",
@@ -5039,7 +5360,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "diglett",
@@ -5065,7 +5387,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swablu",
@@ -5091,7 +5414,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sentret",
@@ -5117,7 +5441,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hoppip",
@@ -5143,7 +5468,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "electrike",
@@ -5169,7 +5495,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "burmy",
@@ -5194,7 +5521,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "burmy",
@@ -5219,7 +5547,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "burmy",
@@ -5244,7 +5573,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snubbull",
@@ -5270,7 +5600,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machop",
@@ -5296,7 +5627,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "oddish",
@@ -5322,7 +5654,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ekans",
@@ -5348,7 +5681,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skitty",
@@ -5373,7 +5707,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mareep",
@@ -5399,7 +5734,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "piplup",
@@ -5424,7 +5760,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chimchar",
@@ -5450,7 +5787,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "turtwig",
@@ -5476,7 +5814,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "eevee",
@@ -5502,7 +5841,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bonsly",
@@ -5528,7 +5868,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poliwag",
@@ -5554,7 +5895,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ponyta",
@@ -5580,7 +5922,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spoink",
@@ -5605,7 +5948,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slowpoke",
@@ -5632,7 +5976,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sneasel",
@@ -5658,7 +6003,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wynaut",
@@ -5685,7 +6031,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "geodude",
@@ -5711,7 +6058,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hoothoot",
@@ -5737,7 +6085,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanma",
@@ -5762,7 +6111,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "growlithe",
@@ -5789,7 +6139,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "farfetchd",
@@ -5816,6 +6167,36 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "berry_apicot",
+              "rate": 100
+            },
+            {
+              "id": "berry_liechi",
+              "rate": 100
+            },
+            {
+              "id": "berry_ganlon",
+              "rate": 100
+            },
+            {
+              "id": "berry_salac",
+              "rate": 100
+            },
+            {
+              "id": "berry_petaya",
+              "rate": 100
+            },
+            {
+              "id": "berry_starf",
+              "rate": 100
+            },
+            {
+              "id": "berry_micle",
+              "rate": 100
+            }
           ]
         },
         {
@@ -5842,7 +6223,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gastly",
@@ -5868,7 +6250,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "happiny",
@@ -5894,7 +6277,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "staravia",
@@ -5921,7 +6305,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "comfey",
@@ -5948,6 +6333,20 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "berry_sitrus",
+              "rate": 100
+            },
+            {
+              "id": "berry_oran",
+              "rate": 100
+            },
+            {
+              "id": "berry_lum",
+              "rate": 100
+            }
           ]
         },
         {
@@ -5975,7 +6374,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kadabra",
@@ -6001,7 +6401,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuckle",
@@ -6027,7 +6428,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gloom",
@@ -6054,7 +6456,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skiploom",
@@ -6081,7 +6484,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flaaffy",
@@ -6108,7 +6512,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bellossom",
@@ -6134,7 +6539,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tropius",
@@ -6160,7 +6566,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wormadam",
@@ -6186,7 +6593,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wormadam",
@@ -6212,7 +6620,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wormadam",
@@ -6238,7 +6647,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "furret",
@@ -6265,7 +6675,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dugtrio",
@@ -6291,7 +6702,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "haunter",
@@ -6317,7 +6729,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machoke",
@@ -6343,7 +6756,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "butterfree",
@@ -6369,7 +6783,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "graveler",
@@ -6395,7 +6810,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beedrill",
@@ -6422,7 +6838,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "monferno",
@@ -6448,7 +6865,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skarmory",
@@ -6474,7 +6892,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grumpig",
@@ -6501,7 +6920,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gligar",
@@ -6527,7 +6947,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nuzleaf",
@@ -6553,7 +6974,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "granbull",
@@ -6580,7 +7002,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "manectric",
@@ -6606,7 +7029,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "torterra",
@@ -6633,6 +7057,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 100
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 100
+            },
+            {
+              "id": "gummi_black",
+              "rate": 100
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 100
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 100
+            },
+            {
+              "id": "gummi_green",
+              "rate": 100
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 100
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 100
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 100
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 100
+            },
+            {
+              "id": "gummi_red",
+              "rate": 100
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 100
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 100
+            },
+            {
+              "id": "gummi_white",
+              "rate": 100
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 100
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 100
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 100
+            }
           ]
         },
         {
@@ -6659,7 +7161,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "jumpluff",
@@ -6686,7 +7189,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ampharos",
@@ -6713,7 +7217,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "arcanine",
@@ -6740,7 +7245,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ursaring",
@@ -6767,7 +7273,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "delcatty",
@@ -6793,7 +7300,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chansey",
@@ -6819,7 +7327,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sunflora",
@@ -6845,7 +7354,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poliwrath",
@@ -6871,7 +7381,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lunatone",
@@ -6898,7 +7409,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "noctowl",
@@ -6925,7 +7437,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gengar",
@@ -6951,7 +7464,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sableye",
@@ -6977,7 +7491,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "primeape",
@@ -7003,7 +7518,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "staraptor",
@@ -7030,7 +7546,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanmega",
@@ -7056,7 +7573,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slowbro",
@@ -7083,7 +7601,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "politoed",
@@ -7109,7 +7628,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shiftry",
@@ -7135,7 +7655,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weavile",
@@ -7162,7 +7683,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "alakazam",
@@ -7188,7 +7710,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "solrock",
@@ -7215,7 +7738,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machamp",
@@ -7240,7 +7764,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flareon",
@@ -7266,7 +7791,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wobbuffet",
@@ -7294,7 +7820,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuckle",
@@ -7320,7 +7847,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "altaria",
@@ -7348,6 +7876,80 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "berry_tanga",
+              "rate": 10
+            },
+            {
+              "id": "berry_colbur",
+              "rate": 10
+            },
+            {
+              "id": "berry_haban",
+              "rate": 10
+            },
+            {
+              "id": "berry_wacan",
+              "rate": 10
+            },
+            {
+              "id": "berry_chople",
+              "rate": 10
+            },
+            {
+              "id": "berry_occa",
+              "rate": 10
+            },
+            {
+              "id": "berry_coba",
+              "rate": 10
+            },
+            {
+              "id": "berry_kasib",
+              "rate": 10
+            },
+            {
+              "id": "berry_rindo",
+              "rate": 10
+            },
+            {
+              "id": "berry_shuca",
+              "rate": 10
+            },
+            {
+              "id": "berry_yache",
+              "rate": 10
+            },
+            {
+              "id": "berry_chilan",
+              "rate": 10
+            },
+            {
+              "id": "berry_kebia",
+              "rate": 10
+            },
+            {
+              "id": "berry_payapa",
+              "rate": 10
+            },
+            {
+              "id": "berry_charti",
+              "rate": 10
+            },
+            {
+              "id": "berry_babiri",
+              "rate": 10
+            },
+            {
+              "id": "berry_passho",
+              "rate": 10
+            },
+            {
+              "id": "berry_roseli",
+              "rate": 10
+            }
           ]
         },
         {
@@ -7375,6 +7977,32 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "berry_sitrus",
+              "rate": 100
+            },
+            {
+              "id": "berry_jaboca",
+              "rate": 100
+            },
+            {
+              "id": "berry_rowap",
+              "rate": 100
+            },
+            {
+              "id": "berry_salac",
+              "rate": 100
+            },
+            {
+              "id": "berry_ganlon",
+              "rate": 100
+            },
+            {
+              "id": "berry_apicot",
+              "rate": 100
+            }
           ]
         },
         {
@@ -7401,7 +8029,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "arbok",
@@ -7429,7 +8058,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sudowoodo",
@@ -7455,7 +8085,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wormadam",
@@ -7482,7 +8113,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wormadam",
@@ -7509,7 +8141,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vileplume",
@@ -7536,7 +8169,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golem",
@@ -7563,7 +8197,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rapidash",
@@ -7589,7 +8224,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "furret",
@@ -7617,7 +8253,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mothim",
@@ -7643,7 +8280,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "empoleon",
@@ -7670,7 +8308,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poliwrath",
@@ -7697,7 +8336,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gliscor",
@@ -7724,7 +8364,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "jumpluff",
@@ -7751,7 +8392,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sableye",
@@ -7779,7 +8421,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ampharos",
@@ -7807,7 +8450,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "alakazam",
@@ -7833,7 +8477,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "manectric",
@@ -7860,7 +8505,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoran_m",
@@ -7886,7 +8532,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoran_f",
@@ -7912,7 +8559,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "plusle",
@@ -7939,7 +8587,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "minun",
@@ -7966,7 +8615,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidorino",
@@ -7993,7 +8643,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidorina",
@@ -8020,7 +8671,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -8842,7 +9494,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wurmple",
@@ -8868,7 +9521,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spearow",
@@ -8894,7 +9548,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "purrloin",
@@ -8919,7 +9574,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wooper",
@@ -8944,7 +9600,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "silcoon",
@@ -8970,7 +9627,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cascoon",
@@ -8996,7 +9654,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "whismur",
@@ -9021,7 +9680,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nickit",
@@ -9047,7 +9707,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zigzagoon",
@@ -9072,7 +9733,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venonat",
@@ -9097,7 +9759,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rowlet",
@@ -9122,7 +9785,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scorbunny",
@@ -9147,7 +9811,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sewaddle",
@@ -9172,7 +9837,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beautifly",
@@ -9198,7 +9864,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dustox",
@@ -9224,7 +9891,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rattata",
@@ -9250,7 +9918,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kricketune",
@@ -9277,7 +9946,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snom",
@@ -9302,7 +9972,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -9476,7 +10147,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sentret",
@@ -9501,7 +10173,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sunkern",
@@ -9526,7 +10199,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sunkern",
@@ -9551,7 +10225,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "starly",
@@ -9576,7 +10251,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "starly",
@@ -9601,7 +10277,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "caterpie",
@@ -9627,7 +10304,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "staryu",
@@ -9652,7 +10330,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -9759,7 +10438,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoran_f",
@@ -9785,7 +10465,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weedle",
@@ -9810,7 +10491,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "caterpie",
@@ -9836,7 +10518,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "budew",
@@ -9862,7 +10545,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shroomish",
@@ -9888,7 +10572,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ledyba",
@@ -9914,7 +10599,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kakuna",
@@ -9939,7 +10625,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "metapod",
@@ -9964,7 +10651,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoran_m",
@@ -9990,7 +10678,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoran_f",
@@ -10016,7 +10705,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "budew",
@@ -10042,7 +10732,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shroomish",
@@ -10068,7 +10759,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kakuna",
@@ -10093,7 +10785,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "metapod",
@@ -10118,7 +10811,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beedrill",
@@ -10143,7 +10837,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "butterfree",
@@ -10171,7 +10866,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -10379,7 +11075,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "petilil",
@@ -10405,7 +11102,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shinx",
@@ -10431,7 +11129,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shinx",
@@ -10457,7 +11156,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "aipom",
@@ -10483,7 +11183,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kricketot",
@@ -10509,7 +11210,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poliwag",
@@ -10534,7 +11236,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "starly",
@@ -10560,7 +11263,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tangela",
@@ -10586,7 +11290,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snubbull",
@@ -10612,7 +11317,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bonsly",
@@ -10637,7 +11343,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -10919,7 +11626,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "geodude",
@@ -10945,7 +11653,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nosepass",
@@ -10971,7 +11680,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "phanpy",
@@ -10997,7 +11707,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "riolu",
@@ -11023,7 +11734,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "makuhita",
@@ -11049,7 +11761,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gligar",
@@ -11075,7 +11788,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -11284,7 +11998,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "doduo",
@@ -11310,7 +12025,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bonsly",
@@ -11335,7 +12051,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lotad",
@@ -11361,7 +12078,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "surskit",
@@ -11387,7 +12105,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beedrill",
@@ -11413,7 +12132,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spinarak",
@@ -11439,7 +12159,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poochyena",
@@ -11465,7 +12186,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "corphish",
@@ -11491,7 +12213,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "azurill",
@@ -11517,7 +12240,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "oddish",
@@ -11543,7 +12267,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pikachu",
@@ -11569,7 +12294,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "teddiursa",
@@ -11595,7 +12321,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "surskit",
@@ -11621,7 +12348,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wooper",
@@ -11646,7 +12374,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gulpin",
@@ -11671,7 +12400,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shroomish",
@@ -11697,7 +12427,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -12172,7 +12903,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "togepi",
@@ -12198,7 +12930,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chatot",
@@ -12223,7 +12956,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lickitung",
@@ -12248,7 +12982,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hoothoot",
@@ -12274,7 +13009,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wingull",
@@ -12300,7 +13036,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spinda",
@@ -12325,7 +13062,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "farfetchd",
@@ -12353,6 +13091,24 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "held_power_band",
+              "rate": 10
+            },
+            {
+              "id": "held_defense_scarf",
+              "rate": 10
+            },
+            {
+              "id": "held_zinc_band",
+              "rate": 10
+            },
+            {
+              "id": "held_special_band",
+              "rate": 10
+            }
           ]
         },
         {
@@ -12379,7 +13135,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chatot",
@@ -12404,7 +13161,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skarmory",
@@ -12430,7 +13188,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -12638,7 +13397,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lotad",
@@ -12664,7 +13424,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zubat",
@@ -12690,7 +13451,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nincada",
@@ -12717,7 +13479,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "marill",
@@ -12743,7 +13506,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hatenna",
@@ -12769,7 +13533,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vanillite",
@@ -12795,7 +13560,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "silicobra",
@@ -12821,7 +13587,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grubbin",
@@ -12846,7 +13613,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "growlithe",
@@ -12872,7 +13640,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "minccino",
@@ -12898,7 +13667,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drilbur",
@@ -12924,7 +13694,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nacli",
@@ -12950,7 +13721,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "buizel",
@@ -12976,7 +13748,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spheal",
@@ -13002,7 +13775,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "solosis",
@@ -13028,7 +13802,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninjask",
@@ -13054,7 +13829,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magnemite",
@@ -13080,7 +13856,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meditite",
@@ -13107,7 +13884,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "naclstack",
@@ -13133,7 +13911,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golett",
@@ -13159,7 +13938,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shedinja",
@@ -13186,7 +13966,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "charjabug",
@@ -13212,7 +13993,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golbat",
@@ -13239,7 +14021,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sableye",
@@ -13265,7 +14048,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lombre",
@@ -13292,7 +14076,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cryogonal",
@@ -13318,7 +14103,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "arcanine",
@@ -13344,7 +14130,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hawlucha",
@@ -13369,7 +14156,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cinccino",
@@ -13395,7 +14183,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hattrem",
@@ -13422,7 +14211,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowstic",
@@ -13448,7 +14238,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowstic",
@@ -13474,7 +14265,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "excadrill",
@@ -13501,7 +14293,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "azumarill",
@@ -13528,7 +14321,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "duosion",
@@ -13555,7 +14349,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vikavolt",
@@ -13581,7 +14376,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magneton",
@@ -13608,6 +14404,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 100
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 100
+            },
+            {
+              "id": "gummi_black",
+              "rate": 100
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 100
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 100
+            },
+            {
+              "id": "gummi_green",
+              "rate": 100
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 100
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 100
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 100
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 100
+            },
+            {
+              "id": "gummi_red",
+              "rate": 100
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 100
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 100
+            },
+            {
+              "id": "gummi_white",
+              "rate": 100
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 100
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 100
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 100
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 100
+            }
           ]
         },
         {
@@ -13635,6 +14509,12 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "loot_star_piece",
+              "rate": 100
+            }
           ]
         },
         {
@@ -13663,6 +14543,12 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "loot_star_piece",
+              "rate": 100
+            }
           ]
         }
       ],
@@ -13956,7 +14842,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "krabby",
@@ -13982,7 +14869,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spheal",
@@ -14008,7 +14896,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shellos",
@@ -14034,7 +14923,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magikarp",
@@ -14059,7 +14949,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "remoraid",
@@ -14086,7 +14977,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slowpoke",
@@ -14113,7 +15005,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "growlithe",
@@ -14139,7 +15032,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magby",
@@ -14165,7 +15059,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "salandit",
@@ -14191,7 +15086,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "numel",
@@ -14216,7 +15112,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slugma",
@@ -14242,7 +15139,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandshrew",
@@ -14268,7 +15166,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "castform",
@@ -14295,7 +15194,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machop",
@@ -14320,7 +15220,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drifloon",
@@ -14347,7 +15248,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tepig",
@@ -14373,7 +15275,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "oshawott",
@@ -14399,7 +15302,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gyarados",
@@ -14426,7 +15330,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drifblim",
@@ -14453,7 +15358,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "camerupt",
@@ -14479,7 +15385,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machamp",
@@ -14505,7 +15412,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "octillery",
@@ -14531,7 +15439,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "salazzle",
@@ -14557,7 +15466,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "castform",
@@ -14584,7 +15494,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gastrodon",
@@ -14610,7 +15521,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -15091,7 +16003,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grovyle",
@@ -15117,7 +16030,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seedot",
@@ -15143,7 +16057,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cherubi",
@@ -15169,7 +16084,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bellsprout",
@@ -15195,7 +16111,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "exeggcute",
@@ -15221,7 +16138,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flabebe",
@@ -15246,7 +16164,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venonat",
@@ -15272,7 +16191,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pineco",
@@ -15298,7 +16218,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "girafarig",
@@ -15324,7 +16245,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snivy",
@@ -15350,7 +16272,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "heracross",
@@ -15377,6 +16300,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 10
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 10
+            },
+            {
+              "id": "gummi_black",
+              "rate": 10
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 10
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 10
+            },
+            {
+              "id": "gummi_green",
+              "rate": 10
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 10
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 10
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 10
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 10
+            },
+            {
+              "id": "gummi_red",
+              "rate": 10
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 10
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 10
+            },
+            {
+              "id": "gummi_white",
+              "rate": 10
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 10
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 10
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 10
+            }
           ]
         },
         {
@@ -15403,7 +16404,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "leavanny",
@@ -15429,7 +16431,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weepinbell",
@@ -15455,7 +16458,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanma",
@@ -15480,7 +16484,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "duskull",
@@ -15506,7 +16511,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "servine",
@@ -15531,7 +16537,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seedot",
@@ -15557,7 +16564,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pineco",
@@ -15583,7 +16591,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -15893,7 +16902,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "paras",
@@ -15918,7 +16928,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "luxio",
@@ -15944,7 +16955,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slowpoke",
@@ -15970,7 +16982,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rattata",
@@ -15995,7 +17008,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mankey",
@@ -16020,7 +17034,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandshrew",
@@ -16045,7 +17060,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bidoof",
@@ -16071,7 +17087,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poochyena",
@@ -16097,7 +17114,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "abra",
@@ -16123,6 +17141,40 @@
           ],
           "movesOffStartAt": [
             1
+          ],
+          "itemSpawn": [
+            {
+              "id": "tm_secret_power",
+              "rate": 10
+            },
+            {
+              "id": "tm_hidden_power",
+              "rate": 10
+            },
+            {
+              "id": "tm_protect",
+              "rate": 10
+            },
+            {
+              "id": "tm_double_team",
+              "rate": 10
+            },
+            {
+              "id": "tm_attract",
+              "rate": 10
+            },
+            {
+              "id": "tm_captivate",
+              "rate": 10
+            },
+            {
+              "id": "tm_fling",
+              "rate": 10
+            },
+            {
+              "id": "tm_taunt",
+              "rate": 10
+            }
           ]
         },
         {
@@ -16149,7 +17201,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "woobat",
@@ -16174,7 +17227,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hatenna",
@@ -16200,7 +17254,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "combee",
@@ -16225,7 +17280,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "houndour",
@@ -16251,7 +17307,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "deerling",
@@ -16277,7 +17334,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "deerling",
@@ -16303,7 +17361,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "deerling",
@@ -16329,7 +17388,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "deerling",
@@ -16355,7 +17415,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -16687,7 +17748,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venipede",
@@ -16712,7 +17774,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "patrat",
@@ -16738,7 +17801,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "surskit",
@@ -16764,7 +17828,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venonat",
@@ -16789,7 +17854,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "poliwhirl",
@@ -16815,7 +17881,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "carnivine",
@@ -16842,7 +17909,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "basculin",
@@ -16867,7 +17935,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "basculin",
@@ -16892,7 +17961,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ekans",
@@ -16918,7 +17988,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanma",
@@ -16943,7 +18014,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skiddo",
@@ -16969,7 +18041,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tangela",
@@ -16996,7 +18069,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swellow",
@@ -17022,7 +18096,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "goomy",
@@ -17048,7 +18123,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grimer",
@@ -17074,7 +18150,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weepinbell",
@@ -17100,7 +18177,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "corphish",
@@ -17127,7 +18205,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pancham",
@@ -17153,7 +18232,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanmega",
@@ -17178,7 +18258,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kecleon",
@@ -17204,7 +18285,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "whirlipede",
@@ -17230,7 +18312,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ponyta",
@@ -17256,7 +18339,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "watchog",
@@ -17282,7 +18366,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pumpkaboo",
@@ -17309,7 +18394,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pumpkaboo",
@@ -17336,7 +18422,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pumpkaboo",
@@ -17363,7 +18450,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pumpkaboo",
@@ -17390,7 +18478,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "axew",
@@ -17415,7 +18504,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scyther",
@@ -17441,7 +18531,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "impidimp",
@@ -17467,7 +18558,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "venomoth",
@@ -17493,7 +18585,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "masquerain",
@@ -17519,7 +18612,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -17860,7 +18954,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "onix",
@@ -17886,7 +18981,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "aron",
@@ -17912,7 +19008,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nosepass",
@@ -17938,7 +19035,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grimer",
@@ -17964,7 +19062,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golbat",
@@ -17990,7 +19089,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tinkatink",
@@ -18016,7 +19116,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "diglett",
@@ -18041,7 +19142,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dugtrio",
@@ -18067,7 +19169,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lairon",
@@ -18094,6 +19197,80 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_blue",
+              "rate": 10
+            },
+            {
+              "id": "gummi_black",
+              "rate": 10
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 10
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 10
+            },
+            {
+              "id": "gummi_green",
+              "rate": 10
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 10
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 10
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 10
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 10
+            },
+            {
+              "id": "gummi_red",
+              "rate": 10
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 10
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 10
+            },
+            {
+              "id": "gummi_white",
+              "rate": 10
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 10
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 10
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 10
+            }
           ]
         },
         {
@@ -18119,7 +19296,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magnemite",
@@ -18145,7 +19323,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "probopass",
@@ -18170,7 +19349,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "togedemaru",
@@ -18196,7 +19376,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grimer",
@@ -18222,7 +19403,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golbat",
@@ -18248,7 +19430,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lairon",
@@ -18275,6 +19458,80 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_blue",
+              "rate": 10
+            },
+            {
+              "id": "gummi_black",
+              "rate": 10
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 10
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 10
+            },
+            {
+              "id": "gummi_green",
+              "rate": 10
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 10
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 10
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 10
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 10
+            },
+            {
+              "id": "gummi_red",
+              "rate": 10
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 10
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 10
+            },
+            {
+              "id": "gummi_white",
+              "rate": 10
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 10
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 10
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 10
+            }
           ]
         }
       ],
@@ -18570,7 +19827,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -18595,7 +19853,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuppet",
@@ -18621,7 +19880,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vigoroth",
@@ -18648,7 +19908,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "staravia",
@@ -18675,7 +19936,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rhyhorn",
@@ -18700,7 +19962,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zangoose",
@@ -18726,7 +19989,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "misdreavus",
@@ -18753,7 +20017,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowth",
@@ -18779,7 +20044,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "watchog",
@@ -18806,7 +20072,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -18831,7 +20098,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -19409,7 +20677,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gloom",
@@ -19435,7 +20704,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cutiefly",
@@ -19461,7 +20731,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mime_jr",
@@ -19487,7 +20758,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "roselia",
@@ -19512,7 +20784,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bayleef",
@@ -19538,7 +20811,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lunatone",
@@ -19564,7 +20838,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19590,7 +20865,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19616,7 +20892,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19642,7 +20919,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19668,7 +20946,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19694,7 +20973,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "volbeat",
@@ -19720,7 +21000,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "illumise",
@@ -19746,7 +21027,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mr_mime",
@@ -19772,7 +21054,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "kirlia",
@@ -19798,7 +21081,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glameow",
@@ -19824,7 +21108,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drowzee",
@@ -19850,7 +21135,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wobbuffet",
@@ -19876,7 +21162,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lunatone",
@@ -19902,7 +21189,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19928,7 +21216,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19954,7 +21243,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -19980,7 +21270,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -20006,7 +21297,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "floette",
@@ -20032,7 +21324,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -20467,7 +21760,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "jumpluff",
@@ -20493,7 +21787,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "roselia",
@@ -20519,7 +21814,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "roselia",
@@ -20545,7 +21841,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "misdreavus",
@@ -20572,7 +21869,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "misdreavus",
@@ -20599,7 +21897,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mismagius",
@@ -20626,7 +21925,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "persian",
@@ -20653,6 +21953,16 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "held_flame_orb",
+              "rate": 100
+            },
+            {
+              "id": "held_ring_target",
+              "rate": 100
+            }
           ]
         },
         {
@@ -20680,7 +21990,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "croagunk",
@@ -20707,7 +22018,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "toxicroak",
@@ -20734,7 +22046,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "duskull",
@@ -20760,7 +22073,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "duskull",
@@ -20786,7 +22100,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seviper",
@@ -20812,7 +22127,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seviper",
@@ -20839,7 +22155,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zubat",
@@ -20866,7 +22183,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golbat",
@@ -20893,7 +22211,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -20919,7 +22238,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -20945,7 +22265,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "beedrill",
@@ -20971,7 +22292,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "butterfree",
@@ -20999,7 +22321,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "murkrow",
@@ -21025,7 +22348,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "murkrow",
@@ -21051,7 +22375,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "roserade",
@@ -21078,7 +22403,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lumineon",
@@ -21105,7 +22431,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dunsparce",
@@ -21132,7 +22459,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dunsparce",
@@ -21159,7 +22487,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hoothoot",
@@ -21186,7 +22515,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "noctowl",
@@ -21213,7 +22543,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -21525,7 +22856,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spinarak",
@@ -21552,7 +22884,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gastly",
@@ -21579,7 +22912,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dartrix",
@@ -21606,7 +22940,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "corphish",
@@ -21634,7 +22969,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "teddiursa",
@@ -21662,7 +22998,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scyther",
@@ -21689,7 +23026,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "loudred",
@@ -21716,7 +23054,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zangoose",
@@ -21743,7 +23082,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shedinja",
@@ -21770,7 +23110,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sneasel",
@@ -21797,7 +23138,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "raticate",
@@ -21825,7 +23167,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "spinda",
@@ -21853,6 +23196,20 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "held_trap_scarf",
+              "rate": 10
+            },
+            {
+              "id": "held_twist_band",
+              "rate": 10
+            },
+            {
+              "id": "held_metronome",
+              "rate": 10
+            }
           ]
         },
         {
@@ -21880,7 +23237,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hattrem",
@@ -21907,7 +23265,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ambipom",
@@ -21934,7 +23293,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "furret",
@@ -21961,7 +23321,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "growlithe",
@@ -21988,7 +23349,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "braixen",
@@ -22015,7 +23377,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "haunter",
@@ -22042,7 +23405,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hypno",
@@ -22069,7 +23433,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "crawdaunt",
@@ -22097,7 +23462,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "parasect",
@@ -22126,7 +23492,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -22505,7 +23872,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "qwilfish",
@@ -22531,7 +23899,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "makuhita",
@@ -22557,7 +23926,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "honedge",
@@ -22583,7 +23953,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzor",
@@ -22609,7 +23980,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shellos",
@@ -22635,7 +24007,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "goldeen",
@@ -22661,7 +24034,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "seel",
@@ -22687,7 +24061,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mantyke",
@@ -22713,7 +24088,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "horsea",
@@ -22739,7 +24115,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "carvanha",
@@ -22765,7 +24142,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "corphish",
@@ -22791,7 +24169,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "tentacool",
@@ -22817,7 +24196,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "corsola",
@@ -22844,7 +24224,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "chinchou",
@@ -22870,7 +24251,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mantine",
@@ -22896,7 +24278,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wailmer",
@@ -22922,7 +24305,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "huntail",
@@ -22949,7 +24333,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gorebyss",
@@ -22976,7 +24361,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dhelmise",
@@ -23003,7 +24389,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "phione",
@@ -23029,7 +24416,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -23404,7 +24792,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rockruff",
@@ -23430,7 +24819,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "marowak",
@@ -23455,7 +24845,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hippopotas",
@@ -23481,7 +24872,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "fearow",
@@ -23507,7 +24899,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandslash",
@@ -23533,7 +24926,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cacnea",
@@ -23559,7 +24953,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skorupi",
@@ -23585,7 +24980,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "torkoal",
@@ -23611,7 +25007,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "arbok",
@@ -23638,7 +25035,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "thievul",
@@ -23664,7 +25062,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "trapinch",
@@ -23690,7 +25089,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scraggy",
@@ -23716,7 +25116,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gible",
@@ -23742,7 +25143,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rockruff",
@@ -23768,7 +25170,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lycanroc",
@@ -23794,7 +25197,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "lycanroc",
@@ -23820,7 +25224,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -23883,7 +25288,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "noibat",
@@ -23909,7 +25315,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "diglett",
@@ -23935,7 +25342,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "paras",
@@ -23961,7 +25369,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "numel",
@@ -23986,7 +25395,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "elekid",
@@ -24012,7 +25422,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "croagunk",
@@ -24038,7 +25449,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "psyduck",
@@ -24064,7 +25476,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "stunky",
@@ -24090,7 +25503,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pignite",
@@ -24115,7 +25529,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "woobat",
@@ -24141,7 +25556,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ferroseed",
@@ -24167,7 +25583,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowth",
@@ -24192,7 +25609,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cubone",
@@ -24218,7 +25636,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glimmet",
@@ -24244,7 +25663,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golduck",
@@ -24271,7 +25691,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "persian",
@@ -24297,7 +25718,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hariyama",
@@ -24324,7 +25746,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "parasect",
@@ -24351,7 +25774,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "whiscash",
@@ -24378,7 +25802,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "druddigon",
@@ -24404,7 +25829,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "electabuzz",
@@ -24430,7 +25856,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magmar",
@@ -24456,7 +25883,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dugtrio",
@@ -24482,7 +25910,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swoobat",
@@ -24508,7 +25937,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glimmora",
@@ -24535,7 +25965,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "klefki",
@@ -24561,7 +25992,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wobbuffet",
@@ -24589,7 +26021,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drampa",
@@ -24615,7 +26048,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ferrothorn",
@@ -24642,7 +26076,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidorino",
@@ -24669,7 +26104,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidorina",
@@ -24696,7 +26132,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoking",
@@ -24722,7 +26159,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nidoqueen",
@@ -24748,7 +26186,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "camerupt",
@@ -24774,7 +26213,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magmortar",
@@ -24800,7 +26240,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "emboar",
@@ -24826,7 +26267,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magcargo",
@@ -24852,7 +26294,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "marowak",
@@ -24878,7 +26321,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -25271,7 +26715,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "plusle",
@@ -25298,7 +26743,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "minun",
@@ -25325,7 +26771,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magnemite",
@@ -25351,7 +26798,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "raichu",
@@ -25376,7 +26824,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "voltorb",
@@ -25402,7 +26851,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hitmonchan",
@@ -25428,7 +26878,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "geodude",
@@ -25454,7 +26905,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "loudred",
@@ -25480,7 +26932,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hariyama",
@@ -25506,7 +26959,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -26216,7 +27670,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "braixen",
@@ -26242,7 +27697,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meditite",
@@ -26268,7 +27724,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ariados",
@@ -26294,7 +27751,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "larvesta",
@@ -26321,7 +27779,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gothorita",
@@ -26347,7 +27806,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wobbuffet",
@@ -26374,7 +27834,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shuppet",
@@ -26400,7 +27861,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "solrock",
@@ -26427,7 +27889,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowstic",
@@ -26453,7 +27916,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "meowstic",
@@ -26479,7 +27943,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzong",
@@ -26505,7 +27970,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "electrode",
@@ -26532,7 +27998,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "claydol",
@@ -26559,7 +28026,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "banette",
@@ -26585,7 +28053,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gothitelle",
@@ -26611,7 +28080,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "delphox",
@@ -26638,7 +28108,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -26960,7 +28431,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "koffing",
@@ -26986,7 +28458,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pawniard",
@@ -27012,7 +28485,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -27038,7 +28512,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scrafty",
@@ -27064,7 +28539,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mightyena",
@@ -27090,7 +28566,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninetales",
@@ -27116,7 +28593,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sableye",
@@ -27142,7 +28620,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "masquerain",
@@ -27168,7 +28647,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "graveler",
@@ -27193,7 +28673,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grumpig",
@@ -27221,6 +28702,12 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "loot_pearl",
+              "rate": 10
+            }
           ]
         },
         {
@@ -27247,7 +28734,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -27274,6 +28762,12 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_black",
+              "rate": 10
+            }
           ]
         },
         {
@@ -27300,7 +28794,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pawniard",
@@ -27326,7 +28821,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "masquerain",
@@ -27352,7 +28848,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "masquerain",
@@ -27379,6 +28876,12 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_green",
+              "rate": 10
+            }
           ]
         },
         {
@@ -27405,7 +28908,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "grumpig",
@@ -27432,6 +28936,12 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "loot_pearl",
+              "rate": 10
+            }
           ]
         },
         {
@@ -27460,6 +28970,28 @@
           ],
           "movesOffStartAt": [
             3
+          ],
+          "itemSpawn": [
+            {
+              "id": "held_toxic_orb",
+              "rate": 100
+            },
+            {
+              "id": "held_flame_orb",
+              "rate": 100
+            },
+            {
+              "id": "held_iron_ball",
+              "rate": 100
+            },
+            {
+              "id": "held_ring_target",
+              "rate": 100
+            },
+            {
+              "id": "held_choice_scarf",
+              "rate": 100
+            }
           ]
         },
         {
@@ -27488,7 +29020,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -27901,7 +29434,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rufflet",
@@ -27927,7 +29461,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pachirisu",
@@ -27953,7 +29488,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandshrew",
@@ -27979,7 +29515,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vulpix",
@@ -28005,7 +29542,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "delibird",
@@ -28030,7 +29568,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glameow",
@@ -28056,7 +29595,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mienfoo",
@@ -28082,7 +29622,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "wobbuffet",
@@ -28110,7 +29651,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "cryogonal",
@@ -28136,7 +29678,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mawile",
@@ -28163,7 +29706,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzong",
@@ -28190,7 +29734,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "slaking",
@@ -28217,7 +29762,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sealeo",
@@ -28244,7 +29790,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "stoutland",
@@ -28272,7 +29819,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "empoleon",
@@ -28298,7 +29846,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "probopass",
@@ -28325,7 +29874,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandslash",
@@ -28351,7 +29901,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninetales",
@@ -28377,7 +29928,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "claydol",
@@ -28404,7 +29956,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hitmontop",
@@ -28431,7 +29984,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glalie",
@@ -28458,7 +30012,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "delibird",
@@ -28483,7 +30038,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "annihilape",
@@ -28509,7 +30065,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "zoroark",
@@ -28537,7 +30094,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "crabominable",
@@ -28563,7 +30121,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mamoswine",
@@ -28590,7 +30149,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -29389,7 +30949,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "piloswine",
@@ -29415,7 +30976,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "jynx",
@@ -29442,7 +31004,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snorunt",
@@ -29467,7 +31030,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "frosmoth",
@@ -29493,7 +31057,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vanillish",
@@ -29520,7 +31085,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "furret",
@@ -29547,7 +31113,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "altaria",
@@ -29572,7 +31139,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snover",
@@ -29598,7 +31166,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "azumarill",
@@ -29624,7 +31193,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "vigoroth",
@@ -29650,7 +31220,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "hitmonlee",
@@ -29676,7 +31247,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "fearow",
@@ -29702,7 +31274,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golduck",
@@ -29729,7 +31302,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninetales",
@@ -29755,7 +31329,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "abomasnow",
@@ -29781,7 +31356,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "altaria",
@@ -29806,7 +31382,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "piloswine",
@@ -29832,7 +31409,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "eiscue",
@@ -29858,7 +31436,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "azumarill",
@@ -29885,7 +31464,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -30333,7 +31913,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "snorunt",
@@ -30360,7 +31941,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "pupitar",
@@ -30387,7 +31969,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "piloswine",
@@ -30415,7 +31998,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "graveler",
@@ -30442,7 +32026,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "yanmega",
@@ -30468,7 +32053,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "duskull",
@@ -30495,7 +32081,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drampa",
@@ -30522,7 +32109,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shelgon",
@@ -30549,7 +32137,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "nuzleaf",
@@ -30576,7 +32165,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "bronzong",
@@ -30603,7 +32193,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "ninjask",
@@ -30630,7 +32221,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "weavile",
@@ -30657,7 +32249,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dunsparce",
@@ -30685,7 +32278,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dusclops",
@@ -30712,7 +32306,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "shiftry",
@@ -30739,7 +32334,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swampert",
@@ -30765,7 +32361,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "dugtrio",
@@ -30792,7 +32389,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sandslash",
@@ -30819,7 +32417,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "froslass",
@@ -30846,7 +32445,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "glalie",
@@ -30874,7 +32474,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],
@@ -31254,7 +32855,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "skarmory",
@@ -31281,7 +32883,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "staraptor",
@@ -31308,7 +32911,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mamoswine",
@@ -31336,6 +32940,84 @@
           ],
           "movesOffStartAt": [
             2
+          ],
+          "itemSpawn": [
+            {
+              "id": "gummi_wonder",
+              "rate": 10
+            },
+            {
+              "id": "gummi_blue",
+              "rate": 10
+            },
+            {
+              "id": "gummi_black",
+              "rate": 10
+            },
+            {
+              "id": "gummi_clear",
+              "rate": 10
+            },
+            {
+              "id": "gummi_grass",
+              "rate": 10
+            },
+            {
+              "id": "gummi_green",
+              "rate": 10
+            },
+            {
+              "id": "gummi_brown",
+              "rate": 10
+            },
+            {
+              "id": "gummi_orange",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gold",
+              "rate": 10
+            },
+            {
+              "id": "gummi_pink",
+              "rate": 10
+            },
+            {
+              "id": "gummi_purple",
+              "rate": 10
+            },
+            {
+              "id": "gummi_red",
+              "rate": 10
+            },
+            {
+              "id": "gummi_royal",
+              "rate": 10
+            },
+            {
+              "id": "gummi_silver",
+              "rate": 10
+            },
+            {
+              "id": "gummi_white",
+              "rate": 10
+            },
+            {
+              "id": "gummi_yellow",
+              "rate": 10
+            },
+            {
+              "id": "gummi_sky",
+              "rate": 10
+            },
+            {
+              "id": "gummi_gray",
+              "rate": 10
+            },
+            {
+              "id": "gummi_magenta",
+              "rate": 10
+            }
           ]
         },
         {
@@ -31363,7 +33045,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "absol",
@@ -31390,7 +33073,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "florges",
@@ -31417,7 +33101,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "machamp",
@@ -31443,7 +33128,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "golem",
@@ -31470,7 +33156,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "swalot",
@@ -31497,7 +33184,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drapion",
@@ -31524,7 +33212,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magnezone",
@@ -31551,7 +33240,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "flygon",
@@ -31578,7 +33268,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "mismagius",
@@ -31605,7 +33296,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "exploud",
@@ -31635,6 +33327,32 @@
           ],
           "movesOffStartAt": [
             4
+          ],
+          "itemSpawn": [
+            {
+              "id": "boost_hp_up",
+              "rate": 10
+            },
+            {
+              "id": "boost_protein",
+              "rate": 10
+            },
+            {
+              "id": "boost_iron",
+              "rate": 10
+            },
+            {
+              "id": "boost_calcium",
+              "rate": 10
+            },
+            {
+              "id": "boost_zinc",
+              "rate": 10
+            },
+            {
+              "id": "boost_carbos",
+              "rate": 10
+            }
           ]
         },
         {
@@ -31663,7 +33381,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "starmie",
@@ -31691,7 +33410,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gallade",
@@ -31720,7 +33440,8 @@
           ],
           "movesOffStartAt": [
             4
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "gardevoir",
@@ -31748,7 +33469,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "steelix",
@@ -31775,7 +33497,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "sunflora",
@@ -31802,7 +33525,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "azumarill",
@@ -31829,7 +33553,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "electivire",
@@ -31856,7 +33581,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "magmortar",
@@ -31882,7 +33608,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "raichu",
@@ -31908,7 +33635,8 @@
           ],
           "movesOffStartAt": [
             1
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "clefable",
@@ -31935,7 +33663,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "eiscue",
@@ -31962,7 +33691,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "drifblim",
@@ -31989,7 +33719,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "noivern",
@@ -32016,7 +33747,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "scizor",
@@ -32044,7 +33776,8 @@
           ],
           "movesOffStartAt": [
             3
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "rhyperior",
@@ -32072,7 +33805,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "serperior",
@@ -32099,7 +33833,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "serperior",
@@ -32126,7 +33861,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "serperior",
@@ -32153,7 +33889,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "serperior",
@@ -32180,7 +33917,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "emboar",
@@ -32207,7 +33945,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "emboar",
@@ -32234,7 +33973,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "emboar",
@@ -32261,7 +34001,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "emboar",
@@ -32288,7 +34029,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "samurott",
@@ -32315,7 +34057,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "samurott",
@@ -32342,7 +34085,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "samurott",
@@ -32369,7 +34113,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         },
         {
           "especie": "samurott",
@@ -32397,7 +34142,8 @@
           ],
           "movesOffStartAt": [
             2
-          ]
+          ],
+          "itemSpawn": null
         }
       ],
       "especificos": [],

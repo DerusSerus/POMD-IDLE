@@ -127,8 +127,9 @@ class RespawnInimigos {
  const especif = (escolha && Array.isArray(escolha.specifiedSkills) && escolha.specifiedSkills.length) ? escolha.specifiedSkills.map(Number) : null;
  const instr = (escolha && typeof escolha.intrinsic === 'string' && escolha.intrinsic.trim()) ? escolha.intrinsic.trim().toLowerCase() : null;
  const feats = (escolha && Array.isArray(escolha.spawnFeatures) && escolha.spawnFeatures.length) ? escolha.spawnFeatures.map(String) : null;
+ const spawnItens = (escolha && Array.isArray(escolha.itemSpawn) && escolha.itemSpawn.length) ? escolha.itemSpawn.map(it => ({ id: String(it && it.id), rate: Number(it && it.rate) || 0 })) : null;
  if (window.DevSandbox) {
- await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao, nivelEscolha, especif, instr, feats);
+ await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao, nivelEscolha, especif, instr, feats, spawnItens);
  }
  if (window.hud) {
  window.hud.enviarMensagemLog(

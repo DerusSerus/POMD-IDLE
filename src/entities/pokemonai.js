@@ -468,11 +468,40 @@ class FindItemPlan {
  }
 }
 
-// ThiefPlan (thief.json): variaÃ§Ã£o do FindItemPlan; sem inventÃ¡rio/bolsa de
-// inimigo no motor, usa a mesma mecÃ¢nica (apropria-se do item mais prÃ³ximo).
-class ThiefPlan extends FindItemPlan {
- constructor() { super({ includeMoney: false }); }
+// ThiefPlan (thief.json - transcri�ao fiel de ThiefPlan.cs/AvoidPlan.cs/DumbAvoid):
+// o ladrao segura um item e FOGE somando a distancia^2 a todos os inimigos vistos;
+// escolhe a direcao que maximiza o total; encurralado, fica parado (AbortIfCornered).
+// Visibilidade canonica: GetSeenCharacters -> LoS Bresenham (substituicao equivalente do nosso motor).
+class ThiefPlan {
+  constructor(config = {}) {
+    this.factor = config && config.factor != null ? Number(config.factor) : 0;
+  }
+  executar(ator, alvo, ai) {
+    if (!ator || ator.estaMorrendo || !window.dungeon) return null;
+    if (!ator.equipadoItem) return null; // sem item: nenhuma fuga a executar
+    const foes = [];
+    const linhaDeVisao = (x1, y1, x2, y2) => (typeof _temLinhaDeVisao === 'function' ? _temLinhaDeVisao(window.dungeon, x1, y1, x2, y2) : true);
+    const considera = (ent) => { if (ent && !ent.estaMorrendo && linhaDeVisao(ator.gridX, ator.gridY, ent.gridX, ent.gridY)) foes.push(ent); };
+    if (window.player && !window.player.estaMorrendo) considera(window.player);
+    for (const al of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) considera(al);
+    if (foes.length === 0) return null; // ninguem nos vigiando: sem fuga
+    let melhor = { dist: -1, dir: null };
+    let alternativas = [];
+    for (const dir of DIRECOES_PMD) {
+      const nx = ator.gridX + dir.x;
+      const ny = ator.gridY + dir.y;
+      if (typeof window.dungeon.verificarChaoCaminhavel === 'function' && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+      let d = 0;
+      for (const f of foes) { const dx = nx - f.gridX; const dy = ny - f.gridY; d += dx * dx + dy * dy; }
+      if (d > melhor.dist) { melhor = { dist: d, dir }; alternativas = [dir]; }
+      else if (d === melhor.dist) { alternativas.push(dir); }
+    }
+    if (alternativas.length === 0) return null; // sem direcao viavel (AbortIfCornered)
+    const escolhido = alternativas[Math.floor(Math.random() * alternativas.length)];
+    return { tipo: "MOVE", x: ator.gridX + escolhido.x, y: ator.gridY + escolhido.y, dx: escolhido.x, dy: escolhido.y };
+  }
 }
+
 
 // =========================================================================
 // TÃTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)

@@ -128,6 +128,19 @@ constructor() {
  return null;
  }
 
+ // Dropa um item num SQM especifico (ex.: NPC morto larga o item equipado).
+ // O item fica no chao como qualquer outro (coletavel pelo lider pisar na casa).
+ largarItemNoChao(x, y, id) {
+ if (!id || !window.dungeon) return false;
+ const gx = Math.trunc(Number(x));
+ const gy = Math.trunc(Number(y));
+ if (!window.dungeon.isChao(gx, gy)) return false; // SQM de parede/escada: nao dropa em lugar impossivel
+ const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+ const item = { id: String(id), sprite: (db && db.sprite) || '', x: gx, y: gy, gridX: gx, gridY: gy };
+ this.itens.push(item);
+ return true;
+ }
+
  obterCapacidadeBolsa() {
  const cap = Number(window.capacidadeBolsa);
  if (Number.isFinite(cap) && cap > 0) return Math.floor(cap);
@@ -197,7 +210,7 @@ constructor() {
  _tileLivreParaItem(x, y) {
  if (!window.dungeon) return false;
  if (!window.dungeon.isChao(x, y)) return false;
- // Evita escada e tiles ocupados por atores (lÃ­deres, inimigos)
+ // Evita escada e tiles ocupados por atores (líderes, inimigos)
  if (typeof window.dungeon.ehEscada === "function" && window.dungeon.ehEscada(x, y)) return false;
  if (window.dungeon.obterAtorEm(x, y)) return false;
  if (Array.isArray(window.listaInimigos) && window.listaInimigos.some(e => e && e.gridX === x && e.gridY === y && !e.estaMorrendo)) return false;

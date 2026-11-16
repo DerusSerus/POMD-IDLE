@@ -27,6 +27,22 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Validado no browser: inimigos do povoarAndar e spawns por DevTool nascem com PP pela metade (Peck 24->12, Leer 16->8, Tackle 22->11, String Shot 16->8) e fullness 35
 - Cache-bust: entidades.js, dev.js, respawn.js em jogo.html
 
+### Adicionado (2026-11-17) - Item inicial de NPC + drop ao morrer + ThiefPlan canonico + Intrinsic/abilities do lider
+- MobSpawnItem DO SPAWN canonico: data/zone_spawns.json regenerado com itemSpawn (25 entradas, 829 ao todo com 0 erro): criaturas gen 1 com sprite ativo que nascem com item - Farfetch'd, Persian, Charizard, Weezing, Magneton, Abra (TM), etc. Peso por "Rate" canonico
+- InimigoSelvagem: campo equipadoItem (sorteio ponderado por Rate no spawn). Ao morrer, o NPC larga o item no SQM (largarItemNoChao em itensChao.js) + log "<b>X</b> derrubou Y!"
+- ThiefPlan canonico: transcrito de ThiefPlan.cs/AvoidPlan.cs/DumbAvoid: o ladrao com item foge somando a distancia^2 a todos os inimigos vistos (jogador+aliados, visiveis por LoS Bresenham); encurralado, fica parado (AbortIfCornered)
+- Lider com Intrinsic natural da especie (Data/Monster/<name>.json Intrinsic1): Bulbasaur=overgrow, Charmander=blaze, Squirtle=torrent, Cyndaquil=blaze, Pikachu=static
+- Novo src/combat/abilities.js: hooks canonicos (Active/Intrinsic) implementados:
+  * PinchEvent (Overgrow/Blaze/Torrent, HP <= MaxHP/4): x2 em golpes do tipo (integral no calcularDanoFinal)
+  * Tinted Lens (MultiplyEffectiveEvent Reverse): se a efetividade seria < 1, x(3/2)
+  * No Guard (SureShotEvent antes/depois do golpe): ambos acertem sempre (calcularPrecisaoEfetiva -> 101)
+  * Sturdy (FullEndureEvent): o golpe nao derruba abaixo de 1 HP (confere antes da vida ser reduzida)
+  * AFTERBEINGHIT de contato (o alvo e quem recebe): static (35% paralyze), poison_point (35% poison), tangling_hair (50% -1 Spe), effect_spore (sleep/paralyze/poison) - checado em receberDano; so dispara em golpe fisico de contato (category=1)
+- Hook "opcoes.atacante + opcoes.contact" em Personagem.receberDano para AfterBeingHit contatos
+- Validado no browser: Persian spawnado com held_toxic_orb larga no SQM ao morrer; ThiefPlan decide MOVE para longe do jogador; Overgrow com HP=1: pinchGolpe retorna 2 (e 1 com HP cheio); Sturdy segura em 1 HP com receberDano(15) ; Static infligiu paralyze em ~30% das 60 tentativas
+- Nao implementados ainda (mantem-se no roadmap): cute_charm (sem status in_love), infiltrator, natural_cure, regenerator, dry_skin, fur_coat, slush_rush, galvanize, sand_veil (sem sandstorm), arena_trap, neutralizing_gas, soundproof, hustle, compound_eyes, skill_link, keen_eye, defiant, levitate, lightning_rod, flash_fire, unnerve, sturdy em outras vias (wilds etc.)
+- Cache-bust: entidades.js, player.js, pokemonai.js, SkillLogic.js, combate.js, itensChao.js, respawn.js, dev.js, abilities.js (novo) em jogo.html
+
 ### Corrigido (2026-11-17) - SpriteCollab local sincronizado com o AnimData.xml (0 PNG faltante; 2604 arquivos restaurados do upstream)
 - Os 404 do console (Charge/Rotate/Strike/Punch/Kick/Hover-Anim/Shadow/Offsets) ocorriam porque a copia local do SpriteCollab estava incompleta: declarava no credits.txt/AnimData.xml poses cujos PNGs nunca foram baixados para o projeto
 - Sincronizacao a partir do upstream PMDCollab/SpriteCollab (raw), cobrindo as 151 pastas (gen 1): 2049 PNGs baixados a partir dos credits.txt locais + 555 declaracoes no AnimData.xml local que tambem faltavam (Special0, DeepBreath, Eat, Hover etc.)

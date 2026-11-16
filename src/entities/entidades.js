@@ -214,7 +214,17 @@ class Personagem {
         // Biding acumula o dano recebido (can�nico AfterBeingHits -> BideEvent)
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
         this.registrarDanoRecebido(aplicado);
+        // Sturdy (canonico FullEndureEvent): nao deixa um golpe reduzir o HP abaixo de 1
+        if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.sturdySegura === 'function') {
+            if (window.abilities.sturdySegura(this, this._hpAtualDe(this), aplicado)) {
+                aplicado = Math.max(0, this._hpAtualDe(this) - 1);
+            }
+        }
         this._setHP(this, this._hpAtualDe(this) - aplicado);
+        // AfterBeingHit canonico (Static/Poison Point/etc.): contato fisico + contagem
+        if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.afterBeingHit === 'function' && opcoes && opcoes.atacante) {
+            try { window.abilities.afterBeingHit(this, opcoes.atacante, { contact: opcoes.contact !== false }); } catch (_) {}
+        }
         // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
         try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
         // N�mero flutuante de dano sobre a cabe�a (vermelho)
@@ -256,6 +266,19 @@ class Personagem {
         this.estaAndando = false;
         this.alturaVoo = 0;
         this._investida = null;
+        // MobSpawnItem: o monstro dropa o item que segurava ao morrer (canônico: NPC morto = loot)
+        if (this.ehInimigo === true && this.equipadoItem) {
+            try {
+                if (typeof window !== 'undefined' && window.itensChaoManager && typeof window.itensChaoManager.largarItemNoChao === 'function') {
+                    const dropou = window.itensChaoManager.largarItemNoChao(this.gridX, this.gridY, this.equipadoItem);
+                    if (dropou && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+                        const db = (window.ITENS_PMDO && window.ITENS_PMDO[this.equipadoItem]) || null;
+                        const nomeItem = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || this.equipadoItem) : this.equipadoItem;
+                        window.hud.enviarMensagemLog(` <b>${this.nome}</b> derrubou <b>${nomeItem}</b>!`);
+                    }
+                }
+            } catch (_) {}
+        }
         // EXP ao abater: quando um INIMIGO cai, o líder ganha a expYield dele
         if (this.ehInimigo === true && typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
             const xp = Math.max(0, Number(this.expYield) || 10);
@@ -843,8 +866,9 @@ class Personagem {
         }
 
         // Aplica o dano (pontua????o real)
+        const contatoFisico = acertou && fichaPendente && Number(fichaPendente.category) === 1;
         if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
-            try { t.receberDano(danoEndure); } catch (_) {}
+            try { t.receberDano(danoEndure, { atacante: this, contact: contatoFisico }); } catch (_) {}
             // acumula o dano realmente causado (canonico AfterBeingHits -> HPDrainEvent etc.)
             pend._danosTotais = (Number(pend._danosTotais) || 0) + danoEndure;
         }
@@ -1115,7 +1139,7 @@ class Personagem {
  }
 
 class InimigoSelvagem extends Personagem {
-    constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills, intrinsic, spawnFeatures) {
+    constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills, intrinsic, spawnFeatures, itemSpawn) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
         this.nivel = Math.max(1, Number(nivel) || 1);
@@ -1142,6 +1166,23 @@ class InimigoSelvagem extends Personagem {
             ? spawnFeatures.map(String)
             : [];
         this.fullness = this.spawnFeatures.includes('MobSpawnWeak') ? 35 : null;
+        // MobSpawnItem canonico (dump): o monstro nasce com um item sorteado,
+        // pesado pela taxa "Rate" de cada entrada. Guardamos o item equipado em
+        // this.equipadoItem (ID do POMD IDLE; os ids do dump coincidem). Ao morrer,
+        // o NPC dropa o item no SQM (ver morrer()).
+        this.equipadoItem = null;
+        if (Array.isArray(itemSpawn) && itemSpawn.length) {
+            let total = 0;
+            for (const it of itemSpawn) { const r = Number(it && it.rate); total += (Number.isFinite(r) && r > 0) ? r : 0; }
+            let sorteio = Math.random() * total;
+            for (const it of itemSpawn) {
+                const r = Number(it && it.rate) || 0;
+                if (r <= 0) continue;
+                sorteio -= r;
+                if (sorteio <= 0 && it.id) { this.equipadoItem = String(it.id); break; }
+            }
+            if (!this.equipadoItem && itemSpawn.length) this.equipadoItem = String(itemSpawn[0].id || '') || null;
+        }
         // Marca de "foi alvo de um ataque" (PMDO: StatusIndex last_targeted_by).
         // Usada pelo WaitUntilAttackedPlan (weird_tree): sÃ³ revida apÃ³s ser atingido.
         this.foiAlvejado = false;

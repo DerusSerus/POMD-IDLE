@@ -193,6 +193,8 @@ class SkillLogicEngine {
  atkFisicoUsuario: atacante.atkFisicoUsuario,
  atkMagicoUsuario: atacante.atkMagicoUsuario,
  tiposAtacante: this._tiposDoCombatente(atacante),
+ intrinsicAtacante: String(atacante && atacante.intrinsic || '').toLowerCase(),
+ atacanteRef: atacante,
  estagioAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'atk') : 0,
  estagioSpAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'spAtk') : 0,
  tipo1Alvo: this._tipoPrincipal(alvo),
@@ -247,6 +249,10 @@ class SkillLogicEngine {
  calcularPrecisaoEfetiva(atacante, alvo, ficha) {
  const id = Number((ficha && ficha.id) != null ? ficha.id : -1);
  if (id === 0) return 101; // Attack basico: sempre acerta
+ // No Guard (canônico SureShotEvent, BeforeHittings/BeforeBeingHits): ambos acertam sempre
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) {
+ return 101;
+ }
  if (id >= 0 && typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.modificadorAccuracy === 'function') {
  const clima = window.climaEngine.modificadorAccuracy(id);
  if (clima === -1) return 101; // SetAccuracyEvent Accuracy = -1 (acerto certo)
