@@ -221,6 +221,24 @@ class AIChoiceEngine {
         } catch (_) { return 1; }
     }
 
+    // True se o ator possui alguma move de DANO DIRETO (Category != 3 e BP > 0)
+    // distribuida no ataque do alvo com range suficiente
+    static canAttackTarget(ator, alvo) {
+        if (!ator || !alvo) return false;
+        const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+            .filter(e => e !== null && e !== undefined).map(Number);
+        const dist = AIChoiceEngine.distancia(ator, alvo);
+        for (const id of equipadas) {
+            const ficha = AIChoiceEngine._ficha(id);
+            if (!ficha) continue;
+            const cat = AIChoiceEngine._catCode(ficha);
+            const bp = Number(ficha.basePower) || 0;
+            const range = Math.max(1, Number(ficha.range) || 1);
+            if (cat !== AIChoiceEngine.CATEGORIA_STATUS && bp > 0 && range >= dist) return true;
+        }
+        return false;
+    }
+
     static _ficha(id) {
         if (typeof id === 'number' && id === 0) {
             // Attack básico (id 0): Physical, BP 30, hitRate 90, range 1

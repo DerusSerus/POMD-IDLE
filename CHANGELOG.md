@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Spearow e inimigos sem dano a distancia nunca avancam
+- BUG: Spearow (e similares) nao tem move ofensiva direta alcancavel a >1 SQM; WanderNormal RandomAttack escolhia so as duas moves de debuff (Growl/Leer), que nao matam, e o monstro nunca avancava em direcao ao lider - parado para sempre usando debuffs
+- Solucao: o AttackFoesPlan agora checa, antes de atacar, se o ator tem alguma move de DANO DIRETO (Category != 3 e BP > 0) dentro do alcance do alvo - se nao tiver, retorna null (caindo para MOVE) e o ator caminha ate entrar no range
+- Validado no browser: Spearow em dist 3 -> 2 -> 1 -> ataca com Peck (BICADA/id 64), lider perde HPate cair para 0
+- Cache-bust: aiChoices.js, pokemonai.js em jogo.html.
+
 ### Adicionado (2026-11-17) - IA: FillRangeTargets (canonico, posicao de ataque por tile)
 - AIRangeCalculator adicionado em aiChoices.js: FillRangeTargets calcula os tiles a partir dos quais o ator alcancaria o alvo (expande pelas 8 direcoes X _range da move; pondera peso pela distancia do tile); bestAttackTile devolve a melhor escolha de tile (de Approach, escolhe 1a ou 2a escolha para fechar a Linha/Atacar a seguir) - o Caterpie nao anda pra qualquer lado, agora escolhe posicoes com fallback approach corretamente.
 - Integracao no AttackFoesPlan: Approach/Close usable antes de fallback chase; se o alvo nao esta em reta, o inimigo busca o tile de ataque com maior peso (ate posicionar para observar).

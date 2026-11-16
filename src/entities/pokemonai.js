@@ -162,6 +162,17 @@ class AttackFoesPlan {
    return null;
   }
 
+  // Sem move ofensivo direta ao alcance do alvo: NAO ataca spam de debuffs que nunca termina.
+  // Deixa o plano continuar para o passo de aproximacao (MOVE) ate entrar no range da move direta.
+  const temMoveOfensiva = AIChoiceEngine.canAttackTarget(ator, alvo);
+  if (!temMoveOfensiva) {
+   // Aproximacao direta; usa posicionamento (nao topa ataque)
+   const passoAp = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
+   if (passoAp) {
+    return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy };
+   }
+   return null;
+  }
   // Tenta usar move (com os range/alinhamento canonicos) antes de se mover
   const choiceAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo))
    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
