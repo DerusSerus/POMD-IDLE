@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Morte no mapa replica CharAnimDefeated (PMDO/RogueEssence)
+- **`src/entities/entidades.js`** (_atualizarMorte): substituido o fade linear de opacidade pela regressao fiel do `CharAnimDefeated` de `RogueEssence/Dungeon/Characters/CharAnimation.cs`: pose travada no frame 0 (o FrameMethod padrao da classe e `zeroFrame`), tremor de 1px na direcao oposta a cada 10 ticks (`DivOf(10) % 2 == 0`), opacidade 128 (metade) apos 1/4 do AnimTime proprio da acao e remocao do mundo no fim (ator sai de `listaInimigos`/`listaAliados`; o lider e preservado). `AnimTime = 40` ticks. Verificado no browser: ticks avancam, opacidade 1 -> 0.502 -> 0, ator some da lista ao fim.
+- **`src/entities/entidades.js`** (morrer): cadeia de pose de morte agora prioriza `Hurt` (canonico: `CharAnimDefeated.AnimFrameType => HurtAction`), com fallback `Hurt -> Faint -> HitGround -> Idle` se a especie nao desenhar Hurt.
+- **`src/world/renderer.js`** (_obterGeometria): deslocamento de `_deathShakeX/_deathShakeY` (1px) aplicado apenas ao sprite (destX/destY), nunca a sombra/Y-sort - o movimento canonico desloca so o corpo.
+- **Referencia**: consulta ao codigo-fonte do RogueEssence (github.com/RogueCollab/RogueEssence, `master`, baixado e inspecionado); o PMDO original nao tem fonte aberta e o fade/piscar exato dele nao e documentado nos dumps locais. `CharAnimDefeated` e o comportamento canonico disponivel.
+- **Cache-bust**: `entidades.js` e `renderer.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Inimigos abatidos somem do campo
 - **`src/entities/entidades.js`** (_atualizarMorte, novo): `atualizarEAnimar` retornava cedo para atores mortos, entao os frames da pose de queda nunca avancavam - o cadaver ficava congelado em `Hurt` (ou na pose de fallback) para sempre, visivel no mapa. Agora a pose (Faint/HitGround/Hurt/Idle) toca ate o fim; depois o sprite esmaece gradualmente (~0.5s) e o ator e removido de `listaInimigos`/`listaAliados` (o lider `window.player` e preservado). Verificado no browser: Cadaver do Caterpie toca `Hurt`, esmaece e sai de `listaInimigos` (7 -> 6 mobs).
 - **Cache-bust**: `entidades.js` em `jogo.html`.

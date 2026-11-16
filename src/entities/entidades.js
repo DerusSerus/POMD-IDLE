@@ -239,11 +239,14 @@ class Personagem {
         if (this.estaMorrendo) return;
         this.estaMorrendo = true;
         this.dead = true;
+        // CharAnimDefeated: AnimTime proprio (independe do TotalTime do sprite)
+        this._deathTicks = 0;
+        this._deathTotal = 40;
         // Pose Faint (67) - KO canonico (can�nico `FaintAction`)
         // Fallback de pose (Caterpie nao desenha Faint; o renderer exibe placeholder amarelo se a pose nao existir)
-        let animMorte = 'Faint';
+        let animMorte = 'Hurt';
+        if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Faint']) ? 'Faint' : animMorte;
         if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['HitGround']) ? 'HitGround' : animMorte;
-        if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Hurt']) ? 'Hurt' : animMorte;
         if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Idle']) ? 'Idle' : animMorte;
         try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao(animMorte, { loop: false }); } catch (_) {}
         this.travadoNoAtaque = false;
@@ -958,28 +961,36 @@ class Personagem {
     }
 
     // Atualiza o estado da entidade a cada tick (movimento, anima????o, ataque pendente...)
-    // Morte do ator de campo (nao-lider): avanca a pose de queda (Faint/HitGround/Hurt),
-    // depois o sprite esmaece gradualmente e some do mapa (canonico: o cadaver nao persiste).
+    // Morte do ator de campo (nao-lider): replica CharAnimDefeated (RogueEssence,
+    // CharAnimation.cs): pose Hurt travada no frame 0 (o FrameMethod padrao da
+    // classe e zeroFrame), tremor de 1px na direcao oposta a cada 10 ticks,
+    // opacidade 128 (metade) apos 1/4 do AnimTime e remocao do mundo no fim.
+    // AnimTime e proprio da acao (nao depende do TotalTime do sprite).
     _atualizarMorte() {
         const a = this.currentAction;
-        if (a) {
-            a.actionTimeTicks += 1;
-            this.coluna = this._determinarFrame(a.grupo, a.actionTimeTicks, a.loop);
-            if (!a.loop && a.actionTimeTicks >= a.totalTimeTicks) this.animacaoConcluida = true;
-        }
-        if (!this.animacaoConcluida && a && !a.loop) {
-            return; // pose de queda ainda tocando
-        }
-        if (this._deathFadeTicks == null) this._deathFadeTicks = 0;
-        this._deathFadeTicks += 1;
-        const FADE = 30; // ~0.5s a 60fps
-        this.opacidadeVisual = Math.max(0, 1 - this._deathFadeTicks / FADE);
-        if (this.opacidadeVisual <= 0 && !this._removidoDoMundo) {
-            this._removidoDoMundo = true;
-            const LI = (typeof window !== 'undefined') ? window.listaInimigos : null;
-            const LA = (typeof window !== 'undefined') ? window.listaAliados : null;
-            let i = LI ? LI.indexOf(this) : -1; if (i >= 0) LI.splice(i, 1);
-            i = LA ? LA.indexOf(this) : -1; if (i >= 0) LA.splice(i, 1);
+        // Frame 0 travado (canonico: CharAnimDefeated nao sobrescreve FrameMethod -> zeroFrame)
+        if (a) this.coluna = 0;
+        if (this._deathTicks == null) this._deathTicks = 0;
+        this._deathTicks += 1;
+        this.animacaoConcluida = true; // nada mais interfere na pose durante a morte
+        const t = this._deathTicks;
+        const total = this._deathTotal || 40;
+        const v = (typeof this.vetorDoOlhar === 'function') ? this.vetorDoOlhar() : { dx: 0, dy: 1 };
+        const tremendo = Math.floor(t / 10) % 2 === 0;
+        this._deathShakeX = tremendo ? -Math.sign(v.dx || 0) : 0;
+        this._deathShakeY = tremendo ? -Math.sign(v.dy || 0) : 0;
+        this.opacidadeVisual = (t > total / 4) ? 128 / 255 : 1;
+        if (t >= total) {
+            this._deathShakeX = 0;
+            this._deathShakeY = 0;
+            this.opacidadeVisual = 0;
+            if (!this._removidoDoMundo) {
+                this._removidoDoMundo = true;
+                const LI = (typeof window !== 'undefined') ? window.listaInimigos : null;
+                const LA = (typeof window !== 'undefined') ? window.listaAliados : null;
+                let i = LI ? LI.indexOf(this) : -1; if (i >= 0) LI.splice(i, 1);
+                i = LA ? LA.indexOf(this) : -1; if (i >= 0) LA.splice(i, 1);
+            }
         }
     }
 

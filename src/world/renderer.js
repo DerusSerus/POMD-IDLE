@@ -228,10 +228,13 @@ class Renderer {
         const destBaseY = Math.round(entidade.pixelY - offsetY);
         // Voo de processo (Sky Drop): a sprite sobe, a sombra fica no chão
         const alturaVoo = entidade.alturaVoo ? Math.round(entidade.alturaVoo) : 0;
+        // Tremor de morte (CharAnimDefeated): deslocamento de 1px no sprite, nao na sombra
+        const shakeX = entidade._deathShakeX || 0;
+        const shakeY = entidade._deathShakeY || 0;
         // Os Offsets identificam partes do corpo para efeitos; não deslocam o
         // desenho. A sprite usa apenas a centralização do frame no tile.
-        const destX = destBaseX;
-        const destY = destBaseY - alturaVoo;
+        const destX = destBaseX + shakeX;
+        const destY = destBaseY - alturaVoo + shakeY;
         // O ponto branco (255, 255, 255) de Shadow.png é a âncora canônica da sombra do SpriteCollab.
         // Ele rastreia o ponto de contato dos pés com o solo a cada frame (inclusive no bote de ataque).
         const ancoraSombra = quadro?.ancoraSombra;
