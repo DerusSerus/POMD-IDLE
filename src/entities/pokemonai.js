@@ -434,37 +434,46 @@ class RetreaterPlan {
 // (o item some do chÃƒÂ£o e vai para a "posse" do inimigo; no PMDO ele o usa depois).
 class FindItemPlan {
  constructor(config = {}) {
- this.includeMoney = !!(config && config.includeMoney);
+  this.includeMoney = !!(config && config.includeMoney);
  }
 
  executar(ator, alvo, ai) {
- if (!window.dungeon) return null;
- const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
- if (itens.length === 0) return null;
- // Item mais prÃƒÂ³ximo (Chebyshev)
- let alvoItem = null, melhor = Infinity;
- for (const it of itens) {
- if (!it) continue;
- const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, it.x, it.y);
- if (d < melhor) { melhor = d; alvoItem = it; }
- }
- if (!alvoItem) return null;
- if (melhor === 0) {
- const remover = (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function')
- ? () => window.itensChaoManager.removerDoChao(alvoItem)
- : () => { const idx = itens.indexOf(alvoItem); if (idx >= 0) itens.splice(idx, 1); };
- if (remover()) {
- const nomeItem = (window.ITENS_PMDO && window.ITENS_PMDO[alvoItem.id] && window.ITENS_PMDO[alvoItem.id].nomePt) || alvoItem.id;
- console.log('[IA] ' + String(ator.nome || 'inimigo').toUpperCase() + ' pegou ' + String(nomeItem).toUpperCase());
- }
- return { tipo: "WAIT" };
- }
- // Caminha em direÃƒÂ§ÃƒÂ£o ao item (reusa o BFS com alvo item-like)
- const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0);
- if (passo) {
- return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
- }
- return null;
+  if (!window.dungeon) return null;
+  // DontWantItem canônico: se o NPC já tem item equipado, não coleta outro
+  if (ator && ator.equipadoItem) return null;
+  const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
+  if (itens.length === 0) return null;
+  // Item mais próximo (Chebyshev)
+  let alvoItem = null, melhor = Infinity;
+  for (const it of itens) {
+   if (!it) continue;
+   const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, it.x, it.y);
+   if (d < melhor) { melhor = d; alvoItem = it; }
+  }
+  if (!alvoItem) return null;
+  if (melhor === 0) {
+   const remover = (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function')
+    ? () => window.itensChaoManager.removerDoChao(alvoItem)
+    : () => { const idx = itens.indexOf(alvoItem); if (idx >= 0) itens.splice(idx, 1); };
+   if (remover()) {
+    // NPC equipa o item que pegou (canonico: EquippedItem nao vazio depois do PickUp)
+    ator.equipadoItem = String(alvoItem.id);
+    const db = window.ITENS_PMDO && window.ITENS_PMDO[alvoItem.id];
+    const nomeItem = (db && ((db.nomePt && db.nomePt.trim()) || db.nomeEn)) || alvoItem.id;
+    console.log('[IA] ' + String(ator.nome || 'inimigo').toUpperCase() + ' equipou ' + String(nomeItem).toUpperCase());
+    if (window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+     window.hud.enviarMensagemLog(' <b>' + String(ator.nome || 'inimigo').toUpperCase() + '</b> pegou <b>' + nomeItem + '</b>!');
+    }
+    return { tipo: "WAIT" };
+   }
+   return null;
+  }
+  // Caminha em direção ao item (reusa o BFS com alvo item-like)
+  const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0);
+  if (passo) {
+   return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  }
+  return null;
  }
 }
 

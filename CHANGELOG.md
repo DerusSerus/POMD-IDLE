@@ -27,6 +27,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Validado no browser: inimigos do povoarAndar e spawns por DevTool nascem com PP pela metade (Peck 24->12, Leer 16->8, Tackle 22->11, String Shot 16->8) e fullness 35
 - Cache-bust: entidades.js, dev.js, respawn.js em jogo.html
 
+### Adicionado (2026-11-17) - FindItemPlan canonico: NPC com tattica item_finder equipa o item do chao
+- FindItemPlan: o monstro encosta no item (Chebyshev === 0) -> equipamento canonico: EquippedItem nao vazio depois do PickUp; o item e removido do chao e vira this.equipadoItem
+- DontWantItem canonico: se o NPC ja segura um item (this.equipadoItem), nao coleta outro item ate morrer (dropping no SQM ja implementado em morrer())
+- WanderNormal/WanderDumb permanecem sem FindItemPlan (correto): passes por cima de item IGNORA e continua vagueando/atacando, como no PMDO
+- Log dupes: "<b>NOME</b> pegou <b>ITEM</b>!" no console + DevLog
+- Validado no browser: processo ITEM_FINDER.planos[1].executar devolve MOVE para o item mais proximo; ao encostar, equipadoItem setado; itensNoChao diminui
+- Cache-bust: pokemonai.js em jogo.html
+
 ### Adicionado (2026-11-17) - Item inicial de NPC + drop ao morrer + ThiefPlan canonico + Intrinsic/abilities do lider
 - MobSpawnItem DO SPAWN canonico: data/zone_spawns.json regenerado com itemSpawn (25 entradas, 829 ao todo com 0 erro): criaturas gen 1 com sprite ativo que nascem com item - Farfetch'd, Persian, Charizard, Weezing, Magneton, Abra (TM), etc. Peso por "Rate" canonico
 - InimigoSelvagem: campo equipadoItem (sorteio ponderado por Rate no spawn). Ao morrer, o NPC larga o item no SQM (largarItemNoChao em itensChao.js) + log "<b>X</b> derrubou Y!"
