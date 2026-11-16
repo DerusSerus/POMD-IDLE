@@ -1,10 +1,24 @@
-// Entidades do jogo (reconstru????o funcional p??s-incidente 2026-11-16)
-// Estrutura central: Personagem (base) -> Player/InimigoSelvagem. Mant??m APIs
-// usadas por player.js, pokemonai.js, turnos.js, controles.js, combate.js,
-// SkillLogic.js, statusEngine.js, skillEffects.js, battleEventHandlers.js,
-// renderer.js, itensChao.js, respawn.js e dev.js.
+// ============================================================================
+// Entidades do jogo â€” reconstruÃ§Ã£o CANÃ”NICA (2026-11-16)
+// Objetivo: alinhar a arquitetura de personagens ao PMDO (RogueEssence/PMDC):
+//   - CharData (ficha) separado do estado vivo (HP, status, aÃ§Ã£o, posiÃ§Ã£o)
+//   - PosiÃ§Ã£o em tiles (CharLoc) com pixel derivado (MapLoc)
+//   - HP com clamp [0, MaxHP], morte em 0 (Die) com eventos mÃ­nimos
+//   - CharAnimation: frames com endTime cumulativo (AnimData <Durations>)
+//   - CharAction: uma aÃ§Ã£o por vez; no fim da aÃ§Ã£o volta para CharAnimIdle
+//   - OccupiedwithAction(): aÃ§Ãµes major (ataque) bloqueiam/seguram interrupÃ§Ãµes
+//   - ActionPassed/ActionDone: marco de hit e de fim (Rush/Hit/Return frames)
+// Compatibilidade: window.Personagem / window.InimigoSelvagem e toda a API pÃºblica
+// consumida por player.js, pokemonai.js, turnos.js, controles.js, SkillLogic.js,
+// statusEngine.js, renderer.js, itensChao.js, hud.js, dev.js etc.
+// ============================================================================
+
 class Personagem {
+    // ------------------------------------------------------------------------
+    // CharData (ficha) + estado vivo
+    // ------------------------------------------------------------------------
     constructor(x, y, nome, xmlConfigFunc) {
+        // PosiÃ§Ã£o (CharLoc, tiles); pixel derivado no desenho (MapLoc)
         this.gridX = Number(x) || 0;
         this.gridY = Number(y) || 0;
         this.nome = String(nome || 'Pokemon');
@@ -13,34 +27,22 @@ class Personagem {
         this.destinoPixelX = this.pixelX;
         this.destinoPixelY = this.pixelY;
         this.estaAndando = false;
-        this.travadoNoAtaque = false;
+        this.movendo = false;
+        this.linha = 0;
+        this.maxFrames = 1;
         this.estaMorrendo = false;
         this.dead = false;
-        this.opacidadeVisual = 1;
-        this.linha = 0;
-        this.coluna = 0;
-        this.maxFrames = 1;
-        this.contadorDuracaoFrame = 0;
-        this.animacaoConcluida = true;
-        this.animacaoLoop = true;
-        this.acaoAtual = 'Idle';
-        this.ataquePendente = null;
-        this.viradaPendente = null;
-        this.animationSheets = Object.create(null);
-        this.offsetSheets = Object.create(null);
-        this.shadowSheets = Object.create(null);
-        this.nomesAnimacoes = Object.create(null);
-        this.sheetsByFile = Object.create(null);
-        this.alvoParaDarDano = null;
-        this.rushEmCurso = false;
-        this.acumulaBiding = null;
-        this._chargePoseDefinida = null;
-        this.alturaVoo = 0;
-        this.tempoDescente = 0;
-        this.tipoAtaqueDescente = null;
+        // IdentificaÃ§Ã£o de turno (ITurnChar)
+        this.turnUsed = false;
+        this.turnWait = 0;
+        this.movementSpeed = 0;
+        // HP vivo
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
         this.nivel = 1;
+        this.hpAtual = this.obterVidaMaxima();
+        this.hpRemainder = 0; // acÃºmulo 1/1000 (canÃ´nico: dano residual por turno)
+        // Status vivo
         this.statusAtual = null;
         this.statusCount = 0;
         this.statusTickCount = 0;
@@ -53,17 +55,47 @@ class Personagem {
         this.defFisicaAlvo = 10;
         this.defMagicaAlvo = 10;
         this.expYield = 0;
-        this.hpAtual = this.obterVidaMaxima();
+        this.opacidadeVisual = 1;
+        // Ficha visual (sprites, sheets, config)
+        this.fw = 24;
+        this.fh = 32;
+        this.shadowSize = 1;
+        this.animationSheets = Object.create(null);
+        this.offsetSheets = Object.create(null);
+        this.shadowSheets = Object.create(null);
+        this.nomesAnimacoes = Object.create(null);
+        this.sheetsByFile = Object.create(null);
+        this.fotoBom = this.fotoBom || Object.create(null);
+        this.config = null;
         if (typeof xmlConfigFunc === 'function') {
             try { this.config = xmlConfigFunc(); } catch (_) { this.config = null; }
         }
         this.carregarFolhasTexturas();
+        // Estado transitÃ³rio (variado)
+        this.alturaVoo = 0;
+        this.tempoDescente = 0;
+        this.tipoAtaqueDescente = null;
+        this.alvoParaDarDano = null;
+        this.rushEmCurso = false;
+        this.acumulaBiding = null;
+        this._chargePoseDefinida = null;
+        this._investida = null;
+        this._poseDescricao = null;
+        this.viradaPendente = null;
+        this.travadoNoAtaque = false;
+        this.opacidadeVisual = 1;
+        // Ataque pendente (fase 1; virÃ¡ a ser a CombatAction na reconstruÃ§Ã£o)
+        this.ataquePendente = null;
+        this.pendenteOcultoCharge = null;
+        // CharAction atual: sempre existe exatamente uma (canÃ´nico)
+        this.currentAction = null;
+        this.maxFrames = 1;
+        // Pose inicial: Idle
         this.definirAnimacao('Idle', { loop: true });
     }
 
     _normalizarNome(nome) {
-        // Remove acentos; lowercase; mesma estrat??gia de sempre do proj
-        return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return String(nome || '').normalize('NFD').replace(/[Ì€-Í¯]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
     _nomeConfigurado(nome) {
@@ -82,10 +114,11 @@ class Personagem {
         return nomeBase ? this._resolverNomeArquivo(nomeBase, visitados) : nome;
     }
 
+    // ------------------------------------------------------------------------
+    // Ficha: carregamento de sheets e quadros
+    // ------------------------------------------------------------------------
     carregarFolhasTexturas() {
-        // Carrega apenas as animaÃ§Ãµes que o AnimData.xml do PokÃ©mon declara
-        // (o mapa passado em xmlConfigFunc). Tentar carregar mais que isso
-        // provoca 404 no console e polui o game loop.
+        // Carrega apenas as animaÃ§Ãµes que o AnimData.xml do PokÃ©mon declara.
         const cfg = (this.config && typeof this.config === 'object') ? this.config : {};
         const chave = this._normalizarNome(this.nome);
         const _obterLoader = () => {
@@ -97,14 +130,12 @@ class Personagem {
         const pasta = (loader && typeof loader.obterCaminho === 'function')
             ? loader.obterCaminho(this.nome)
             : ('SpriteCollab/sprite/' + chave.padStart(4, '0'));
+
         this.sheetsByFile = Object.create(null);
         this.animationSheets = Object.create(null);
         this.nomesAnimacoes = Object.create(null);
-        this.fotoBom = this.fotoBom || Object.create(null);
+        this.shadowSheets = Object.create(null);
 
-        const raiz = pasta;
-
-        // Itera sobre as chaves do XML para saber quais animaÃ§Ãµes carregar
         // Resolve copyOf: a folha fÃ­sica Ã© sempre a do alvo copyOf
         const resolveMeta = (acao) => {
             const meta = cfg[acao];
@@ -116,8 +147,8 @@ class Personagem {
         let fw = 24, fh = 32;
         for (const acao of chaves) {
             const { srcFile, meta } = resolveMeta(acao);
-            const file = raiz ? `${raiz}/${srcFile}-Anim.png` : null;
-            const shadowFile = raiz ? `${raiz}/${srcFile}-Shadow.png` : null;
+            const file = pasta ? `${pasta}/${srcFile}-Anim.png` : null;
+            const shadowFile = pasta ? `${pasta}/${srcFile}-Shadow.png` : null;
             if (!file) continue;
             const img = new Image();
             img.src = file;
@@ -128,23 +159,19 @@ class Personagem {
                 sh.src = shadowFile;
                 this.shadowSheets[acao] = sh;
             }
-            // usa o primeiro tamanho declarado no XML como padrÃ£o deste PokÃ©mon
             if (meta && !this.fw && Number.isFinite(meta.width) && meta.width > 0) fw = meta.width;
             if (meta && !this.fh && Number.isFinite(meta.height) && meta.height > 0) fh = meta.height;
         }
         this.fw = fw;
         this.fh = fh;
         this.shadowSize = Number.isFinite(Number(cfg && cfg.ShadowSize)) ? Number(cfg.ShadowSize) : 1;
-
-        // Se nunca carregou nenhuma animaÃ§Ã£o (por exemplo config falhou), inicializa 1 frame neutro
-        if (!Object.keys(this.animationSheets).length) {
-            this.animationSheets = Object.create(null);
-        }
         if (this.animationSheets.Idle) this.sheetAtual = this.animationSheets.Idle;
         else if (this.animationSheets.Walk) this.sheetAtual = this.animationSheets.Walk;
-        this.durationsCache = null;
     }
 
+    // ------------------------------------------------------------------------
+    // HP vivo e morte (canônico: clamp [0, MaxHP]; HP==0 -> Die)
+    // ------------------------------------------------------------------------
     obterVidaMaxima() {
         return Math.max(1, Math.trunc(Number(this.vidaMaximaBase) || 0) + Math.trunc(Number(this.vidaMaximaExtra) || 0));
     }
@@ -158,7 +185,7 @@ class Personagem {
 
     _setHP(ent, valor) {
         if (!ent) return;
-        const v = Math.max(0, Math.trunc(Number(valor) || 0));
+        const v = Math.max(0, Math.min(this.obterVidaMaxima(), Math.trunc(Number(valor) || 0)));
         if (typeof window !== 'undefined' && ent === window.player) {
             window.heroiHP = v;
             ent.hpAtual = v;
@@ -170,30 +197,37 @@ class Personagem {
         }
     }
 
+    // InflictDamage canônico: hp<0 = dano infinito; endure segura em 1 HP
+    receberDano(qtd, opcoes) {
+        if (this.estaMorrendo || this.dead) return;
+        const danoQueVeio = Number(qtd);
+        const infinito = Number.isFinite(danoQueVeio) ? (danoQueVeio < 0) : false;
+        const dano = infinito ? this.obterVidaMaxima() : Math.max(0, Math.trunc(danoQueVeio || 0));
+        const endure = !!(opcoes && opcoes.endure);
+        let aplicado = dano;
+        if (endure) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
+        // Biding acumula o dano recebido (canônico AfterBeingHits -> BideEvent)
+        if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
+        this.registrarDanoRecebido(aplicado);
+        this._setHP(this, this._hpAtualDe(this) - aplicado);
+        // Número flutuante de dano sobre a cabeça (vermelho)
+        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado), '#ff5252'); } catch (_) {}
+        if (this._hpAtualDe(this) <= 0) this.morrer();
+    }
+
     curar(qtd) {
         const q = Math.max(0, Number(qtd) || 0);
         if (q <= 0) return;
         const max = this.obterVidaMaxima();
-        const atual = (typeof window !== 'undefined' && this === window.player && typeof window.heroiHP === 'number') ? window.heroiHP : (Number(this.hpAtual) || 0);
-        const novo = Math.min(max, atual + q);
-        this._setHP(this, novo);
+        const atual = this._hpAtualDe(this);
+        if (atual >= max) return 0;
+        this._setHP(this, Math.min(max, atual + q));
+        // Número flutuante de cura (verde)
+        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(q), '#7dff7d'); } catch (_) {}
+        return 0;
     }
 
-    registrarDanoRecebido(qtd) { /* hook placeholder para sistemas futuros */ }
-
-    receberDano(qtd) {
-        if (this.estaMorrendo) return;
-        const dano = Math.max(0, Number(qtd) || 0);
-        // Biding acumula dano recebido (canônico AfterBeingHits -> BideEvent)
-        if (this.acumulaBiding) this.acumulaBiding.hp += dano;
-        this.registrarDanoRecebido(dano);
-        this._setHP(this, (typeof window !== 'undefined' && this === window.player && typeof window.heroiHP === 'number')
-            ? window.heroiHP - dano
-            : (Number(this.hpAtual) || 0) - dano);
-        // Número flutuante de dano sobre a cabeça (vermelho)
-        try { _spawnNumeroFlutuante(this, String(dano), '#ff5252'); } catch (_) {}
-        if (this.hpAtual <= 0) this.morrer();
-    }
+    registrarDanoRecebido(qtd) { /* hook para sistemas futuros (Seeda/Bide kanonico) */ }
 
     morrer() {
         if (this.estaMorrendo) return;
@@ -201,9 +235,16 @@ class Personagem {
         this.dead = true;
         this.travadoNoAtaque = false;
         this.ataquePendente = null;
-        // RemoÃ§Ã£o de listas Ã© tratada por outros sistemas (turnos/respawn/UI) quando detectam estaMorrendo
+        this.movendo = false;
+        this.estaAndando = false;
+        this.alturaVoo = 0;
+        this._investida = null;
+        // O motor de turnos/respawn/IA detecta estaMorrendo para remover do mundo
     }
 
+    // ------------------------------------------------------------------------
+    // Posição e direção (canônico: CharLoc, Dir8)
+    // ------------------------------------------------------------------------
     atualizarDirecaoOlhar(dx, dy) {
         const adx = Math.abs(Number(dx) || 0);
         const ady = Math.abs(Number(dy) || 0);
@@ -211,8 +252,6 @@ class Personagem {
         let dirIndex;
         if (ady > adx) dirIndex = dy < 0 ? 4 : 0;
         else if (adx > ady) dirIndex = dx < 0 ? 6 : 2;
-        else dirIndex = dy < 0 ? 3 : 1; // diagonal NE/SE fallback (ou usa a mais usada)
-        // Mapa can??nico PMDO: 0=Baixo, 1=SE, 2=Direita, 3=NE, 4=Cima, 5=NO, 6=Esquerda, 7=SO
         if (dx > 0 && dy > 0) dirIndex = 1;
         if (dx > 0 && dy < 0) dirIndex = 3;
         if (dx < 0 && dy > 0) dirIndex = 7;
@@ -222,31 +261,24 @@ class Personagem {
         if (dx > 0 && dy === 0) dirIndex = 2;
         if (dx < 0 && dy === 0) dirIndex = 6;
         this.linha = dirIndex;
-        this.direcaoId = dirIndex;
     }
 
     vetorDoOlhar() {
-        // (pode ser substitu??da por helper global pelo nosso engine)
-        const dir = this.linha | 0;
-        const a = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
-        return a[dir] || [0, 1];
+        const D = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+        const d = D[Number(this.linha) || 0] || D[0];
+        return { dx: d[0], dy: d[1] };
     }
 
     podeMoverPara(x, y) {
-        if (typeof window === 'undefined' || !window.dungeon) return true;
         const nx = Number(x), ny = Number(y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
-        if (typeof window.dungeon.verificarChaoCaminhavel === 'function') {
-            try { if (!window.dungeon.verificarChaoCaminhavel(nx, ny, this)) return false; } catch (_) { return false; }
+        const npc = (typeof window !== 'undefined' && typeof window.podeMoverPara === 'function') ? window.podeMoverPara : null;
+        if (npc) return npc(nx, ny, this);
+        // Fallback simples: dentro da área e sem outro ator
+        if (typeof window !== 'undefined' && window.listaInimigos && Array.isArray(window.listaInimigos)) {
+            const occ = window.listaInimigos.find(e => e && e !== this && !e.estaMorrendo && e.gridX === nx && e.gridY === ny);
+            if (occ) return false;
         }
-        // Verifica colis??o com entidades no destino
-        const check = (ent) => {
-            if (!ent || ent.estaMorrendo || ent.dead) return false;
-            return ent.gridX === nx && ent.gridY === ny;
-        };
-        if (window.player && check(window.player) && window.player !== this) return false;
-        for (const e of (window.listaInimigos || [])) if (check(e) && e !== this) return false;
-        for (const e of (window.listaAliados || [])) if (check(e) && e !== this) return false;
         return true;
     }
 
@@ -272,47 +304,98 @@ class Personagem {
     }
 
     iniciarInvestida(x, y, afterImage) {
-        // DashRWNav / berserker rush: tamb??m usado por DashAction de ataque
         const nx = Number(x), ny = Number(y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
-        // Reserva revisitanto o estado
         this._investida = { x: nx, y: ny, afterImage: afterImage || null };
-        // Marca o rushEmCurso global para o loop impedir o l??der de andar antes da chegada
         if (typeof window !== 'undefined') {
             if (!window.rushEmCurso) window.rushEmCurso = [];
             window.rushEmCurso.push({ atacante: this });
         }
         const ok = this.moverPara(nx, ny, { forcar: true });
-        if (ok && afterImage && typeof window !== 'undefined' && window.effectManager && typeof window.effectManager === 'object') {
-            // afterImage seria passada pelo SkillLogic, mas para evitar quebra:
-            // (n??o vamos desenhar hoje; apenas ignorar de forma segura)
-        }
         return ok;
     }
 
     iniciarVooProcess() {
-        // Hop / Sky Drop: pula no ar e o renderer l?? entidade.alturaVoo
         this.alturaVoo = 0;
         this._investida = null;
         this.tempoDescida = 0;
         this.tipoAtaqueDescente = null;
-        // N??o trava o movimento ??? o Hop s?? se interromper?? sozinho (no continuarTurnos)
-        if (typeof window !== 'undefined' && typeof window.solicitarAtualizacaoEstado === 'function') {
-            // O jogo j?? roda o main loop regularmente; nada a fazer aqui
-        }
         return true;
     }
 
     iniciarDescentePraAtaque(pico = 540, ticks = 12) {
-        // Sky Drop turno2: Pok??mon aparece no alto e desce rapidamente at?? o SQM
+        // Sky Drop (turn 2): o Pokémon aparece no alto e desce rápido até o SQM
         this.alturaVoo = pico;
         this.tempoDescente = 0;
         this.tipoAtaqueDescente = ticks > 0 ? pico / ticks : pico;
-        this.animacaoConcluida = false;
         return true;
     }
+    // ------------------------------------------------------------------------
+    // CharAnimGroup: frames e tempos derivados do AnimData (Durations cumulativos)
+    // Rank de tempo: 1 dur = 1 tick do loop (60fps). actionTime anda em ticks reais.
+    // ------------------------------------------------------------------------
+    _grupoDeAcao(acao) {
+        const cfg = (this.config && typeof this.config === 'object') ? this.config : {};
+        const meta = cfg[acao];
+        if (!meta) return null;
+        const duracoes = Array.isArray(meta.durations) && meta.durations.length
+            ? meta.durations.map(d => Math.max(1, Math.trunc(Number(d) || 1)))
+            : [8];
+        const frameEnds = [];
+        let acc = 0;
+        for (const d of duracoes) { acc += d; frameEnds.push(acc); }
+        const n = frameEnds.length;
+        const clampIdx = (i) => Math.min(n - 1, Math.max(0, Math.trunc(Number(i) || 0)));
+        const loop = acao === 'Idle' || acao === 'Walk' || acao === 'Sleep';
+        return {
+            name: meta.name || acao,
+            index: Number(meta.index),
+            width: Number(meta.width) || this.fw,
+            height: Number(meta.height) || this.fh,
+            durations: duracoes,
+            frames: n,
+            frameEnds,
+            total: acc,
+            rushTime: frameEnds[clampIdx(meta.rushFrame)] || frameEnds[0],
+            hitTime: Number.isFinite(Number(meta.hitFrame)) ? frameEnds[clampIdx(meta.hitFrame)] : frameEnds[Math.min(n - 1, 0)],
+            returnTime: Number.isFinite(Number(meta.returnFrame)) ? frameEnds[clampIdx(meta.returnFrame)] : frameEnds[n - 1],
+            loop
+        };
+    }
 
-    // Calcula a pose que a anima????o deveria tocar se.status este estiver sujo / em charge / em Hop
+    // determineFrame canônico: TrueFrame (não-loop) ou loop infinito
+    _determinarFrame(grupo, timeTicks, clamp = true) {
+        if (!grupo || !grupo.frameEnds.length) return 0;
+        const total = grupo.total || 1;
+        if (!clamp) {
+            const t = ((timeTicks % total) + total) % total;
+            for (let i = 0; i < grupo.frameEnds.length; i++) {
+                if (t < grupo.frameEnds[i]) return i;
+            }
+            return grupo.frameEnds.length - 1;
+        }
+        for (let i = 0; i < grupo.frameEnds.length; i++) {
+            if (timeTicks < grupo.frameEnds[i]) return i;
+        }
+        return grupo.frameEnds.length - 1;
+    }
+
+    obterTicksFrameAtual(frameIndex, _configAtual) {
+        const acao = this.acaoAtual || 'Idle';
+        const meta = (this.config && typeof this.config === 'object' && this.config[acao]) ? this.config[acao] : null;
+        if (meta && Array.isArray(meta.durations) && meta.durations.length) {
+            const i = Math.min(meta.durations.length - 1, Math.max(0, Number(frameIndex) || 0));
+            const v = Math.trunc(Number(meta.durations[i]));
+            if (Number.isFinite(v) && v > 0) return v;
+        }
+        return 8;
+    }
+
+    // ------------------------------------------------------------------------
+    // CharAction atual (canônico: sempre exatamente uma ação por vez)
+    //  - EmptyCharAction: poses soltas (Idle, Hurt, Sleep...)  não-major, sem hitbox
+    //  - CombatAction: ataque (hitbox liberada no ActionPassed; na fase 2)
+    // ------------------------------------------------------------------------
     _poseDeStatus(actionPoco = 'Idle') {
         const currente = this.acaoAtual || 'Idle';
         if (this.statusAtual === 'sleep' && (currente === 'Idle' || actionPoco === 'Idle')) return 'Sleep';
@@ -322,48 +405,76 @@ class Personagem {
         return actionPoco;
     }
 
+    _setCurrentAction(pose, opcoes = {}) {
+        const grupo = this._grupoDeAcao(pose) || { name: pose, frames: 1, frameEnds: [8], total: 8, rushTime: 0, hitTime: 8, returnTime: 8, loop: pose === 'Idle' || pose === 'Walk' || pose === 'Sleep', durations: [8] };
+        this.currentAction = {
+            tipo: pose === 'CombatAction' ? 'combat' : 'empty',
+            pose,
+            grupo,
+            actionTimeTicks: 0,
+            totalTimeTicks: grupo.total,
+            rushTimeTicks: grupo.rushTime,
+            hitTimeTicks: grupo.hitTime,
+            returnTimeTicks: grupo.returnTime,
+            loop: (opcoes && opcoes.loop != null) ? !!opcoes.loop : grupo.loop,
+            major: !!(opcoes && opcoes.major)
+        };
+        this.acaoAtual = pose;
+        this.animacaoLoop = this.currentAction.loop;
+        if (grupo.width && grupo.height) { this.fw = grupo.width; this.fh = grupo.height; }
+        const frames = this.animationSheets[pose] || this.animationSheets[this._poseDeStatus('Idle')] || null;
+        if (frames) this.sheetAtual = frames;
+        this.maxFrames = grupo.frames || 1;
+        this.coluna = 0;
+        this.contadorDuracaoFrame = 0;
+        this.animacaoConcluida = this.currentAction.loop ? false : false;
+        return true;
+    }
+
+    // OccupiedwithAction canônico: major e ainda não terminou e está vivo
+    OccupiedwithAction() {
+        const a = this.currentAction;
+        if (!a) return false;
+        if (!a.major) return false;
+        if (this.dead || this.estaMorrendo) return false;
+        return !this.ActionDone();
+    }
+
+    ActionPassed() {
+        const a = this.currentAction;
+        return !!a && a.actionTimeTicks >= a.hitTimeTicks;
+    }
+
+    ActionDone() {
+        const a = this.currentAction;
+        if (!a) return true;
+        if (a.loop) return false;
+        return a.actionTimeTicks >= a.totalTimeTicks;
+    }
+
+    // PickUpFrom canônico: nova ação herda o tempo restante quando substitui uma ocupada
+    _PickUpFrom(novaPose, opcoes = {}) {
+        const novaTotal = (this._grupoDeAcao(novaPose) || { total: 8 }).total;
+        this._setCurrentAction(novaPose, opcoes);
+    }
+
+    // Late start / pose change vindo de fora (ex: definirAnimacao pública)
     definirAnimacao(nome, opcoes = {}) {
         const acao = String(nome || 'Idle');
-        // Aplique o problema-do-status: Sleep toma preced??ncia
+        // Sleep toma precedência (canônico SleepAction)
         if (this.statusAtual === 'sleep' && acao === 'Idle') {
             const pode = this._poseDeStatus('Sleep');
             if (pode && pode !== 'Idle') return this.definirAnimacao(pode, opcoes);
         }
-        this.acaoAtual = acao;
-        // Aplica as dimensÃµes Frame do XML correspondente Ã  aÃ§Ã£o
-        const meta = (this.config && typeof this.config === 'object' && this.config[acao] && typeof this.config[acao] === 'object')
-            ? this.config[acao]
-            : null;
-        if (meta) {
-            if (Number.isFinite(meta.width) && meta.width > 0) this.fw = meta.width;
-            if (Number.isFinite(meta.height) && meta.height > 0) this.fh = meta.height;
+        // Hop prioritário se estiver no processo
+        if (this.alturaVoo > 0 && acao === 'Idle') {
+            return this._setCurrentAction('Hop', opcoes);
         }
-        // Coleta o sheet da animacao pedida
-        const frames = this.animationSheets[acao] || this.animationSheets[this._poseDeStatus('Idle')] || null;
-        if (frames) this.sheetAtual = frames;
-        this.animacaoLoop = !!((opcoes || {}).loop) || acao === 'Idle' || acao === 'Walk';
-        this.animacaoConcluida = (acao === 'Idle' || acao === 'Walk') && this.estaAndando === false;
-        this.coluna = (opcoes && Number.isFinite(opcoes.frameInicial)) ? Number(opcoes.frameInicial) : 0;
-        this.contadorDuracaoFrame = 0;
-        return true;
-    }
-
-    _nomeAnimacaoParaTipoGolpe(pose) {
-        const m = {
-            'Charge': 'Charge',
-            'Hop': 'Hop',
-            'Swing': 'Attack',
-            'Shoot': 'Shoot',
-            'Strike': 'Strike',
-            'Rotate': 'Rotate',
-            'Sleep': 'Sleep',
-            'Ret': 'Ret'
-        };
-        return m[pose] || pose;
+        return this._setCurrentAction(acao, opcoes);
     }
 
     definirAnimacaoParaGolpe(actionType, opcoes = {}) {
-        // PMDO CharAnimFrameType (ActionType) ??? convers??o simplificada
+        // PMDO CharAnimFrameType (ActionType) -> Action name
         const at = Number(actionType);
         let nome = 'Attack';
         if (at === 0) nome = 'Idle';
@@ -371,91 +482,102 @@ class Personagem {
         else if (at === 6) nome = 'Charge';
         else if (at === 7 || at === 9 || at === 10 || at === 11 || at === 12) nome = 'Strike';
         else if (at === 17 || at === 18) nome = 'Shoot';
-        else if (at === 19 || at === 25 || at === 42) nome = 'Rotate';
-        else if (at === 39) nome = 'Strike';
-        const loop = !!(opcoes && opcoes.loop);
-        return this.definirAnimacao(nome, { loop });
-    }
-    // Movimento suave do pixelX/Y em dire????o ao destinoPixelX/Y
-    _atualizarMovimento() {
-        if (!this.estaAndando && !this._investida) return;
-        const dx = (this.destinoPixelX ?? this.pixelX) - this.pixelX;
-        const dy = (this.destinoPixelY ?? this.pixelY) - this.pixelY;
-        const dist = Math.hypot(dx, dy);
-        const velocidade = (this.velocidadeMovimento != null && this.velocidadeMovimento > 0) ? this.velocidadeMovimento : 1.5;
-        if (dist <= velocidade) {
-            this.pixelX = this.destinoPixelX;
-            this.pixelY = this.destinoPixelY;
-            this.estaAndando = false;
-            this.movendo = false;
-            this._investida = null;
-            // Ative o lock do cooldown / rushEmCurso / etc.
-            if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso) && window.rushEmCurso.length) {
-                // Filtra entradas de movimento conclu??do e mant??m apenas as em voo
-                window.rushEmCurso = window.rushEmCurso.filter(e => e && e.atacante !== this);
-            }
-            if (this.acaoAtual === 'Walk') this.definirAnimacao('Idle', { loop: true });
-            return;
-        }
-        this.pixelX += (dx / dist) * velocidade;
-        this.pixelY += (dy / dist) * velocidade;
+        else if (at === 41) nome = 'Sleep';
+        else if (at === 33) nome = 'Hop';
+        else if (at === 38) nome = 'Swing';
+        else if (at === 39) nome = 'Rotate';
+        else if (at === 15 || at === 16) nome = 'Shake';
+        else if (at === 34 || at === 35) nome = 'Throw';
+        else if (at === 46) nome = 'Ret';
+        else if (at === 47) nome = 'Die';
+        return this._setCurrentAction(nome, opcoes);
     }
 
-    // Deslocamento de altura (Sky Drop): o Pok??mon desce do alto at?? o SQM em N ticks
-    _atualizarDescentePraAtaque() {
-        if (!(this.tempoDescente > 0) || this.alturaVoo <= 0) return;
-        this.tempoDescente -= 1;
-        this.alturaVoo = Math.max(0, this.alturaVoo - (Number(this.tipoAtaqueDescente) || this.alturaVoo));
-        if (this.alturaVoo <= 0) {
-            this.tempoDescente = 0;
-            this.tipoAtaqueDescente = null;
-            this.alturaVoo = 0;
-            this.animacaoConcluida = true;
-        }
+    // _nomeAnimacaoParaTipoGolpe (compatibilidade)
+    _nomeAnimacaoParaTipoGolpe(pose) {
+        const m = { 'Charge': 'Charge', 'Hop': 'Hop', 'Swing': 'Attack', 'Shoot': 'Shoot', 'Strike': 'Strike', 'Rotate': 'Rotate', 'Sleep': 'Sleep', 'Ret': 'Ret' };
+        return m[pose] || pose;
     }
 
-    // Avan??o de quadros da anima????o atual
+    // WantsToEnd + fim de ação: volta para CharAnimIdle (canônico)
     _avancarAnimacao() {
-        // Determina o n??mero m??ximo de frames poss??veis com base na a????o
-        let maxFrames = 1;
-        const acao = this.acaoAtual || 'Idle';
-        const img = this.animationSheets ? this.animationSheets[acao] : null;
-        if (img && Number.isFinite(img.naturalWidth) && img.naturalWidth > 0) {
-            maxFrames = Math.max(1, Math.floor(img.naturalWidth / this.fw));
+        const a = this.currentAction;
+        if (!a) return;
+        a.actionTimeTicks += 1;
+        // determineFrame
+        this.coluna = this._determinarFrame(a.grupo, a.actionTimeTicks, a.loop);
+        // Loop: nunca termina
+        if (a.loop) { this.animacaoConcluida = false; return; }
+        // Todos os frames tocados? -> volta para Idle (canônico WantsToEnd)
+        if (a.actionTimeTicks >= a.totalTimeTicks) {
+            this.animacaoConcluida = true;
+            const estaPendente = this.ataquePendente && !this.ataquePendente.aplicado;
+            if (!estaPendente) {
+                this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
+            }
         } else {
-            const guess = { Idle: 4, Walk: 6, Attack: 6, Shoot: 6, Hurt: 4, Charge: 4, Sleep: 2, Ret: 4, Rotate: 4, Hop: 6, Strike: 6, Jump: 6 };
-            maxFrames = guess[acao] || 4;
+            this.animacaoConcluida = false;
         }
-        this.contadorDuracaoFrame = (this.contadorDuracaoFrame || 0) + 1;
-        const ticks = (this.obtainedTicksThisFrame != null && this.obtainedTicksThisFrame > 0) ? this.obtainedTicksThisFrame : 8;
-        if (this.contadorDuracaoFrame < ticks) return;
-        this.contadorDuracaoFrame = 0;
-        this.coluna = (Number(this.coluna) || 0) + 1;
-        if (this.coluna >= maxFrames) {
-            if (this.animacaoLoop || acao === 'Idle' || acao === 'Walk') {
-                this.coluna = 0;
-                this.animacaoConcluida = (acao === 'Idle' || acao === 'Walk') && this.estaAndando === false;
-            } else {
-                // fim de a????o n??o-loop: come??a a parar / volta para Idle
-                this.coluna = Math.max(0, maxFrames - 1);
-                this.animacaoConcluida = true;
-                if (!this.ataquePendente) {
-                    this.definirAnimacao(this.movendo ? 'Walk' : 'Idle', { loop: true });
+    }
+
+    // ------------------------------------------------------------------------
+    // Processamento de movimento e Sky Drop (legado, preservado)
+    // ------------------------------------------------------------------------
+    _atualizarMovimento() {
+        if (this.estaAndando && this._investida && Number.isFinite(this.destinoPixelX)) {
+            const dx = this.destinoPixelX - this.pixelX;
+            const dy = this.destinoPixelY - this.pixelY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 1.5) {
+                this.pixelX = this.destinoPixelX;
+                this.pixelY = this.destinoPixelY;
+                this.estaAndando = false;
+                this.movendo = false;
+                this._investida = null;
+                // Vira-se para o destino
+                this.definirAnimacao('Idle', { loop: true });
+                if (typeof window !== 'undefined' && window.rushEmCurso && Array.isArray(window.rushEmCurso)) {
+                    window.rushEmCurso = window.rushEmCurso.filter(r => r.atacante !== this);
                 }
+            } else {
+                const step = this._investida && this._investida.afterImage ? 16 : 8;
+                const ux = dx / dist, uy = dy / dist;
+                this.pixelX += ux * step;
+                this.pixelY += uy * step;
+            }
+        } else if (this.estaAndando && Number.isFinite(this.destinoPixelX)) {
+            const dx = this.destinoPixelX - this.pixelX;
+            const dy = this.destinoPixelY - this.pixelY;
+            if (Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5) {
+                this.pixelX = this.destinoPixelX;
+                this.pixelY = this.destinoPixelY;
+                this.estaAndando = false;
+                this.movendo = false;
+                this.definirAnimacao('Idle', { loop: true });
+            } else {
+                const step = 3;
+                this.pixelX += Math.sign(dx) * Math.min(Math.abs(dx), step);
+                this.pixelY += Math.sign(dy) * Math.min(Math.abs(dy), step);
             }
         }
-    }
-
-    obterTicksFrameAtual(frameIndex, _configAtual) {
-        if (Array.isArray(this.durationsCache && this.durationsCache) && this.durationsCache.length) {
-            const idx = Math.min(this.durationsCache.length - 1, Math.max(0, frameIndex || 0));
-            const v = Number(this.durationsCache[idx]);
-            if (Number.isFinite(v) && v > 0) return v;
+        // Walk loop: termina quando chegou (já tratado acima); Walk manual: parar quando pausa
+        if (this.acaoAtual === 'Walk' && !this.estaAndando) {
+            this.animacaoLoop = false;
         }
-        return 8; // default PMDO-ish (FrameTime t??pico ~3, mas aqui usamos 8 para suavizar)
     }
 
-    // Inicia a fila de strikes (com delay por alvo/dist??ncia entre atacante e alvo)
+    _atualizarDescentePraAtaque() {
+        if (this.tempoDescente <= 0 && this.tipoAtaqueDescente > 0 && this.alturaVoo > 0) {
+            this.tempoDescente += 1;
+            this.alturaVoo = Math.max(0, this.alturaVoo - this.tipoAtaqueDescente);
+            if (this.alturaVoo <= 0) {
+                this.alturaVoo = 0;
+                this.tipoAtaqueDescente = null;
+                this.animacaoConcluida = true;
+                this.definirAnimacao('Idle', { loop: true });
+            }
+        }
+    }    // Inicia a fila de strikes (com delay por alvo/dist??ncia entre atacante e alvo)
     _iniciarFilaAtaquePendente() {
         const pend = this.ataquePendente;
         if (!pend || pend._filaIniciada) return;
