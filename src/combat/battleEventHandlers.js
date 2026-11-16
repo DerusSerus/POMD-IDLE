@@ -110,6 +110,38 @@
      return false;
    }
 
+   // Handlers no-op seguros (infra ainda ausente no motor, mas o tipo precisa ser reconhecido para observabilidade)
+   const NOOP_TYPES_SKIPPED = [
+     'PMDC.Dungeon.RemoveTerrainStateEvent',   // requer mapeamento de tiles/terreno rompível (adiado)
+     'PMDC.Dungeon.RemoveTerrainEvent',
+     'PMDC.Dungeon.ChangeTerrainEvent',
+     'PMDC.Dungeon.ShatterTerrainEvent',
+     'PMDC.Dungeon.SetTrapEvent',               // requer armadilhas no mapa (adiado)
+     'PMDC.Dungeon.RemoveTrapEvent',
+     'PMDC.Dungeon.TriggerTrapEvent',
+     'PMDC.Dungeon.CounterTrapEvent',
+     'PMDC.Dungeon.RevealTrapEvent',
+     'PMDC.Dungeon.GiveMapStatusEvent',         // requer mapeamento/compreensão completa de MapStatus (adiado)
+     'PMDC.Dungeon.RemoveItemEvent',            // hold items no chão/inventário de aliados (infra adiada)
+     'PMDC.Dungeon.OHKODamageEvent',            // OHKO já resolvido pelas skills_effects_data (case ohko)
+     'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
+     'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
+     'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn já tratado por pendenteOcultoCharge (SkillLogic)
+     'PMDC.Dungeon.AddElementEvent'             // requer ElementsState com AddElement Eventy neste ponto (adiado)
+   ];
+   for (const tipo of NOOP_TYPES_SKIPPED) {
+     if (typeof getDisp === 'function') {
+       const d = getDisp();
+       if (d && typeof d.registrarHandler === 'function') {
+         if (!d._noopStats) d._noopStats = Object.create(null);
+         d.registrarHandler(tipo, function (ctx, ev, meta) {
+           d._noopStats[String(tipo)] = (d._noopStats[String(tipo)] || 0) + 1;
+           return { ok: false, noop: true, motivo: 'infra_adiada' };
+         });
+       }
+     }
+   }
+
    function registrar() {
      const d = getDisp();
      if (!d || typeof d.registrarHandler !== 'function') return;
@@ -170,6 +202,22 @@
          return { ok };
        });
      }
+
+     // Estados de contexto (BideAccum / MoveCharge / DamageDealt / etc.)
+     d.registrarHandler('PMDC.Dungeon.AddContextStateEvent', function (ctx, ev) {
+       const estado = pick(ev, ['AddedState', 'State', 'ContextState', 'Added'], null);
+       const global = !!pick(ev, ['Global', 'GlobalContextState', 'GlobalState'], false);
+       if (!estado || typeof estado !== 'object') return { ok: false, motivo: 'sem_estado' };
+       const nome = String(estado.$type || estado.name || 'State').split('.').map(s => s.split(',')[0]).filter(Boolean).pop() || 'State';
+       if (!ctx.estado || typeof ctx.estado !== 'object') ctx.estado = Object.create(null);
+       if (global) {
+         if (!ctx.estadoGlobal || typeof ctx.estadoGlobal !== 'object') ctx.estadoGlobal = Object.create(null);
+         ctx.estadoGlobal[nome] = estado;
+       } else {
+         ctx.estado[nome] = estado;
+       }
+       return { ok: true, state: nome, global };
+     });
 
      // Cura
      d.registrarHandler('PMDC.Dungeon.RestoreHPEvent', function (ctx, ev) {
