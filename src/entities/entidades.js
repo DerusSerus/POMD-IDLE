@@ -895,21 +895,23 @@ class Personagem {
         // 1. Movimento e descida (Sky Drop)
         this._atualizarMovimento();
         this._atualizarDescentePraAtaque();
-        // 2. Sempre que houver ataque pendente, processa a fila imediatamente;
-        //    o rel??gio atrasoPorAlvo ?? quem ordena; ao fim do delay do item, aplica o dano.
+        // 2. Avanco de frames da animacao PRIMEIRO (canonico: os hitboxes so sao liberados em ActionPassed)
+        this._avancarAnimacao();
+        // 3. CombatAction canonico: espera ActionPassed para resolver os strikes
         if (this.ataquePendente && !this.ataquePendente.aplicado) {
             if (Number(this.ataquePendente.atrasoDanoTicks) > 0 && !Number.isFinite(this.ataquePendente._atrasoRestante)) {
                 this.ataquePendente._atrasoRestante = this.ataquePendente.atrasoDanoTicks;
             }
-            this._aplicarDanoPendente();
+            if (this.ActionPassed()) {
+                this._aplicarDanoPendente();
+            }
         } else {
-            // se j?? terminou, libera a trava de ataque
+            // se ja terminou, libera a trava de ataque
             if (!this.movendo && !this.estaAndando) {
                 this.travadoNoAtaque = false;
                 if (this.acaoAtual === 'Attack' && this.animacaoConcluida) this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
             }
         }
-        // 3. Avan??o de frames da anima????o
         this._avancarAnimacao();
         // 4. Fallback para finalizar pendente se a anima????o acabou
         if (this.animacaoConcluida && this.ataquePendente && !this.ataquePendente.aplicado) {
