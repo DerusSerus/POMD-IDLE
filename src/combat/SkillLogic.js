@@ -886,7 +886,7 @@ class SkillLogicEngine {
                  atacante.action.dano = 0;
                  atacante.action.danosPorAlvo = [];
                  atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
-                 window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
+                 if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
                  const arremessoSemAlvo = String(dadosGolpe.hitboxType) === 'ThrowAction';
                  if (arremessoSemAlvo) {
                      this._prepararArremessoPendente(idSkill, atacante, null, dadosGolpe, atacante.action, true);
@@ -910,7 +910,7 @@ class SkillLogicEngine {
              atacante.action.dano = 0;
              atacante.action.danosPorAlvo = alvos3.map(() => 0);
              atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
-             window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
+             if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
              // Fase 5 (onda 3): ON_ACTIONS (ramo status/sem alvo direto com resolução de área).
              if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
               const _ctxOAS = window.battleEventDispatcher.criarContexto({ atacante, alvo: alvo || (alvos3 && alvos3[0]) || null, alvos: alvos3 || [], ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1 });
@@ -1072,7 +1072,7 @@ class SkillLogicEngine {
 
  // Cospe a mensagem tipográfica de madeira, indicando quantos alvos foram atingidos se AoE
  // Mensagem de área lapidada (sem tag de alvos)
- window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
+ if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
 
  // 4.5 EFEITOS (VFX) — associa o golpe ao particle/som do PMDO (data/skills_fx_data.js)
  // Projéteis multi-hit: a rajada inicial sai sem stream/som de tiro; cada

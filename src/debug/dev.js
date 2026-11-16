@@ -17,7 +17,7 @@ class DeveloperSandbox {
  // =========================================================================
  // INVOCADOR ORIGINAL DE CHEATS: Conectado diretamente à linha 90 do jogo.html
  // =========================================================================
- async executarCheatSpawnMob(nomeEspecie = null, gridX = null, gridY = null) {
+ async executarCheatSpawnMob(nomeEspecie = null, gridX = null, gridY = null, tatica = null) {
  if (!window.listaInimigos) window.listaInimigos = [];
 
  // Sem SQM explícito (botão "+1 MOB"): nasce AO LADO do personagem numa
@@ -85,7 +85,7 @@ class DeveloperSandbox {
 
  try {
  // Cria o monstro estendendo a classe Personagem do entidades.js
- let novoInimigo = new InimigoSelvagem(gridX, gridY, nomeEspecie, () => config);
+ let novoInimigo = new InimigoSelvagem(gridX, gridY, nomeEspecie, () => config, tatica);
  
  // Força a pose inicial Idle parada
  if (novoInimigo.config && novoInimigo.config.Idle) {
@@ -95,8 +95,9 @@ class DeveloperSandbox {
  }
 
  window.listaInimigos.push(novoInimigo);
- 
- this.enviarMensagemDevLog(` SPAWN: ${nomeEspecie.toUpperCase()} NO GRID [${gridX}, ${gridY}]`);
+
+ const rotuloTatica = novoInimigo.taticaId ? ` [${String(novoInimigo.taticaId).toUpperCase()}]` : '';
+ this.enviarMensagemDevLog(` SPAWN: ${nomeEspecie.toUpperCase()} NO GRID [${gridX}, ${gridY}]${rotuloTatica}`);
  } catch (erro) {
  console.error(` Erro ao invocar o mob ${nomeEspecie}:`, erro);
  }
@@ -418,8 +419,8 @@ class DeveloperSandbox {
  }
 
  // Método alternativo para manter a retrocompatibilidade
- async adicionar(nomeEspecie, gridX, gridY) {
- return this.executarCheatSpawnMob(nomeEspecie, gridX, gridY);
+ async adicionar(nomeEspecie, gridX, gridY, tatica) {
+ return this.executarCheatSpawnMob(nomeEspecie, gridX, gridY, tatica);
  }
 
  // Botão de cura rápida do Dev Toolkit da direita

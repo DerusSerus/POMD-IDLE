@@ -202,6 +202,7 @@ class Personagem {
     // InflictDamage can�nico: hp<0 = dano infinito; endure segura em 1 HP
     receberDano(qtd, opcoes) {
         if (this.estaMorrendo || this.dead) return;
+        this.foiAlvejado = true; // WaitUntilAttackedPlan (weird_tree)
         const danoQueVeio = Number(qtd);
         const infinito = Number.isFinite(danoQueVeio) ? (danoQueVeio < 0) : false;
         const dano = infinito ? this.obterVidaMaxima() : Math.max(0, Math.trunc(danoQueVeio || 0));
@@ -1099,7 +1100,7 @@ class Personagem {
  }
 
 class InimigoSelvagem extends Personagem {
-    constructor(x, y, nome, xmlConfigFunc) {
+    constructor(x, y, nome, xmlConfigFunc, tatica) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
         this.nivel = 1;
@@ -1109,6 +1110,15 @@ class InimigoSelvagem extends Personagem {
         this.learnedSkillIds = [];
         this.equipadas = [null, null, null, null];
         this.skillCharges = {};
+        // Marca de "foi alvo de um ataque" (PMDO: StatusIndex last_targeted_by).
+        // Usada pelo WaitUntilAttackedPlan (weird_tree): sÃ³ revida apÃ³s ser atingido.
+        this.foiAlvejado = false;
+        // TÃ¡tica de IA do spawn (data/zone_spawns.json, ex.: wander_dumb, turret).
+        // Resolvida pelo registro canÃ´nico AITactic.obter; desconhecida -> padrao.
+        this.taticaId = tatica ? String(tatica) : null;
+        this.tatica = (typeof window !== 'undefined' && window.AITactic && typeof window.AITactic.obter === 'function')
+            ? (window.AITactic.obter(this.taticaId) || null)
+            : null;
         // Tipos elementais da especie (MONSTER_STATS: element1/element2 do dump)
         // - Ex.: Gyarados = water/flying; Venonat = bug/poison
         try {
@@ -1175,33 +1185,23 @@ class InimigoSelvagem extends Personagem {
         }
     }
 
-    // Escolha de skill para combate (IA): equipada de maior base power.
+    // Escolha de skill para combate (IA): AttackPattern 2 (RandomAttack), como no
+    // wander_normal.json canonico — sorteio entre as skills que alcancam o alvo.
     // Inimigos nao consomem PP (regra do projeto); Attack (0) como fallback.
     _escolherSkillDeCombate(alvo) {
         const equipadas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
+        if (equipadas.length === 0) return 0;
         const dist = alvo
             ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
             : 1;
-        // Com o alvo longe, prefira a skill que alcança o alvo (ex.: String Shot range 6);
-        // com o alvo adjacente, prefira a de maior base power
-        let candidatos = equipadas;
+        // Candidatas: as que alcancam o alvo (ex.: String Shot range 6)
         const comAlcance = equipadas.filter(id => {
             const f = this._fichaSkill(id);
             return f && Number(f.range) >= dist;
         });
-        if (comAlcance.length > 0) candidatos = comAlcance;
-        let melhor = null, melhorPoder = -1;
-        for (const id of candidatos) {
-            const ficha = this._fichaSkill(id);
-            if (!ficha) continue;
-            const bp = Math.max(0, Number(ficha.basePower) || 0);
-            if (bp > melhorPoder) { melhorPoder = bp; melhor = id; }
-        }
-        if (melhor == null) {
-            // Fallback: primeira equipada, ou Attack (0)
-            return equipadas.length > 0 ? equipadas[0] : 0;
-        }
-        return melhor;
+        const pool = comAlcance.length > 0 ? comAlcance : equipadas;
+        // Sorteio uniforme entre as candidatas (canônico AttackPattern 2)
+        return pool[Math.floor(Math.random() * pool.length)];
     }
 }
 

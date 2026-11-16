@@ -28,6 +28,17 @@ const DIRECOES_PMD = [
  { x: -1, y: 1, linha: 7, nome: "Sudoeste" }
 ];
 
+// Visão para planos que dependem de "ter visto" o alvo (mesma sala da masmorra).
+// Canônico aproximado do PMDO: fora da sala/visão o monstro não percebe o alvo
+// e deixa de agir contra ele (os planos retornam null e o ExplorePlan vagueia).
+function _mesmaSala(ator, alvo) {
+ if (!ator || !alvo || !window.dungeon || typeof window.dungeon.obterSalaEm !== 'function') return true;
+ const sA = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
+ const sB = window.dungeon.obterSalaEm(alvo.gridX, alvo.gridY);
+ if (!sA || !sB) return true; // sem informação de sala: mantém detecção
+ return sA.id === sB.id;
+}
+
 // =========================================================================
 // PLANOS DE IA CANÃ”NICOS (PMDO / ROGUEESSENCE)
 // =========================================================================
@@ -59,6 +70,15 @@ class AttackFoesPlan {
 
  executar(ator, alvo, ai) {
  if (!alvo || !window.dungeon) return null;
+
+ // Vision check (PMDO: inimigos vagueiam sem perseguir quando fora da sala/visao):
+ // o alvo so e detectado/atingivel estando na MESMA sala; fora dela o plano retorna null
+ // e o ExplorePlan (vagar) e usado.
+ if (typeof window !== 'undefined' && window.dungeon && typeof window.dungeon.obterSalaEm === 'function') {
+ const salaAtor = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
+ const salaAlvo = window.dungeon.obterSalaEm(alvo.gridX, alvo.gridY);
+ if (salaAtor && salaAlvo && salaAtor.id !== salaAlvo.id) return null;
+ }
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
  // Alcance maximo do moveset (ex.: String Shot range 6)
@@ -179,6 +199,135 @@ class WaitPlan {
 }
 
 // =========================================================================
+// PLANOS ADICIONAIS (PMDO / PMDC - Data/AI/*.json)
+// =========================================================================
+
+// PreparePlan (turret.json / wait_attack.json): o monstro permanece IMOvel e
+// so ataca quando o alvo entra no alcance do moveset (AttackPattern aleatÃ³rio).
+class PreparePlan {
+ constructor(config = {}) {
+ this.attackPattern = config.attackPattern ?? 2;
+ }
+
+ executar(ator, alvo, ai) {
+ if (!alvo) return null;
+ if (!_mesmaSala(ator, alvo)) return { tipo: "WAIT" };
+ const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
+ const alcance = Math.max(1, AttackFoesPlan._rangeAtaqueOfensiva(ator));
+ if (dist <= alcance) {
+ return {
+ tipo: "ATTACK",
+ alvo: alvo,
+ direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+ };
+ }
+ return { tipo: "WAIT" };
+ }
+}
+
+// ExploreIfSeenPlan (wait_and_see.json / weird_tree.json):
+//  Negate = false -> sÃ³ vagueia quando estÃ¡ VENDO o alvo
+//  Negate = true  -> sÃ³ vagueia quando NÃƒO estÃ¡ vendo o alvo
+// Fora da condiÃ§Ã£o devolve null (o plano seguinte decide: WAIT).
+class ExploreIfSeenPlan {
+ constructor(config = {}) {
+ this.negate = !!(config && config.negate);
+ this._interno = new ExplorePlan();
+ }
+
+ executar(ator, alvo, ai) {
+ const visto = _mesmaSala(ator, alvo);
+ const ativo = this.negate ? !visto : visto;
+ if (!ativo) return null;
+ return this._interno.executar(ator, alvo, ai);
+ }
+}
+
+// WaitUntilAttackedPlan (weird_tree.json, StatusIndex "last_targeted_by"):
+// o monstro espera IMOvel atÃ© ser alvo de um ataque; depois libera os prÃ³ximos
+// planos (AttackFoesPlan) para agir.
+class WaitUntilAttackedPlan {
+ constructor() {}
+
+ executar(ator, alvo, ai) {
+ if (ator && ator.foiAlvejado) return null;
+ return { tipo: "WAIT" };
+ }
+}
+
+// RetreaterPlan (retreater.json / retreater_itemless.json, Factor):
+// monstro que mantÃ©m distÃ¢ncia: recua quando o alvo chega perto (dist <= factor).
+class RetreaterPlan {
+ constructor(config = {}) {
+ this.factor = config.factor ?? 3;
+ }
+
+ executar(ator, alvo, ai) {
+ if (!alvo || !window.dungeon) return null;
+ const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
+ if (dist > this.factor) return null; // longe o suficiente: deixa o prÃ³ximo plano agir
+ let melhores = [];
+ let melhorDist = dist;
+ for (const dir of DIRECOES_PMD) {
+ const nx = ator.gridX + dir.x;
+ const ny = ator.gridY + dir.y;
+ if (typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
+ if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+ const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
+ if (nd > melhorDist) { melhorDist = nd; melhores = [{ x: nx, y: ny, dx: dir.x, dy: dir.y }]; }
+ else if (nd === melhorDist && melhorDist > dist) { melhores.push({ x: nx, y: ny, dx: dir.x, dy: dir.y }); }
+ }
+ if (melhores.length === 0) return null;
+ const escolhido = melhores[Math.floor(Math.random() * melhores.length)];
+ return { tipo: "MOVE", x: escolhido.x, y: escolhido.y, dx: escolhido.dx, dy: escolhido.dy };
+ }
+}
+
+// FindItemPlan (item_finder.json): vai atÃ© o item de chÃ£o mais prÃ³ximo e o coleta
+// (o item some do chÃ£o e vai para a "posse" do inimigo; no PMDO ele o usa depois).
+class FindItemPlan {
+ constructor(config = {}) {
+ this.includeMoney = !!(config && config.includeMoney);
+ }
+
+ executar(ator, alvo, ai) {
+ if (!window.dungeon) return null;
+ const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
+ if (itens.length === 0) return null;
+ // Item mais prÃ³ximo (Chebyshev)
+ let alvoItem = null, melhor = Infinity;
+ for (const it of itens) {
+ if (!it) continue;
+ const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, it.x, it.y);
+ if (d < melhor) { melhor = d; alvoItem = it; }
+ }
+ if (!alvoItem) return null;
+ if (melhor === 0) {
+ const remover = (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function')
+ ? () => window.itensChaoManager.removerDoChao(alvoItem)
+ : () => { const idx = itens.indexOf(alvoItem); if (idx >= 0) itens.splice(idx, 1); };
+ if (remover()) {
+ const nomeItem = (window.ITENS_PMDO && window.ITENS_PMDO[alvoItem.id] && window.ITENS_PMDO[alvoItem.id].nomePt) || alvoItem.id;
+ console.log('[IA] ' + String(ator.nome || 'inimigo').toUpperCase() + ' pegou ' + String(nomeItem).toUpperCase());
+ }
+ return { tipo: "WAIT" };
+ }
+ // Caminha em direÃ§Ã£o ao item (reusa o BFS com alvo item-like)
+ const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0);
+ if (passo) {
+ return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+ }
+ return null;
+ }
+}
+
+// ThiefPlan (thief.json): variaÃ§Ã£o do FindItemPlan; sem inventÃ¡rio/bolsa de
+// inimigo no motor, usa a mesma mecÃ¢nica (apropria-se do item mais prÃ³ximo).
+class ThiefPlan extends FindItemPlan {
+ constructor() { super({ includeMoney: false }); }
+}
+
+// =========================================================================
 // TÃTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)
 // =========================================================================
 
@@ -214,6 +363,86 @@ AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
 AITactic.WAIT_ONLY = new AITactic("wait_only", "Wait Only", [
  new WaitPlan()
 ]);
+
+// TÃ¡ticas canÃ´nicas adicionais (PMDO / PMDC - Data/AI/*.json), usadas pelos
+// spawns de geraÃ§Ã£o 1. A ordem dos planos segue o JSON canÃ´nico.
+// FollowLeaderPlan nÃ£o Ã© incluÃ­do: no canÃ´nico ele segue o lÃ­der do PRÃ“PRIO
+// grupo do ator; para monstros selvagens (grupo de 1) Ã© um no-op, entÃ£o omiti-lo
+// preserva o comportamento sem seguir o jogador por engano.
+AITactic.WANDER_NORMAL_ITEMLESS = AITactic.WANDER_NORMAL;
+AITactic.WANDER_DUMB_ITEMLESS = AITactic.WANDER_DUMB;
+
+// wait_and_see.json: ataca de perto (Approach, alcance 4) quando vÃª; vagueia
+// apenas se vÃª o alvo; senÃ£o espera parado.
+AITactic.WAIT_AND_SEE = new AITactic("wait_and_see", "Wait and See", [
+ new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, abandonRangeOnHit: true }),
+ new ExploreIfSeenPlan({ negate: false }),
+ new WaitPlan()
+]);
+
+// turret.json / wait_attack.json: parado, ataca quando o alvo entra no alcance.
+AITactic.TURRET = new AITactic("turret", "Turret", [
+ new PreparePlan({ attackPattern: 2 }),
+ new WaitPlan()
+]);
+AITactic.WAIT_ATTACK = AITactic.TURRET;
+
+// retreater.json / retreater_itemless.json: recua quando o alvo chega perto.
+AITactic.RETREATER = new AITactic("retreater", "Retreater", [
+ new RetreaterPlan({ factor: 3 }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+AITactic.RETREATER_ITEMLESS = AITactic.RETREATER;
+
+// weird_tree.json: vagueia quando NÃƒO vÃª o alvo; parado ao vÃª-lo;
+// sÃ³ revida depois de ser alvejado por um ataque.
+AITactic.WEIRD_TREE = new AITactic("weird_tree", "Weird Tree", [
+ new ExploreIfSeenPlan({ negate: true }),
+ new WaitUntilAttackedPlan(),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new WaitPlan()
+]);
+
+// item_finder.json: ataca (Approach/Random) e, fora de combate, vai pegar o
+// item mais prÃ³ximo do chÃ£o.
+AITactic.ITEM_FINDER = new AITactic("item_finder", "Item Finder", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new FindItemPlan({ includeMoney: false }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// thief.json: rouba o item mais prÃ³ximo do chÃ£o; fora de combate ataca.
+AITactic.THIEF = new AITactic("thief", "Thief", [
+ new ThiefPlan(),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// Registro canÃ´nico: id do spawn (data/zone_spawns.json) -> tÃ¡tica.
+AITactic.POR_ID = {
+ wander_normal: AITactic.WANDER_NORMAL,
+ wander_normal_itemless: AITactic.WANDER_NORMAL,
+ wander_dumb: AITactic.WANDER_DUMB,
+ wander_dumb_itemless: AITactic.WANDER_DUMB,
+ wait_and_see: AITactic.WAIT_AND_SEE,
+ turret: AITactic.TURRET,
+ wait_attack: AITactic.WAIT_ATTACK,
+ retreater: AITactic.RETREATER,
+ retreater_itemless: AITactic.RETREATER,
+ weird_tree: AITactic.WEIRD_TREE,
+ item_finder: AITactic.ITEM_FINDER,
+ thief: AITactic.THIEF
+};
+
+// Resolve a tÃ¡tica a partir do id usado no PMDO/zone_spawns. Desconhecida -> null
+AITactic.obter = function (id) {
+ if (!id) return null;
+ return AITactic.POR_ID[String(id).toLowerCase()] || null;
+};
 
 // =========================================================================
 // MOTOR CENTRAL DE IA (POKEMON AI ENGINE)
@@ -575,5 +804,11 @@ window.AttackFoesPlan = AttackFoesPlan;
 window.FollowLeaderPlan = FollowLeaderPlan;
 window.ExplorePlan = ExplorePlan;
 window.WaitPlan = WaitPlan;
+window.PreparePlan = PreparePlan;
+window.ExploreIfSeenPlan = ExploreIfSeenPlan;
+window.WaitUntilAttackedPlan = WaitUntilAttackedPlan;
+window.RetreaterPlan = RetreaterPlan;
+window.FindItemPlan = FindItemPlan;
+window.ThiefPlan = ThiefPlan;
 window.AITactic = AITactic;
 window.PokemonAI = PokemonAI;

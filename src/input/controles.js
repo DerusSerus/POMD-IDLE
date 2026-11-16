@@ -260,7 +260,6 @@ class GerenciadorControles {
 
  if (e.key === " " || e.code === "Space") {
  e.preventDefault();
- window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> passou o turno esperando...`);
  window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
  return;
  }
