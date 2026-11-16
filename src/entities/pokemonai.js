@@ -56,6 +56,16 @@ function _mesmaSala(ator, alvo) {
  return _temLinhaDeVisao(window.dungeon, ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 }
 
+// Alinhamento em uma das 8 vias puras (cardinal ou diagonal perfeita):
+// o alvo precisa estar na MESMA linha horizontal, vertical ou diagonal do ator;
+// qualquer outra posição não é uma reta do ator.
+function _estaAlinhado(ator, alvo) {
+ if (!ator || !alvo) return false;
+ const dx = Math.abs(alvo.gridX - ator.gridX);
+ const dy = Math.abs(alvo.gridY - ator.gridY);
+ return dx === 0 || dy === 0 || dx === dy;
+}
+
 // =========================================================================
 // PLANOS DE IA CANÃ”NICOS (PMDO / ROGUEESSENCE)
 // =========================================================================
@@ -124,6 +134,9 @@ class AttackFoesPlan {
   if (!veAlvo) return null;
 
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
+  // O alvo precisa estar em uma das 8 retas ate o ator; fora delas, a habilidade nao pega o alvo,
+  // entao o NPC NAO usa a skill agora (retorna null, caindo para os proximos planos - MOVE/WAIT).
+  if (!_estaAlinhado(ator, alvo)) return null;
 
   // Alcance maximo do moveset (ex.: String Shot range 6)
   const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);

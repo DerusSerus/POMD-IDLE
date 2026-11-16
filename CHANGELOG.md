@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Corrigido (2026-11-17) - NPC nao pode usar skill sem reta com o alvo
+- BUGQUE: Caterpie/inimigo usava skill em qualquer distancia e sem estar em alinhamento com a reta do alvo -- o lider tomava ataque mesmo totalmente fora da linha de visao.
+- Solucao: o AttackFoesPlan agora N so retorna ATTACK se o alvo estiver precisamente em uma das 8 retas puras ate o ator (horizontal, vertical ou diagonal de 45); fora delas, retorna null (caindo a MOVE/WAIT).
+- Validado no browser: spawn Caterpie diagonal, lider sai da reta (dx=3, dy=1); IA decide MOVE (nao ataca); lider fica HP 18 por 12 turnos.
+- Cache-bust: pokemonai.js em jogo.html.
+
+### Corrigido (2026-11-17) - Fallback melee do NPC sempre acertado (reta ignorada)
+- BUG: _performNpcMeleeAttack, quando a skill escolhida pela IA nao podia atingir o alvo (range/reta), caia num bloco fixo que interpola dano e dispara dispararAtaque sem checar alcance - o Caterpie acertava o lider mesmo fora da reta.
+- Corrigido: se calcularEExecutarAtaque falha, desistir do ataque (nao cair no fallback). O fallback agora so age quando NAO ha window.skillLogicEngine carregada.
+- Validado no browser: Caterpie diagonal (linha 7=linha incorreto para o que o lider sai) nao acerta mais o lider apos sair da reta; ataques reais so quando ha linha de visao reta.
+- Cache-bust: turnos.js em jogo.html.
+
 ### Corrigido (2026-11-17) - Skills atiravam fora da reta (alinhamento)
 - BUG: _linhaAteAlvo usava direction8(atacante -> alvo), o que faz skills de projétil/rajada cruzarem para quem estiver na diagonal do alvo, mesmo fora da reta do ator (PMD: o ator vira de frente, depois a habilidade segue a sua linha de vista). Idem _linhaArremesso.
 - Corrigido para vetorDoOlhar(atacante.linha) em ambos: so atinge quem estiver na trajetoria do olhar. Tambem removida a push manual de [alvo] no fim de _linhaAteAlvo (o canônico nunca adiciona na mao  so quem estiver no caminho).
