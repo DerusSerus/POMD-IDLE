@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - SpecifiedSkills do spawn PMDO aplicadas (regra canonica de moveset por spawn)
+- BUG: ao gerar o zone_spawns.json, o campo SpecifiedSkills (do dump tiny_tunnel etc.) foi descartado - o NPC nascia com o learnset de nivel (TODAS as moves de nivel X), ignorando o spawn especifico (Spearow nasce com Leer+Peck no tiny_tunnel, nao com Growl)
+- data/zone_spawns.json regenerado: 829 entradas (todas as zonas) agora trazem specifiedSkills (ex.: Spearow tiny_tunnel = [43 Leer, 64 Peck]); cada monstro nasce SO com essas skills
+- entidades.js: InimigoSelvagem aprendeu aprenderSkillsCustom(); _construirLearnsetInicial agora usa specifiedSkills quando estiverem presentes; DevSandbox.adicionar/executarCheatSpawnMob recebem specifiedSkills como novo parametro
+- jogo.html (povoarAndar) e respawn.js passam escolha.specifiedSkills ao criar o inimigo
+- Validado no browser: Caterpie nasce com [33, 81] apenas; Spearow com [43, 64] (Leer+Peck) apenas; IA decide MOVE para aproximacao no primeiro turno
+- Cache-bust: entidades.js, dev.js, respawn.js em jogo.html.
+
 ### Corrigido (2026-11-17) - Spearow e inimigos sem dano a distancia nunca avancam
 - BUG: Spearow (e similares) nao tem move ofensiva direta alcancavel a >1 SQM; WanderNormal RandomAttack escolhia so as duas moves de debuff (Growl/Leer), que nao matam, e o monstro nunca avancava em direcao ao lider - parado para sempre usando debuffs
 - Solucao: o AttackFoesPlan agora checa, antes de atacar, se o ator tem alguma move de DANO DIRETO (Category != 3 e BP > 0) dentro do alcance do alvo - se nao tiver, retorna null (caindo para MOVE) e o ator caminha ate entrar no range

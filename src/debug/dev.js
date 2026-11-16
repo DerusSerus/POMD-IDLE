@@ -17,7 +17,7 @@ class DeveloperSandbox {
  // =========================================================================
  // INVOCADOR ORIGINAL DE CHEATS: Conectado diretamente à linha 90 do jogo.html
  // =========================================================================
- async executarCheatSpawnMob(nomeEspecie = null, gridX = null, gridY = null, tatica = null, nivel = null) {
+ async executarCheatSpawnMob(nomeEspecie = null, gridX = null, gridY = null, tatica = null, nivel = null, specifiedSkills = null) {
  if (!window.listaInimigos) window.listaInimigos = [];
 
  // Sem SQM explícito (botão "+1 MOB"): nasce AO LADO do personagem numa
@@ -85,7 +85,7 @@ class DeveloperSandbox {
 
  try {
  // Cria o monstro estendendo a classe Personagem do entidades.js
- let novoInimigo = new InimigoSelvagem(gridX, gridY, nomeEspecie, () => config, tatica, nivel);
+ let novoInimigo = new InimigoSelvagem(gridX, gridY, nomeEspecie, () => config, tatica, nivel, specifiedSkills);
  
  // Força a pose inicial Idle parada
  if (novoInimigo.config && novoInimigo.config.Idle) {
@@ -419,8 +419,8 @@ class DeveloperSandbox {
  }
 
  // Método alternativo para manter a retrocompatibilidade
- async adicionar(nomeEspecie, gridX, gridY, tatica, nivel) {
- return this.executarCheatSpawnMob(nomeEspecie, gridX, gridY, tatica, nivel);
+ async adicionar(nomeEspecie, gridX, gridY, tatica, nivel, specifiedSkills) {
+ return this.executarCheatSpawnMob(nomeEspecie, gridX, gridY, tatica, nivel, specifiedSkills);
  }
 
  // Botão de cura rápida do Dev Toolkit da direita

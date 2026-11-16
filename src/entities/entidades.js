@@ -1115,7 +1115,7 @@ class Personagem {
  }
 
 class InimigoSelvagem extends Personagem {
-    constructor(x, y, nome, xmlConfigFunc, tatica, nivel) {
+    constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
         this.nivel = Math.max(1, Number(nivel) || 1);
@@ -1125,6 +1125,11 @@ class InimigoSelvagem extends Personagem {
         this.learnedSkillIds = [];
         this.equipadas = [null, null, null, null];
         this.skillCharges = {};
+        // Skills especificas do spawn (data/zone_spawns.json, campo "SpecifiedSkills" do PMDO)
+        // quando definido, o monstro nasce SO com essas skills, ignorando o learnset de nivel.
+        this.specifiedSkills = Array.isArray(specifiedSkills) && specifiedSkills.length
+            ? specifiedSkills.map(Number).filter(n => Number.isFinite(n) && n >= 0)
+            : null;
         // Marca de "foi alvo de um ataque" (PMDO: StatusIndex last_targeted_by).
         // Usada pelo WaitUntilAttackedPlan (weird_tree): sÃ³ revida apÃ³s ser atingido.
         this.foiAlvejado = false;
@@ -1192,14 +1197,46 @@ class InimigoSelvagem extends Personagem {
         return ganhas;
     }
 
+    aprenderSkillsCustom(ids, opcoes = {}) {
+        const silencioso = !!opcoes.silencioso;
+        const ganhas = [];
+        if (!Array.isArray(ids)) return ganhas;
+        for (const raw of ids) {
+            const id = Number(raw);
+            if (!Number.isFinite(id) || id < 0) continue;
+            if (this.learnedSkillIds.includes(id)) continue;
+            this.learnedSkillIds.push(id);
+            const maxima = this._cargasMaxSkill(id);
+            if (maxima > 0) this.skillCharges[id] = maxima;
+            const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
+            if (slotLivre !== -1) this.equipadas[slotLivre] = id;
+            ganhas.push({ id });
+            if (!silencioso && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+                window.hud.enviarMensagemLog(` <b>${this.nome}</b> aprendeu <span style="color:#8af4ff"><b>${this._nomeSkill(id).toUpperCase()}</b></span>!`);
+            }
+        }
+        return ganhas;
+    }
+
     _construirLearnsetInicial() {
+        // SpecifiedSkills do spawn PMDO: o monstro nasce SO com essas skills
+        // (ignora o learnset do nivel de config). Ex.: Spearow no tiny_tunnel
+        // nasce apenas com Leer+Peck, nao com Growl (que ele tambem aprende
+        // por nivel, mas o spawn nem passa por essa linha).
+        if (this.specifiedSkills && this.specifiedSkills.length) {
+            const ganhas = this.aprenderSkillsCustom(this.specifiedSkills, { silencioso: true });
+            if (ganhas.length && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+                const nomes = ganhas.map(g => this._nomeSkill(g.id)).join(", ");
+                window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
+            }
+            return;
+        }
         const ganhas = this.aprenderSkillsAteNivel(this.nivel, { silencioso: true });
         if (ganhas.length && window.hud && typeof window.hud.enviarMensagemLog === "function") {
             const nomes = ganhas.map(g => this._nomeSkill(g.id)).join(", ");
             window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
         }
     }
-
     // Escolha de skill para combate (IA): AttackPattern 2 (RandomAttack), como no
     // wander_normal.json canonico — sorteio entre as skills que alcancam o alvo.
     // Inimigos nao consomem PP (regra do projeto); Attack (0) como fallback.
