@@ -160,6 +160,13 @@ class AnimDataLoader {
         };
     }
 
+    // Retorna a pasta can\u00f4nica de sprites para um Pok\u00e9mon (por exemplo 0001 para bulbasaur).
+    // Usado pelo carregador de folhas de sprite/sombra de entidades.js.
+    obterCaminho(nomePokemon) {
+        const chave = String(nomePokemon).toLowerCase();
+        return this.pastas[chave] || data/pokemon/ + String(nomePokemon);
+    }
+
     carregar(nomePokemon) {
         const chave = String(nomePokemon).toLowerCase();
         const pasta = this.pastas[chave] || `data/pokemon/${nomePokemon}`;

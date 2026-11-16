@@ -195,31 +195,6 @@ class Personagem {
         if (this.hpAtual <= 0) this.morrer();
     }
 
- // Helper global: adiciona um número flutuante sobre a cabeça de uma entidade
- // (Dano recebido ou HP restaurado). Usado tanto por Personagem.receberDano quanto
- // pelo Player.receberDano (que sobrescreve o método de Personagem).
- function _spawnNumeroFlutuante(ent, texto, cor) {
-  if (!ent) return;
-  if (typeof window === 'undefined') return;
-  if (!window.danosFlutuantes) window.danosFlutuantes = [];
-  // Tenta obter a âncora de cabeça (render já existe em jogo.html); fallback: centro do tile -4
-  let ancora = null;
-  try {
-   const render = window.render || (typeof window.render === 'function' ? null : null) || (typeof window.render === 'object' ? window.render : null);
-   if (render && typeof render.getHeadAnchor === 'function') ancora = render.getHeadAnchor(ent);
-  } catch (_) {}
-  const x = ancora ? ancora.x : Math.round((Number(ent.pixelX) || 0) + 12);
-  const y = ancora ? ancora.y : Math.round((Number(ent.pixelY) || 0) - 4);
-  window.danosFlutuantes.push({
-   x,
-   y,
-   texto: String(texto),
-   cor,
-   opacidade: 1,
-   vidaMaximaTicks: 60
-  });
- }
-
     morrer() {
         if (this.estaMorrendo) return;
         this.estaMorrendo = true;
@@ -464,7 +439,7 @@ class Personagem {
                 // fim de a????o n??o-loop: come??a a parar / volta para Idle
                 this.coluna = Math.max(0, maxFrames - 1);
                 this.animacaoConcluida = true;
-                if (acao !== 'Hurt' && !this.ataquePendente) {
+                if (!this.ataquePendente) {
                     this.definirAnimacao(this.movendo ? 'Walk' : 'Idle', { loop: true });
                 }
             }
@@ -796,4 +771,26 @@ class InimigoSelvagem extends Personagem {
 if (typeof window !== 'undefined') {
     window.Personagem = Personagem;
     window.InimigoSelvagem = InimigoSelvagem;
+}
+
+// Helper global: adiciona um numero flutuante sobre a cabeca de uma entidade
+// (Dano recebido ou HP restaurado). Usado por Personagem.receberDano e Player.receberDano.
+function _spawnNumeroFlutuante(ent, texto, cor) {
+  if (!ent) return;
+  if (typeof window === 'undefined') return;
+  if (!window.danosFlutuantes) window.danosFlutuantes = [];
+  let ancora = null;
+  try {
+   if (window.render && typeof window.render.getHeadAnchor === 'function') ancora = window.render.getHeadAnchor(ent);
+  } catch (_) {}
+  const x = ancora ? ancora.x : Math.round((Number(ent.pixelX) || 0) + 12);
+  const y = ancora ? ancora.y : Math.round((Number(ent.pixelY) || 0) - 4);
+  window.danosFlutuantes.push({
+   x,
+   y,
+   texto: String(texto),
+   cor,
+   opacidade: 1,
+   vidaMaximaTicks: 60
+  });
 }
