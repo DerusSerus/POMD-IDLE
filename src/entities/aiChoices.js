@@ -27,6 +27,133 @@
 //   explode etc.) nÃ£o entra no peso (o PMDO faz, mas exige re-meu GetPreTargets).
 // =========================================================================
 
+// =============================================================
+// FillRangeTargets (canonico PMDC/FillRangeTargets + updateDistanceTargetHash)
+// Calcula os tiles de atacante validos para o alvo (aquele com maior valor),
+// usados pelo AttackFoesPlan para posicionar o ator.
+// =============================================================
+class AIRangeCalculator {
+    // updateDistanceTargetHash canonico: pondera distancia, resgata a menor
+    static updateTargetHash(hash, key, value, weight) {
+        if (!hash.has(key) || weight < hash.get(key).weight) {
+            hash.set(key, { value, weight });
+        }
+    }
+
+    // Checa se a habilidade do ator tem alguma chance real de causar dano
+    // contra o alvo (atkVal > 0), respeitando category/type/effecti.
+    // Em preenchimento minimo: qualquer move que acerta o alvo dentro de alignment retorno true.
+    static canHitTarget(ator, alvo, ficha) {
+        if (!ficha) return false;
+        const align = Number(ficha.targetAlignments) || 4;
+        if ((align & 4) === 0) return false; // não atinge foe
+        // se objeto tem status de efeito de curapropria, nao conta como 'dano efetivo'; parametro alinhamento lida
+        try {
+            const val = AIChoiceEngine.valorMove(ator, alvo, ficha, { attackRange: 0, statusRange: 0, selfStatusRange: 0 }, false, ficha.id);
+            return val > 0;
+        } catch (_) {
+            return true; // fallback: aceita
+        }
+    }
+
+    // Retorna Map<String("x,y"), { value, weight }> com tiles onde o ator pode estar
+    // para acertar o alvo, ponderado pela distancia do tile-alvo-alvo.
+    static fillRangeTargets(ator, alvo) {
+        const hash = new Map();
+        if (!ator || !alvo) return hash;
+        const rangeMov = (alvo && typeof alvo.gridX !== 'undefined') ? Math.max(1, 1) : 1;
+        // dirigir iteracao de repeats por categoria de habilidade
+        const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+            .filter(e => e !== null && e !== undefined).map(Number);
+
+        // calcular impaceTodos: as movimentacoes ligadas (TargetAlignments Foe)
+        for (const id of equipadas) {
+            const ficha = AIChoiceEngine._ficha(id);
+            if (!ficha) continue;
+            const align = Number(ficha.targetAlignments) || 4;
+            if ((align & 4) === 0) continue; // move nao atinge foes
+            if (!AIChoiceEngine.canHitTarget(ator, alvo, ficha)) continue;
+
+            const range = Math.max(1, Number(ficha.range) || 1);
+            const tipo = String(ficha.hitboxType || '');
+            // por tipo: DashAction/ProjectileAction/WaveMotionAction: expand linha reta nos 8 sentidos
+            const isLinear = tipo === 'DashAction' || tipo === 'ProjectileAction' || tipo === 'WaveMotionAction';
+            const isArea = tipo === 'AreaAction';
+            const isOffset = tipo === 'OffsetAction';
+            const isThrow = tipo === 'ThrowAction';
+            const DIRS = [
+                { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
+                { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
+            ];
+
+            if (isLinear || isThrow) {
+                // linha em todas as 8 direções
+                for (const d of DIRS) {
+                    for (let ii = 1; ii <= range; ii++) {
+                        const x = alvo.gridX + d.x * ii;
+                        const y = alvo.gridY + d.y * ii;
+                        if (x < 0 || y < 0) continue;
+                        // parede tracejada verifica via isChao (não checa diagonal)
+                        if (window.dungeon && typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(x, y)) break;
+                        const weight = Math.max(Math.abs(d.x) + Math.abs(d.y), 1) * ii;
+                        AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, linea: ii }, weight);
+                        // wide coverage: so se encaixa no caso de !dols de single line
+                    }
+                }
+            } else if (isArea) {
+                // área em raio range*2
+                const r = Math.max(1, Math.floor(range * 2));
+                for (let dy = -r; dy <= r; dy++) {
+                    for (let dx = -r; dx <= r; dx++) {
+                        const weight = Math.max(Math.abs(dx), Math.abs(dy));
+                        if (weight <= range) {
+                            const x = alvo.gridX + dx;
+                            const y = alvo.gridY + dy;
+                            if (x < 0 || y < 0) continue;
+                            AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, area: true }, weight);
+                        }
+                    }
+                }
+            } else if (isOffset) {
+                for (const d of DIRS) {
+                    const x = alvo.gridX + d.x * range;
+                    const y = alvo.gridY + d.y * range;
+                    AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, offset: true }, range);
+                }
+            } else {
+                // AttackAction/SelfAction/etc: 1 SQM à frente
+                for (const d of DIRS) {
+                    const x = alvo.gridX + d.x;
+                    const y = alvo.gridY + d.y;
+                    AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id }, 1);
+                }
+            }
+        }
+        // Inclui o tile atual (ataque do ator sem movime
+        hash.set(alvo.gridX + ',' + alvo.gridY, { id: -1, sameSpot: true });
+        return hash;
+    }
+
+    // posicao preferida (result the closest, mantem Approach comportamento)
+    static bestAttackTile(hash, currentX, currentY) {
+        if (!hash || hash.size === 0) return null;
+        let bestTile = null;
+        let bestKey = null;
+        let bestWeight = Infinity;
+        for (const [key, val] of hash) {
+            const [x, y] = key.split(',').map(Number);
+            const dist = Math.max(Math.abs(x - currentX), Math.abs(y - currentY));
+            const peso = dist + (val.sameSpot ? 0 : 0);
+            if (peso < bestWeight) {
+                bestWeight = peso;
+                bestTile = { x, y };
+                bestKey = key;
+            }
+        }
+        return bestTile;
+    }
+}
+
 class AIChoiceEngine {
     // IDs confirmados no dump (Data/Skill/*.json da PMDO 0.8.12):
     static WATCH_OR_STRIKE_IDS = new Set([518, 519, 520, 514]); // Water/Fire/Grass Pledge, Retaliate

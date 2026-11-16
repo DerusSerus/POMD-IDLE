@@ -215,6 +215,25 @@ class AttackFoesPlan {
    }
    return null;
   }
+  // Se o alvo nao esta em alinhamento/alcance ainda, aproxima-se buscando
+  // o tile onde a habilidade pode ser usada com maior valor (canonico FillRangeTargets).
+  const tentativaAtacar = this.positionPattern < 2; // Approach/Close tenta posicionar melhor antes de atacar
+  if (tentativaAtacar && typeof window !== 'undefined' && window.AIRangeCalculator && !_estaAlinhado(ator, alvo)) {
+   try {
+    const hash = window.AIRangeCalculator.fillRangeTargets(ator, alvo);
+    const melhorTile = window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
+    if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
+     // no locomotion tiles we cannot into (wall): fallback to straight chase
+     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function' || window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator)) {
+      const passo = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0);
+      if (passo) {
+       return { tipo: 'MOVE', x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+      }
+     }
+    }
+   } catch (_) { /* silencioso: usa comportamento atual */ }
+  }
+
   // Approach/Close: aproxima ate entrar no alcance do moveset e entao ataca
   const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
   if (passo) {

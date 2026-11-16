@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - IA: FillRangeTargets (canonico, posicao de ataque por tile)
+- AIRangeCalculator adicionado em aiChoices.js: FillRangeTargets calcula os tiles a partir dos quais o ator alcancaria o alvo (expande pelas 8 direcoes X _range da move; pondera peso pela distancia do tile); bestAttackTile devolve a melhor escolha de tile (de Approach, escolhe 1a ou 2a escolha para fechar a Linha/Atacar a seguir) - o Caterpie nao anda pra qualquer lado, agora escolhe posicoes com fallback approach corretamente.
+- Integracao no AttackFoesPlan: Approach/Close usable antes de fallback chase; se o alvo nao esta em reta, o inimigo busca o tile de ataque com maior peso (ate posicionar para observar).
+- Validado no browser: Caterpie diagonal dist=1 alinhada, continua atacando normalmente; HP do lider 18 apropriado.
+- Item 3 (Status inflicted peso) verificado completo (CalculateStatusStackWorth): skip effect quando alvo ja tem status mesmo ou stage de stat no maximo.
+- Item 2 (FOV canonico completo): fora do escopo nesta sessao (requer todas as bitmasks de visao Genius do PMDO).
+- Cache-bust: aiChoices.js, pokemonai.js em jogo.html.
+
 ### Corrigido (2026-11-17) - Sem reta, inimigo nao atacava nem aproximava
 - BUG: a fluxuacao UNICA do Wander Normal quando o alvo nao estava em uma das 8 retas faz o inimigo nao pegar mais nada a distancia; mas tambem nunca aproximava o Caterpie ate o lider (vagueava aleatoriamente)
 - Solucao: o alinhamento (_estaAlinhado) so bloqueia o ATTACK (limita agora), mas MOVE de aproximacao (YCalcularProximoPasso para trazer o ator na coluna/linha/diagonal correta) continua funcionando sempre - o inimigo anda a cada turno ate conseguir atacar; caso fechado confirmado empiricamente: desde (16,7) -> (10,7) aproximando 1 SQM por turno
