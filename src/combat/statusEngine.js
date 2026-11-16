@@ -538,9 +538,18 @@ class StatusEngine {
  return { pode: false, motivo: "freeze" };
  }
  if (id === "paralyze") {
- // PMDO AlternateParalysisEvent: alterna Rec�ncia a cada rodada � quando Recent=true, n�o age
+ // PMDO AlternateParalysisEvent: alterna Recencia a cada rodada - quando Recent=true, nao age
  if (alvo.paralyzeRecent) {
- if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> est� paralisado e n�o consegue agir!`);
+ if (!opcoes.silencioso) {
+ window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta paralisado e nao consegue agir!`);
+ // PMDO BeforeActions -> ParalysisEvent: StaticAnim "Spark" no alvo + SFX DUN_Paralyzed
+ if (typeof window !== 'undefined') {
+ const cx = Math.round((Number(alvo.pixelX) || 0) + 12);
+ const cy = Math.round((Number(alvo.pixelY) || 0) + 12);
+ try { if (window.effectManager && typeof window.effectManager.playEffect === 'function') window.effectManager.playEffect('Spark', { x: cx, y: cy, dir: alvo.linha || 2, delay: 0 }); } catch (_) {}
+ try { if (window.audio && typeof window.audio.tocarSFX === 'function') window.audio.tocarSFX('DUN_Paralyzed'); } catch (_) {}
+ }
+ }
  return { pode: false, motivo: "paralyze" };
  }
  }

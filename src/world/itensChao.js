@@ -305,6 +305,13 @@ class GerenciadorItensChao {
  window.hud?.enviarMensagemLog(` ${lider.nome} precisa de ajuda antes de usar itens (desmaiado).`);
  return false;
  }
+ // PreventItemParalysisEvent (BeforeTryActions, dump paralyze.json): paralisado nao usa itens,
+ // exceto os que curam status maior (CurerState): Pecha, Lum, Full Heal
+ const itensCurativosStatus = new Set(['berry_pecha', 'berry_lum', 'medicine_full_heal']);
+ if (lider.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> esta paralisado e nao consegue usar itens!`);
+ return false;
+ }
  // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
  const efeitos = {
  berry_oran: { tipo: "cura", valor: 30 },
@@ -344,6 +351,43 @@ class GerenciadorItensChao {
  }
  this.removerDoInventario(id, 1);
  window.hud?.enviarMensagemLog(`ï¸ <b>${lider.nome}</b> usou <b>${nome}</b> e <b>${resultado.habilidade.toUpperCase()}</b> recuperou <span style="color:#8af4ff">${resultado.restaurado} PP</span>!`);
+ return true;
+ }
+ if (efeitos.tipo === "full_heal") {
+ // medicine_full_heal: cura HP total + qualquer status principal
+ if (typeof lider.restaurarVidaCompleta === "function") lider.restaurarVidaCompleta();
+ if (lider.statusAtual) {
+ const nomeStatus = lider.statusAtual;
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, nomeStatus);
+ } else {
+ lider.statusAtual = null;
+ lider.statusCount = 0;
+ }
+ }
+ if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoInventario(id, 1);
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e foi completamente curado!`);
+ return true;
+ }
+ if (efeitos.tipo === "stat_all") {
+ // berry_lum: cura QUALQUER status principal (major e bad status)
+ if (!lider.statusAtual) {
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> não está com status - <b>${nome}</b> não foi usado.`);
+ return false;
+ }
+ const nomeStatus = lider.statusAtual;
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, nomeStatus);
+ } else {
+ lider.statusAtual = null;
+ lider.statusCount = 0;
+ }
+ if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoInventario(id, 1);
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e curou <b>${nomeStatus.toUpperCase()}</b>!`);
  return true;
  }
  if (efeitos.tipo === "veneno") {

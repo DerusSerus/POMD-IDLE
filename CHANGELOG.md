@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Lacunas da paralisia: ParalysisEvent FX e PreventItemParalysisEvent
+- **`src/combat/statusEngine.js`** (podeAgir, ramo paralyze bloqueando): quando o paralisado tenta agir, toca a `Spark` (StaticAnim Spark do dump - `assets/particle/Spark.png`) no alvo via `effectManager.playEffect('Spark')` e o SFX `DUN_Paralyzed` (`assets/sound/Battle/DUN_Paralyzed.ogg`) - canônico AfterActions `ParalysisEvent` do dump (`BeforeActions`, Anim StaticAnim "Spark" no alvo). Só dispara quando `!silencioso` (checagens internas com silencioso:true não disparam FX).
+- **`src/world/itensChao.js`** (usarItemDoInventario): gate `PreventItemParalysisEvent` (BeforeTryActions, dump paralyze.json): paralisado não usa itens; exceto os que curam status maior (`CurerState`): `berry_pecha`, `berry_lum`, `medicine_full_heal`.
+- **`src/world/itensChao.js`**: ramos `stat_all` (berry_lum - cura QUALQUER status principal; usa `statusEngine.removerStatus`) e `full_heal` (medicine_full_heal - HP total via `restaurarVidaCompleta()` + cura o status), que estavam ausentes (o berry_lum caia no fim com `ok:false`).
+- **Validado no browser**: líder paralisado tenta agir -> F não age (block, log), `Spark` é disparado (confirmado via instrumentacao do playEffect); `berry_oran` paralisado -> bloqueado (item conservado); `berry_lum` paralisado -> permitido e cura o paralyze; `medicine_full_heal` paralisado -> permitido, HP 3 -> 18 e status limpo.
+- **Lacuna NÃO implementada (sem fonte, não inventei)**: `ParaPauseEvent` (`OnRefresh`) - nao ha nenhuma menção a esse evento nos dumps locais nem no RogueEssence aberto; o PMDC não está nos dumps (submódulos vazios). Não há fonte para a implementação fiel.
+- **Cache-bust**: `statusEngine.js`, `itensChao.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Auditoria pos-corrupcao: registrarAgressao restaurado
 - **`src/entities/entidades.js`** (_finalizarAction): a chamada para `statusEngine.registrarAgressao(atacante)` havia se perdido na reconstrucao/corrupcao do entidades.js - o CHANGELOG de 2026-11-12 documentava que "o unico registrarAgressao que resta e o de _finalizarAtaquePendente, que ja roda depois da resolucao do strike". Sem ela, nenhum atacante marcava `statusAttackedThisTurn`: quem estava queimado nunca tomava o dano de queimadura (1/8 HP por rodada atacando - o dano so existia dentro de tickFimDaRodada condicionado a flag), e o veneno/toxico caia sempre no ramo "nao atacou" (dano reduzido). Restaurada a chamada no fim do ciclo de ataque (apos afterActions/executarEfeitosFinaisAtaque).
 - **Validado no browser**: Bulbasaur com questao queimado atacando - perde 2 HP por rodada (floor(18/8)), statusAttackedThisTurn marcado e apagado por tickFimDaRodada normalmente.
