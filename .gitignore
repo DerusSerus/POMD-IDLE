@@ -1,0 +1,45 @@
+# Dependências e builds (se houver no futuro)
+node_modules/
+dist/
+build/
+
+# Logs e artefatos de teste/automação
+*.log
+.playwright-mcp/
+playwright-report/
+test-results/
+
+# Temporários e rascunhos
+temp/
+tmp/
+scratch/
+_temp/
+*.tmp
+temp_*
+tmp_*
+_tmp*
+
+# Backups locais/gerados
+*_backup*/
+*.bak
+*.orig
+
+# Arquivos de sistema/editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ambientes e segredos locais
+.env
+.env.*
+!.env.example
+
+# Cache Python (scripts/ferramentas auxiliares)
+__pycache__/
+*.py[cod]
+.pyi_cache/

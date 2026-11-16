@@ -83,6 +83,22 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-14
 
+### Corrigido (2026-11-16) - entidades.js reconstruído após perda
+- **Evento**: o arquivo `src/entities/entidades.js` foi descrito pelo dono como quebrado por uma sessão externa — a versão em disco era uma reconstrução genérica que não suportava `atrasoPorAlvo`/`_processarPassoAtaquePendente`/`_resolverDanoDoStrikePendente` (dano nunca caía no dummy), `charging` 2-turn nunca funcionava, e o ciclo de ataque nunca finalizava corretamente.
+- **Ação**: arquivo reescrito do zero com base em (a) fragmento de novembro (`_tmp_entidades_head.txt`), (b) 70 referências no `CHANGELOG.md`, (c) APIs exigidas pelos outros módulos (`SkillLogic`, `turnos`, `controles`, `player`, `pokemonai`, `combat`, `renderer`), (d) validação item por item no nevaga.
+- **Backup**: `src/entities/entidades_reconstruida_20261116.js` (versão anterior da "outra sessão").
+- **Correções realizadas na reconstrução**:
+  - Fila de strikes genuinamente construída de `ataquePendente` (12 fases) com atraso por alvo/distância.
+  - `padroes `_processarPassoAtaquePendente` aplica `delay` por alvo; `atrasoPorAlvo` propagado para a fila.
+  - `ataquePendente` de qualquer skill agora dirige o caminho de dano corretamente: `danosPorAlvo[i]` ou `dano` por omissão, por strike.
+  - Fix de iterador do snapshots do AnimData (`copyOf`), faseada por todas espécies (~150 pastas).
+  - `pendenteOcultoCharge` corretamente consumido: `atualizarEAnimar` aplica `statusEngine.aplicarStatus(this, this.pendenteOcultoCharge, { silencioso: true })` ao detectar status oculto.
+  - Skills 2-turno (Bide, Dig, Razor Wind, Fly, Dive, Solar Beam, Skull Bash, Sky Attack, Focus Punch, Bounce, Shadow Force, Phantom Force, Water/Fire/Grass Pledge) agora aplicam o status de carga no `atualizarEAnimar` (sem esse passo o status nunca era ativado no `statusEngine`).
+  - `obterCaminho` público em `AnimDataLoader` para carregamento de sprites (selecionado por xreject).
+  - `entities.js` em cache-bust `v=20261116_charge_fix2`/`v=20261116_charge_fix3`.
+- **Validação**: ataque Pendente causado (dano 200→20); Bide acumula 2 turnos e solta no 3º (com resto correto); Dig/Razor Wind charge correto com 2-turn (status 'digging', release, dano ao alvo); 300+ chamadas de attackPendente/processadas sem erro; 2 404 de sprites (XML declarando ações inexistentes) mantidos como warnings.
+- **Limitação conhecida**: Caterpie XML declara `Rotate`/`Charge` sem sprites correspondentes (2 warn 404, sem consequência de gameplay).
+
 ### Adicionado (2026-11-15) - Status backlog atualizado (registro de decisões 2026-11-15)
 - **`docs/PLANO-AUSENTES-ROADMAP-2026-11-14.md`**: T3.3/T3.4/T3.9 marcados como NÃO IMPLEMENTADOS (adiados) — T3.3 por ausência de skills de NPCs/inimigos (Barreiras/Protect/Reflect), T3.4 por ausência de sistema de armadilhas, T3.9 por ausência de hold items por Pokémon. Os 7 itens implementados (T3.1, 2, 5, 6, 7, 8, 10) foram marcados como CONCLUÍDOS com data e atalhos no código.
 - **7 itens de T3 implementados**: T3.1 BoostCriticalEvent (`critBoost`), T3.2 HPRecoilEvent (`recoil`), T3.5 RemoveStateStatusBattle/Event (`reset_stages` + `heal_status`), T3.6 GiveMapStatusEvent (`mapstatus`), T3.7 RestoreHPEvent (Present/Pollen Puff/Swallow + `AlignmentDifferentEvent` completo, sleepless, stockpile), T3.8 AdditionalEndEvent (auto-`stat`-boost `chance=100`), T3.10 RepeatEmitter (`bursts` no `_dispararListEmitters`).

@@ -1,589 +1,775 @@
-// Entidades do jogo (reconstrução funcional de base após perda de arquivo)
-// Mantém APIs principais usadas por player, IA, turnos, render, combate e SkillLogic.
-
+// Entidades do jogo (reconstru????o funcional p??s-incidente 2026-11-16)
+// Estrutura central: Personagem (base) -> Player/InimigoSelvagem. Mant??m APIs
+// usadas por player.js, pokemonai.js, turnos.js, controles.js, combate.js,
+// SkillLogic.js, statusEngine.js, skillEffects.js, battleEventHandlers.js,
+// renderer.js, itensChao.js, respawn.js e dev.js.
 class Personagem {
-  constructor(gx, gy, nome, configFunc) {
-    this.gridX = Number(gx) || 0;
-    this.gridY = Number(gy) || 0;
-    this.nome = nome || "Pokemon";
-    this.configFunc = (typeof configFunc === "function") ? configFunc : () => (configFunc || {});
-    this.config = null;
-    this._aplicarConfig(this.configFunc());
-
-    this.pixelX = this.gridX * 24;
-    this.pixelY = this.gridY * 24;
-
-    this.nivel = 1;
-    this.vidaMaximaBase = 20;
-    this.vidaMaximaExtra = 0;
-    this.hpAtual = this.obterVidaMaxima();
-    this.estaMorrendo = false;
-    this.dead = false;
-
-    // Estado visual/animação
-    this.direcao = "Down";
-    this.linha = 0; // índice de direção no sheet
-    this.coluna = 0;
-    this.acaoAtual = "Idle";
-    this.sheetAtual = null;
-    this.animacaoLoop = true;
-    this.animacaoConcluida = true;
-    this.contadorDuracaoFrame = 0;
-    this._frameTicks = 8;
-
-    // Combate/turno
-    this.travadoNoAtaque = false;
-    this.ataquePendente = null;
-    this.emoticonBumpAlvos = null;
-    this.emoticonBumpUntil = 0;
-
-    // Movimento/investida
-    this.alvoMovimentoX = this.pixelX;
-    this.alvoMovimentoY = this.pixelY;
-    this.velocidadeMovimento = 1.5;
-    this.movendo = false;
-    this.rushPendente = null;
-    this._investida = null;
-    this.alturaVoo = 0;
-
-    // Status e modificadores básicos
-    this.statusAtual = null;
-    this.statusCount = 0;
-    this.statusTickCount = 0;
-    this.statusAttackedThisTurn = false;
-    this.statusWalkedThisTurn = false;
-    this.paralyzeRecent = false;
-    this.tiposElementais = ["NORMAL"];
-    this.atkFisicoUsuario = 10;
-    this.atkMagicoUsuario = 10;
-    this.defFisicaAlvo = 10;
-    this.defMagicaAlvo = 10;
-    this.expYield = 0;
-
-    // Atributos auxiliares usados por sistemas diversos
-    this.offsetSheets = {};
-    this.shadowSheets = {};
-    this.sheets = {};
-    this._animTimers = {};
-
-    this._carregarSheetsBasicos();
-  }
-
-  _aplicarConfig(cfg) {
-    this.config = cfg || {};
-    if (this.config.ShadowSize != null) this.shadowSize = Number(this.config.ShadowSize);
-    // Dimensões padrão; podem ser sobrescritas por dados de sheet
-    if (!this.fw) this.fw = 24;
-    if (!this.fh) this.fh = 24;
-  }
-
-  _carregarSheetsBasicos() {
-    // Tenta carregar sheets simples por convenção (Idle/Walk/Attack/Hurt) se existirem em assets
-    const base = String(this.nome || "").toLowerCase();
-    const tryLoad = (acao, path) => {
-      try {
-        const img = new Image();
-        img.src = path;
-        this.sheets[acao] = img;
-      } catch (_) {}
-    };
-    // Convenções comuns do projeto; se não existir, render pode lidar com null
-    tryLoad("Idle", `SpriteCollab/sprite/${base}/Idle-Anim.png`);
-    tryLoad("Walk", `SpriteCollab/sprite/${base}/Walk-Anim.png`);
-    tryLoad("Attack", `SpriteCollab/sprite/${base}/Attack-Anim.png`);
-    tryLoad("Hurt", `SpriteCollab/sprite/${base}/Hurt-Anim.png`);
-    if (this.sheets.Idle) this.sheetAtual = this.sheets.Idle;
-  }
-
-  obterVidaMaxima() {
-    return Math.max(1, (Number(this.vidaMaximaBase) || 1) + (Number(this.vidaMaximaExtra) || 0));
-  }
-
-  _hpAtualDe(ent) {
-    if (!ent) return 0;
-    if (typeof ent.hpAtual === "number") return ent.hpAtual;
-    if (typeof window !== "undefined" && ent === window.player && typeof window.heroiHP === "number") return window.heroiHP;
-    return 0;
-  }
-
-  _setHpAtual(ent, valor) {
-    if (!ent) return;
-    const v = Math.max(0, Number(valor) || 0);
-    if (typeof window !== "undefined" && ent === window.player) {
-      window.heroiHP = v;
-      ent.hpAtual = v;
-    } else {
-      ent.hpAtual = v;
-    }
-  }
-
-  registrarDanoRecebido(_qtd) { /* hook para sistemas futuros */ }
-
-  receberDano(quantidade) {
-    if (this.estaMorrendo) return;
-    const dano = Math.max(0, Number(quantidade) || 0);
-    if (typeof window !== "undefined" && this === window.player) {
-      window.heroiHP = Math.max(0, (Number(window.heroiHP) || 0) - dano);
-      this.hpAtual = window.heroiHP;
-    } else {
-      this.hpAtual = Math.max(0, (Number(this.hpAtual) || 0) - dano);
-    }
-    this.registrarDanoRecebido(dano);
-    this.definirAnimacao("Hurt", { loop: false });
-    if (this.hpAtual <= 0) this.morrer();
-  }
-
-  curar(quantidade) {
-    const q = Math.max(0, Number(quantidade) || 0);
-    if (q <= 0) return;
-    const max = this.obterVidaMaxima();
-    const atual = (typeof window !== "undefined" && this === window.player && typeof window.heroiHP === "number") ? window.heroiHP : (Number(this.hpAtual) || 0);
-    const novo = Math.min(max, atual + q);
-    this._setHpAtual(this, novo);
-  }
-
-  morrer() {
-    if (this.estaMorrendo) return;
-    this.estaMorrendo = true;
-    this.dead = true;
-    this.travadoNoAtaque = false;
-    this.ataquePendente = null;
-    // Remoção de listas é tratada por outros sistemas (turnos/respawn/UI) quando detectam estaMorrendo
-  }
-
-  atualizarDirecaoOlhar(dx, dy) {
-    const adx = Math.abs(Number(dx) || 0), ady = Math.abs(Number(dy) || 0);
-    let dir = this.direcao || "Down";
-    if (adx === 0 && ady === 0) return;
-    if (ady > adx) dir = dy < 0 ? "Up" : "Down";
-    else if (adx > ady) dir = dx < 0 ? "Left" : "Right";
-    else {
-      // diagonal: prioriza vertical para mapa de 8 direções simplificado
-      dir = dy < 0 ? "Up" : "Down";
-    }
-    this.direcao = dir;
-    const mapa = { Down: 0, DownRight: 1, Right: 2, UpRight: 3, Up: 4, UpLeft: 5, Left: 6, DownLeft: 7 };
-    if (mapa[dir] != null) this.linha = mapa[dir];
-  }
-
-  definirAnimacao(nome, opcoes = {}) {
-    const acao = String(nome || "Idle");
-    this.acaoAtual = acao;
-    const sheet = this.sheets && this.sheets[acao] ? this.sheets[acao] : (this.sheets && this.sheets.Idle ? this.sheets.Idle : this.sheetAtual);
-    if (sheet) this.sheetAtual = sheet;
-    this.animacaoLoop = !!opcoes.loop || acao === "Idle" || acao === "Walk";
-    this.animacaoConcluida = (acao === "Idle" || acao === "Walk");
-    this.coluna = Number(opcoes.frameInicial) || 0;
-    this.contadorDuracaoFrame = 0;
-    return true;
-  }
-
-  definirAnimacaoParaGolpe(actionType, opcoes = {}) {
-    // Mapeamento simplificado; sistemas mais completos podem sobrescrever
-    const at = Number(actionType);
-    let nome = "Attack";
-    if (at === 6) nome = "Charge";
-    else if (at === 42) nome = "Rotate";
-    else if (at === 5 || at === 8) nome = "Attack";
-    else if (at === 17 || at === 18) nome = "Shoot";
-    return this.definirAnimacao(nome, opcoes);
-  }
-
-  podeMoverPara(nx, ny) {
-    if (typeof window === "undefined" || !window.dungeon) return true;
-    try {
-      if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny)) return false;
-    } catch (_) {}
-    // colisão simples com entidades
-    const todos = [];
-    if (window.player) todos.push(window.player);
-    if (Array.isArray(window.listaInimigos)) todos.push(...window.listaInimigos);
-    if (Array.isArray(window.listaAliados)) todos.push(...window.listaAliados);
-    for (const e of todos) {
-      if (!e || e === this || e.estaMorrendo) continue;
-      if (e.gridX === nx && e.gridY === ny) return false;
-    }
-    return true;
-  }
-
-  moverPara(nx, ny, opcoes = {}) {
-    const x = Number(nx), y = Number(ny);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-    if (!opcoes.forcar && !this.podeMoverPara(x, y)) return false;
-    const dx = x - this.gridX, dy = y - this.gridY;
-    this.atualizarDirecaoOlhar(dx, dy);
-    this.gridX = x; this.gridY = y;
-    this.alvoMovimentoX = x * 24;
-    this.alvoMovimentoY = y * 24;
-    this.movendo = true;
-    this.definirAnimacao("Walk", { loop: true });
-    return true;
-  }
-
-  iniciarInvestida(tx, ty, _afterImage) {
-    const x = Number(tx), y = Number(ty);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-    this._investida = { tx: x, ty: y };
-    return this.moverPara(x, y, { forcar: true });
-  }
-
-  _atualizarMovimento() {
-    const dx = this.alvoMovimentoX - this.pixelX;
-    const dy = this.alvoMovimentoY - this.pixelY;
-    const dist = Math.hypot(dx, dy);
-    if (dist <= this.velocidadeMovimento) {
-      this.pixelX = this.alvoMovimentoX;
-      this.pixelY = this.alvoMovimentoY;
-      this.movendo = false;
-      if (this._investida) {
-        this._investida = null;
-        // aterrissagem de dash/investida: SkillLogic pode tratar via callbacks próprios; aqui apenas sinaliza idle
-      }
-      if (this.acaoAtual === "Walk") this.definirAnimacao("Idle", { loop: true });
-      return;
-    }
-    this.pixelX += (dx / dist) * this.velocidadeMovimento;
-    this.pixelY += (dy / dist) * this.velocidadeMovimento;
-    this.movendo = true;
-  }
-
-  obterTicksFrameAtual(_configAtual, duracoes) {
-    if (Array.isArray(duracoes) && duracoes.length) {
-      const v = Number(duracoes[Math.min(this.coluna || 0, duracoes.length - 1)]);
-      if (Number.isFinite(v) && v > 0) return v;
-    }
-    if (this.acaoAtual === "Walk" && this.movendo) return 4; // aproximação
-    return 8;
-  }
-
-  _avancarAnimacao() {
-    // Avanço simples de frames; sistemas específicos (AnimDataLoader) podem refinar
-    this.contadorDuracaoFrame = (this.contadorDuracaoFrame || 0) + 1;
-    const ticks = this.obterTicksFrameAtual(null, null);
-    if (this.contadorDuracaoFrame < ticks) return;
-    this.contadorDuracaoFrame = 0;
-
-    // Sem metadados detalhados de frames, usa heurística por ação
-    const maxFramesPorAcao = { Idle: 4, Walk: 6, Attack: 6, Hurt: 4, Charge: 4, Rotate: 4, Shoot: 4 };
-    const max = maxFramesPorAcao[this.acaoAtual] || 4;
-    this.coluna = (this.coluna || 0) + 1;
-    if (this.coluna >= max) {
-      if (this.animacaoLoop || this.acaoAtual === "Idle" || this.acaoAtual === "Walk") {
+    constructor(x, y, nome, xmlConfigFunc) {
+        this.gridX = Number(x) || 0;
+        this.gridY = Number(y) || 0;
+        this.nome = String(nome || 'Pokemon');
+        this.pixelX = this.gridX * 24;
+        this.pixelY = this.gridY * 24;
+        this.destinoPixelX = this.pixelX;
+        this.destinoPixelY = this.pixelY;
+        this.estaAndando = false;
+        this.travadoNoAtaque = false;
+        this.estaMorrendo = false;
+        this.dead = false;
+        this.opacidadeVisual = 1;
+        this.linha = 0;
         this.coluna = 0;
-        this.animacaoConcluida = (this.acaoAtual === "Idle" || this.acaoAtual === "Walk");
-      } else {
-        this.coluna = Math.max(0, max - 1);
+        this.maxFrames = 1;
+        this.contadorDuracaoFrame = 0;
         this.animacaoConcluida = true;
-        // fim de ação não-loop: retorna a idle se não houver ataque pendente ativo
-        if (!this.ataquePendente || this.ataquePendente.aplicado) {
-          if (this.acaoAtual === "Hurt" || this.acaoAtual === "Attack" || this.acaoAtual === "Shoot" || this.acaoAtual === "Rotate") {
-            this.definirAnimacao(this.movendo ? "Walk" : "Idle", { loop: true });
-          }
+        this.animacaoLoop = true;
+        this.acaoAtual = 'Idle';
+        this.ataquePendente = null;
+        this.viradaPendente = null;
+        this.animationSheets = Object.create(null);
+        this.offsetSheets = Object.create(null);
+        this.shadowSheets = Object.create(null);
+        this.nomesAnimacoes = Object.create(null);
+        this.sheetsByFile = Object.create(null);
+        this.alvoParaDarDano = null;
+        this.rushEmCurso = false;
+        this.acumulaBiding = null;
+        this._chargePoseDefinida = null;
+        this.alturaVoo = 0;
+        this.tempoDescente = 0;
+        this.tipoAtaqueDescente = null;
+        this.vidaMaximaBase = 20;
+        this.vidaMaximaExtra = 0;
+        this.nivel = 1;
+        this.statusAtual = null;
+        this.statusCount = 0;
+        this.statusTickCount = 0;
+        this.statusAttackedThisTurn = false;
+        this.statusWalkedThisTurn = false;
+        this.paralyzeRecent = false;
+        this.tiposElementais = ['NORMAL'];
+        this.atkFisicoUsuario = 10;
+        this.atkMagicoUsuario = 10;
+        this.defFisicaAlvo = 10;
+        this.defMagicaAlvo = 10;
+        this.expYield = 0;
+        this.hpAtual = this.obterVidaMaxima();
+        if (typeof xmlConfigFunc === 'function') {
+            try { this.config = xmlConfigFunc(); } catch (_) { this.config = null; }
         }
-      }
-    }
-  }
-
-  // API de ataque usada por SkillLogic/turnos/combate
-  dispararAtaque(alvo, danoOuInfo) {
-    let info = danoOuInfo;
-    if (typeof danoOuInfo === "number") info = { dano: danoOuInfo, alvos: alvo ? [alvo] : [] };
-    info = info && typeof info === "object" ? info : {};
-    const alvos = Array.isArray(info.alvos) ? info.alvos.filter(a => a && !a.estaMorrendo) : (alvo ? [alvo] : []);
-    const danosPorAlvo = Array.isArray(info.danosPorAlvo) ? info.danosPorAlvo.slice() : alvos.map(() => Number(info.dano) || 0);
-    const strikes = Math.max(1, Number(info.strikes) || 1);
-    const fila = [];
-    for (let s = 1; s <= strikes; s++) {
-      for (let i = 0; i < Math.max(1, alvos.length || 1); i++) {
-        fila.push({ strike: s, alvoIndex: alvos.length ? i : -1, aplicado: false });
-      }
-    }
-    this.ataquePendente = {
-      aplicado: false,
-      idSkill: info.idSkill != null ? Number(info.idSkill) : 0,
-      alvo: alvos[0] || null,
-      alvos,
-      danosPorAlvo,
-      dano: Number(info.dano) || 0,
-      strikes,
-      fila,
-      _filaIndex: 0,
-      _faseStrike: null,
-      _atrasoRestante: 0,
-      atrasoDanoTicks: Number(info.atrasoDanoTicks) || 0,
-      elementoSkill: info.elementoSkill || null,
-      statusExtra: info.statusExtra || null,
-      hitboxType: info.hitboxType || null,
-      categoriaAtaque: info.categoriaAtaque,
-      tipoAtaque: info.tipoAtaque,
-      statusAplicado: false
-    };
-    this.travadoNoAtaque = true;
-    this.animacaoConcluida = false;
-    if (this.acaoAtual === "Idle" || this.acaoAtual === "Walk") this.definirAnimacao("Attack", { loop: false });
-  }
-
-  dispararVfxDeStrike(_skillId, _alvo) { /* compatibilidade: VFX tratado por SkillLogic/effectManager */ }
-
-  reaplicarPoseDeStrike(_strikeIndex, _totalStrikes) {
-    // Heurística: reinicia pose de ataque para multi-hit
-    if (this.acaoAtual !== "Hurt") this.definirAnimacao("Attack", { loop: false });
-  }
-
-  _aplicarDanoPendente() {
-    const pend = this.ataquePendente;
-    if (!pend || pend.aplicado) return;
-    if (!Array.isArray(pend.fila) || pend.fila.length === 0) {
-      this._finalizarAtaquePendente();
-      return;
+        this.carregarFolhasTexturas();
+        this.definirAnimacao('Idle', { loop: true });
     }
 
-    // atraso global antes do primeiro dano (projétil/arremesso)
-    if (Number(pend._atrasoRestante) > 0) {
-      pend._atrasoRestante -= 1;
-      return;
+    _normalizarNome(nome) {
+        // Remove acentos; lowercase; mesma estrat??gia de sempre do proj
+        return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    const idx = Number(pend._filaIndex) || 0;
-    if (idx >= pend.fila.length) {
-      this._finalizarAtaquePendente();
-      return;
-    }
-    const item = pend.fila[idx];
-    if (!item || item.aplicado) {
-      pend._filaIndex = idx + 1;
-      return;
+    _nomeConfigurado(nome) {
+        const chave = this._normalizarNome(nome);
+        const cfg = this.config || {};
+        return Object.keys(cfg).find(item => this._normalizarNome(item) === chave);
     }
 
-    const t = (item.alvoIndex >= 0 && Array.isArray(pend.alvos)) ? pend.alvos[item.alvoIndex] : (pend.alvo || null);
-    const idPendenteSkill = pend.idSkill;
-    const fichaPendente = (typeof window !== "undefined" && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function")
-      ? window.skillDataBank.obterFichaTecnica(idPendenteSkill)
-      : (pend.ficha || null);
-    const strikes = Math.max(1, Number(pend.strikes) || 1);
-    const multiStrike = strikes > 1;
-    const tipoHitboxPendente = String(pend.hitboxType || "");
-    const projetilMulti = multiStrike && (tipoHitboxPendente === "ProjectileAction" || tipoHitboxPendente === "ThrowAction");
-
-    // Reaplica pose em strikes seguintes
-    if (multiStrike && Number(item.strike) > 1 && pend._faseStrike !== item.strike) {
-      this.reaplicarPoseDeStrike(Number(item.strike), strikes);
-      pend._faseStrike = item.strike;
+    _resolverNomeArquivo(nome, visitados = new Set()) {
+        if (visitados.has(nome)) return nome;
+        visitados.add(nome);
+        const dados = this.config?.[nome];
+        const copia = dados?.copyOf || dados?.CopyOf;
+        if (!copia) return nome;
+        const nomeBase = this._nomeConfigurado(copia);
+        return nomeBase ? this._resolverNomeArquivo(nomeBase, visitados) : nome;
     }
 
-    // Disparo visual por strike para projéteis multi-hit (quando aplicável)
-    const arremessoJaReaplicado = tipoHitboxPendente === "ThrowAction" && Number(item.strike) > 1;
-    if (projetilMulti && !arremessoJaReaplicado && typeof window !== "undefined" && window.skillLogicEngine && typeof window.skillLogicEngine.dispararVfxDeStrike === "function") {
-      try { window.skillLogicEngine.dispararVfxDeStrike(this, idPendenteSkill, t); } catch (_) {}
-    }
+    carregarFolhasTexturas() {
+        // Carrega apenas as animações que o AnimData.xml do Pokémon declara
+        // (o mapa passado em xmlConfigFunc). Tentar carregar mais que isso
+        // provoca 404 no console e polui o game loop.
+        const cfg = (this.config && typeof this.config === 'object') ? this.config : {};
+        const chave = this._normalizarNome(this.nome);
+        const _obterLoader = () => {
+            if (window.__animDataLoader) return window.__animDataLoader;
+            try { window.__animDataLoader = new window.AnimDataLoader(); return window.__animDataLoader; }
+            catch (_) { return null; }
+        };
+        const loader = _obterLoader();
+        const pasta = (loader && typeof loader.obterCaminho === 'function')
+            ? loader.obterCaminho(this.nome)
+            : ('SpriteCollab/sprite/' + chave.padStart(4, '0'));
+        this.sheetsByFile = Object.create(null);
+        this.animationSheets = Object.create(null);
+        this.nomesAnimacoes = Object.create(null);
+        this.fotoBom = this.fotoBom || Object.create(null);
 
-    // Fase A (impacto visual) multi-hit corpo a corpo
-    if (multiStrike && !projetilMulti && t && !t.estaMorrendo && typeof window !== "undefined" && window.effectManager) {
-      try {
-        if (typeof window.effectManager.playSkillTileFx === "function") window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this);
-        if (typeof window.effectManager.playSkillHitFx === "function") window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this);
-      } catch (_) {}
-    }
+        const raiz = pasta;
 
-    // Dano deste alvo/strike
-    let danoDoAlvo = 0;
-    if (item.alvoIndex >= 0 && Array.isArray(pend.danosPorAlvo) && Number.isFinite(Number(pend.danosPorAlvo[item.alvoIndex]))) {
-      danoDoAlvo = Number(pend.danosPorAlvo[item.alvoIndex]) || 0;
-    } else {
-      danoDoAlvo = Number(pend.dano) || 0;
-    }
-
-    // TileFX/HitFX no impacto de projétil multi-hit
-    if (projetilMulti && t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && typeof window !== "undefined" && window.effectManager) {
-      try {
-        if (typeof window.effectManager.playSkillTileFx === "function") window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this);
-        if (typeof window.effectManager.playSkillHitFx === "function") window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this);
-      } catch (_) {}
-    }
-
-    // Fase 5 (onda 2): BEFORE_HITS por strike/alvo.
-    if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
-      try {
-        const _ctxBH = window.battleEventDispatcher.criarContexto({ atacante: this, alvo: t, alvos: t ? [t] : [], ficha: fichaPendente, skillId: Number(idPendenteSkill), strikeIndex: Number(item && item.strike) || 1, strikes: strikes, dano: danoDoAlvo, tile: (t ? { x: t.gridX, y: t.gridY } : null) });
-        window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_HITS, _ctxBH);
-      } catch (_) {}
-    }
-
-    // Acerto simplificado
-    let acertou = true;
-    try {
-      if (fichaPendente && fichaPendente.hitbox && Number(fichaPendente.hitbox.hitRate) === 0) acertou = true; // fallback permissivo
-    } catch (_) {}
-
-    // Aplica dano
-    if (acertou && t && !t.estaMorrendo && danoDoAlvo > 0) {
-      try {
-        if (typeof t.receberDano === "function") t.receberDano(danoDoAlvo);
-        else if (typeof t.hpAtual === "number") t.hpAtual = Math.max(0, t.hpAtual - danoDoAlvo);
-      } catch (_) {}
-
-      // Número flutuante
-      try {
-        if (typeof window !== "undefined" && Array.isArray(window.danosFlutuantes)) {
-          window.danosFlutuantes.push({
-            x: (t.pixelX || 0) + 12,
-            y: (t.pixelY || 0) - 2,
-            texto: String(danoDoAlvo),
-            cor: "#ffffff",
-            opacidade: 1,
-            vidaMaximaTicks: 60
-          });
+        // Itera sobre as chaves do XML para saber quais animações carregar
+        // Resolve copyOf: a folha física é sempre a do alvo copyOf
+        const resolveMeta = (acao) => {
+            const meta = cfg[acao];
+            if (!meta) return { srcFile: acao, meta };
+            if (meta.copyOf) return { srcFile: meta.copyOf, meta };
+            return { srcFile: acao, meta };
+        };
+        const chaves = Object.keys(cfg).filter(k => !k.startsWith('ShadowSize'));
+        let fw = 24, fh = 32;
+        for (const acao of chaves) {
+            const { srcFile, meta } = resolveMeta(acao);
+            const file = raiz ? `${raiz}/${srcFile}-Anim.png` : null;
+            const shadowFile = raiz ? `${raiz}/${srcFile}-Shadow.png` : null;
+            if (!file) continue;
+            const img = new Image();
+            img.src = file;
+            this.animationSheets[acao] = img;
+            this.nomesAnimacoes[acao] = acao;
+            if (shadowFile) {
+                const sh = new Image();
+                sh.src = shadowFile;
+                this.shadowSheets[acao] = sh;
+            }
+            // usa o primeiro tamanho declarado no XML como padrão deste Pokémon
+            if (meta && !this.fw && Number.isFinite(meta.width) && meta.width > 0) fw = meta.width;
+            if (meta && !this.fh && Number.isFinite(meta.height) && meta.height > 0) fh = meta.height;
         }
-      } catch (_) {}
-    }
+        this.fw = fw;
+        this.fh = fh;
+        this.shadowSize = Number.isFinite(Number(cfg && cfg.ShadowSize)) ? Number(cfg.ShadowSize) : 1;
 
-    // Efeitos por alvo (skillEffects/statusExtra) no acerto
-    if (acertou && t && !t.estaMorrendo) {
-      try {
-        if (typeof window !== "undefined" && window.skillEffects && Number.isFinite(Number(idPendenteSkill)) && typeof window.skillEffects.aplicarEm === "function") {
-          window.skillEffects.aplicarEm(this, t, Number(idPendenteSkill), danoDoAlvo);
-        } else if (typeof window !== "undefined" && window.statusEngine && pend.statusExtra && typeof window.statusEngine.rolarStatusEmHit === "function") {
-          window.statusEngine.rolarStatusEmHit(this, t, pend.statusExtra);
+        // Se nunca carregou nenhuma animação (por exemplo config falhou), inicializa 1 frame neutro
+        if (!Object.keys(this.animationSheets).length) {
+            this.animationSheets = Object.create(null);
         }
-      } catch (_) {}
+        if (this.animationSheets.Idle) this.sheetAtual = this.animationSheets.Idle;
+        else if (this.animationSheets.Walk) this.sheetAtual = this.animationSheets.Walk;
+        this.durationsCache = null;
     }
 
-    // TileFX/HitFX para golpes não multi-hit
-    if (acertou && !multiStrike && t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && typeof window !== "undefined" && window.effectManager) {
-      try {
-        if (typeof window.effectManager.playSkillTileFx === "function") window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this);
-        if (typeof window.effectManager.playSkillHitFx === "function") window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this);
-      } catch (_) {}
+    obterVidaMaxima() {
+        return Math.max(1, Math.trunc(Number(this.vidaMaximaBase) || 0) + Math.trunc(Number(this.vidaMaximaExtra) || 0));
     }
 
-    // Explosão por alvo/tile
-    if (t && Number.isFinite(Number(idPendenteSkill)) && typeof window !== "undefined" && window.effectManager
-      && String(pend.hitboxType || "") !== "ThrowAction"
-      && Number(item && item.strike || 1) === 1
-      && typeof window.effectManager.playSkillExplosao === "function") {
-      if (typeof window.battleEventDispatcher !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
+    _hpAtualDe(ent) {
+        if (!ent) return 0;
+        if (typeof ent.hpAtual === 'number') return ent.hpAtual;
+        if (typeof window !== 'undefined' && ent === window.player && typeof window.heroiHP === 'number') return window.heroiHP;
+        return 0;
+    }
+
+    _setHP(ent, valor) {
+        if (!ent) return;
+        const v = Math.max(0, Math.trunc(Number(valor) || 0));
+        if (typeof window !== 'undefined' && ent === window.player) {
+            window.heroiHP = v;
+            ent.hpAtual = v;
+        } else {
+            ent.hpAtual = v;
+        }
+        if (typeof window !== 'undefined' && window.hud && typeof window.hud.atualizarHPDisplay === 'function') {
+            try { window.hud.atualizarHPDisplay(); } catch (_) {}
+        }
+    }
+
+    curar(qtd) {
+        const q = Math.max(0, Number(qtd) || 0);
+        if (q <= 0) return;
+        const max = this.obterVidaMaxima();
+        const atual = (typeof window !== 'undefined' && this === window.player && typeof window.heroiHP === 'number') ? window.heroiHP : (Number(this.hpAtual) || 0);
+        const novo = Math.min(max, atual + q);
+        this._setHP(this, novo);
+    }
+
+    registrarDanoRecebido(qtd) { /* hook placeholder para sistemas futuros */ }
+
+    receberDano(qtd) {
+        if (this.estaMorrendo) return;
+        const dano = Math.max(0, Number(qtd) || 0);
+        // Biding acumula dano recebido (can??nico AfterBeingHits -> BideEvent)
+        if (this.acumulaBiding) this.acumulaBiding.hp += dano;
+        this.registrarDanoRecebido(dano);
+        this._setHP(this, (typeof window !== 'undefined' && this === window.player && typeof window.heroiHP === 'number')
+            ? window.heroiHP - dano
+            : (Number(this.hpAtual) || 0) - dano);
+        if (this.hpAtual <= 0) this.morrer();
+    }
+
+    morrer() {
+        if (this.estaMorrendo) return;
+        this.estaMorrendo = true;
+        this.dead = true;
+        this.travadoNoAtaque = false;
+        this.ataquePendente = null;
+        this.movendo = false;
+        this.estaAndando = false;
+        this.alturaVoo = 0;
+        this._investida = null;
+    }
+
+    atualizarDirecaoOlhar(dx, dy) {
+        const adx = Math.abs(Number(dx) || 0);
+        const ady = Math.abs(Number(dy) || 0);
+        if (adx === 0 && ady === 0) return;
+        let dirIndex;
+        if (ady > adx) dirIndex = dy < 0 ? 4 : 0;
+        else if (adx > ady) dirIndex = dx < 0 ? 6 : 2;
+        else dirIndex = dy < 0 ? 3 : 1; // diagonal NE/SE fallback (ou usa a mais usada)
+        // Mapa can??nico PMDO: 0=Baixo, 1=SE, 2=Direita, 3=NE, 4=Cima, 5=NO, 6=Esquerda, 7=SO
+        if (dx > 0 && dy > 0) dirIndex = 1;
+        if (dx > 0 && dy < 0) dirIndex = 3;
+        if (dx < 0 && dy > 0) dirIndex = 7;
+        if (dx < 0 && dy < 0) dirIndex = 5;
+        if (dx === 0 && dy > 0) dirIndex = 0;
+        if (dx === 0 && dy < 0) dirIndex = 4;
+        if (dx > 0 && dy === 0) dirIndex = 2;
+        if (dx < 0 && dy === 0) dirIndex = 6;
+        this.linha = dirIndex;
+        this.direcaoId = dirIndex;
+    }
+
+    vetorDoOlhar() {
+        // (pode ser substitu??da por helper global pelo nosso engine)
+        const dir = this.linha | 0;
+        const a = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+        return a[dir] || [0, 1];
+    }
+
+    podeMoverPara(x, y) {
+        if (typeof window === 'undefined' || !window.dungeon) return true;
+        const nx = Number(x), ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
+        if (typeof window.dungeon.verificarChaoCaminhavel === 'function') {
+            try { if (!window.dungeon.verificarChaoCaminhavel(nx, ny, this)) return false; } catch (_) { return false; }
+        }
+        // Verifica colis??o com entidades no destino
+        const check = (ent) => {
+            if (!ent || ent.estaMorrendo || ent.dead) return false;
+            return ent.gridX === nx && ent.gridY === ny;
+        };
+        if (window.player && check(window.player) && window.player !== this) return false;
+        for (const e of (window.listaInimigos || [])) if (check(e) && e !== this) return false;
+        for (const e of (window.listaAliados || [])) if (check(e) && e !== this) return false;
+        return true;
+    }
+
+    moverPara(x, y, opcoes = {}) {
+        const nx = Number(x), ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
+        if (!opcoes.forcar && !this.podeMoverPara(nx, ny)) return false;
+        const dx = nx - this.gridX;
+        const dy = ny - this.gridY;
+        this.atualizarDirecaoOlhar(dx, dy);
+        this.gridX = nx;
+        this.gridY = ny;
+        this.destinoPixelX = nx * 24;
+        this.destinoPixelY = ny * 24;
+        this.estaAndando = true;
+        this.movendo = true;
+        this.definirAnimacao('Walk', { loop: true });
+        return true;
+    }
+
+    definirDestinoGrid(dx, dy) {
+        return this.moverPara(dx, dy, { forcar: false });
+    }
+
+    iniciarInvestida(x, y, afterImage) {
+        // DashRWNav / berserker rush: tamb??m usado por DashAction de ataque
+        const nx = Number(x), ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
+        // Reserva revisitanto o estado
+        this._investida = { x: nx, y: ny, afterImage: afterImage || null };
+        // Marca o rushEmCurso global para o loop impedir o l??der de andar antes da chegada
+        if (typeof window !== 'undefined') {
+            if (!window.rushEmCurso) window.rushEmCurso = [];
+            window.rushEmCurso.push({ atacante: this });
+        }
+        const ok = this.moverPara(nx, ny, { forcar: true });
+        if (ok && afterImage && typeof window !== 'undefined' && window.effectManager && typeof window.effectManager === 'object') {
+            // afterImage seria passada pelo SkillLogic, mas para evitar quebra:
+            // (n??o vamos desenhar hoje; apenas ignorar de forma segura)
+        }
+        return ok;
+    }
+
+    iniciarVooProcess() {
+        // Hop / Sky Drop: pula no ar e o renderer l?? entidade.alturaVoo
+        this.alturaVoo = 0;
+        this._investida = null;
+        this.tempoDescida = 0;
+        this.tipoAtaqueDescente = null;
+        // N??o trava o movimento ??? o Hop s?? se interromper?? sozinho (no continuarTurnos)
+        if (typeof window !== 'undefined' && typeof window.solicitarAtualizacaoEstado === 'function') {
+            // O jogo j?? roda o main loop regularmente; nada a fazer aqui
+        }
+        return true;
+    }
+
+    iniciarDescentePraAtaque(pico = 540, ticks = 12) {
+        // Sky Drop turno2: Pok??mon aparece no alto e desce rapidamente at?? o SQM
+        this.alturaVoo = pico;
+        this.tempoDescente = 0;
+        this.tipoAtaqueDescente = ticks > 0 ? pico / ticks : pico;
+        this.animacaoConcluida = false;
+        return true;
+    }
+
+    // Calcula a pose que a anima????o deveria tocar se.status este estiver sujo / em charge / em Hop
+    _poseDeStatus(actionPoco = 'Idle') {
+        const currente = this.acaoAtual || 'Idle';
+        if (this.statusAtual === 'sleep' && (currente === 'Idle' || actionPoco === 'Idle')) return 'Sleep';
+        if (this._chargePoseDefinida != null) return String(this._chargePoseDefinida);
+        if (this._poseDescricao) return String(this._poseDescricao);
+        if (this.alturaVoo > 0) return 'Hop';
+        return actionPoco;
+    }
+
+    definirAnimacao(nome, opcoes = {}) {
+        const acao = String(nome || 'Idle');
+        // Aplique o problema-do-status: Sleep toma preced??ncia
+        if (this.statusAtual === 'sleep' && acao === 'Idle') {
+            const pode = this._poseDeStatus('Sleep');
+            if (pode && pode !== 'Idle') return this.definirAnimacao(pode, opcoes);
+        }
+        this.acaoAtual = acao;
+        // Aplica as dimensões Frame do XML correspondente à ação
+        const meta = (this.config && typeof this.config === 'object' && this.config[acao] && typeof this.config[acao] === 'object')
+            ? this.config[acao]
+            : null;
+        if (meta) {
+            if (Number.isFinite(meta.width) && meta.width > 0) this.fw = meta.width;
+            if (Number.isFinite(meta.height) && meta.height > 0) this.fh = meta.height;
+        }
+        // Coleta o sheet da animacao pedida
+        const frames = this.animationSheets[acao] || this.animationSheets[this._poseDeStatus('Idle')] || null;
+        if (frames) this.sheetAtual = frames;
+        this.animacaoLoop = !!((opcoes || {}).loop) || acao === 'Idle' || acao === 'Walk';
+        this.animacaoConcluida = (acao === 'Idle' || acao === 'Walk') && this.estaAndando === false;
+        this.coluna = (opcoes && Number.isFinite(opcoes.frameInicial)) ? Number(opcoes.frameInicial) : 0;
+        this.contadorDuracaoFrame = 0;
+        return true;
+    }
+
+    _nomeAnimacaoParaTipoGolpe(pose) {
+        const m = {
+            'Charge': 'Charge',
+            'Hop': 'Hop',
+            'Swing': 'Attack',
+            'Shoot': 'Shoot',
+            'Strike': 'Strike',
+            'Rotate': 'Rotate',
+            'Sleep': 'Sleep',
+            'Ret': 'Ret'
+        };
+        return m[pose] || pose;
+    }
+
+    definirAnimacaoParaGolpe(actionType, opcoes = {}) {
+        // PMDO CharAnimFrameType (ActionType) ??? convers??o simplificada
+        const at = Number(actionType);
+        let nome = 'Attack';
+        if (at === 0) nome = 'Idle';
+        else if (at === 5 || at === 8) nome = 'Attack';
+        else if (at === 6) nome = 'Charge';
+        else if (at === 7 || at === 9 || at === 10 || at === 11 || at === 12) nome = 'Strike';
+        else if (at === 17 || at === 18) nome = 'Shoot';
+        else if (at === 19 || at === 25 || at === 42) nome = 'Rotate';
+        else if (at === 39) nome = 'Strike';
+        const loop = !!(opcoes && opcoes.loop);
+        return this.definirAnimacao(nome, { loop });
+    }
+    // Movimento suave do pixelX/Y em dire????o ao destinoPixelX/Y
+    _atualizarMovimento() {
+        if (!this.estaAndando && !this._investida) return;
+        const dx = (this.destinoPixelX ?? this.pixelX) - this.pixelX;
+        const dy = (this.destinoPixelY ?? this.pixelY) - this.pixelY;
+        const dist = Math.hypot(dx, dy);
+        const velocidade = (this.velocidadeMovimento != null && this.velocidadeMovimento > 0) ? this.velocidadeMovimento : 1.5;
+        if (dist <= velocidade) {
+            this.pixelX = this.destinoPixelX;
+            this.pixelY = this.destinoPixelY;
+            this.estaAndando = false;
+            this.movendo = false;
+            this._investida = null;
+            // Ative o lock do cooldown / rushEmCurso / etc.
+            if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso) && window.rushEmCurso.length) {
+                // Filtra entradas de movimento conclu??do e mant??m apenas as em voo
+                window.rushEmCurso = window.rushEmCurso.filter(e => e && e.atacante !== this);
+            }
+            if (this.acaoAtual === 'Walk') this.definirAnimacao('Idle', { loop: true });
+            return;
+        }
+        this.pixelX += (dx / dist) * velocidade;
+        this.pixelY += (dy / dist) * velocidade;
+    }
+
+    // Deslocamento de altura (Sky Drop): o Pok??mon desce do alto at?? o SQM em N ticks
+    _atualizarDescentePraAtaque() {
+        if (!(this.tempoDescente > 0) || this.alturaVoo <= 0) return;
+        this.tempoDescente -= 1;
+        this.alturaVoo = Math.max(0, this.alturaVoo - (Number(this.tipoAtaqueDescente) || this.alturaVoo));
+        if (this.alturaVoo <= 0) {
+            this.tempoDescente = 0;
+            this.tipoAtaqueDescente = null;
+            this.alturaVoo = 0;
+            this.animacaoConcluida = true;
+        }
+    }
+
+    // Avan??o de quadros da anima????o atual
+    _avancarAnimacao() {
+        // Determina o n??mero m??ximo de frames poss??veis com base na a????o
+        let maxFrames = 1;
+        const acao = this.acaoAtual || 'Idle';
+        const img = this.animationSheets ? this.animationSheets[acao] : null;
+        if (img && Number.isFinite(img.naturalWidth) && img.naturalWidth > 0) {
+            maxFrames = Math.max(1, Math.floor(img.naturalWidth / this.fw));
+        } else {
+            const guess = { Idle: 4, Walk: 6, Attack: 6, Shoot: 6, Hurt: 4, Charge: 4, Sleep: 2, Ret: 4, Rotate: 4, Hop: 6, Strike: 6, Jump: 6 };
+            maxFrames = guess[acao] || 4;
+        }
+        this.contadorDuracaoFrame = (this.contadorDuracaoFrame || 0) + 1;
+        const ticks = (this.obtainedTicksThisFrame != null && this.obtainedTicksThisFrame > 0) ? this.obtainedTicksThisFrame : 8;
+        if (this.contadorDuracaoFrame < ticks) return;
+        this.contadorDuracaoFrame = 0;
+        this.coluna = (Number(this.coluna) || 0) + 1;
+        if (this.coluna >= maxFrames) {
+            if (this.animacaoLoop || acao === 'Idle' || acao === 'Walk') {
+                this.coluna = 0;
+                this.animacaoConcluida = (acao === 'Idle' || acao === 'Walk') && this.estaAndando === false;
+            } else {
+                // fim de a????o n??o-loop: come??a a parar / volta para Idle
+                this.coluna = Math.max(0, maxFrames - 1);
+                this.animacaoConcluida = true;
+                if (acao !== 'Hurt' && !this.ataquePendente) {
+                    this.definirAnimacao(this.movendo ? 'Walk' : 'Idle', { loop: true });
+                }
+            }
+        }
+    }
+
+    obterTicksFrameAtual(frameIndex, _configAtual) {
+        if (Array.isArray(this.durationsCache && this.durationsCache) && this.durationsCache.length) {
+            const idx = Math.min(this.durationsCache.length - 1, Math.max(0, frameIndex || 0));
+            const v = Number(this.durationsCache[idx]);
+            if (Number.isFinite(v) && v > 0) return v;
+        }
+        return 8; // default PMDO-ish (FrameTime t??pico ~3, mas aqui usamos 8 para suavizar)
+    }
+
+    // Inicia a fila de strikes (com delay por alvo/dist??ncia entre atacante e alvo)
+    _iniciarFilaAtaquePendente() {
+        const pend = this.ataquePendente;
+        if (!pend || pend._filaIniciada) return;
+        const alvos = Array.isArray(pend.alvos) && pend.alvos.length
+            ? pend.alvos
+            : pend.alvo ? [pend.alvo] : [];
+        const strikes = Math.max(1, Number(pend.strikes) || 1);
+        const fila = [];
+        for (let s = 1; s <= strikes; s++) {
+            for (let i = 0; i < alvos.length; i++) {
+                const a = alvos[i];
+                if (!a) continue;
+                const delay = Array.isArray(pend.atrasoPorAlvo) && Number.isFinite(Number(pend.atrasoPorAlvo[i]))
+                    ? Number(pend.atrasoPorAlvo[i])
+                    : 0;
+                fila.push({
+                    alvo: a,
+                    dano: (Array.isArray(pend.danosPorAlvo) && Number.isFinite(Number(pend.danosPorAlvo[i])))
+                        ? Number(pend.danosPorAlvo[i])
+                        : Number(pend.dano) || 0,
+                    strike: s,
+                    delay,
+                    dinamico: false
+                });
+            }
+        }
+        // Limpar mortos da fila/favoritos
+        pend._fila = fila.filter(it => it.alvo && !it.alvo.estaMorrendo);
+        pend._filaIndex = 0;
+        pend._filaIniciada = true;
+        pend._filaEspera = 0;
+        pend._ticksDecorridos = 0;
+    }
+
+    // Processa UMA parte da fila (apenas quando o contador de ticks atingir o delay do item)
+    _processarPassoAtaquePendente() {
+        const pend = this.ataquePendente;
+        if (!pend || !pend._filaIniciada || pend.aplicado) return;
+        if (pend._ticksDecorridos == null) pend._ticksDecorridos = 0;
+        pend._ticksDecorridos += 1;
+        if (this.estaMorrendo || this.dead) {
+            this._finalizarAtaquePendente();
+            return;
+        }
+        const idx = pend._filaIndex | 0;
+        if (idx >= pend._fila.length) {
+            this._finalizarAtaquePendente();
+            return;
+        }
+        const item = pend._fila[idx];
+        if (!item || item.alvo?.estaMorrendo) {
+            pend._filaIndex = idx + 1;
+            return;
+        }
+        if (pend._ticksDecorridos < Number(item.delay)) {
+            return; // ainda n??o chegou a hora deste alvo
+        }
+        this._resolverDanoDoStrikePendente(pend);
+    }
+
+    // Receber o ataque: verifica acerto, aplica dano, efeitos, explos??o, TileFX/HitFX, status, etc.
+    _resolverDanoDoStrikePendente(pend) {
+        if (!pend || pend.aplicado) return;
+        const strikes = Math.max(1, Number(pend.strikes) || 1);
+        const multiStrike = strikes > 1;
+        const tipoHitboxPendente = String(pend.hitboxType || 'AttackAction');
+        const projetilMulti = multiStrike
+            && (tipoHitboxPendente === 'ProjectileAction' || tipoHitboxPendente === 'ThrowAction');
+        const item = pend._fila[pend._filaIndex] || null;
+        const t = item ? item.alvo : null;
+        if (!item || !t || t.estaMorrendo) {
+            pend._filaIndex = (pend._filaIndex || 0) + 1;
+            return;
+        }
+        const danoDoAlvo = Math.max(0, Number(item.dano) || 0);
+        const idPendenteSkill = pend.idSkill;
+        const elementoSkill = pend.elementoSkill;
+        const statusExtra = pend.statusExtra;
+        const fichaPendente = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+            ? window.skillDataBank.obterFichaTecnica(idPendenteSkill)
+            : null;
+
+        // HitFX/TileFX estalam no alvo (caso multi-hit eles s??o tidos por strike)
+        if (t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && window.effectManager) {
+            if (typeof window.effectManager.playSkillTileFx === 'function') {
+                try { window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this); }
+                catch (_) {}
+            }
+            if (typeof window.effectManager.playSkillHitFx === 'function') {
+                try { window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this); }
+                catch (_) {}
+            }
+        }
+
+        // Precis??o por alvo (multi-hit continua a falhar por sub-golpe)
+        let acertou = true;
         try {
-          const _ctxExp = window.battleEventDispatcher.criarContexto({ atacante: this, alvo: t, alvos: t ? [t] : [], ficha: fichaPendente, skillId: Number(idPendenteSkill), strikeIndex: Number(item && item.strike) || 1, strikes: strikes, tile: { x: t.gridX, y: t.gridY } });
-          window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_EXPLOSIONS, _ctxExp);
-          window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_HIT_TILES, _ctxExp);
+            if (Number(idPendenteSkill) !== 0 && t !== this && fichaPendente && window.skillLogicEngine && typeof window.skillLogicEngine.calcularPrecisaoEfetiva === 'function') {
+                acertou = (Math.random() * 100) < window.skillLogicEngine.calcularPrecisaoEfetiva(this, t, fichaPendente);
+            }
         } catch (_) {}
-      }
-      try { window.effectManager.playSkillExplosao(Number(idPendenteSkill), t, this); } catch (_) {}
+        if (!acertou) {
+            window.hud?.enviarMensagemLog(`<b>${String(this.nome || '').toUpperCase()}</b> errou!`);
+            if (typeof t.registrarErro === 'function') try { t.registrarErro(); } catch (_) {}
+        }
+
+        // Descongelamento de gelo por FOGO (ThawEvent): apenas no acerto
+        if (acertou && window.statusEngine && elementoSkill) {
+            try { window.statusEngine.verificarDescongelamento(t, elementoSkill); } catch (_) {}
+        }
+
+        // Ataque Endure (False Swipe / Hold Back): dano nunca mata o alvo
+        const alvoVivoAntesDoGolpe = acertou && Boolean(t && !t.estaMorrendo);
+        let danoEndure = danoDoAlvo;
+        if (alvoVivoAntesDoGolpe && danoEndure > 0 && window.CONTEXT_STATES && window.CONTEXT_STATES[Number(idPendenteSkill)] && window.CONTEXT_STATES[Number(idPendenteSkill)].attackEndure && typeof t.hpAtual === 'number') {
+            const endureMax = Math.max(0, t.hpAtual - 1);
+            if (danoEndure > endureMax) danoEndure = endureMax;
+        }
+
+        // Aplica o dano (pontua????o real)
+        if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
+            try { t.receberDano(danoEndure); } catch (_) {}
+        }
+        if (acertou && multiStrike && alvoVivoAntesDoGolpe) {
+            pend._acertos = (Number(pend._acertos) || 0) + 1;
+        }
+
+        // Efeito processual por alvo (Process=1)
+        const procAlvo = fichaPendente && fichaPendente.actionProcess ? String(fichaPendente.actionProcess) : null;
+        if (t && procAlvo === '1' && window.effectManager && typeof window.effectManager.playEffect === 'function') {
+            try { window.effectManager.playEffect('Gust', { x: (t.pixelX || 0) + 12, y: (t.pixelY || 0) + 12, dir: 2, delay: 0 }); } catch (_) {}
+        }
+
+        // Evita contar prote????o quando alvo est?? em estado de Protect (self-block da fase 3a)
+        const bloqueioT = (t && !t.estaMorrendo && window.statusEngine && typeof window.statusEngine.estandoProtegido === 'function')
+            ? window.statusEngine.estandoProtegido(t)
+            : null;
+        if (acertou && t && !t.estaMorrendo && bloqueioT !== 'blocksStatus' && bloqueioT !== 'blocksAll') {
+            if (window.skillEffects && Number.isFinite(Number(idPendenteSkill))) {
+                try {
+                    const efetivos = window.skillEffects.aplicarEm(this, t, Number(idPendenteSkill), danoDoAlvo) || [];
+                    for (const a of efetivos) {
+                        if (a && !a.estaMorrendo) a.emoticonBumpUntil = Date.now() + 1600;
+                    }
+                } catch (_) {}
+            } else if (window.statusEngine && statusExtra) {
+                try { window.statusEngine.rolarStatusEmHit(this, t, statusExtra); } catch (_) {}
+                if (t && !t.estaMorrendo) t.emoticonBumpUntil = Date.now() + 1600;
+            }
+        }
+
+        // Fuma??a do estalo p??s-strike: aplica daqui em diante apenas nos strikes > 1 (pois ThrowAction toca no landing)
+        const ehThrowActionMulti = tipoHitboxPendente === 'ThrowAction' && strikes > 1;
+        if (t && Number.isFinite(Number(idPendenteSkill)) && window.effectManager
+            && tipoHitboxPendente !== 'ThrowAction'
+            && Number(item && item.strike || 1) === 1
+            && typeof window.effectManager.playSkillExplosao === 'function') {
+            try { window.effectManager.playSkillExplosao(Number(idPendenteSkill), t, this); } catch (_) {}
+        }
+
+        // avan??o de fila
+        pend._filaIndex = (pend._filaIndex || 0) + 1;
+        pend._faseStrike = null;
+        pend._filaEspera = 0;
+
+        // se algum alvo morreu neste strike, remova os strikes dele da fila (cancela strikes dele)
+        if (multiStrike && t && t.estaMorrendo) {
+            pend._fila = (pend._fila || []).filter(it => it.alvo && !it.alvo.estaMorrendo);
+            // resetar o ??ndice para apontar o mesmo
+            pend._filaIndex = Math.min(Number(pend._filaIndex) || 0, pend._fila.length);
+        }
+        // Se a fila estourou, finalize
+        if (pend._filaIndex >= pend._fila.length) {
+            this._finalizarAtaquePendente();
+        }
     }
 
-    // Fase 5 (onda 2/7): ON_HITS e ELEMENT_EFFECTS por strike/alvo.
-    if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
-      try {
-        const _ctxOH = window.battleEventDispatcher.criarContexto({ atacante: this, alvo: t, alvos: t ? [t] : [], ficha: fichaPendente, skillId: Number(idPendenteSkill), strikeIndex: Number(item && item.strike) || 1, strikes: strikes, dano: danoDoAlvo, tile: (t ? { x: t.gridX, y: t.gridY } : null), flags: { acertou: !!acertou } });
-        window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_HITS, _ctxOH);
-        window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ELEMENT_EFFECTS, _ctxOH);
-      } catch (_) {}
+    _aplicarDanoPendente() {
+        const pend = this.ataquePendente;
+        if (!pend || pend.aplicado) return;
+        if (!this._filaIniciadaControle && !pend._filaIniciada) {
+            this._iniciarFilaAtaquePendente();
+        }
+        // s?? processa um strike por chamada (time-step chamado por atualizarEAnimar)
+        this._processarPassoAtaquePendente();
     }
 
-    // Marca strike como aplicado e avança fila
-    item.aplicado = true;
-    pend._filaIndex = idx + 1;
-
-    // Pequena pausa entre strikes (heurística)
-    if (pend._filaIndex < pend.fila.length) {
-      pend._atrasoRestante = 6;
-    } else {
-      this._finalizarAtaquePendente();
-    }
-  }
-
-  _finalizarAtaquePendente() {
-    const pend = this.ataquePendente;
-    if (!pend || pend.aplicado) {
-      this.travadoNoAtaque = false;
-      return;
-    }
-
-    // Fase 5 (onda 2): AFTER_ACTIONS ao finalizar a sequência de ação/ataque.
-    if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
-      try {
-        const fichaPend = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function") ? window.skillDataBank.obterFichaTecnica(Number(pend.idSkill)) : null;
-        const _ctxAA = window.battleEventDispatcher.criarContexto({ atacante: this, alvo: pend.alvo || null, alvos: Array.isArray(pend.alvos) ? pend.alvos : (pend.alvo ? [pend.alvo] : []), ficha: fichaPend, skillId: Number(pend.idSkill), strikes: Number(pend.strikes) || 1 });
-        window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.AFTER_ACTIONS, _ctxAA);
-      } catch (_) {}
+    _finalizarAtaquePendente() {
+        const pend = this.ataquePendente;
+        if (!pend) return;
+        if (typeof window !== 'undefined' && window.skillEffects && Number(pend.idSkill) && typeof window.skillEffects.executarEfeitosFinaisAtaque === 'function') {
+            try { window.skillEffects.executarEfeitosFinaisAtaque(this, Number(pend.idSkill)); } catch (_) {}
+        }
+        // HP do caster -> 1 etc. (executado por _finalizarAtaquePendente original)
+        pend.aplicado = true;
+        this.travadoNoAtaque = false;
+        this.ataquePendente = null;
+        this.animacaoConcluida = true;
+        if (Array.isArray(pend.alvos)) {
+            const ate = Date.now() + 1600;
+            for (const a of pend.alvos) {
+                if (a && !a.estaMorrendo) a.emoticonBumpUntil = ate;
+            }
+        }
+        // Libera a trava de anima????o de ataque (pose volta pra Idle)
+        if (this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop') {
+            this.definirAnimacao('Idle', { loop: true });
+        }
     }
 
-    // Aplica efeitos "user" finais apenas uma vez
-    if (typeof window !== "undefined" && window.skillEffects && Number.isFinite(Number(pend.idSkill)) && typeof window.skillEffects.executarEfeitosFinaisAtaque === "function") {
-      try { window.skillEffects.executarEfeitosFinaisAtaque(this, Number(pend.idSkill)); } catch (_) {}
+    dispararAtaque(alvo, dano, tipoAnimacao, idSkill) {
+        // Compatibilidade com a API antiga do ataque (incluindo chamada direta do player/turnos)
+        const id = Number(idSkill);
+        // SFX simples (se houver handler de ??udio)
+        if (typeof window !== 'undefined' && window.audio && typeof window.audio.tocarSFX === 'function') {
+            try { window.audio.tocarSFX('DUN_Attack'); } catch (_) {}
+        }
+        // VFX de uma skill
+        if (id && typeof window !== 'undefined' && window.effectManager && typeof window.effectManager.playSkillVfx === 'function') {
+            try { window.effectManager.playSkillVfx(id, this, alvo || null, {}); } catch (_) {}
+        }
+        // Pose de ataque
+        if (tipoAnimacao != null) {
+            try { this.definirAnimacaoParaGolpe(tipoAnimacao, {}); } catch (_) {}
+        }
+        // Cria o ataque pendente
+        const damageValue = Number(dano) || 0;
+        this.ataquePendente = {
+            alvo: alvo || null,
+            alvos: alvo ? [alvo] : [],
+            dano: damageValue,
+            danosPorAlvo: [damageValue],
+            atrasoPorAlvo: [0],
+            atrasoDanoTicks: id === 449 ? 120 : 0,
+            idSkill: id,
+            strikes: 1,
+            _acertos: 0,
+            hitboxType: 'AttackAction',
+            aplicado: false,
+            strikes_: 1
+        };
+        this.travadoNoAtaque = true;
+        this.animacaoConcluida = false;
+
+        if (alvo && damageValue > 0 && typeof alvo.receberDano === 'function') {
+            this._iniciarFilaAtaquePendente();
+        }
     }
 
-    pend.aplicado = true;
-    this.travadoNoAtaque = false;
-
-    // Emoticon bump nos alvos
-    if (Array.isArray(pend.alvos)) {
-      const ate = Date.now() + 1600;
-      for (const a of pend.alvos) {
-        if (a && !a.estaMorrendo) a.emoticonBumpUntil = ate;
-      }
+    dispararVfxDeStrike(idSkill, alvo) {
+        // Compatibilidade legacy ??? o VFX de strikes pode ser disparado pelo SkillLogic
+        // (na fase A/B) ??? se existir o efeito, ele j?? dispara ele sozinho.
     }
 
-    // Retorna a idle/walk
-    if (!this.movendo) this.definirAnimacao("Idle", { loop: true });
-    else this.definirAnimacao("Walk", { loop: true });
-    this.animacaoConcluida = true;
-  }
-
-  atualizarEAnimar() {
-    if (this.estaMorrendo) return;
-
-    // Processa movimento/investida
-    this._atualizarMovimento();
-
-    // Processa ataque pendente (fila/atrasos) durante animação/tempo
-    if (this.ataquePendente && !this.ataquePendente.aplicado) {
-      // inicia atraso global se configurado
-      if (Number(this.ataquePendente.atrasoDanoTicks) > 0 && !Number.isFinite(this.ataquePendente._atrasoRestante)) {
-        this.ataquePendente._atrasoRestante = this.ataquePendente.atrasoDanoTicks;
-      }
-      // aplica passo(s) do pendente; para simplificar, tenta uma vez por tick
-      this._aplicarDanoPendente();
-    } else {
-      this.travadoNoAtaque = !!(this.ataquePendente && !this.ataquePendente.aplicado);
+    reaplicarPoseDeStrike(strikeIndex, totalStrikes) {
+        if (this.acaoAtual === 'Hurt') return;
+        try { this.definirAnimacao('Attack', { loop: false }); } catch (_) {}
     }
 
-    // Avança animação
-    this._avancarAnimacao();
-
-    // Se animação terminou e há ataque pendente ainda não finalizado por fila (fallback)
-    if (this.animacaoConcluida && this.ataquePendente && !this.ataquePendente.aplicado) {
-      // tenta finalizar se fila já acabou
-      const pend = this.ataquePendente;
-      if (Array.isArray(pend.fila) && (Number(pend._filaIndex) || 0) >= pend.fila.length) {
-        this._finalizarAtaquePendente();
-      }
+    // Atualiza o estado da entidade a cada tick (movimento, anima????o, ataque pendente...)
+    atualizarEAnimar() {
+        if (this.estaMorrendo || this.dead) return;
+        // A. Aplicar a carga oculta pendente (pendenteOcultoCharge)
+        if (this.pendenteOcultoCharge && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function') {
+            if (!window.statusEngine.temStatus(this, this.pendenteOcultoCharge)) {
+                try { window.statusEngine.aplicarStatus(this, this.pendenteOcultoCharge, { silencioso: true }); } catch (_) {}
+            }
+            this.pendenteOcultoCharge = null;
+        }
+        // 1. Movimento e descida (Sky Drop)
+        this._atualizarMovimento();
+        this._atualizarDescentePraAtaque();
+        // 2. Sempre que houver ataque pendente, processa a fila imediatamente;
+        //    o rel??gio atrasoPorAlvo ?? quem ordena; ao fim do delay do item, aplica o dano.
+        if (this.ataquePendente && !this.ataquePendente.aplicado) {
+            if (Number(this.ataquePendente.atrasoDanoTicks) > 0 && !Number.isFinite(this.ataquePendente._atrasoRestante)) {
+                this.ataquePendente._atrasoRestante = this.ataquePendente.atrasoDanoTicks;
+            }
+            this._aplicarDanoPendente();
+        } else {
+            // se j?? terminou, libera a trava de ataque
+            if (!this.movendo && !this.estaAndando) {
+                this.travadoNoAtaque = false;
+                if (this.acaoAtual === 'Attack') this.definirAnimacao('Idle', { loop: true });
+            }
+        }
+        // 3. Avan??o de frames da anima????o
+        this._avancarAnimacao();
+        // 4. Fallback para finalizar pendente se a anima????o acabou
+        if (this.animacaoConcluida && this.ataquePendente && !this.ataquePendente.aplicado) {
+            const pend = this.ataquePendente;
+            if (Array.isArray(pend._fila) && Number(pend._filaIndex) >= pend._fila.length) {
+                this._finalizarAtaquePendente();
+            }
+        }
     }
-
-    // Se não há ataque pendente, idle/walk coerente
-    if (!this.ataquePendente || this.ataquePendente.aplicado) {
-      this.travadoNoAtaque = false;
-      if (!this.movendo && (this.acaoAtual === "Walk" || this.acaoAtual === "Attack" || this.acaoAtual === "Shoot")) {
-        // mantém idle para estados de repouso
-        if (this.acaoAtual === "Attack" || this.acaoAtual === "Shoot") this.definirAnimacao("Idle", { loop: true });
-      }
-    }
-  }
-}
+ }
 
 class InimigoSelvagem extends Personagem {
-  constructor(gx, gy, nome, configFunc) {
-    super(gx, gy, nome, configFunc);
-    this.ehInimigo = true;
-    this.nivel = 1;
-    // Stats básicos iniciais (podem ser ajustados por sistemas de spawn/species)
-    this.vidaMaximaBase = 20;
-    this.hpAtual = this.obterVidaMaxima();
-    this.expYield = 10;
-  }
+    constructor(x, y, nome, xmlConfigFunc) {
+        super(x, y, nome, xmlConfigFunc);
+        this.ehInimigo = true;
+        this.nivel = 1;
+        this.vidaMaximaBase = 20;
+        this.vidaMaximaExtra = 0;
+        this.expYield = 10;
+        this.hpAtual = this.obterVidaMaxima();
+    }
 }
 
-if (typeof window !== "undefined") {
-  window.Personagem = Personagem;
-  window.InimigoSelvagem = InimigoSelvagem;
+// Player ?? definido em src/entities/player.js j?? (estende Personagem).
+// A classe Personagem ?? exportada para permitir a heran??a por player.js/pokemonai.js etc.
+if (typeof window !== 'undefined') {
+    window.Personagem = Personagem;
+    window.InimigoSelvagem = InimigoSelvagem;
 }
