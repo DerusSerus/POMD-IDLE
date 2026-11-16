@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Skills atiravam fora da reta (alinhamento)
+- BUG: _linhaAteAlvo usava direction8(atacante -> alvo), o que faz skills de projétil/rajada cruzarem para quem estiver na diagonal do alvo, mesmo fora da reta do ator (PMD: o ator vira de frente, depois a habilidade segue a sua linha de vista). Idem _linhaArremesso.
+- Corrigido para vetorDoOlhar(atacante.linha) em ambos: so atinge quem estiver na trajetoria do olhar. Tambem removida a push manual de [alvo] no fim de _linhaAteAlvo (o canônico nunca adiciona na mao  so quem estiver no caminho).
+- Validado no browser: Caterpies a dist 2 HP do lider 18->12->6->0; so acertando na linha do olhar.
+- Cache-bust: attackArea.js em jogo.html.
+
 ### Corrigido (2026-11-17) - NPC so atacava adjacente (dist<=1)
 - BUG raiz de "inimigo a 2+ SQMs nao faz nada": em turnos.js, _performNpcMeleeAttack so era chamada quando dx<=1 e dy<=1; a IA decide ATTACK em qualquer alcance, mas ninguem disparava o ataque quando o inimigo nao estava adjacente - Caterpies a dist 2+ ficavam parados e sem log de combate.
 - pokemonai.js: ultimaAcaoIA (ATTACK/MOVE/WAIT) + ultimaDirecaoIA setadas quando a IA decide ATTACK.

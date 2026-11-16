@@ -316,16 +316,13 @@ class HitboxEngine {
  }
  }
  // garantir que o alvo principal está incluído se elegível
- if (alvo && vivos.includes(alvo) && !lista.includes(alvo)) lista.push(alvo);
  return lista;
  }
 
  // Linha de 8 vias a partir do atacante passando pelo alvo — todos no caminho até Range
  _linhaAteAlvo(atacante, alvo, vivos, range) {
  if (!atacante) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
- let dir;
- if (alvo && alvo !== atacante) dir = direction8(atacante.gridX, atacante.gridY, alvo.gridX, alvo.gridY);
- else dir = vetorDoOlhar(atacante.linha);
+  const dir = vetorDoOlhar(atacante.linha); // canonico: a habilidade sai pela direcao do olhar do ator
  const dx = Number(dir.dx) || 0;
  const dy = Number(dir.dy) || 0;
  if (dx === 0 && dy === 0) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
@@ -340,7 +337,6 @@ class HitboxEngine {
  if (!isChao(x, y)) break;
  for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
  }
- if (alvo && vivos.includes(alvo) && !lista.includes(alvo)) lista.push(alvo);
  return lista;
  }
 
@@ -351,9 +347,7 @@ class HitboxEngine {
  if (!atacante) return [];
  const mesmaSQM = Boolean(alvo && alvo !== atacante && alvo.gridX === atacante.gridX && alvo.gridY === atacante.gridY);
  if (mesmaSQM) return [alvo];
- const vetor = (alvo && alvo !== atacante)
- ? direction8(atacante.gridX, atacante.gridY, alvo.gridX, alvo.gridY)
- : vetorDoOlhar(atacante.linha);
+  const vetor = vetorDoOlhar(atacante.linha); // canonico: ThrowAction sai pela direcao do olhar do ator
  const dx = Number(vetor.dx) || 0;
  const dy = Number(vetor.dy) || 0;
  if (dx === 0 && dy === 0) return [];
