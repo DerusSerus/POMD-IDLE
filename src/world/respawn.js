@@ -123,8 +123,9 @@ class RespawnInimigos {
  ? escolha.chave.charAt(0).toUpperCase() + escolha.chave.slice(1)
  : (Math.random() < 0.5 ? "Bulbasaur" : "Squirtle");
  const taticaReposicao = (escolha && escolha.tatica) ? escolha.tatica : null;
+ const nivelEscolha = (escolha && escolha.nivelMin) ? Math.max(1, Number(escolha.nivelMin) || 1) : null;
  if (window.DevSandbox) {
- await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao);
+ await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao, nivelEscolha);
  }
  if (window.hud) {
  window.hud.enviarMensagemLog(

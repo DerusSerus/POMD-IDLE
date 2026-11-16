@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Nivel do spawn aplicado (inimigos nascem no nivel do andar)
+- **BUG**: inimigos nasciam com `nivel = 1` fixo, ignorando o `Level Min/Max` do spawn no `data/zone_spawns.json` (B1F: Caterpie nivel 3). Sem aprender nada acima do nivel 1, inimigos nunca usam as moves de nivel 5+ (todas as moves de STATUS em Gen 1).
+- **`src/entities/entidades.js`**: `InimigoSelvagem(x, y, nome, cfg, tatica, nivel)` - nivel aplicado antes de `_construirLearnsetInicial()`.
+- **`src/debug/dev.js`**: `adicionar`/`executarCheatSpawnMob` aceitam `nivel` e repassam ao construtor.
+- **`jogo.html`** (`povoarAndar`): sorteia nivel uniforme em `[nivelMin, nivelMax]` do spawn e passa ao criar o inimigo; **`src/world/respawn.js`**: repovoamento passa `nivelMin`.
+- **Validado no browser (Playwright)**: B1F (secret_garden) - todos os Caterpies nascem nivel 3 (spawn pede nivel 3); moveset inalterado (Tackle/String Shot, ambos nivel 1).
+- **Pendente**: validacao do jogador (Ctrl+F5).
+
 ### Corrigido (2026-11-17) - Inimigos NUNCA atacavam (visao por sala/restrita demais) + alcance de visao arbitrario
 - **BUG (percepcao IA)**: apos a mudanca para visao por sala, os inimigos ficavam COMPLETAMENTE cegos fora da sala do lider - inclusive ADJACENTES no corredor; e o raio de visao de 7 SQMs (decisao arbitraria) deixava os inimigos do mapa inicial (10+ SQMs) vagando para sempre. Agora: LoS/Bresenham de mapa inteiro - parede/tile fora bloqueia, corredor aberto revela; removido o raio arbitrario (wander_normal: AttackRange=0 = mapa inteiro). `_mesmaSala` / `_temLinhaDeVisao` usados por todos os planos.
 - **Validado no browser**: inimigo na mesma sala a 6 SQMs com corredor livre passa a ATACAR (antes MOVE); loop de turnos sem excecoes.

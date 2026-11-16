@@ -1115,10 +1115,10 @@ class Personagem {
  }
 
 class InimigoSelvagem extends Personagem {
-    constructor(x, y, nome, xmlConfigFunc, tatica) {
+    constructor(x, y, nome, xmlConfigFunc, tatica, nivel) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
-        this.nivel = 1;
+        this.nivel = Math.max(1, Number(nivel) || 1);
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
         this.expYield = 10;
