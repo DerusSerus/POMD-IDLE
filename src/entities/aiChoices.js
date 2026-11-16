@@ -80,7 +80,7 @@ class AIChoiceEngine {
     }
 
     // Vale a pena atacar/usar status contra este alvo?
-    static valorMove(ator, alvo, ficha, ranges, abandon) {
+    static valorMove(ator, alvo, ficha, ranges, abandon, id) {
         if (!ficha) return 0;
         ranges = ranges || { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
         const cat = AIChoiceEngine._catCode(ficha);
@@ -90,16 +90,20 @@ class AIChoiceEngine {
         const aliadoOuSelf = ((align & AIChoiceEngine.ALIGN_SELF) !== 0) || ((align & AIChoiceEngine.ALIGN_FRIEND) !== 0);
 
         if (cat === AIChoiceEngine.CATEGORIA_STATUS || cat === 0) {
-            // Move de status: prioridade máxima quando alcança, respeitando range
+            // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth);
+            // fallback 100 ao alcance se nao ha dados de efeito.
             if (atacaFoe) {
                 if (!abandon && ranges.statusRange > 0 && dist > ranges.statusRange) return 0;
+                const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
+                if (valor > 0) return valor;
                 return 100;
             }
             if (aliadoOuSelf) {
                 if (!abandon && ranges.selfStatusRange > 0 && dist > ranges.selfStatusRange) return 0;
+                const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
+                if (valor > 0) return valor;
                 return 100;
             }
-            // Sem alinhamento em alvo único: ainda útil em AoE — contato 50
             return 50;
         }
         // Ofensiva: valor = basePower * efetividade; range máximo respeitado
@@ -115,6 +119,70 @@ class AIChoiceEngine {
     static _dir8ParaDelta(dir) {
         const D = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
         return D[dir & 7] || [0, 0];
+    }
+
+    // Limites canonicos (StatStackCheck / DATA/Status/*.json do PMDO):
+    // mod_speed min=-3/max=+3; demais mod_* min=-6/max=+6.
+    static LIMITES_STAT = Object.freeze({
+        mod_attack: [-6, 6], mod_defense: [-6, 6],
+        mod_special_attack: [-6, 6], mod_special_defense: [-6, 6],
+        mod_speed: [-3, 3], mod_evasion: [-6, 6], mod_accuracy: [-6, 6]
+    });
+
+    // Transpiler de calculateStatusStackWorth (AIPlan.cs):
+    // stack>0 (buff): valor = 64 * addableStack / stack, dividido pela metade
+    //   por cada estagio já existente no alvo.
+    // stack<0 (debuff): mesma coisa com sinal invertido; mod_speed com
+    //   KnowsMatchups=None tem min efetivo -1 (o dump usa essa excecao).
+    static calcularStatusStackWorth(statusId, stack, existingStack) {
+        const limites = AIChoiceEngine.LIMITES_STAT[statusId] || [-6, 6];
+        let [minStack, maxStack] = limites;
+        let addedWorth = 64;
+        if (!Number.isFinite(Number(stack))) return 0;
+        stack = Number(stack);
+        existingStack = Number(existingStack) || 0;
+        if (stack > 0) {
+            if (existingStack >= maxStack) return 0;
+            const addableStack = Math.min(stack, maxStack - existingStack);
+            addedWorth = Math.floor((addedWorth * addableStack) / stack);
+            for (let ii = 0; ii < Math.max(0, existingStack); ii++) addedWorth = Math.floor(addedWorth / 2);
+        } else if (stack < 0) {
+            if (statusId === 'mod_speed') minStack = -1;
+            if (existingStack <= minStack) return 0;
+            addedWorth *= -1;
+            const addableStack = Math.max(stack, minStack - existingStack);
+            addedWorth = Math.abs(Math.floor((addedWorth * addableStack) / stack));
+            for (let ii = 0; ii < Math.max(0, -existingStack); ii++) addedWorth = Math.floor(addedWorth / 2);
+        } else {
+            return 0;
+        }
+        return Math.max(0, addedWorth);
+    }
+
+    // Valor de uma move de status: soma o peso de cada efeito de status do
+    // move (stage: stack worth com o estagio atual do alvo).
+    static calcularValorStatus(ator, alvo, id) {
+        let total = 0;
+        const efeitos = (typeof window !== 'undefined' && window.SKILLS_EFFECTS) ? window.SKILLS_EFFECTS[String(id)] : null;
+        if (!Array.isArray(efeitos)) return 0;
+        for (const ef of efeitos) {
+            const chance = Number(ef.chance);
+            if (!Number.isFinite(chance) || chance <= 0) continue;
+            if (ef.k === 'stage' && window.MOD_PARA_STAT && window.statStageEngine && typeof window.statStageEngine.obterEstagio === 'function') {
+                const stat = window.MOD_PARA_STAT[ef.status];
+                if (!stat) continue;
+                const existente = Math.trunc(window.statStageEngine.obterEstagio(alvo, stat)) || 0;
+                const stack = Number(ef.delta) || 0;
+                const valor = AIChoiceEngine.calcularStatusStackWorth(ef.status, stack, existente);
+                total += Math.floor((valor * chance) / 100);
+            } else if (ef.k === 'status') {
+                // Status de baseline (poison/burn/paralyze/sleep...): vale enquanto o alvo ainda nao tem
+                if (alvo.statusAtual === ef.status) continue;
+                total += Math.floor((100 * chance) / 100);
+            }
+            // user_hp_damage / maxhp_damage / knockback nao sao status; ignorados aqui
+        }
+        return total;
     }
 
     static _direcaoParaAlvo(ator, alvo) {
@@ -134,7 +202,7 @@ class AIChoiceEngine {
             if (!ficha) continue;
             const range = Math.max(1, Number(ficha.range) || 1);
             if (AIChoiceEngine.distancia(ator, alvo) > range) continue;
-            const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon);
+            const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
             if (valor > 0) candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
         }
 
@@ -142,7 +210,7 @@ class AIChoiceEngine {
         const dist = AIChoiceEngine.distancia(ator, alvo);
         if (dist <= 1 || dist <= 2) {
             const fichaAtk = AIChoiceEngine._ficha(0);
-            const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon);
+            const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon, 0);
             candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
         }
 

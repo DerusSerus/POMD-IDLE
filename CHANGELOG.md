@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Peso de status canonico (CalculateStatusStackWorth) + SpamAttackPlan + BossPlan
+- src/entities/aiChoices.js: calcularStatusStackWorth(statusId, stack, existingStack) - transpiler exato de AIPlan.cs (limites mod_* -6..+6; mod_speed -3..+3), cai pela metade por cada estagio existente; calcularValorStatus() soma todos os efeitos de status do move (stage + status baseline, usando SKILLS_EFFECTS e statStageEngine.obterEstagio()); valorMove() para Status usa o peso real em vez do 100 fixo (Growl/Sweet Scent com 0 stages = 64; cai pela metade por stack; PO VENENOSO sem status = 100).
+- src/entities/pokemonai.js: novos SpamAttackPlan (spam_attack/moon_dance: repete a primeira skill do moveset) e BossPlan (staged_boss: SmartAttack + Avoid; flag _bossUnlockAllMoves abaixo de 50% HP - comentado que o motor nao tem moves seladas). Registrados em AITactic e AITactic.POR_ID.
+- Limites declarados: sem KnowsMatchups (resistencia de elemento de status); sem FOV real (LoS atual); StalkerPlan NAO transpilado (depende de BlockLight - sistema de luz de mapa inexistente); staged_boss/spam_attack nao usados por spawns Gen1 hoje.
+- Validado no browser: valores verificados direto (PO_VENENOSO sem status = 100; SWEET SCENT com 0 stages = 64; stack worth com -2 = 16); Oddish lv13 continua usando o moveset completo; loop de turnos sem excecoes.
+- Cache-bust: aiChoices.js, pokemonai.js em jogo.html.
+
 ### Adicionado (2026-11-17) - AIChoiceEngine: escolhas da IA canônicas (AIPlan.cs + AttackFoesPlan.cs)
 - **NOVO `src/entities/aiChoices.js`**: transpiler do sistema de decisões do PMDO (`AIPlan.cs`/`AttackFoesPlan.cs` do PMDC, fonte disponível em `third_party/PMDC`). `AttackPattern` 0/1/2/3/4 (StandardAttack/DumbAttack pesos com Attack x2/RandomAttack/StatusAttack prioriza Status/SmartAttack); `AttackRange/StatusRange/SelfStatusRange` limitam o alcance MÁXIMO (relação com o foe mais próximo) respeitando `AbandonRangeOnHit` (se já foi alvo de um ataque — `foiAlvejado` — ignora os limites); peso de acerto por move com **efetividade de tipo real** (reutiliza `window.combate.TABELA_EFETIVIDADE`); **moves de Status do moveset agora são usadas** (antes ignoradas por completo — o Oddish finalmente solta Poison Powder).
 - **`pokemonai.js`** (AttackFoesPlan): ranges `statusRange/selfStatusRange` no construtor; `CantWalk` (Charge/encarnação off) vira ataque com move produzido antes de andar; `ATTACK` carrega `skillId` (escolhida pela IA).

@@ -273,6 +273,40 @@ class WaitUntilAttackedPlan {
  }
 }
 
+// SpamAttackPlan (spam_attack.json / moon_dance.json): usa a primeira skill disponivel no moveset.
+class SpamAttackPlan extends WaitPlan {
+ constructor() { super(); }
+
+ executar(ator, alvo, ai) {
+  if (!alvo) return null;
+  const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+   .filter(e => e !== null && e !== undefined).map(Number);
+  if (equipadas.length === 0) return null;
+  return {
+   tipo: "ATTACK",
+   alvo: alvo,
+   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+   skillId: equipadas[0]
+  };
+ }
+}
+
+// BossPlan (staged_boss.json): AttackFoesPlan Pattern 4 (smart) Position 2 (avoid).
+// No PMDC, a menos de 50% de HP destrava moves seladas; nosso motor nao tem
+// moves seladas: a flag _bossUnlockAllMoves e marcada (para quando houver).
+class BossPlan extends AttackFoesPlan {
+ constructor(config = {}) {
+  super(Object.assign({ attackPattern: 4, positionPattern: 2 }, config || {}));
+ }
+
+ executar(ator, alvo, ai) {
+  if (ator && typeof ator.hpAtual === 'number' && typeof ator.obterVidaMaxima === 'function') {
+   if (ator.hpAtual * 2 < ator.obterVidaMaxima()) ator._bossUnlockAllMoves = true;
+  }
+  return super.executar(ator, alvo, ai);
+ }
+}
+
 // RetreaterPlan (retreater.json / retreater_itemless.json, Factor):
 // monstro que mantÃ©m distÃ¢ncia: recua quando o alvo chega perto (dist <= factor).
 class RetreaterPlan {
@@ -441,6 +475,20 @@ AITactic.THIEF = new AITactic("thief", "Thief", [
 ]);
 
 // Registro canÃ´nico: id do spawn (data/zone_spawns.json) -> tÃ¡tica.
+// spam_attack.json: cultura  responde sempre com a primeira skill do moveset
+AITactic.SPAM_ATTACK = new AITactic("spam_attack", "Spam Attack", [
+ new SpamAttackPlan(),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// staged_boss.json: chefe roteirizado (AttackPattern 4 SmartAttack + Avoid)
+AITactic.STAGED_BOSS = new AITactic("staged_boss", "Staged Boss", [
+ new BossPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true }),
+ new WaitPlan()
+]);
+
 AITactic.POR_ID = {
  wander_normal: AITactic.WANDER_NORMAL,
  wander_normal_itemless: AITactic.WANDER_NORMAL,
@@ -453,7 +501,9 @@ AITactic.POR_ID = {
  retreater_itemless: AITactic.RETREATER,
  weird_tree: AITactic.WEIRD_TREE,
  item_finder: AITactic.ITEM_FINDER,
- thief: AITactic.THIEF
+ thief: AITactic.THIEF,
+ spam_attack: AITactic.SPAM_ATTACK,
+ staged_boss: AITactic.STAGED_BOSS
 };
 
 // Resolve a tÃ¡tica a partir do id usado no PMDO/zone_spawns. Desconhecida -> null
@@ -827,6 +877,8 @@ window.WaitPlan = WaitPlan;
 window.PreparePlan = PreparePlan;
 window.ExploreIfSeenPlan = ExploreIfSeenPlan;
 window.WaitUntilAttackedPlan = WaitUntilAttackedPlan;
+window.SpamAttackPlan = SpamAttackPlan;
+window.BossPlan = BossPlan;
 window.RetreaterPlan = RetreaterPlan;
 window.FindItemPlan = FindItemPlan;
 window.ThiefPlan = ThiefPlan;
