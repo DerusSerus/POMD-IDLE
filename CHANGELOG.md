@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Menu GROUND (item no chao, bolsa cheia): Lançar, Substituir, Comer
+- **Base canonica consultada** (Data do PMDOSetup): `stairs_go_down.json` (`LandedOnTiles -> AskLeaderEvent` - o padrao "perguntar ao lider ao pisar", ja usado no menu de escada) e `origin/menu/InventorySelectMenu.lua` (o PMDO abre uma lista de itens da bolsa quando o jogador precisa escolher um - usada por Substituir). Nao existe menu "Pick Up" dedicado nos dados; o PMDC (que gesta o evento compilado) nao esta acessivel nos dumps. Como AskLeaderEvent define as opcoes por quem abre o menu, os rotulos sao nossos e as acoes seguem o pedido do dono do jogo.
+- **`src/ui/menuGround.js`** (contexto `item_cheio`): a opcao unica "Pick Up" foi substituida pelas 4 opcoes pedidas: `Lançar` (descarta o item do chao para sempre), `Substituir` (lista os itens da bolsa - igual ao InventorySelectMenu do PMDO; o item escolhido e descartado e o item do chao entra no inventario; janela visivel de 10 itens com offset do cursor), `Comer` (consome o item do chao na hora se for consumivel) e `Sair`. O desenho do submenu passa a ter altura dinamica (até 10 opcoes, com janela móvel).
+- **`src/world/itensChao.js`**: mapa de efeitos de consumo virou `static EFEITOS_CONSUMIVEIS` (compartilhado com `usarItemDoInventario`); novos metodos `removerDoChao(item)` (Lançar) e `consumirItemDoChao(item)` (Comer - mesma logica do uso via bolsa: cura, PP, veneno, stat_all e full_heal; respeita PreventItemParalysisEvent e heroiHP<=0).
+- **Validado no browser**: bolsa com 20 itens + item no chao ao lado do lider; menu abre com as 4 opcoes. Comer: HP 5 -> 18 (berry_sitrus), item do chao sumiu do chão. Lançar: item do chao removido sem entrar na bolsa. Substituir: bolsa cheia de Frutas Laran + Maçã, item no chão medicine_potion; o jogador abre Substituir, navega ate a Maçã (janela funcional com 20+ itens), confirma: Maçã descartada, medicine_potion entra na bolsa (20 itens), item some do chão, menu fecha.
+- **Cache-bust**: `menuGround.js`, `itensChao.js`, `entidades.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Pick up ao pisar em cima do item agora funciona
 - **`src/entities/entidades.js`** (_atualizarMovimento, branch de chegada do movimento normal): `window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY)` e chamado automaticamente quando o ator termina de andar - restrito a `this === window.player` (so o lider) e apenas no movimento normal (nao na investida/DashAction - o HP/ataque nao coleta). Antes, `tentarColetarNo` existia e estava OK, mas NINGUEM a chamava: o lider pisava no item e nada acontecia.
 - **Validado no browser**: spawnado item ao lado do lider (DevTool `xcl_family_yanma_03` em [9,14]); o lider pisou no tile e o item foi coletado automaticamente (inventario `xcl_family_yanma_03 x1`, item removido do chao).

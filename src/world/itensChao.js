@@ -3,7 +3,18 @@
 // Ao pisar no tile, o lÃ­der coleta e o item vai para window.inventarioJogador.
 
 class GerenciadorItensChao {
- constructor() {
+  static EFEITOS_CONSUMIVEIS = {
+ berry_oran: { tipo: "cura", valor: 30 },
+ food_apple: { tipo: "cura", valor: 15 },
+ berry_sitrus: { tipo: "cura", valor: 60 },
+ berry_pecha: { tipo: "veneno" },
+ berry_lum: { tipo: "stat_all" },
+ medicine_potion: { tipo: "cura", valor: Infinity },
+ food_apple_golden: { tipo: "cura", valor: Infinity },
+ medicine_full_heal:{ tipo: "full_heal" },
+ berry_leppa: { tipo: "pp", valor: 10 }
+ };
+constructor() {
  this.itens = [];
  this.imgCache = {};
  this._poolIds = null; // ids sorteÃ¡veis (Released com sprite vÃ¡lido), cacheado
@@ -313,20 +324,7 @@ class GerenciadorItensChao {
  return false;
  }
  // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
- const efeitos = {
- berry_oran: { tipo: "cura", valor: 30 },
- food_apple: { tipo: "cura", valor: 15 },
- berry_sitrus: { tipo: "cura", valor: 60 },
- // berry_pecha: efeito canÃ´nico â€” cura envenenamento (item 6)
- berry_pecha: { tipo: "veneno" },
- // berry_lum: cura QUALQUER status (bom contra burn/paralyze/sleep/freeze)
- berry_lum: { tipo: "stat_all" },
- medicine_potion: { tipo: "cura", valor: Infinity },
- food_apple_golden: { tipo: "cura", valor: Infinity },
- // medicine_full_heal: cura HP total + qualquer status (o full heal do PMDO)
- medicine_full_heal:{ tipo: "full_heal" },
- berry_leppa: { tipo: "pp", valor: 10 }
- }[id];
+ const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
  if (!efeitos) {
  window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda nÃ£o pode ser usado (chuveirinho futuro do item 12).`);
  return false;
@@ -411,7 +409,105 @@ class GerenciadorItensChao {
  return false;
  }
 
- // Chamado pela bolsa (ENTER) â€” usa o item selecionado no cursor
+  // Remove o item do chao para sempre (acao "Lancar" do menu GROUND)
+ removerDoChao(item) {
+ if (!item) return false;
+ const idx = this.itens.findIndex(it => it.x === item.x && it.y === item.y && it.id === item.id);
+ if (idx < 0) return false;
+ this.itens.splice(idx, 1);
+ return true;
+ }
+
+ // Consome o item do chao diretamente (acao "Comer" do menu GROUND), se for consumivel
+ consumirItemDoChao(item) {
+ if (!item) return false;
+ const lider = window.player;
+ if (!lider) return false;
+ const id = item.id;
+ const nome = this._nomeItemUso(id);
+ if (window.heroiHP <= 0) {
+ window.hud?.enviarMensagemLog(' ' + lider.nome + ' precisa de ajuda antes de usar itens (desmaiado).');
+ return false;
+ }
+ // PreventItemParalysisEvent (BeforeTryActions, dump paralyze.json)
+ const itensCurativosStatus = new Set(['berry_pecha', 'berry_lum', 'medicine_full_heal']);
+ if (lider.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> esta paralisado e nao consegue usar itens!');
+ return false;
+ }
+ const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
+ if (!efeitos) {
+ window.hud?.enviarMensagemLog(' <b>' + nome + '</b> nao e comestivel.');
+ return false;
+ }
+ if (efeitos.tipo === "cura") {
+ const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : Number(window.heroiHP);
+ const atual = Math.max(0, Number(window.heroiHP) || 0);
+ if (atual >= max && Number.isFinite(efeitos.valor)) {
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> ja esta com HP no maximo - <b>' + nome + '</b> nao foi usado.');
+ return false;
+ }
+ const curados = this._curarLiderComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor);
+ this.removerDoChao(item);
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e recuperou <span style="color:#8affa0">' + curados + ' HP</span>!');
+ return true;
+ }
+ if (efeitos.tipo === "pp") {
+ const resultado = this._restaurarPpMelhorSkill(efeitos.valor);
+ if (!resultado.ok) {
+ window.hud?.enviarMensagemLog(' As skills equipadas de <b>' + lider.nome + '</b> estao com PP no maximo - <b>' + nome + '</b> nao foi usado.');
+ return false;
+ }
+ this.removerDoChao(item);
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e ' + String(resultado.habilidade).toUpperCase() + ' recuperou <span style="color:#8af4ff">' + resultado.restaurado + ' PP</span>!');
+ return true;
+ }
+ if (efeitos.tipo === "veneno") {
+ if (lider.statusAtual === "poison" || lider.statusAtual === "poison_toxic") {
+ const nomeStatus = lider.statusAtual;
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, nomeStatus);
+ } else { lider.statusAtual = null; }
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoChao(item);
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e curou o ' + (nomeStatus === "poison" ? "envenenamento" : "envenenamento grave") + '!');
+ return true;
+ }
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> nao esta envenenado - <b>' + nome + '</b> nao foi usado.');
+ return false;
+ }
+ if (efeitos.tipo === "stat_all") {
+ if (!lider.statusAtual) {
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> nao esta com status - <b>' + nome + '</b> nao foi usado.');
+ return false;
+ }
+ const nomeStatus = lider.statusAtual;
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, nomeStatus);
+ } else { lider.statusAtual = null; lider.statusCount = 0; }
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoChao(item);
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e curou ' + nomeStatus.toUpperCase() + '!');
+ return true;
+ }
+ if (efeitos.tipo === "full_heal") {
+ if (typeof lider.restaurarVidaCompleta === "function") lider.restaurarVidaCompleta();
+ if (lider.statusAtual) {
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, lider.statusAtual);
+ } else { lider.statusAtual = null; lider.statusCount = 0; }
+ }
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoChao(item);
+ window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e foi completamente curado!');
+ return true;
+ }
+ return false;
+ }
+
+// Chamado pela bolsa (ENTER) â€” usa o item selecionado no cursor
  usarItemSelecionado() {
  const bolsa = (typeof window !== "undefined") ? window.menuBolsa : null;
  const itens = bolsa && Array.isArray(bolsa.itens) ? bolsa.itens : (window.inventarioJogador || []);

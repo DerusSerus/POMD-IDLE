@@ -61,18 +61,41 @@ class MenuGround extends window.MenuBolsa {
             this._tileInfo = {
                 titulo: 'Chão',
                 item: nome,
-                descricao: 'Pegar o item da telha (a bolsa está cheia — não poderá carregá-lo).'
+                descricao: 'A bolsa está cheia - escolha o que fazer com o item no chão.'
             };
             this.opcoes = [
-                { rotulo: 'Pick Up', acao: 'pegar', destaque: true },
-                { rotulo: 'Sair',    acao: 'sair'                    }
+                { rotulo: 'Lançar', acao: 'lancar', destaque: true },
+                { rotulo: 'Substituir', acao: 'substituir' },
+                { rotulo: 'Comer', acao: 'comer' },
+                { rotulo: 'Sair', acao: 'sair' }
             ];
             this._itemDoContexto = item || null;
+        } else if (contexto === 'substituir') {
+            const nome = (item && item.nome) ? item.nome : 'Item';
+            this._tileInfo = {
+                titulo: 'Substituir',
+                item: nome,
+                descricao: 'Escolha o item da bolsa que será substituido pelo item no chão.'
+            };
+            const bolsa = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+            const getNome = (it) => (window.menuBolsa && typeof window.menuBolsa.obterNomeItem === 'function') ? window.menuBolsa.obterNomeItem(it) : (it.nome || it.id || 'Item');
+            const opcoes = [];
+            for (let i = 0; i < bolsa.length; i++) {
+                const it = bolsa[i];
+                const qtd = Number(it.qtd) || 1;
+                opcoes.push({ rotulo: getNome(it) + (qtd > 1 ? ' x' + qtd : ''), acao: 'trocar_' + i });
+            }
+            if (!opcoes.length) opcoes.push({ rotulo: '(bolsa vazia)', acao: 'voltar' });
+            opcoes.push({ rotulo: 'Voltar', acao: 'voltar' });
+            this.opcoes = opcoes;
+            this._itemDoContexto = item || null;
+            this._offset = 0;
         } else {
             return;
         }
         this.contexto = contexto;
         this.cursor = 0;
+        this._offset = 0;
         this.aberto = true;
         window.menuGroundAberto = true;
         window.promptEscadaAtivo = false; // o menu substitui o prompt antigo
@@ -94,13 +117,17 @@ class MenuGround extends window.MenuBolsa {
     moverCursor(dx, dy) {
         if (!this.opcoes.length) return;
         const total = this.opcoes.length;
-        // W/S (↑↓) navegam entre as opções do submenu
+        // W/S (cima/baixo) navegam entre as opcoes do submenu
         if (dy !== 0) {
             this.cursor = ((this.cursor + dy) % total + total) % total;
         } else if (dx !== 0) {
-            // esquerda/direita também navegam (mesmo número pequeno de opções)
             this.cursor = ((this.cursor + dx) % total + total) % total;
         }
+        // Janela visivel acompanha o cursor (listas longas de substituicao)
+        if (typeof this._offset !== 'number') this._offset = 0;
+        const MAX_VISIVEIS = 10;
+        if (this.cursor >= this._offset + MAX_VISIVEIS) this._offset = this.cursor - MAX_VISIVEIS + 1;
+        if (this.cursor < this._offset) this._offset = this.cursor;
     }
 
     // ENTER/F: executa a ação da opção selecionada
@@ -114,19 +141,51 @@ class MenuGround extends window.MenuBolsa {
             if (typeof window.descerAndar === 'function') window.descerAndar();
             return true;
         }
-        if (this.contexto === 'item_cheio' && opt.acao === 'pegar') {
+        if (this.contexto === 'item_cheio' && opt.acao === 'lancar') {
             const item = this._itemDoContexto;
-            let pegou = false;
-            if (window.itensChaoManager && typeof window.itensChaoManager.tentarPegarNoChao === 'function' && item) {
-                pegou = window.itensChaoManager.tentarPegarNoChao(item);
-            } else if (window.itensChaoManager && item) {
-                window.hud?.enviarMensagemLog(`${window.player?.nome || 'Herói'} pegou ${item.nome || item.id}!`);
-                pegou = true;
+            const nome = (item && item.nome) ? item.nome : (item && item.id) || 'item';
+            let sumiu = true;
+            if (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function') {
+                try { sumiu = window.itensChaoManager.removerDoChao(item) !== false; } catch (_) { sumiu = false; }
             }
-            if (!pegou) {
-                window.hud?.enviarMensagemLog(`${window.player?.nome || 'Herói'}: a bolsa está cheia!`);
+            window.hud?.enviarMensagemLog(` <b>${nome}</b> foi lançado fora da masmorra${sumiu ? '.' : '!'}`);
+            this.fechar();
+            return true;
+        }
+        if (this.contexto === 'item_cheio' && opt.acao === 'substituir') {
+            this.abrir('substituir', this._itemDoContexto);
+            return true;
+        }
+        if (this.contexto === 'item_cheio' && opt.acao === 'comer') {
+            const item = this._itemDoContexto;
+            let comeu = false;
+            if (window.itensChaoManager && typeof window.itensChaoManager.consumirItemDoChao === 'function') {
+                try { comeu = !!window.itensChaoManager.consumirItemDoChao(item); } catch (_) { comeu = false; }
+            }
+            if (comeu) this.fechar();
+            // se nao comeu, o menu permanece aberto (item continua no chao)
+            return true;
+        }
+        if (this.contexto === 'substituir' && typeof opt.acao === 'string' && opt.acao.indexOf('trocar_') === 0) {
+            const idx = Number(opt.acao.split('_')[1]);
+            const bolsa = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+            const alvo = Number.isFinite(idx) ? bolsa[idx] : null;
+            const item = this._itemDoContexto;
+            const nomeChao = (item && item.nome) ? item.nome : (item && item.id) || 'item';
+            if (alvo && item) {
+                const nomeBolsa = (window.menuBolsa && typeof window.menuBolsa.obterNomeItem === 'function') ? window.menuBolsa.obterNomeItem(alvo) : (alvo.nome || alvo.id);
+                try { window.itensChaoManager.removerDoInventario(alvo.id, 1); } catch (_) {}
+                let entrou = false;
+                try { entrou = !!window.itensChaoManager.adicionarAoInventario(item.id, 1); } catch (_) {}
+                let sumiuChao = true;
+                try { sumiuChao = window.itensChaoManager.removerDoChao(item) !== false; } catch (_) { sumiuChao = false; }
+                window.hud?.enviarMensagemLog(` <b>${nomeBolsa}</b> foi substituído por <b>${nomeChao}</b>${entrou ? '.' : '!'}`);
             }
             this.fechar();
+            return true;
+        }
+        if (this.contexto === 'substituir' && opt.acao === 'voltar') {
+            this.abrir('item_cheio', this._itemDoContexto);
             return true;
         }
         if (opt.acao === 'sair') {
@@ -160,7 +219,13 @@ class MenuGround extends window.MenuBolsa {
 
         // Submenu (opções PROCEDER / SAIR) — superior-direita
         const subW = 190;
-        const subH = 84;
+        // Altura dinamica: mostra ate 10 opcoes por vez (janela com offset)
+        const MAX_VISIVEIS = 10;
+        if (typeof this._offset !== 'number') this._offset = 0;
+        const inicio = Math.max(0, Math.min(this._offset, Math.max(0, this.opcoes.length - 1)));
+        const fim = Math.min(inicio + MAX_VISIVEIS, this.opcoes.length);
+        const visiveis = this.opcoes.slice(inicio, fim);
+        const subH = 24 + visiveis.length * 30;
         const subX = painelX + painelW + 10;
         const subY = painelY;
 
@@ -211,9 +276,9 @@ class MenuGround extends window.MenuBolsa {
 
         const listY = subY + 14;
         const rowH = 30;
-        for (let i = 0; i < this.opcoes.length; i++) {
+        for (let i = inicio; i < fim; i++) {
             const opt = this.opcoes[i];
-            const ry = listY + i * rowH;
+            const ry = listY + (i - inicio) * rowH;
             const selecionado = i === this.cursor;
 
             if (selecionado) {
