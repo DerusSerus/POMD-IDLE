@@ -137,7 +137,34 @@ class AttackFoesPlan {
   }
   const position = Number(this.positionPattern) || 1;
   if (position >= 2) {
-   // Avoid: aproxima para subir o peso de acerto (dist <= alcance ja coberto)
+   // Avoid (canônico "move as far as possible within range"): se ja esta dentro
+   // do alcance maximo mas perto demais, recua para o tile livre mais longe possivel
+   // (mantendo-se ao alcance); senao, aproxima ate entrar no alcance.
+   const alcanceAvoid = Math.max(1, Number(alcance) || 1);
+   if (dist < alcanceAvoid) {
+    let melhor = null, melhorDist = dist;
+    for (const dir of DIRECOES_PMD) {
+     const nx = ator.gridX + dir.x;
+     const ny = ator.gridY + dir.y;
+     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
+     if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+     const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
+     if (nd > melhorDist && nd <= alcanceAvoid) {
+      melhorDist = nd;
+      melhor = { x: nx, y: ny, dx: dir.x, dy: dir.y };
+     }
+    }
+    if (melhor) {
+     return {
+      tipo: "MOVE",
+      x: melhor.x,
+      y: melhor.y,
+      dx: melhor.dx,
+      dy: melhor.dy
+     };
+    }
+   }
+   // Fora do alcance: aproxima
    const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
    if (passo) {
     return {

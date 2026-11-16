@@ -28,6 +28,37 @@
 // =========================================================================
 
 class AIChoiceEngine {
+    // IDs confirmados no dump (Data/Skill/*.json da PMDO 0.8.12):
+    static WATCH_OR_STRIKE_IDS = new Set([518, 519, 520, 514]); // Water/Fire/Grass Pledge, Retaliate
+    static SLEEP_ONLY = new Set([173, 214]);       // Snore, Sleep Talk (StatusNeededEvent)
+    static DISTANCE_ONLY = new Set([252, 660, 389]); // Fake Out, First Impression, Sucker Punch (primeiro turno)
+    static USER_HP_DAMAGE = new Set([82, 515]);    // Dragon Rage, Final Gambit
+    static CUT_HP_FRACTION = new Set([162]);       // Super Fang
+    static MAXHP_DAMAGE = new Set([153, 120]);     // Explosion, Self-Destruct
+    static ENDEAVOR = new Set([283]);              // Endeavor
+    static REST = new Set([156]);                  // Rest
+
+    static _efeitosDe(id) {
+        if (typeof window === 'undefined') return [];
+        const tbl = window.SKILLS_EFFECTS;
+        const arr = tbl && tbl[String(id)];
+        return Array.isArray(arr) ? arr : [];
+    }
+
+    static _turnoAtual() {
+        try { return Number(window.turnos && window.turnos.numeroRodada) || 1; } catch (_) { return 1; }
+    }
+
+    // B7/B6: pré-condições que invalidam a move (Peso = 0)
+    static _naoAtendidos(ator, alvo, id) {
+        if (id === null || id === undefined) return true;
+        const e = Number(id);
+        if (AIChoiceEngine.SLEEP_ONLY.has(e) && (!ator || ator.statusAtual !== 'sleep')) return false;
+        if (AIChoiceEngine.DISTANCE_ONLY.has(e) && AIChoiceEngine._turnoAtual() > 1) return false;
+        if (AIChoiceEngine.WATCH_OR_STRIKE_IDS.has(e) && (!ator || !ator.foiAlvejado)) return false;
+        return true;
+    }
+
     static CATEGORIA_PHYSICAL = 1;
     static CATEGORIA_MAGICAL = 2;
     static CATEGORIA_STATUS = 3;
@@ -89,6 +120,32 @@ class AIChoiceEngine {
         const atacaFoe = (align & AIChoiceEngine.ALIGN_FOE) !== 0;
         const aliadoOuSelf = ((align & AIChoiceEngine.ALIGN_SELF) !== 0) || ((align & AIChoiceEngine.ALIGN_FRIEND) !== 0);
 
+        // B6/B7 (WatchOrStrikeEvent / StatusNeededEvent / DistanceOnlyEvent):
+        // move sem o pre-requisito ativo tem peso 0
+        if (id !== null && id !== undefined && !AIChoiceEngine._naoAtendidos(ator, alvo, Number(id))) return 0;
+
+        const efeitos = (id !== null && id !== undefined) ? AIChoiceEngine._efeitosDe(Number(id)) : [];
+        const chanceDe = (ef) => Math.max(0, Math.min(1, Number(ef.chance) / 100));
+
+        // B9 (heal worth): move que cura o usuario/aliado; valor de acordo com
+        // quanto HP o alvo está faltando (canonico IHealEvent)
+        const efeitosCura = efeitos.filter(e => e.k === 'heal');
+        if (efeitosCura.length > 0 && ator && typeof ator.obterVidaMaxima === 'function' && ator.hpAtual !== undefined) {
+            const maxHp = Math.max(1, ator.obterVidaMaxima());
+            const hpToHeal = Math.max(0, maxHp - ator.hpAtual);
+            if (hpToHeal <= 0) return 0; // vida cheia: sem valor
+            let healHP = 0;
+            for (const ef of efeitosCura) {
+                healHP = Math.max(1, Math.floor(maxHp * Number(ef.num || 1) / Number(ef.den || 2)));
+                break;
+            }
+            if (healHP <= 0) return 0;
+            const hpWorthHealing = Math.max(hpToHeal - Math.floor(healHP / 2), 0);
+            const valor = Math.floor((hpWorthHealing * 200) / healHP);
+            if (valor > 0) return valor;
+            return 0;
+        }
+
         if (cat === AIChoiceEngine.CATEGORIA_STATUS || cat === 0) {
             // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth);
             // fallback 100 ao alcance se nao ha dados de efeito.
@@ -106,11 +163,38 @@ class AIChoiceEngine {
             }
             return 50;
         }
-        // Ofensiva: valor = basePower * efetividade; range máximo respeitado
+        // Ofensiva: valores especiais por efeito (canonico GetTargetEffect: CutHPDamageEvent,
+        // UserHPDamageEvent); depois, basePower * efetividade; range respeitado
         if (!abandon && ranges.attackRange > 0 && dist > ranges.attackRange) return 0;
         const mult = AIChoiceEngine.efetividade(ficha, alvo);
+        const targetHpMax = (alvo && typeof alvo.obterVidaMaxima === 'function') ? Math.max(1, alvo.obterVidaMaxima()) : 1;
+        const targetHp = (alvo && alvo.hpAtual !== undefined) ? Math.max(0, alvo.hpAtual) : targetHpMax;
+        // Super Fang / Explosion / Self-Destruct (cut_hp_fraction / explode_aoe)
+        const cutEfeito = efeitos.find(e => e.k === 'cut_hp_fraction' || e.k === 'maxhp_damage' || e.k === 'explode_aoe');
+        if (cutEfeito) return Math.max(1, Math.floor((200 * Math.max(1, targetHp) * chanceDe(cutEfeito)) / targetHpMax));
+        const userDmg = efeitos.find(e => e.k === 'user_hp_damage');
+        if (userDmg) {
+            const userMax = (ator && typeof ator.obterVidaMaxima === 'function') ? Math.max(1, ator.obterVidaMaxima()) : 1;
+            const userHp = (ator && ator.hpAtual !== undefined) ? Math.max(0, ator.hpAtual) : userMax;
+            if (userDmg.reverse) return Math.max(0, 200 - Math.floor((200 * userHp * chanceDe(userDmg)) / userMax));
+            return Math.floor((200 * userHp * chanceDe(userDmg)) / userMax);
+        }
         const bp = Number(ficha.basePower) || 0;
         if (bp <= 0) return 0;
+
+        // B10 (AoE no peso): recusa o golpe se atingir aliado do ator/ou a si mesmo
+        if (typeof window !== 'undefined' && window.attackArea && typeof window.attackArea.obterAlvosAfetados === 'function') {
+            try {
+                const atingidos = window.attackArea.obterAlvosAfetados(ator, alvo, ficha) || [];
+                let afetoAliado = 0;
+                for (const d of atingidos) {
+                    if (!d) continue;
+                    if (d === ator) afetoAliado++;
+                    else if (d !== alvo && !d.ehLider) afetoAliado++;
+                }
+                if (afetoAliado > 0) return 0;
+            } catch (_) { /* silencioso: usa peso base */ }
+        }
         return Math.max(1, Math.floor(bp * mult));
     }
 

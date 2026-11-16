@@ -18,6 +18,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - IA: WatchOrStrike / cura / AoE / Retreat-Avoid
+- src/entities/aiChoices.js:
+  - B6/B7 (WatchOrStrikeEvent / StatusNeededEvent / DistanceOnlyEvent): Snore/Sleep Talk/Fake Out/First Impression/Sucker Punch so valem com o pre-requisito ativo (ator dormindo / turno 1 / ator ja foi alvejado); peso 0 caso contrario. IDs conferidos no dump.
+  - B8 (CheckValue fallbacks): Super Fang/Explosion/Self-Destruct reembolsam 200*%HP do alvo pela fracao canonica; Dragon Rage/Final Gambit pelo %HP do usuario (reverse conforme reverse flag da effect).
+  - B9 (IHealEvent): moves que curam o usuario/aliado valem proporcionais ao HP faltando no usuario (Rest, heal num/den); com HP cheio, valor 0.
+  - B10 (AoE no peso): o golpe e recusado quando atinge o ator ou aliado na mesma faccao (usa attackArea.obterAlvosAfetados).
+- src/entities/pokemonai.js: PositionPattern >= 2 (Avoid) agora RECUA um tile livre se o alvo estiver mais perto que o alcance maximo do moveset, mantendo-se ao alcance (canonico: move as far as possible dentro do range); senao, aproxima.
+- Limites conhecidos: nenhuma destas skills esta no moveset de spawns Gen1 do dump (ids 152-520); nada muda no B1F hoje. Implementacao pronta como baseline para Chefes/estacoes Gen >= 2.
+- Validado no browser: Oddish lv13 usando moveset completo; console sem erros novos.
+- Cache-bust: aiChoices.js, pokemonai.js em jogo.html.
+
 ### Adicionado (2026-11-17) - Peso de status canonico (CalculateStatusStackWorth) + SpamAttackPlan + BossPlan
 - src/entities/aiChoices.js: calcularStatusStackWorth(statusId, stack, existingStack) - transpiler exato de AIPlan.cs (limites mod_* -6..+6; mod_speed -3..+3), cai pela metade por cada estagio existente; calcularValorStatus() soma todos os efeitos de status do move (stage + status baseline, usando SKILLS_EFFECTS e statStageEngine.obterEstagio()); valorMove() para Status usa o peso real em vez do 100 fixo (Growl/Sweet Scent com 0 stages = 64; cai pela metade por stack; PO VENENOSO sem status = 100).
 - src/entities/pokemonai.js: novos SpamAttackPlan (spam_attack/moon_dance: repete a primeira skill do moveset) e BossPlan (staged_boss: SmartAttack + Avoid; flag _bossUnlockAllMoves abaixo de 50% HP - comentado que o motor nao tem moves seladas). Registrados em AITactic e AITactic.POR_ID.
