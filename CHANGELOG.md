@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-16) - Dano flutuante em branco + auditoria final de fidelidade
+- **`src/entities/entidades.js`** e **`src/entities/player.js`** (receberDano): o numero flutuante de dano causado passa de `#ff5252` (vermelho) para `#FFFFFF` (branco). O sufixo `!` em strikes criticos continua igual (restauracao anterior).
+- **Auditoria final de fidelidade do entidades.js vs CHANGELOG** (verificacao exaustiva nesta sessao): 31/31 checks OK (HP canônico, morte CharAnimDefeated, fila de strikes, GFXParams, movimento/investida, elementEffects, CombatAction). Todos os registros do CHANGELOG sobre entidades.js foram restaurados ou confirmados presentes (3 perdas reais encontradas: registro de agressao + elementEffects + afterImage/vultos + 12px/frame + '!' em critico - todas restauradas).
+- **Cache-bust**: `entidades.js` e `player.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - AfterImage (vultos) do rush restaurado
 - **`src/entities/entidades.js`** (_atualizarMovimento, branch da investida): o renderer (desenharAfterImages) lia `window.listaAfterImages`, mas ninguem emite os vultos - a funcao de emissao se perdeu na reconstrucao. Restaurada: durante a investida (this._investida.afterImage), a cada `burstTime` frames um vulto do sprite e empurrado com { img, fw, fh, coluna, linha, x, y, alpha (normalizado 0..1), ttl (animTime) }; o ttl expira no renderer (splice). `_afterImageTick` e resetado em `iniciarInvestida`.
 - **8 skills com afterImage no dump**: Quick Attack 98, High Jump Kick 136, Mach Punch 183, Megahorn 224, Extreme Speed 245, Meteor Mash 309, Acrobatics 512, Pounce 884.

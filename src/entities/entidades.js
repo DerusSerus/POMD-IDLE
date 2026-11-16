@@ -217,7 +217,7 @@ class Personagem {
         // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
         try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
         // N�mero flutuante de dano sobre a cabe�a (vermelho)
-        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado) + ((typeof window !== 'undefined' && window.ultimoCriticoCombate) ? '!' : ''), '#ff5252'); } catch (_) {}
+        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado) + ((typeof window !== 'undefined' && window.ultimoCriticoCombate) ? '!' : ''), '#FFFFFF'); } catch (_) {}
         if (this._hpAtualDe(this) <= 0) this.morrer();
     }
 

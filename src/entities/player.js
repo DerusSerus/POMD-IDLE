@@ -314,7 +314,7 @@ class Player extends Personagem {
  this.definirAnimacao("Hurt");
  // Numero flutuante de dano sobre a cabeca (vermelho)
  try {
-  if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(Math.max(0, Number(quantidade) || 0)) + ((typeof window !== "undefined" && window.ultimoCriticoCombate) ? '!' : ''), '#ff5252');
+  if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(Math.max(0, Number(quantidade) || 0)) + ((typeof window !== "undefined" && window.ultimoCriticoCombate) ? '!' : ''), '#FFFFFF');
  } catch (_) {}
 
  if (window.hud) window.hud.atualizarHPDisplay();
