@@ -60,14 +60,39 @@ class CalculadoraCombate {
         if (usaFisico && dadosCombate.queimado) A = Math.max(1, Math.floor(A * (2 / 3)));
 
         // =========================================================================
-        // EFETIVIDADE COMPOSTA (tipo duplo) — GetDualEffectiveness no PMDO
+        // EFETIVIDADE COMPOSTA (tipo duplo) + elementEffects do dump do PMDO:
+        //   TypeAddEvent adiciona elementos ao cálculo de efetividade
+        //     (o melhor multiplicador entre os elementos prevalece - GetDualEffectiveness)
+        //   TypeSuperEvent trata os elementos listados como super-efetivos
+        //     (slot do defensor na lista vira 2.0 na conta composta)
         // =========================================================================
         let M = 1.0;
-        const tabela = this.TABELA_EFETIVIDADE[tipoAtaque];
-        if (tabela) {
-            const m1 = tabela[tipo1Alvo] !== undefined ? tabela[tipo1Alvo] : 1.0;
-            const m2 = (tipo2Alvo !== "NENHUM" && tabela[tipo2Alvo] !== undefined) ? tabela[tipo2Alvo] : 1.0;
-            M = m1 * m2;
+        const tipoExtraAtaque = Array.isArray(dadosCombate.tipoExtraAtaque)
+            ? dadosCombate.tipoExtraAtaque.filter(t => t && String(t).toUpperCase() !== String(tipoAtaque).toUpperCase())
+            : [];
+        const superExtra = Array.isArray(dadosCombate.superEfetivoExtra)
+            ? dadosCombate.superEfetivoExtra.map(t => String(t))
+            : [];
+        const tiposEF = [String(tipoAtaque || "NORMAL").toUpperCase()]
+            .concat(tipoExtraAtaque.map(t => String(t).toUpperCase()));
+        const tabsEF = [];
+        for (const t of tiposEF) {
+            const tab = this.TABELA_EFETIVIDADE[t];
+            if (tab) tabsEF.push(tab);
+        }
+        // Slot do defensor com o element listado no TypeSuperEvent conta como 2.0
+        const slotMult = (tab, def) => {
+            const d = String(def);
+            if (superExtra.length > 0 && superExtra.includes(d)) return 2.0;
+            return tab[d] !== undefined ? tab[d] : 1.0;
+        };
+        const efetividade = (tab) => {
+            const m1 = slotMult(tab, tipo1Alvo);
+            const m2 = (tipo2Alvo !== "NENHUM") ? slotMult(tab, tipo2Alvo) : 1.0;
+            return m1 * m2;
+        };
+        if (tabsEF.length > 0) {
+            M = Math.max.apply(null, tabsEF.map(efetividade));
         }
 
         // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)

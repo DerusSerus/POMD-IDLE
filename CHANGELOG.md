@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - elementEffects do dump restaurado (Flying Press / Freeze-Dry / Salt Cure)
+- **`src/combat/SkillLogic.js`** (calcularDanoDeStrike): extrai os `elementEffects` do dump (via `ficha.battle.events.elementEffects`): `TypeAddEvent` -> `tipoExtraAtaque` (elementos adicionais EN -> PT-BR via elementoSkillParaPt), `TypeSuperEvent` -> `superEfetivoExtra`. Passa ambos no pack de dano.
+- **`src/combat/combate.js`** (calcularDanoFinal): a efetividade composta aceita `tipoExtraAtaque` (a melhor efetividade entre os elementos prevalece - GetDualEffectiveness) e `superEfetivoExtra` (os slots do defensor listados no TypeSuperEvent contam como 2.0 na conta composta, dividindo/multiplicando como a efetividade normal).
+- **`src/entities/entidades.js`** (_resolverDanoDoStrike): o despacho de `elementEffects` por strike/alvo (apos onHits) foi restaurado - o dispatcher passa o contexto completo do strike (ANTES de onHits o evento nunca tinha sido chamado no jogo desde a reconstrucao).
+- **As 3 skills afetadas no dump (883)**: Flying Press (id 560 - TypeAddEvent flying; Fighting+Flying - o melhor entre FIGHTING/VOADOR para o tipo do defensor, ex.: vs INSETO o Fighting 0.5 virou 2.0), Freeze-Dry (id 573 - TypeSuperEvent water; GELO tratada como super-efetiva contra AGUA - mult 0.5 -> 2.0 = super-efetivo), Salt Cure (id 864 - TypeSuperEvent water+steel; METAL super-efetivo contra AGUA/METAL - 1.0 -> 2.0).
+- **Validado no browser**: GELO vs AGUA sem super = 0.5 (dmg 8); com TypeSuperEvent water = 2.0 (dmg 22); FOGO vs AGUA com superExtra = 2.0; FIGHTING vs INSETO com tipoExtraAtaque VOADOR = 2.0 (dmg 46, sem o extra seria 0.5); METAL vs METAL com TypeSuperEvent steel = 2.0. Sem erros de JS no ataque real com o lider no mapa.
+- **Cache-bust**: `combate.js`, `SkillLogic.js`, `entidades.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Auditoria: reauditados os registros do CHANGELOG vs codigo
 - **`src/entities/entidades.js`** (_atualizarMovimento): a velocidade da investida (DashAction sem afterImage) voltou a ser **12 px/frame** como documentado em 2026-11-13 (hoje estava em 8). A investida com afterImage continua em 16 px/frame.
 - **`src/entities/entidades.js`** e **`src/entities/player.js`** (receberDano): o numero flutuante de dano volta a mostrar `!` em strikes criticos (ex.: `27!`) - o `ultimoCriticoCombate` era calculado no combate.js mas nunca consumido na taxa do dano visual (perdido na reconstrucao).

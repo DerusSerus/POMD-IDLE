@@ -817,6 +817,20 @@ class Personagem {
                 }
             } catch (_) {}
         }
+        // Fase: elementEffects canonico (apos onHits, por strike/alvo) - do dump
+        if (acertou) {
+            try {
+                if (window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
+                    const _ctxEE = window.battleEventDispatcher.criarContexto({
+                        atacante: this, alvo: t, alvos: [t], ficha: fichaPendente,
+                        skillId: Number(idPendenteSkill), strikeIndex: Number(pend._strikeIndex) || 0, strikes,
+                        dano: danoEndure, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoEndure],
+                        fase: 'elementEffects'
+                    });
+                    window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ELEMENT_EFFECTS, _ctxEE);
+                }
+            } catch (_) {}
+        }
         // Efeito processual por alvo (Process=1)
         const procAlvo = fichaPendente && fichaPendente.actionProcess ? String(fichaPendente.actionProcess) : null;
         if (t && procAlvo === '1' && window.effectManager && typeof window.effectManager.playEffect === 'function') {

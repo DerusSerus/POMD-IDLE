@@ -172,6 +172,16 @@ class SkillLogicEngine {
  }
  if (!window.combate || typeof window.combate.calcularDanoFinal !== "function") return 1;
  const elementoPt = (typeof window.elementoSkillParaPt === "function") ? window.elementoSkillParaPt(dadosGolpe.element) : "NORMAL";
+ // elementEffects do dump (SKILLS_BATTLE_DATA): TypeAddEvent adiciona elementos ao
+ // cálculo de efetividade; TypeSuperEvent trata elementos como super-efetivos (×2)
+ const eeArray = (dadosGolpe && dadosGolpe.battle && dadosGolpe.battle.events && Array.isArray(dadosGolpe.battle.events.elementEffects))
+  ? dadosGolpe.battle.events.elementEffects : [];
+ const tipoExtraAtaque = eeArray
+  .filter(ev => ev && typeof ev.$type === 'string' && ev.$type.indexOf('TypeAddEvent') >= 0 && ev.Element)
+  .map(ev => window.elementoSkillParaPt(ev.Element)).filter(t => t && t !== 'NORMAL');
+ const superEfetivoExtra = eeArray
+  .filter(ev => ev && typeof ev.$type === 'string' && ev.$type.indexOf('TypeSuperEvent') >= 0 && ev.Element)
+  .map(ev => window.elementoSkillParaPt(ev.Element)).filter(t => t && t !== 'NORMAL');
  const pack = {
  nivelAtacante: atacante.nivel || 1,
  nivelDefensor: (alvo && alvo.nivel) || 1,
@@ -187,6 +197,8 @@ class SkillLogicEngine {
  estagioSpAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'spAtk') : 0,
  tipo1Alvo: this._tipoPrincipal(alvo),
  tipo2Alvo: this._tipoSecundario(alvo),
+ tipoExtraAtaque,
+ superEfetivoExtra,
  defFisicaAlvo: (alvo && Number.isFinite(alvo.defFisicaAlvo)) ? alvo.defFisicaAlvo : 15,
  defMagicaAlvo: (alvo && Number.isFinite(alvo.defMagicaAlvo)) ? alvo.defMagicaAlvo : 14,
  estagioDef: window.statStageEngine ? window.statStageEngine.obterEstagio(alvo, 'def') : 0,
