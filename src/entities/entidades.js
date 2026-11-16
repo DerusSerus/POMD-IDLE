@@ -891,6 +891,11 @@ class Personagem {
         if (typeof window !== 'undefined' && window.skillEffects && Number(pend.idSkill) && typeof window.skillEffects.executarEfeitosFinaisAtaque === 'function') {
             try { window.skillEffects.executarEfeitosFinaisAtaque(this, Number(pend.idSkill)); } catch (_) {}
         }
+        // PMDO AfterActions -> PoisonEvent/PoisonSingleEvent: marca a queima (burn só fere quem atacou)
+        // e aplica o veneno/tóxico de quem atacou (AttackedThisTurnState)
+        if (window.statusEngine && typeof window.statusEngine.registrarAgressao === 'function') {
+            try { window.statusEngine.registrarAgressao(this); } catch (_) {}
+        }
         // HP do caster -> 1 etc. (executado por _finalizarAction original)
         pend.aplicado = true;
         this.travadoNoAtaque = false;

@@ -18,6 +18,21 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Auditoria pos-corrupcao: registrarAgressao restaurado
+- **`src/entities/entidades.js`** (_finalizarAction): a chamada para `statusEngine.registrarAgressao(atacante)` havia se perdido na reconstrucao/corrupcao do entidades.js - o CHANGELOG de 2026-11-12 documentava que "o unico registrarAgressao que resta e o de _finalizarAtaquePendente, que ja roda depois da resolucao do strike". Sem ela, nenhum atacante marcava `statusAttackedThisTurn`: quem estava queimado nunca tomava o dano de queimadura (1/8 HP por rodada atacando - o dano so existia dentro de tickFimDaRodada condicionado a flag), e o veneno/toxico caia sempre no ramo "nao atacou" (dano reduzido). Restaurada a chamada no fim do ciclo de ataque (apos afterActions/executarEfeitosFinaisAtaque).
+- **Validado no browser**: Bulbasaur com questao queimado atacando - perde 2 HP por rodada (floor(18/8)), statusAttackedThisTurn marcado e apagado por tickFimDaRodada normalmente.
+- **Auditoria sistematica** (itens verificados nesta sessao):
+  - Diff de metodos pre-perda (525 linhas, git show fa6b628~1:src/entities/entidades.js) vs atual: unico metodo da versao antiga sem equivalente direto: `_aplicarConfig`/`_carregarSheetsBasicos`/`_setHpAtual` -> todos reimplementados (config via `_normalizarNome`/`_nomeConfigurado`/`_resolverNomeArquivo`/`carregarFolhasTexturas`, HP via `_setHP`).
+  - Diff vs dc48444 (marco da reconstrucao): apenas renomeacoes e adicionais (solicitarVirada, _processarViradaPendente, _atualizarMorte, _iniciarFilaAction).
+  - O backup `src/entities/entidades_reconstruida_20261116.js` citado no CHANGELOG nao esta mais no disco nem no git (perdido junto com a sessao externa).
+  - Nenhuma chamada a metodo inexistente detectada nos consumidores (SkillLogic/turnos/controles/player/pokemonai/renderer/statusEngine).
+- **Lacunas remanescentes registradas** (fora de entidades.js; nao corrigidas nesta sessao):
+  - `statusEngine.registrarMovimento(alvo)` - ninguem chama; andar com veneno nao aplica PoisonSingleEvent.
+  - Handlers do dispatcher ainda sem implementacao: RemoveTerrainStateEvent, RemoveTrapEvent, GiveMapStatusEvent (no-ops com contador).
+  - Snapshot antigo do entidades.js pre-corrupcao nunca esteve no git (a primeira versao commiteada ja era a reconstrucao "pos perda de arquivo").
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Alterado (2026-11-16) - CombatAction canonico no lugar do ataquePendente ad-hoc
 - **`src/combat/CombatAction.js` (novo)**: classe base `CombatAction` (canônico de `CharAction.cs`/`CharAnimation.cs` de RogueEssence) + subclasses `AttackAction`, `DashAction`, `ProjectileAction`, `ThrowAction`, `AreaAction`, `WaveMotionAction`, `OffsetAction`, `SelfAction` (8 tipos de hitbox das 643 skills). Carrega os dados canônicos do golpe (ficha + SKILLS_EMITTER_FX: `actionType`, `speed`, `lagBehind`, `preActions`, `actionFx`, `stream`, `tileFx`, `hitFx`, `explosion`, `charge`, `targetAlignments`, `hitTiles`, `coverage`, `animFrameType`, `actionProcess`), `hitOffset`/`lagBehindTicks`/`introTicks` (soma dos `preActions.delay`) e o ESTADO DE EXECUCAO (fila de strikes com atraso por alvo; antes distribuido entre `ataquePendente` de SkillLogic e `Personagem`). Metodos canonicos `ReleaseHitboxes`, `StrikesDone`, `StrikesLanded`, `introTicks`, `lagBehindTicks`. Factory `window.criarCombatAction(ficha, idSkill)` escolhe a subclasse pelo hitboxType; exposta tambem no Node (`module.exports`) para testes.
 - **`src/combat/SkillLogic.js`**: os 3 pontos que criavam o `ataquePendente` literal (status/sem alvo, status com alvo, final de golpe) agora instanciam `CombatAction` via `this._criarActionDeGolpe()` (com fallback minimo se o CombatAction.js nao estiver carregado).
