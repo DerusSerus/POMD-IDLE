@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Escada sem nenhum gatilho + Caterpie nunca atirava de longe
+- **BUG (escada)**: nenhum codigo no projeto abria o prompt/menu da escada ao pisar nela (`promptEscadaAtivo = true` nao existia; `menuGround.abrir('escada')` nunca era chamado) - o lider pisava e nada acontecia. `src/entities/entidades.js` (aterrissagem do líder): ao aterrissar no SQM da escada (`dungeon.ehEscada`), abre o menu GROUND com PROCEDER / SAIR; se o menuGround nao existir (fallback), ativa o prompt legado F.
+- **IA Ranged**: `AttackFoesPlan` (Approach/Close) avancava ate dist 1 antes de atacar - o Caterpie NUNCA atirava de longe. Agora ataca assim que o alvo entra no alcance do MOVESET (String Shot range 6), como pede o requisito de ataque a distancia do projeto e o moveset do B1F.
+- **Validado no browser (Playwright)**: wander_normal com dist 5 e 6 -> ATTACK (antes MOVE); menuGround contexto 'escada' abre/fecha sem erro; ehEscada(base, base da escada) = true e falso fora.
+- **Pendente**: validacao do jogador no navegador (pisar na escada e confirmar PROCEDER para descer ao B2F com wander_dumb); cache-bust aplicado a `entidades.js` e `pokemonai.js`.
+
 ### Adicionado (2026-11-16) - IA dos inimigos: taticas do spawn aplicadas + planos canonicos novos
 - Diagnostico: `data/zone_spawns.json` ja trazia `tatica` por especie (secret_garden: 105 wander_normal / 8 turret / 2 item_finder / 1 thief / 2 weird_tree; bramble_woods: 13 wander_dumb / 4 wait_attack), mas `povoarAndar`/`respawn.js` descartavam o campo - TODO inimigo nasce como WANDER_NORMAL.
 - `jogo.html` (`povoarAndar`): `sortearChave` -> `sortearEscolha` devolve `{ chave, tatica }`; o spawn inicial e a reposicao de andar (`src/world/respawn.js`) passam a tatica para `DevSandbox.adicionar(especie, x, y, tatica)`.

@@ -92,8 +92,9 @@ class AttackFoesPlan {
 
  // PositionPattern (canônico PMDC, AttackFoesPlan.cs):
  //  0 = Approach (investir), 1 = Close (aproximar-se), 2 = Avoid (evitar proximidade)
- //  0/1: o inimigo AVANÇA em direção ao alvo até estar no alcance para bater
- //   (corpo a corpo, dist 1) - só então ataca. Evita o "ficar parado atirando".
+  //  0/1: o inimigo so se aproxima ate entrar no alcance do MOVESET (ex.: String
+  //   Shot range 6; Tackle range 2) - nunca ate o corpo a corpo. Ao entrar no
+  //   alcance, ataca de onde estiver (requisito do projeto: ataque a distancia).
  const position = Number(this.positionPattern) || 1;
  if (position >= 2) {
   // Avoid: ataca de longe quando pode; senão aproxima
@@ -104,9 +105,16 @@ class AttackFoesPlan {
     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
    };
   }
- } else {
-  // Approach/Close: aproxima-se até dist 1
-  if (dist > 1) {
+  } else {
+   // Approach/Close: ataca assim que o alvo entra no alcance do moveset
+   if (dist <= alcance) {
+    return {
+     tipo: "ATTACK",
+     alvo: alvo,
+     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+    };
+   }
+   // Longe demais para qualquer skill: aproxima ate entrar no alcance
    const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
    if (passo) {
     return {
@@ -117,21 +125,8 @@ class AttackFoesPlan {
      dy: passo.dy
     };
    }
-   if (dist <= alcance) {
-    return {
-     tipo: "ATTACK",
-     alvo: alvo,
-     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
-    };
-   }
    return null;
   }
-  return {
-   tipo: "ATTACK",
-   alvo: alvo,
-   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
-  };
- }
 
  // Avoid longe demais: aproxima
  const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);

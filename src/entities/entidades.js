@@ -647,6 +647,21 @@ class Personagem {
                 if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
                     try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
                 }
+                 // StairsDown: ao pisar na escada, abre o menu PROCEDER / SAIR
+                 if (typeof window !== 'undefined' && this === window.player) {
+                     try {
+                         const ehEscadaLocal = window.dungeon && typeof window.dungeon.ehEscada === 'function'
+                             ? window.dungeon.ehEscada(this.gridX, this.gridY)
+                             : false;
+                         if (ehEscadaLocal) {
+                             if (window.menuGround && typeof window.menuGround.abrir === 'function' && !window.menuGround.aberto) {
+                                 window.menuGround.abrir('escada');
+                             } else if (!window.menuGround) {
+                                 window.promptEscadaAtivo = true;
+                             }
+                         }
+                     } catch (_) {}
+                 }
             } else {
                 const step = 3;
                 this.pixelX += Math.sign(dx) * Math.min(Math.abs(dx), step);
