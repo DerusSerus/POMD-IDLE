@@ -1,0 +1,106 @@
+[
+    {
+        "id": 1,
+        "iso3166": "jp",
+        "name": "ja-Hrkt",
+        "official": 1,
+        "order": 1,
+        "iso639": "ja"
+    },
+    {
+        "id": 2,
+        "iso3166": "jp",
+        "name": "roomaji",
+        "official": 1,
+        "order": 3,
+        "iso639": "ja"
+    },
+    {
+        "id": 3,
+        "iso3166": "kr",
+        "name": "ko",
+        "official": 1,
+        "order": 4,
+        "iso639": "ko"
+    },
+    {
+        "id": 4,
+        "iso3166": "cn",
+        "name": "zh-Hant",
+        "official": 1,
+        "order": 5,
+        "iso639": "zh"
+    },
+    {
+        "id": 5,
+        "iso3166": "fr",
+        "name": "fr",
+        "official": 1,
+        "order": 8,
+        "iso639": "fr"
+    },
+    {
+        "id": 6,
+        "iso3166": "de",
+        "name": "de",
+        "official": 1,
+        "order": 9,
+        "iso639": "de"
+    },
+    {
+        "id": 7,
+        "iso3166": "es",
+        "name": "es",
+        "official": 1,
+        "order": 10,
+        "iso639": "es"
+    },
+    {
+        "id": 8,
+        "iso3166": "it",
+        "name": "it",
+        "official": 1,
+        "order": 11,
+        "iso639": "it"
+    },
+    {
+        "id": 9,
+        "iso3166": "us",
+        "name": "en",
+        "official": 1,
+        "order": 7,
+        "iso639": "en"
+    },
+    {
+        "id": 10,
+        "iso3166": "cz",
+        "name": "cs",
+        "official": 0,
+        "order": 12,
+        "iso639": "cs"
+    },
+    {
+        "id": 11,
+        "iso3166": "jp",
+        "name": "ja",
+        "official": 1,
+        "order": 2,
+        "iso639": "ja"
+    },
+    {
+        "id": 12,
+        "iso3166": "cn",
+        "name": "zh-Hans",
+        "official": 1,
+        "order": 6,
+        "iso639": "zh"
+    },
+    {
+        "id": 13,
+        "iso3166": "br",
+        "name": "pt-BR",
+        "official": 0,
+        "order": 13,
+        "iso639": "pt-BR"
+    }
+]

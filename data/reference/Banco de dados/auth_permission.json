@@ -1,0 +1,3842 @@
+[
+    {
+        "id": 1,
+        "content_type_id": 1,
+        "codename": "add_permission",
+        "name": "Can add permission"
+    },
+    {
+        "id": 2,
+        "content_type_id": 1,
+        "codename": "change_permission",
+        "name": "Can change permission"
+    },
+    {
+        "id": 3,
+        "content_type_id": 1,
+        "codename": "delete_permission",
+        "name": "Can delete permission"
+    },
+    {
+        "id": 4,
+        "content_type_id": 1,
+        "codename": "view_permission",
+        "name": "Can view permission"
+    },
+    {
+        "id": 5,
+        "content_type_id": 2,
+        "codename": "add_group",
+        "name": "Can add group"
+    },
+    {
+        "id": 6,
+        "content_type_id": 2,
+        "codename": "change_group",
+        "name": "Can change group"
+    },
+    {
+        "id": 7,
+        "content_type_id": 2,
+        "codename": "delete_group",
+        "name": "Can delete group"
+    },
+    {
+        "id": 8,
+        "content_type_id": 2,
+        "codename": "view_group",
+        "name": "Can view group"
+    },
+    {
+        "id": 9,
+        "content_type_id": 3,
+        "codename": "add_user",
+        "name": "Can add user"
+    },
+    {
+        "id": 10,
+        "content_type_id": 3,
+        "codename": "change_user",
+        "name": "Can change user"
+    },
+    {
+        "id": 11,
+        "content_type_id": 3,
+        "codename": "delete_user",
+        "name": "Can delete user"
+    },
+    {
+        "id": 12,
+        "content_type_id": 3,
+        "codename": "view_user",
+        "name": "Can view user"
+    },
+    {
+        "id": 13,
+        "content_type_id": 4,
+        "codename": "add_contenttype",
+        "name": "Can add content type"
+    },
+    {
+        "id": 14,
+        "content_type_id": 4,
+        "codename": "change_contenttype",
+        "name": "Can change content type"
+    },
+    {
+        "id": 15,
+        "content_type_id": 4,
+        "codename": "delete_contenttype",
+        "name": "Can delete content type"
+    },
+    {
+        "id": 16,
+        "content_type_id": 4,
+        "codename": "view_contenttype",
+        "name": "Can view content type"
+    },
+    {
+        "id": 17,
+        "content_type_id": 5,
+        "codename": "add_session",
+        "name": "Can add session"
+    },
+    {
+        "id": 18,
+        "content_type_id": 5,
+        "codename": "change_session",
+        "name": "Can change session"
+    },
+    {
+        "id": 19,
+        "content_type_id": 5,
+        "codename": "delete_session",
+        "name": "Can delete session"
+    },
+    {
+        "id": 20,
+        "content_type_id": 5,
+        "codename": "view_session",
+        "name": "Can view session"
+    },
+    {
+        "id": 21,
+        "content_type_id": 6,
+        "codename": "add_site",
+        "name": "Can add site"
+    },
+    {
+        "id": 22,
+        "content_type_id": 6,
+        "codename": "change_site",
+        "name": "Can change site"
+    },
+    {
+        "id": 23,
+        "content_type_id": 6,
+        "codename": "delete_site",
+        "name": "Can delete site"
+    },
+    {
+        "id": 24,
+        "content_type_id": 6,
+        "codename": "view_site",
+        "name": "Can view site"
+    },
+    {
+        "id": 25,
+        "content_type_id": 7,
+        "codename": "add_logentry",
+        "name": "Can add log entry"
+    },
+    {
+        "id": 26,
+        "content_type_id": 7,
+        "codename": "change_logentry",
+        "name": "Can change log entry"
+    },
+    {
+        "id": 27,
+        "content_type_id": 7,
+        "codename": "delete_logentry",
+        "name": "Can delete log entry"
+    },
+    {
+        "id": 28,
+        "content_type_id": 7,
+        "codename": "view_logentry",
+        "name": "Can view log entry"
+    },
+    {
+        "id": 29,
+        "content_type_id": 8,
+        "codename": "add_apiaccess",
+        "name": "Can add api access"
+    },
+    {
+        "id": 30,
+        "content_type_id": 8,
+        "codename": "change_apiaccess",
+        "name": "Can change api access"
+    },
+    {
+        "id": 31,
+        "content_type_id": 8,
+        "codename": "delete_apiaccess",
+        "name": "Can delete api access"
+    },
+    {
+        "id": 32,
+        "content_type_id": 8,
+        "codename": "view_apiaccess",
+        "name": "Can view api access"
+    },
+    {
+        "id": 33,
+        "content_type_id": 9,
+        "codename": "add_apikey",
+        "name": "Can add api key"
+    },
+    {
+        "id": 34,
+        "content_type_id": 9,
+        "codename": "change_apikey",
+        "name": "Can change api key"
+    },
+    {
+        "id": 35,
+        "content_type_id": 9,
+        "codename": "delete_apikey",
+        "name": "Can delete api key"
+    },
+    {
+        "id": 36,
+        "content_type_id": 9,
+        "codename": "view_apikey",
+        "name": "Can view api key"
+    },
+    {
+        "id": 37,
+        "content_type_id": 10,
+        "codename": "add_language",
+        "name": "Can add language"
+    },
+    {
+        "id": 38,
+        "content_type_id": 10,
+        "codename": "change_language",
+        "name": "Can change language"
+    },
+    {
+        "id": 39,
+        "content_type_id": 10,
+        "codename": "delete_language",
+        "name": "Can delete language"
+    },
+    {
+        "id": 40,
+        "content_type_id": 10,
+        "codename": "view_language",
+        "name": "Can view language"
+    },
+    {
+        "id": 41,
+        "content_type_id": 11,
+        "codename": "add_languagename",
+        "name": "Can add language name"
+    },
+    {
+        "id": 42,
+        "content_type_id": 11,
+        "codename": "change_languagename",
+        "name": "Can change language name"
+    },
+    {
+        "id": 43,
+        "content_type_id": 11,
+        "codename": "delete_languagename",
+        "name": "Can delete language name"
+    },
+    {
+        "id": 44,
+        "content_type_id": 11,
+        "codename": "view_languagename",
+        "name": "Can view language name"
+    },
+    {
+        "id": 45,
+        "content_type_id": 12,
+        "codename": "add_generation",
+        "name": "Can add generation"
+    },
+    {
+        "id": 46,
+        "content_type_id": 12,
+        "codename": "change_generation",
+        "name": "Can change generation"
+    },
+    {
+        "id": 47,
+        "content_type_id": 12,
+        "codename": "delete_generation",
+        "name": "Can delete generation"
+    },
+    {
+        "id": 48,
+        "content_type_id": 12,
+        "codename": "view_generation",
+        "name": "Can view generation"
+    },
+    {
+        "id": 49,
+        "content_type_id": 13,
+        "codename": "add_generationname",
+        "name": "Can add generation name"
+    },
+    {
+        "id": 50,
+        "content_type_id": 13,
+        "codename": "change_generationname",
+        "name": "Can change generation name"
+    },
+    {
+        "id": 51,
+        "content_type_id": 13,
+        "codename": "delete_generationname",
+        "name": "Can delete generation name"
+    },
+    {
+        "id": 52,
+        "content_type_id": 13,
+        "codename": "view_generationname",
+        "name": "Can view generation name"
+    },
+    {
+        "id": 53,
+        "content_type_id": 14,
+        "codename": "add_ability",
+        "name": "Can add ability"
+    },
+    {
+        "id": 54,
+        "content_type_id": 14,
+        "codename": "change_ability",
+        "name": "Can change ability"
+    },
+    {
+        "id": 55,
+        "content_type_id": 14,
+        "codename": "delete_ability",
+        "name": "Can delete ability"
+    },
+    {
+        "id": 56,
+        "content_type_id": 14,
+        "codename": "view_ability",
+        "name": "Can view ability"
+    },
+    {
+        "id": 57,
+        "content_type_id": 15,
+        "codename": "add_abilityflavortext",
+        "name": "Can add ability flavor text"
+    },
+    {
+        "id": 58,
+        "content_type_id": 15,
+        "codename": "change_abilityflavortext",
+        "name": "Can change ability flavor text"
+    },
+    {
+        "id": 59,
+        "content_type_id": 15,
+        "codename": "delete_abilityflavortext",
+        "name": "Can delete ability flavor text"
+    },
+    {
+        "id": 60,
+        "content_type_id": 15,
+        "codename": "view_abilityflavortext",
+        "name": "Can view ability flavor text"
+    },
+    {
+        "id": 61,
+        "content_type_id": 16,
+        "codename": "add_abilityname",
+        "name": "Can add ability name"
+    },
+    {
+        "id": 62,
+        "content_type_id": 16,
+        "codename": "change_abilityname",
+        "name": "Can change ability name"
+    },
+    {
+        "id": 63,
+        "content_type_id": 16,
+        "codename": "delete_abilityname",
+        "name": "Can delete ability name"
+    },
+    {
+        "id": 64,
+        "content_type_id": 16,
+        "codename": "view_abilityname",
+        "name": "Can view ability name"
+    },
+    {
+        "id": 65,
+        "content_type_id": 17,
+        "codename": "add_version",
+        "name": "Can add version"
+    },
+    {
+        "id": 66,
+        "content_type_id": 17,
+        "codename": "change_version",
+        "name": "Can change version"
+    },
+    {
+        "id": 67,
+        "content_type_id": 17,
+        "codename": "delete_version",
+        "name": "Can delete version"
+    },
+    {
+        "id": 68,
+        "content_type_id": 17,
+        "codename": "view_version",
+        "name": "Can view version"
+    },
+    {
+        "id": 69,
+        "content_type_id": 18,
+        "codename": "add_versiongroup",
+        "name": "Can add version group"
+    },
+    {
+        "id": 70,
+        "content_type_id": 18,
+        "codename": "change_versiongroup",
+        "name": "Can change version group"
+    },
+    {
+        "id": 71,
+        "content_type_id": 18,
+        "codename": "delete_versiongroup",
+        "name": "Can delete version group"
+    },
+    {
+        "id": 72,
+        "content_type_id": 18,
+        "codename": "view_versiongroup",
+        "name": "Can view version group"
+    },
+    {
+        "id": 73,
+        "content_type_id": 19,
+        "codename": "add_versiongroupregion",
+        "name": "Can add version group region"
+    },
+    {
+        "id": 74,
+        "content_type_id": 19,
+        "codename": "change_versiongroupregion",
+        "name": "Can change version group region"
+    },
+    {
+        "id": 75,
+        "content_type_id": 19,
+        "codename": "delete_versiongroupregion",
+        "name": "Can delete version group region"
+    },
+    {
+        "id": 76,
+        "content_type_id": 19,
+        "codename": "view_versiongroupregion",
+        "name": "Can view version group region"
+    },
+    {
+        "id": 77,
+        "content_type_id": 20,
+        "codename": "add_versionname",
+        "name": "Can add version name"
+    },
+    {
+        "id": 78,
+        "content_type_id": 20,
+        "codename": "change_versionname",
+        "name": "Can change version name"
+    },
+    {
+        "id": 79,
+        "content_type_id": 20,
+        "codename": "delete_versionname",
+        "name": "Can delete version name"
+    },
+    {
+        "id": 80,
+        "content_type_id": 20,
+        "codename": "view_versionname",
+        "name": "Can view version name"
+    },
+    {
+        "id": 81,
+        "content_type_id": 21,
+        "codename": "add_type",
+        "name": "Can add type"
+    },
+    {
+        "id": 82,
+        "content_type_id": 21,
+        "codename": "change_type",
+        "name": "Can change type"
+    },
+    {
+        "id": 83,
+        "content_type_id": 21,
+        "codename": "delete_type",
+        "name": "Can delete type"
+    },
+    {
+        "id": 84,
+        "content_type_id": 21,
+        "codename": "view_type",
+        "name": "Can view type"
+    },
+    {
+        "id": 85,
+        "content_type_id": 22,
+        "codename": "add_typegameindex",
+        "name": "Can add type game index"
+    },
+    {
+        "id": 86,
+        "content_type_id": 22,
+        "codename": "change_typegameindex",
+        "name": "Can change type game index"
+    },
+    {
+        "id": 87,
+        "content_type_id": 22,
+        "codename": "delete_typegameindex",
+        "name": "Can delete type game index"
+    },
+    {
+        "id": 88,
+        "content_type_id": 22,
+        "codename": "view_typegameindex",
+        "name": "Can view type game index"
+    },
+    {
+        "id": 89,
+        "content_type_id": 23,
+        "codename": "add_typename",
+        "name": "Can add type name"
+    },
+    {
+        "id": 90,
+        "content_type_id": 23,
+        "codename": "change_typename",
+        "name": "Can change type name"
+    },
+    {
+        "id": 91,
+        "content_type_id": 23,
+        "codename": "delete_typename",
+        "name": "Can delete type name"
+    },
+    {
+        "id": 92,
+        "content_type_id": 23,
+        "codename": "view_typename",
+        "name": "Can view type name"
+    },
+    {
+        "id": 93,
+        "content_type_id": 24,
+        "codename": "add_typeefficacy",
+        "name": "Can add type efficacy"
+    },
+    {
+        "id": 94,
+        "content_type_id": 24,
+        "codename": "change_typeefficacy",
+        "name": "Can change type efficacy"
+    },
+    {
+        "id": 95,
+        "content_type_id": 24,
+        "codename": "delete_typeefficacy",
+        "name": "Can delete type efficacy"
+    },
+    {
+        "id": 96,
+        "content_type_id": 24,
+        "codename": "view_typeefficacy",
+        "name": "Can view type efficacy"
+    },
+    {
+        "id": 97,
+        "content_type_id": 25,
+        "codename": "add_nature",
+        "name": "Can add nature"
+    },
+    {
+        "id": 98,
+        "content_type_id": 25,
+        "codename": "change_nature",
+        "name": "Can change nature"
+    },
+    {
+        "id": 99,
+        "content_type_id": 25,
+        "codename": "delete_nature",
+        "name": "Can delete nature"
+    },
+    {
+        "id": 100,
+        "content_type_id": 25,
+        "codename": "view_nature",
+        "name": "Can view nature"
+    },
+    {
+        "id": 101,
+        "content_type_id": 26,
+        "codename": "add_naturebattlestylepreference",
+        "name": "Can add nature battle style preference"
+    },
+    {
+        "id": 102,
+        "content_type_id": 26,
+        "codename": "change_naturebattlestylepreference",
+        "name": "Can change nature battle style preference"
+    },
+    {
+        "id": 103,
+        "content_type_id": 26,
+        "codename": "delete_naturebattlestylepreference",
+        "name": "Can delete nature battle style preference"
+    },
+    {
+        "id": 104,
+        "content_type_id": 26,
+        "codename": "view_naturebattlestylepreference",
+        "name": "Can view nature battle style preference"
+    },
+    {
+        "id": 105,
+        "content_type_id": 27,
+        "codename": "add_stat",
+        "name": "Can add stat"
+    },
+    {
+        "id": 106,
+        "content_type_id": 27,
+        "codename": "change_stat",
+        "name": "Can change stat"
+    },
+    {
+        "id": 107,
+        "content_type_id": 27,
+        "codename": "delete_stat",
+        "name": "Can delete stat"
+    },
+    {
+        "id": 108,
+        "content_type_id": 27,
+        "codename": "view_stat",
+        "name": "Can view stat"
+    },
+    {
+        "id": 109,
+        "content_type_id": 28,
+        "codename": "add_statname",
+        "name": "Can add stat name"
+    },
+    {
+        "id": 110,
+        "content_type_id": 28,
+        "codename": "change_statname",
+        "name": "Can change stat name"
+    },
+    {
+        "id": 111,
+        "content_type_id": 28,
+        "codename": "delete_statname",
+        "name": "Can delete stat name"
+    },
+    {
+        "id": 112,
+        "content_type_id": 28,
+        "codename": "view_statname",
+        "name": "Can view stat name"
+    },
+    {
+        "id": 113,
+        "content_type_id": 29,
+        "codename": "add_naturename",
+        "name": "Can add nature name"
+    },
+    {
+        "id": 114,
+        "content_type_id": 29,
+        "codename": "change_naturename",
+        "name": "Can change nature name"
+    },
+    {
+        "id": 115,
+        "content_type_id": 29,
+        "codename": "delete_naturename",
+        "name": "Can delete nature name"
+    },
+    {
+        "id": 116,
+        "content_type_id": 29,
+        "codename": "view_naturename",
+        "name": "Can view nature name"
+    },
+    {
+        "id": 117,
+        "content_type_id": 30,
+        "codename": "add_naturepokeathlonstat",
+        "name": "Can add nature pokeathlon stat"
+    },
+    {
+        "id": 118,
+        "content_type_id": 30,
+        "codename": "change_naturepokeathlonstat",
+        "name": "Can change nature pokeathlon stat"
+    },
+    {
+        "id": 119,
+        "content_type_id": 30,
+        "codename": "delete_naturepokeathlonstat",
+        "name": "Can delete nature pokeathlon stat"
+    },
+    {
+        "id": 120,
+        "content_type_id": 30,
+        "codename": "view_naturepokeathlonstat",
+        "name": "Can view nature pokeathlon stat"
+    },
+    {
+        "id": 121,
+        "content_type_id": 31,
+        "codename": "add_characteristic",
+        "name": "Can add characteristic"
+    },
+    {
+        "id": 122,
+        "content_type_id": 31,
+        "codename": "change_characteristic",
+        "name": "Can change characteristic"
+    },
+    {
+        "id": 123,
+        "content_type_id": 31,
+        "codename": "delete_characteristic",
+        "name": "Can delete characteristic"
+    },
+    {
+        "id": 124,
+        "content_type_id": 31,
+        "codename": "view_characteristic",
+        "name": "Can view characteristic"
+    },
+    {
+        "id": 125,
+        "content_type_id": 32,
+        "codename": "add_characteristicdescription",
+        "name": "Can add characteristic description"
+    },
+    {
+        "id": 126,
+        "content_type_id": 32,
+        "codename": "change_characteristicdescription",
+        "name": "Can change characteristic description"
+    },
+    {
+        "id": 127,
+        "content_type_id": 32,
+        "codename": "delete_characteristicdescription",
+        "name": "Can delete characteristic description"
+    },
+    {
+        "id": 128,
+        "content_type_id": 32,
+        "codename": "view_characteristicdescription",
+        "name": "Can view characteristic description"
+    },
+    {
+        "id": 129,
+        "content_type_id": 33,
+        "codename": "add_egggroup",
+        "name": "Can add egg group"
+    },
+    {
+        "id": 130,
+        "content_type_id": 33,
+        "codename": "change_egggroup",
+        "name": "Can change egg group"
+    },
+    {
+        "id": 131,
+        "content_type_id": 33,
+        "codename": "delete_egggroup",
+        "name": "Can delete egg group"
+    },
+    {
+        "id": 132,
+        "content_type_id": 33,
+        "codename": "view_egggroup",
+        "name": "Can view egg group"
+    },
+    {
+        "id": 133,
+        "content_type_id": 34,
+        "codename": "add_egggroupname",
+        "name": "Can add egg group name"
+    },
+    {
+        "id": 134,
+        "content_type_id": 34,
+        "codename": "change_egggroupname",
+        "name": "Can change egg group name"
+    },
+    {
+        "id": 135,
+        "content_type_id": 34,
+        "codename": "delete_egggroupname",
+        "name": "Can delete egg group name"
+    },
+    {
+        "id": 136,
+        "content_type_id": 34,
+        "codename": "view_egggroupname",
+        "name": "Can view egg group name"
+    },
+    {
+        "id": 137,
+        "content_type_id": 35,
+        "codename": "add_growthrate",
+        "name": "Can add growth rate"
+    },
+    {
+        "id": 138,
+        "content_type_id": 35,
+        "codename": "change_growthrate",
+        "name": "Can change growth rate"
+    },
+    {
+        "id": 139,
+        "content_type_id": 35,
+        "codename": "delete_growthrate",
+        "name": "Can delete growth rate"
+    },
+    {
+        "id": 140,
+        "content_type_id": 35,
+        "codename": "view_growthrate",
+        "name": "Can view growth rate"
+    },
+    {
+        "id": 141,
+        "content_type_id": 36,
+        "codename": "add_growthratedescription",
+        "name": "Can add growth rate description"
+    },
+    {
+        "id": 142,
+        "content_type_id": 36,
+        "codename": "change_growthratedescription",
+        "name": "Can change growth rate description"
+    },
+    {
+        "id": 143,
+        "content_type_id": 36,
+        "codename": "delete_growthratedescription",
+        "name": "Can delete growth rate description"
+    },
+    {
+        "id": 144,
+        "content_type_id": 36,
+        "codename": "view_growthratedescription",
+        "name": "Can view growth rate description"
+    },
+    {
+        "id": 145,
+        "content_type_id": 37,
+        "codename": "add_move",
+        "name": "Can add move"
+    },
+    {
+        "id": 146,
+        "content_type_id": 37,
+        "codename": "change_move",
+        "name": "Can change move"
+    },
+    {
+        "id": 147,
+        "content_type_id": 37,
+        "codename": "delete_move",
+        "name": "Can delete move"
+    },
+    {
+        "id": 148,
+        "content_type_id": 37,
+        "codename": "view_move",
+        "name": "Can view move"
+    },
+    {
+        "id": 149,
+        "content_type_id": 38,
+        "codename": "add_movebattlestyle",
+        "name": "Can add move battle style"
+    },
+    {
+        "id": 150,
+        "content_type_id": 38,
+        "codename": "change_movebattlestyle",
+        "name": "Can change move battle style"
+    },
+    {
+        "id": 151,
+        "content_type_id": 38,
+        "codename": "delete_movebattlestyle",
+        "name": "Can delete move battle style"
+    },
+    {
+        "id": 152,
+        "content_type_id": 38,
+        "codename": "view_movebattlestyle",
+        "name": "Can view move battle style"
+    },
+    {
+        "id": 153,
+        "content_type_id": 39,
+        "codename": "add_movebattlestylename",
+        "name": "Can add move battle style name"
+    },
+    {
+        "id": 154,
+        "content_type_id": 39,
+        "codename": "change_movebattlestylename",
+        "name": "Can change move battle style name"
+    },
+    {
+        "id": 155,
+        "content_type_id": 39,
+        "codename": "delete_movebattlestylename",
+        "name": "Can delete move battle style name"
+    },
+    {
+        "id": 156,
+        "content_type_id": 39,
+        "codename": "view_movebattlestylename",
+        "name": "Can view move battle style name"
+    },
+    {
+        "id": 157,
+        "content_type_id": 40,
+        "codename": "add_movechange",
+        "name": "Can add move change"
+    },
+    {
+        "id": 158,
+        "content_type_id": 40,
+        "codename": "change_movechange",
+        "name": "Can change move change"
+    },
+    {
+        "id": 159,
+        "content_type_id": 40,
+        "codename": "delete_movechange",
+        "name": "Can delete move change"
+    },
+    {
+        "id": 160,
+        "content_type_id": 40,
+        "codename": "view_movechange",
+        "name": "Can view move change"
+    },
+    {
+        "id": 161,
+        "content_type_id": 41,
+        "codename": "add_movedamageclass",
+        "name": "Can add move damage class"
+    },
+    {
+        "id": 162,
+        "content_type_id": 41,
+        "codename": "change_movedamageclass",
+        "name": "Can change move damage class"
+    },
+    {
+        "id": 163,
+        "content_type_id": 41,
+        "codename": "delete_movedamageclass",
+        "name": "Can delete move damage class"
+    },
+    {
+        "id": 164,
+        "content_type_id": 41,
+        "codename": "view_movedamageclass",
+        "name": "Can view move damage class"
+    },
+    {
+        "id": 165,
+        "content_type_id": 42,
+        "codename": "add_movedamageclassdescription",
+        "name": "Can add move damage class description"
+    },
+    {
+        "id": 166,
+        "content_type_id": 42,
+        "codename": "change_movedamageclassdescription",
+        "name": "Can change move damage class description"
+    },
+    {
+        "id": 167,
+        "content_type_id": 42,
+        "codename": "delete_movedamageclassdescription",
+        "name": "Can delete move damage class description"
+    },
+    {
+        "id": 168,
+        "content_type_id": 42,
+        "codename": "view_movedamageclassdescription",
+        "name": "Can view move damage class description"
+    },
+    {
+        "id": 169,
+        "content_type_id": 43,
+        "codename": "add_moveeffect",
+        "name": "Can add move effect"
+    },
+    {
+        "id": 170,
+        "content_type_id": 43,
+        "codename": "change_moveeffect",
+        "name": "Can change move effect"
+    },
+    {
+        "id": 171,
+        "content_type_id": 43,
+        "codename": "delete_moveeffect",
+        "name": "Can delete move effect"
+    },
+    {
+        "id": 172,
+        "content_type_id": 43,
+        "codename": "view_moveeffect",
+        "name": "Can view move effect"
+    },
+    {
+        "id": 173,
+        "content_type_id": 44,
+        "codename": "add_moveeffectchange",
+        "name": "Can add move effect change"
+    },
+    {
+        "id": 174,
+        "content_type_id": 44,
+        "codename": "change_moveeffectchange",
+        "name": "Can change move effect change"
+    },
+    {
+        "id": 175,
+        "content_type_id": 44,
+        "codename": "delete_moveeffectchange",
+        "name": "Can delete move effect change"
+    },
+    {
+        "id": 176,
+        "content_type_id": 44,
+        "codename": "view_moveeffectchange",
+        "name": "Can view move effect change"
+    },
+    {
+        "id": 177,
+        "content_type_id": 45,
+        "codename": "add_moveattribute",
+        "name": "Can add move attribute"
+    },
+    {
+        "id": 178,
+        "content_type_id": 45,
+        "codename": "change_moveattribute",
+        "name": "Can change move attribute"
+    },
+    {
+        "id": 179,
+        "content_type_id": 45,
+        "codename": "delete_moveattribute",
+        "name": "Can delete move attribute"
+    },
+    {
+        "id": 180,
+        "content_type_id": 45,
+        "codename": "view_moveattribute",
+        "name": "Can view move attribute"
+    },
+    {
+        "id": 181,
+        "content_type_id": 46,
+        "codename": "add_moveflavortext",
+        "name": "Can add move flavor text"
+    },
+    {
+        "id": 182,
+        "content_type_id": 46,
+        "codename": "change_moveflavortext",
+        "name": "Can change move flavor text"
+    },
+    {
+        "id": 183,
+        "content_type_id": 46,
+        "codename": "delete_moveflavortext",
+        "name": "Can delete move flavor text"
+    },
+    {
+        "id": 184,
+        "content_type_id": 46,
+        "codename": "view_moveflavortext",
+        "name": "Can view move flavor text"
+    },
+    {
+        "id": 185,
+        "content_type_id": 47,
+        "codename": "add_movemeta",
+        "name": "Can add move meta"
+    },
+    {
+        "id": 186,
+        "content_type_id": 47,
+        "codename": "change_movemeta",
+        "name": "Can change move meta"
+    },
+    {
+        "id": 187,
+        "content_type_id": 47,
+        "codename": "delete_movemeta",
+        "name": "Can delete move meta"
+    },
+    {
+        "id": 188,
+        "content_type_id": 47,
+        "codename": "view_movemeta",
+        "name": "Can view move meta"
+    },
+    {
+        "id": 189,
+        "content_type_id": 48,
+        "codename": "add_movemetaailment",
+        "name": "Can add move meta ailment"
+    },
+    {
+        "id": 190,
+        "content_type_id": 48,
+        "codename": "change_movemetaailment",
+        "name": "Can change move meta ailment"
+    },
+    {
+        "id": 191,
+        "content_type_id": 48,
+        "codename": "delete_movemetaailment",
+        "name": "Can delete move meta ailment"
+    },
+    {
+        "id": 192,
+        "content_type_id": 48,
+        "codename": "view_movemetaailment",
+        "name": "Can view move meta ailment"
+    },
+    {
+        "id": 193,
+        "content_type_id": 49,
+        "codename": "add_movemetaailmentname",
+        "name": "Can add move meta ailment name"
+    },
+    {
+        "id": 194,
+        "content_type_id": 49,
+        "codename": "change_movemetaailmentname",
+        "name": "Can change move meta ailment name"
+    },
+    {
+        "id": 195,
+        "content_type_id": 49,
+        "codename": "delete_movemetaailmentname",
+        "name": "Can delete move meta ailment name"
+    },
+    {
+        "id": 196,
+        "content_type_id": 49,
+        "codename": "view_movemetaailmentname",
+        "name": "Can view move meta ailment name"
+    },
+    {
+        "id": 197,
+        "content_type_id": 50,
+        "codename": "add_movemetacategory",
+        "name": "Can add move meta category"
+    },
+    {
+        "id": 198,
+        "content_type_id": 50,
+        "codename": "change_movemetacategory",
+        "name": "Can change move meta category"
+    },
+    {
+        "id": 199,
+        "content_type_id": 50,
+        "codename": "delete_movemetacategory",
+        "name": "Can delete move meta category"
+    },
+    {
+        "id": 200,
+        "content_type_id": 50,
+        "codename": "view_movemetacategory",
+        "name": "Can view move meta category"
+    },
+    {
+        "id": 201,
+        "content_type_id": 51,
+        "codename": "add_movemetacategorydescription",
+        "name": "Can add move meta category description"
+    },
+    {
+        "id": 202,
+        "content_type_id": 51,
+        "codename": "change_movemetacategorydescription",
+        "name": "Can change move meta category description"
+    },
+    {
+        "id": 203,
+        "content_type_id": 51,
+        "codename": "delete_movemetacategorydescription",
+        "name": "Can delete move meta category description"
+    },
+    {
+        "id": 204,
+        "content_type_id": 51,
+        "codename": "view_movemetacategorydescription",
+        "name": "Can view move meta category description"
+    },
+    {
+        "id": 205,
+        "content_type_id": 52,
+        "codename": "add_movemetastatchange",
+        "name": "Can add move meta stat change"
+    },
+    {
+        "id": 206,
+        "content_type_id": 52,
+        "codename": "change_movemetastatchange",
+        "name": "Can change move meta stat change"
+    },
+    {
+        "id": 207,
+        "content_type_id": 52,
+        "codename": "delete_movemetastatchange",
+        "name": "Can delete move meta stat change"
+    },
+    {
+        "id": 208,
+        "content_type_id": 52,
+        "codename": "view_movemetastatchange",
+        "name": "Can view move meta stat change"
+    },
+    {
+        "id": 209,
+        "content_type_id": 53,
+        "codename": "add_movename",
+        "name": "Can add move name"
+    },
+    {
+        "id": 210,
+        "content_type_id": 53,
+        "codename": "change_movename",
+        "name": "Can change move name"
+    },
+    {
+        "id": 211,
+        "content_type_id": 53,
+        "codename": "delete_movename",
+        "name": "Can delete move name"
+    },
+    {
+        "id": 212,
+        "content_type_id": 53,
+        "codename": "view_movename",
+        "name": "Can view move name"
+    },
+    {
+        "id": 213,
+        "content_type_id": 54,
+        "codename": "add_movetarget",
+        "name": "Can add move target"
+    },
+    {
+        "id": 214,
+        "content_type_id": 54,
+        "codename": "change_movetarget",
+        "name": "Can change move target"
+    },
+    {
+        "id": 215,
+        "content_type_id": 54,
+        "codename": "delete_movetarget",
+        "name": "Can delete move target"
+    },
+    {
+        "id": 216,
+        "content_type_id": 54,
+        "codename": "view_movetarget",
+        "name": "Can view move target"
+    },
+    {
+        "id": 217,
+        "content_type_id": 55,
+        "codename": "add_movetargetdescription",
+        "name": "Can add move target description"
+    },
+    {
+        "id": 218,
+        "content_type_id": 55,
+        "codename": "change_movetargetdescription",
+        "name": "Can change move target description"
+    },
+    {
+        "id": 219,
+        "content_type_id": 55,
+        "codename": "delete_movetargetdescription",
+        "name": "Can delete move target description"
+    },
+    {
+        "id": 220,
+        "content_type_id": 55,
+        "codename": "view_movetargetdescription",
+        "name": "Can view move target description"
+    },
+    {
+        "id": 221,
+        "content_type_id": 56,
+        "codename": "add_abilitychange",
+        "name": "Can add ability change"
+    },
+    {
+        "id": 222,
+        "content_type_id": 56,
+        "codename": "change_abilitychange",
+        "name": "Can change ability change"
+    },
+    {
+        "id": 223,
+        "content_type_id": 56,
+        "codename": "delete_abilitychange",
+        "name": "Can delete ability change"
+    },
+    {
+        "id": 224,
+        "content_type_id": 56,
+        "codename": "view_abilitychange",
+        "name": "Can view ability change"
+    },
+    {
+        "id": 225,
+        "content_type_id": 57,
+        "codename": "add_evolutionchain",
+        "name": "Can add evolution chain"
+    },
+    {
+        "id": 226,
+        "content_type_id": 57,
+        "codename": "change_evolutionchain",
+        "name": "Can change evolution chain"
+    },
+    {
+        "id": 227,
+        "content_type_id": 57,
+        "codename": "delete_evolutionchain",
+        "name": "Can delete evolution chain"
+    },
+    {
+        "id": 228,
+        "content_type_id": 57,
+        "codename": "view_evolutionchain",
+        "name": "Can view evolution chain"
+    },
+    {
+        "id": 229,
+        "content_type_id": 58,
+        "codename": "add_evolutiontrigger",
+        "name": "Can add evolution trigger"
+    },
+    {
+        "id": 230,
+        "content_type_id": 58,
+        "codename": "change_evolutiontrigger",
+        "name": "Can change evolution trigger"
+    },
+    {
+        "id": 231,
+        "content_type_id": 58,
+        "codename": "delete_evolutiontrigger",
+        "name": "Can delete evolution trigger"
+    },
+    {
+        "id": 232,
+        "content_type_id": 58,
+        "codename": "view_evolutiontrigger",
+        "name": "Can view evolution trigger"
+    },
+    {
+        "id": 233,
+        "content_type_id": 59,
+        "codename": "add_evolutiontriggername",
+        "name": "Can add evolution trigger name"
+    },
+    {
+        "id": 234,
+        "content_type_id": 59,
+        "codename": "change_evolutiontriggername",
+        "name": "Can change evolution trigger name"
+    },
+    {
+        "id": 235,
+        "content_type_id": 59,
+        "codename": "delete_evolutiontriggername",
+        "name": "Can delete evolution trigger name"
+    },
+    {
+        "id": 236,
+        "content_type_id": 59,
+        "codename": "view_evolutiontriggername",
+        "name": "Can view evolution trigger name"
+    },
+    {
+        "id": 237,
+        "content_type_id": 60,
+        "codename": "add_experience",
+        "name": "Can add experience"
+    },
+    {
+        "id": 238,
+        "content_type_id": 60,
+        "codename": "change_experience",
+        "name": "Can change experience"
+    },
+    {
+        "id": 239,
+        "content_type_id": 60,
+        "codename": "delete_experience",
+        "name": "Can delete experience"
+    },
+    {
+        "id": 240,
+        "content_type_id": 60,
+        "codename": "view_experience",
+        "name": "Can view experience"
+    },
+    {
+        "id": 241,
+        "content_type_id": 61,
+        "codename": "add_gender",
+        "name": "Can add gender"
+    },
+    {
+        "id": 242,
+        "content_type_id": 61,
+        "codename": "change_gender",
+        "name": "Can change gender"
+    },
+    {
+        "id": 243,
+        "content_type_id": 61,
+        "codename": "delete_gender",
+        "name": "Can delete gender"
+    },
+    {
+        "id": 244,
+        "content_type_id": 61,
+        "codename": "view_gender",
+        "name": "Can view gender"
+    },
+    {
+        "id": 245,
+        "content_type_id": 62,
+        "codename": "add_pokedex",
+        "name": "Can add pokedex"
+    },
+    {
+        "id": 246,
+        "content_type_id": 62,
+        "codename": "change_pokedex",
+        "name": "Can change pokedex"
+    },
+    {
+        "id": 247,
+        "content_type_id": 62,
+        "codename": "delete_pokedex",
+        "name": "Can delete pokedex"
+    },
+    {
+        "id": 248,
+        "content_type_id": 62,
+        "codename": "view_pokedex",
+        "name": "Can view pokedex"
+    },
+    {
+        "id": 249,
+        "content_type_id": 63,
+        "codename": "add_pokedexdescription",
+        "name": "Can add pokedex description"
+    },
+    {
+        "id": 250,
+        "content_type_id": 63,
+        "codename": "change_pokedexdescription",
+        "name": "Can change pokedex description"
+    },
+    {
+        "id": 251,
+        "content_type_id": 63,
+        "codename": "delete_pokedexdescription",
+        "name": "Can delete pokedex description"
+    },
+    {
+        "id": 252,
+        "content_type_id": 63,
+        "codename": "view_pokedexdescription",
+        "name": "Can view pokedex description"
+    },
+    {
+        "id": 253,
+        "content_type_id": 64,
+        "codename": "add_pokedexversiongroup",
+        "name": "Can add pokedex version group"
+    },
+    {
+        "id": 254,
+        "content_type_id": 64,
+        "codename": "change_pokedexversiongroup",
+        "name": "Can change pokedex version group"
+    },
+    {
+        "id": 255,
+        "content_type_id": 64,
+        "codename": "delete_pokedexversiongroup",
+        "name": "Can delete pokedex version group"
+    },
+    {
+        "id": 256,
+        "content_type_id": 64,
+        "codename": "view_pokedexversiongroup",
+        "name": "Can view pokedex version group"
+    },
+    {
+        "id": 257,
+        "content_type_id": 65,
+        "codename": "add_pokemon",
+        "name": "Can add pokemon"
+    },
+    {
+        "id": 258,
+        "content_type_id": 65,
+        "codename": "change_pokemon",
+        "name": "Can change pokemon"
+    },
+    {
+        "id": 259,
+        "content_type_id": 65,
+        "codename": "delete_pokemon",
+        "name": "Can delete pokemon"
+    },
+    {
+        "id": 260,
+        "content_type_id": 65,
+        "codename": "view_pokemon",
+        "name": "Can view pokemon"
+    },
+    {
+        "id": 261,
+        "content_type_id": 66,
+        "codename": "add_pokemonability",
+        "name": "Can add pokemon ability"
+    },
+    {
+        "id": 262,
+        "content_type_id": 66,
+        "codename": "change_pokemonability",
+        "name": "Can change pokemon ability"
+    },
+    {
+        "id": 263,
+        "content_type_id": 66,
+        "codename": "delete_pokemonability",
+        "name": "Can delete pokemon ability"
+    },
+    {
+        "id": 264,
+        "content_type_id": 66,
+        "codename": "view_pokemonability",
+        "name": "Can view pokemon ability"
+    },
+    {
+        "id": 265,
+        "content_type_id": 67,
+        "codename": "add_pokemoncolor",
+        "name": "Can add pokemon color"
+    },
+    {
+        "id": 266,
+        "content_type_id": 67,
+        "codename": "change_pokemoncolor",
+        "name": "Can change pokemon color"
+    },
+    {
+        "id": 267,
+        "content_type_id": 67,
+        "codename": "delete_pokemoncolor",
+        "name": "Can delete pokemon color"
+    },
+    {
+        "id": 268,
+        "content_type_id": 67,
+        "codename": "view_pokemoncolor",
+        "name": "Can view pokemon color"
+    },
+    {
+        "id": 269,
+        "content_type_id": 68,
+        "codename": "add_pokemoncolorname",
+        "name": "Can add pokemon color name"
+    },
+    {
+        "id": 270,
+        "content_type_id": 68,
+        "codename": "change_pokemoncolorname",
+        "name": "Can change pokemon color name"
+    },
+    {
+        "id": 271,
+        "content_type_id": 68,
+        "codename": "delete_pokemoncolorname",
+        "name": "Can delete pokemon color name"
+    },
+    {
+        "id": 272,
+        "content_type_id": 68,
+        "codename": "view_pokemoncolorname",
+        "name": "Can view pokemon color name"
+    },
+    {
+        "id": 273,
+        "content_type_id": 69,
+        "codename": "add_pokemondexnumber",
+        "name": "Can add pokemon dex number"
+    },
+    {
+        "id": 274,
+        "content_type_id": 69,
+        "codename": "change_pokemondexnumber",
+        "name": "Can change pokemon dex number"
+    },
+    {
+        "id": 275,
+        "content_type_id": 69,
+        "codename": "delete_pokemondexnumber",
+        "name": "Can delete pokemon dex number"
+    },
+    {
+        "id": 276,
+        "content_type_id": 69,
+        "codename": "view_pokemondexnumber",
+        "name": "Can view pokemon dex number"
+    },
+    {
+        "id": 277,
+        "content_type_id": 70,
+        "codename": "add_pokemonegggroup",
+        "name": "Can add pokemon egg group"
+    },
+    {
+        "id": 278,
+        "content_type_id": 70,
+        "codename": "change_pokemonegggroup",
+        "name": "Can change pokemon egg group"
+    },
+    {
+        "id": 279,
+        "content_type_id": 70,
+        "codename": "delete_pokemonegggroup",
+        "name": "Can delete pokemon egg group"
+    },
+    {
+        "id": 280,
+        "content_type_id": 70,
+        "codename": "view_pokemonegggroup",
+        "name": "Can view pokemon egg group"
+    },
+    {
+        "id": 281,
+        "content_type_id": 71,
+        "codename": "add_pokemonevolution",
+        "name": "Can add pokemon evolution"
+    },
+    {
+        "id": 282,
+        "content_type_id": 71,
+        "codename": "change_pokemonevolution",
+        "name": "Can change pokemon evolution"
+    },
+    {
+        "id": 283,
+        "content_type_id": 71,
+        "codename": "delete_pokemonevolution",
+        "name": "Can delete pokemon evolution"
+    },
+    {
+        "id": 284,
+        "content_type_id": 71,
+        "codename": "view_pokemonevolution",
+        "name": "Can view pokemon evolution"
+    },
+    {
+        "id": 285,
+        "content_type_id": 72,
+        "codename": "add_pokemonform",
+        "name": "Can add pokemon form"
+    },
+    {
+        "id": 286,
+        "content_type_id": 72,
+        "codename": "change_pokemonform",
+        "name": "Can change pokemon form"
+    },
+    {
+        "id": 287,
+        "content_type_id": 72,
+        "codename": "delete_pokemonform",
+        "name": "Can delete pokemon form"
+    },
+    {
+        "id": 288,
+        "content_type_id": 72,
+        "codename": "view_pokemonform",
+        "name": "Can view pokemon form"
+    },
+    {
+        "id": 289,
+        "content_type_id": 73,
+        "codename": "add_pokemonformgeneration",
+        "name": "Can add pokemon form generation"
+    },
+    {
+        "id": 290,
+        "content_type_id": 73,
+        "codename": "change_pokemonformgeneration",
+        "name": "Can change pokemon form generation"
+    },
+    {
+        "id": 291,
+        "content_type_id": 73,
+        "codename": "delete_pokemonformgeneration",
+        "name": "Can delete pokemon form generation"
+    },
+    {
+        "id": 292,
+        "content_type_id": 73,
+        "codename": "view_pokemonformgeneration",
+        "name": "Can view pokemon form generation"
+    },
+    {
+        "id": 293,
+        "content_type_id": 74,
+        "codename": "add_pokemonformname",
+        "name": "Can add pokemon form name"
+    },
+    {
+        "id": 294,
+        "content_type_id": 74,
+        "codename": "change_pokemonformname",
+        "name": "Can change pokemon form name"
+    },
+    {
+        "id": 295,
+        "content_type_id": 74,
+        "codename": "delete_pokemonformname",
+        "name": "Can delete pokemon form name"
+    },
+    {
+        "id": 296,
+        "content_type_id": 74,
+        "codename": "view_pokemonformname",
+        "name": "Can view pokemon form name"
+    },
+    {
+        "id": 297,
+        "content_type_id": 75,
+        "codename": "add_pokemongameindex",
+        "name": "Can add pokemon game index"
+    },
+    {
+        "id": 298,
+        "content_type_id": 75,
+        "codename": "change_pokemongameindex",
+        "name": "Can change pokemon game index"
+    },
+    {
+        "id": 299,
+        "content_type_id": 75,
+        "codename": "delete_pokemongameindex",
+        "name": "Can delete pokemon game index"
+    },
+    {
+        "id": 300,
+        "content_type_id": 75,
+        "codename": "view_pokemongameindex",
+        "name": "Can view pokemon game index"
+    },
+    {
+        "id": 301,
+        "content_type_id": 76,
+        "codename": "add_pokemonhabitat",
+        "name": "Can add pokemon habitat"
+    },
+    {
+        "id": 302,
+        "content_type_id": 76,
+        "codename": "change_pokemonhabitat",
+        "name": "Can change pokemon habitat"
+    },
+    {
+        "id": 303,
+        "content_type_id": 76,
+        "codename": "delete_pokemonhabitat",
+        "name": "Can delete pokemon habitat"
+    },
+    {
+        "id": 304,
+        "content_type_id": 76,
+        "codename": "view_pokemonhabitat",
+        "name": "Can view pokemon habitat"
+    },
+    {
+        "id": 305,
+        "content_type_id": 77,
+        "codename": "add_pokemonhabitatname",
+        "name": "Can add pokemon habitat name"
+    },
+    {
+        "id": 306,
+        "content_type_id": 77,
+        "codename": "change_pokemonhabitatname",
+        "name": "Can change pokemon habitat name"
+    },
+    {
+        "id": 307,
+        "content_type_id": 77,
+        "codename": "delete_pokemonhabitatname",
+        "name": "Can delete pokemon habitat name"
+    },
+    {
+        "id": 308,
+        "content_type_id": 77,
+        "codename": "view_pokemonhabitatname",
+        "name": "Can view pokemon habitat name"
+    },
+    {
+        "id": 309,
+        "content_type_id": 78,
+        "codename": "add_pokemonitem",
+        "name": "Can add pokemon item"
+    },
+    {
+        "id": 310,
+        "content_type_id": 78,
+        "codename": "change_pokemonitem",
+        "name": "Can change pokemon item"
+    },
+    {
+        "id": 311,
+        "content_type_id": 78,
+        "codename": "delete_pokemonitem",
+        "name": "Can delete pokemon item"
+    },
+    {
+        "id": 312,
+        "content_type_id": 78,
+        "codename": "view_pokemonitem",
+        "name": "Can view pokemon item"
+    },
+    {
+        "id": 313,
+        "content_type_id": 79,
+        "codename": "add_pokemonmove",
+        "name": "Can add pokemon move"
+    },
+    {
+        "id": 314,
+        "content_type_id": 79,
+        "codename": "change_pokemonmove",
+        "name": "Can change pokemon move"
+    },
+    {
+        "id": 315,
+        "content_type_id": 79,
+        "codename": "delete_pokemonmove",
+        "name": "Can delete pokemon move"
+    },
+    {
+        "id": 316,
+        "content_type_id": 79,
+        "codename": "view_pokemonmove",
+        "name": "Can view pokemon move"
+    },
+    {
+        "id": 317,
+        "content_type_id": 80,
+        "codename": "add_movelearnmethod",
+        "name": "Can add move learn method"
+    },
+    {
+        "id": 318,
+        "content_type_id": 80,
+        "codename": "change_movelearnmethod",
+        "name": "Can change move learn method"
+    },
+    {
+        "id": 319,
+        "content_type_id": 80,
+        "codename": "delete_movelearnmethod",
+        "name": "Can delete move learn method"
+    },
+    {
+        "id": 320,
+        "content_type_id": 80,
+        "codename": "view_movelearnmethod",
+        "name": "Can view move learn method"
+    },
+    {
+        "id": 321,
+        "content_type_id": 81,
+        "codename": "add_movelearnmethodname",
+        "name": "Can add move learn method name"
+    },
+    {
+        "id": 322,
+        "content_type_id": 81,
+        "codename": "change_movelearnmethodname",
+        "name": "Can change move learn method name"
+    },
+    {
+        "id": 323,
+        "content_type_id": 81,
+        "codename": "delete_movelearnmethodname",
+        "name": "Can delete move learn method name"
+    },
+    {
+        "id": 324,
+        "content_type_id": 81,
+        "codename": "view_movelearnmethodname",
+        "name": "Can view move learn method name"
+    },
+    {
+        "id": 325,
+        "content_type_id": 82,
+        "codename": "add_pokemonshape",
+        "name": "Can add pokemon shape"
+    },
+    {
+        "id": 326,
+        "content_type_id": 82,
+        "codename": "change_pokemonshape",
+        "name": "Can change pokemon shape"
+    },
+    {
+        "id": 327,
+        "content_type_id": 82,
+        "codename": "delete_pokemonshape",
+        "name": "Can delete pokemon shape"
+    },
+    {
+        "id": 328,
+        "content_type_id": 82,
+        "codename": "view_pokemonshape",
+        "name": "Can view pokemon shape"
+    },
+    {
+        "id": 329,
+        "content_type_id": 83,
+        "codename": "add_pokemonshapename",
+        "name": "Can add pokemon shape name"
+    },
+    {
+        "id": 330,
+        "content_type_id": 83,
+        "codename": "change_pokemonshapename",
+        "name": "Can change pokemon shape name"
+    },
+    {
+        "id": 331,
+        "content_type_id": 83,
+        "codename": "delete_pokemonshapename",
+        "name": "Can delete pokemon shape name"
+    },
+    {
+        "id": 332,
+        "content_type_id": 83,
+        "codename": "view_pokemonshapename",
+        "name": "Can view pokemon shape name"
+    },
+    {
+        "id": 333,
+        "content_type_id": 84,
+        "codename": "add_pokemonspecies",
+        "name": "Can add pokemon species"
+    },
+    {
+        "id": 334,
+        "content_type_id": 84,
+        "codename": "change_pokemonspecies",
+        "name": "Can change pokemon species"
+    },
+    {
+        "id": 335,
+        "content_type_id": 84,
+        "codename": "delete_pokemonspecies",
+        "name": "Can delete pokemon species"
+    },
+    {
+        "id": 336,
+        "content_type_id": 84,
+        "codename": "view_pokemonspecies",
+        "name": "Can view pokemon species"
+    },
+    {
+        "id": 337,
+        "content_type_id": 85,
+        "codename": "add_pokemonspeciesdescription",
+        "name": "Can add pokemon species description"
+    },
+    {
+        "id": 338,
+        "content_type_id": 85,
+        "codename": "change_pokemonspeciesdescription",
+        "name": "Can change pokemon species description"
+    },
+    {
+        "id": 339,
+        "content_type_id": 85,
+        "codename": "delete_pokemonspeciesdescription",
+        "name": "Can delete pokemon species description"
+    },
+    {
+        "id": 340,
+        "content_type_id": 85,
+        "codename": "view_pokemonspeciesdescription",
+        "name": "Can view pokemon species description"
+    },
+    {
+        "id": 341,
+        "content_type_id": 86,
+        "codename": "add_pokemonspeciesflavortext",
+        "name": "Can add pokemon species flavor text"
+    },
+    {
+        "id": 342,
+        "content_type_id": 86,
+        "codename": "change_pokemonspeciesflavortext",
+        "name": "Can change pokemon species flavor text"
+    },
+    {
+        "id": 343,
+        "content_type_id": 86,
+        "codename": "delete_pokemonspeciesflavortext",
+        "name": "Can delete pokemon species flavor text"
+    },
+    {
+        "id": 344,
+        "content_type_id": 86,
+        "codename": "view_pokemonspeciesflavortext",
+        "name": "Can view pokemon species flavor text"
+    },
+    {
+        "id": 345,
+        "content_type_id": 87,
+        "codename": "add_pokemonspeciesname",
+        "name": "Can add pokemon species name"
+    },
+    {
+        "id": 346,
+        "content_type_id": 87,
+        "codename": "change_pokemonspeciesname",
+        "name": "Can change pokemon species name"
+    },
+    {
+        "id": 347,
+        "content_type_id": 87,
+        "codename": "delete_pokemonspeciesname",
+        "name": "Can delete pokemon species name"
+    },
+    {
+        "id": 348,
+        "content_type_id": 87,
+        "codename": "view_pokemonspeciesname",
+        "name": "Can view pokemon species name"
+    },
+    {
+        "id": 349,
+        "content_type_id": 88,
+        "codename": "add_pokemonstat",
+        "name": "Can add pokemon stat"
+    },
+    {
+        "id": 350,
+        "content_type_id": 88,
+        "codename": "change_pokemonstat",
+        "name": "Can change pokemon stat"
+    },
+    {
+        "id": 351,
+        "content_type_id": 88,
+        "codename": "delete_pokemonstat",
+        "name": "Can delete pokemon stat"
+    },
+    {
+        "id": 352,
+        "content_type_id": 88,
+        "codename": "view_pokemonstat",
+        "name": "Can view pokemon stat"
+    },
+    {
+        "id": 353,
+        "content_type_id": 89,
+        "codename": "add_pokemontype",
+        "name": "Can add pokemon type"
+    },
+    {
+        "id": 354,
+        "content_type_id": 89,
+        "codename": "change_pokemontype",
+        "name": "Can change pokemon type"
+    },
+    {
+        "id": 355,
+        "content_type_id": 89,
+        "codename": "delete_pokemontype",
+        "name": "Can delete pokemon type"
+    },
+    {
+        "id": 356,
+        "content_type_id": 89,
+        "codename": "view_pokemontype",
+        "name": "Can view pokemon type"
+    },
+    {
+        "id": 357,
+        "content_type_id": 90,
+        "codename": "add_machine",
+        "name": "Can add machine"
+    },
+    {
+        "id": 358,
+        "content_type_id": 90,
+        "codename": "change_machine",
+        "name": "Can change machine"
+    },
+    {
+        "id": 359,
+        "content_type_id": 90,
+        "codename": "delete_machine",
+        "name": "Can delete machine"
+    },
+    {
+        "id": 360,
+        "content_type_id": 90,
+        "codename": "view_machine",
+        "name": "Can view machine"
+    },
+    {
+        "id": 361,
+        "content_type_id": 91,
+        "codename": "add_item",
+        "name": "Can add item"
+    },
+    {
+        "id": 362,
+        "content_type_id": 91,
+        "codename": "change_item",
+        "name": "Can change item"
+    },
+    {
+        "id": 363,
+        "content_type_id": 91,
+        "codename": "delete_item",
+        "name": "Can delete item"
+    },
+    {
+        "id": 364,
+        "content_type_id": 91,
+        "codename": "view_item",
+        "name": "Can view item"
+    },
+    {
+        "id": 365,
+        "content_type_id": 92,
+        "codename": "add_itemcategory",
+        "name": "Can add item category"
+    },
+    {
+        "id": 366,
+        "content_type_id": 92,
+        "codename": "change_itemcategory",
+        "name": "Can change item category"
+    },
+    {
+        "id": 367,
+        "content_type_id": 92,
+        "codename": "delete_itemcategory",
+        "name": "Can delete item category"
+    },
+    {
+        "id": 368,
+        "content_type_id": 92,
+        "codename": "view_itemcategory",
+        "name": "Can view item category"
+    },
+    {
+        "id": 369,
+        "content_type_id": 93,
+        "codename": "add_itemcategoryname",
+        "name": "Can add item category name"
+    },
+    {
+        "id": 370,
+        "content_type_id": 93,
+        "codename": "change_itemcategoryname",
+        "name": "Can change item category name"
+    },
+    {
+        "id": 371,
+        "content_type_id": 93,
+        "codename": "delete_itemcategoryname",
+        "name": "Can delete item category name"
+    },
+    {
+        "id": 372,
+        "content_type_id": 93,
+        "codename": "view_itemcategoryname",
+        "name": "Can view item category name"
+    },
+    {
+        "id": 373,
+        "content_type_id": 94,
+        "codename": "add_itemattribute",
+        "name": "Can add item attribute"
+    },
+    {
+        "id": 374,
+        "content_type_id": 94,
+        "codename": "change_itemattribute",
+        "name": "Can change item attribute"
+    },
+    {
+        "id": 375,
+        "content_type_id": 94,
+        "codename": "delete_itemattribute",
+        "name": "Can delete item attribute"
+    },
+    {
+        "id": 376,
+        "content_type_id": 94,
+        "codename": "view_itemattribute",
+        "name": "Can view item attribute"
+    },
+    {
+        "id": 377,
+        "content_type_id": 95,
+        "codename": "add_itemflavortext",
+        "name": "Can add item flavor text"
+    },
+    {
+        "id": 378,
+        "content_type_id": 95,
+        "codename": "change_itemflavortext",
+        "name": "Can change item flavor text"
+    },
+    {
+        "id": 379,
+        "content_type_id": 95,
+        "codename": "delete_itemflavortext",
+        "name": "Can delete item flavor text"
+    },
+    {
+        "id": 380,
+        "content_type_id": 95,
+        "codename": "view_itemflavortext",
+        "name": "Can view item flavor text"
+    },
+    {
+        "id": 381,
+        "content_type_id": 96,
+        "codename": "add_itemflingeffect",
+        "name": "Can add item fling effect"
+    },
+    {
+        "id": 382,
+        "content_type_id": 96,
+        "codename": "change_itemflingeffect",
+        "name": "Can change item fling effect"
+    },
+    {
+        "id": 383,
+        "content_type_id": 96,
+        "codename": "delete_itemflingeffect",
+        "name": "Can delete item fling effect"
+    },
+    {
+        "id": 384,
+        "content_type_id": 96,
+        "codename": "view_itemflingeffect",
+        "name": "Can view item fling effect"
+    },
+    {
+        "id": 385,
+        "content_type_id": 97,
+        "codename": "add_itemgameindex",
+        "name": "Can add item game index"
+    },
+    {
+        "id": 386,
+        "content_type_id": 97,
+        "codename": "change_itemgameindex",
+        "name": "Can change item game index"
+    },
+    {
+        "id": 387,
+        "content_type_id": 97,
+        "codename": "delete_itemgameindex",
+        "name": "Can delete item game index"
+    },
+    {
+        "id": 388,
+        "content_type_id": 97,
+        "codename": "view_itemgameindex",
+        "name": "Can view item game index"
+    },
+    {
+        "id": 389,
+        "content_type_id": 98,
+        "codename": "add_itemname",
+        "name": "Can add item name"
+    },
+    {
+        "id": 390,
+        "content_type_id": 98,
+        "codename": "change_itemname",
+        "name": "Can change item name"
+    },
+    {
+        "id": 391,
+        "content_type_id": 98,
+        "codename": "delete_itemname",
+        "name": "Can delete item name"
+    },
+    {
+        "id": 392,
+        "content_type_id": 98,
+        "codename": "view_itemname",
+        "name": "Can view item name"
+    },
+    {
+        "id": 393,
+        "content_type_id": 99,
+        "codename": "add_itempocket",
+        "name": "Can add item pocket"
+    },
+    {
+        "id": 394,
+        "content_type_id": 99,
+        "codename": "change_itempocket",
+        "name": "Can change item pocket"
+    },
+    {
+        "id": 395,
+        "content_type_id": 99,
+        "codename": "delete_itempocket",
+        "name": "Can delete item pocket"
+    },
+    {
+        "id": 396,
+        "content_type_id": 99,
+        "codename": "view_itempocket",
+        "name": "Can view item pocket"
+    },
+    {
+        "id": 397,
+        "content_type_id": 100,
+        "codename": "add_itempocketname",
+        "name": "Can add item pocket name"
+    },
+    {
+        "id": 398,
+        "content_type_id": 100,
+        "codename": "change_itempocketname",
+        "name": "Can change item pocket name"
+    },
+    {
+        "id": 399,
+        "content_type_id": 100,
+        "codename": "delete_itempocketname",
+        "name": "Can delete item pocket name"
+    },
+    {
+        "id": 400,
+        "content_type_id": 100,
+        "codename": "view_itempocketname",
+        "name": "Can view item pocket name"
+    },
+    {
+        "id": 401,
+        "content_type_id": 101,
+        "codename": "add_berry",
+        "name": "Can add berry"
+    },
+    {
+        "id": 402,
+        "content_type_id": 101,
+        "codename": "change_berry",
+        "name": "Can change berry"
+    },
+    {
+        "id": 403,
+        "content_type_id": 101,
+        "codename": "delete_berry",
+        "name": "Can delete berry"
+    },
+    {
+        "id": 404,
+        "content_type_id": 101,
+        "codename": "view_berry",
+        "name": "Can view berry"
+    },
+    {
+        "id": 405,
+        "content_type_id": 102,
+        "codename": "add_berryfirmness",
+        "name": "Can add berry firmness"
+    },
+    {
+        "id": 406,
+        "content_type_id": 102,
+        "codename": "change_berryfirmness",
+        "name": "Can change berry firmness"
+    },
+    {
+        "id": 407,
+        "content_type_id": 102,
+        "codename": "delete_berryfirmness",
+        "name": "Can delete berry firmness"
+    },
+    {
+        "id": 408,
+        "content_type_id": 102,
+        "codename": "view_berryfirmness",
+        "name": "Can view berry firmness"
+    },
+    {
+        "id": 409,
+        "content_type_id": 103,
+        "codename": "add_berryfirmnessname",
+        "name": "Can add berry firmness name"
+    },
+    {
+        "id": 410,
+        "content_type_id": 103,
+        "codename": "change_berryfirmnessname",
+        "name": "Can change berry firmness name"
+    },
+    {
+        "id": 411,
+        "content_type_id": 103,
+        "codename": "delete_berryfirmnessname",
+        "name": "Can delete berry firmness name"
+    },
+    {
+        "id": 412,
+        "content_type_id": 103,
+        "codename": "view_berryfirmnessname",
+        "name": "Can view berry firmness name"
+    },
+    {
+        "id": 413,
+        "content_type_id": 104,
+        "codename": "add_berryflavor",
+        "name": "Can add berry flavor"
+    },
+    {
+        "id": 414,
+        "content_type_id": 104,
+        "codename": "change_berryflavor",
+        "name": "Can change berry flavor"
+    },
+    {
+        "id": 415,
+        "content_type_id": 104,
+        "codename": "delete_berryflavor",
+        "name": "Can delete berry flavor"
+    },
+    {
+        "id": 416,
+        "content_type_id": 104,
+        "codename": "view_berryflavor",
+        "name": "Can view berry flavor"
+    },
+    {
+        "id": 417,
+        "content_type_id": 105,
+        "codename": "add_contestcombo",
+        "name": "Can add contest combo"
+    },
+    {
+        "id": 418,
+        "content_type_id": 105,
+        "codename": "change_contestcombo",
+        "name": "Can change contest combo"
+    },
+    {
+        "id": 419,
+        "content_type_id": 105,
+        "codename": "delete_contestcombo",
+        "name": "Can delete contest combo"
+    },
+    {
+        "id": 420,
+        "content_type_id": 105,
+        "codename": "view_contestcombo",
+        "name": "Can view contest combo"
+    },
+    {
+        "id": 421,
+        "content_type_id": 106,
+        "codename": "add_contesteffect",
+        "name": "Can add contest effect"
+    },
+    {
+        "id": 422,
+        "content_type_id": 106,
+        "codename": "change_contesteffect",
+        "name": "Can change contest effect"
+    },
+    {
+        "id": 423,
+        "content_type_id": 106,
+        "codename": "delete_contesteffect",
+        "name": "Can delete contest effect"
+    },
+    {
+        "id": 424,
+        "content_type_id": 106,
+        "codename": "view_contesteffect",
+        "name": "Can view contest effect"
+    },
+    {
+        "id": 425,
+        "content_type_id": 107,
+        "codename": "add_contesttype",
+        "name": "Can add contest type"
+    },
+    {
+        "id": 426,
+        "content_type_id": 107,
+        "codename": "change_contesttype",
+        "name": "Can change contest type"
+    },
+    {
+        "id": 427,
+        "content_type_id": 107,
+        "codename": "delete_contesttype",
+        "name": "Can delete contest type"
+    },
+    {
+        "id": 428,
+        "content_type_id": 107,
+        "codename": "view_contesttype",
+        "name": "Can view contest type"
+    },
+    {
+        "id": 429,
+        "content_type_id": 108,
+        "codename": "add_contesttypename",
+        "name": "Can add contest type name"
+    },
+    {
+        "id": 430,
+        "content_type_id": 108,
+        "codename": "change_contesttypename",
+        "name": "Can change contest type name"
+    },
+    {
+        "id": 431,
+        "content_type_id": 108,
+        "codename": "delete_contesttypename",
+        "name": "Can delete contest type name"
+    },
+    {
+        "id": 432,
+        "content_type_id": 108,
+        "codename": "view_contesttypename",
+        "name": "Can view contest type name"
+    },
+    {
+        "id": 433,
+        "content_type_id": 109,
+        "codename": "add_region",
+        "name": "Can add region"
+    },
+    {
+        "id": 434,
+        "content_type_id": 109,
+        "codename": "change_region",
+        "name": "Can change region"
+    },
+    {
+        "id": 435,
+        "content_type_id": 109,
+        "codename": "delete_region",
+        "name": "Can delete region"
+    },
+    {
+        "id": 436,
+        "content_type_id": 109,
+        "codename": "view_region",
+        "name": "Can view region"
+    },
+    {
+        "id": 437,
+        "content_type_id": 110,
+        "codename": "add_regionname",
+        "name": "Can add region name"
+    },
+    {
+        "id": 438,
+        "content_type_id": 110,
+        "codename": "change_regionname",
+        "name": "Can change region name"
+    },
+    {
+        "id": 439,
+        "content_type_id": 110,
+        "codename": "delete_regionname",
+        "name": "Can delete region name"
+    },
+    {
+        "id": 440,
+        "content_type_id": 110,
+        "codename": "view_regionname",
+        "name": "Can view region name"
+    },
+    {
+        "id": 441,
+        "content_type_id": 111,
+        "codename": "add_location",
+        "name": "Can add location"
+    },
+    {
+        "id": 442,
+        "content_type_id": 111,
+        "codename": "change_location",
+        "name": "Can change location"
+    },
+    {
+        "id": 443,
+        "content_type_id": 111,
+        "codename": "delete_location",
+        "name": "Can delete location"
+    },
+    {
+        "id": 444,
+        "content_type_id": 111,
+        "codename": "view_location",
+        "name": "Can view location"
+    },
+    {
+        "id": 445,
+        "content_type_id": 112,
+        "codename": "add_locationarea",
+        "name": "Can add location area"
+    },
+    {
+        "id": 446,
+        "content_type_id": 112,
+        "codename": "change_locationarea",
+        "name": "Can change location area"
+    },
+    {
+        "id": 447,
+        "content_type_id": 112,
+        "codename": "delete_locationarea",
+        "name": "Can delete location area"
+    },
+    {
+        "id": 448,
+        "content_type_id": 112,
+        "codename": "view_locationarea",
+        "name": "Can view location area"
+    },
+    {
+        "id": 449,
+        "content_type_id": 113,
+        "codename": "add_locationareaencounterrate",
+        "name": "Can add location area encounter rate"
+    },
+    {
+        "id": 450,
+        "content_type_id": 113,
+        "codename": "change_locationareaencounterrate",
+        "name": "Can change location area encounter rate"
+    },
+    {
+        "id": 451,
+        "content_type_id": 113,
+        "codename": "delete_locationareaencounterrate",
+        "name": "Can delete location area encounter rate"
+    },
+    {
+        "id": 452,
+        "content_type_id": 113,
+        "codename": "view_locationareaencounterrate",
+        "name": "Can view location area encounter rate"
+    },
+    {
+        "id": 453,
+        "content_type_id": 114,
+        "codename": "add_locationareaname",
+        "name": "Can add location area name"
+    },
+    {
+        "id": 454,
+        "content_type_id": 114,
+        "codename": "change_locationareaname",
+        "name": "Can change location area name"
+    },
+    {
+        "id": 455,
+        "content_type_id": 114,
+        "codename": "delete_locationareaname",
+        "name": "Can delete location area name"
+    },
+    {
+        "id": 456,
+        "content_type_id": 114,
+        "codename": "view_locationareaname",
+        "name": "Can view location area name"
+    },
+    {
+        "id": 457,
+        "content_type_id": 115,
+        "codename": "add_locationgameindex",
+        "name": "Can add location game index"
+    },
+    {
+        "id": 458,
+        "content_type_id": 115,
+        "codename": "change_locationgameindex",
+        "name": "Can change location game index"
+    },
+    {
+        "id": 459,
+        "content_type_id": 115,
+        "codename": "delete_locationgameindex",
+        "name": "Can delete location game index"
+    },
+    {
+        "id": 460,
+        "content_type_id": 115,
+        "codename": "view_locationgameindex",
+        "name": "Can view location game index"
+    },
+    {
+        "id": 461,
+        "content_type_id": 116,
+        "codename": "add_locationname",
+        "name": "Can add location name"
+    },
+    {
+        "id": 462,
+        "content_type_id": 116,
+        "codename": "change_locationname",
+        "name": "Can change location name"
+    },
+    {
+        "id": 463,
+        "content_type_id": 116,
+        "codename": "delete_locationname",
+        "name": "Can delete location name"
+    },
+    {
+        "id": 464,
+        "content_type_id": 116,
+        "codename": "view_locationname",
+        "name": "Can view location name"
+    },
+    {
+        "id": 465,
+        "content_type_id": 117,
+        "codename": "add_encounter",
+        "name": "Can add encounter"
+    },
+    {
+        "id": 466,
+        "content_type_id": 117,
+        "codename": "change_encounter",
+        "name": "Can change encounter"
+    },
+    {
+        "id": 467,
+        "content_type_id": 117,
+        "codename": "delete_encounter",
+        "name": "Can delete encounter"
+    },
+    {
+        "id": 468,
+        "content_type_id": 117,
+        "codename": "view_encounter",
+        "name": "Can view encounter"
+    },
+    {
+        "id": 469,
+        "content_type_id": 118,
+        "codename": "add_encountercondition",
+        "name": "Can add encounter condition"
+    },
+    {
+        "id": 470,
+        "content_type_id": 118,
+        "codename": "change_encountercondition",
+        "name": "Can change encounter condition"
+    },
+    {
+        "id": 471,
+        "content_type_id": 118,
+        "codename": "delete_encountercondition",
+        "name": "Can delete encounter condition"
+    },
+    {
+        "id": 472,
+        "content_type_id": 118,
+        "codename": "view_encountercondition",
+        "name": "Can view encounter condition"
+    },
+    {
+        "id": 473,
+        "content_type_id": 119,
+        "codename": "add_encounterconditionname",
+        "name": "Can add encounter condition name"
+    },
+    {
+        "id": 474,
+        "content_type_id": 119,
+        "codename": "change_encounterconditionname",
+        "name": "Can change encounter condition name"
+    },
+    {
+        "id": 475,
+        "content_type_id": 119,
+        "codename": "delete_encounterconditionname",
+        "name": "Can delete encounter condition name"
+    },
+    {
+        "id": 476,
+        "content_type_id": 119,
+        "codename": "view_encounterconditionname",
+        "name": "Can view encounter condition name"
+    },
+    {
+        "id": 477,
+        "content_type_id": 120,
+        "codename": "add_encounterconditionvalue",
+        "name": "Can add encounter condition value"
+    },
+    {
+        "id": 478,
+        "content_type_id": 120,
+        "codename": "change_encounterconditionvalue",
+        "name": "Can change encounter condition value"
+    },
+    {
+        "id": 479,
+        "content_type_id": 120,
+        "codename": "delete_encounterconditionvalue",
+        "name": "Can delete encounter condition value"
+    },
+    {
+        "id": 480,
+        "content_type_id": 120,
+        "codename": "view_encounterconditionvalue",
+        "name": "Can view encounter condition value"
+    },
+    {
+        "id": 481,
+        "content_type_id": 121,
+        "codename": "add_encounterconditionvaluemap",
+        "name": "Can add encounter condition value map"
+    },
+    {
+        "id": 482,
+        "content_type_id": 121,
+        "codename": "change_encounterconditionvaluemap",
+        "name": "Can change encounter condition value map"
+    },
+    {
+        "id": 483,
+        "content_type_id": 121,
+        "codename": "delete_encounterconditionvaluemap",
+        "name": "Can delete encounter condition value map"
+    },
+    {
+        "id": 484,
+        "content_type_id": 121,
+        "codename": "view_encounterconditionvaluemap",
+        "name": "Can view encounter condition value map"
+    },
+    {
+        "id": 485,
+        "content_type_id": 122,
+        "codename": "add_encounterconditionvaluename",
+        "name": "Can add encounter condition value name"
+    },
+    {
+        "id": 486,
+        "content_type_id": 122,
+        "codename": "change_encounterconditionvaluename",
+        "name": "Can change encounter condition value name"
+    },
+    {
+        "id": 487,
+        "content_type_id": 122,
+        "codename": "delete_encounterconditionvaluename",
+        "name": "Can delete encounter condition value name"
+    },
+    {
+        "id": 488,
+        "content_type_id": 122,
+        "codename": "view_encounterconditionvaluename",
+        "name": "Can view encounter condition value name"
+    },
+    {
+        "id": 489,
+        "content_type_id": 123,
+        "codename": "add_encountermethod",
+        "name": "Can add encounter method"
+    },
+    {
+        "id": 490,
+        "content_type_id": 123,
+        "codename": "change_encountermethod",
+        "name": "Can change encounter method"
+    },
+    {
+        "id": 491,
+        "content_type_id": 123,
+        "codename": "delete_encountermethod",
+        "name": "Can delete encounter method"
+    },
+    {
+        "id": 492,
+        "content_type_id": 123,
+        "codename": "view_encountermethod",
+        "name": "Can view encounter method"
+    },
+    {
+        "id": 493,
+        "content_type_id": 124,
+        "codename": "add_encountermethodname",
+        "name": "Can add encounter method name"
+    },
+    {
+        "id": 494,
+        "content_type_id": 124,
+        "codename": "change_encountermethodname",
+        "name": "Can change encounter method name"
+    },
+    {
+        "id": 495,
+        "content_type_id": 124,
+        "codename": "delete_encountermethodname",
+        "name": "Can delete encounter method name"
+    },
+    {
+        "id": 496,
+        "content_type_id": 124,
+        "codename": "view_encountermethodname",
+        "name": "Can view encounter method name"
+    },
+    {
+        "id": 497,
+        "content_type_id": 125,
+        "codename": "add_encounterslot",
+        "name": "Can add encounter slot"
+    },
+    {
+        "id": 498,
+        "content_type_id": 125,
+        "codename": "change_encounterslot",
+        "name": "Can change encounter slot"
+    },
+    {
+        "id": 499,
+        "content_type_id": 125,
+        "codename": "delete_encounterslot",
+        "name": "Can delete encounter slot"
+    },
+    {
+        "id": 500,
+        "content_type_id": 125,
+        "codename": "view_encounterslot",
+        "name": "Can view encounter slot"
+    },
+    {
+        "id": 501,
+        "content_type_id": 126,
+        "codename": "add_palpark",
+        "name": "Can add pal park"
+    },
+    {
+        "id": 502,
+        "content_type_id": 126,
+        "codename": "change_palpark",
+        "name": "Can change pal park"
+    },
+    {
+        "id": 503,
+        "content_type_id": 126,
+        "codename": "delete_palpark",
+        "name": "Can delete pal park"
+    },
+    {
+        "id": 504,
+        "content_type_id": 126,
+        "codename": "view_palpark",
+        "name": "Can view pal park"
+    },
+    {
+        "id": 505,
+        "content_type_id": 127,
+        "codename": "add_palparkarea",
+        "name": "Can add pal park area"
+    },
+    {
+        "id": 506,
+        "content_type_id": 127,
+        "codename": "change_palparkarea",
+        "name": "Can change pal park area"
+    },
+    {
+        "id": 507,
+        "content_type_id": 127,
+        "codename": "delete_palparkarea",
+        "name": "Can delete pal park area"
+    },
+    {
+        "id": 508,
+        "content_type_id": 127,
+        "codename": "view_palparkarea",
+        "name": "Can view pal park area"
+    },
+    {
+        "id": 509,
+        "content_type_id": 128,
+        "codename": "add_palparkareaname",
+        "name": "Can add pal park area name"
+    },
+    {
+        "id": 510,
+        "content_type_id": 128,
+        "codename": "change_palparkareaname",
+        "name": "Can change pal park area name"
+    },
+    {
+        "id": 511,
+        "content_type_id": 128,
+        "codename": "delete_palparkareaname",
+        "name": "Can delete pal park area name"
+    },
+    {
+        "id": 512,
+        "content_type_id": 128,
+        "codename": "view_palparkareaname",
+        "name": "Can view pal park area name"
+    },
+    {
+        "id": 513,
+        "content_type_id": 129,
+        "codename": "add_pokeathlonstat",
+        "name": "Can add pokeathlon stat"
+    },
+    {
+        "id": 514,
+        "content_type_id": 129,
+        "codename": "change_pokeathlonstat",
+        "name": "Can change pokeathlon stat"
+    },
+    {
+        "id": 515,
+        "content_type_id": 129,
+        "codename": "delete_pokeathlonstat",
+        "name": "Can delete pokeathlon stat"
+    },
+    {
+        "id": 516,
+        "content_type_id": 129,
+        "codename": "view_pokeathlonstat",
+        "name": "Can view pokeathlon stat"
+    },
+    {
+        "id": 517,
+        "content_type_id": 130,
+        "codename": "add_pokeathlonstatname",
+        "name": "Can add pokeathlon stat name"
+    },
+    {
+        "id": 518,
+        "content_type_id": 130,
+        "codename": "change_pokeathlonstatname",
+        "name": "Can change pokeathlon stat name"
+    },
+    {
+        "id": 519,
+        "content_type_id": 130,
+        "codename": "delete_pokeathlonstatname",
+        "name": "Can delete pokeathlon stat name"
+    },
+    {
+        "id": 520,
+        "content_type_id": 130,
+        "codename": "view_pokeathlonstatname",
+        "name": "Can view pokeathlon stat name"
+    },
+    {
+        "id": 521,
+        "content_type_id": 131,
+        "codename": "add_supercontestcombo",
+        "name": "Can add super contest combo"
+    },
+    {
+        "id": 522,
+        "content_type_id": 131,
+        "codename": "change_supercontestcombo",
+        "name": "Can change super contest combo"
+    },
+    {
+        "id": 523,
+        "content_type_id": 131,
+        "codename": "delete_supercontestcombo",
+        "name": "Can delete super contest combo"
+    },
+    {
+        "id": 524,
+        "content_type_id": 131,
+        "codename": "view_supercontestcombo",
+        "name": "Can view super contest combo"
+    },
+    {
+        "id": 525,
+        "content_type_id": 132,
+        "codename": "add_supercontesteffect",
+        "name": "Can add super contest effect"
+    },
+    {
+        "id": 526,
+        "content_type_id": 132,
+        "codename": "change_supercontesteffect",
+        "name": "Can change super contest effect"
+    },
+    {
+        "id": 527,
+        "content_type_id": 132,
+        "codename": "delete_supercontesteffect",
+        "name": "Can delete super contest effect"
+    },
+    {
+        "id": 528,
+        "content_type_id": 132,
+        "codename": "view_supercontesteffect",
+        "name": "Can view super contest effect"
+    },
+    {
+        "id": 529,
+        "content_type_id": 133,
+        "codename": "add_versiongroupmovelearnmethod",
+        "name": "Can add version group move learn method"
+    },
+    {
+        "id": 530,
+        "content_type_id": 133,
+        "codename": "change_versiongroupmovelearnmethod",
+        "name": "Can change version group move learn method"
+    },
+    {
+        "id": 531,
+        "content_type_id": 133,
+        "codename": "delete_versiongroupmovelearnmethod",
+        "name": "Can delete version group move learn method"
+    },
+    {
+        "id": 532,
+        "content_type_id": 133,
+        "codename": "view_versiongroupmovelearnmethod",
+        "name": "Can view version group move learn method"
+    },
+    {
+        "id": 533,
+        "content_type_id": 134,
+        "codename": "add_itemattributedescription",
+        "name": "Can add item attribute description"
+    },
+    {
+        "id": 534,
+        "content_type_id": 134,
+        "codename": "change_itemattributedescription",
+        "name": "Can change item attribute description"
+    },
+    {
+        "id": 535,
+        "content_type_id": 134,
+        "codename": "delete_itemattributedescription",
+        "name": "Can delete item attribute description"
+    },
+    {
+        "id": 536,
+        "content_type_id": 134,
+        "codename": "view_itemattributedescription",
+        "name": "Can view item attribute description"
+    },
+    {
+        "id": 537,
+        "content_type_id": 135,
+        "codename": "add_itemattributemap",
+        "name": "Can add item attribute map"
+    },
+    {
+        "id": 538,
+        "content_type_id": 135,
+        "codename": "change_itemattributemap",
+        "name": "Can change item attribute map"
+    },
+    {
+        "id": 539,
+        "content_type_id": 135,
+        "codename": "delete_itemattributemap",
+        "name": "Can delete item attribute map"
+    },
+    {
+        "id": 540,
+        "content_type_id": 135,
+        "codename": "view_itemattributemap",
+        "name": "Can view item attribute map"
+    },
+    {
+        "id": 541,
+        "content_type_id": 136,
+        "codename": "add_itemattributename",
+        "name": "Can add item attribute name"
+    },
+    {
+        "id": 542,
+        "content_type_id": 136,
+        "codename": "change_itemattributename",
+        "name": "Can change item attribute name"
+    },
+    {
+        "id": 543,
+        "content_type_id": 136,
+        "codename": "delete_itemattributename",
+        "name": "Can delete item attribute name"
+    },
+    {
+        "id": 544,
+        "content_type_id": 136,
+        "codename": "view_itemattributename",
+        "name": "Can view item attribute name"
+    },
+    {
+        "id": 545,
+        "content_type_id": 137,
+        "codename": "add_moveattributedescription",
+        "name": "Can add move attribute description"
+    },
+    {
+        "id": 546,
+        "content_type_id": 137,
+        "codename": "change_moveattributedescription",
+        "name": "Can change move attribute description"
+    },
+    {
+        "id": 547,
+        "content_type_id": 137,
+        "codename": "delete_moveattributedescription",
+        "name": "Can delete move attribute description"
+    },
+    {
+        "id": 548,
+        "content_type_id": 137,
+        "codename": "view_moveattributedescription",
+        "name": "Can view move attribute description"
+    },
+    {
+        "id": 549,
+        "content_type_id": 138,
+        "codename": "add_moveattributemap",
+        "name": "Can add move attribute map"
+    },
+    {
+        "id": 550,
+        "content_type_id": 138,
+        "codename": "change_moveattributemap",
+        "name": "Can change move attribute map"
+    },
+    {
+        "id": 551,
+        "content_type_id": 138,
+        "codename": "delete_moveattributemap",
+        "name": "Can delete move attribute map"
+    },
+    {
+        "id": 552,
+        "content_type_id": 138,
+        "codename": "view_moveattributemap",
+        "name": "Can view move attribute map"
+    },
+    {
+        "id": 553,
+        "content_type_id": 139,
+        "codename": "add_moveattributename",
+        "name": "Can add move attribute name"
+    },
+    {
+        "id": 554,
+        "content_type_id": 139,
+        "codename": "change_moveattributename",
+        "name": "Can change move attribute name"
+    },
+    {
+        "id": 555,
+        "content_type_id": 139,
+        "codename": "delete_moveattributename",
+        "name": "Can delete move attribute name"
+    },
+    {
+        "id": 556,
+        "content_type_id": 139,
+        "codename": "view_moveattributename",
+        "name": "Can view move attribute name"
+    },
+    {
+        "id": 557,
+        "content_type_id": 140,
+        "codename": "add_movedamageclassname",
+        "name": "Can add move damage class name"
+    },
+    {
+        "id": 558,
+        "content_type_id": 140,
+        "codename": "change_movedamageclassname",
+        "name": "Can change move damage class name"
+    },
+    {
+        "id": 559,
+        "content_type_id": 140,
+        "codename": "delete_movedamageclassname",
+        "name": "Can delete move damage class name"
+    },
+    {
+        "id": 560,
+        "content_type_id": 140,
+        "codename": "view_movedamageclassname",
+        "name": "Can view move damage class name"
+    },
+    {
+        "id": 561,
+        "content_type_id": 141,
+        "codename": "add_movetargetname",
+        "name": "Can add move target name"
+    },
+    {
+        "id": 562,
+        "content_type_id": 141,
+        "codename": "change_movetargetname",
+        "name": "Can change move target name"
+    },
+    {
+        "id": 563,
+        "content_type_id": 141,
+        "codename": "delete_movetargetname",
+        "name": "Can delete move target name"
+    },
+    {
+        "id": 564,
+        "content_type_id": 141,
+        "codename": "view_movetargetname",
+        "name": "Can view move target name"
+    },
+    {
+        "id": 565,
+        "content_type_id": 142,
+        "codename": "add_pokedexname",
+        "name": "Can add pokedex name"
+    },
+    {
+        "id": 566,
+        "content_type_id": 142,
+        "codename": "change_pokedexname",
+        "name": "Can change pokedex name"
+    },
+    {
+        "id": 567,
+        "content_type_id": 142,
+        "codename": "delete_pokedexname",
+        "name": "Can delete pokedex name"
+    },
+    {
+        "id": 568,
+        "content_type_id": 142,
+        "codename": "view_pokedexname",
+        "name": "Can view pokedex name"
+    },
+    {
+        "id": 569,
+        "content_type_id": 143,
+        "codename": "add_movelearnmethoddescription",
+        "name": "Can add move learn method description"
+    },
+    {
+        "id": 570,
+        "content_type_id": 143,
+        "codename": "change_movelearnmethoddescription",
+        "name": "Can change move learn method description"
+    },
+    {
+        "id": 571,
+        "content_type_id": 143,
+        "codename": "delete_movelearnmethoddescription",
+        "name": "Can delete move learn method description"
+    },
+    {
+        "id": 572,
+        "content_type_id": 143,
+        "codename": "view_movelearnmethoddescription",
+        "name": "Can view move learn method description"
+    },
+    {
+        "id": 573,
+        "content_type_id": 144,
+        "codename": "add_abilitychangeeffecttext",
+        "name": "Can add ability change effect text"
+    },
+    {
+        "id": 574,
+        "content_type_id": 144,
+        "codename": "change_abilitychangeeffecttext",
+        "name": "Can change ability change effect text"
+    },
+    {
+        "id": 575,
+        "content_type_id": 144,
+        "codename": "delete_abilitychangeeffecttext",
+        "name": "Can delete ability change effect text"
+    },
+    {
+        "id": 576,
+        "content_type_id": 144,
+        "codename": "view_abilitychangeeffecttext",
+        "name": "Can view ability change effect text"
+    },
+    {
+        "id": 577,
+        "content_type_id": 145,
+        "codename": "add_abilityeffecttext",
+        "name": "Can add ability effect text"
+    },
+    {
+        "id": 578,
+        "content_type_id": 145,
+        "codename": "change_abilityeffecttext",
+        "name": "Can change ability effect text"
+    },
+    {
+        "id": 579,
+        "content_type_id": 145,
+        "codename": "delete_abilityeffecttext",
+        "name": "Can delete ability effect text"
+    },
+    {
+        "id": 580,
+        "content_type_id": 145,
+        "codename": "view_abilityeffecttext",
+        "name": "Can view ability effect text"
+    },
+    {
+        "id": 581,
+        "content_type_id": 146,
+        "codename": "add_itemeffecttext",
+        "name": "Can add item effect text"
+    },
+    {
+        "id": 582,
+        "content_type_id": 146,
+        "codename": "change_itemeffecttext",
+        "name": "Can change item effect text"
+    },
+    {
+        "id": 583,
+        "content_type_id": 146,
+        "codename": "delete_itemeffecttext",
+        "name": "Can delete item effect text"
+    },
+    {
+        "id": 584,
+        "content_type_id": 146,
+        "codename": "view_itemeffecttext",
+        "name": "Can view item effect text"
+    },
+    {
+        "id": 585,
+        "content_type_id": 147,
+        "codename": "add_contesteffecteffecttext",
+        "name": "Can add contest effect effect text"
+    },
+    {
+        "id": 586,
+        "content_type_id": 147,
+        "codename": "change_contesteffecteffecttext",
+        "name": "Can change contest effect effect text"
+    },
+    {
+        "id": 587,
+        "content_type_id": 147,
+        "codename": "delete_contesteffecteffecttext",
+        "name": "Can delete contest effect effect text"
+    },
+    {
+        "id": 588,
+        "content_type_id": 147,
+        "codename": "view_contesteffecteffecttext",
+        "name": "Can view contest effect effect text"
+    },
+    {
+        "id": 589,
+        "content_type_id": 148,
+        "codename": "add_moveeffectchangeeffecttext",
+        "name": "Can add move effect change effect text"
+    },
+    {
+        "id": 590,
+        "content_type_id": 148,
+        "codename": "change_moveeffectchangeeffecttext",
+        "name": "Can change move effect change effect text"
+    },
+    {
+        "id": 591,
+        "content_type_id": 148,
+        "codename": "delete_moveeffectchangeeffecttext",
+        "name": "Can delete move effect change effect text"
+    },
+    {
+        "id": 592,
+        "content_type_id": 148,
+        "codename": "view_moveeffectchangeeffecttext",
+        "name": "Can view move effect change effect text"
+    },
+    {
+        "id": 593,
+        "content_type_id": 149,
+        "codename": "add_moveeffecteffecttext",
+        "name": "Can add move effect effect text"
+    },
+    {
+        "id": 594,
+        "content_type_id": 149,
+        "codename": "change_moveeffecteffecttext",
+        "name": "Can change move effect effect text"
+    },
+    {
+        "id": 595,
+        "content_type_id": 149,
+        "codename": "delete_moveeffecteffecttext",
+        "name": "Can delete move effect effect text"
+    },
+    {
+        "id": 596,
+        "content_type_id": 149,
+        "codename": "view_moveeffecteffecttext",
+        "name": "Can view move effect effect text"
+    },
+    {
+        "id": 597,
+        "content_type_id": 150,
+        "codename": "add_supercontesteffectflavortext",
+        "name": "Can add super contest effect flavor text"
+    },
+    {
+        "id": 598,
+        "content_type_id": 150,
+        "codename": "change_supercontesteffectflavortext",
+        "name": "Can change super contest effect flavor text"
+    },
+    {
+        "id": 599,
+        "content_type_id": 150,
+        "codename": "delete_supercontesteffectflavortext",
+        "name": "Can delete super contest effect flavor text"
+    },
+    {
+        "id": 600,
+        "content_type_id": 150,
+        "codename": "view_supercontesteffectflavortext",
+        "name": "Can view super contest effect flavor text"
+    },
+    {
+        "id": 601,
+        "content_type_id": 151,
+        "codename": "add_contesteffectflavortext",
+        "name": "Can add contest effect flavor text"
+    },
+    {
+        "id": 602,
+        "content_type_id": 151,
+        "codename": "change_contesteffectflavortext",
+        "name": "Can change contest effect flavor text"
+    },
+    {
+        "id": 603,
+        "content_type_id": 151,
+        "codename": "delete_contesteffectflavortext",
+        "name": "Can delete contest effect flavor text"
+    },
+    {
+        "id": 604,
+        "content_type_id": 151,
+        "codename": "view_contesteffectflavortext",
+        "name": "Can view contest effect flavor text"
+    },
+    {
+        "id": 605,
+        "content_type_id": 152,
+        "codename": "add_berryflavorname",
+        "name": "Can add berry flavor name"
+    },
+    {
+        "id": 606,
+        "content_type_id": 152,
+        "codename": "change_berryflavorname",
+        "name": "Can change berry flavor name"
+    },
+    {
+        "id": 607,
+        "content_type_id": 152,
+        "codename": "delete_berryflavorname",
+        "name": "Can delete berry flavor name"
+    },
+    {
+        "id": 608,
+        "content_type_id": 152,
+        "codename": "view_berryflavorname",
+        "name": "Can view berry flavor name"
+    },
+    {
+        "id": 609,
+        "content_type_id": 153,
+        "codename": "add_berryflavormap",
+        "name": "Can add berry flavor map"
+    },
+    {
+        "id": 610,
+        "content_type_id": 153,
+        "codename": "change_berryflavormap",
+        "name": "Can change berry flavor map"
+    },
+    {
+        "id": 611,
+        "content_type_id": 153,
+        "codename": "delete_berryflavormap",
+        "name": "Can delete berry flavor map"
+    },
+    {
+        "id": 612,
+        "content_type_id": 153,
+        "codename": "view_berryflavormap",
+        "name": "Can view berry flavor map"
+    },
+    {
+        "id": 613,
+        "content_type_id": 154,
+        "codename": "add_itemflingeffecteffecttext",
+        "name": "Can add item fling effect effect text"
+    },
+    {
+        "id": 614,
+        "content_type_id": 154,
+        "codename": "change_itemflingeffecteffecttext",
+        "name": "Can change item fling effect effect text"
+    },
+    {
+        "id": 615,
+        "content_type_id": 154,
+        "codename": "delete_itemflingeffecteffecttext",
+        "name": "Can delete item fling effect effect text"
+    },
+    {
+        "id": 616,
+        "content_type_id": 154,
+        "codename": "view_itemflingeffecteffecttext",
+        "name": "Can view item fling effect effect text"
+    },
+    {
+        "id": 617,
+        "content_type_id": 155,
+        "codename": "add_itemsprites",
+        "name": "Can add item sprites"
+    },
+    {
+        "id": 618,
+        "content_type_id": 155,
+        "codename": "change_itemsprites",
+        "name": "Can change item sprites"
+    },
+    {
+        "id": 619,
+        "content_type_id": 155,
+        "codename": "delete_itemsprites",
+        "name": "Can delete item sprites"
+    },
+    {
+        "id": 620,
+        "content_type_id": 155,
+        "codename": "view_itemsprites",
+        "name": "Can view item sprites"
+    },
+    {
+        "id": 621,
+        "content_type_id": 156,
+        "codename": "add_pokemonformsprites",
+        "name": "Can add pokemon form sprites"
+    },
+    {
+        "id": 622,
+        "content_type_id": 156,
+        "codename": "change_pokemonformsprites",
+        "name": "Can change pokemon form sprites"
+    },
+    {
+        "id": 623,
+        "content_type_id": 156,
+        "codename": "delete_pokemonformsprites",
+        "name": "Can delete pokemon form sprites"
+    },
+    {
+        "id": 624,
+        "content_type_id": 156,
+        "codename": "view_pokemonformsprites",
+        "name": "Can view pokemon form sprites"
+    },
+    {
+        "id": 625,
+        "content_type_id": 157,
+        "codename": "add_pokemonsprites",
+        "name": "Can add pokemon sprites"
+    },
+    {
+        "id": 626,
+        "content_type_id": 157,
+        "codename": "change_pokemonsprites",
+        "name": "Can change pokemon sprites"
+    },
+    {
+        "id": 627,
+        "content_type_id": 157,
+        "codename": "delete_pokemonsprites",
+        "name": "Can delete pokemon sprites"
+    },
+    {
+        "id": 628,
+        "content_type_id": 157,
+        "codename": "view_pokemonsprites",
+        "name": "Can view pokemon sprites"
+    },
+    {
+        "id": 629,
+        "content_type_id": 158,
+        "codename": "add_pokemontypepast",
+        "name": "Can add pokemon type past"
+    },
+    {
+        "id": 630,
+        "content_type_id": 158,
+        "codename": "change_pokemontypepast",
+        "name": "Can change pokemon type past"
+    },
+    {
+        "id": 631,
+        "content_type_id": 158,
+        "codename": "delete_pokemontypepast",
+        "name": "Can delete pokemon type past"
+    },
+    {
+        "id": 632,
+        "content_type_id": 158,
+        "codename": "view_pokemontypepast",
+        "name": "Can view pokemon type past"
+    },
+    {
+        "id": 633,
+        "content_type_id": 159,
+        "codename": "add_pokemonformtype",
+        "name": "Can add pokemon form type"
+    },
+    {
+        "id": 634,
+        "content_type_id": 159,
+        "codename": "change_pokemonformtype",
+        "name": "Can change pokemon form type"
+    },
+    {
+        "id": 635,
+        "content_type_id": 159,
+        "codename": "delete_pokemonformtype",
+        "name": "Can delete pokemon form type"
+    },
+    {
+        "id": 636,
+        "content_type_id": 159,
+        "codename": "view_pokemonformtype",
+        "name": "Can view pokemon form type"
+    },
+    {
+        "id": 637,
+        "content_type_id": 160,
+        "codename": "add_typeefficacypast",
+        "name": "Can add type efficacy past"
+    },
+    {
+        "id": 638,
+        "content_type_id": 160,
+        "codename": "change_typeefficacypast",
+        "name": "Can change type efficacy past"
+    },
+    {
+        "id": 639,
+        "content_type_id": 160,
+        "codename": "delete_typeefficacypast",
+        "name": "Can delete type efficacy past"
+    },
+    {
+        "id": 640,
+        "content_type_id": 160,
+        "codename": "view_typeefficacypast",
+        "name": "Can view type efficacy past"
+    }
+]

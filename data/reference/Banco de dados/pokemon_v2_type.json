@@ -1,0 +1,122 @@
+[
+    {
+        "id": 1,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "normal"
+    },
+    {
+        "id": 2,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "fighting"
+    },
+    {
+        "id": 3,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "flying"
+    },
+    {
+        "id": 4,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "poison"
+    },
+    {
+        "id": 5,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "ground"
+    },
+    {
+        "id": 6,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "rock"
+    },
+    {
+        "id": 7,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "bug"
+    },
+    {
+        "id": 8,
+        "generation_id": 1,
+        "move_damage_class_id": 2,
+        "name": "ghost"
+    },
+    {
+        "id": 9,
+        "generation_id": 2,
+        "move_damage_class_id": 2,
+        "name": "steel"
+    },
+    {
+        "id": 10,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "fire"
+    },
+    {
+        "id": 11,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "water"
+    },
+    {
+        "id": 12,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "grass"
+    },
+    {
+        "id": 13,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "electric"
+    },
+    {
+        "id": 14,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "psychic"
+    },
+    {
+        "id": 15,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "ice"
+    },
+    {
+        "id": 16,
+        "generation_id": 1,
+        "move_damage_class_id": 3,
+        "name": "dragon"
+    },
+    {
+        "id": 17,
+        "generation_id": 2,
+        "move_damage_class_id": 3,
+        "name": "dark"
+    },
+    {
+        "id": 18,
+        "generation_id": 6,
+        "move_damage_class_id": null,
+        "name": "fairy"
+    },
+    {
+        "id": 10001,
+        "generation_id": 2,
+        "move_damage_class_id": null,
+        "name": "unknown"
+    },
+    {
+        "id": 10002,
+        "generation_id": 3,
+        "move_damage_class_id": null,
+        "name": "shadow"
+    }
+]

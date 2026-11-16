@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "move_battle_style_id": 1,
+        "name": "Attaque"
+    },
+    {
+        "id": 2,
+        "language_id": 9,
+        "move_battle_style_id": 1,
+        "name": "Attack"
+    },
+    {
+        "id": 3,
+        "language_id": 5,
+        "move_battle_style_id": 2,
+        "name": "Défense"
+    },
+    {
+        "id": 4,
+        "language_id": 9,
+        "move_battle_style_id": 2,
+        "name": "Defense"
+    },
+    {
+        "id": 5,
+        "language_id": 5,
+        "move_battle_style_id": 3,
+        "name": "Assistance"
+    },
+    {
+        "id": 6,
+        "language_id": 9,
+        "move_battle_style_id": 3,
+        "name": "Support"
+    }
+]

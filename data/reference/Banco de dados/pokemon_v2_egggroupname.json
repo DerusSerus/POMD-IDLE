@@ -1,0 +1,812 @@
+[
+    {
+        "id": 1,
+        "egg_group_id": 1,
+        "language_id": 1,
+        "name": "かいじゅう"
+    },
+    {
+        "id": 2,
+        "egg_group_id": 1,
+        "language_id": 3,
+        "name": "괴수"
+    },
+    {
+        "id": 3,
+        "egg_group_id": 1,
+        "language_id": 4,
+        "name": "怪獸"
+    },
+    {
+        "id": 4,
+        "egg_group_id": 1,
+        "language_id": 5,
+        "name": "Monstrueux"
+    },
+    {
+        "id": 5,
+        "egg_group_id": 1,
+        "language_id": 6,
+        "name": "Monster"
+    },
+    {
+        "id": 6,
+        "egg_group_id": 1,
+        "language_id": 7,
+        "name": "Monstruo"
+    },
+    {
+        "id": 7,
+        "egg_group_id": 1,
+        "language_id": 8,
+        "name": "Mostro"
+    },
+    {
+        "id": 8,
+        "egg_group_id": 1,
+        "language_id": 9,
+        "name": "Monster"
+    },
+    {
+        "id": 9,
+        "egg_group_id": 1,
+        "language_id": 12,
+        "name": "怪兽"
+    },
+    {
+        "id": 10,
+        "egg_group_id": 2,
+        "language_id": 1,
+        "name": "すいちゅう１"
+    },
+    {
+        "id": 11,
+        "egg_group_id": 2,
+        "language_id": 3,
+        "name": "수중 1"
+    },
+    {
+        "id": 12,
+        "egg_group_id": 2,
+        "language_id": 4,
+        "name": "水中1"
+    },
+    {
+        "id": 13,
+        "egg_group_id": 2,
+        "language_id": 5,
+        "name": "Aquatique 1"
+    },
+    {
+        "id": 14,
+        "egg_group_id": 2,
+        "language_id": 6,
+        "name": "Wasser 1"
+    },
+    {
+        "id": 15,
+        "egg_group_id": 2,
+        "language_id": 7,
+        "name": "Agua 1"
+    },
+    {
+        "id": 16,
+        "egg_group_id": 2,
+        "language_id": 8,
+        "name": "Acqua 1"
+    },
+    {
+        "id": 17,
+        "egg_group_id": 2,
+        "language_id": 9,
+        "name": "Water 1"
+    },
+    {
+        "id": 18,
+        "egg_group_id": 2,
+        "language_id": 12,
+        "name": "水中1"
+    },
+    {
+        "id": 19,
+        "egg_group_id": 3,
+        "language_id": 1,
+        "name": "むし"
+    },
+    {
+        "id": 20,
+        "egg_group_id": 3,
+        "language_id": 3,
+        "name": "벌레"
+    },
+    {
+        "id": 21,
+        "egg_group_id": 3,
+        "language_id": 4,
+        "name": "蟲"
+    },
+    {
+        "id": 22,
+        "egg_group_id": 3,
+        "language_id": 5,
+        "name": "Insectoïde"
+    },
+    {
+        "id": 23,
+        "egg_group_id": 3,
+        "language_id": 6,
+        "name": "Käfer"
+    },
+    {
+        "id": 24,
+        "egg_group_id": 3,
+        "language_id": 7,
+        "name": "Bicho"
+    },
+    {
+        "id": 25,
+        "egg_group_id": 3,
+        "language_id": 8,
+        "name": "Coleottero"
+    },
+    {
+        "id": 26,
+        "egg_group_id": 3,
+        "language_id": 9,
+        "name": "Bug"
+    },
+    {
+        "id": 27,
+        "egg_group_id": 3,
+        "language_id": 12,
+        "name": "虫"
+    },
+    {
+        "id": 28,
+        "egg_group_id": 4,
+        "language_id": 1,
+        "name": "ひこう"
+    },
+    {
+        "id": 29,
+        "egg_group_id": 4,
+        "language_id": 3,
+        "name": "비행"
+    },
+    {
+        "id": 30,
+        "egg_group_id": 4,
+        "language_id": 4,
+        "name": "飛行"
+    },
+    {
+        "id": 31,
+        "egg_group_id": 4,
+        "language_id": 5,
+        "name": "Aérien"
+    },
+    {
+        "id": 32,
+        "egg_group_id": 4,
+        "language_id": 6,
+        "name": "Flug"
+    },
+    {
+        "id": 33,
+        "egg_group_id": 4,
+        "language_id": 7,
+        "name": "Volador"
+    },
+    {
+        "id": 34,
+        "egg_group_id": 4,
+        "language_id": 8,
+        "name": "Volante"
+    },
+    {
+        "id": 35,
+        "egg_group_id": 4,
+        "language_id": 9,
+        "name": "Flying"
+    },
+    {
+        "id": 36,
+        "egg_group_id": 4,
+        "language_id": 12,
+        "name": "飞行"
+    },
+    {
+        "id": 37,
+        "egg_group_id": 5,
+        "language_id": 1,
+        "name": "りくじょう"
+    },
+    {
+        "id": 38,
+        "egg_group_id": 5,
+        "language_id": 3,
+        "name": "육상"
+    },
+    {
+        "id": 39,
+        "egg_group_id": 5,
+        "language_id": 4,
+        "name": "陸上"
+    },
+    {
+        "id": 40,
+        "egg_group_id": 5,
+        "language_id": 5,
+        "name": "Terrestre"
+    },
+    {
+        "id": 41,
+        "egg_group_id": 5,
+        "language_id": 6,
+        "name": "Feld"
+    },
+    {
+        "id": 42,
+        "egg_group_id": 5,
+        "language_id": 7,
+        "name": "Campo"
+    },
+    {
+        "id": 43,
+        "egg_group_id": 5,
+        "language_id": 8,
+        "name": "Campo"
+    },
+    {
+        "id": 44,
+        "egg_group_id": 5,
+        "language_id": 9,
+        "name": "Field"
+    },
+    {
+        "id": 45,
+        "egg_group_id": 5,
+        "language_id": 12,
+        "name": "陆上"
+    },
+    {
+        "id": 46,
+        "egg_group_id": 6,
+        "language_id": 1,
+        "name": "ようせい"
+    },
+    {
+        "id": 47,
+        "egg_group_id": 6,
+        "language_id": 3,
+        "name": "요정"
+    },
+    {
+        "id": 48,
+        "egg_group_id": 6,
+        "language_id": 4,
+        "name": "妖精"
+    },
+    {
+        "id": 49,
+        "egg_group_id": 6,
+        "language_id": 5,
+        "name": "Féerique"
+    },
+    {
+        "id": 50,
+        "egg_group_id": 6,
+        "language_id": 6,
+        "name": "Fee"
+    },
+    {
+        "id": 51,
+        "egg_group_id": 6,
+        "language_id": 7,
+        "name": "Hada"
+    },
+    {
+        "id": 52,
+        "egg_group_id": 6,
+        "language_id": 8,
+        "name": "Magico"
+    },
+    {
+        "id": 53,
+        "egg_group_id": 6,
+        "language_id": 9,
+        "name": "Fairy"
+    },
+    {
+        "id": 54,
+        "egg_group_id": 6,
+        "language_id": 12,
+        "name": "妖精"
+    },
+    {
+        "id": 55,
+        "egg_group_id": 7,
+        "language_id": 1,
+        "name": "しょくぶつ"
+    },
+    {
+        "id": 56,
+        "egg_group_id": 7,
+        "language_id": 3,
+        "name": "식물"
+    },
+    {
+        "id": 57,
+        "egg_group_id": 7,
+        "language_id": 4,
+        "name": "植物"
+    },
+    {
+        "id": 58,
+        "egg_group_id": 7,
+        "language_id": 5,
+        "name": "Végétal"
+    },
+    {
+        "id": 59,
+        "egg_group_id": 7,
+        "language_id": 6,
+        "name": "Pflanze"
+    },
+    {
+        "id": 60,
+        "egg_group_id": 7,
+        "language_id": 7,
+        "name": "Planta"
+    },
+    {
+        "id": 61,
+        "egg_group_id": 7,
+        "language_id": 8,
+        "name": "Erba"
+    },
+    {
+        "id": 62,
+        "egg_group_id": 7,
+        "language_id": 9,
+        "name": "Grass"
+    },
+    {
+        "id": 63,
+        "egg_group_id": 7,
+        "language_id": 12,
+        "name": "植物"
+    },
+    {
+        "id": 64,
+        "egg_group_id": 8,
+        "language_id": 1,
+        "name": "ひとがた"
+    },
+    {
+        "id": 65,
+        "egg_group_id": 8,
+        "language_id": 3,
+        "name": "인간형"
+    },
+    {
+        "id": 66,
+        "egg_group_id": 8,
+        "language_id": 4,
+        "name": "人型"
+    },
+    {
+        "id": 67,
+        "egg_group_id": 8,
+        "language_id": 5,
+        "name": "Humanoïde"
+    },
+    {
+        "id": 68,
+        "egg_group_id": 8,
+        "language_id": 6,
+        "name": "Humanotyp"
+    },
+    {
+        "id": 69,
+        "egg_group_id": 8,
+        "language_id": 7,
+        "name": "Humanoide"
+    },
+    {
+        "id": 70,
+        "egg_group_id": 8,
+        "language_id": 8,
+        "name": "Umanoide"
+    },
+    {
+        "id": 71,
+        "egg_group_id": 8,
+        "language_id": 9,
+        "name": "Human-Like"
+    },
+    {
+        "id": 72,
+        "egg_group_id": 8,
+        "language_id": 12,
+        "name": "人型"
+    },
+    {
+        "id": 73,
+        "egg_group_id": 9,
+        "language_id": 1,
+        "name": "すいちゅう３"
+    },
+    {
+        "id": 74,
+        "egg_group_id": 9,
+        "language_id": 3,
+        "name": "수중 3"
+    },
+    {
+        "id": 75,
+        "egg_group_id": 9,
+        "language_id": 4,
+        "name": "水中3"
+    },
+    {
+        "id": 76,
+        "egg_group_id": 9,
+        "language_id": 5,
+        "name": "Aquatique 3"
+    },
+    {
+        "id": 77,
+        "egg_group_id": 9,
+        "language_id": 6,
+        "name": "Wasser 3"
+    },
+    {
+        "id": 78,
+        "egg_group_id": 9,
+        "language_id": 7,
+        "name": "Agua 3"
+    },
+    {
+        "id": 79,
+        "egg_group_id": 9,
+        "language_id": 8,
+        "name": "Acqua 3"
+    },
+    {
+        "id": 80,
+        "egg_group_id": 9,
+        "language_id": 9,
+        "name": "Water 3"
+    },
+    {
+        "id": 81,
+        "egg_group_id": 9,
+        "language_id": 12,
+        "name": "水中３"
+    },
+    {
+        "id": 82,
+        "egg_group_id": 10,
+        "language_id": 1,
+        "name": "こうぶつ"
+    },
+    {
+        "id": 83,
+        "egg_group_id": 10,
+        "language_id": 3,
+        "name": "광물"
+    },
+    {
+        "id": 84,
+        "egg_group_id": 10,
+        "language_id": 4,
+        "name": "礦物"
+    },
+    {
+        "id": 85,
+        "egg_group_id": 10,
+        "language_id": 5,
+        "name": "Minéral"
+    },
+    {
+        "id": 86,
+        "egg_group_id": 10,
+        "language_id": 6,
+        "name": "Mineral"
+    },
+    {
+        "id": 87,
+        "egg_group_id": 10,
+        "language_id": 7,
+        "name": "Mineral"
+    },
+    {
+        "id": 88,
+        "egg_group_id": 10,
+        "language_id": 8,
+        "name": "Minerale"
+    },
+    {
+        "id": 89,
+        "egg_group_id": 10,
+        "language_id": 9,
+        "name": "Mineral"
+    },
+    {
+        "id": 90,
+        "egg_group_id": 10,
+        "language_id": 12,
+        "name": "矿物"
+    },
+    {
+        "id": 91,
+        "egg_group_id": 11,
+        "language_id": 1,
+        "name": "ふていけい"
+    },
+    {
+        "id": 92,
+        "egg_group_id": 11,
+        "language_id": 3,
+        "name": "부정형"
+    },
+    {
+        "id": 93,
+        "egg_group_id": 11,
+        "language_id": 4,
+        "name": "不定形"
+    },
+    {
+        "id": 94,
+        "egg_group_id": 11,
+        "language_id": 5,
+        "name": "Amorphe"
+    },
+    {
+        "id": 95,
+        "egg_group_id": 11,
+        "language_id": 6,
+        "name": "Amorph"
+    },
+    {
+        "id": 96,
+        "egg_group_id": 11,
+        "language_id": 7,
+        "name": "Amorfo"
+    },
+    {
+        "id": 97,
+        "egg_group_id": 11,
+        "language_id": 8,
+        "name": "Amorfo"
+    },
+    {
+        "id": 98,
+        "egg_group_id": 11,
+        "language_id": 9,
+        "name": "Amorphous"
+    },
+    {
+        "id": 99,
+        "egg_group_id": 11,
+        "language_id": 12,
+        "name": "不定形"
+    },
+    {
+        "id": 100,
+        "egg_group_id": 12,
+        "language_id": 1,
+        "name": "すいちゅう２"
+    },
+    {
+        "id": 101,
+        "egg_group_id": 12,
+        "language_id": 3,
+        "name": "수중 2"
+    },
+    {
+        "id": 102,
+        "egg_group_id": 12,
+        "language_id": 4,
+        "name": "水中2"
+    },
+    {
+        "id": 103,
+        "egg_group_id": 12,
+        "language_id": 5,
+        "name": "Aquatique 2"
+    },
+    {
+        "id": 104,
+        "egg_group_id": 12,
+        "language_id": 6,
+        "name": "Wasser 2"
+    },
+    {
+        "id": 105,
+        "egg_group_id": 12,
+        "language_id": 7,
+        "name": "Agua 2"
+    },
+    {
+        "id": 106,
+        "egg_group_id": 12,
+        "language_id": 8,
+        "name": "Acqua 2"
+    },
+    {
+        "id": 107,
+        "egg_group_id": 12,
+        "language_id": 9,
+        "name": "Water 2"
+    },
+    {
+        "id": 108,
+        "egg_group_id": 12,
+        "language_id": 12,
+        "name": "水中2"
+    },
+    {
+        "id": 109,
+        "egg_group_id": 13,
+        "language_id": 1,
+        "name": "メタモン"
+    },
+    {
+        "id": 110,
+        "egg_group_id": 13,
+        "language_id": 3,
+        "name": "메타몽"
+    },
+    {
+        "id": 111,
+        "egg_group_id": 13,
+        "language_id": 4,
+        "name": "百變怪"
+    },
+    {
+        "id": 112,
+        "egg_group_id": 13,
+        "language_id": 5,
+        "name": "Métamorph"
+    },
+    {
+        "id": 113,
+        "egg_group_id": 13,
+        "language_id": 6,
+        "name": "Ditto"
+    },
+    {
+        "id": 114,
+        "egg_group_id": 13,
+        "language_id": 7,
+        "name": "Ditto"
+    },
+    {
+        "id": 115,
+        "egg_group_id": 13,
+        "language_id": 8,
+        "name": "Ditto"
+    },
+    {
+        "id": 116,
+        "egg_group_id": 13,
+        "language_id": 9,
+        "name": "Ditto"
+    },
+    {
+        "id": 117,
+        "egg_group_id": 13,
+        "language_id": 12,
+        "name": "百变怪"
+    },
+    {
+        "id": 118,
+        "egg_group_id": 14,
+        "language_id": 1,
+        "name": "ドラゴン"
+    },
+    {
+        "id": 119,
+        "egg_group_id": 14,
+        "language_id": 3,
+        "name": "드래곤"
+    },
+    {
+        "id": 120,
+        "egg_group_id": 14,
+        "language_id": 4,
+        "name": "龍"
+    },
+    {
+        "id": 121,
+        "egg_group_id": 14,
+        "language_id": 5,
+        "name": "Draconique"
+    },
+    {
+        "id": 122,
+        "egg_group_id": 14,
+        "language_id": 6,
+        "name": "Drache"
+    },
+    {
+        "id": 123,
+        "egg_group_id": 14,
+        "language_id": 7,
+        "name": "Dragón"
+    },
+    {
+        "id": 124,
+        "egg_group_id": 14,
+        "language_id": 8,
+        "name": "Drago"
+    },
+    {
+        "id": 125,
+        "egg_group_id": 14,
+        "language_id": 9,
+        "name": "Dragon"
+    },
+    {
+        "id": 126,
+        "egg_group_id": 14,
+        "language_id": 12,
+        "name": "龙"
+    },
+    {
+        "id": 127,
+        "egg_group_id": 15,
+        "language_id": 1,
+        "name": "タマゴみはっけん"
+    },
+    {
+        "id": 128,
+        "egg_group_id": 15,
+        "language_id": 3,
+        "name": "알미발견"
+    },
+    {
+        "id": 129,
+        "egg_group_id": 15,
+        "language_id": 4,
+        "name": "未發現"
+    },
+    {
+        "id": 130,
+        "egg_group_id": 15,
+        "language_id": 5,
+        "name": "Inconnu"
+    },
+    {
+        "id": 131,
+        "egg_group_id": 15,
+        "language_id": 6,
+        "name": "Unbekannt"
+    },
+    {
+        "id": 132,
+        "egg_group_id": 15,
+        "language_id": 7,
+        "name": "Desconocido"
+    },
+    {
+        "id": 133,
+        "egg_group_id": 15,
+        "language_id": 8,
+        "name": "Non ancora scoperto"
+    },
+    {
+        "id": 134,
+        "egg_group_id": 15,
+        "language_id": 9,
+        "name": "Undiscovered"
+    },
+    {
+        "id": 135,
+        "egg_group_id": 15,
+        "language_id": 12,
+        "name": "未发现"
+    }
+]

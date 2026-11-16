@@ -1,0 +1,217 @@
+[
+    {
+        "id": 1,
+        "version_group_id": 1,
+        "name": "red"
+    },
+    {
+        "id": 2,
+        "version_group_id": 1,
+        "name": "blue"
+    },
+    {
+        "id": 3,
+        "version_group_id": 2,
+        "name": "yellow"
+    },
+    {
+        "id": 4,
+        "version_group_id": 3,
+        "name": "gold"
+    },
+    {
+        "id": 5,
+        "version_group_id": 3,
+        "name": "silver"
+    },
+    {
+        "id": 6,
+        "version_group_id": 4,
+        "name": "crystal"
+    },
+    {
+        "id": 7,
+        "version_group_id": 5,
+        "name": "ruby"
+    },
+    {
+        "id": 8,
+        "version_group_id": 5,
+        "name": "sapphire"
+    },
+    {
+        "id": 9,
+        "version_group_id": 6,
+        "name": "emerald"
+    },
+    {
+        "id": 10,
+        "version_group_id": 7,
+        "name": "firered"
+    },
+    {
+        "id": 11,
+        "version_group_id": 7,
+        "name": "leafgreen"
+    },
+    {
+        "id": 12,
+        "version_group_id": 8,
+        "name": "diamond"
+    },
+    {
+        "id": 13,
+        "version_group_id": 8,
+        "name": "pearl"
+    },
+    {
+        "id": 14,
+        "version_group_id": 9,
+        "name": "platinum"
+    },
+    {
+        "id": 15,
+        "version_group_id": 10,
+        "name": "heartgold"
+    },
+    {
+        "id": 16,
+        "version_group_id": 10,
+        "name": "soulsilver"
+    },
+    {
+        "id": 17,
+        "version_group_id": 11,
+        "name": "black"
+    },
+    {
+        "id": 18,
+        "version_group_id": 11,
+        "name": "white"
+    },
+    {
+        "id": 19,
+        "version_group_id": 12,
+        "name": "colosseum"
+    },
+    {
+        "id": 20,
+        "version_group_id": 13,
+        "name": "xd"
+    },
+    {
+        "id": 21,
+        "version_group_id": 14,
+        "name": "black-2"
+    },
+    {
+        "id": 22,
+        "version_group_id": 14,
+        "name": "white-2"
+    },
+    {
+        "id": 23,
+        "version_group_id": 15,
+        "name": "x"
+    },
+    {
+        "id": 24,
+        "version_group_id": 15,
+        "name": "y"
+    },
+    {
+        "id": 25,
+        "version_group_id": 16,
+        "name": "omega-ruby"
+    },
+    {
+        "id": 26,
+        "version_group_id": 16,
+        "name": "alpha-sapphire"
+    },
+    {
+        "id": 27,
+        "version_group_id": 17,
+        "name": "sun"
+    },
+    {
+        "id": 28,
+        "version_group_id": 17,
+        "name": "moon"
+    },
+    {
+        "id": 29,
+        "version_group_id": 18,
+        "name": "ultra-sun"
+    },
+    {
+        "id": 30,
+        "version_group_id": 18,
+        "name": "ultra-moon"
+    },
+    {
+        "id": 31,
+        "version_group_id": 19,
+        "name": "lets-go-pikachu"
+    },
+    {
+        "id": 32,
+        "version_group_id": 19,
+        "name": "lets-go-eevee"
+    },
+    {
+        "id": 33,
+        "version_group_id": 20,
+        "name": "sword"
+    },
+    {
+        "id": 34,
+        "version_group_id": 20,
+        "name": "shield"
+    },
+    {
+        "id": 35,
+        "version_group_id": 21,
+        "name": "the-isle-of-armor"
+    },
+    {
+        "id": 36,
+        "version_group_id": 22,
+        "name": "the-crown-tundra"
+    },
+    {
+        "id": 37,
+        "version_group_id": 23,
+        "name": "brilliant-diamond"
+    },
+    {
+        "id": 38,
+        "version_group_id": 23,
+        "name": "shining-pearl"
+    },
+    {
+        "id": 39,
+        "version_group_id": 24,
+        "name": "legends-arceus"
+    },
+    {
+        "id": 40,
+        "version_group_id": 25,
+        "name": "scarlet"
+    },
+    {
+        "id": 41,
+        "version_group_id": 25,
+        "name": "violet"
+    },
+    {
+        "id": 42,
+        "version_group_id": 26,
+        "name": "the-teal-mask"
+    },
+    {
+        "id": 43,
+        "version_group_id": 27,
+        "name": "the-indigo-disk"
+    }
+]

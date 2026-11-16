@@ -1,0 +1,176 @@
+[
+    {
+        "id": 1,
+        "description": "Eine spezifische Fähigkeit.  Wie diese Fähigkeit genutzt wird hängt von den genutzten Fähigkeiten ab.",
+        "language_id": 6,
+        "move_target_id": 1
+    },
+    {
+        "id": 2,
+        "description": "One specific move.  How this move is chosen depends upon on the move being used.",
+        "language_id": 9,
+        "move_target_id": 1
+    },
+    {
+        "id": 3,
+        "description": "Ein anderes vom Trainer ausgewähltes Pokémon auf dem Feld.  Gestohlene Fähigkeiten nutzen das selbe Ziel.",
+        "language_id": 6,
+        "move_target_id": 2
+    },
+    {
+        "id": 4,
+        "description": "One other Pokémon on the field, selected by the trainer.  Stolen moves reuse the same target.",
+        "language_id": 9,
+        "move_target_id": 2
+    },
+    {
+        "id": 5,
+        "description": "Die Partner des Anwenders (wenn vorhanden).",
+        "language_id": 6,
+        "move_target_id": 3
+    },
+    {
+        "id": 6,
+        "description": "The user's ally (if any).",
+        "language_id": 9,
+        "move_target_id": 3
+    },
+    {
+        "id": 7,
+        "description": "Die Seite des Anwenders auf dem Feld.  Betrifft den Anwender und seine Partner (wenn vorhanden).",
+        "language_id": 6,
+        "move_target_id": 4
+    },
+    {
+        "id": 8,
+        "description": "The user's side of the field.  Affects the user and its ally (if any).",
+        "language_id": 9,
+        "move_target_id": 4
+    },
+    {
+        "id": 9,
+        "description": "Entweder der Anwender oder seine Partner. Der Trainer kann es aussuchen.",
+        "language_id": 6,
+        "move_target_id": 5
+    },
+    {
+        "id": 10,
+        "description": "Either the user or its ally, selected by the trainer.",
+        "language_id": 9,
+        "move_target_id": 5
+    },
+    {
+        "id": 11,
+        "description": "Die andere Seite des Feldes.  Betrifft gegnerische Pokémon.",
+        "language_id": 6,
+        "move_target_id": 6
+    },
+    {
+        "id": 12,
+        "description": "The opposing side of the field.  Affects opposing Pokémon.",
+        "language_id": 9,
+        "move_target_id": 6
+    },
+    {
+        "id": 13,
+        "description": "Der Anwender.",
+        "language_id": 6,
+        "move_target_id": 7
+    },
+    {
+        "id": 14,
+        "description": "The user.",
+        "language_id": 9,
+        "move_target_id": 7
+    },
+    {
+        "id": 15,
+        "description": "Ein zufälliges gegnerische Pokémon.",
+        "language_id": 6,
+        "move_target_id": 8
+    },
+    {
+        "id": 16,
+        "description": "One opposing Pokémon, selected at random.",
+        "language_id": 9,
+        "move_target_id": 8
+    },
+    {
+        "id": 17,
+        "description": "Jedes andere Pokémon auf dem Feld.",
+        "language_id": 6,
+        "move_target_id": 9
+    },
+    {
+        "id": 18,
+        "description": "Every other Pokémon on the field.",
+        "language_id": 9,
+        "move_target_id": 9
+    },
+    {
+        "id": 19,
+        "description": "Ein anderes Pokémon auf dem Feld, welches vom Trainer ausgewählt wird.",
+        "language_id": 6,
+        "move_target_id": 10
+    },
+    {
+        "id": 20,
+        "description": "One other Pokémon on the field, selected by the trainer.",
+        "language_id": 9,
+        "move_target_id": 10
+    },
+    {
+        "id": 21,
+        "description": "Alle gegnerischen Pokémon.",
+        "language_id": 6,
+        "move_target_id": 11
+    },
+    {
+        "id": 22,
+        "description": "All opposing Pokémon.",
+        "language_id": 9,
+        "move_target_id": 11
+    },
+    {
+        "id": 23,
+        "description": "Das komplette Feld.  Betrifft alle Pokémon.",
+        "language_id": 6,
+        "move_target_id": 12
+    },
+    {
+        "id": 24,
+        "description": "The entire field.  Affects all Pokémon.",
+        "language_id": 9,
+        "move_target_id": 12
+    },
+    {
+        "id": 25,
+        "description": "Der Anwender und seine Partner.",
+        "language_id": 6,
+        "move_target_id": 13
+    },
+    {
+        "id": 26,
+        "description": "The user and its allies.",
+        "language_id": 9,
+        "move_target_id": 13
+    },
+    {
+        "id": 27,
+        "description": "Jedes Pokémon auf dem Feld.",
+        "language_id": 6,
+        "move_target_id": 14
+    },
+    {
+        "id": 28,
+        "description": "Every Pokémon on the field.",
+        "language_id": 9,
+        "move_target_id": 14
+    },
+    {
+        "id": 29,
+        "description": "All of the user's allies.",
+        "language_id": 9,
+        "move_target_id": 15
+    }
+]

@@ -1,0 +1,2150 @@
+[
+    {
+        "id": 1,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "stench"
+    },
+    {
+        "id": 2,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "drizzle"
+    },
+    {
+        "id": 3,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "speed-boost"
+    },
+    {
+        "id": 4,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "battle-armor"
+    },
+    {
+        "id": 5,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "sturdy"
+    },
+    {
+        "id": 6,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "damp"
+    },
+    {
+        "id": 7,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "limber"
+    },
+    {
+        "id": 8,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "sand-veil"
+    },
+    {
+        "id": 9,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "static"
+    },
+    {
+        "id": 10,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "volt-absorb"
+    },
+    {
+        "id": 11,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "water-absorb"
+    },
+    {
+        "id": 12,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "oblivious"
+    },
+    {
+        "id": 13,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "cloud-nine"
+    },
+    {
+        "id": 14,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "compound-eyes"
+    },
+    {
+        "id": 15,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "insomnia"
+    },
+    {
+        "id": 16,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "color-change"
+    },
+    {
+        "id": 17,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "immunity"
+    },
+    {
+        "id": 18,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "flash-fire"
+    },
+    {
+        "id": 19,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "shield-dust"
+    },
+    {
+        "id": 20,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "own-tempo"
+    },
+    {
+        "id": 21,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "suction-cups"
+    },
+    {
+        "id": 22,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "intimidate"
+    },
+    {
+        "id": 23,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "shadow-tag"
+    },
+    {
+        "id": 24,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "rough-skin"
+    },
+    {
+        "id": 25,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "wonder-guard"
+    },
+    {
+        "id": 26,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "levitate"
+    },
+    {
+        "id": 27,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "effect-spore"
+    },
+    {
+        "id": 28,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "synchronize"
+    },
+    {
+        "id": 29,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "clear-body"
+    },
+    {
+        "id": 30,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "natural-cure"
+    },
+    {
+        "id": 31,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "lightning-rod"
+    },
+    {
+        "id": 32,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "serene-grace"
+    },
+    {
+        "id": 33,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "swift-swim"
+    },
+    {
+        "id": 34,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "chlorophyll"
+    },
+    {
+        "id": 35,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "illuminate"
+    },
+    {
+        "id": 36,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "trace"
+    },
+    {
+        "id": 37,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "huge-power"
+    },
+    {
+        "id": 38,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "poison-point"
+    },
+    {
+        "id": 39,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "inner-focus"
+    },
+    {
+        "id": 40,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "magma-armor"
+    },
+    {
+        "id": 41,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "water-veil"
+    },
+    {
+        "id": 42,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "magnet-pull"
+    },
+    {
+        "id": 43,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "soundproof"
+    },
+    {
+        "id": 44,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "rain-dish"
+    },
+    {
+        "id": 45,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "sand-stream"
+    },
+    {
+        "id": 46,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "pressure"
+    },
+    {
+        "id": 47,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "thick-fat"
+    },
+    {
+        "id": 48,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "early-bird"
+    },
+    {
+        "id": 49,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "flame-body"
+    },
+    {
+        "id": 50,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "run-away"
+    },
+    {
+        "id": 51,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "keen-eye"
+    },
+    {
+        "id": 52,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "hyper-cutter"
+    },
+    {
+        "id": 53,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "pickup"
+    },
+    {
+        "id": 54,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "truant"
+    },
+    {
+        "id": 55,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "hustle"
+    },
+    {
+        "id": 56,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "cute-charm"
+    },
+    {
+        "id": 57,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "plus"
+    },
+    {
+        "id": 58,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "minus"
+    },
+    {
+        "id": 59,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "forecast"
+    },
+    {
+        "id": 60,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "sticky-hold"
+    },
+    {
+        "id": 61,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "shed-skin"
+    },
+    {
+        "id": 62,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "guts"
+    },
+    {
+        "id": 63,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "marvel-scale"
+    },
+    {
+        "id": 64,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "liquid-ooze"
+    },
+    {
+        "id": 65,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "overgrow"
+    },
+    {
+        "id": 66,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "blaze"
+    },
+    {
+        "id": 67,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "torrent"
+    },
+    {
+        "id": 68,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "swarm"
+    },
+    {
+        "id": 69,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "rock-head"
+    },
+    {
+        "id": 70,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "drought"
+    },
+    {
+        "id": 71,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "arena-trap"
+    },
+    {
+        "id": 72,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "vital-spirit"
+    },
+    {
+        "id": 73,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "white-smoke"
+    },
+    {
+        "id": 74,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "pure-power"
+    },
+    {
+        "id": 75,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "shell-armor"
+    },
+    {
+        "id": 76,
+        "is_main_series": 1,
+        "generation_id": 3,
+        "name": "air-lock"
+    },
+    {
+        "id": 77,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "tangled-feet"
+    },
+    {
+        "id": 78,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "motor-drive"
+    },
+    {
+        "id": 79,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "rivalry"
+    },
+    {
+        "id": 80,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "steadfast"
+    },
+    {
+        "id": 81,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "snow-cloak"
+    },
+    {
+        "id": 82,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "gluttony"
+    },
+    {
+        "id": 83,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "anger-point"
+    },
+    {
+        "id": 84,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "unburden"
+    },
+    {
+        "id": 85,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "heatproof"
+    },
+    {
+        "id": 86,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "simple"
+    },
+    {
+        "id": 87,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "dry-skin"
+    },
+    {
+        "id": 88,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "download"
+    },
+    {
+        "id": 89,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "iron-fist"
+    },
+    {
+        "id": 90,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "poison-heal"
+    },
+    {
+        "id": 91,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "adaptability"
+    },
+    {
+        "id": 92,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "skill-link"
+    },
+    {
+        "id": 93,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "hydration"
+    },
+    {
+        "id": 94,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "solar-power"
+    },
+    {
+        "id": 95,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "quick-feet"
+    },
+    {
+        "id": 96,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "normalize"
+    },
+    {
+        "id": 97,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "sniper"
+    },
+    {
+        "id": 98,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "magic-guard"
+    },
+    {
+        "id": 99,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "no-guard"
+    },
+    {
+        "id": 100,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "stall"
+    },
+    {
+        "id": 101,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "technician"
+    },
+    {
+        "id": 102,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "leaf-guard"
+    },
+    {
+        "id": 103,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "klutz"
+    },
+    {
+        "id": 104,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "mold-breaker"
+    },
+    {
+        "id": 105,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "super-luck"
+    },
+    {
+        "id": 106,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "aftermath"
+    },
+    {
+        "id": 107,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "anticipation"
+    },
+    {
+        "id": 108,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "forewarn"
+    },
+    {
+        "id": 109,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "unaware"
+    },
+    {
+        "id": 110,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "tinted-lens"
+    },
+    {
+        "id": 111,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "filter"
+    },
+    {
+        "id": 112,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "slow-start"
+    },
+    {
+        "id": 113,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "scrappy"
+    },
+    {
+        "id": 114,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "storm-drain"
+    },
+    {
+        "id": 115,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "ice-body"
+    },
+    {
+        "id": 116,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "solid-rock"
+    },
+    {
+        "id": 117,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "snow-warning"
+    },
+    {
+        "id": 118,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "honey-gather"
+    },
+    {
+        "id": 119,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "frisk"
+    },
+    {
+        "id": 120,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "reckless"
+    },
+    {
+        "id": 121,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "multitype"
+    },
+    {
+        "id": 122,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "flower-gift"
+    },
+    {
+        "id": 123,
+        "is_main_series": 1,
+        "generation_id": 4,
+        "name": "bad-dreams"
+    },
+    {
+        "id": 124,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "pickpocket"
+    },
+    {
+        "id": 125,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "sheer-force"
+    },
+    {
+        "id": 126,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "contrary"
+    },
+    {
+        "id": 127,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "unnerve"
+    },
+    {
+        "id": 128,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "defiant"
+    },
+    {
+        "id": 129,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "defeatist"
+    },
+    {
+        "id": 130,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "cursed-body"
+    },
+    {
+        "id": 131,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "healer"
+    },
+    {
+        "id": 132,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "friend-guard"
+    },
+    {
+        "id": 133,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "weak-armor"
+    },
+    {
+        "id": 134,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "heavy-metal"
+    },
+    {
+        "id": 135,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "light-metal"
+    },
+    {
+        "id": 136,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "multiscale"
+    },
+    {
+        "id": 137,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "toxic-boost"
+    },
+    {
+        "id": 138,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "flare-boost"
+    },
+    {
+        "id": 139,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "harvest"
+    },
+    {
+        "id": 140,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "telepathy"
+    },
+    {
+        "id": 141,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "moody"
+    },
+    {
+        "id": 142,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "overcoat"
+    },
+    {
+        "id": 143,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "poison-touch"
+    },
+    {
+        "id": 144,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "regenerator"
+    },
+    {
+        "id": 145,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "big-pecks"
+    },
+    {
+        "id": 146,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "sand-rush"
+    },
+    {
+        "id": 147,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "wonder-skin"
+    },
+    {
+        "id": 148,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "analytic"
+    },
+    {
+        "id": 149,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "illusion"
+    },
+    {
+        "id": 150,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "imposter"
+    },
+    {
+        "id": 151,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "infiltrator"
+    },
+    {
+        "id": 152,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "mummy"
+    },
+    {
+        "id": 153,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "moxie"
+    },
+    {
+        "id": 154,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "justified"
+    },
+    {
+        "id": 155,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "rattled"
+    },
+    {
+        "id": 156,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "magic-bounce"
+    },
+    {
+        "id": 157,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "sap-sipper"
+    },
+    {
+        "id": 158,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "prankster"
+    },
+    {
+        "id": 159,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "sand-force"
+    },
+    {
+        "id": 160,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "iron-barbs"
+    },
+    {
+        "id": 161,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "zen-mode"
+    },
+    {
+        "id": 162,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "victory-star"
+    },
+    {
+        "id": 163,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "turboblaze"
+    },
+    {
+        "id": 164,
+        "is_main_series": 1,
+        "generation_id": 5,
+        "name": "teravolt"
+    },
+    {
+        "id": 165,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "aroma-veil"
+    },
+    {
+        "id": 166,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "flower-veil"
+    },
+    {
+        "id": 167,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "cheek-pouch"
+    },
+    {
+        "id": 168,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "protean"
+    },
+    {
+        "id": 169,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "fur-coat"
+    },
+    {
+        "id": 170,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "magician"
+    },
+    {
+        "id": 171,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "bulletproof"
+    },
+    {
+        "id": 172,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "competitive"
+    },
+    {
+        "id": 173,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "strong-jaw"
+    },
+    {
+        "id": 174,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "refrigerate"
+    },
+    {
+        "id": 175,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "sweet-veil"
+    },
+    {
+        "id": 176,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "stance-change"
+    },
+    {
+        "id": 177,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "gale-wings"
+    },
+    {
+        "id": 178,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "mega-launcher"
+    },
+    {
+        "id": 179,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "grass-pelt"
+    },
+    {
+        "id": 180,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "symbiosis"
+    },
+    {
+        "id": 181,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "tough-claws"
+    },
+    {
+        "id": 182,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "pixilate"
+    },
+    {
+        "id": 183,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "gooey"
+    },
+    {
+        "id": 184,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "aerilate"
+    },
+    {
+        "id": 185,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "parental-bond"
+    },
+    {
+        "id": 186,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "dark-aura"
+    },
+    {
+        "id": 187,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "fairy-aura"
+    },
+    {
+        "id": 188,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "aura-break"
+    },
+    {
+        "id": 189,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "primordial-sea"
+    },
+    {
+        "id": 190,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "desolate-land"
+    },
+    {
+        "id": 191,
+        "is_main_series": 1,
+        "generation_id": 6,
+        "name": "delta-stream"
+    },
+    {
+        "id": 192,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "stamina"
+    },
+    {
+        "id": 193,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "wimp-out"
+    },
+    {
+        "id": 194,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "emergency-exit"
+    },
+    {
+        "id": 195,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "water-compaction"
+    },
+    {
+        "id": 196,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "merciless"
+    },
+    {
+        "id": 197,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "shields-down"
+    },
+    {
+        "id": 198,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "stakeout"
+    },
+    {
+        "id": 199,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "water-bubble"
+    },
+    {
+        "id": 200,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "steelworker"
+    },
+    {
+        "id": 201,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "berserk"
+    },
+    {
+        "id": 202,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "slush-rush"
+    },
+    {
+        "id": 203,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "long-reach"
+    },
+    {
+        "id": 204,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "liquid-voice"
+    },
+    {
+        "id": 205,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "triage"
+    },
+    {
+        "id": 206,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "galvanize"
+    },
+    {
+        "id": 207,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "surge-surfer"
+    },
+    {
+        "id": 208,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "schooling"
+    },
+    {
+        "id": 209,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "disguise"
+    },
+    {
+        "id": 210,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "battle-bond"
+    },
+    {
+        "id": 211,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "power-construct"
+    },
+    {
+        "id": 212,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "corrosion"
+    },
+    {
+        "id": 213,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "comatose"
+    },
+    {
+        "id": 214,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "queenly-majesty"
+    },
+    {
+        "id": 215,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "innards-out"
+    },
+    {
+        "id": 216,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "dancer"
+    },
+    {
+        "id": 217,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "battery"
+    },
+    {
+        "id": 218,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "fluffy"
+    },
+    {
+        "id": 219,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "dazzling"
+    },
+    {
+        "id": 220,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "soul-heart"
+    },
+    {
+        "id": 221,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "tangling-hair"
+    },
+    {
+        "id": 222,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "receiver"
+    },
+    {
+        "id": 223,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "power-of-alchemy"
+    },
+    {
+        "id": 224,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "beast-boost"
+    },
+    {
+        "id": 225,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "rks-system"
+    },
+    {
+        "id": 226,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "electric-surge"
+    },
+    {
+        "id": 227,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "psychic-surge"
+    },
+    {
+        "id": 228,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "misty-surge"
+    },
+    {
+        "id": 229,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "grassy-surge"
+    },
+    {
+        "id": 230,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "full-metal-body"
+    },
+    {
+        "id": 231,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "shadow-shield"
+    },
+    {
+        "id": 232,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "prism-armor"
+    },
+    {
+        "id": 233,
+        "is_main_series": 1,
+        "generation_id": 7,
+        "name": "neuroforce"
+    },
+    {
+        "id": 234,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "intrepid-sword"
+    },
+    {
+        "id": 235,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "dauntless-shield"
+    },
+    {
+        "id": 236,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "libero"
+    },
+    {
+        "id": 237,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "ball-fetch"
+    },
+    {
+        "id": 238,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "cotton-down"
+    },
+    {
+        "id": 239,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "propeller-tail"
+    },
+    {
+        "id": 240,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "mirror-armor"
+    },
+    {
+        "id": 241,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "gulp-missile"
+    },
+    {
+        "id": 242,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "stalwart"
+    },
+    {
+        "id": 243,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "steam-engine"
+    },
+    {
+        "id": 244,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "punk-rock"
+    },
+    {
+        "id": 245,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "sand-spit"
+    },
+    {
+        "id": 246,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "ice-scales"
+    },
+    {
+        "id": 247,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "ripen"
+    },
+    {
+        "id": 248,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "ice-face"
+    },
+    {
+        "id": 249,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "power-spot"
+    },
+    {
+        "id": 250,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "mimicry"
+    },
+    {
+        "id": 251,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "screen-cleaner"
+    },
+    {
+        "id": 252,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "steely-spirit"
+    },
+    {
+        "id": 253,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "perish-body"
+    },
+    {
+        "id": 254,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "wandering-spirit"
+    },
+    {
+        "id": 255,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "gorilla-tactics"
+    },
+    {
+        "id": 256,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "neutralizing-gas"
+    },
+    {
+        "id": 257,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "pastel-veil"
+    },
+    {
+        "id": 258,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "hunger-switch"
+    },
+    {
+        "id": 259,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "quick-draw"
+    },
+    {
+        "id": 260,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "unseen-fist"
+    },
+    {
+        "id": 261,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "curious-medicine"
+    },
+    {
+        "id": 262,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "transistor"
+    },
+    {
+        "id": 263,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "dragons-maw"
+    },
+    {
+        "id": 264,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "chilling-neigh"
+    },
+    {
+        "id": 265,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "grim-neigh"
+    },
+    {
+        "id": 266,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "as-one-glastrier"
+    },
+    {
+        "id": 267,
+        "is_main_series": 1,
+        "generation_id": 8,
+        "name": "as-one-spectrier"
+    },
+    {
+        "id": 268,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "lingering-aroma"
+    },
+    {
+        "id": 269,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "seed-sower"
+    },
+    {
+        "id": 270,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "thermal-exchange"
+    },
+    {
+        "id": 271,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "anger-shell"
+    },
+    {
+        "id": 272,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "purifying-salt"
+    },
+    {
+        "id": 273,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "well-baked-body"
+    },
+    {
+        "id": 274,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "wind-rider"
+    },
+    {
+        "id": 275,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "guard-dog"
+    },
+    {
+        "id": 276,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "rocky-payload"
+    },
+    {
+        "id": 277,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "wind-power"
+    },
+    {
+        "id": 278,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "zero-to-hero"
+    },
+    {
+        "id": 279,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "commander"
+    },
+    {
+        "id": 280,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "electromorphosis"
+    },
+    {
+        "id": 281,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "protosynthesis"
+    },
+    {
+        "id": 282,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "quark-drive"
+    },
+    {
+        "id": 283,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "good-as-gold"
+    },
+    {
+        "id": 284,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "vessel-of-ruin"
+    },
+    {
+        "id": 285,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "sword-of-ruin"
+    },
+    {
+        "id": 286,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "tablets-of-ruin"
+    },
+    {
+        "id": 287,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "beads-of-ruin"
+    },
+    {
+        "id": 288,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "orichalcum-pulse"
+    },
+    {
+        "id": 289,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "hadron-engine"
+    },
+    {
+        "id": 290,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "opportunist"
+    },
+    {
+        "id": 291,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "cud-chew"
+    },
+    {
+        "id": 292,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "sharpness"
+    },
+    {
+        "id": 293,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "supreme-overlord"
+    },
+    {
+        "id": 294,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "costar"
+    },
+    {
+        "id": 295,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "toxic-debris"
+    },
+    {
+        "id": 296,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "armor-tail"
+    },
+    {
+        "id": 297,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "earth-eater"
+    },
+    {
+        "id": 298,
+        "is_main_series": 1,
+        "generation_id": 9,
+        "name": "mycelium-might"
+    },
+    {
+        "id": 10001,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "mountaineer"
+    },
+    {
+        "id": 10002,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "wave-rider"
+    },
+    {
+        "id": 10003,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "skater"
+    },
+    {
+        "id": 10004,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "thrust"
+    },
+    {
+        "id": 10005,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "perception"
+    },
+    {
+        "id": 10006,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "parry"
+    },
+    {
+        "id": 10007,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "instinct"
+    },
+    {
+        "id": 10008,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "dodge"
+    },
+    {
+        "id": 10009,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "jagged-edge"
+    },
+    {
+        "id": 10010,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "frostbite"
+    },
+    {
+        "id": 10011,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "tenacity"
+    },
+    {
+        "id": 10012,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "pride"
+    },
+    {
+        "id": 10013,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "deep-sleep"
+    },
+    {
+        "id": 10014,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "power-nap"
+    },
+    {
+        "id": 10015,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "spirit"
+    },
+    {
+        "id": 10016,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "warm-blanket"
+    },
+    {
+        "id": 10017,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "gulp"
+    },
+    {
+        "id": 10018,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "herbivore"
+    },
+    {
+        "id": 10019,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "sandpit"
+    },
+    {
+        "id": 10020,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "hot-blooded"
+    },
+    {
+        "id": 10021,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "medic"
+    },
+    {
+        "id": 10022,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "life-force"
+    },
+    {
+        "id": 10023,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "lunchbox"
+    },
+    {
+        "id": 10024,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "nurse"
+    },
+    {
+        "id": 10025,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "melee"
+    },
+    {
+        "id": 10026,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "sponge"
+    },
+    {
+        "id": 10027,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "bodyguard"
+    },
+    {
+        "id": 10028,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "hero"
+    },
+    {
+        "id": 10029,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "last-bastion"
+    },
+    {
+        "id": 10030,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "stealth"
+    },
+    {
+        "id": 10031,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "vanguard"
+    },
+    {
+        "id": 10032,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "nomad"
+    },
+    {
+        "id": 10033,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "sequence"
+    },
+    {
+        "id": 10034,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "grass-cloak"
+    },
+    {
+        "id": 10035,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "celebrate"
+    },
+    {
+        "id": 10036,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "lullaby"
+    },
+    {
+        "id": 10037,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "calming"
+    },
+    {
+        "id": 10038,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "daze"
+    },
+    {
+        "id": 10039,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "frighten"
+    },
+    {
+        "id": 10040,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "interference"
+    },
+    {
+        "id": 10041,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "mood-maker"
+    },
+    {
+        "id": 10042,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "confidence"
+    },
+    {
+        "id": 10043,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "fortune"
+    },
+    {
+        "id": 10044,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "bonanza"
+    },
+    {
+        "id": 10045,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "explode"
+    },
+    {
+        "id": 10046,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "omnipotent"
+    },
+    {
+        "id": 10047,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "share"
+    },
+    {
+        "id": 10048,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "black-hole"
+    },
+    {
+        "id": 10049,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "shadow-dash"
+    },
+    {
+        "id": 10050,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "sprint"
+    },
+    {
+        "id": 10051,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "disgust"
+    },
+    {
+        "id": 10052,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "high-rise"
+    },
+    {
+        "id": 10053,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "climber"
+    },
+    {
+        "id": 10054,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "flame-boost"
+    },
+    {
+        "id": 10055,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "aqua-boost"
+    },
+    {
+        "id": 10056,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "run-up"
+    },
+    {
+        "id": 10057,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "conqueror"
+    },
+    {
+        "id": 10058,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "shackle"
+    },
+    {
+        "id": 10059,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "decoy"
+    },
+    {
+        "id": 10060,
+        "is_main_series": 0,
+        "generation_id": 5,
+        "name": "shield"
+    }
+]

@@ -1,0 +1,202 @@
+[
+    {
+        "id": 1,
+        "flavor": "からい",
+        "color": "",
+        "contest_type_id": 1,
+        "language_id": 1,
+        "name": "かっこよさ"
+    },
+    {
+        "id": 2,
+        "flavor": "辣",
+        "color": "紅",
+        "contest_type_id": 1,
+        "language_id": 4,
+        "name": "帥氣"
+    },
+    {
+        "id": 3,
+        "flavor": "Épicé",
+        "color": "Rouge",
+        "contest_type_id": 1,
+        "language_id": 5,
+        "name": "Sang-froid"
+    },
+    {
+        "id": 4,
+        "flavor": "Spicy",
+        "color": "Red",
+        "contest_type_id": 1,
+        "language_id": 9,
+        "name": "Cool"
+    },
+    {
+        "id": 5,
+        "flavor": "辣",
+        "color": "红",
+        "contest_type_id": 1,
+        "language_id": 12,
+        "name": "帅气"
+    },
+    {
+        "id": 6,
+        "flavor": "しぶい",
+        "color": "",
+        "contest_type_id": 2,
+        "language_id": 1,
+        "name": "うつくしさ"
+    },
+    {
+        "id": 7,
+        "flavor": "澀",
+        "color": "藍",
+        "contest_type_id": 2,
+        "language_id": 4,
+        "name": "美麗"
+    },
+    {
+        "id": 8,
+        "flavor": "Sec",
+        "color": "Bleu",
+        "contest_type_id": 2,
+        "language_id": 5,
+        "name": "Beauté"
+    },
+    {
+        "id": 9,
+        "flavor": "Dry",
+        "color": "Blue",
+        "contest_type_id": 2,
+        "language_id": 9,
+        "name": "Beauty"
+    },
+    {
+        "id": 10,
+        "flavor": "涩",
+        "color": "蓝",
+        "contest_type_id": 2,
+        "language_id": 12,
+        "name": "美丽"
+    },
+    {
+        "id": 11,
+        "flavor": "あまい",
+        "color": "",
+        "contest_type_id": 3,
+        "language_id": 1,
+        "name": "かわいさ"
+    },
+    {
+        "id": 12,
+        "flavor": "甜",
+        "color": "粉紅",
+        "contest_type_id": 3,
+        "language_id": 4,
+        "name": "可愛"
+    },
+    {
+        "id": 13,
+        "flavor": "Sucré",
+        "color": "Rose",
+        "contest_type_id": 3,
+        "language_id": 5,
+        "name": "Grâce"
+    },
+    {
+        "id": 14,
+        "flavor": "Sweet",
+        "color": "Pink",
+        "contest_type_id": 3,
+        "language_id": 9,
+        "name": "Cute"
+    },
+    {
+        "id": 15,
+        "flavor": "甜",
+        "color": "粉红",
+        "contest_type_id": 3,
+        "language_id": 12,
+        "name": "可爱"
+    },
+    {
+        "id": 16,
+        "flavor": "にがい",
+        "color": "",
+        "contest_type_id": 4,
+        "language_id": 1,
+        "name": "かしこさ"
+    },
+    {
+        "id": 17,
+        "flavor": "苦",
+        "color": "綠",
+        "contest_type_id": 4,
+        "language_id": 4,
+        "name": "聰明"
+    },
+    {
+        "id": 18,
+        "flavor": "Amère",
+        "color": "Vert",
+        "contest_type_id": 4,
+        "language_id": 5,
+        "name": "Intelligence"
+    },
+    {
+        "id": 19,
+        "flavor": "Bitter",
+        "color": "Green",
+        "contest_type_id": 4,
+        "language_id": 9,
+        "name": "Smart"
+    },
+    {
+        "id": 20,
+        "flavor": "苦",
+        "color": "绿",
+        "contest_type_id": 4,
+        "language_id": 12,
+        "name": "聪明"
+    },
+    {
+        "id": 21,
+        "flavor": "すっぱい",
+        "color": "",
+        "contest_type_id": 5,
+        "language_id": 1,
+        "name": "たくましさ"
+    },
+    {
+        "id": 22,
+        "flavor": "酸",
+        "color": "黃",
+        "contest_type_id": 5,
+        "language_id": 4,
+        "name": "強壯"
+    },
+    {
+        "id": 23,
+        "flavor": "Acide",
+        "color": "Jaune",
+        "contest_type_id": 5,
+        "language_id": 5,
+        "name": "Robustesse"
+    },
+    {
+        "id": 24,
+        "flavor": "Sour",
+        "color": "Yellow",
+        "contest_type_id": 5,
+        "language_id": 9,
+        "name": "Tough"
+    },
+    {
+        "id": 25,
+        "flavor": "酸",
+        "color": "黄",
+        "contest_type_id": 5,
+        "language_id": 12,
+        "name": "强壮"
+    }
+]

@@ -1,0 +1,11 @@
+Exportador FX/SFX de golpes — PMDO 0.8.12
+Gerado em: 2026-11-11T22:51:38.003Z
+Arquivos lidos: 883
+Golpes exportados: 883
+Falhas de parse: 0
+Golpes sem sound: 0
+Golpes sem AnimIndex: 291
+AnimIndex únicos: 540
+Sounds únicos: 406
+Particle PNGs em assets/particle: 690
+Particles faltando para os golpes: nenhum (0)

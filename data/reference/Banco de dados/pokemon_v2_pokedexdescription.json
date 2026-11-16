@@ -1,0 +1,362 @@
+[
+    {
+        "id": 1,
+        "description": "Pokédex National complet",
+        "language_id": 5,
+        "pokedex_id": 1
+    },
+    {
+        "id": 2,
+        "description": "Komplette Nationale Dex",
+        "language_id": 6,
+        "pokedex_id": 1
+    },
+    {
+        "id": 3,
+        "description": "Pokédex Nacional completa",
+        "language_id": 7,
+        "pokedex_id": 1
+    },
+    {
+        "id": 4,
+        "description": "Entire National dex",
+        "language_id": 9,
+        "pokedex_id": 1
+    },
+    {
+        "id": 5,
+        "description": "Pokédex régional de Kanto dans Rouge/Bleu/Jaune",
+        "language_id": 5,
+        "pokedex_id": 2
+    },
+    {
+        "id": 6,
+        "description": "Rot/Blau/Gelb Kanto Dex",
+        "language_id": 6,
+        "pokedex_id": 2
+    },
+    {
+        "id": 7,
+        "description": "Pokédex regional de Rojo/Azul/Amarillo",
+        "language_id": 7,
+        "pokedex_id": 2
+    },
+    {
+        "id": 8,
+        "description": "Red/Blue/Yellow Kanto dex",
+        "language_id": 9,
+        "pokedex_id": 2
+    },
+    {
+        "id": 9,
+        "description": "Pokédex régional de Johto dans Or/Argent/Cristal, appellé \"Nouveau\" Pokédex dans le jeu",
+        "language_id": 5,
+        "pokedex_id": 3
+    },
+    {
+        "id": 10,
+        "description": "Gold/Silber/Kristall Johto Dex — Auch der \"Neue\" Pokédex im Spiel genannt",
+        "language_id": 6,
+        "pokedex_id": 3
+    },
+    {
+        "id": 11,
+        "description": "Gold/Silver/Crystal Johto dex—called the \"New\" Pokédex in-game",
+        "language_id": 9,
+        "pokedex_id": 3
+    },
+    {
+        "id": 12,
+        "description": "Pokédex régional d'Hoenn dans Rubis/Saphir/Émeraude",
+        "language_id": 5,
+        "pokedex_id": 4
+    },
+    {
+        "id": 13,
+        "description": "Rubin/Saphir/Smaragd Hoenn Dex",
+        "language_id": 6,
+        "pokedex_id": 4
+    },
+    {
+        "id": 14,
+        "description": "Ruby/Sapphire/Emerald Hoenn dex",
+        "language_id": 9,
+        "pokedex_id": 4
+    },
+    {
+        "id": 15,
+        "description": "Pokédex régional de Sinnoh dans Diamant/Perle",
+        "language_id": 5,
+        "pokedex_id": 5
+    },
+    {
+        "id": 16,
+        "description": "Diamant/Perl Sinnoh Dex",
+        "language_id": 6,
+        "pokedex_id": 5
+    },
+    {
+        "id": 17,
+        "description": "Diamond/Pearl Sinnoh dex",
+        "language_id": 9,
+        "pokedex_id": 5
+    },
+    {
+        "id": 18,
+        "description": "Pokédex régional de Sinnoh dans Platine",
+        "language_id": 5,
+        "pokedex_id": 6
+    },
+    {
+        "id": 19,
+        "description": "Platin Sinnoh Dex — eine erweiterte Version von Diamant und Perl",
+        "language_id": 6,
+        "pokedex_id": 6
+    },
+    {
+        "id": 20,
+        "description": "Platinum Sinnoh dex—an extended version of Diamond and Pearl's",
+        "language_id": 9,
+        "pokedex_id": 6
+    },
+    {
+        "id": 21,
+        "description": "Pokédex régional de Johto dans Or HeartGold/Argent SoulSilver, mis à jour pour la 4ème génération",
+        "language_id": 5,
+        "pokedex_id": 7
+    },
+    {
+        "id": 22,
+        "description": "HeartGold/SoulSilver Johto Dex — Dex aus Gold/Silber/Kristall um Fähigkeiten basierende Entwicklungen aus Generation IV erweitert",
+        "language_id": 6,
+        "pokedex_id": 7
+    },
+    {
+        "id": 23,
+        "description": "HeartGold/SoulSilver Johto dex—Gold/Silver/Crystal's, extended to add move-based Generation IV evolutions",
+        "language_id": 9,
+        "pokedex_id": 7
+    },
+    {
+        "id": 24,
+        "description": "Pokédex régional d'Unys dans Noir/Blanc",
+        "language_id": 5,
+        "pokedex_id": 8
+    },
+    {
+        "id": 25,
+        "description": "Schwarz/Weiß Einall Dex",
+        "language_id": 6,
+        "pokedex_id": 8
+    },
+    {
+        "id": 26,
+        "description": "Black/White Unova dex",
+        "language_id": 9,
+        "pokedex_id": 8
+    },
+    {
+        "id": 27,
+        "description": "Pokédex régional d'Unys dans Noir 2/Blanc 2",
+        "language_id": 5,
+        "pokedex_id": 9
+    },
+    {
+        "id": 28,
+        "description": "Schwarz 2/Weiß 2 Einall Dex",
+        "language_id": 6,
+        "pokedex_id": 9
+    },
+    {
+        "id": 29,
+        "description": "Black 2/White 2 Unova dex",
+        "language_id": 9,
+        "pokedex_id": 9
+    },
+    {
+        "id": 30,
+        "description": "Ordre de la Galerie dans Pokémon Conquest",
+        "language_id": 5,
+        "pokedex_id": 11
+    },
+    {
+        "id": 31,
+        "description": "Pokémon Conquest Galerie Reihenfolge",
+        "language_id": 6,
+        "pokedex_id": 11
+    },
+    {
+        "id": 32,
+        "description": "Pokémon Conquest gallery order",
+        "language_id": 9,
+        "pokedex_id": 11
+    },
+    {
+        "id": 33,
+        "description": "",
+        "language_id": 5,
+        "pokedex_id": 12
+    },
+    {
+        "id": 34,
+        "description": "",
+        "language_id": 6,
+        "pokedex_id": 12
+    },
+    {
+        "id": 35,
+        "description": "",
+        "language_id": 9,
+        "pokedex_id": 12
+    },
+    {
+        "id": 36,
+        "description": "",
+        "language_id": 5,
+        "pokedex_id": 13
+    },
+    {
+        "id": 37,
+        "description": "",
+        "language_id": 6,
+        "pokedex_id": 13
+    },
+    {
+        "id": 38,
+        "description": "",
+        "language_id": 9,
+        "pokedex_id": 13
+    },
+    {
+        "id": 39,
+        "description": "",
+        "language_id": 5,
+        "pokedex_id": 14
+    },
+    {
+        "id": 40,
+        "description": "",
+        "language_id": 6,
+        "pokedex_id": 14
+    },
+    {
+        "id": 41,
+        "description": "",
+        "language_id": 9,
+        "pokedex_id": 14
+    },
+    {
+        "id": 42,
+        "description": "Pokédex régional d'Hoenn dans Rubis Oméga/Saphir Alpha, mis à jour pour les nouvelles évolutions",
+        "language_id": 5,
+        "pokedex_id": 15
+    },
+    {
+        "id": 43,
+        "description": "Omega Rubin/Alpha Saphir Hoenn Dex — Dex aus Rubin/Saphir/Smaragd um Neue Entwicklungen erweitert",
+        "language_id": 6,
+        "pokedex_id": 15
+    },
+    {
+        "id": 44,
+        "description": "Omega Ruby/Alpha Sapphire Hoenn Dex—Ruby/Sapphire/Emerald's, updated to add new evolutions",
+        "language_id": 9,
+        "pokedex_id": 15
+    },
+    {
+        "id": 45,
+        "description": "Sun/Moon Alola dex",
+        "language_id": 9,
+        "pokedex_id": 16
+    },
+    {
+        "id": 46,
+        "description": "Sun/Moon Melemele dex",
+        "language_id": 9,
+        "pokedex_id": 17
+    },
+    {
+        "id": 47,
+        "description": "Sun/Moon Akala dex",
+        "language_id": 9,
+        "pokedex_id": 18
+    },
+    {
+        "id": 48,
+        "description": "Sun/Moon Ula'ula dex",
+        "language_id": 9,
+        "pokedex_id": 19
+    },
+    {
+        "id": 49,
+        "description": "Sun/Moon Poni dex",
+        "language_id": 9,
+        "pokedex_id": 20
+    },
+    {
+        "id": 50,
+        "description": "Ultra Sun/Ultra Moon Alola dex",
+        "language_id": 9,
+        "pokedex_id": 21
+    },
+    {
+        "id": 51,
+        "description": "Ultra Sun/Ultra Moon Melemele dex",
+        "language_id": 9,
+        "pokedex_id": 22
+    },
+    {
+        "id": 52,
+        "description": "Ultra Sun/Ultra Moon Akala dex",
+        "language_id": 9,
+        "pokedex_id": 23
+    },
+    {
+        "id": 53,
+        "description": "Ultra Sun/Ultra Moon Ula'ula dex",
+        "language_id": 9,
+        "pokedex_id": 24
+    },
+    {
+        "id": 54,
+        "description": "Ultra Sun/Ultra Moon Poni dex",
+        "language_id": 9,
+        "pokedex_id": 25
+    },
+    {
+        "id": 55,
+        "description": "Let’s Go: Pikachu/Let’s Go: Eevee Kanto dex",
+        "language_id": 9,
+        "pokedex_id": 26
+    },
+    {
+        "id": 56,
+        "description": "Sword/Shield Galar dex",
+        "language_id": 9,
+        "pokedex_id": 27
+    },
+    {
+        "id": 57,
+        "description": "Isle of Armor dex",
+        "language_id": 9,
+        "pokedex_id": 28
+    },
+    {
+        "id": 58,
+        "description": "Crown Tundra dex",
+        "language_id": 9,
+        "pokedex_id": 29
+    },
+    {
+        "id": 59,
+        "description": "Hisui dex",
+        "language_id": 9,
+        "pokedex_id": 30
+    },
+    {
+        "id": 60,
+        "description": "Paldea dex",
+        "language_id": 9,
+        "pokedex_id": 31
+    }
+]

@@ -1,0 +1,139 @@
+// =========================================================================
+// CALCULADORA DE DANO PMD (canônico PMDO; tipo duplo suportado)
+// =========================================================================
+class CalculadoraCombate {
+    constructor() {
+        // Matriz mestre de 18 caminhos mantida intacta
+        this.TABELA_EFETIVIDADE = {
+            "NORMAL": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 0.5, "FANTASMA": 0.0, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 1.0 },
+            "FOGO": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 0.5, "PLANTA": 2.0, "ELÉTRICO": 1.0, "GELO": 2.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 2.0, "PEDRA": 0.5, "FANTASMA": 1.0, "DRAGAO": 0.5, "SOMBRIO": 1.0, "METAL": 2.0, "FADA": 1.0 },
+            "ÁGUA": { "NORMAL": 1.0, "FOGO": 2.0, "ÁGUA": 0.5, "PLANTA": 0.5, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 2.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 2.0, "FANTASMA": 1.0, "DRAGAO": 0.5, "SOMBRIO": 1.0, "METAL": 1.0, "FADA": 1.0 },
+            "PLANTA": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 2.0, "PLANTA": 0.5, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 0.5, "TERRA": 2.0, "VOADOR": 0.5, "PSIQUICO": 1.0, "INSETO": 0.5, "PEDRA": 2.0, "FANTASMA": 1.0, "DRAGAO": 0.5, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 1.0 },
+            "ELÉTRICO": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 2.0, "PLANTA": 0.5, "ELÉTRICO": 0.5, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 0.0, "VOADOR": 2.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 0.5, "SOMBRIO": 1.0, "METAL": 1.0, "FADA": 1.0 },
+            "GELO": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 0.5, "PLANTA": 2.0, "ELÉTRICO": 1.0, "GELO": 0.5, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 2.0, "VOADOR": 2.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 2.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 1.0 },
+            "LUTADOR": { "NORMAL": 2.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 2.0, "LUTADOR": 1.0, "VENENOSO": 0.5, "TERRA": 1.0, "VOADOR": 0.5, "PSIQUICO": 0.5, "INSETO": 0.5, "PEDRA": 2.0, "FANTASMA": 0.0, "DRAGAO": 1.0, "SOMBRIO": 2.0, "METAL": 2.0, "FADA": 0.5 },
+            "VENENOSO": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 2.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 0.5, "TERRA": 0.5, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 0.5, "FANTASMA": 0.5, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 0.0, "FADA": 2.0 },
+            "TERRA": { "NORMAL": 1.0, "FOGO": 2.0, "ÁGUA": 1.0, "PLANTA": 0.5, "ELÉTRICO": 2.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 2.0, "TERRA": 1.0, "VOADOR": 0.0, "PSIQUICO": 1.0, "INSETO": 0.5, "PEDRA": 2.0, "FANTASMA": 1.0, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 2.0, "FADA": 1.0 },
+            "VOADOR": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 2.0, "ELÉTRICO": 0.5, "GELO": 1.0, "LUTADOR": 2.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 2.0, "PEDRA": 0.5, "FANTASMA": 1.0, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 1.0 },
+            "PSIQUICO": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 2.0, "VENENOSO": 2.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 0.5, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 1.0, "SOMBRIO": 0.0, "METAL": 0.5, "FADA": 1.0 },
+            "INSETO": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 1.0, "PLANTA": 2.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 0.5, "VENENOSO": 0.5, "TERRA": 1.0, "VOADOR": 0.5, "PSIQUICO": 2.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 0.5, "DRAGAO": 1.0, "SOMBRIO": 2.0, "METAL": 0.5, "FADA": 0.5 },
+            "PEDRA": { "NORMAL": 1.0, "FOGO": 2.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 2.0, "LUTADOR": 0.5, "VENENOSO": 1.0, "TERRA": 0.5, "VOADOR": 2.0, "PSIQUICO": 1.0, "INSETO": 2.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 1.0 },
+            "FANTASMA": { "NORMAL": 0.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 2.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 2.0, "DRAGAO": 1.0, "SOMBRIO": 0.5, "METAL": 1.0, "FADA": 1.0 },
+            "DRAGAO": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 2.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 0.0 },
+            "SOMBRIO": { "NORMAL": 1.0, "FOGO": 1.0, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 0.5, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 2.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 2.0, "DRAGAO": 1.0, "SOMBRIO": 0.5, "METAL": 1.0, "FADA": 0.5 },
+            "METAL": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 0.5, "PLANTA": 1.0, "ELÉTRICO": 0.5, "GELO": 2.0, "LUTADOR": 1.0, "VENENOSO": 1.0, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 2.0, "FANTASMA": 1.0, "DRAGAO": 1.0, "SOMBRIO": 1.0, "METAL": 0.5, "FADA": 2.0 },
+            "FADA": { "NORMAL": 1.0, "FOGO": 0.5, "ÁGUA": 1.0, "PLANTA": 1.0, "ELÉTRICO": 1.0, "GELO": 1.0, "LUTADOR": 2.0, "VENENOSO": 0.5, "TERRA": 1.0, "VOADOR": 1.0, "PSIQUICO": 1.0, "INSETO": 1.0, "PEDRA": 1.0, "FANTASMA": 1.0, "DRAGAO": 2.0, "SOMBRIO": 2.0, "METAL": 0.5, "FADA": 1.0 }
+        };
+    }
+
+    calcularDanoFinal(dadosCombate) {
+        // =========================================================================
+        // FÓRMULA CANÔNICA DE DANO DO PMDO (DirectDamageBattleEvent.cs / DamageFormulaEvent)
+        //   int damage = DmgMult.Multiply(
+        //     ((UserLevel / 3 + 6) * attackStat * power) / defenseStat / 50
+        //       * DataManager.Instance.Save.Rand.Next(90, 101) / 100)
+        //   - DmgMult: STAB ×4/3, efetividade (×2/×4/×1/2/×1/4), imunidade → neutralizado (0)
+        //   - attackStat aliado (físico vs especial), queimadura ×2/3 no físico
+        //   Sem tabela AtkDefLevelMult separada: os stats do nosso jogo já escalam com o nível.
+        // =========================================================================
+        const nivelAtacante = Math.max(1, Number(dadosCombate.nivelAtacante) || 1);
+        const poderMagia    = Number(dadosCombate.poderMagia) || 0;
+        const tipoAtaque    = dadosCombate.tipoAtaque || "NORMAL";
+
+        // Recebe os dois tipos do alvo defensor
+        const tipo1Alvo = dadosCombate.tipo1Alvo || "NORMAL";
+        const tipo2Alvo = dadosCombate.tipo2Alvo || "NENHUM";
+
+        const usaFisico = dadosCombate.categoriaAtaque
+            ? Number(dadosCombate.categoriaAtaque) === 1
+            : tipoAtaque === "NORMAL";
+        let A = usaFisico ? (dadosCombate.atkFisicoUsuario || 10) : (dadosCombate.atkMagicoUsuario || 10);
+        let D = Math.max(1, usaFisico ? (Number.isFinite(dadosCombate.defFisicaAlvo) ? dadosCombate.defFisicaAlvo : 5) : (Number.isFinite(dadosCombate.defMagicaAlvo) ? dadosCombate.defMagicaAlvo : 5));
+        // Estágios canônico PMDO: atacante multiplica seu Atk/SpAtk; defensor multiplica sua Def/SpDef
+        if (typeof window !== "undefined" && window.statStageEngine) {
+            const estAtk = usaFisico ? (Number(dadosCombate.estagioAtk) || 0) : (Number(dadosCombate.estagioSpAtk) || 0);
+            const estDef = usaFisico ? (Number(dadosCombate.estagioDef) || 0) : (Number(dadosCombate.estagioSpDef) || 0);
+            A = Math.max(1, Math.floor(A * window.statStageEngine.multiplicador(estAtk)));
+            D = Math.max(1, Math.floor(D * window.statStageEngine.multiplicador(estDef)));
+        }
+        // Queimadura: ataque físico cai para 2/3 (PMDO MultiplyCategoryEvent Category=Physical × 2/3)
+        if (usaFisico && dadosCombate.queimado) A = Math.max(1, Math.floor(A * (2 / 3)));
+
+        // =========================================================================
+        // EFETIVIDADE COMPOSTA (tipo duplo) — GetDualEffectiveness no PMDO
+        // =========================================================================
+        let M = 1.0;
+        const tabela = this.TABELA_EFETIVIDADE[tipoAtaque];
+        if (tabela) {
+            const m1 = tabela[tipo1Alvo] !== undefined ? tabela[tipo1Alvo] : 1.0;
+            const m2 = (tipo2Alvo !== "NENHUM" && tabela[tipo2Alvo] !== undefined) ? tabela[tipo2Alvo] : 1.0;
+            M = m1 * m2;
+        }
+
+        // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)
+        if (M === 0.0) {
+            return { valorDano: 0, multiplicador: 0.0, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        }
+
+        // STAB: o golpe compartilha tipo com o usuário? ×4/3
+        let stab = 1.0;
+        const tiposAtacante = Array.isArray(dadosCombate.tiposAtacante) ? dadosCombate.tiposAtacante : null;
+        if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
+            stab = 4 / 3;
+        }
+
+        // Terrains (PMDO canônico): Electric/Psychic Terrain dão +50% para os golpes do tipo do terrain
+        if (typeof window !== "undefined" && window.mapStatus && window.mapStatus.id) {
+            const td = String(window.mapStatus.id);
+             const el = String(tipoAtaque).toUpperCase();
+             if (td === "grassy_terrain" && el === "PLANTA") stab = Math.max(stab, 3 / 2);
+             else if (td === "electric_terrain" && el === "ELÉTRICO") stab = Math.max(stab, 3 / 2);
+             else if (td === "psychic_terrain" && el === "PSIQUICO") stab = Math.max(stab, 3 / 2);
+        }
+
+        // ((nível/3 + 6) * A * poder) / D / 50 * rand(90..100)/100  — inteiros, como o dump
+        // Bide (canônico): dano = dobro do acumulado x STAB x efetividade — BasePowerDamageEvent.
+        // O acumulado é o dano recebido em biding; o contragolpe NÃO usa o divisor /50 da fórmula padrão.
+        if (Number(dadosCombate.ehBideDinamico) > 0) {
+            let parcial = Math.max(0, Math.floor(Number(dadosCombate.ehBideDinamico) * 2));
+            parcial = Math.trunc(parcial * (90 + Math.floor(Math.random() * 11)) / 100);
+            const critico = (dadosCombate.critico === true);
+            if (M === 0.0) return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+            let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
+            if (danoFinalLiquido < 1) danoFinalLiquido = 1;
+            window.ultimoMultiplicadorCombate = stab * M;
+            window.ultimoCriticoCombate = critico;
+            return {
+                valorDano: danoFinalLiquido,
+                multiplicador: M,
+                critico,
+                isSuperEfetivo: (M > 1.0),
+                isPoucoEfetivo: (M < 1.0),
+                isImune: false
+            };
+        }
+        const nvl3 = Math.floor(nivelAtacante / 3) + 6;
+        let parcial = Math.trunc(nvl3 * A * poderMagia / D);
+        parcial = Math.trunc(parcial / 50);
+        parcial = Math.trunc(parcial * (90 + Math.floor(Math.random() * 11)) / 100);
+
+        // Modificadores finais (DmgMult no PMDO)
+        // Crítico: balanceado de 1/8 default; cada AddCrit dobra a chance (BoostCriticalEvent → 1/4; 2+ → 1/2).
+        const critBoost = Math.max(0, Math.min(3, Number(dadosCombate.critBoost) || 0));
+        // 8 >> 0 = 8 (default), 8 >> 1 = 4 (1 AddCrit), 8 >> 2 = 2 (2 AddCrits), 8 >> 3 = 1 (sempre crítico)
+        const modCritico = Math.floor(Math.random() * (8 >> critBoost));
+        const critico = (dadosCombate.critico === true) || (modCritico === 0);
+        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
+        if (danoFinalLiquido < 1) danoFinalLiquido = 1;
+
+        return {
+            valorDano: danoFinalLiquido,
+            multiplicador: M,
+            critico,
+            isSuperEfetivo: (M > 1.0),
+            isPoucoEfetivo: (M < 1.0),
+            isImune: false
+        };
+    }
+}
+window.combate = new CalculadoraCombate();

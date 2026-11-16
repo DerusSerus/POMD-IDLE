@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "name": "status"
+    },
+    {
+        "id": 2,
+        "name": "physical"
+    },
+    {
+        "id": 3,
+        "name": "special"
+    }
+]

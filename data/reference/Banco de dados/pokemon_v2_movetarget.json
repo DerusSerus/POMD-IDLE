@@ -1,0 +1,66 @@
+[
+    {
+        "id": 1,
+        "name": "specific-move"
+    },
+    {
+        "id": 2,
+        "name": "selected-pokemon-me-first"
+    },
+    {
+        "id": 3,
+        "name": "ally"
+    },
+    {
+        "id": 4,
+        "name": "users-field"
+    },
+    {
+        "id": 5,
+        "name": "user-or-ally"
+    },
+    {
+        "id": 6,
+        "name": "opponents-field"
+    },
+    {
+        "id": 7,
+        "name": "user"
+    },
+    {
+        "id": 8,
+        "name": "random-opponent"
+    },
+    {
+        "id": 9,
+        "name": "all-other-pokemon"
+    },
+    {
+        "id": 10,
+        "name": "selected-pokemon"
+    },
+    {
+        "id": 11,
+        "name": "all-opponents"
+    },
+    {
+        "id": 12,
+        "name": "entire-field"
+    },
+    {
+        "id": 13,
+        "name": "user-and-allies"
+    },
+    {
+        "id": 14,
+        "name": "all-pokemon"
+    },
+    {
+        "id": 15,
+        "name": "all-allies"
+    },
+    {
+        "id": 16,
+        "name": "fainting-pokemon"
+    }
+]

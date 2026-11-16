@@ -1,0 +1,183 @@
+// Gera F:/POMD IDLE/data/zone_spawns.json
+// Extrai dos Data/Zone do PMDO (workspace) apenas os TeamSpawnZoneStep de cada
+// zona — espécie por espécie com dex/gen/nível/faixa de andares/taxa — e mapeia
+// cada espécie para a CHAVE usada pelo POMD IDLE (pastas do AnimDataLoader).
+// Todas as espécies são preservadas (qualquer geração); a gen fica registrada
+// em "gen" para ativação futura. O jogo filtra por GERACOES_ATIVAS.
+const fs = require('fs');
+const path = require('path');
+
+const PMDO = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data';
+const SAIDA = 'F:/POMD IDLE/data/zone_spawns.json';
+const ANIM_LOADER = 'F:/POMD IDLE/src/data/AnimDataLoader.js';
+
+function load(p) {
+  return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, ''));
+}
+const genDe = (dex) =>
+  dex <= 151 ? 1 : dex <= 251 ? 2 : dex <= 386 ? 3 : dex <= 493 ? 4 :
+  dex <= 649 ? 5 : dex <= 721 ? 6 : dex <= 809 ? 7 : dex <= 905 ? 8 : 9;
+
+// 1) dex -> chave do jogo (ex.: "caterpie" -> 0010) a partir do AnimDataLoader.js
+const loaderTxt = fs.readFileSync(ANIM_LOADER, 'utf8');
+const chavePorDex = {}; // Numero do dex 4 dígitos -> chave
+const re = /'?([A-Za-z0-9_]+)'?:\s*'SpriteCollab\/sprite\/(\d{4})'/g;
+let mch;
+while ((mch = re.exec(loaderTxt)) !== null) {
+  chavePorDex[Number(mch[2])] = mch[1];
+}
+console.log('chaves mapeadas do AnimDataLoader:', Object.keys(chavePorDex).length);
+
+// 2) espécie PMDO -> dex (Data/Monster) e nome de exibição
+const dexPorEspecie = {};
+const nomePorEspecie = {};
+for (const f of fs.readdirSync(path.join(PMDO, 'Monster'))) {
+  if (!f.endsWith('.json')) continue;
+  try {
+    const mg = load(path.join(PMDO, 'Monster', f));
+    const o = mg.Object || mg;
+    dexPorEspecie[f.replace(/\.json$/, '')] = o.IndexNum;
+    nomePorEspecie[f.replace(/\.json$/, '')] = String(o.Name?.DefaultText || f.replace(/\.json$/, ''));
+  } catch { /* ignora arquivos inválidos */ }
+}
+
+// 3) zonas -> spawns enxutos
+const zonas = [];
+for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
+  if (!f.endsWith('.json')) continue;
+  let z;
+  try { z = load(path.join(PMDO, 'Zone', f)); } catch { continue; }
+  const obj = z.Object || {};
+  const nome = String(obj.Name?.DefaultText || f.replace(/\.json$/, '')).split('\n')[0];
+  const equipe = [];
+  const especificos = [];
+  for (const seg of obj.Segments || []) {
+    for (const step of seg.ZoneSteps || []) {
+      const t = String(step['$type'] || '');
+      if (!t.includes('TeamSpawnZoneStep')) continue;
+      const extrair = (s, destino) => {
+        const inner = s?.Spawn?.Spawn;
+        const sp = inner?.BaseForm?.Species;
+        if (!sp) return;
+        const dex = dexPorEspecie[sp] || 0;
+        destino.push({
+          especie: sp,
+          forma: Number(inner?.BaseForm?.Form) || 0,
+          dex,
+          gen: genDe(dex),
+          chave: chavePorDex[dex] || null,
+          nome: nomePorEspecie[sp] || sp,
+          nivelMin: Number(inner?.Level?.Min) || 1,
+          nivelMax: Number(inner?.Level?.Max) || 1,
+          alcanceMin: Number(s?.Range?.Min) || 0,
+          alcanceMax: Number(s?.Range?.Max) || 99,
+          rate: Number(s?.Rate) || 1,
+          tatica: String(inner?.Tactic || ''),
+        });
+      };
+      for (const s of step.Spawns || []) extrair(s, equipe);
+      for (const s of step.SpecificSpawns || []) extrair(s, especificos);
+    }
+  }
+  // População inicial (canônico PlaceRandomMobsStep, piso a piso). Cada step
+  // descreve QUANTOS times nascem e o tipo de picker:
+  //   equipe 'pool'  -> TeamContextSpawner (sorteia do TeamSpawns do piso):
+  //                     usado como população aleatória do andar
+  //   equipe 'fixas' -> LoopedTeamSpawner (SpecificTeamSpawner: espécies FIXAS
+  //                     de história, ex.: Snorlax no Sleeping Caldera, Ralts
+  //                     fugindo). Guardado no JSON para tratamento futuro;
+  //                     o jogo não os spawna por enquanto
+  // amountType RandDecay (LoopedTeamSpawner): Min + (Rate%)^k sequencial.
+  const populacaoInicial = [];
+  // Reposição (canônico ProcessMapTurnEnd + MobSpawnSettingsStep): cada ANDAR
+  // do PMDO define MaxFoes (inimigos vivos máximos) e RespawnTime (de quantas
+  // em quantas rodadas a cota é checada). Extrai piso a piso.
+  // Pisos em array (LayeredSegment) são sequenciais (piso 0 = B1F); pisos em
+  // objeto (StairsFloorGen, ex.: Training Maze) trazem o índice na chave.
+  const reposicao = [];
+  let pisoGlobal = 0;
+  for (const seg of obj.Segments || []) {
+    const raw = seg.Floors;
+    let pisos = [];
+    if (Array.isArray(raw)) {
+      pisos = raw.map((floor, i) => ({ floor, piso: pisoGlobal + i, advance: true }));
+      pisoGlobal += raw.length;
+    } else if (raw && typeof raw === 'object') {
+      pisos = Object.entries(raw).map(([k, floor]) => ({ floor, piso: Number(k), advance: false }));
+    }
+    for (const { floor, piso } of pisos) {
+      for (const gs of floor.GenSteps || []) {
+        const v = gs.Value;
+        const t = String(v?.['$type'] || '');
+        if (t.includes('PlaceRandomMobsStep')) {
+          const spawn = v.Spawn || {};
+          const spawnTipo = String(spawn['$type'] || '');
+          const filtros = (v.Filters || []).map(f => String(f['$type'] || '').split('.').pop().split(',')[0]);
+          const clumpFactor = Number(v.ClumpFactor);
+          if (spawnTipo.includes('TeamContextSpawner')) {
+            const amount = spawn.Amount || {};
+            populacaoInicial.push({
+              piso, equipe: 'pool',
+              min: Number(amount.Min) || 0, max: Number(amount.Max) || 0,
+              clumpFactor: Number.isFinite(clumpFactor) ? clumpFactor : 100,
+              includeHalls: Boolean(v.IncludeHalls), filtros,
+            });
+          } else if (spawnTipo.includes('LoopedTeamSpawner')) {
+            const amb = spawn.AmountSpawner || {};
+            const amountType = String(amb['$type'] || '').includes('RandDecay') ? 'RandDecay' : 'RandRange';
+            const rate = Number(amb.Rate);
+            const entrada = {
+              piso, equipe: 'fixas', amountType,
+              min: Number(amb.Min) || 0, max: Number(amb.Max) || 0,
+              clumpFactor: Number.isFinite(clumpFactor) ? clumpFactor : 100,
+              includeHalls: Boolean(v.IncludeHalls), filtros,
+            };
+            if (amountType === 'RandDecay') entrada.rate = Number.isFinite(rate) ? rate : 70;
+            populacaoInicial.push(entrada);
+          }
+          continue;
+        }
+        if (!t.includes('MobSpawnSettingsStep')) continue;
+        const rep = v.Respawn || {};
+        reposicao.push({
+          piso: Number.isFinite(piso) ? piso : 0,
+          maxFoes: Number(rep.MaxFoes) || Number(v.MaxFoes) || 6,
+          respawnTime: Number(rep.RespawnTime) || Number(v.RespawnTime) || 80,
+          tipo: String(rep['$type'] || 'PMDC.Dungeon.RespawnFromEligibleEvent, PMDC').split('.').pop().split(',')[0],
+        });
+      }
+    }
+  }
+  reposicao.sort((a, b) => a.piso - b.piso);
+  populacaoInicial.sort((a, b) => a.piso - b.piso);
+  const ativas = equipe.filter(e => e.gen === 1 && e.chave).length;
+  zonas.push({
+    id: f.replace(/\.json$/, ''),
+    nome,
+    nivelPMDO: Number(obj.Level) || 999,
+    equipe,
+    especificos,
+    reposicao,
+    populacaoInicial,
+    gen1Ativas: ativas,
+  });
+}
+// Jornada sugerida: zonas ordenadas pelo nível recomendado do PMDO (empate: nome)
+zonas.sort((a, b) => (a.nivelPMDO - b.nivelPMDO) || String(a.nome).localeCompare(String(b.nome)));
+
+const saida = {
+  geradoEm: new Date().toISOString().slice(0, 10),
+  fonte: 'PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep) + Data/Monster (IndexNum)',
+  geracoesAtivas: [1],
+  zonas,
+};
+fs.mkdirSync(path.dirname(SAIDA), { recursive: true });
+fs.writeFileSync(SAIDA, JSON.stringify(saida));
+console.log('zonas:', zonas.length, '| arquivo:', SAIDA, '| KB:', Math.round(fs.statSync(SAIDA).size / 1024));
+for (const z of zonas) {
+  const rp = z.reposicao || [];
+  const pi = z.populacaoInicial || [];
+  const p0 = pi.find(p => p.piso === 0);
+  const pisosOk = new Set(pi.filter(p => p.equipe === 'pool').map(p => p.piso)).size;
+  console.log(String(z.nivelPMDO).padStart(3), '|', z.id, '|', z.nome, '| gen1 ativas:', z.gen1Ativas, '| reposição pisos:', rp.length, '| população inicial pisos:', pisosOk, p0 ? `(piso 0: ${p0.equipe} ${p0.min}-${p0.max}, clump ${p0.clumpFactor})` : '(sem step no piso 0)');
+}

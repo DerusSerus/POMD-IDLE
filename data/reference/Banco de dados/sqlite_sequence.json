@@ -1,0 +1,634 @@
+[
+    {
+        "name": "django_migrations",
+        "seq": 31
+    },
+    {
+        "name": "django_admin_log",
+        "seq": 0
+    },
+    {
+        "name": "django_content_type",
+        "seq": 160
+    },
+    {
+        "name": "auth_permission",
+        "seq": 640
+    },
+    {
+        "name": "auth_user",
+        "seq": 0
+    },
+    {
+        "name": "django_site",
+        "seq": 1
+    },
+    {
+        "name": "tastypie_apiaccess",
+        "seq": 0
+    },
+    {
+        "name": "pokemon_v2_language",
+        "seq": 13
+    },
+    {
+        "name": "pokemon_v2_languagename",
+        "seq": 59
+    },
+    {
+        "name": "pokemon_v2_region",
+        "seq": 10
+    },
+    {
+        "name": "pokemon_v2_regionname",
+        "seq": 80
+    },
+    {
+        "name": "pokemon_v2_generation",
+        "seq": 9
+    },
+    {
+        "name": "pokemon_v2_generationname",
+        "seq": 81
+    },
+    {
+        "name": "pokemon_v2_versiongroup",
+        "seq": 27
+    },
+    {
+        "name": "pokemon_v2_versiongroupregion",
+        "seq": 28
+    },
+    {
+        "name": "pokemon_v2_version",
+        "seq": 43
+    },
+    {
+        "name": "pokemon_v2_versionname",
+        "seq": 365
+    },
+    {
+        "name": "pokemon_v2_movedamageclass",
+        "seq": 3
+    },
+    {
+        "name": "pokemon_v2_movedamageclassname",
+        "seq": 21
+    },
+    {
+        "name": "pokemon_v2_movedamageclassdescription",
+        "seq": 21
+    },
+    {
+        "name": "pokemon_v2_stat",
+        "seq": 8
+    },
+    {
+        "name": "pokemon_v2_statname",
+        "seq": 72
+    },
+    {
+        "name": "pokemon_v2_pokeathlonstat",
+        "seq": 5
+    },
+    {
+        "name": "pokemon_v2_pokeathlonstatname",
+        "seq": 30
+    },
+    {
+        "name": "pokemon_v2_ability",
+        "seq": 10060
+    },
+    {
+        "name": "pokemon_v2_abilityname",
+        "seq": 2947
+    },
+    {
+        "name": "pokemon_v2_abilitychange",
+        "seq": 52
+    },
+    {
+        "name": "pokemon_v2_abilityeffecttext",
+        "seq": 424
+    },
+    {
+        "name": "pokemon_v2_abilitychangeeffecttext",
+        "seq": 104
+    },
+    {
+        "name": "pokemon_v2_abilityflavortext",
+        "seq": 13771
+    },
+    {
+        "name": "pokemon_v2_characteristic",
+        "seq": 30
+    },
+    {
+        "name": "pokemon_v2_characteristicdescription",
+        "seq": 300
+    },
+    {
+        "name": "pokemon_v2_egggroup",
+        "seq": 15
+    },
+    {
+        "name": "pokemon_v2_egggroupname",
+        "seq": 135
+    },
+    {
+        "name": "pokemon_v2_growthrate",
+        "seq": 6
+    },
+    {
+        "name": "pokemon_v2_growthratedescription",
+        "seq": 18
+    },
+    {
+        "name": "pokemon_v2_itempocket",
+        "seq": 8
+    },
+    {
+        "name": "pokemon_v2_itempocketname",
+        "seq": 40
+    },
+    {
+        "name": "pokemon_v2_itemflingeffect",
+        "seq": 7
+    },
+    {
+        "name": "pokemon_v2_itemflingeffecteffecttext",
+        "seq": 7
+    },
+    {
+        "name": "pokemon_v2_itemcategory",
+        "seq": 55
+    },
+    {
+        "name": "pokemon_v2_itemcategoryname",
+        "seq": 50
+    },
+    {
+        "name": "pokemon_v2_item",
+        "seq": 10002
+    },
+    {
+        "name": "pokemon_v2_itemsprites",
+        "seq": 10002
+    },
+    {
+        "name": "pokemon_v2_itemname",
+        "seq": 17643
+    },
+    {
+        "name": "pokemon_v2_itemeffecttext",
+        "seq": 954
+    },
+    {
+        "name": "pokemon_v2_itemgameindex",
+        "seq": 4711
+    },
+    {
+        "name": "pokemon_v2_itemflavortext",
+        "seq": 52524
+    },
+    {
+        "name": "pokemon_v2_itemattribute",
+        "seq": 8
+    },
+    {
+        "name": "pokemon_v2_itemattributename",
+        "seq": 8
+    },
+    {
+        "name": "pokemon_v2_itemattributedescription",
+        "seq": 8
+    },
+    {
+        "name": "pokemon_v2_itemattributemap",
+        "seq": 611
+    },
+    {
+        "name": "pokemon_v2_type",
+        "seq": 10002
+    },
+    {
+        "name": "pokemon_v2_typename",
+        "seq": 199
+    },
+    {
+        "name": "pokemon_v2_typegameindex",
+        "seq": 104
+    },
+    {
+        "name": "pokemon_v2_typeefficacy",
+        "seq": 324
+    },
+    {
+        "name": "pokemon_v2_typeefficacypast",
+        "seq": 6
+    },
+    {
+        "name": "pokemon_v2_contesttype",
+        "seq": 5
+    },
+    {
+        "name": "pokemon_v2_contesttypename",
+        "seq": 25
+    },
+    {
+        "name": "pokemon_v2_contesteffect",
+        "seq": 33
+    },
+    {
+        "name": "pokemon_v2_contesteffecteffecttext",
+        "seq": 33
+    },
+    {
+        "name": "pokemon_v2_contesteffectflavortext",
+        "seq": 33
+    },
+    {
+        "name": "pokemon_v2_supercontesteffect",
+        "seq": 23
+    },
+    {
+        "name": "pokemon_v2_supercontesteffectflavortext",
+        "seq": 22
+    },
+    {
+        "name": "pokemon_v2_moveeffect",
+        "seq": 10006
+    },
+    {
+        "name": "pokemon_v2_moveeffecteffecttext",
+        "seq": 414
+    },
+    {
+        "name": "pokemon_v2_moveeffectchange",
+        "seq": 28
+    },
+    {
+        "name": "pokemon_v2_moveeffectchangeeffecttext",
+        "seq": 28
+    },
+    {
+        "name": "pokemon_v2_movelearnmethod",
+        "seq": 11
+    },
+    {
+        "name": "pokemon_v2_versiongroupmovelearnmethod",
+        "seq": 93
+    },
+    {
+        "name": "pokemon_v2_movelearnmethodname",
+        "seq": 26
+    },
+    {
+        "name": "pokemon_v2_movelearnmethoddescription",
+        "seq": 26
+    },
+    {
+        "name": "pokemon_v2_movetarget",
+        "seq": 16
+    },
+    {
+        "name": "pokemon_v2_movetargetname",
+        "seq": 29
+    },
+    {
+        "name": "pokemon_v2_movetargetdescription",
+        "seq": 29
+    },
+    {
+        "name": "pokemon_v2_move",
+        "seq": 10018
+    },
+    {
+        "name": "pokemon_v2_movename",
+        "seq": 8732
+    },
+    {
+        "name": "pokemon_v2_moveflavortext",
+        "seq": 44696
+    },
+    {
+        "name": "pokemon_v2_movechange",
+        "seq": 197
+    },
+    {
+        "name": "pokemon_v2_movebattlestyle",
+        "seq": 3
+    },
+    {
+        "name": "pokemon_v2_movebattlestylename",
+        "seq": 6
+    },
+    {
+        "name": "pokemon_v2_moveattribute",
+        "seq": 21
+    },
+    {
+        "name": "pokemon_v2_moveattributemap",
+        "seq": 1969
+    },
+    {
+        "name": "pokemon_v2_moveattributename",
+        "seq": 41
+    },
+    {
+        "name": "pokemon_v2_moveattributedescription",
+        "seq": 41
+    },
+    {
+        "name": "pokemon_v2_movemetaailment",
+        "seq": 42
+    },
+    {
+        "name": "pokemon_v2_movemetaailmentname",
+        "seq": 61
+    },
+    {
+        "name": "pokemon_v2_movemetacategory",
+        "seq": 13
+    },
+    {
+        "name": "pokemon_v2_movemetacategorydescription",
+        "seq": 14
+    },
+    {
+        "name": "pokemon_v2_movemeta",
+        "seq": 826
+    },
+    {
+        "name": "pokemon_v2_movemetastatchange",
+        "seq": 213
+    },
+    {
+        "name": "pokemon_v2_contestcombo",
+        "seq": 235
+    },
+    {
+        "name": "pokemon_v2_supercontestcombo",
+        "seq": 6
+    },
+    {
+        "name": "pokemon_v2_berryfirmness",
+        "seq": 5
+    },
+    {
+        "name": "pokemon_v2_berryfirmnessname",
+        "seq": 30
+    },
+    {
+        "name": "pokemon_v2_berry",
+        "seq": 64
+    },
+    {
+        "name": "pokemon_v2_berryflavor",
+        "seq": 5
+    },
+    {
+        "name": "pokemon_v2_berryflavorname",
+        "seq": 25
+    },
+    {
+        "name": "pokemon_v2_berryflavormap",
+        "seq": 320
+    },
+    {
+        "name": "pokemon_v2_nature",
+        "seq": 25
+    },
+    {
+        "name": "pokemon_v2_naturename",
+        "seq": 250
+    },
+    {
+        "name": "pokemon_v2_naturepokeathlonstat",
+        "seq": 50
+    },
+    {
+        "name": "pokemon_v2_naturebattlestylepreference",
+        "seq": 75
+    },
+    {
+        "name": "pokemon_v2_gender",
+        "seq": 3
+    },
+    {
+        "name": "pokemon_v2_experience",
+        "seq": 600
+    },
+    {
+        "name": "pokemon_v2_machine",
+        "seq": 1688
+    },
+    {
+        "name": "pokemon_v2_evolutionchain",
+        "seq": 538
+    },
+    {
+        "name": "pokemon_v2_evolutiontrigger",
+        "seq": 13
+    },
+    {
+        "name": "pokemon_v2_evolutiontriggername",
+        "seq": 18
+    },
+    {
+        "name": "pokemon_v2_pokedex",
+        "seq": 33
+    },
+    {
+        "name": "pokemon_v2_pokedexname",
+        "seq": 60
+    },
+    {
+        "name": "pokemon_v2_pokedexdescription",
+        "seq": 60
+    },
+    {
+        "name": "pokemon_v2_pokedexversiongroup",
+        "seq": 34
+    },
+    {
+        "name": "pokemon_v2_location",
+        "seq": 867
+    },
+    {
+        "name": "pokemon_v2_locationname",
+        "seq": 3604
+    },
+    {
+        "name": "pokemon_v2_locationgameindex",
+        "seq": 767
+    },
+    {
+        "name": "pokemon_v2_locationarea",
+        "seq": 842
+    },
+    {
+        "name": "pokemon_v2_locationareaname",
+        "seq": 1464
+    },
+    {
+        "name": "pokemon_v2_pokemoncolor",
+        "seq": 10
+    },
+    {
+        "name": "pokemon_v2_pokemoncolorname",
+        "seq": 100
+    },
+    {
+        "name": "pokemon_v2_pokemonshape",
+        "seq": 14
+    },
+    {
+        "name": "pokemon_v2_pokemonshapename",
+        "seq": 28
+    },
+    {
+        "name": "pokemon_v2_pokemonhabitat",
+        "seq": 9
+    },
+    {
+        "name": "pokemon_v2_pokemonspecies",
+        "seq": 1010
+    },
+    {
+        "name": "pokemon_v2_pokemonspeciesname",
+        "seq": 10893
+    },
+    {
+        "name": "pokemon_v2_pokemonspeciesdescription",
+        "seq": 34
+    },
+    {
+        "name": "pokemon_v2_pokemonspeciesflavortext",
+        "seq": 62368
+    },
+    {
+        "name": "pokemon_v2_pokemon",
+        "seq": 10271
+    },
+    {
+        "name": "pokemon_v2_pokemonsprites",
+        "seq": 10271
+    },
+    {
+        "name": "pokemon_v2_pokemonability",
+        "seq": 2909
+    },
+    {
+        "name": "pokemon_v2_pokemondexnumber",
+        "seq": 6954
+    },
+    {
+        "name": "pokemon_v2_pokemonegggroup",
+        "seq": 1284
+    },
+    {
+        "name": "pokemon_v2_pokemonevolution",
+        "seq": 511
+    },
+    {
+        "name": "pokemon_v2_pokemonform",
+        "seq": 10440
+    },
+    {
+        "name": "pokemon_v2_pokemonformsprites",
+        "seq": 10440
+    },
+    {
+        "name": "pokemon_v2_pokemonformname",
+        "seq": 3529
+    },
+    {
+        "name": "pokemon_v2_pokemonformgeneration",
+        "seq": 4976
+    },
+    {
+        "name": "pokemon_v2_pokemonformtype",
+        "seq": 35
+    },
+    {
+        "name": "pokemon_v2_pokemongameindex",
+        "seq": 8354
+    },
+    {
+        "name": "pokemon_v2_pokemonhabitatname",
+        "seq": 27
+    },
+    {
+        "name": "pokemon_v2_pokemonitem",
+        "seq": 5413
+    },
+    {
+        "name": "pokemon_v2_pokemonmove",
+        "seq": 560227
+    },
+    {
+        "name": "pokemon_v2_pokemonstat",
+        "seq": 7686
+    },
+    {
+        "name": "pokemon_v2_pokemontype",
+        "seq": 1990
+    },
+    {
+        "name": "pokemon_v2_pokemontypepast",
+        "seq": 36
+    },
+    {
+        "name": "pokemon_v2_encountermethod",
+        "seq": 31
+    },
+    {
+        "name": "pokemon_v2_locationareaencounterrate",
+        "seq": 3869
+    },
+    {
+        "name": "pokemon_v2_encountermethodname",
+        "seq": 79
+    },
+    {
+        "name": "pokemon_v2_encountercondition",
+        "seq": 13
+    },
+    {
+        "name": "pokemon_v2_encounterconditionname",
+        "seq": 22
+    },
+    {
+        "name": "pokemon_v2_encounterslot",
+        "seq": 712
+    },
+    {
+        "name": "pokemon_v2_encounter",
+        "seq": 62510
+    },
+    {
+        "name": "pokemon_v2_encounterconditionvalue",
+        "seq": 71
+    },
+    {
+        "name": "pokemon_v2_encounterconditionvaluename",
+        "seq": 162
+    },
+    {
+        "name": "pokemon_v2_encounterconditionvaluemap",
+        "seq": 17809
+    },
+    {
+        "name": "pokemon_v2_palparkarea",
+        "seq": 5
+    },
+    {
+        "name": "pokemon_v2_palparkareaname",
+        "seq": 15
+    },
+    {
+        "name": "pokemon_v2_palpark",
+        "seq": 493
+    }
+]

@@ -1,0 +1,602 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "pokemon_color_id": 1,
+        "name": "くろいろ"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "pokemon_color_id": 1,
+        "name": "검정"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "pokemon_color_id": 1,
+        "name": "黑色"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "pokemon_color_id": 1,
+        "name": "Noir"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "pokemon_color_id": 1,
+        "name": "Schwarz"
+    },
+    {
+        "id": 6,
+        "language_id": 7,
+        "pokemon_color_id": 1,
+        "name": "Negro"
+    },
+    {
+        "id": 7,
+        "language_id": 8,
+        "pokemon_color_id": 1,
+        "name": "Nero"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "pokemon_color_id": 1,
+        "name": "Black"
+    },
+    {
+        "id": 9,
+        "language_id": 11,
+        "pokemon_color_id": 1,
+        "name": "黒色"
+    },
+    {
+        "id": 10,
+        "language_id": 12,
+        "pokemon_color_id": 1,
+        "name": "黑色"
+    },
+    {
+        "id": 11,
+        "language_id": 1,
+        "pokemon_color_id": 2,
+        "name": "あおいろ"
+    },
+    {
+        "id": 12,
+        "language_id": 3,
+        "pokemon_color_id": 2,
+        "name": "파랑"
+    },
+    {
+        "id": 13,
+        "language_id": 4,
+        "pokemon_color_id": 2,
+        "name": "藍色"
+    },
+    {
+        "id": 14,
+        "language_id": 5,
+        "pokemon_color_id": 2,
+        "name": "Bleu"
+    },
+    {
+        "id": 15,
+        "language_id": 6,
+        "pokemon_color_id": 2,
+        "name": "Blau"
+    },
+    {
+        "id": 16,
+        "language_id": 7,
+        "pokemon_color_id": 2,
+        "name": "Azul"
+    },
+    {
+        "id": 17,
+        "language_id": 8,
+        "pokemon_color_id": 2,
+        "name": "Blu"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "pokemon_color_id": 2,
+        "name": "Blue"
+    },
+    {
+        "id": 19,
+        "language_id": 11,
+        "pokemon_color_id": 2,
+        "name": "青色"
+    },
+    {
+        "id": 20,
+        "language_id": 12,
+        "pokemon_color_id": 2,
+        "name": "蓝色"
+    },
+    {
+        "id": 21,
+        "language_id": 1,
+        "pokemon_color_id": 3,
+        "name": "ちゃいろ"
+    },
+    {
+        "id": 22,
+        "language_id": 3,
+        "pokemon_color_id": 3,
+        "name": "갈색"
+    },
+    {
+        "id": 23,
+        "language_id": 4,
+        "pokemon_color_id": 3,
+        "name": "褐色"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "pokemon_color_id": 3,
+        "name": "Brun"
+    },
+    {
+        "id": 25,
+        "language_id": 6,
+        "pokemon_color_id": 3,
+        "name": "Braun"
+    },
+    {
+        "id": 26,
+        "language_id": 7,
+        "pokemon_color_id": 3,
+        "name": "Marrón"
+    },
+    {
+        "id": 27,
+        "language_id": 8,
+        "pokemon_color_id": 3,
+        "name": "Marrone"
+    },
+    {
+        "id": 28,
+        "language_id": 9,
+        "pokemon_color_id": 3,
+        "name": "Brown"
+    },
+    {
+        "id": 29,
+        "language_id": 11,
+        "pokemon_color_id": 3,
+        "name": "茶色"
+    },
+    {
+        "id": 30,
+        "language_id": 12,
+        "pokemon_color_id": 3,
+        "name": "褐色"
+    },
+    {
+        "id": 31,
+        "language_id": 1,
+        "pokemon_color_id": 4,
+        "name": "はいいろ"
+    },
+    {
+        "id": 32,
+        "language_id": 3,
+        "pokemon_color_id": 4,
+        "name": "회색"
+    },
+    {
+        "id": 33,
+        "language_id": 4,
+        "pokemon_color_id": 4,
+        "name": "灰色"
+    },
+    {
+        "id": 34,
+        "language_id": 5,
+        "pokemon_color_id": 4,
+        "name": "Gris"
+    },
+    {
+        "id": 35,
+        "language_id": 6,
+        "pokemon_color_id": 4,
+        "name": "Grau"
+    },
+    {
+        "id": 36,
+        "language_id": 7,
+        "pokemon_color_id": 4,
+        "name": "Gris"
+    },
+    {
+        "id": 37,
+        "language_id": 8,
+        "pokemon_color_id": 4,
+        "name": "Grigio"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "pokemon_color_id": 4,
+        "name": "Gray"
+    },
+    {
+        "id": 39,
+        "language_id": 11,
+        "pokemon_color_id": 4,
+        "name": "灰色"
+    },
+    {
+        "id": 40,
+        "language_id": 12,
+        "pokemon_color_id": 4,
+        "name": "灰色"
+    },
+    {
+        "id": 41,
+        "language_id": 1,
+        "pokemon_color_id": 5,
+        "name": "みどりいろ"
+    },
+    {
+        "id": 42,
+        "language_id": 3,
+        "pokemon_color_id": 5,
+        "name": "초록"
+    },
+    {
+        "id": 43,
+        "language_id": 4,
+        "pokemon_color_id": 5,
+        "name": "綠色"
+    },
+    {
+        "id": 44,
+        "language_id": 5,
+        "pokemon_color_id": 5,
+        "name": "Vert"
+    },
+    {
+        "id": 45,
+        "language_id": 6,
+        "pokemon_color_id": 5,
+        "name": "Grün"
+    },
+    {
+        "id": 46,
+        "language_id": 7,
+        "pokemon_color_id": 5,
+        "name": "Verde"
+    },
+    {
+        "id": 47,
+        "language_id": 8,
+        "pokemon_color_id": 5,
+        "name": "Verde"
+    },
+    {
+        "id": 48,
+        "language_id": 9,
+        "pokemon_color_id": 5,
+        "name": "Green"
+    },
+    {
+        "id": 49,
+        "language_id": 11,
+        "pokemon_color_id": 5,
+        "name": "緑色"
+    },
+    {
+        "id": 50,
+        "language_id": 12,
+        "pokemon_color_id": 5,
+        "name": "绿色"
+    },
+    {
+        "id": 51,
+        "language_id": 1,
+        "pokemon_color_id": 6,
+        "name": "ももいろ"
+    },
+    {
+        "id": 52,
+        "language_id": 3,
+        "pokemon_color_id": 6,
+        "name": "담홍"
+    },
+    {
+        "id": 53,
+        "language_id": 4,
+        "pokemon_color_id": 6,
+        "name": "粉紅色"
+    },
+    {
+        "id": 54,
+        "language_id": 5,
+        "pokemon_color_id": 6,
+        "name": "Rose"
+    },
+    {
+        "id": 55,
+        "language_id": 6,
+        "pokemon_color_id": 6,
+        "name": "Rosa"
+    },
+    {
+        "id": 56,
+        "language_id": 7,
+        "pokemon_color_id": 6,
+        "name": "Rosa"
+    },
+    {
+        "id": 57,
+        "language_id": 8,
+        "pokemon_color_id": 6,
+        "name": "Rosa"
+    },
+    {
+        "id": 58,
+        "language_id": 9,
+        "pokemon_color_id": 6,
+        "name": "Pink"
+    },
+    {
+        "id": 59,
+        "language_id": 11,
+        "pokemon_color_id": 6,
+        "name": "桃色"
+    },
+    {
+        "id": 60,
+        "language_id": 12,
+        "pokemon_color_id": 6,
+        "name": "粉红色"
+    },
+    {
+        "id": 61,
+        "language_id": 1,
+        "pokemon_color_id": 7,
+        "name": "むらさきいろ"
+    },
+    {
+        "id": 62,
+        "language_id": 3,
+        "pokemon_color_id": 7,
+        "name": "보라"
+    },
+    {
+        "id": 63,
+        "language_id": 4,
+        "pokemon_color_id": 7,
+        "name": "紫色"
+    },
+    {
+        "id": 64,
+        "language_id": 5,
+        "pokemon_color_id": 7,
+        "name": "Violet"
+    },
+    {
+        "id": 65,
+        "language_id": 6,
+        "pokemon_color_id": 7,
+        "name": "Violett"
+    },
+    {
+        "id": 66,
+        "language_id": 7,
+        "pokemon_color_id": 7,
+        "name": "Morado"
+    },
+    {
+        "id": 67,
+        "language_id": 8,
+        "pokemon_color_id": 7,
+        "name": "Viola"
+    },
+    {
+        "id": 68,
+        "language_id": 9,
+        "pokemon_color_id": 7,
+        "name": "Purple"
+    },
+    {
+        "id": 69,
+        "language_id": 11,
+        "pokemon_color_id": 7,
+        "name": "紫色"
+    },
+    {
+        "id": 70,
+        "language_id": 12,
+        "pokemon_color_id": 7,
+        "name": "紫色"
+    },
+    {
+        "id": 71,
+        "language_id": 1,
+        "pokemon_color_id": 8,
+        "name": "あかいろ"
+    },
+    {
+        "id": 72,
+        "language_id": 3,
+        "pokemon_color_id": 8,
+        "name": "빨강"
+    },
+    {
+        "id": 73,
+        "language_id": 4,
+        "pokemon_color_id": 8,
+        "name": "紅色"
+    },
+    {
+        "id": 74,
+        "language_id": 5,
+        "pokemon_color_id": 8,
+        "name": "Rouge"
+    },
+    {
+        "id": 75,
+        "language_id": 6,
+        "pokemon_color_id": 8,
+        "name": "Rot"
+    },
+    {
+        "id": 76,
+        "language_id": 7,
+        "pokemon_color_id": 8,
+        "name": "Rojo"
+    },
+    {
+        "id": 77,
+        "language_id": 8,
+        "pokemon_color_id": 8,
+        "name": "Rosso"
+    },
+    {
+        "id": 78,
+        "language_id": 9,
+        "pokemon_color_id": 8,
+        "name": "Red"
+    },
+    {
+        "id": 79,
+        "language_id": 11,
+        "pokemon_color_id": 8,
+        "name": "赤色"
+    },
+    {
+        "id": 80,
+        "language_id": 12,
+        "pokemon_color_id": 8,
+        "name": "红色"
+    },
+    {
+        "id": 81,
+        "language_id": 1,
+        "pokemon_color_id": 9,
+        "name": "しろいろ"
+    },
+    {
+        "id": 82,
+        "language_id": 3,
+        "pokemon_color_id": 9,
+        "name": "하양"
+    },
+    {
+        "id": 83,
+        "language_id": 4,
+        "pokemon_color_id": 9,
+        "name": "白色"
+    },
+    {
+        "id": 84,
+        "language_id": 5,
+        "pokemon_color_id": 9,
+        "name": "Blanc"
+    },
+    {
+        "id": 85,
+        "language_id": 6,
+        "pokemon_color_id": 9,
+        "name": "Weiß"
+    },
+    {
+        "id": 86,
+        "language_id": 7,
+        "pokemon_color_id": 9,
+        "name": "Blanco"
+    },
+    {
+        "id": 87,
+        "language_id": 8,
+        "pokemon_color_id": 9,
+        "name": "Bianco"
+    },
+    {
+        "id": 88,
+        "language_id": 9,
+        "pokemon_color_id": 9,
+        "name": "White"
+    },
+    {
+        "id": 89,
+        "language_id": 11,
+        "pokemon_color_id": 9,
+        "name": "白色"
+    },
+    {
+        "id": 90,
+        "language_id": 12,
+        "pokemon_color_id": 9,
+        "name": "白色"
+    },
+    {
+        "id": 91,
+        "language_id": 1,
+        "pokemon_color_id": 10,
+        "name": "きいろ"
+    },
+    {
+        "id": 92,
+        "language_id": 3,
+        "pokemon_color_id": 10,
+        "name": "노랑"
+    },
+    {
+        "id": 93,
+        "language_id": 4,
+        "pokemon_color_id": 10,
+        "name": "黃色"
+    },
+    {
+        "id": 94,
+        "language_id": 5,
+        "pokemon_color_id": 10,
+        "name": "Jaune"
+    },
+    {
+        "id": 95,
+        "language_id": 6,
+        "pokemon_color_id": 10,
+        "name": "Gelb"
+    },
+    {
+        "id": 96,
+        "language_id": 7,
+        "pokemon_color_id": 10,
+        "name": "Amarillo"
+    },
+    {
+        "id": 97,
+        "language_id": 8,
+        "pokemon_color_id": 10,
+        "name": "Giallo"
+    },
+    {
+        "id": 98,
+        "language_id": 9,
+        "pokemon_color_id": 10,
+        "name": "Yellow"
+    },
+    {
+        "id": 99,
+        "language_id": 11,
+        "pokemon_color_id": 10,
+        "name": "黄色"
+    },
+    {
+        "id": 100,
+        "language_id": 12,
+        "pokemon_color_id": 10,
+        "name": "黄色"
+    }
+]

@@ -1,0 +1,1802 @@
+[
+    {
+        "id": 1,
+        "description": "たべるのが　だいすき",
+        "characteristic_id": 1,
+        "language_id": 1
+    },
+    {
+        "id": 2,
+        "description": "먹는 것을 제일 좋아함",
+        "characteristic_id": 1,
+        "language_id": 3
+    },
+    {
+        "id": 3,
+        "description": "非常喜歡吃東西",
+        "characteristic_id": 1,
+        "language_id": 4
+    },
+    {
+        "id": 4,
+        "description": "Il adore manger",
+        "characteristic_id": 1,
+        "language_id": 5
+    },
+    {
+        "id": 5,
+        "description": "Liebt es zu essen",
+        "characteristic_id": 1,
+        "language_id": 6
+    },
+    {
+        "id": 6,
+        "description": "Le encanta comer",
+        "characteristic_id": 1,
+        "language_id": 7
+    },
+    {
+        "id": 7,
+        "description": "Adora mangiare",
+        "characteristic_id": 1,
+        "language_id": 8
+    },
+    {
+        "id": 8,
+        "description": "Loves to eat",
+        "characteristic_id": 1,
+        "language_id": 9
+    },
+    {
+        "id": 9,
+        "description": "食べるのが　大好き",
+        "characteristic_id": 1,
+        "language_id": 11
+    },
+    {
+        "id": 10,
+        "description": "非常喜欢吃东西",
+        "characteristic_id": 1,
+        "language_id": 12
+    },
+    {
+        "id": 11,
+        "description": "ちからが　じまん",
+        "characteristic_id": 2,
+        "language_id": 1
+    },
+    {
+        "id": 12,
+        "description": "힘자랑이 특기임",
+        "characteristic_id": 2,
+        "language_id": 3
+    },
+    {
+        "id": 13,
+        "description": "以力氣大為傲",
+        "characteristic_id": 2,
+        "language_id": 4
+    },
+    {
+        "id": 14,
+        "description": "Il est fier de sa puissance",
+        "characteristic_id": 2,
+        "language_id": 5
+    },
+    {
+        "id": 15,
+        "description": "Ist stolz auf seine Stärke",
+        "characteristic_id": 2,
+        "language_id": 6
+    },
+    {
+        "id": 16,
+        "description": "Se enorgullece de su fuerza",
+        "characteristic_id": 2,
+        "language_id": 7
+    },
+    {
+        "id": 17,
+        "description": "La forza è il suo vanto",
+        "characteristic_id": 2,
+        "language_id": 8
+    },
+    {
+        "id": 18,
+        "description": "Proud of its power",
+        "characteristic_id": 2,
+        "language_id": 9
+    },
+    {
+        "id": 19,
+        "description": "力が　自慢",
+        "characteristic_id": 2,
+        "language_id": 11
+    },
+    {
+        "id": 20,
+        "description": "以力气大为傲",
+        "characteristic_id": 2,
+        "language_id": 12
+    },
+    {
+        "id": 21,
+        "description": "からだが　じょうぶ",
+        "characteristic_id": 3,
+        "language_id": 1
+    },
+    {
+        "id": 22,
+        "description": "몸이 튼튼함",
+        "characteristic_id": 3,
+        "language_id": 3
+    },
+    {
+        "id": 23,
+        "description": "身體強壯",
+        "characteristic_id": 3,
+        "language_id": 4
+    },
+    {
+        "id": 24,
+        "description": "Il a un corps robuste",
+        "characteristic_id": 3,
+        "language_id": 5
+    },
+    {
+        "id": 25,
+        "description": "Hat einen robusten Körper",
+        "characteristic_id": 3,
+        "language_id": 6
+    },
+    {
+        "id": 26,
+        "description": "Se caracteriza por su cuerpo resistente",
+        "characteristic_id": 3,
+        "language_id": 7
+    },
+    {
+        "id": 27,
+        "description": "Ha un corpo robusto",
+        "characteristic_id": 3,
+        "language_id": 8
+    },
+    {
+        "id": 28,
+        "description": "Sturdy body",
+        "characteristic_id": 3,
+        "language_id": 9
+    },
+    {
+        "id": 29,
+        "description": "体が　丈夫",
+        "characteristic_id": 3,
+        "language_id": 11
+    },
+    {
+        "id": 30,
+        "description": "身体强壮",
+        "characteristic_id": 3,
+        "language_id": 12
+    },
+    {
+        "id": 31,
+        "description": "こうきしんが　つよい",
+        "characteristic_id": 4,
+        "language_id": 1
+    },
+    {
+        "id": 32,
+        "description": "호기심이 강함",
+        "characteristic_id": 4,
+        "language_id": 3
+    },
+    {
+        "id": 33,
+        "description": "好奇心強",
+        "characteristic_id": 4,
+        "language_id": 4
+    },
+    {
+        "id": 34,
+        "description": "Il est extrêmement curieux",
+        "characteristic_id": 4,
+        "language_id": 5
+    },
+    {
+        "id": 35,
+        "description": "Ist sehr neugierig",
+        "characteristic_id": 4,
+        "language_id": 6
+    },
+    {
+        "id": 36,
+        "description": "Siente mucha curiosidad por todo",
+        "characteristic_id": 4,
+        "language_id": 7
+    },
+    {
+        "id": 37,
+        "description": "È un grande ficcanaso",
+        "characteristic_id": 4,
+        "language_id": 8
+    },
+    {
+        "id": 38,
+        "description": "Highly curious",
+        "characteristic_id": 4,
+        "language_id": 9
+    },
+    {
+        "id": 39,
+        "description": "好奇心が　強い",
+        "characteristic_id": 4,
+        "language_id": 11
+    },
+    {
+        "id": 40,
+        "description": "好奇心强",
+        "characteristic_id": 4,
+        "language_id": 12
+    },
+    {
+        "id": 41,
+        "description": "きが　つよい",
+        "characteristic_id": 5,
+        "language_id": 1
+    },
+    {
+        "id": 42,
+        "description": "기가 센 성격임",
+        "characteristic_id": 5,
+        "language_id": 3
+    },
+    {
+        "id": 43,
+        "description": "性格強勢",
+        "characteristic_id": 5,
+        "language_id": 4
+    },
+    {
+        "id": 44,
+        "description": "Il est très volontaire",
+        "characteristic_id": 5,
+        "language_id": 5
+    },
+    {
+        "id": 45,
+        "description": "Besitzt einen starken Willen",
+        "characteristic_id": 5,
+        "language_id": 6
+    },
+    {
+        "id": 46,
+        "description": "Se distingue por su gran fuerza de voluntad",
+        "characteristic_id": 5,
+        "language_id": 7
+    },
+    {
+        "id": 47,
+        "description": "Sa il fatto suo",
+        "characteristic_id": 5,
+        "language_id": 8
+    },
+    {
+        "id": 48,
+        "description": "Strong willed",
+        "characteristic_id": 5,
+        "language_id": 9
+    },
+    {
+        "id": 49,
+        "description": "気が　強い",
+        "characteristic_id": 5,
+        "language_id": 11
+    },
+    {
+        "id": 50,
+        "description": "性格强势",
+        "characteristic_id": 5,
+        "language_id": 12
+    },
+    {
+        "id": 51,
+        "description": "かけっこが　すき",
+        "characteristic_id": 6,
+        "language_id": 1
+    },
+    {
+        "id": 52,
+        "description": "달리기를 좋아함",
+        "characteristic_id": 6,
+        "language_id": 3
+    },
+    {
+        "id": 53,
+        "description": "喜歡比誰跑得快",
+        "characteristic_id": 6,
+        "language_id": 4
+    },
+    {
+        "id": 54,
+        "description": "Il aime la vitesse",
+        "characteristic_id": 6,
+        "language_id": 5
+    },
+    {
+        "id": 55,
+        "description": "Ist gerne schnell unterwegs",
+        "characteristic_id": 6,
+        "language_id": 6
+    },
+    {
+        "id": 56,
+        "description": "Le gusta ir muy rápido",
+        "characteristic_id": 6,
+        "language_id": 7
+    },
+    {
+        "id": 57,
+        "description": "Adora andare veloce",
+        "characteristic_id": 6,
+        "language_id": 8
+    },
+    {
+        "id": 58,
+        "description": "Likes to run",
+        "characteristic_id": 6,
+        "language_id": 9
+    },
+    {
+        "id": 59,
+        "description": "駆けっこが　好き",
+        "characteristic_id": 6,
+        "language_id": 11
+    },
+    {
+        "id": 60,
+        "description": "喜欢比谁跑得快",
+        "characteristic_id": 6,
+        "language_id": 12
+    },
+    {
+        "id": 61,
+        "description": "ひるねを　よくする",
+        "characteristic_id": 7,
+        "language_id": 1
+    },
+    {
+        "id": 62,
+        "description": "낮잠을 잘 잠",
+        "characteristic_id": 7,
+        "language_id": 3
+    },
+    {
+        "id": 63,
+        "description": "經常睡午覺",
+        "characteristic_id": 7,
+        "language_id": 4
+    },
+    {
+        "id": 64,
+        "description": "Il s’assoupit souvent",
+        "characteristic_id": 7,
+        "language_id": 5
+    },
+    {
+        "id": 65,
+        "description": "Nickt oft ein",
+        "characteristic_id": 7,
+        "language_id": 6
+    },
+    {
+        "id": 66,
+        "description": "A menudo se duerme",
+        "characteristic_id": 7,
+        "language_id": 7
+    },
+    {
+        "id": 67,
+        "description": "Si addormenta spesso",
+        "characteristic_id": 7,
+        "language_id": 8
+    },
+    {
+        "id": 68,
+        "description": "Takes plenty of siestas",
+        "characteristic_id": 7,
+        "language_id": 9
+    },
+    {
+        "id": 69,
+        "description": "昼寝を　よくする",
+        "characteristic_id": 7,
+        "language_id": 11
+    },
+    {
+        "id": 70,
+        "description": "经常睡午觉",
+        "characteristic_id": 7,
+        "language_id": 12
+    },
+    {
+        "id": 71,
+        "description": "あばれることが　すき",
+        "characteristic_id": 8,
+        "language_id": 1
+    },
+    {
+        "id": 72,
+        "description": "난동부리기를 좋아함",
+        "characteristic_id": 8,
+        "language_id": 3
+    },
+    {
+        "id": 73,
+        "description": "喜歡胡鬧",
+        "characteristic_id": 8,
+        "language_id": 4
+    },
+    {
+        "id": 74,
+        "description": "Il aime se démener",
+        "characteristic_id": 8,
+        "language_id": 5
+    },
+    {
+        "id": 75,
+        "description": "Prügelt sich gern",
+        "characteristic_id": 8,
+        "language_id": 6
+    },
+    {
+        "id": 76,
+        "description": "Le gusta revolverse",
+        "characteristic_id": 8,
+        "language_id": 7
+    },
+    {
+        "id": 77,
+        "description": "Adora dimenarsi",
+        "characteristic_id": 8,
+        "language_id": 8
+    },
+    {
+        "id": 78,
+        "description": "Likes to thrash about",
+        "characteristic_id": 8,
+        "language_id": 9
+    },
+    {
+        "id": 79,
+        "description": "暴れることが　好き",
+        "characteristic_id": 8,
+        "language_id": 11
+    },
+    {
+        "id": 80,
+        "description": "喜欢胡闹",
+        "characteristic_id": 8,
+        "language_id": 12
+    },
+    {
+        "id": 81,
+        "description": "うたれ　づよい",
+        "characteristic_id": 9,
+        "language_id": 1
+    },
+    {
+        "id": 82,
+        "description": "맷집이 강함",
+        "characteristic_id": 9,
+        "language_id": 3
+    },
+    {
+        "id": 83,
+        "description": "抗打能力強",
+        "characteristic_id": 9,
+        "language_id": 4
+    },
+    {
+        "id": 84,
+        "description": "Il sait encaisser les coups",
+        "characteristic_id": 9,
+        "language_id": 5
+    },
+    {
+        "id": 85,
+        "description": "Kann Treffer gut verkraften",
+        "characteristic_id": 9,
+        "language_id": 6
+    },
+    {
+        "id": 86,
+        "description": "Encaja bien los ataques",
+        "characteristic_id": 9,
+        "language_id": 7
+    },
+    {
+        "id": 87,
+        "description": "È forte in attacco",
+        "characteristic_id": 9,
+        "language_id": 8
+    },
+    {
+        "id": 88,
+        "description": "Capable of taking hits",
+        "characteristic_id": 9,
+        "language_id": 9
+    },
+    {
+        "id": 89,
+        "description": "打たれ強い",
+        "characteristic_id": 9,
+        "language_id": 11
+    },
+    {
+        "id": 90,
+        "description": "抗打能力强",
+        "characteristic_id": 9,
+        "language_id": 12
+    },
+    {
+        "id": 91,
+        "description": "イタズラが　すき",
+        "characteristic_id": 10,
+        "language_id": 1
+    },
+    {
+        "id": 92,
+        "description": "장난을 좋아함",
+        "characteristic_id": 10,
+        "language_id": 3
+    },
+    {
+        "id": 93,
+        "description": "喜歡惡作劇",
+        "characteristic_id": 10,
+        "language_id": 4
+    },
+    {
+        "id": 94,
+        "description": "Il est coquin",
+        "characteristic_id": 10,
+        "language_id": 5
+    },
+    {
+        "id": 95,
+        "description": "Ist hinterhältig",
+        "characteristic_id": 10,
+        "language_id": 6
+    },
+    {
+        "id": 96,
+        "description": "Le gusta hacer travesuras",
+        "characteristic_id": 10,
+        "language_id": 7
+    },
+    {
+        "id": 97,
+        "description": "È alquanto vivace",
+        "characteristic_id": 10,
+        "language_id": 8
+    },
+    {
+        "id": 98,
+        "description": "Mischievous",
+        "characteristic_id": 10,
+        "language_id": 9
+    },
+    {
+        "id": 99,
+        "description": "イタズラが　好き",
+        "characteristic_id": 10,
+        "language_id": 11
+    },
+    {
+        "id": 100,
+        "description": "喜欢恶作剧",
+        "characteristic_id": 10,
+        "language_id": 12
+    },
+    {
+        "id": 101,
+        "description": "ちょっぴり　みえっぱり",
+        "characteristic_id": 11,
+        "language_id": 1
+    },
+    {
+        "id": 102,
+        "description": "조금 겉치레를 좋아함",
+        "characteristic_id": 11,
+        "language_id": 3
+    },
+    {
+        "id": 103,
+        "description": "有一點點愛慕虛榮",
+        "characteristic_id": 11,
+        "language_id": 4
+    },
+    {
+        "id": 104,
+        "description": "Il est un peu vaniteux",
+        "characteristic_id": 11,
+        "language_id": 5
+    },
+    {
+        "id": 105,
+        "description": "Ist etwas eitel",
+        "characteristic_id": 11,
+        "language_id": 6
+    },
+    {
+        "id": 106,
+        "description": "Es un poco petulante",
+        "characteristic_id": 11,
+        "language_id": 7
+    },
+    {
+        "id": 107,
+        "description": "È abbastanza superficiale",
+        "characteristic_id": 11,
+        "language_id": 8
+    },
+    {
+        "id": 108,
+        "description": "Somewhat vain",
+        "characteristic_id": 11,
+        "language_id": 9
+    },
+    {
+        "id": 109,
+        "description": "ちょっぴり　みえっぱり",
+        "characteristic_id": 11,
+        "language_id": 11
+    },
+    {
+        "id": 110,
+        "description": "有一点点爱慕虚荣",
+        "characteristic_id": 11,
+        "language_id": 12
+    },
+    {
+        "id": 111,
+        "description": "ものおとに　びんかん",
+        "characteristic_id": 12,
+        "language_id": 1
+    },
+    {
+        "id": 112,
+        "description": "주위 소리에 민감함",
+        "characteristic_id": 12,
+        "language_id": 3
+    },
+    {
+        "id": 113,
+        "description": "對聲音敏感",
+        "characteristic_id": 12,
+        "language_id": 4
+    },
+    {
+        "id": 114,
+        "description": "Il est attentif aux sons",
+        "characteristic_id": 12,
+        "language_id": 5
+    },
+    {
+        "id": 115,
+        "description": "Achtet auf Geräusche",
+        "characteristic_id": 12,
+        "language_id": 6
+    },
+    {
+        "id": 116,
+        "description": "Siempre tiene el oído alerta",
+        "characteristic_id": 12,
+        "language_id": 7
+    },
+    {
+        "id": 117,
+        "description": "Fa attenzione ai suoni",
+        "characteristic_id": 12,
+        "language_id": 8
+    },
+    {
+        "id": 118,
+        "description": "Alert to sounds",
+        "characteristic_id": 12,
+        "language_id": 9
+    },
+    {
+        "id": 119,
+        "description": "物音に　敏感",
+        "characteristic_id": 12,
+        "language_id": 11
+    },
+    {
+        "id": 120,
+        "description": "对声音敏感",
+        "characteristic_id": 12,
+        "language_id": 12
+    },
+    {
+        "id": 121,
+        "description": "いねむりが　おおい",
+        "characteristic_id": 13,
+        "language_id": 1
+    },
+    {
+        "id": 122,
+        "description": "말뚝잠이 많음",
+        "characteristic_id": 13,
+        "language_id": 3
+    },
+    {
+        "id": 123,
+        "description": "常常打瞌睡",
+        "characteristic_id": 13,
+        "language_id": 4
+    },
+    {
+        "id": 124,
+        "description": "Il dort beaucoup",
+        "characteristic_id": 13,
+        "language_id": 5
+    },
+    {
+        "id": 125,
+        "description": "Schläft gern",
+        "characteristic_id": 13,
+        "language_id": 6
+    },
+    {
+        "id": 126,
+        "description": "Duerme mucho",
+        "characteristic_id": 13,
+        "language_id": 7
+    },
+    {
+        "id": 127,
+        "description": "Dorme a lungo",
+        "characteristic_id": 13,
+        "language_id": 8
+    },
+    {
+        "id": 128,
+        "description": "Nods off a lot",
+        "characteristic_id": 13,
+        "language_id": 9
+    },
+    {
+        "id": 129,
+        "description": "居眠りが　多い",
+        "characteristic_id": 13,
+        "language_id": 11
+    },
+    {
+        "id": 130,
+        "description": "常常打瞌睡",
+        "characteristic_id": 13,
+        "language_id": 12
+    },
+    {
+        "id": 131,
+        "description": "ちょっと　おこりっぽい",
+        "characteristic_id": 14,
+        "language_id": 1
+    },
+    {
+        "id": 132,
+        "description": "약간 화를 잘 내는 성미임",
+        "characteristic_id": 14,
+        "language_id": 3
+    },
+    {
+        "id": 133,
+        "description": "有點容易生氣",
+        "characteristic_id": 14,
+        "language_id": 4
+    },
+    {
+        "id": 134,
+        "description": "Il est un peu coléreux",
+        "characteristic_id": 14,
+        "language_id": 5
+    },
+    {
+        "id": 135,
+        "description": "Besitzt Temperament",
+        "characteristic_id": 14,
+        "language_id": 6
+    },
+    {
+        "id": 136,
+        "description": "A veces se enfada",
+        "characteristic_id": 14,
+        "language_id": 7
+    },
+    {
+        "id": 137,
+        "description": "Si arrabbia facilmente",
+        "characteristic_id": 14,
+        "language_id": 8
+    },
+    {
+        "id": 138,
+        "description": "A little quick tempered",
+        "characteristic_id": 14,
+        "language_id": 9
+    },
+    {
+        "id": 139,
+        "description": "ちょっと　怒りっぽい",
+        "characteristic_id": 14,
+        "language_id": 11
+    },
+    {
+        "id": 140,
+        "description": "有点容易生气",
+        "characteristic_id": 14,
+        "language_id": 12
+    },
+    {
+        "id": 141,
+        "description": "ねばり　づよい",
+        "characteristic_id": 15,
+        "language_id": 1
+    },
+    {
+        "id": 142,
+        "description": "끈질김",
+        "characteristic_id": 15,
+        "language_id": 3
+    },
+    {
+        "id": 143,
+        "description": "頑強不屈",
+        "characteristic_id": 15,
+        "language_id": 4
+    },
+    {
+        "id": 144,
+        "description": "Il est très obstiné",
+        "characteristic_id": 15,
+        "language_id": 5
+    },
+    {
+        "id": 145,
+        "description": "Ist äußerst zäh",
+        "characteristic_id": 15,
+        "language_id": 6
+    },
+    {
+        "id": 146,
+        "description": "Es muy persistente",
+        "characteristic_id": 15,
+        "language_id": 7
+    },
+    {
+        "id": 147,
+        "description": "È molto ostinato",
+        "characteristic_id": 15,
+        "language_id": 8
+    },
+    {
+        "id": 148,
+        "description": "Highly persistent",
+        "characteristic_id": 15,
+        "language_id": 9
+    },
+    {
+        "id": 149,
+        "description": "粘り強い",
+        "characteristic_id": 15,
+        "language_id": 11
+    },
+    {
+        "id": 150,
+        "description": "顽强不屈",
+        "characteristic_id": 15,
+        "language_id": 12
+    },
+    {
+        "id": 151,
+        "description": "ぬけめが　ない",
+        "characteristic_id": 16,
+        "language_id": 1
+    },
+    {
+        "id": 152,
+        "description": "빈틈이 없음",
+        "characteristic_id": 16,
+        "language_id": 3
+    },
+    {
+        "id": 153,
+        "description": "做事萬無一失",
+        "characteristic_id": 16,
+        "language_id": 4
+    },
+    {
+        "id": 154,
+        "description": "Il est très astucieux",
+        "characteristic_id": 16,
+        "language_id": 5
+    },
+    {
+        "id": 155,
+        "description": "Ist äußerst gerissen",
+        "characteristic_id": 16,
+        "language_id": 6
+    },
+    {
+        "id": 156,
+        "description": "Es muy sagaz",
+        "characteristic_id": 16,
+        "language_id": 7
+    },
+    {
+        "id": 157,
+        "description": "È estremamente sagace",
+        "characteristic_id": 16,
+        "language_id": 8
+    },
+    {
+        "id": 158,
+        "description": "Thoroughly cunning",
+        "characteristic_id": 16,
+        "language_id": 9
+    },
+    {
+        "id": 159,
+        "description": "抜け目が　ない",
+        "characteristic_id": 16,
+        "language_id": 11
+    },
+    {
+        "id": 160,
+        "description": "做事万无一失",
+        "characteristic_id": 16,
+        "language_id": 12
+    },
+    {
+        "id": 161,
+        "description": "まけんきが　つよい",
+        "characteristic_id": 17,
+        "language_id": 1
+    },
+    {
+        "id": 162,
+        "description": "오기가 센 성격임",
+        "characteristic_id": 17,
+        "language_id": 3
+    },
+    {
+        "id": 163,
+        "description": "爭強好勝",
+        "characteristic_id": 17,
+        "language_id": 4
+    },
+    {
+        "id": 164,
+        "description": "Il a l’esprit rebelle",
+        "characteristic_id": 17,
+        "language_id": 5
+    },
+    {
+        "id": 165,
+        "description": "Ist sehr aufsässig",
+        "characteristic_id": 17,
+        "language_id": 6
+    },
+    {
+        "id": 166,
+        "description": "Es muy insolente",
+        "characteristic_id": 17,
+        "language_id": 7
+    },
+    {
+        "id": 167,
+        "description": "È molto insolente",
+        "characteristic_id": 17,
+        "language_id": 8
+    },
+    {
+        "id": 168,
+        "description": "Strongly defiant",
+        "characteristic_id": 17,
+        "language_id": 9
+    },
+    {
+        "id": 169,
+        "description": "負けん気が　強い",
+        "characteristic_id": 17,
+        "language_id": 11
+    },
+    {
+        "id": 170,
+        "description": "争强好胜",
+        "characteristic_id": 17,
+        "language_id": 12
+    },
+    {
+        "id": 171,
+        "description": "おっちょこちょい",
+        "characteristic_id": 18,
+        "language_id": 1
+    },
+    {
+        "id": 172,
+        "description": "촐랑대는 성격임",
+        "characteristic_id": 18,
+        "language_id": 3
+    },
+    {
+        "id": 173,
+        "description": "冒冒失失",
+        "characteristic_id": 18,
+        "language_id": 4
+    },
+    {
+        "id": 174,
+        "description": "Il est bête et impulsif",
+        "characteristic_id": 18,
+        "language_id": 5
+    },
+    {
+        "id": 175,
+        "description": "Ist ungestüm und einfältig",
+        "characteristic_id": 18,
+        "language_id": 6
+    },
+    {
+        "id": 176,
+        "description": "Es de carácter simple e impetuoso",
+        "characteristic_id": 18,
+        "language_id": 7
+    },
+    {
+        "id": 177,
+        "description": "È irruente e semplice",
+        "characteristic_id": 18,
+        "language_id": 8
+    },
+    {
+        "id": 178,
+        "description": "Impetuous and silly",
+        "characteristic_id": 18,
+        "language_id": 9
+    },
+    {
+        "id": 179,
+        "description": "おっちょこちょい",
+        "characteristic_id": 18,
+        "language_id": 11
+    },
+    {
+        "id": 180,
+        "description": "冒冒失失",
+        "characteristic_id": 18,
+        "language_id": 12
+    },
+    {
+        "id": 181,
+        "description": "ものを　よく　ちらかす",
+        "characteristic_id": 19,
+        "language_id": 1
+    },
+    {
+        "id": 182,
+        "description": "물건을 잘 어지름",
+        "characteristic_id": 19,
+        "language_id": 3
+    },
+    {
+        "id": 183,
+        "description": "經常亂扔東西",
+        "characteristic_id": 19,
+        "language_id": 4
+    },
+    {
+        "id": 184,
+        "description": "Il éparpille souvent les choses",
+        "characteristic_id": 19,
+        "language_id": 5
+    },
+    {
+        "id": 185,
+        "description": "Macht oft Unordnung",
+        "characteristic_id": 19,
+        "language_id": 6
+    },
+    {
+        "id": 186,
+        "description": "Suele desordenar cosas",
+        "characteristic_id": 19,
+        "language_id": 7
+    },
+    {
+        "id": 187,
+        "description": "Lascia cose in giro",
+        "characteristic_id": 19,
+        "language_id": 8
+    },
+    {
+        "id": 188,
+        "description": "Scatters things often",
+        "characteristic_id": 19,
+        "language_id": 9
+    },
+    {
+        "id": 189,
+        "description": "ものを　よく　散らかす",
+        "characteristic_id": 19,
+        "language_id": 11
+    },
+    {
+        "id": 190,
+        "description": "经常乱扔东西",
+        "characteristic_id": 19,
+        "language_id": 12
+    },
+    {
+        "id": 191,
+        "description": "ケンカを　するのが　すき",
+        "characteristic_id": 20,
+        "language_id": 1
+    },
+    {
+        "id": 192,
+        "description": "싸움을 좋아함",
+        "characteristic_id": 20,
+        "language_id": 3
+    },
+    {
+        "id": 193,
+        "description": "喜歡打架",
+        "characteristic_id": 20,
+        "language_id": 4
+    },
+    {
+        "id": 194,
+        "description": "Il aime combattre",
+        "characteristic_id": 20,
+        "language_id": 5
+    },
+    {
+        "id": 195,
+        "description": "Liebt Kämpfe",
+        "characteristic_id": 20,
+        "language_id": 6
+    },
+    {
+        "id": 196,
+        "description": "Le gusta luchar",
+        "characteristic_id": 20,
+        "language_id": 7
+    },
+    {
+        "id": 197,
+        "description": "Adora lottare",
+        "characteristic_id": 20,
+        "language_id": 8
+    },
+    {
+        "id": 198,
+        "description": "Likes to fight",
+        "characteristic_id": 20,
+        "language_id": 9
+    },
+    {
+        "id": 199,
+        "description": "ケンカを　するのが　好き",
+        "characteristic_id": 20,
+        "language_id": 11
+    },
+    {
+        "id": 200,
+        "description": "喜欢打架",
+        "characteristic_id": 20,
+        "language_id": 12
+    },
+    {
+        "id": 201,
+        "description": "しんぼう　づよい",
+        "characteristic_id": 21,
+        "language_id": 1
+    },
+    {
+        "id": 202,
+        "description": "인내심이 강함",
+        "characteristic_id": 21,
+        "language_id": 3
+    },
+    {
+        "id": 203,
+        "description": "能吃苦耐勞",
+        "characteristic_id": 21,
+        "language_id": 4
+    },
+    {
+        "id": 204,
+        "description": "Il a une bonne endurance",
+        "characteristic_id": 21,
+        "language_id": 5
+    },
+    {
+        "id": 205,
+        "description": "Hat eine gute Ausdauer",
+        "characteristic_id": 21,
+        "language_id": 6
+    },
+    {
+        "id": 206,
+        "description": "Se caracteriza por ser muy resistente",
+        "characteristic_id": 21,
+        "language_id": 7
+    },
+    {
+        "id": 207,
+        "description": "È molto paziente",
+        "characteristic_id": 21,
+        "language_id": 8
+    },
+    {
+        "id": 208,
+        "description": "Good endurance",
+        "characteristic_id": 21,
+        "language_id": 9
+    },
+    {
+        "id": 209,
+        "description": "辛抱強い",
+        "characteristic_id": 21,
+        "language_id": 11
+    },
+    {
+        "id": 210,
+        "description": "能吃苦耐劳",
+        "characteristic_id": 21,
+        "language_id": 12
+    },
+    {
+        "id": 211,
+        "description": "かんがえごとが　おおい",
+        "characteristic_id": 22,
+        "language_id": 1
+    },
+    {
+        "id": 212,
+        "description": "걱정거리가 많음",
+        "characteristic_id": 22,
+        "language_id": 3
+    },
+    {
+        "id": 213,
+        "description": "經常思考",
+        "characteristic_id": 22,
+        "language_id": 4
+    },
+    {
+        "id": 214,
+        "description": "Il est souvent dans la lune",
+        "characteristic_id": 22,
+        "language_id": 5
+    },
+    {
+        "id": 215,
+        "description": "Ist oft in Gedanken",
+        "characteristic_id": 22,
+        "language_id": 6
+    },
+    {
+        "id": 216,
+        "description": "A menudo está en Babia",
+        "characteristic_id": 22,
+        "language_id": 7
+    },
+    {
+        "id": 217,
+        "description": "Si perde nel suo mondo",
+        "characteristic_id": 22,
+        "language_id": 8
+    },
+    {
+        "id": 218,
+        "description": "Often lost in thought",
+        "characteristic_id": 22,
+        "language_id": 9
+    },
+    {
+        "id": 219,
+        "description": "考え事が　多い",
+        "characteristic_id": 22,
+        "language_id": 11
+    },
+    {
+        "id": 220,
+        "description": "经常思考",
+        "characteristic_id": 22,
+        "language_id": 12
+    },
+    {
+        "id": 221,
+        "description": "まけずぎらい",
+        "characteristic_id": 23,
+        "language_id": 1
+    },
+    {
+        "id": 222,
+        "description": "지기 싫어함",
+        "characteristic_id": 23,
+        "language_id": 3
+    },
+    {
+        "id": 223,
+        "description": "不服輸",
+        "characteristic_id": 23,
+        "language_id": 4
+    },
+    {
+        "id": 224,
+        "description": "Il a horreur de perdre",
+        "characteristic_id": 23,
+        "language_id": 5
+    },
+    {
+        "id": 225,
+        "description": "Hasst Niederlagen",
+        "characteristic_id": 23,
+        "language_id": 6
+    },
+    {
+        "id": 226,
+        "description": "Odia perder",
+        "characteristic_id": 23,
+        "language_id": 7
+    },
+    {
+        "id": 227,
+        "description": "Non sopporta perdere",
+        "characteristic_id": 23,
+        "language_id": 8
+    },
+    {
+        "id": 228,
+        "description": "Hates to lose",
+        "characteristic_id": 23,
+        "language_id": 9
+    },
+    {
+        "id": 229,
+        "description": "負けず嫌い",
+        "characteristic_id": 23,
+        "language_id": 11
+    },
+    {
+        "id": 230,
+        "description": "不服输",
+        "characteristic_id": 23,
+        "language_id": 12
+    },
+    {
+        "id": 231,
+        "description": "すこし　おちょうしもの",
+        "characteristic_id": 24,
+        "language_id": 1
+    },
+    {
+        "id": 232,
+        "description": "약간 우쭐쟁이임",
+        "characteristic_id": 24,
+        "language_id": 3
+    },
+    {
+        "id": 233,
+        "description": "有點容易得意忘形",
+        "characteristic_id": 24,
+        "language_id": 4
+    },
+    {
+        "id": 234,
+        "description": "Il aime faire le pitre",
+        "characteristic_id": 24,
+        "language_id": 5
+    },
+    {
+        "id": 235,
+        "description": "Ist ein bisschen albern",
+        "characteristic_id": 24,
+        "language_id": 6
+    },
+    {
+        "id": 236,
+        "description": "Le encanta hacer payasadas",
+        "characteristic_id": 24,
+        "language_id": 7
+    },
+    {
+        "id": 237,
+        "description": "È una specie di buffone",
+        "characteristic_id": 24,
+        "language_id": 8
+    },
+    {
+        "id": 238,
+        "description": "Somewhat of a clown",
+        "characteristic_id": 24,
+        "language_id": 9
+    },
+    {
+        "id": 239,
+        "description": "すこし　お調子者",
+        "characteristic_id": 24,
+        "language_id": 11
+    },
+    {
+        "id": 240,
+        "description": "有点容易得意忘形",
+        "characteristic_id": 24,
+        "language_id": 12
+    },
+    {
+        "id": 241,
+        "description": "のんびりするのが　すき",
+        "characteristic_id": 25,
+        "language_id": 1
+    },
+    {
+        "id": 242,
+        "description": "유유자적함을 좋아함",
+        "characteristic_id": 25,
+        "language_id": 3
+    },
+    {
+        "id": 243,
+        "description": "喜歡悠然自在",
+        "characteristic_id": 25,
+        "language_id": 4
+    },
+    {
+        "id": 244,
+        "description": "Il aime se détendre",
+        "characteristic_id": 25,
+        "language_id": 5
+    },
+    {
+        "id": 245,
+        "description": "Mag es, sich zu entspannen",
+        "characteristic_id": 25,
+        "language_id": 6
+    },
+    {
+        "id": 246,
+        "description": "Le gusta relajarse",
+        "characteristic_id": 25,
+        "language_id": 7
+    },
+    {
+        "id": 247,
+        "description": "Adora rilassarsi",
+        "characteristic_id": 25,
+        "language_id": 8
+    },
+    {
+        "id": 248,
+        "description": "Likes to relax",
+        "characteristic_id": 25,
+        "language_id": 9
+    },
+    {
+        "id": 249,
+        "description": "のんびりするのが　好き",
+        "characteristic_id": 25,
+        "language_id": 11
+    },
+    {
+        "id": 250,
+        "description": "喜欢悠然自在",
+        "characteristic_id": 25,
+        "language_id": 12
+    },
+    {
+        "id": 251,
+        "description": "ちのけが　おおい",
+        "characteristic_id": 26,
+        "language_id": 1
+    },
+    {
+        "id": 252,
+        "description": "혈기가 왕성함",
+        "characteristic_id": 26,
+        "language_id": 3
+    },
+    {
+        "id": 253,
+        "description": "血氣方剛",
+        "characteristic_id": 26,
+        "language_id": 4
+    },
+    {
+        "id": 254,
+        "description": "Il s’emporte facilement",
+        "characteristic_id": 26,
+        "language_id": 5
+    },
+    {
+        "id": 255,
+        "description": "Ist impulsiv",
+        "characteristic_id": 26,
+        "language_id": 6
+    },
+    {
+        "id": 256,
+        "description": "Tiene mal genio",
+        "characteristic_id": 26,
+        "language_id": 7
+    },
+    {
+        "id": 257,
+        "description": "È facilmente irritabile",
+        "characteristic_id": 26,
+        "language_id": 8
+    },
+    {
+        "id": 258,
+        "description": "Quick tempered",
+        "characteristic_id": 26,
+        "language_id": 9
+    },
+    {
+        "id": 259,
+        "description": "血の気が　多い",
+        "characteristic_id": 26,
+        "language_id": 11
+    },
+    {
+        "id": 260,
+        "description": "血气方刚",
+        "characteristic_id": 26,
+        "language_id": 12
+    },
+    {
+        "id": 261,
+        "description": "がまん　づよい",
+        "characteristic_id": 27,
+        "language_id": 1
+    },
+    {
+        "id": 262,
+        "description": "잘 참음",
+        "characteristic_id": 27,
+        "language_id": 3
+    },
+    {
+        "id": 263,
+        "description": "善於忍耐",
+        "characteristic_id": 27,
+        "language_id": 4
+    },
+    {
+        "id": 264,
+        "description": "Il est persévérant",
+        "characteristic_id": 27,
+        "language_id": 5
+    },
+    {
+        "id": 265,
+        "description": "Ist beharrlich",
+        "characteristic_id": 27,
+        "language_id": 6
+    },
+    {
+        "id": 266,
+        "description": "Es muy perseverante",
+        "characteristic_id": 27,
+        "language_id": 7
+    },
+    {
+        "id": 267,
+        "description": "È molto tenace",
+        "characteristic_id": 27,
+        "language_id": 8
+    },
+    {
+        "id": 268,
+        "description": "Good perseverance",
+        "characteristic_id": 27,
+        "language_id": 9
+    },
+    {
+        "id": 269,
+        "description": "我慢強い",
+        "characteristic_id": 27,
+        "language_id": 11
+    },
+    {
+        "id": 270,
+        "description": "善于忍耐",
+        "characteristic_id": 27,
+        "language_id": 12
+    },
+    {
+        "id": 271,
+        "description": "とても　きちょうめん",
+        "characteristic_id": 28,
+        "language_id": 1
+    },
+    {
+        "id": 272,
+        "description": "매우 꼼꼼함",
+        "characteristic_id": 28,
+        "language_id": 3
+    },
+    {
+        "id": 273,
+        "description": "一絲不苟",
+        "characteristic_id": 28,
+        "language_id": 4
+    },
+    {
+        "id": 274,
+        "description": "Il est très particulier",
+        "characteristic_id": 28,
+        "language_id": 5
+    },
+    {
+        "id": 275,
+        "description": "Ist sehr pedantisch",
+        "characteristic_id": 28,
+        "language_id": 6
+    },
+    {
+        "id": 276,
+        "description": "Es muy tiquismiquis",
+        "characteristic_id": 28,
+        "language_id": 7
+    },
+    {
+        "id": 277,
+        "description": "È molto esigente",
+        "characteristic_id": 28,
+        "language_id": 8
+    },
+    {
+        "id": 278,
+        "description": "Very finicky",
+        "characteristic_id": 28,
+        "language_id": 9
+    },
+    {
+        "id": 279,
+        "description": "とても　きちょうめん",
+        "characteristic_id": 28,
+        "language_id": 11
+    },
+    {
+        "id": 280,
+        "description": "一丝不苟",
+        "characteristic_id": 28,
+        "language_id": 12
+    },
+    {
+        "id": 281,
+        "description": "ちょっぴり　ごうじょう",
+        "characteristic_id": 29,
+        "language_id": 1
+    },
+    {
+        "id": 282,
+        "description": "조금 고집통이임",
+        "characteristic_id": 29,
+        "language_id": 3
+    },
+    {
+        "id": 283,
+        "description": "有一點點固執",
+        "characteristic_id": 29,
+        "language_id": 4
+    },
+    {
+        "id": 284,
+        "description": "Il est assez entêté",
+        "characteristic_id": 29,
+        "language_id": 5
+    },
+    {
+        "id": 285,
+        "description": "Ist dickköpfig",
+        "characteristic_id": 29,
+        "language_id": 6
+    },
+    {
+        "id": 286,
+        "description": "Es un poco cabezota",
+        "characteristic_id": 29,
+        "language_id": 7
+    },
+    {
+        "id": 287,
+        "description": "È un po’ testardo",
+        "characteristic_id": 29,
+        "language_id": 8
+    },
+    {
+        "id": 288,
+        "description": "Somewhat stubborn",
+        "characteristic_id": 29,
+        "language_id": 9
+    },
+    {
+        "id": 289,
+        "description": "ちょっぴり　強情",
+        "characteristic_id": 29,
+        "language_id": 11
+    },
+    {
+        "id": 290,
+        "description": "有一点点固执",
+        "characteristic_id": 29,
+        "language_id": 12
+    },
+    {
+        "id": 291,
+        "description": "にげるのが　はやい",
+        "characteristic_id": 30,
+        "language_id": 1
+    },
+    {
+        "id": 292,
+        "description": "도망에는 선수임",
+        "characteristic_id": 30,
+        "language_id": 3
+    },
+    {
+        "id": 293,
+        "description": "逃得快",
+        "characteristic_id": 30,
+        "language_id": 4
+    },
+    {
+        "id": 294,
+        "description": "Il fuit rapidement",
+        "characteristic_id": 30,
+        "language_id": 5
+    },
+    {
+        "id": 295,
+        "description": "Flüchtet schnell",
+        "characteristic_id": 30,
+        "language_id": 6
+    },
+    {
+        "id": 296,
+        "description": "Huye rápido",
+        "characteristic_id": 30,
+        "language_id": 7
+    },
+    {
+        "id": 297,
+        "description": "Sa fuggire velocemente",
+        "characteristic_id": 30,
+        "language_id": 8
+    },
+    {
+        "id": 298,
+        "description": "Quick to flee",
+        "characteristic_id": 30,
+        "language_id": 9
+    },
+    {
+        "id": 299,
+        "description": "逃げるのが　はやい",
+        "characteristic_id": 30,
+        "language_id": 11
+    },
+    {
+        "id": 300,
+        "description": "逃得快",
+        "characteristic_id": 30,
+        "language_id": 12
+    }
+]

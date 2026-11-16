@@ -1,0 +1,158 @@
+[
+    {
+        "id": 1,
+        "description": "Appris lorsqu’un Pokémon atteint un certain niveau.",
+        "language_id": 5,
+        "move_learn_method_id": 1
+    },
+    {
+        "id": 2,
+        "description": "Wird gelernt, wenn ein Pokémon ein bestimmtes Level erreicht.",
+        "language_id": 6,
+        "move_learn_method_id": 1
+    },
+    {
+        "id": 3,
+        "description": "Se aprende cuando un pokemon alcanza un cierto nivel.",
+        "language_id": 7,
+        "move_learn_method_id": 1
+    },
+    {
+        "id": 4,
+        "description": "Learned when a Pokémon reaches a certain level.",
+        "language_id": 9,
+        "move_learn_method_id": 1
+    },
+    {
+        "id": 5,
+        "description": "Apparaît à l’éclosion d’un œuf de Pokémon, si le père connaît ce mouvement.",
+        "language_id": 5,
+        "move_learn_method_id": 2
+    },
+    {
+        "id": 6,
+        "description": "Erscheint bei einem frisch geschlüpften Pokémon, wenn der Vater die selbe Fähigkeit hatte.",
+        "language_id": 6,
+        "move_learn_method_id": 2
+    },
+    {
+        "id": 7,
+        "description": "Aparece en un Pokémon recién nacido, si el padre tuvo el mismo movimiento.",
+        "language_id": 7,
+        "move_learn_method_id": 2
+    },
+    {
+        "id": 8,
+        "description": "Appears on a newly-hatched Pokémon, if the father had the same move.",
+        "language_id": 9,
+        "move_learn_method_id": 2
+    },
+    {
+        "id": 9,
+        "description": "Enseigné par un PNJ",
+        "language_id": 5,
+        "move_learn_method_id": 3
+    },
+    {
+        "id": 10,
+        "description": "Kann jederzeit von einem NPC erlernt werden.",
+        "language_id": 6,
+        "move_learn_method_id": 3
+    },
+    {
+        "id": 11,
+        "description": " Puede ser enseñado en cualquier momento por un NPC.",
+        "language_id": 7,
+        "move_learn_method_id": 3
+    },
+    {
+        "id": 12,
+        "description": "Can be taught at any time by an NPC.",
+        "language_id": 9,
+        "move_learn_method_id": 3
+    },
+    {
+        "id": 13,
+        "description": "Peut être appris n’importe quand par une CT ou une CS.",
+        "language_id": 5,
+        "move_learn_method_id": 4
+    },
+    {
+        "id": 14,
+        "description": "Kann jederzeit durch das benutzen eines TM oder VM erlernt werden.",
+        "language_id": 6,
+        "move_learn_method_id": 4
+    },
+    {
+        "id": 15,
+        "description": "Se puede enseñar en cualquier momento usando una MT o MO.",
+        "language_id": 7,
+        "move_learn_method_id": 4
+    },
+    {
+        "id": 16,
+        "description": "Can be taught at any time by using a TM or HM.",
+        "language_id": 9,
+        "move_learn_method_id": 4
+    },
+    {
+        "id": 17,
+        "description": "Wird gelernt, wenn ein Pikachu dabei hilft den Premium-Cup in der Kategorie Meisterball ohne unterbrechung zu besiegen.  Es muss in jedem Kampf teilnehmen.",
+        "language_id": 6,
+        "move_learn_method_id": 5
+    },
+    {
+        "id": 18,
+        "description": "Learned when a non-rental Pikachu helps beat Prime Cup Master Ball R-2.  It must participate in every battle, and you must win with no continues.",
+        "language_id": 9,
+        "move_learn_method_id": 5
+    },
+    {
+        "id": 19,
+        "description": "Erscheint bei einem Pichu dessen Mutter einen Kugelblitz trug.  Der Vater darf nicht Ditto sein.",
+        "language_id": 6,
+        "move_learn_method_id": 6
+    },
+    {
+        "id": 20,
+        "description": "Appears on a Pichu whose mother was holding a Light Ball.  The father cannot be Ditto.",
+        "language_id": 9,
+        "move_learn_method_id": 6
+    },
+    {
+        "id": 21,
+        "description": "Appears on a Shadow Pokémon as it becomes increasingly purified.",
+        "language_id": 9,
+        "move_learn_method_id": 7
+    },
+    {
+        "id": 22,
+        "description": "Appears on a Snatched Shadow Pokémon.",
+        "language_id": 9,
+        "move_learn_method_id": 8
+    },
+    {
+        "id": 23,
+        "description": "Appears on a Shadow Pokémon as it becomes increasingly purified.",
+        "language_id": 9,
+        "move_learn_method_id": 9
+    },
+    {
+        "id": 24,
+        "description": "Erscheint, wenn Rotom seine Form wechselt.  Verschwindet wenn Rotom eine andere Form an nimmt. Diese Fähigkeit kann nur durch wechseln der Form erlernt werden.",
+        "language_id": 6,
+        "move_learn_method_id": 10
+    },
+    {
+        "id": 25,
+        "description": "Appears when Rotom or Cosplay Pikachu changes form.  Disappears if the Pokémon becomes another form and this move can only be learned by form change.",
+        "language_id": 9,
+        "move_learn_method_id": 10
+    },
+    {
+        "id": 26,
+        "description": "Can be taught using the Zygarde Cube.  Must find the corresponding Zygarde Core first in Sun/Moon.  All moves are available immediately in Ultra Sun/Ultra Moon.",
+        "language_id": 9,
+        "move_learn_method_id": 11
+    }
+]

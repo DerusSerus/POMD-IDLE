@@ -1,0 +1,128 @@
+[
+    {
+        "id": 1,
+        "description": "ダメージない",
+        "language_id": 1,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 2,
+        "description": "沒有傷害",
+        "language_id": 4,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 3,
+        "description": "Aucun dégât",
+        "language_id": 5,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 4,
+        "description": "Kein Schaden",
+        "language_id": 6,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 5,
+        "description": "Sin Daño",
+        "language_id": 7,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 6,
+        "description": "No damage",
+        "language_id": 9,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 7,
+        "description": "没有伤害",
+        "language_id": 12,
+        "move_damage_class_id": 1
+    },
+    {
+        "id": 8,
+        "description": "ぶつりのダメージ。こうげきとぼうぎょを行使する",
+        "language_id": 1,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 9,
+        "description": "物理傷害，受攻擊和防禦影響",
+        "language_id": 4,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 10,
+        "description": "Dégâts physique, influencés par l'Attaque et la Défense",
+        "language_id": 5,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 11,
+        "description": "Physischer Schaden, beeinflusst von Angriff und Verteidigung",
+        "language_id": 6,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 12,
+        "description": "Daño Físico, controlado por el Ataque y Defensa",
+        "language_id": 7,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 13,
+        "description": "Physical damage, controlled by Attack and Defense",
+        "language_id": 9,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 14,
+        "description": "物理伤害，受攻击和防御影响",
+        "language_id": 12,
+        "move_damage_class_id": 2
+    },
+    {
+        "id": 15,
+        "description": "とくしゅのダメージ。とくこうととくぼうを行使する",
+        "language_id": 1,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 16,
+        "description": "特殊傷害，受特攻和特防影響",
+        "language_id": 4,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 17,
+        "description": "Dégâts spéciaux, influencés par l'Attaque Spéciale et la Défense Spéciale",
+        "language_id": 5,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 18,
+        "description": "Spezieller Schaden, beeinflusst von Spezialangriff und Spezialverteidigung",
+        "language_id": 6,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 19,
+        "description": "Daño Especial, controlado por el Ataque Esecieal y Defensa Especial",
+        "language_id": 7,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 20,
+        "description": "Special damage, controlled by Special Attack and Special Defense",
+        "language_id": 9,
+        "move_damage_class_id": 3
+    },
+    {
+        "id": 21,
+        "description": "特殊伤害，受特攻和特防影响",
+        "language_id": 12,
+        "move_damage_class_id": 3
+    }
+]

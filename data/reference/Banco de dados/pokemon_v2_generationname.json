@@ -1,0 +1,488 @@
+[
+    {
+        "id": 1,
+        "generation_id": 1,
+        "language_id": 1,
+        "name": "だいいちせだい"
+    },
+    {
+        "id": 2,
+        "generation_id": 1,
+        "language_id": 3,
+        "name": "1세대"
+    },
+    {
+        "id": 3,
+        "generation_id": 1,
+        "language_id": 4,
+        "name": "第一世代"
+    },
+    {
+        "id": 4,
+        "generation_id": 1,
+        "language_id": 5,
+        "name": "Génération I"
+    },
+    {
+        "id": 5,
+        "generation_id": 1,
+        "language_id": 6,
+        "name": "Generation I"
+    },
+    {
+        "id": 6,
+        "generation_id": 1,
+        "language_id": 7,
+        "name": "Generación I"
+    },
+    {
+        "id": 7,
+        "generation_id": 1,
+        "language_id": 9,
+        "name": "Generation I"
+    },
+    {
+        "id": 8,
+        "generation_id": 1,
+        "language_id": 11,
+        "name": "第一世代"
+    },
+    {
+        "id": 9,
+        "generation_id": 1,
+        "language_id": 12,
+        "name": "第一世代"
+    },
+    {
+        "id": 10,
+        "generation_id": 2,
+        "language_id": 1,
+        "name": "だいにせだい"
+    },
+    {
+        "id": 11,
+        "generation_id": 2,
+        "language_id": 3,
+        "name": "2세대"
+    },
+    {
+        "id": 12,
+        "generation_id": 2,
+        "language_id": 4,
+        "name": "第二世代"
+    },
+    {
+        "id": 13,
+        "generation_id": 2,
+        "language_id": 5,
+        "name": "Génération II"
+    },
+    {
+        "id": 14,
+        "generation_id": 2,
+        "language_id": 6,
+        "name": "Generation II"
+    },
+    {
+        "id": 15,
+        "generation_id": 2,
+        "language_id": 7,
+        "name": "Generación II"
+    },
+    {
+        "id": 16,
+        "generation_id": 2,
+        "language_id": 9,
+        "name": "Generation II"
+    },
+    {
+        "id": 17,
+        "generation_id": 2,
+        "language_id": 11,
+        "name": "第二世代"
+    },
+    {
+        "id": 18,
+        "generation_id": 2,
+        "language_id": 12,
+        "name": "第二世代"
+    },
+    {
+        "id": 19,
+        "generation_id": 3,
+        "language_id": 1,
+        "name": "だいさんせだい"
+    },
+    {
+        "id": 20,
+        "generation_id": 3,
+        "language_id": 3,
+        "name": "3세대"
+    },
+    {
+        "id": 21,
+        "generation_id": 3,
+        "language_id": 4,
+        "name": "第三世代"
+    },
+    {
+        "id": 22,
+        "generation_id": 3,
+        "language_id": 5,
+        "name": "Génération III"
+    },
+    {
+        "id": 23,
+        "generation_id": 3,
+        "language_id": 6,
+        "name": "Generation III"
+    },
+    {
+        "id": 24,
+        "generation_id": 3,
+        "language_id": 7,
+        "name": "Generación III"
+    },
+    {
+        "id": 25,
+        "generation_id": 3,
+        "language_id": 9,
+        "name": "Generation III"
+    },
+    {
+        "id": 26,
+        "generation_id": 3,
+        "language_id": 11,
+        "name": "第三世代"
+    },
+    {
+        "id": 27,
+        "generation_id": 3,
+        "language_id": 12,
+        "name": "第三世代"
+    },
+    {
+        "id": 28,
+        "generation_id": 4,
+        "language_id": 1,
+        "name": "だいよんせだい"
+    },
+    {
+        "id": 29,
+        "generation_id": 4,
+        "language_id": 3,
+        "name": "4세대"
+    },
+    {
+        "id": 30,
+        "generation_id": 4,
+        "language_id": 4,
+        "name": "第四世代"
+    },
+    {
+        "id": 31,
+        "generation_id": 4,
+        "language_id": 5,
+        "name": "Génération IV"
+    },
+    {
+        "id": 32,
+        "generation_id": 4,
+        "language_id": 6,
+        "name": "Generation IV"
+    },
+    {
+        "id": 33,
+        "generation_id": 4,
+        "language_id": 7,
+        "name": "Generación IV"
+    },
+    {
+        "id": 34,
+        "generation_id": 4,
+        "language_id": 9,
+        "name": "Generation IV"
+    },
+    {
+        "id": 35,
+        "generation_id": 4,
+        "language_id": 11,
+        "name": "第四世代"
+    },
+    {
+        "id": 36,
+        "generation_id": 4,
+        "language_id": 12,
+        "name": "第四世代"
+    },
+    {
+        "id": 37,
+        "generation_id": 5,
+        "language_id": 1,
+        "name": "だいごせだい"
+    },
+    {
+        "id": 38,
+        "generation_id": 5,
+        "language_id": 3,
+        "name": "5세대"
+    },
+    {
+        "id": 39,
+        "generation_id": 5,
+        "language_id": 4,
+        "name": "第五世代"
+    },
+    {
+        "id": 40,
+        "generation_id": 5,
+        "language_id": 5,
+        "name": "Génération V"
+    },
+    {
+        "id": 41,
+        "generation_id": 5,
+        "language_id": 6,
+        "name": "Generation V"
+    },
+    {
+        "id": 42,
+        "generation_id": 5,
+        "language_id": 7,
+        "name": "Generación V"
+    },
+    {
+        "id": 43,
+        "generation_id": 5,
+        "language_id": 9,
+        "name": "Generation V"
+    },
+    {
+        "id": 44,
+        "generation_id": 5,
+        "language_id": 11,
+        "name": "第五世代"
+    },
+    {
+        "id": 45,
+        "generation_id": 5,
+        "language_id": 12,
+        "name": "第五世代"
+    },
+    {
+        "id": 46,
+        "generation_id": 6,
+        "language_id": 1,
+        "name": "だいろくせだい"
+    },
+    {
+        "id": 47,
+        "generation_id": 6,
+        "language_id": 3,
+        "name": "6세대"
+    },
+    {
+        "id": 48,
+        "generation_id": 6,
+        "language_id": 4,
+        "name": "第六世代"
+    },
+    {
+        "id": 49,
+        "generation_id": 6,
+        "language_id": 5,
+        "name": "Génération VI"
+    },
+    {
+        "id": 50,
+        "generation_id": 6,
+        "language_id": 6,
+        "name": "Generation VI"
+    },
+    {
+        "id": 51,
+        "generation_id": 6,
+        "language_id": 7,
+        "name": "Generación VI"
+    },
+    {
+        "id": 52,
+        "generation_id": 6,
+        "language_id": 9,
+        "name": "Generation VI"
+    },
+    {
+        "id": 53,
+        "generation_id": 6,
+        "language_id": 11,
+        "name": "第六世代"
+    },
+    {
+        "id": 54,
+        "generation_id": 6,
+        "language_id": 12,
+        "name": "第六世代"
+    },
+    {
+        "id": 55,
+        "generation_id": 7,
+        "language_id": 1,
+        "name": "だいななせだい"
+    },
+    {
+        "id": 56,
+        "generation_id": 7,
+        "language_id": 3,
+        "name": "7세대"
+    },
+    {
+        "id": 57,
+        "generation_id": 7,
+        "language_id": 4,
+        "name": "第七世代"
+    },
+    {
+        "id": 58,
+        "generation_id": 7,
+        "language_id": 5,
+        "name": "Génération VII"
+    },
+    {
+        "id": 59,
+        "generation_id": 7,
+        "language_id": 6,
+        "name": "Generation VII"
+    },
+    {
+        "id": 60,
+        "generation_id": 7,
+        "language_id": 7,
+        "name": "Generación VII"
+    },
+    {
+        "id": 61,
+        "generation_id": 7,
+        "language_id": 9,
+        "name": "Generation VII"
+    },
+    {
+        "id": 62,
+        "generation_id": 7,
+        "language_id": 11,
+        "name": "第七世代"
+    },
+    {
+        "id": 63,
+        "generation_id": 7,
+        "language_id": 12,
+        "name": "第七世代"
+    },
+    {
+        "id": 64,
+        "generation_id": 8,
+        "language_id": 1,
+        "name": "だいはちせだい"
+    },
+    {
+        "id": 65,
+        "generation_id": 8,
+        "language_id": 3,
+        "name": "8세대"
+    },
+    {
+        "id": 66,
+        "generation_id": 8,
+        "language_id": 4,
+        "name": "第八世代"
+    },
+    {
+        "id": 67,
+        "generation_id": 8,
+        "language_id": 5,
+        "name": "Génération VIII"
+    },
+    {
+        "id": 68,
+        "generation_id": 8,
+        "language_id": 6,
+        "name": "Generation VIII"
+    },
+    {
+        "id": 69,
+        "generation_id": 8,
+        "language_id": 7,
+        "name": "Generación VIII"
+    },
+    {
+        "id": 70,
+        "generation_id": 8,
+        "language_id": 9,
+        "name": "Generation VIII"
+    },
+    {
+        "id": 71,
+        "generation_id": 8,
+        "language_id": 11,
+        "name": "第八世代"
+    },
+    {
+        "id": 72,
+        "generation_id": 8,
+        "language_id": 12,
+        "name": "第八世代"
+    },
+    {
+        "id": 73,
+        "generation_id": 9,
+        "language_id": 1,
+        "name": "だいきゅうせだい"
+    },
+    {
+        "id": 74,
+        "generation_id": 9,
+        "language_id": 3,
+        "name": "9세대"
+    },
+    {
+        "id": 75,
+        "generation_id": 9,
+        "language_id": 4,
+        "name": "第九世代"
+    },
+    {
+        "id": 76,
+        "generation_id": 9,
+        "language_id": 5,
+        "name": "Génération IX"
+    },
+    {
+        "id": 77,
+        "generation_id": 9,
+        "language_id": 6,
+        "name": "Generation IX"
+    },
+    {
+        "id": 78,
+        "generation_id": 9,
+        "language_id": 7,
+        "name": "Generación IX"
+    },
+    {
+        "id": 79,
+        "generation_id": 9,
+        "language_id": 9,
+        "name": "Generation IX"
+    },
+    {
+        "id": 80,
+        "generation_id": 9,
+        "language_id": 11,
+        "name": "第九世代"
+    },
+    {
+        "id": 81,
+        "generation_id": 9,
+        "language_id": 12,
+        "name": "第九世代"
+    }
+]

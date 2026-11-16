@@ -1,0 +1,428 @@
+[
+    {
+        "id": 1,
+        "is_default": 0,
+        "encounter_condition_id": 1,
+        "name": "swarm-yes"
+    },
+    {
+        "id": 2,
+        "is_default": 1,
+        "encounter_condition_id": 1,
+        "name": "swarm-no"
+    },
+    {
+        "id": 3,
+        "is_default": 0,
+        "encounter_condition_id": 2,
+        "name": "time-morning"
+    },
+    {
+        "id": 4,
+        "is_default": 1,
+        "encounter_condition_id": 2,
+        "name": "time-day"
+    },
+    {
+        "id": 5,
+        "is_default": 0,
+        "encounter_condition_id": 2,
+        "name": "time-night"
+    },
+    {
+        "id": 6,
+        "is_default": 0,
+        "encounter_condition_id": 3,
+        "name": "radar-on"
+    },
+    {
+        "id": 7,
+        "is_default": 1,
+        "encounter_condition_id": 3,
+        "name": "radar-off"
+    },
+    {
+        "id": 8,
+        "is_default": 1,
+        "encounter_condition_id": 4,
+        "name": "slot2-none"
+    },
+    {
+        "id": 9,
+        "is_default": 0,
+        "encounter_condition_id": 4,
+        "name": "slot2-ruby"
+    },
+    {
+        "id": 10,
+        "is_default": 0,
+        "encounter_condition_id": 4,
+        "name": "slot2-sapphire"
+    },
+    {
+        "id": 11,
+        "is_default": 0,
+        "encounter_condition_id": 4,
+        "name": "slot2-emerald"
+    },
+    {
+        "id": 12,
+        "is_default": 0,
+        "encounter_condition_id": 4,
+        "name": "slot2-firered"
+    },
+    {
+        "id": 13,
+        "is_default": 0,
+        "encounter_condition_id": 4,
+        "name": "slot2-leafgreen"
+    },
+    {
+        "id": 14,
+        "is_default": 1,
+        "encounter_condition_id": 5,
+        "name": "radio-off"
+    },
+    {
+        "id": 15,
+        "is_default": 0,
+        "encounter_condition_id": 5,
+        "name": "radio-hoenn"
+    },
+    {
+        "id": 16,
+        "is_default": 0,
+        "encounter_condition_id": 5,
+        "name": "radio-sinnoh"
+    },
+    {
+        "id": 17,
+        "is_default": 0,
+        "encounter_condition_id": 6,
+        "name": "season-spring"
+    },
+    {
+        "id": 18,
+        "is_default": 0,
+        "encounter_condition_id": 6,
+        "name": "season-summer"
+    },
+    {
+        "id": 19,
+        "is_default": 0,
+        "encounter_condition_id": 6,
+        "name": "season-autumn"
+    },
+    {
+        "id": 20,
+        "is_default": 0,
+        "encounter_condition_id": 6,
+        "name": "season-winter"
+    },
+    {
+        "id": 21,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-bulbasaur"
+    },
+    {
+        "id": 22,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-squirtle"
+    },
+    {
+        "id": 23,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-charmander"
+    },
+    {
+        "id": 24,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-chespin"
+    },
+    {
+        "id": 25,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-fennekin"
+    },
+    {
+        "id": 26,
+        "is_default": 0,
+        "encounter_condition_id": 7,
+        "name": "starter-froakie"
+    },
+    {
+        "id": 27,
+        "is_default": 1,
+        "encounter_condition_id": 8,
+        "name": "tv-option-blue"
+    },
+    {
+        "id": 28,
+        "is_default": 0,
+        "encounter_condition_id": 8,
+        "name": "tv-option-red"
+    },
+    {
+        "id": 29,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-awakened-beasts"
+    },
+    {
+        "id": 30,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-beat-galactic-coronet"
+    },
+    {
+        "id": 31,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-oak-eterna-city"
+    },
+    {
+        "id": 32,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-vermilion-copycat"
+    },
+    {
+        "id": 33,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-met-tornadus-thundurus"
+    },
+    {
+        "id": 34,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-beat-elite-four-round-two"
+    },
+    {
+        "id": 35,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-hall-of-fame"
+    },
+    {
+        "id": 36,
+        "is_default": 1,
+        "encounter_condition_id": 9,
+        "name": "story-progress-none"
+    },
+    {
+        "id": 37,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-national-dex"
+    },
+    {
+        "id": 38,
+        "is_default": 1,
+        "encounter_condition_id": 10,
+        "name": "other-none"
+    },
+    {
+        "id": 39,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-snorlax-11-beat-league"
+    },
+    {
+        "id": 40,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-virtual-console"
+    },
+    {
+        "id": 41,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-cure-eldritch-nightmares"
+    },
+    {
+        "id": 42,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-talk-to-cynthias-grandmother"
+    },
+    {
+        "id": 43,
+        "is_default": 1,
+        "encounter_condition_id": 11,
+        "name": "item-none"
+    },
+    {
+        "id": 44,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-adamant-orb"
+    },
+    {
+        "id": 45,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-lustrous-orb"
+    },
+    {
+        "id": 46,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-helix-fossil"
+    },
+    {
+        "id": 47,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-dome-fossil"
+    },
+    {
+        "id": 48,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-old-amber"
+    },
+    {
+        "id": 49,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-root-fossil"
+    },
+    {
+        "id": 50,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-claw-fossil"
+    },
+    {
+        "id": 51,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-defeat-jupiter"
+    },
+    {
+        "id": 52,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-beat-team-galactic-iron-island"
+    },
+    {
+        "id": 53,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-correct-password"
+    },
+    {
+        "id": 54,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-zephyr-badge"
+    },
+    {
+        "id": 55,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-beat-red"
+    },
+    {
+        "id": 56,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-received-kanto-starter"
+    },
+    {
+        "id": 57,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-receive-tm-from-claire"
+    },
+    {
+        "id": 58,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-regirock-regice-registeel-in-party"
+    },
+    {
+        "id": 59,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-sunday"
+    },
+    {
+        "id": 60,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-monday"
+    },
+    {
+        "id": 61,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-tuesday"
+    },
+    {
+        "id": 62,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-wednesday"
+    },
+    {
+        "id": 63,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-thursday"
+    },
+    {
+        "id": 64,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-friday"
+    },
+    {
+        "id": 65,
+        "is_default": 0,
+        "encounter_condition_id": 12,
+        "name": "weekday-saturday"
+    },
+    {
+        "id": 66,
+        "is_default": 0,
+        "encounter_condition_id": 13,
+        "name": "first-party-pokemon-high-friendship"
+    },
+    {
+        "id": 67,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-defeat-mars"
+    },
+    {
+        "id": 68,
+        "is_default": 0,
+        "encounter_condition_id": 11,
+        "name": "item-odd-keystone"
+    },
+    {
+        "id": 69,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-talked-to-32-people-underground"
+    },
+    {
+        "id": 70,
+        "is_default": 0,
+        "encounter_condition_id": 9,
+        "name": "story-progress-returned-machine-part"
+    },
+    {
+        "id": 71,
+        "is_default": 0,
+        "encounter_condition_id": 10,
+        "name": "other-event-arceus-in-party"
+    }
+]

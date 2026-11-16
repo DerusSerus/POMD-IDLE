@@ -1,0 +1,58 @@
+[
+    {
+        "id": 0,
+        "name": "damage"
+    },
+    {
+        "id": 1,
+        "name": "ailment"
+    },
+    {
+        "id": 2,
+        "name": "net-good-stats"
+    },
+    {
+        "id": 3,
+        "name": "heal"
+    },
+    {
+        "id": 4,
+        "name": "damage+ailment"
+    },
+    {
+        "id": 5,
+        "name": "swagger"
+    },
+    {
+        "id": 6,
+        "name": "damage+lower"
+    },
+    {
+        "id": 7,
+        "name": "damage+raise"
+    },
+    {
+        "id": 8,
+        "name": "damage+heal"
+    },
+    {
+        "id": 9,
+        "name": "ohko"
+    },
+    {
+        "id": 10,
+        "name": "whole-field-effect"
+    },
+    {
+        "id": 11,
+        "name": "field-effect"
+    },
+    {
+        "id": 12,
+        "name": "force-switch"
+    },
+    {
+        "id": 13,
+        "name": "unique"
+    }
+]

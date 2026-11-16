@@ -1,0 +1,146 @@
+{
+  "Burn": {
+    "file": "Burn.png",
+    "bytes": 1024,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 7
+  },
+  "Sleep": {
+    "file": "Sleep.png",
+    "bytes": 660,
+    "tileW": 32,
+    "tileH": 32,
+    "dirs": 0,
+    "frames": 10
+  },
+  "Confuse": {
+    "file": "Confuse.png",
+    "bytes": 798,
+    "tileW": 32,
+    "tileH": 32,
+    "dirs": 0,
+    "frames": 4
+  },
+  "Freeze": {
+    "file": "Freeze.png",
+    "bytes": 2220,
+    "tileW": 32,
+    "tileH": 32,
+    "dirs": 0,
+    "frames": 6
+  },
+  "Skull_White": {
+    "file": "Skull_White.png",
+    "bytes": 894,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 15
+  },
+  "Skull_Purple": {
+    "file": "Skull_Purple.png",
+    "bytes": 915,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 15
+  },
+  "Arrow_Up_Red": {
+    "file": "Arrow_Up_Red.png",
+    "bytes": 724,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_Red": {
+    "file": "Arrow_Down_Red.png",
+    "bytes": 733,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Up_Green": {
+    "file": "Arrow_Up_Green.png",
+    "bytes": 720,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_Green": {
+    "file": "Arrow_Down_Green.png",
+    "bytes": 738,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Up_Purple": {
+    "file": "Arrow_Up_Purple.png",
+    "bytes": 736,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_Purple": {
+    "file": "Arrow_Down_Purple.png",
+    "bytes": 732,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Up_White": {
+    "file": "Arrow_Up_White.png",
+    "bytes": 717,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_White": {
+    "file": "Arrow_Down_White.png",
+    "bytes": 718,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Up_Pink": {
+    "file": "Arrow_Up_Pink.png",
+    "bytes": 716,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_Pink": {
+    "file": "Arrow_Down_Pink.png",
+    "bytes": 735,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Up_Yellow": {
+    "file": "Arrow_Up_Yellow.png",
+    "bytes": 649,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  },
+  "Arrow_Down_Yellow": {
+    "file": "Arrow_Down_Yellow.png",
+    "bytes": 698,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 11
+  }
+}

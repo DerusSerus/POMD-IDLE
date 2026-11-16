@@ -1,0 +1,368 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "move_meta_ailment_id": -1,
+        "name": "????"
+    },
+    {
+        "id": 2,
+        "language_id": 9,
+        "move_meta_ailment_id": -1,
+        "name": "????"
+    },
+    {
+        "id": 3,
+        "language_id": 5,
+        "move_meta_ailment_id": 0,
+        "name": "Aucun"
+    },
+    {
+        "id": 4,
+        "language_id": 7,
+        "move_meta_ailment_id": 0,
+        "name": "ninguno"
+    },
+    {
+        "id": 5,
+        "language_id": 9,
+        "move_meta_ailment_id": 0,
+        "name": "none"
+    },
+    {
+        "id": 6,
+        "language_id": 5,
+        "move_meta_ailment_id": 1,
+        "name": "Paralysie"
+    },
+    {
+        "id": 7,
+        "language_id": 7,
+        "move_meta_ailment_id": 1,
+        "name": "Parálisis"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "move_meta_ailment_id": 1,
+        "name": "Paralysis"
+    },
+    {
+        "id": 9,
+        "language_id": 5,
+        "move_meta_ailment_id": 2,
+        "name": "Sommeil"
+    },
+    {
+        "id": 10,
+        "language_id": 7,
+        "move_meta_ailment_id": 2,
+        "name": "Dormir"
+    },
+    {
+        "id": 11,
+        "language_id": 9,
+        "move_meta_ailment_id": 2,
+        "name": "Sleep"
+    },
+    {
+        "id": 12,
+        "language_id": 5,
+        "move_meta_ailment_id": 3,
+        "name": "Gel"
+    },
+    {
+        "id": 13,
+        "language_id": 7,
+        "move_meta_ailment_id": 3,
+        "name": "Congelar"
+    },
+    {
+        "id": 14,
+        "language_id": 9,
+        "move_meta_ailment_id": 3,
+        "name": "Freeze"
+    },
+    {
+        "id": 15,
+        "language_id": 5,
+        "move_meta_ailment_id": 4,
+        "name": "Brûlure"
+    },
+    {
+        "id": 16,
+        "language_id": 7,
+        "move_meta_ailment_id": 4,
+        "name": "Quemar"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "move_meta_ailment_id": 4,
+        "name": "Burn"
+    },
+    {
+        "id": 18,
+        "language_id": 5,
+        "move_meta_ailment_id": 5,
+        "name": "Empoisonnement"
+    },
+    {
+        "id": 19,
+        "language_id": 7,
+        "move_meta_ailment_id": 5,
+        "name": "Envenenar"
+    },
+    {
+        "id": 20,
+        "language_id": 9,
+        "move_meta_ailment_id": 5,
+        "name": "Poison"
+    },
+    {
+        "id": 21,
+        "language_id": 5,
+        "move_meta_ailment_id": 6,
+        "name": "Confusion"
+    },
+    {
+        "id": 22,
+        "language_id": 7,
+        "move_meta_ailment_id": 6,
+        "name": "Confundir"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "move_meta_ailment_id": 6,
+        "name": "Confusion"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "move_meta_ailment_id": 7,
+        "name": "Attraction"
+    },
+    {
+        "id": 25,
+        "language_id": 7,
+        "move_meta_ailment_id": 7,
+        "name": "Enamorar"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "move_meta_ailment_id": 7,
+        "name": "Infatuation"
+    },
+    {
+        "id": 27,
+        "language_id": 5,
+        "move_meta_ailment_id": 8,
+        "name": "Piège"
+    },
+    {
+        "id": 28,
+        "language_id": 7,
+        "move_meta_ailment_id": 8,
+        "name": "Atrapado"
+    },
+    {
+        "id": 29,
+        "language_id": 9,
+        "move_meta_ailment_id": 8,
+        "name": "Trap"
+    },
+    {
+        "id": 30,
+        "language_id": 5,
+        "move_meta_ailment_id": 9,
+        "name": "Cauchemar"
+    },
+    {
+        "id": 31,
+        "language_id": 7,
+        "move_meta_ailment_id": 9,
+        "name": "Maldito"
+    },
+    {
+        "id": 32,
+        "language_id": 9,
+        "move_meta_ailment_id": 9,
+        "name": "Nightmare"
+    },
+    {
+        "id": 33,
+        "language_id": 5,
+        "move_meta_ailment_id": 12,
+        "name": "Tourmente"
+    },
+    {
+        "id": 34,
+        "language_id": 7,
+        "move_meta_ailment_id": 12,
+        "name": "Tormento"
+    },
+    {
+        "id": 35,
+        "language_id": 9,
+        "move_meta_ailment_id": 12,
+        "name": "Torment"
+    },
+    {
+        "id": 36,
+        "language_id": 5,
+        "move_meta_ailment_id": 13,
+        "name": "Entrave"
+    },
+    {
+        "id": 37,
+        "language_id": 7,
+        "move_meta_ailment_id": 13,
+        "name": "Anulación"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "move_meta_ailment_id": 13,
+        "name": "Disable"
+    },
+    {
+        "id": 39,
+        "language_id": 5,
+        "move_meta_ailment_id": 14,
+        "name": "Bâillement"
+    },
+    {
+        "id": 40,
+        "language_id": 7,
+        "move_meta_ailment_id": 14,
+        "name": "Bostezo"
+    },
+    {
+        "id": 41,
+        "language_id": 9,
+        "move_meta_ailment_id": 14,
+        "name": "Yawn"
+    },
+    {
+        "id": 42,
+        "language_id": 5,
+        "move_meta_ailment_id": 15,
+        "name": "Anti-Soin"
+    },
+    {
+        "id": 43,
+        "language_id": 7,
+        "move_meta_ailment_id": 15,
+        "name": "Anticura"
+    },
+    {
+        "id": 44,
+        "language_id": 9,
+        "move_meta_ailment_id": 15,
+        "name": "Heal Block"
+    },
+    {
+        "id": 45,
+        "language_id": 5,
+        "move_meta_ailment_id": 17,
+        "name": "Aucune immunité aux types"
+    },
+    {
+        "id": 46,
+        "language_id": 9,
+        "move_meta_ailment_id": 17,
+        "name": "No type immunity"
+    },
+    {
+        "id": 47,
+        "language_id": 5,
+        "move_meta_ailment_id": 18,
+        "name": "Vampigraine"
+    },
+    {
+        "id": 48,
+        "language_id": 7,
+        "move_meta_ailment_id": 18,
+        "name": "Drenadoras"
+    },
+    {
+        "id": 49,
+        "language_id": 9,
+        "move_meta_ailment_id": 18,
+        "name": "Leech Seed"
+    },
+    {
+        "id": 50,
+        "language_id": 5,
+        "move_meta_ailment_id": 19,
+        "name": "Embargo"
+    },
+    {
+        "id": 51,
+        "language_id": 7,
+        "move_meta_ailment_id": 19,
+        "name": "Embargo"
+    },
+    {
+        "id": 52,
+        "language_id": 9,
+        "move_meta_ailment_id": 19,
+        "name": "Embargo"
+    },
+    {
+        "id": 53,
+        "language_id": 5,
+        "move_meta_ailment_id": 20,
+        "name": "Requiem"
+    },
+    {
+        "id": 54,
+        "language_id": 7,
+        "move_meta_ailment_id": 20,
+        "name": "Canto mortal"
+    },
+    {
+        "id": 55,
+        "language_id": 9,
+        "move_meta_ailment_id": 20,
+        "name": "Perish Song"
+    },
+    {
+        "id": 56,
+        "language_id": 5,
+        "move_meta_ailment_id": 21,
+        "name": "Racines"
+    },
+    {
+        "id": 57,
+        "language_id": 7,
+        "move_meta_ailment_id": 21,
+        "name": "Arraigo"
+    },
+    {
+        "id": 58,
+        "language_id": 9,
+        "move_meta_ailment_id": 21,
+        "name": "Ingrain"
+    },
+    {
+        "id": 59,
+        "language_id": 7,
+        "move_meta_ailment_id": 24,
+        "name": "Silenciado"
+    },
+    {
+        "id": 60,
+        "language_id": 9,
+        "move_meta_ailment_id": 24,
+        "name": "Silence"
+    },
+    {
+        "id": 61,
+        "language_id": 9,
+        "move_meta_ailment_id": 42,
+        "name": "Tar shot"
+    }
+]

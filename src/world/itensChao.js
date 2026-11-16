@@ -1,0 +1,425 @@
+﻿// --- ITENS NO CHÃƒO DO ANDAR ATUAL (spawn, render e coleta para a bolsa) ---
+// Itens ficam em window.itensNoChao = [{ id, sprite, x, y }] (coordenadas de grid).
+// Ao pisar no tile, o lÃ­der coleta e o item vai para window.inventarioJogador.
+
+class GerenciadorItensChao {
+ constructor() {
+ this.itens = [];
+ this.imgCache = {};
+ this._poolIds = null; // ids sorteÃ¡veis (Released com sprite vÃ¡lido), cacheado
+ window.itensNoChao = this.itens;
+ // Fonte canÃ´nica do minimap (item 4): pontinho azul-ciano lÃª window.listaItens
+ window.listaItens = this.itens;
+ if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
+
+ // Drop table do chÃ£o de andares (item 4 do ROADMAP) â€” Released com sprite confirmado,
+ // mais o extra manual berry_pecha (Released: false no dump, mas o projeto tem o sprite).
+ // berry_lum: cura QUALQUER status; medicine_full_heal: cura HP total + qualquer status.
+ // O conjunto dÃ¡ ao jogador controlo sobre estes efeitos do mapa.
+ this.dropTable = [
+ { id: "berry_oran", nome: "Fruta Laran", peso: 25, cura: 30 },
+ { id: "food_apple", nome: "MaÃ§Ã£", peso: 20, cura: 15 },
+ { id: "medicine_potion", nome: "PoÃ§Ã£o", peso: 16, cura: 0, curaCompleta: true },
+ { id: "berry_sitrus", nome: "Fruta CÃ­trica",peso: 15, cura: 60 },
+ { id: "berry_leppa", nome: "Fruta Leppa", peso: 12, pp: true },
+ { id: "berry_pecha", nome: "Fruta Pecha", peso: 12, status: "poison" },
+ { id: "berry_lum", nome: "Fruta Lum", peso: 10, status: "all" },
+ { id: "medicine_full_heal", nome: "Cura Total", peso: 2, status: "all", curaCompleta: true },
+ { id: "food_apple_golden",nome: "MaÃ§Ã£ Dourada", peso: 2, curaCompleta: true }
+ ];
+ }
+
+ _garantirPool() {
+ if (this._poolIds) return this._poolIds;
+ const db = window.ITENS_PMDO || {};
+ this._poolIds = Object.keys(db).filter(id => {
+ if (id === "empty") return false;
+ const it = db[id];
+ return it && it.sprite && String(it.sprite).trim() !== "";
+ });
+ return this._poolIds;
+ }
+
+ _obterImg(sprite) {
+ if (!sprite) return null;
+ if (!this.imgCache[sprite]) {
+ const img = new Image();
+ img.src = "assets/itens/" + sprite + ".png";
+ this.imgCache[sprite] = img;
+ }
+ return this.imgCache[sprite];
+ }
+
+ limpar() {
+ this.itens.length = 0;
+ window.itensNoChao = this.itens;
+ // Fonte canÃ´nica do minimap (item 4): pontinho azul-ciano lÃª window.listaItens
+ window.listaItens = this.itens;
+ }
+
+ // Sorteia uma entrada da drop table ponderada (apenas entradas Released com sprite no dataset)
+ _sortearDrop() {
+ const db = window.ITENS_PMDO || {};
+ const pool = this.dropTable.filter(e => {
+ const it = db[e.id];
+ return !!(it && it.sprite && String(it.sprite).trim() !== "");
+ });
+ let total = 0;
+ for (const e of pool) total += e.peso;
+ if (total <= 0) return null;
+ let r = Math.random() * total;
+ for (const e of pool) {
+ r -= e.peso;
+ if (r <= 0) return e;
+ }
+ return pool[pool.length - 1];
+ }
+
+ // Popula o andar com itens no chÃ£o (item 4): 4 a 7 itens, escalando com a profundidade.
+ // Limpa os itens do andar anterior (coordenadas absolutas nÃ£o valem troca de mapa).
+ spawnDoAndar(andarAtual = window.andarAtual || 1) {
+ this.limpar();
+ const qtd = 4 + Math.min(3, Math.floor((Math.max(1, Number(andarAtual) || 1) - 1) / 2));
+ let colocados = 0, tentativas = 0;
+ while (colocados < qtd && tentativas < 200) {
+ tentativas++;
+ const tile = this._acharTileAleatorioDoChao();
+ if (!tile) break;
+ const entrada = this._sortearDrop();
+ if (!entrada) break;
+ const db = window.ITENS_PMDO[entrada.id];
+ const item = {
+ id: entrada.id,
+ sprite: (db && db.sprite) || "",
+ x: tile.x, y: tile.y,
+ gridX: tile.x, gridY: tile.y // minimap lÃª gridX/gridY
+ };
+ this.itens.push(item);
+ colocados++;
+ }
+ if (window.hud && colocados > 0) {
+ window.hud.enviarMensagemLog(` <b>${colocados} ${colocados === 1 ? "item" : "itens"}</b> no chÃ£o deste andar!`);
+ }
+ return colocados;
+ }
+
+ _acharTileAleatorioDoChao() {
+ if (!window.dungeon) return null;
+ const mapa = window.dungeon.mapaAtual;
+ const larg = (mapa && Number(mapa.largura)) || 42;
+ const alt = (mapa && Number(mapa.altura)) || 32;
+ // Varre no mÃ¡ximo N tentativas um tile aleatÃ³rio de chÃ£o livre
+ for (let t = 0; t < 300; t++) {
+ const x = Math.floor(Math.random() * larg);
+ const y = Math.floor(Math.random() * alt);
+ if (this._tileLivreParaItem(x, y)) return { x, y };
+ }
+ return null;
+ }
+
+ obterCapacidadeBolsa() {
+ const cap = Number(window.capacidadeBolsa);
+ if (Number.isFinite(cap) && cap > 0) return Math.floor(cap);
+ return (window.menuBolsa && Number(window.menuBolsa.capacidade) > 0) ? Math.floor(window.menuBolsa.capacidade) : 20;
+ }
+
+ inventarioCheio() {
+ if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
+ return window.inventarioJogador.length >= this.obterCapacidadeBolsa();
+ }
+
+ // Adiciona item ao inventÃ¡rio real (empilha por id quando jÃ¡ existe).
+ // Retorna false se a bolsa estiver cheia e o item for um novo slot.
+ adicionarAoInventario(id, qtd = 1) {
+ if (!id) return false;
+ if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
+ const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+ const sprite = db ? (db.sprite || "") : "";
+ const existente = window.inventarioJogador.find(it => it.id === id);
+ if (existente) {
+ existente.qtd = (existente.qtd || 0) + qtd;
+ } else {
+ if (window.inventarioJogador.length >= this.obterCapacidadeBolsa()) {
+ return false; // bolsa cheia: nÃ£o cria novo slot
+ }
+ window.inventarioJogador.push({ id, sprite, qtd });
+ }
+ // Garante que a bolsa tenha o Ã­cone em cache
+ if (window.menuBolsa && typeof window.menuBolsa._obterImgItem === "function") {
+ window.menuBolsa._obterImgItem(sprite);
+ }
+ return true;
+ }
+
+ // Coleta item no tile (x,y), se houver â€” chamado ao lÃ­der aterrissar no SQM
+ tentarColetarNo(x, y, opts = {}) {
+ const idx = this.itens.findIndex(it => it.x === x && it.y === y);
+ if (idx === -1) return false;
+ const item = this.itens[idx];
+ const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
+ const nome = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id;
+ const adicionado = this.adicionarAoInventario(item.id, 1);
+ if (!adicionado) {
+ if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
+ window.hud.enviarMensagemLog(` A bolsa estÃ¡ cheia! NÃ£o foi possÃ­vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
+ }
+ // Abre o menu contextual (bolsa cheia) com a opÃ§Ã£o "PICK UP"
+ if (!opts.naoAbrirMenu && window.menuGround && typeof window.menuGround.abrir === "function") {
+ window.menuGround.abrir('item_cheio', { id: item.id, x, y, nome });
+ }
+ return false; // item permanece no chÃ£o
+ }
+ this.itens.splice(idx, 1);
+ if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
+ window.hud.enviarMensagemLog(` Coletou <b>${nome}</b>.`);
+ }
+ return true;
+ }
+
+ // API usada pelo menu GROUND (opÃ§Ã£o "PICK UP" com a bolsa cheia)
+ tentarPegarNoChao(item) {
+ if (!item || item.x == null || item.y == null) return false;
+ // Tenta coletar de novo â€” na bolsa cheia o item permanece no chÃ£o (retorna false)
+ return this.tentarColetarNo(item.x, item.y, { naoAbrirMenu: true });
+ }
+
+ _tileLivreParaItem(x, y) {
+ if (!window.dungeon) return false;
+ if (!window.dungeon.isChao(x, y)) return false;
+ // Evita escada e tiles ocupados por atores (lÃ­deres, inimigos)
+ if (typeof window.dungeon.ehEscada === "function" && window.dungeon.ehEscada(x, y)) return false;
+ if (window.dungeon.obterAtorEm(x, y)) return false;
+ if (Array.isArray(window.listaInimigos) && window.listaInimigos.some(e => e && e.gridX === x && e.gridY === y && !e.estaMorrendo)) return false;
+ const lider = window.player || window.player;
+ if (lider && lider.gridX === x && lider.gridY === y) return false;
+ if (this.itens.some(it => it.x === x && it.y === y)) return false;
+ return true;
+ }
+
+ _acharTileAoLadoDoLider() {
+ if (!window.player && !window.player) return null;
+ const lider = window.player || window.player;
+ const px = lider.gridX, py = lider.gridY;
+ // 8 vizinhos embaralhados, depois anÃ©is 2-3
+ const viz = [];
+ for (let dy = -1; dy <= 1; dy++) {
+ for (let dx = -1; dx <= 1; dx++) {
+ if (dx === 0 && dy === 0) continue;
+ viz.push({ x: px + dx, y: py + dy });
+ }
+ }
+ for (let i = viz.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [viz[i], viz[j]] = [viz[j], viz[i]];
+ }
+ for (const c of viz) if (this._tileLivreParaItem(c.x, c.y)) return c;
+ for (let r = 2; r <= 3; r++) {
+ for (let dy = -r; dy <= r; dy++) {
+ for (let dx = -r; dx <= r; dx++) {
+ if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+ const c = { x: px + dx, y: py + dy };
+ if (this._tileLivreParaItem(c.x, c.y)) return c;
+ }
+ }
+ }
+ return null;
+ }
+
+ // Gera um item aleatÃ³rio (do database PMDO) no chÃ£o ao lado do lÃ­der
+ // Remove N unidades do inventÃ¡rio (decrementa a pilha; apaga o slot se zerar)
+ removerDoInventario(id, qtd = 1) {
+ if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
+ const idx = window.inventarioJogador.findIndex(it => it.id === id);
+ if (idx === -1) return false;
+ const it = window.inventarioJogador[idx];
+ it.qtd = (it.qtd || 1) - qtd;
+ if (it.qtd <= 0) window.inventarioJogador.splice(idx, 1);
+ return true;
+ }
+
+ _nomeItemUso(id) {
+ const db = window.ITENS_PMDO && window.ITENS_PMDO[id];
+ const idioma = (typeof window !== "undefined" && window.idiomaItens) === "en" ? "en" : "pt";
+ if (db) {
+ const pt = (db.nomePt || "").trim();
+ const en = (db.nomeEn || "").trim();
+ return idioma === "en" ? (en || pt || id) : (pt || en || id);
+ }
+ return id;
+ }
+
+ // Cura total ou parcial do lÃ­der; retorna a quantidade efetivamente restaurada
+ _curarLiderComQuantia(quantidade) {
+ const lider = window.player || window.player;
+ if (!lider) return 0;
+ const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : (Number(window.heroiHP) || 45);
+ const atual = Math.max(0, Number(window.heroiHP) || 0);
+ if (quantidade === Infinity) {
+ window.heroiHP = max;
+ if (window.hud && window.hud.atualizarHPDisplay) window.hud.atualizarHPDisplay();
+ if (window.effectManager && typeof window.effectManager.playHealFx === "function" && max > atual) { try { window.effectManager.playHealFx(lider); } catch (e) { /* no-op */ } }
+  return max - atual;
+ }
+ // PMDO RestoreHPMultEvent: veneno corta a cura pela METADE
+ let efetivo = quantidade;
+ if (window.statusEngine && typeof window.statusEngine.ajustarCura === "function") {
+ efetivo = window.statusEngine.ajustarCura(lider, efetivo);
+ }
+ const novo = Math.min(max, atual + efetivo);
+ window.heroiHP = novo;
+ if (window.hud && window.hud.atualizarHPDisplay) window.hud.atualizarHPDisplay();
+ if (window.effectManager && typeof window.effectManager.playHealFx === "function" && novo > atual) { try { window.effectManager.playHealFx(lider); } catch (e) { /* no-op */ } }
+  return novo - atual;
+ }
+
+ // Leppa: restaura 10 PP da skill equipada com a MAIOR falta de PP (PMDO: uma move por uso).
+ // Retorna { ok, habilidade, restaurado }.
+ _restaurarPpMelhorSkill(quantidade) {
+ const lider = window.player || window.player;
+ if (!lider || !Array.isArray(lider.equipadas)) return { ok: false };
+ let alvo = null;
+ let faltaMaxima = 0;
+ for (const id of lider.equipadas) {
+ if (id === null || id === undefined) continue;
+ const ficha = window.skillDataBank ? window.skillDataBank.obterFichaTecnica(id) : null;
+ const max = ficha ? (Number(ficha.charges) || 0) : 0;
+ if (max === 0) continue; // 0 PP = nÃ£o gasta/nÃ£o restaura
+ const atual = (lider.skillCharges && lider.skillCharges[id] !== undefined) ? lider.skillCharges[id] : max;
+ const falta = max - atual;
+ if (falta > faltaMaxima) { faltaMaxima = falta; alvo = { id, atual, max }; }
+ }
+ if (!alvo) return { ok: false };
+ const restaurado = Math.min(faltaMaxima, quantidade);
+ lider.skillCharges[alvo.id] = Math.min(alvo.max, alvo.atual + restaurado);
+ const nome = (typeof lider._nomeSkill === "function") ? lider._nomeSkill(alvo.id) : ("#" + alvo.id);
+ return { ok: true, habilidade: nome, restaurado };
+ }
+
+ // Efeitos de consumo (item 4 do ROADMAP): apenas as entradas Released suportadas.
+ // Retorna true se o item foi consumido (a pilha encolheu).
+ usarItemDoInventario(id) {
+ const lider = window.player || window.player;
+ const nome = this._nomeItemUso(id);
+ if (!lider) return false;
+ if (window.heroiHP <= 0) {
+ window.hud?.enviarMensagemLog(` ${lider.nome} precisa de ajuda antes de usar itens (desmaiado).`);
+ return false;
+ }
+ // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
+ const efeitos = {
+ berry_oran: { tipo: "cura", valor: 30 },
+ food_apple: { tipo: "cura", valor: 15 },
+ berry_sitrus: { tipo: "cura", valor: 60 },
+ // berry_pecha: efeito canÃ´nico â€” cura envenenamento (item 6)
+ berry_pecha: { tipo: "veneno" },
+ // berry_lum: cura QUALQUER status (bom contra burn/paralyze/sleep/freeze)
+ berry_lum: { tipo: "stat_all" },
+ medicine_potion: { tipo: "cura", valor: Infinity },
+ food_apple_golden: { tipo: "cura", valor: Infinity },
+ // medicine_full_heal: cura HP total + qualquer status (o full heal do PMDO)
+ medicine_full_heal:{ tipo: "full_heal" },
+ berry_leppa: { tipo: "pp", valor: 10 }
+ }[id];
+ if (!efeitos) {
+ window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda nÃ£o pode ser usado (chuveirinho futuro do item 12).`);
+ return false;
+ }
+ if (efeitos.tipo === "cura") {
+ const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : Number(window.heroiHP);
+ const atual = Math.max(0, Number(window.heroiHP) || 0);
+ if (atual >= max && Number.isFinite(efeitos.valor)) {
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> jÃ¡ estÃ¡ com HP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
+ return false; // HP cheio: nÃ£o desperdiÃ§a
+ }
+ const curados = this._curarLiderComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor);
+ this.removerDoInventario(id, 1);
+ window.hud?.enviarMensagemLog(`ï¸ <b>${lider.nome}</b> usou <b>${nome}</b> e recuperou <span style="color:#8affa0">${curados} HP</span>!`);
+ return true;
+ }
+ if (efeitos.tipo === "pp") {
+ const resultado = this._restaurarPpMelhorSkill(efeitos.valor);
+ if (!resultado.ok) {
+ window.hud?.enviarMensagemLog(` As skills equipadas de <b>${lider.nome}</b> estÃ£o com PP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
+ return false;
+ }
+ this.removerDoInventario(id, 1);
+ window.hud?.enviarMensagemLog(`ï¸ <b>${lider.nome}</b> usou <b>${nome}</b> e <b>${resultado.habilidade.toUpperCase()}</b> recuperou <span style="color:#8af4ff">${resultado.restaurado} PP</span>!`);
+ return true;
+ }
+ if (efeitos.tipo === "veneno") {
+ // Cura a famÃ­lia COMPLETA do veneno (poison AND poison_toxic) â€” a Pecha sÃ³ cura status da famÃ­lia
+ if (lider.statusAtual === "poison" || lider.statusAtual === "poison_toxic") {
+ const nomeStatus = lider.statusAtual;
+ if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
+ window.statusEngine.removerStatus(lider, nomeStatus);
+ } else {
+ lider.statusAtual = null;
+ }
+ if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+ if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ this.removerDoInventario(id, 1);
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e curou o ${nomeStatus === "poison" ? "envenenamento" : "envenenamento grave"}!`);
+ return true;
+ }
+ window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> nÃ£o estÃ¡ envenenado â€” <b>${nome}</b> nÃ£o foi usado.`);
+ return false;
+ }
+ return false;
+ }
+
+ // Chamado pela bolsa (ENTER) â€” usa o item selecionado no cursor
+ usarItemSelecionado() {
+ const bolsa = (typeof window !== "undefined") ? window.menuBolsa : null;
+ const itens = bolsa && Array.isArray(bolsa.itens) ? bolsa.itens : (window.inventarioJogador || []);
+ if (!itens.length) {
+ window.hud?.enviarMensagemLog(" A bolsa estÃ¡ vazia â€” nada para usar.");
+ return false;
+ }
+ const cursor = bolsa ? bolsa.cursor : 0;
+ const item = itens[cursor];
+ if (!item) return false;
+ return this.usarItemDoInventario(item.id);
+ }
+
+ spawnAleatorioAoLadoDoLider() {
+ const pool = this._garantirPool();
+ if (!pool.length) return null;
+ const tile = this._acharTileAoLadoDoLider();
+ if (!tile) return null;
+ const id = pool[Math.floor(Math.random() * pool.length)];
+ const db = window.ITENS_PMDO[id];
+ const sprite = db ? (db.sprite || "") : "";
+ if (!sprite) return null;
+ const item = { id, sprite, x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y };
+ this.itens.push(item);
+ const nome = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || id) : id;
+ return { item, nome };
+ }
+
+ desenhar(ctx) {
+ if (!this.itens.length) return;
+ const tb = (window.dungeon && window.dungeon.tamanhoBloco) || 24;
+ ctx.save();
+ ctx.imageSmoothingEnabled = false;
+ for (const item of this.itens) {
+ const img = this._obterImg(item.sprite);
+ const dx = item.x * tb + Math.floor((tb - 16) / 2);
+ const dy = item.y * tb + Math.floor((tb - 16) / 2);
+ // Sombra suave sob o item para legibilidade
+ ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+ ctx.beginPath();
+ ctx.ellipse(dx + 8, dy + 14, 7, 3, 0, 0, Math.PI * 2);
+ ctx.fill();
+ if (img && img.complete && img.naturalWidth > 0) {
+ ctx.drawImage(img, dx, dy, 16, 16);
+ } else {
+ ctx.fillStyle = "rgba(255,255,255,0.25)";
+ ctx.fillRect(dx, dy, 16, 16);
+ }
+ }
+ ctx.restore();
+ }
+}
+
+window.itensChaoManager = new GerenciadorItensChao();
+window.GerenciadorItensChao = GerenciadorItensChao;

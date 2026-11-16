@@ -1,0 +1,272 @@
+[
+    {
+        "id": 1,
+        "item_pocket_id": 7,
+        "name": "stat-boosts"
+    },
+    {
+        "id": 2,
+        "item_pocket_id": 5,
+        "name": "effort-drop"
+    },
+    {
+        "id": 3,
+        "item_pocket_id": 5,
+        "name": "medicine"
+    },
+    {
+        "id": 4,
+        "item_pocket_id": 5,
+        "name": "other"
+    },
+    {
+        "id": 5,
+        "item_pocket_id": 5,
+        "name": "in-a-pinch"
+    },
+    {
+        "id": 6,
+        "item_pocket_id": 5,
+        "name": "picky-healing"
+    },
+    {
+        "id": 7,
+        "item_pocket_id": 5,
+        "name": "type-protection"
+    },
+    {
+        "id": 8,
+        "item_pocket_id": 5,
+        "name": "baking-only"
+    },
+    {
+        "id": 9,
+        "item_pocket_id": 1,
+        "name": "collectibles"
+    },
+    {
+        "id": 10,
+        "item_pocket_id": 1,
+        "name": "evolution"
+    },
+    {
+        "id": 11,
+        "item_pocket_id": 1,
+        "name": "spelunking"
+    },
+    {
+        "id": 12,
+        "item_pocket_id": 1,
+        "name": "held-items"
+    },
+    {
+        "id": 13,
+        "item_pocket_id": 1,
+        "name": "choice"
+    },
+    {
+        "id": 14,
+        "item_pocket_id": 1,
+        "name": "effort-training"
+    },
+    {
+        "id": 15,
+        "item_pocket_id": 1,
+        "name": "bad-held-items"
+    },
+    {
+        "id": 16,
+        "item_pocket_id": 1,
+        "name": "training"
+    },
+    {
+        "id": 17,
+        "item_pocket_id": 1,
+        "name": "plates"
+    },
+    {
+        "id": 18,
+        "item_pocket_id": 1,
+        "name": "species-specific"
+    },
+    {
+        "id": 19,
+        "item_pocket_id": 1,
+        "name": "type-enhancement"
+    },
+    {
+        "id": 20,
+        "item_pocket_id": 8,
+        "name": "event-items"
+    },
+    {
+        "id": 21,
+        "item_pocket_id": 8,
+        "name": "gameplay"
+    },
+    {
+        "id": 22,
+        "item_pocket_id": 8,
+        "name": "plot-advancement"
+    },
+    {
+        "id": 23,
+        "item_pocket_id": 8,
+        "name": "unused"
+    },
+    {
+        "id": 24,
+        "item_pocket_id": 1,
+        "name": "loot"
+    },
+    {
+        "id": 25,
+        "item_pocket_id": 6,
+        "name": "all-mail"
+    },
+    {
+        "id": 26,
+        "item_pocket_id": 2,
+        "name": "vitamins"
+    },
+    {
+        "id": 27,
+        "item_pocket_id": 2,
+        "name": "healing"
+    },
+    {
+        "id": 28,
+        "item_pocket_id": 2,
+        "name": "pp-recovery"
+    },
+    {
+        "id": 29,
+        "item_pocket_id": 2,
+        "name": "revival"
+    },
+    {
+        "id": 30,
+        "item_pocket_id": 2,
+        "name": "status-cures"
+    },
+    {
+        "id": 32,
+        "item_pocket_id": 1,
+        "name": "mulch"
+    },
+    {
+        "id": 33,
+        "item_pocket_id": 3,
+        "name": "special-balls"
+    },
+    {
+        "id": 34,
+        "item_pocket_id": 3,
+        "name": "standard-balls"
+    },
+    {
+        "id": 35,
+        "item_pocket_id": 1,
+        "name": "dex-completion"
+    },
+    {
+        "id": 36,
+        "item_pocket_id": 1,
+        "name": "scarves"
+    },
+    {
+        "id": 37,
+        "item_pocket_id": 4,
+        "name": "all-machines"
+    },
+    {
+        "id": 38,
+        "item_pocket_id": 7,
+        "name": "flutes"
+    },
+    {
+        "id": 39,
+        "item_pocket_id": 3,
+        "name": "apricorn-balls"
+    },
+    {
+        "id": 40,
+        "item_pocket_id": 8,
+        "name": "apricorn-box"
+    },
+    {
+        "id": 41,
+        "item_pocket_id": 8,
+        "name": "data-cards"
+    },
+    {
+        "id": 42,
+        "item_pocket_id": 1,
+        "name": "jewels"
+    },
+    {
+        "id": 43,
+        "item_pocket_id": 7,
+        "name": "miracle-shooter"
+    },
+    {
+        "id": 44,
+        "item_pocket_id": 1,
+        "name": "mega-stones"
+    },
+    {
+        "id": 45,
+        "item_pocket_id": 1,
+        "name": "memories"
+    },
+    {
+        "id": 46,
+        "item_pocket_id": 8,
+        "name": "z-crystals"
+    },
+    {
+        "id": 47,
+        "item_pocket_id": 1,
+        "name": "species-candies"
+    },
+    {
+        "id": 48,
+        "item_pocket_id": 5,
+        "name": "catching-bonus"
+    },
+    {
+        "id": 49,
+        "item_pocket_id": 1,
+        "name": "dynamax-crystals"
+    },
+    {
+        "id": 50,
+        "item_pocket_id": 2,
+        "name": "nature-mints"
+    },
+    {
+        "id": 51,
+        "item_pocket_id": 1,
+        "name": "curry-ingredients"
+    },
+    {
+        "id": 52,
+        "item_pocket_id": 1,
+        "name": "tera-shard"
+    },
+    {
+        "id": 53,
+        "item_pocket_id": 1,
+        "name": "sandwich-ingredients"
+    },
+    {
+        "id": 54,
+        "item_pocket_id": 1,
+        "name": "tm-materials"
+    },
+    {
+        "id": 55,
+        "item_pocket_id": 1,
+        "name": "picnic"
+    }
+]

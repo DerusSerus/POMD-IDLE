@@ -1,0 +1,390 @@
+// NOTA 2026-11-12: arquivo renomeado de src/combat/hitbox.js → src/combat/attackArea.js
+// (ERR_BLOCKED_BY_CLIENT em extensões anti-anúncio do navegador do usuário, que bloqueiam URLs com "hitbox").
+// Global continua `window.hitboxEngine`; classe segue `HitboxEngine`.
+// =========================================================================
+// MOTOR DE HITBOX / ÁREA CANÔNICO DO PMDO (fatia 1: AoE linear e raio AoE)
+// Equivalente em JS ao HitboxAction do PMDC (ProjectileAction, ThrowAction, AreaAction)
+// com HitTiles=true. Aqui implementamos:
+// - Projeção em linha (ProjectileAction): todos os inimigos no caminho
+// - Arremesso (ThrowAction): reta que para no primeiro alvo/parede, respeitando Range
+// - Área de quadril (AreaAction/AttackAction): todos os inimigos num quadrado Chebishev de raio = Range ao redor do alvo (ou do atacante se sem alvo)
+// - DashAction: investida ao longo da reta (StopAtHit/StopAtWall/WideAngle canônicos)
+// =========================================================================
+
+const HITBOX_TYPES = Object.freeze({
+ AREA: 'AreaAction',
+ PROJECTILE: 'ProjectileAction',
+ THROW: 'ThrowAction',
+ DASH: 'DashAction',
+ ATTACK: 'AttackAction',
+ OFFSET: 'OffsetAction',
+ WAVE: 'WaveMotionAction',
+ SELF: 'SelfAction'
+});
+
+function alvosVivos() {
+ if (!Array.isArray(window.listaInimigos)) return [];
+ return window.listaInimigos.filter(e => e && !e.estaMorrendo);
+}
+
+// Vetor 8 vias para a direção de olhar do ator (0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO)
+function vetorDoOlhar(linha) {
+ switch (Number(linha) | 0) {
+ case 0: return { dx: 0, dy: 1 };
+ case 1: return { dx: 1, dy: 1 };
+ case 2: return { dx: 1, dy: 0 };
+ case 3: return { dx: 1, dy: -1 };
+ case 4: return { dx: 0, dy: -1 };
+ case 5: return { dx: -1, dy: -1 };
+ case 6: return { dx: -1, dy: 0 };
+ case 7: return { dx: -1, dy: 1 };
+ default: return { dx: 0, dy: 0 };
+ }
+}
+
+// Facção do ator: inimigos controlados pela IA vs líder/parceiro (jogador)
+function faccaoDoAtor(ator) {
+ return (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) ? 'inimigo' : 'jogador';
+}
+
+// Membros vivos de uma facção — INCLUINDO o próprio ator quando pertence a ela
+// (neste projeto a equipe ainda é só o líder; o PMDO também conta o caster como
+// aliado de si mesmo para os AlignmentChecks em equipes mínimas).
+// Exclui `excluir` quando informado (usado para o bit self não duplicar o caster).
+function vivosDaFaccao(faccao, excluir) {
+ const lista = [];
+ const push = (a) => { if (a && !a.estaMorrendo && a !== excluir && !lista.includes(a)) lista.push(a); };
+ if (faccao === 'inimigo') {
+ for (const e of alvosVivos()) push(e);
+ } else {
+ const lider = window.player;
+ if (lider && !lider.estaMorrendo && (typeof window.heroiHP !== 'number' || window.heroiHP > 0)) push(lider);
+ if (window.parceiro && !window.parceiro.estaMorrendo) push(window.parceiro);
+ for (const aliado of (window.listaAliados || [])) push(aliado);
+ }
+ return lista;
+}
+
+// Candidatos de alvo pelo bitmask canônico de TargetAlignments:
+// 1 = self 2 = aliados da facção 4 = oponentes (facção oposta)
+// Ex.: Help Hand(2) → só a equipe · Growl(4) → só inimigos · Morning Sun(3) → self+equipe · Earthquake(6) → todos menos o caster
+// TA=0 (Rototiller) → ninguém.
+function candidatosPorAlinhamento(atacante, fa) {
+ const fac = faccaoDoAtor(atacante);
+ const amigos = vivosDaFaccao(fac, atacante); // facção própria, EXCETO o próprio caster (bit 2 = outros aliados)
+ const oponentes = vivosDaFaccao(fac === 'inimigo' ? 'jogador' : 'inimigo', null);
+ const lista = [];
+ const add = (a) => { if (a && !lista.includes(a)) lista.push(a); };
+ if (fa & 1) add(atacante);
+ if (fa & 2) for (const a of amigos) add(a);
+ if (fa & 4) for (const e of oponentes) add(e);
+ return lista;
+}
+
+// Inimigo na(s) SQM(as) à frente do ator, respeitando a direção de olhar (até 6 SQMs pela linha de visão).
+// Retorna o objeto do inimigo mais próximo da direção (null se nada na frente).
+// Usado globalmente — DevTool/USAR SKILL e teclado F usam o MESMO checador.
+function alvoNaVisaoDoOlhar(atacante, fa) {
+ if (!atacante) return null;
+ // targetAlignments opcional (bit 1 self, bit 2 aliados, bit 4 inimigos).
+ // Sem o parâmetro, mantém o comportamento atual: só inimigos (bit 4).
+ const faNum = Number.isFinite(Number(fa)) ? Number(fa) : 4;
+ const fac = faccaoDoAtor(atacante);
+ const amigos = (faNum & 2) ? vivosDaFaccao(fac, atacante) : [];
+ const oponentes = (faNum & 4) ? vivosDaFaccao(fac === 'inimigo' ? 'jogador' : 'inimigo', null) : [];
+ const { dx, dy } = vetorDoOlhar(atacante.linha);
+ if (dx === 0 && dy === 0) return null;
+ // Junta aliados+inimigos e encontra o PRIMEIRO na linha de visão
+ const candidatos = [...amigos, ...oponentes];
+ for (let i = 1; i <= 6; i++) {
+ const x = atacante.gridX + dx * i;
+ const y = atacante.gridY + dy * i;
+ const alvo = candidatos.find(e => e.gridX === x && e.gridY === y);
+ if (alvo) return alvo;
+ }
+ return null;
+}
+
+function direction8(fx, fy, tx, ty) {
+ const dx = Math.sign((tx ?? 0) - (fx ?? 0));
+ const dy = Math.sign((ty ?? 0) - (fy ?? 0));
+ // Se dx e dy são ambos 0, o alvo está no próprio SQM — fallback: direita
+ if (dx === 0 && dy === 0) return { dx: 1, dy: 0 };
+ return { dx, dy };
+}
+
+// =========================================================================
+// INVESTIDA CANÔNICA (DashAction) — dados PMDO em data/skills_dash_data.js
+// =========================================================================
+// Leitura de StopAtHit/StopAtWall/AfterImage/PreActions por id de skill.
+// Sem dados canônicos (modo headless/debug): para no primeiro alvo (seguro).
+function dadosInvestidaDeSkill(idSkill) {
+ const d = (typeof window !== "undefined" && window.SKILLS_DASH)
+ ? window.SKILLS_DASH[String(idSkill)]
+ : null;
+ const ai = (d && d.afterImage && typeof d.afterImage === "object") ? d.afterImage : null;
+ return {
+ stopAtHit: d ? !!d.stopAtHit : true,
+ stopAtWall: d ? !!d.stopAtWall : true,
+ snapBack: d ? !!d.snapBack : false,
+ wideAngle: d ? (Number(d.wideAngle) || 0) : 0,
+ lagBehindTime: d ? (Number(d.lagBehindTime) || 0) : 0,
+ preActionsSound: d && d.preActionsSound ? String(d.preActionsSound) : '',
+ actionFxSound: d && d.actionFxSound ? String(d.actionFxSound) : '',
+ hitFxSound: d && d.hitFxSound ? String(d.hitFxSound) : '',
+ afterImage: ai ? {
+ alpha: Math.max(1, Math.min(255, Number(ai.alpha) || 128)),
+ animTime: Math.max(1, Number(ai.animTime) || 8),
+ burstTime: Math.max(1, Number(ai.burstTime) || 1),
+ alphaSpeed: Number(ai.alphaSpeed) || 0
+ } : null
+ };
+}
+
+// Rota completa da investida do DashAction (CharAction.cs: BeginAction + GetRangeBlock):
+// percorre as SQMs à frente do atacante, de 1 a Range.
+// - StopAtWall=true (todos os 90 DASH): para ANTES de parede/terreno não-caminhável.
+// - StopAtHit=true (67 skills): a investida para ANTES do primeiro personagem na reta;
+// o bloqueador AINDA é atingido (a hitbox acompanha o corpo, AttachedCircleHitbox),
+// assim como quem estiver antes dele no caminho.
+// - StopAtHit=false (23 skills, "pierce"/RANGE_LINEAR_PIERCE): atravessa tudo até
+// Range/parede e atinge TODOS os vivos na reta.
+// - WideAngle=2 (Wide): a hitbox cobre também 1 SQM perpendicular de cada lado em
+// todas as SQMs percorridas (3 SQMs de largura).
+// - WideAngle=1 (FrontAndCorners): tratado como Front — o corte de canto diagonal
+// fica de fora (limitação consciente, ver CHANGELOG 2026-11-13).
+// O corpo termina na SQM ANTERIOR ao bloqueador (StopAtHit) — o grid do jogo não
+// permite dois personagens ocupando a mesma SQM (a ROM friamente pode deixar o
+// usuário sobre o alvo; a divergência é consciente e registrada no CHANGELOG).
+// Com pierce, se a SQM final estiver ocupada, o corpo recua SQM a SQM até a
+// última SQM livre (ninguém volta o caminho todo; o grid nunca sobrepõe dois
+// personagens).
+// Retorna { dx, dy, passos, alvos, tileFinal:{x,y}, parada:'parede'|'alvo'|null }
+function calcularRotaDash(atacante, alvo, ficha) {
+ const veter = (typeof window !== "undefined" && typeof window.vetorDoOlhar === "function")
+ ? window.vetorDoOlhar(atacante && atacante.linha)
+ : { dx: 1, dy: 0 };
+ const dx = Number(veter.dx) || 0;
+ const dy = Number(veter.dy) || 0;
+ if (dx === 0 && dy === 0) return { dx: 0, dy: 0, passos: 0, alvos: [], tileFinal: { x: atacante.gridX, y: atacante.gridY }, parada: null };
+ const range = Math.max(1, Number(ficha && ficha.range) || 1);
+ const idSkill = (ficha && ficha.id != null) ? Number(ficha.id) : 0;
+ const invest = dadosInvestidaDeSkill(idSkill);
+ const sx = atacante.gridX, sy = atacante.gridY;
+ const vivos = alvosVivos();
+ const isChaoMapa = (x, y) => {
+ if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
+ return !!window.dungeon.isChao(x, y);
+ };
+ const alvos = [];
+ const addAlvo = (a) => { if (a && !alvos.includes(a)) alvos.push(a); };
+ const px = -dy, py = dx; // perpendicular (para o Wide)
+ let passos = 0;
+ let parada = null;
+ for (let i = 1; i <= range; i++) {
+ const x = sx + dx * i, y = sy + dy * i;
+ if (!isChaoMapa(x, y)) { parada = 'parede'; break; }
+ // Alvos desta SQM: o personagem na reta + (se Wide) os 2 laterais
+ const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
+ if (personagem) addAlvo(personagem);
+ if (invest.wideAngle === 2) {
+ for (const [ox, oy] of [[px, py], [-px, -py]]) {
+ const lateral = vivos.find(e => e.gridX === x + ox && e.gridY === y + oy);
+ if (lateral) addAlvo(lateral);
+ }
+ }
+ if (personagem && invest.stopAtHit) { parada = 'alvo'; break; } // corpo anda até i-1
+ passos = i;
+ }
+ // Tile final (RecoilLoc): o grid do jogo não permite dois personagens na mesma
+ // SQM. Com StopAtHit o corpo termina ANTES do bloqueador (tile livre por
+ // construção). Com pierce, a SQM final pode conter o último alvo atravessado
+ // (StopAtHit=false atravessa, mas o corpo não pode ficar sobre ele) — nesse
+ // caso o corpo termina na ÚLTIMA SQM LIVRE antes do alvo final (recua SQM a
+ // SQM, como o RecoilLoc canônico recua em mapa bloqueado). O dano já está
+ // congelado na lista de alvos — nada se perde.
+ // Qualquer personagem vivo (aliado ou inimigo) bloqueia a SQM de pouso.
+ const todos = [];
+ const pushUnico = (a) => { if (a && !a.estaMorrendo && !todos.includes(a)) todos.push(a); };
+ for (const e of vivos) pushUnico(e);
+ if (typeof window !== "undefined") {
+ pushUnico(window.player || window.player || null);
+ pushUnico(window.parceiro || null);
+ for (const a of (window.listaAliados || [])) pushUnico(a);
+ }
+ while (passos > 0) {
+ const tx = sx + dx * passos, ty = sy + dy * passos;
+ const livre = isChaoMapa(tx, ty) && !todos.some(e => e.gridX === tx && e.gridY === ty);
+ if (livre) break;
+ passos--;
+ }
+ const fx = sx + dx * passos, fy = sy + dy * passos;
+ return {
+ dx, dy, passos, alvos,
+ tileFinal: { x: fx, y: fy },
+ parada
+ };
+}
+
+class HitboxEngine {
+ constructor() {
+ console.log(" [HITBOX] Motor de hitboxes canônicas inicializado.");
+ }
+
+ // Devolve a lista de alvos vivos afetados pela habilidade
+ obterAlvosAfetados(atacante, alvoPrincipal, ficha) {
+ if (!atacante || !ficha) return [];
+ const range = Math.max(1, Number(ficha.range) || 1);
+ const tipo = ficha.hitboxType || HITBOX_TYPES.ATTACK;
+ // Candidatos filtrados pelo TargetAlignments canônico (bitmask 1=self · 2=aliados · 4=oponentes)
+ const faNum = (window.skillSchema && typeof window.skillSchema.obterTargetAlignments === 'function')
+  ? window.skillSchema.obterTargetAlignments(ficha)
+  : Number(ficha.targetAlignments);
+ const candidatos = Number.isFinite(faNum) ? candidatosPorAlinhamento(atacante, faNum) : alvosVivos();
+
+ // Sem hitTiles não há expansão de trajetória a calcular — só o alvo único (se elegível).
+ // Exceções: AREA (área definida pelo HitboxAction), THROW (trajetória até primeiro alvo/parede),
+ // PROJECTILE/WAVE (trajetória linear) e OFFSET (área deslocada) quando range/hitbox exige resolução.
+ const precisaResolverTrajetoria = (tipo === HITBOX_TYPES.THROW || tipo === HITBOX_TYPES.AREA || tipo === HITBOX_TYPES.PROJECTILE || tipo === HITBOX_TYPES.WAVE || tipo === HITBOX_TYPES.OFFSET || tipo === HITBOX_TYPES.DASH);
+ if (!ficha.hitTiles && !precisaResolverTrajetoria) {
+  if (tipo === HITBOX_TYPES.ATTACK && range > 1) {
+   return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+  }
+  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+ }
+
+ switch (tipo) {
+ case HITBOX_TYPES.AREA:
+ // Área ao redor do usuário (simplificação canônica comum para AreaAction)
+ return this._areaAoRedor(atacante, null, candidatos, range);
+ case HITBOX_TYPES.PROJECTILE:
+ return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ case HITBOX_TYPES.THROW:
+ // ThrowAction: trajetória reta até o primeiro alvo/parede, respeitando Range.
+ return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range);
+ case HITBOX_TYPES.WAVE:
+ return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ case HITBOX_TYPES.DASH: {
+ // Investida física: rota à frente (1..Range) com parada/atravessia conforme dados canônicos.
+ const rota = calcularRotaDash(atacante, alvoPrincipal, ficha);
+ return rota.alvos.filter(a => candidatos.includes(a));
+ }
+ case HITBOX_TYPES.ATTACK:
+ // AttackAction: alvo frontal (ou linha frontal curta quando range>1/hitTiles indicam expansão)
+ if (range > 1 && ficha.hitTiles) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+ case HITBOX_TYPES.SELF:
+ // SelfAction: afeta o usuário quando permitido pelo alinhamento
+ return candidatos.includes(atacante) ? [atacante] : [atacante];
+ case HITBOX_TYPES.OFFSET: {
+ // OffsetAction: área deslocada (simplificação: centro no alvo se houver, senão 1 tile à frente)
+ let centro = null;
+ if (!alvoPrincipal) {
+  const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
+  const passo = Math.max(1, Math.min(range, 1));
+  centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
+ }
+ return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
+ }
+ default:
+ return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+ }
+ }
+
+ // Quadrado Chebishev ao redor de um centro (forma simplificada canônica)
+ _areaAoRedor(atacante, alvo, vivos, range, centroOpcional) {
+ const centro = centroOpcional || (alvo ? { x: alvo.gridX, y: alvo.gridY } : { x: atacante.gridX, y: atacante.gridY });
+ const cx = centro.x;
+ const cy = centro.y;
+ const lista = [];
+ const r = Math.max(0, Number(range) - 1); // range=2 → 1 SQM cada lado (área 3x3)
+ for (let dy = -r; dy <= r; dy++) {
+ for (let dx = -r; dx <= r; dx++) {
+ const x = cx + dx, y = cy + dy;
+ for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
+ }
+ }
+ // garantir que o alvo principal está incluído se elegível
+ if (alvo && vivos.includes(alvo) && !lista.includes(alvo)) lista.push(alvo);
+ return lista;
+ }
+
+ // Linha de 8 vias a partir do atacante passando pelo alvo — todos no caminho até Range
+ _linhaAteAlvo(atacante, alvo, vivos, range) {
+ if (!atacante) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
+ let dir;
+ if (alvo && alvo !== atacante) dir = direction8(atacante.gridX, atacante.gridY, alvo.gridX, alvo.gridY);
+ else dir = vetorDoOlhar(atacante.linha);
+ const dx = Number(dir.dx) || 0;
+ const dy = Number(dir.dy) || 0;
+ if (dx === 0 && dy === 0) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
+ const lista = [];
+ const isChao = (x, y) => {
+  if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
+  return !!window.dungeon.isChao(x, y);
+ };
+ for (let i = 1; i <= range; i++) {
+ const x = atacante.gridX + dx * i;
+ const y = atacante.gridY + dy * i;
+ if (!isChao(x, y)) break;
+ for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
+ }
+ if (alvo && vivos.includes(alvo) && !lista.includes(alvo)) lista.push(alvo);
+ return lista;
+ }
+
+ // Trajetória do ThrowAction: reta do caster na direção do alvo (ou do olhar, quando
+ // não há alvo). Para no PRIMEIRO personagem vivo do caminho ou na parede, dentro do
+ // Range. Devolve o alvo atingido (no máximo 1) ou lista vazia.
+ _linhaArremesso(atacante, alvo, vivos, range) {
+ if (!atacante) return [];
+ const mesmaSQM = Boolean(alvo && alvo !== atacante && alvo.gridX === atacante.gridX && alvo.gridY === atacante.gridY);
+ if (mesmaSQM) return [alvo];
+ const vetor = (alvo && alvo !== atacante)
+ ? direction8(atacante.gridX, atacante.gridY, alvo.gridX, alvo.gridY)
+ : vetorDoOlhar(atacante.linha);
+ const dx = Number(vetor.dx) || 0;
+ const dy = Number(vetor.dy) || 0;
+ if (dx === 0 && dy === 0) return [];
+ const isChao = (x, y) => {
+ if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
+ return !!window.dungeon.isChao(x, y);
+ };
+ for (let i = 1; i <= range; i++) {
+ const x = atacante.gridX + dx * i;
+ const y = atacante.gridY + dy * i;
+ if (!isChao(x, y)) break; // parede/terreno bloqueado: o arremesso cai antes
+ const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
+ if (personagem) return [personagem]; // para no primeiro alvo atingido
+ }
+ return [];
+ }
+
+ // Para habilidades AoE que não são lineares (área circular centrada no atacante)
+ obterAreaAOE(atacante, ficha) {
+ if (!atacante || !ficha || !ficha.hitTiles) return [];
+ const vivos = alvosVivos();
+ return this._areaAoRedor(atacante, null, vivos, Math.max(1, Number(ficha.range) || 1));
+ }
+
+ // Determina se a habilidade é multi-alvo
+ ehAoE(ficha) {
+ if (!ficha) return false;
+ // AreaAction é sempre AoE — HitTiles só indica acertar tiles de terreno vazio
+ if (String(ficha.hitboxType) === HITBOX_TYPES.AREA) return true;
+ return !!ficha.hitTiles;
+ }
+
+ // Alcance efetivo da habilidade (em SQMs) para sombras de mira
+ obterRange(ficha) {
+ if (!ficha) return 1;
+ return Math.max(1, Number(ficha.range) || 1);
+ }
+}
+
+window.hitboxEngine = new HitboxEngine();
+window.HITBOX_TYPES = HITBOX_TYPES;
+window.vetorDoOlhar = vetorDoOlhar;
+window.alvoNaVisaoDoOlhar = alvoNaVisaoDoOlhar;
+window.dadosInvestidaDeSkill = dadosInvestidaDeSkill;
+window.calcularRotaDash = calcularRotaDash; // Fase 3: resolução de hitbox/ação refinada (linhas/área/offset/dash, alinhamento via schema)

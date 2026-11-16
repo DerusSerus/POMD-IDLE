@@ -1,0 +1,19 @@
+[  168925ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261115_ehaoe:224
+[  168929ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261114_redex?v=20261112_mapstatus:31
+[  168931ms] [LOG]  [STATUS] Motor de status can�nico PMDO inicializado (6 b�sicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261114_redex:124
+[  168932ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261114_stagesfix2:41
+[  168933ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261115_radial:4
+[  168933ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261114_redex:15
+[  168934ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261114_u_turn_fix:53
+[  169004ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[  171295ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261115_ehaoe:224
+[  171295ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261114_redex?v=20261112_mapstatus:31
+[  171296ms] [LOG]  [STATUS] Motor de status can�nico PMDO inicializado (6 b�sicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261114_redex:124
+[  171296ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261114_stagesfix2:41
+[  171298ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261115_radial:4
+[  171298ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261114_redex:15
+[  171298ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261114_u_turn_fix:53
+[  171340ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[  172248ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=roarfrente:374
+[  172261ms] [LOG]  [IA PMD] Motor TÃ¡tico PMDO (Plans + Flanking BFS + 8 DireÃ§Ãµes) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_encodingfix:175
+[  172262ms] [LOG]  [IA PMD] Motor TÃ¡tico PMDO (Plans + Flanking BFS + 8 DireÃ§Ãµes) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_encodingfix:175

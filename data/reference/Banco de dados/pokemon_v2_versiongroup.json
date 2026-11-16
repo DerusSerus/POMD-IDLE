@@ -1,0 +1,164 @@
+[
+    {
+        "id": 1,
+        "order": 1,
+        "generation_id": 1,
+        "name": "red-blue"
+    },
+    {
+        "id": 2,
+        "order": 2,
+        "generation_id": 1,
+        "name": "yellow"
+    },
+    {
+        "id": 3,
+        "order": 3,
+        "generation_id": 2,
+        "name": "gold-silver"
+    },
+    {
+        "id": 4,
+        "order": 4,
+        "generation_id": 2,
+        "name": "crystal"
+    },
+    {
+        "id": 5,
+        "order": 5,
+        "generation_id": 3,
+        "name": "ruby-sapphire"
+    },
+    {
+        "id": 6,
+        "order": 6,
+        "generation_id": 3,
+        "name": "emerald"
+    },
+    {
+        "id": 7,
+        "order": 9,
+        "generation_id": 3,
+        "name": "firered-leafgreen"
+    },
+    {
+        "id": 8,
+        "order": 10,
+        "generation_id": 4,
+        "name": "diamond-pearl"
+    },
+    {
+        "id": 9,
+        "order": 11,
+        "generation_id": 4,
+        "name": "platinum"
+    },
+    {
+        "id": 10,
+        "order": 12,
+        "generation_id": 4,
+        "name": "heartgold-soulsilver"
+    },
+    {
+        "id": 11,
+        "order": 13,
+        "generation_id": 5,
+        "name": "black-white"
+    },
+    {
+        "id": 12,
+        "order": 7,
+        "generation_id": 3,
+        "name": "colosseum"
+    },
+    {
+        "id": 13,
+        "order": 8,
+        "generation_id": 3,
+        "name": "xd"
+    },
+    {
+        "id": 14,
+        "order": 14,
+        "generation_id": 5,
+        "name": "black-2-white-2"
+    },
+    {
+        "id": 15,
+        "order": 15,
+        "generation_id": 6,
+        "name": "x-y"
+    },
+    {
+        "id": 16,
+        "order": 16,
+        "generation_id": 6,
+        "name": "omega-ruby-alpha-sapphire"
+    },
+    {
+        "id": 17,
+        "order": 17,
+        "generation_id": 7,
+        "name": "sun-moon"
+    },
+    {
+        "id": 18,
+        "order": 18,
+        "generation_id": 7,
+        "name": "ultra-sun-ultra-moon"
+    },
+    {
+        "id": 19,
+        "order": 19,
+        "generation_id": 7,
+        "name": "lets-go-pikachu-lets-go-eevee"
+    },
+    {
+        "id": 20,
+        "order": 20,
+        "generation_id": 8,
+        "name": "sword-shield"
+    },
+    {
+        "id": 21,
+        "order": 21,
+        "generation_id": 8,
+        "name": "the-isle-of-armor"
+    },
+    {
+        "id": 22,
+        "order": 22,
+        "generation_id": 8,
+        "name": "the-crown-tundra"
+    },
+    {
+        "id": 23,
+        "order": 23,
+        "generation_id": 8,
+        "name": "brilliant-diamond-and-shining-pearl"
+    },
+    {
+        "id": 24,
+        "order": 24,
+        "generation_id": 8,
+        "name": "legends-arceus"
+    },
+    {
+        "id": 25,
+        "order": 25,
+        "generation_id": 9,
+        "name": "scarlet-violet"
+    },
+    {
+        "id": 26,
+        "order": 26,
+        "generation_id": 9,
+        "name": "the-teal-mask"
+    },
+    {
+        "id": 27,
+        "order": 27,
+        "generation_id": 9,
+        "name": "the-indigo-disk"
+    }
+]

@@ -1,0 +1,46 @@
+[
+    {
+        "id": 1,
+        "name": "level-up"
+    },
+    {
+        "id": 2,
+        "name": "egg"
+    },
+    {
+        "id": 3,
+        "name": "tutor"
+    },
+    {
+        "id": 4,
+        "name": "machine"
+    },
+    {
+        "id": 5,
+        "name": "stadium-surfing-pikachu"
+    },
+    {
+        "id": 6,
+        "name": "light-ball-egg"
+    },
+    {
+        "id": 7,
+        "name": "colosseum-purification"
+    },
+    {
+        "id": 8,
+        "name": "xd-shadow"
+    },
+    {
+        "id": 9,
+        "name": "xd-purification"
+    },
+    {
+        "id": 10,
+        "name": "form-change"
+    },
+    {
+        "id": 11,
+        "name": "zygarde-cube"
+    }
+]

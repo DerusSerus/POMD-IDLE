@@ -1,0 +1,450 @@
+// --- TOOLKIT SANDBOX DO DESENVOLVEDOR (DEV.JS) ---
+class DeveloperSandbox {
+ constructor() {
+ console.log("️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html.");
+ }
+
+ enviarMensagemDevLog(texto) {
+ const painel = document.getElementById("dev-log");
+ if (!painel) return;
+ const linha = document.createElement("div");
+ linha.style.marginBottom = "6px";
+ linha.innerHTML = texto;
+ painel.appendChild(linha);
+ painel.scrollTop = painel.scrollHeight;
+ }
+
+ // =========================================================================
+ // INVOCADOR ORIGINAL DE CHEATS: Conectado diretamente à linha 90 do jogo.html
+ // =========================================================================
+ async executarCheatSpawnMob(nomeEspecie = null, gridX = null, gridY = null) {
+ if (!window.listaInimigos) window.listaInimigos = [];
+
+ // Sem SQM explícito (botão "+1 MOB"): nasce AO LADO do personagem numa
+ // casa livre e caminhável, sorteada na vizinhança (até 3 SQM de raio).
+ if (gridX === null || gridY === null) {
+ const aoLado = this._casaAoLadoDoPersonagem();
+ gridX = aoLado ? aoLado.x : 8;
+ gridY = aoLado ? aoLado.y : 8;
+ }
+
+ // O botão do painel não passa uma espécie; escolhe uma das espécies
+ // suportadas (todos os 151 da Geração 1 + Cyndaquil).
+ if (!nomeEspecie) {
+ const especies = [
+ "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise",
+ "Caterpie","Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot",
+ "Rattata","Raticate","Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash",
+ "Nidoran","Nidorina","Nidoqueen","Nidoran_Halo","Nidorino","Nidoking","Clefairy","Clefable",
+ "Vulpix","Ninetales","Jigglypuff","Wigglytuff","Zubat","Golbat","Oddish","Gloom","Vileplume",
+ "Paras","Parasect","Venonat","Venomoth","Diglett","Dugtrio","Meowth","Persian",
+ "Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine","Polywag","Poliwhirl","Poliwrath",
+ "Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout","Weepinbell","Victreebel",
+ "Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke","Slowbro",
+ "Magnemite","Magnetron","Farfetchd","Dudodo","Dodrio","Seel","Dewgong","Grimer","Muk",
+ "Shellder","Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno",
+ "Krabby","Kingler","Voltorb","Electrode","Exeggcute","Exeggutor","Cubone","Marowak",
+ "Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing","Rhyhorn","Rhydon","Chansey","Tangela","Kangaskhan",
+ "Horsea","Seadra","Goldeen","Seaking","Staryu","Starmie","Mrmime","Scyther","Jynx","Electabuzz",
+ "Magmar","Pinsir","Tauros","Magikarp","Gyarados","Lapas","Ditto","Eevee","Vaporeon","Jolteon","Flareon",
+ "Porygon","Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres",
+ "Dratini","Dragonair","Dragonite","Mewtwo","Mew",
+ "Cyndaquil"
+ ];
+ nomeEspecie = especies[Math.floor(Math.random() * especies.length)];
+ }
+ // Se o SQM solicitado estiver ocupado, busca uma casa livre em espiral para nao empilhar mobs
+ if (window.dungeon && !window.dungeon.verificarChaoCaminhavel(gridX, gridY)) {
+ let achouLivre = false;
+ for (let r = 1; r <= 6 && !achouLivre; r++) {
+ for (let dy = -r; dy <= r && !achouLivre; dy++) {
+ for (let dx = -r; dx <= r && !achouLivre; dx++) {
+ let cx = gridX + dx;
+ let cy = gridY + dy;
+ if (window.dungeon.verificarChaoCaminhavel(cx, cy)) {
+ gridX = cx;
+ gridY = cy;
+ achouLivre = true;
+ }
+ }
+ }
+ }
+ }
+
+ let config = null;
+ try {
+ if (window.animDataLoader) {
+ config = await window.animDataLoader.carregar(nomeEspecie);
+ }
+ } catch (erro) {
+ console.error(`[AnimData] Erro ao carregar AnimData.xml para ${nomeEspecie}:`, erro);
+ return;
+ }
+
+ if (!config) return;
+
+ try {
+ // Cria o monstro estendendo a classe Personagem do entidades.js
+ let novoInimigo = new InimigoSelvagem(gridX, gridY, nomeEspecie, () => config);
+ 
+ // Força a pose inicial Idle parada
+ if (novoInimigo.config && novoInimigo.config.Idle) {
+ novoInimigo.fw = novoInimigo.config.Idle.width;
+ novoInimigo.fh = novoInimigo.config.Idle.height;
+ novoInimigo.maxFrames = novoInimigo.config.Idle.frames;
+ }
+
+ window.listaInimigos.push(novoInimigo);
+ 
+ this.enviarMensagemDevLog(` SPAWN: ${nomeEspecie.toUpperCase()} NO GRID [${gridX}, ${gridY}]`);
+ } catch (erro) {
+ console.error(` Erro ao invocar o mob ${nomeEspecie}:`, erro);
+ }
+ }
+
+ // Encontra uma casa livre e caminhável na vizinhança do personagem
+ // (8 direções primeiro, depois anéis de 2 e 3 SQM). Devolve null se o
+ // personagem não estiver no mapa ou a vizinhança estiver lotada/bloqueada.
+ _casaAoLadoDoPersonagem() {
+ if (!window.player || !window.dungeon
+ || typeof window.dungeon.verificarChaoCaminhavel !== "function") {
+ return null;
+ }
+ const px = window.player.gridX, py = window.player.gridY;
+ // Anel 1: as 8 casas vizinhas, embaralhadas
+ const vizinhos = [];
+ for (let dy = -1; dy <= 1; dy++) {
+ for (let dx = -1; dx <= 1; dx++) {
+ if (dx === 0 && dy === 0) continue;
+ vizinhos.push({ x: px + dx, y: py + dy });
+ }
+ }
+ for (let i = vizinhos.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ const tmp = vizinhos[i];
+ vizinhos[i] = vizinhos[j];
+ vizinhos[j] = tmp;
+ }
+ for (const casa of vizinhos) {
+ if (window.dungeon.verificarChaoCaminhavel(casa.x, casa.y)) return casa;
+ }
+ // Anéis maiores (2 e 3 SQM), caso o personagem esteja encostado em paredes
+ for (let r = 2; r <= 3; r++) {
+ for (let dy = -r; dy <= r; dy++) {
+ for (let dx = -r; dx <= r; dx++) {
+ if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+ const x = px + dx, y = py + dy;
+ if (window.dungeon.verificarChaoCaminhavel(x, y)) return { x, y };
+ }
+ }
+ }
+ return null;
+ }
+
+ // Força a reposição de inimigos do andar (botão " REPOSIÇÃO" do painel).
+ // Ignora o intervalo de rodadas; respeita só a cota MaxFoes do piso.
+ async executarCheatReposicao() {
+ if (window.respawnInimigos && typeof window.respawnInimigos.forcarReposicao === "function") {
+ await window.respawnInimigos.forcarReposicao();
+ } else {
+ this.enviarMensagemDevLog(" REPOSIÇÃO: módulo respawn.js não carregado.");
+ }
+ }
+
+ // Cria o DUMMY DE TESTE (Substitute, sprite do PMDO em data/pokemon/Substitute):
+ // vida infinita (nunca desce de 1 HP, teto de 999999 PS), parado (espera) e
+ // usa Restore (id 105) todo turno com PP infinito. Serve para auditoria de VFX/
+ // dano/efetividade de skills sem risco de batalha terminar.
+ // faccao = 'INIMIGO' (hostil, entra na mira do líder) | 'ALIADO' (facção do jogador)
+ async executarCheatSpawnDummy(faccao) {
+ if (!window.jogoIniciado || !(window.player || window.player)) {
+ this.enviarMensagemDevLog("DUMMY: inicie o jogo para invocar o dummy.");
+ return;
+ }
+ const casa = this._casaAoLadoDoPersonagem();
+ if (!casa) {
+ this.enviarMensagemDevLog("DUMMY: sem tile livre ao redor do líder.");
+ return;
+ }
+ let config = null;
+ try {
+ if (window.animDataLoader) {
+ config = await window.animDataLoader.carregar('substitute');
+ }
+ } catch (erro) {
+ console.error("[AnimData] Erro ao carregar Substitute:", erro);
+ this.enviarMensagemDevLog("DUMMY: falha ao ler data/pokemon/Substitute/AnimData.xml.");
+ return;
+ }
+ if (!config) {
+ this.enviarMensagemDevLog("DUMMY: config de sprite não encontrada.");
+ return;
+ }
+ try {
+ const dummy = new InimigoSelvagem(casa.x, casa.y, 'Substitute', () => config);
+ // Vida infinita: HP astronômico + clamp de 1 HP em Personagem.receberDano
+ dummy.nivel = 99;
+ dummy.hpMaximo = 999999;
+ dummy.hp = 999999;
+ dummy.atkFisicoUsuario = 0;
+ dummy.atkMagicoUsuario = 0;
+ dummy.defFisicaAlvo = 0;
+ dummy.defMagicaAlvo = 0;
+ dummy.expRecompensa = 0;
+ dummy.dummyRestoreInfinito = true;
+ dummy.ppInfinito = true;
+ dummy.vidaInfinita = true;
+ dummy.tatica = AITactic.WAIT_ONLY;
+ dummy.nome = 'SUBSTITUTE';
+ if (faccao === 'aliado' || faccao === 'ALIADO') {
+ dummy.aliado = true;
+ if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
+ window.listaAliados.push(dummy);
+ this.enviarMensagemDevLog(`DUMMY ALIADO invocado em [${casa.x}, ${casa.y}] — usa Restore todo turno, PP infinito, vida infinita.`);
+ } else {
+ window.listaInimigos.push(dummy);
+ this.enviarMensagemDevLog(`DUMMY INIMIGO invocado em [${casa.x}, ${casa.y}] — usa Restore todo turno, PP infinito, vida infinita.`);
+ }
+ } catch (erro) {
+ console.error("DUMMY: erro ao invocar:", erro);
+ this.enviarMensagemDevLog("DUMMY: falha ao invocar (ver console).");
+ }
+ }
+
+ // Gera um item aleatório do database do PMDO no chão, ao lado do personagem
+ executarCheatSpawnItemAleatorio() {
+ if (!window.jogoIniciado || !(window.player || window.player)) {
+ this.enviarMensagemDevLog(" ITEM: inicie o jogo para gerar itens no chão.");
+ return;
+ }
+ if (!window.itensChaoManager || typeof window.itensChaoManager.spawnAleatorioAoLadoDoLider !== "function") {
+ this.enviarMensagemDevLog(" ITEM: módulo itensChao.js não carregado.");
+ return;
+ }
+ const res = window.itensChaoManager.spawnAleatorioAoLadoDoLider();
+ if (!res) {
+ this.enviarMensagemDevLog(" ITEM: não foi possível gerar (sem tile livre ou database indisponível).");
+ return;
+ }
+ this.enviarMensagemDevLog(` ITEM NO CHÃO: <b>${res.nome}</b> em [${res.item.x}, ${res.item.y}] — pise nele para coletar.`);
+ }
+
+ // Toca um VFX aleatório sobre o líder (Teste de renderização de particles)
+ executarCheatTestarVfxAleatorio() {
+ if (!window.player && !window.player) {
+ this.enviarMensagemDevLog(" VFX: inicie o jogo para testar.");
+ return;
+ }
+ if (!window.effectManager || typeof window.effectManager.playEffect !== "function") {
+ this.enviarMensagemDevLog(" VFX: módulo effectManager.js não carregado.");
+ return;
+ }
+ // Usa 2–3 particles conhecidas por existência (testadas via `tools/sumario_fx.txt` / manifest)
+ const lista = ["Flamethrower_2","Absorb","Aura_Sphere","Flash_Cannon","Air_Slash_Slash","Force_Palm_Hand"];
+ const nome = lista[Math.floor(Math.random() * lista.length)];
+ const lider = window.player || window.player;
+ window.effectManager.playEffect(nome, { x: (lider.pixelX||0) + 12, y: (lider.pixelY||0) + 12, dir: lider.linha || 2, delay: 2 });
+ this.enviarMensagemDevLog(` VFX: <b>${nome}</b> disparado sobre o líder.`);
+ }
+
+ // Populador do "busca de skills" DEV: filtra dinamicamente pelo texto
+
+ popularSeletorSkills() {
+  const input = document.getElementById("dev-skill-search");
+  const lista = document.getElementById("dev-skill-list");
+  if (!input || !lista) { this.enviarMensagemDevLog("DevTool: dev-skill-search não carregado."); return; }
+  const auto = (typeof window !== "undefined" && window.SKILLS_AUTO) || null;
+  if (!auto || typeof auto !== "object") { this.enviarMensagemDevLog("DevTool: SKILLS_AUTO vazio."); return; }
+  const entradas = Object.values(auto).filter(d => d && d.isReleased)
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome)))
+    .map(d => ({ id: Number(d.id), nome: String(d.nome || ""), nomePt: String(d.nomePt || ""), element: d.element || "" }));
+
+  window.__devSkillsEntradas = entradas;
+  window.__devSkillSelecionada = null;
+  if (entradas.length === 0) { this.enviarMensagemDevLog("DevTool: nenhuma skill encontrada."); return; }
+  const selecionar = (entry) => {
+    window.__devSkillSelecionada = entry;
+    input.value = `#${entry.id} ${entry.nome}`;
+    lista.style.display = "none";
+    this.enviarMensagemDevLog(`Skill selecionada: <b>#${entry.id} ${entry.nome}</b>. Clique em USAR SKILL.`);
+  };
+  const normalizar = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const renderSugestoes = (termo) => {
+    const t = normalizar(termo);
+    const filtradas = !t ? entradas.slice(0, 40) : entradas.filter(e =>
+      normalizar(e.nome).includes(t) || normalizar(e.nomePt).includes(t) || String(e.id).includes(t)
+    ).slice(0, 40);
+    if (filtradas.length === 0) {
+      lista.innerHTML = '<div style="padding: 6px 8px; opacity: 0.8;">(nenhuma skill encontrada)</div>';
+      lista.style.display = "block";
+      return;
+    }
+    lista.innerHTML = filtradas.map(e => '<button class="dev-skill-sugestao" data-id="' + e.id + '" style="display: block; width: 100%; padding: 6px 8px; background: transparent; color: #fff; border: none; text-align: left; cursor: pointer; font-family: inherit; font-size: 7px;">#' + e.id + ' ' + e.nome + (e.element ? ' <span style="color: #8ab4d8;">(' + e.element + ')</span>' : '') + '</button>').join("");
+    lista.style.display = "block";
+    lista.querySelectorAll(".dev-skill-sugestao").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-id"));
+        const hit = entradas.find(x => x.id === id);
+        if (hit) selecionar(hit);
+      });
+      btn.addEventListener("mouseenter", () => { btn.style.background = "#66ccff"; btn.style.color = "#000"; });
+      btn.addEventListener("mouseleave", () => { btn.style.background = "transparent"; btn.style.color = "#fff"; });
+    });
+    window.__devSkillSugestoesAtuais = filtradas;
+    window.__devSkillSugestaoIndex = 0;
+  };
+
+  input.addEventListener("focus", () => renderSugestoes(input.value || ""));
+  input.addEventListener("input", () => renderSugestoes(input.value));
+  input.addEventListener("keydown", (e) => {
+    const cur = window.__devSkillSugestoesAtuais || [];
+    const idx = window.__devSkillSugestaoIndex || 0;
+    if (e.key === "ArrowDown") { e.preventDefault(); window.__devSkillSugestaoIndex = Math.min(cur.length - 1, idx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); window.__devSkillSugestaoIndex = Math.max(0, idx - 1); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      const alvo = cur[window.__devSkillSugestaoIndex || 0];
+      if (alvo) selecionar(alvo);
+      return;
+    } else if (e.key === "Escape") { lista.style.display = "none"; return; }
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const alvo = cur[window.__devSkillSugestaoIndex];
+      if (alvo) {
+        const btn = lista.querySelector('button[data-id="' + alvo.id + '"]');
+        btn && btn.focus();
+      }
+    }
+  });
+  input.addEventListener("blur", () => setTimeout(() => { lista.style.display = "none"; }, 200));
+  this.enviarMensagemDevLog(`Buscar skill: <b>${entradas.length}</b> registradas. Digite qualquer parte do nome.`);
+ }
+
+ // Executa a skill selecionada no autocomplete do DevToolkit
+ executarCheatSkillDoSeletor() {
+ const sel = (typeof window !== "undefined") ? window.__devSkillSelecionada : null;
+ const id = sel ? Number(sel.id) : NaN;
+ if (!Number.isFinite(id)) {
+ this.enviarMensagemDevLog("Busque a skill pelo nome e selecione na lista antes de usar.");
+ return;
+ }
+ this._usarSkillReal(id);
+ }
+
+ // (executarCheatFlamethrower removido — usar o seletor de skills)
+ // (executarCheatThunderShock removido — usar o seletor de skills)
+ // (executarCheatMetronome removido — testar skills pelo seletor)
+
+ // Cheat de status — aplica/remove no líder (item 6, útil para testar a Fruta Pecha)
+ executarCheatInfligirStatus(id) {
+ const lider = window.player || window.player;
+ if (!lider) { this.enviarMensagemDevLog("Sem líder ativo."); return; }
+ if (!window.statusEngine) { this.enviarMensagemDevLog("statusEngine não carregado."); return; }
+ const r = window.statusEngine.aplicarStatus(lider, id);
+ this.enviarMensagemDevLog(r.ok
+ ? ` STATUS APLICADO: <b>${String(id).toUpperCase()}</b> no líder.`
+ : ` STATUS NÃO APLICADO (${r.motivo || "falha"}).`);
+ }
+
+ executarCheatCuraStatus() {
+ const lider = window.player || window.player;
+ if (!lider || !window.statusEngine) { this.enviarMensagemDevLog("Sem líder ativo / engine."); return; }
+ const ok = window.statusEngine.removerStatus(lider, lider.statusAtual);
+ this.enviarMensagemDevLog(ok ? " STATUS CURADO (limpar estado do líder)." : "Líder não tinha status.");
+ }
+
+ // Inimigo vivo mais próximo do líder
+ _alvoMaisProximo() {
+ const lider = window.player || window.player;
+ if (!lider) return null;
+ const inimigos = (window.listaInimigos || []).filter(e => !e.estaMorrendo);
+ let alvo = null, melhor = Infinity;
+ for (const e of inimigos) {
+ const d = Math.max(Math.abs(e.gridX - lider.gridX), Math.abs(e.gridY - lider.gridY));
+ if (d < melhor) { melhor = d; alvo = e; }
+ }
+ return alvo;
+ }
+
+ // Dispara uma skill real do PMDO (VFX + SFX + pose de golpe) no inimigo que está NA FRENTE do líder,
+ // respeitando a direção de olhar — usa o MESMO checador do teclado F (fluxo principal "executarAtaqueBasicoDirecional").
+ // Sem inimigo na frente → dispara sem alvo (VFX/pose sem dano). É independente do DevTool — pode ser removido sem deixar código morto.
+ _usarSkillReal(idSkill) {
+ const lider = window.player || window.player;
+ if (!lider) {
+ this.enviarMensagemDevLog(" SKILL: inicie o jogo para usar.");
+ return;
+ }
+ if (!window.skillLogicEngine || typeof window.skillLogicEngine.calcularEExecutarAtaque !== "function") {
+ this.enviarMensagemDevLog(" SKILL: motor de skills (SkillLogic.js) não carregado.");
+ return;
+ }
+ const dados = window.skillDataBank ? window.skillDataBank.obterFichaTecnica(idSkill) : null;
+ const alvo = (typeof window.alvoNaVisaoDoOlhar === "function")
+  ? window.alvoNaVisaoDoOlhar(lider, dados ? dados.targetAlignments : 4)
+  : null;
+ if (!dados) {
+ this.enviarMensagemDevLog(` SKILL: skill ${idSkill} não encontrada no banco.`);
+ return;
+ }
+ // Alcance só bloqueia se houve um alvo válido fora de alcance (teste livre para VFX quando alvo=null);
+ // estilos de teste: livre para qualquer setup, inclusive sem inimigo por perto.
+ if (alvo) {
+ const dist = Math.max(Math.abs(lider.gridX - alvo.gridX), Math.abs(lider.gridY - alvo.gridY));
+ if (dist > (dados.range || 1)) {
+ // Ainda assima dispara sem alvo (útil para testar VFX de golpes de longe sem mexer no mapa)
+ window.skillLogicEngine.calcularEExecutarAtaque(idSkill, lider, null);
+ this.enviarMensagemDevLog(` SKILL: <b>${dados.nome.toUpperCase()}</b> (sem alvo em alcance — VFX/pose disparadas sem dano).`);
+ return;
+ }
+ }
+ // Alvo existe e está no alcance (ou ausente) → dispara direto
+ window.skillLogicEngine.calcularEExecutarAtaque(idSkill, lider, alvo);
+ this.enviarMensagemDevLog(` SKILL: <b>${dados.nome.toUpperCase()}</b> (VFX+SFX)${alvo ? ` usada em ${alvo.nome || 'inimigo'}.` : ' disparada sem alvo.'}`);
+ }
+
+ // Cicla a borda do menu de itens pelas 15 variantes do MenuBorder.png
+ // (5 estilos × 3 flashes — addX = 3*BorderStyle, addY = 3*BorderFlash no MenuBase.cs).
+ executarCheatCiclarBorda() {
+ if (!window.menuBolsa || typeof window.menuBolsa.ciclarBorda !== "function") {
+ this.enviarMensagemDevLog(" BORDA: módulo menuBolsa.js não carregado.");
+ return;
+ }
+ const info = window.menuBolsa.ciclarBorda();
+ this.enviarMensagemDevLog(` BORDA DO MENU: ${info.nome.toUpperCase()} (estilo ${info.estilo}, flash ${info.flash})`);
+ const btn = document.getElementById("btn-borda-menu");
+ if (btn) btn.textContent = ` BORDA: ${info.nome.toUpperCase()}`;
+ }
+
+ // Método alternativo para manter a retrocompatibilidade
+ async adicionar(nomeEspecie, gridX, gridY) {
+ return this.executarCheatSpawnMob(nomeEspecie, gridX, gridY);
+ }
+
+ // Botão de cura rápida do Dev Toolkit da direita
+ curarMestre() {
+ if (window.player) {
+ window.heroiHP = window.player.obterVidaMaxima();
+ if (window.hud) window.hud.atualizarHPDisplay();
+ this.enviarMensagemDevLog("️ REGENERADO: HP COMPLETAMENTE RESTAURADO!");
+ }
+ }
+
+ executarCheatCurarHeroi() {
+ this.curarMestre();
+ }
+
+ // Botão de EXP rápida para testes de progressão e Level Up
+ executarCheatGanharExp(qtd = 50) {
+ if (window.player && typeof window.player.ganharExp === "function") {
+ window.player.ganharExp(qtd);
+ this.enviarMensagemDevLog(` CHEAT EXP: +${qtd} EXP CONCEDIDA AO HERÓI!`);
+ }
+ }
+}
+
+// Vincula a ferramenta globalmente na aba do navegador
+window.DevSandbox = new DeveloperSandbox();
+// Popular o seletor de skills no DevTool assim que a janela carregar (SKILLS_AUTO já disponível)
+if (typeof window !== "undefined") {
+ window.addEventListener("load", () => { try { window.DevSandbox.popularSeletorSkills(); } catch (e) { console.warn("[DEV] popularSeletorSkills falhou:", e); } });
+}

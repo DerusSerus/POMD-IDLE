@@ -1,0 +1,1502 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "nature_id": 1,
+        "name": "がんばりや"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "nature_id": 1,
+        "name": "노력"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "nature_id": 1,
+        "name": "勤奮"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "nature_id": 1,
+        "name": "Hardi"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "nature_id": 1,
+        "name": "Robust"
+    },
+    {
+        "id": 6,
+        "language_id": 7,
+        "nature_id": 1,
+        "name": "Fuerte"
+    },
+    {
+        "id": 7,
+        "language_id": 8,
+        "nature_id": 1,
+        "name": "Ardita"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "nature_id": 1,
+        "name": "Hardy"
+    },
+    {
+        "id": 9,
+        "language_id": 11,
+        "nature_id": 1,
+        "name": "がんばりや"
+    },
+    {
+        "id": 10,
+        "language_id": 12,
+        "nature_id": 1,
+        "name": "勤奋"
+    },
+    {
+        "id": 11,
+        "language_id": 1,
+        "nature_id": 2,
+        "name": "ずぶとい"
+    },
+    {
+        "id": 12,
+        "language_id": 3,
+        "nature_id": 2,
+        "name": "대담"
+    },
+    {
+        "id": 13,
+        "language_id": 4,
+        "nature_id": 2,
+        "name": "大膽"
+    },
+    {
+        "id": 14,
+        "language_id": 5,
+        "nature_id": 2,
+        "name": "Assuré"
+    },
+    {
+        "id": 15,
+        "language_id": 6,
+        "nature_id": 2,
+        "name": "Kühn"
+    },
+    {
+        "id": 16,
+        "language_id": 7,
+        "nature_id": 2,
+        "name": "Osada"
+    },
+    {
+        "id": 17,
+        "language_id": 8,
+        "nature_id": 2,
+        "name": "Sicura"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "nature_id": 2,
+        "name": "Bold"
+    },
+    {
+        "id": 19,
+        "language_id": 11,
+        "nature_id": 2,
+        "name": "ずぶとい"
+    },
+    {
+        "id": 20,
+        "language_id": 12,
+        "nature_id": 2,
+        "name": "大胆"
+    },
+    {
+        "id": 21,
+        "language_id": 1,
+        "nature_id": 3,
+        "name": "ひかえめ"
+    },
+    {
+        "id": 22,
+        "language_id": 3,
+        "nature_id": 3,
+        "name": "조심"
+    },
+    {
+        "id": 23,
+        "language_id": 4,
+        "nature_id": 3,
+        "name": "內斂"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "nature_id": 3,
+        "name": "Modeste"
+    },
+    {
+        "id": 25,
+        "language_id": 6,
+        "nature_id": 3,
+        "name": "Mäßig"
+    },
+    {
+        "id": 26,
+        "language_id": 7,
+        "nature_id": 3,
+        "name": "Modesta"
+    },
+    {
+        "id": 27,
+        "language_id": 8,
+        "nature_id": 3,
+        "name": "Modesta"
+    },
+    {
+        "id": 28,
+        "language_id": 9,
+        "nature_id": 3,
+        "name": "Modest"
+    },
+    {
+        "id": 29,
+        "language_id": 11,
+        "nature_id": 3,
+        "name": "ひかえめ"
+    },
+    {
+        "id": 30,
+        "language_id": 12,
+        "nature_id": 3,
+        "name": "内敛"
+    },
+    {
+        "id": 31,
+        "language_id": 1,
+        "nature_id": 4,
+        "name": "おだやか"
+    },
+    {
+        "id": 32,
+        "language_id": 3,
+        "nature_id": 4,
+        "name": "차분"
+    },
+    {
+        "id": 33,
+        "language_id": 4,
+        "nature_id": 4,
+        "name": "溫和"
+    },
+    {
+        "id": 34,
+        "language_id": 5,
+        "nature_id": 4,
+        "name": "Calme"
+    },
+    {
+        "id": 35,
+        "language_id": 6,
+        "nature_id": 4,
+        "name": "Still"
+    },
+    {
+        "id": 36,
+        "language_id": 7,
+        "nature_id": 4,
+        "name": "Serena"
+    },
+    {
+        "id": 37,
+        "language_id": 8,
+        "nature_id": 4,
+        "name": "Calma"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "nature_id": 4,
+        "name": "Calm"
+    },
+    {
+        "id": 39,
+        "language_id": 11,
+        "nature_id": 4,
+        "name": "おだやか"
+    },
+    {
+        "id": 40,
+        "language_id": 12,
+        "nature_id": 4,
+        "name": "温和"
+    },
+    {
+        "id": 41,
+        "language_id": 1,
+        "nature_id": 5,
+        "name": "おくびょう"
+    },
+    {
+        "id": 42,
+        "language_id": 3,
+        "nature_id": 5,
+        "name": "겁쟁이"
+    },
+    {
+        "id": 43,
+        "language_id": 4,
+        "nature_id": 5,
+        "name": "膽小"
+    },
+    {
+        "id": 44,
+        "language_id": 5,
+        "nature_id": 5,
+        "name": "Timide"
+    },
+    {
+        "id": 45,
+        "language_id": 6,
+        "nature_id": 5,
+        "name": "Scheu"
+    },
+    {
+        "id": 46,
+        "language_id": 7,
+        "nature_id": 5,
+        "name": "Miedosa"
+    },
+    {
+        "id": 47,
+        "language_id": 8,
+        "nature_id": 5,
+        "name": "Timida"
+    },
+    {
+        "id": 48,
+        "language_id": 9,
+        "nature_id": 5,
+        "name": "Timid"
+    },
+    {
+        "id": 49,
+        "language_id": 11,
+        "nature_id": 5,
+        "name": "おくびょう"
+    },
+    {
+        "id": 50,
+        "language_id": 12,
+        "nature_id": 5,
+        "name": "胆小"
+    },
+    {
+        "id": 51,
+        "language_id": 1,
+        "nature_id": 6,
+        "name": "さみしがり"
+    },
+    {
+        "id": 52,
+        "language_id": 3,
+        "nature_id": 6,
+        "name": "외로움"
+    },
+    {
+        "id": 53,
+        "language_id": 4,
+        "nature_id": 6,
+        "name": "怕寂寞"
+    },
+    {
+        "id": 54,
+        "language_id": 5,
+        "nature_id": 6,
+        "name": "Solo"
+    },
+    {
+        "id": 55,
+        "language_id": 6,
+        "nature_id": 6,
+        "name": "Solo"
+    },
+    {
+        "id": 56,
+        "language_id": 7,
+        "nature_id": 6,
+        "name": "Huraña"
+    },
+    {
+        "id": 57,
+        "language_id": 8,
+        "nature_id": 6,
+        "name": "Schiva"
+    },
+    {
+        "id": 58,
+        "language_id": 9,
+        "nature_id": 6,
+        "name": "Lonely"
+    },
+    {
+        "id": 59,
+        "language_id": 11,
+        "nature_id": 6,
+        "name": "さみしがり"
+    },
+    {
+        "id": 60,
+        "language_id": 12,
+        "nature_id": 6,
+        "name": "怕寂寞"
+    },
+    {
+        "id": 61,
+        "language_id": 1,
+        "nature_id": 7,
+        "name": "すなお"
+    },
+    {
+        "id": 62,
+        "language_id": 3,
+        "nature_id": 7,
+        "name": "온순"
+    },
+    {
+        "id": 63,
+        "language_id": 4,
+        "nature_id": 7,
+        "name": "坦率"
+    },
+    {
+        "id": 64,
+        "language_id": 5,
+        "nature_id": 7,
+        "name": "Docile"
+    },
+    {
+        "id": 65,
+        "language_id": 6,
+        "nature_id": 7,
+        "name": "Sanft"
+    },
+    {
+        "id": 66,
+        "language_id": 7,
+        "nature_id": 7,
+        "name": "Dócil"
+    },
+    {
+        "id": 67,
+        "language_id": 8,
+        "nature_id": 7,
+        "name": "Docile"
+    },
+    {
+        "id": 68,
+        "language_id": 9,
+        "nature_id": 7,
+        "name": "Docile"
+    },
+    {
+        "id": 69,
+        "language_id": 11,
+        "nature_id": 7,
+        "name": "すなお"
+    },
+    {
+        "id": 70,
+        "language_id": 12,
+        "nature_id": 7,
+        "name": "坦率"
+    },
+    {
+        "id": 71,
+        "language_id": 1,
+        "nature_id": 8,
+        "name": "おっとり"
+    },
+    {
+        "id": 72,
+        "language_id": 3,
+        "nature_id": 8,
+        "name": "의젓"
+    },
+    {
+        "id": 73,
+        "language_id": 4,
+        "nature_id": 8,
+        "name": "慢吞吞"
+    },
+    {
+        "id": 74,
+        "language_id": 5,
+        "nature_id": 8,
+        "name": "Doux"
+    },
+    {
+        "id": 75,
+        "language_id": 6,
+        "nature_id": 8,
+        "name": "Mild"
+    },
+    {
+        "id": 76,
+        "language_id": 7,
+        "nature_id": 8,
+        "name": "Afable"
+    },
+    {
+        "id": 77,
+        "language_id": 8,
+        "nature_id": 8,
+        "name": "Mite"
+    },
+    {
+        "id": 78,
+        "language_id": 9,
+        "nature_id": 8,
+        "name": "Mild"
+    },
+    {
+        "id": 79,
+        "language_id": 11,
+        "nature_id": 8,
+        "name": "おっとり"
+    },
+    {
+        "id": 80,
+        "language_id": 12,
+        "nature_id": 8,
+        "name": "慢吞吞"
+    },
+    {
+        "id": 81,
+        "language_id": 1,
+        "nature_id": 9,
+        "name": "おとなしい"
+    },
+    {
+        "id": 82,
+        "language_id": 3,
+        "nature_id": 9,
+        "name": "얌전"
+    },
+    {
+        "id": 83,
+        "language_id": 4,
+        "nature_id": 9,
+        "name": "溫順"
+    },
+    {
+        "id": 84,
+        "language_id": 5,
+        "nature_id": 9,
+        "name": "Gentil"
+    },
+    {
+        "id": 85,
+        "language_id": 6,
+        "nature_id": 9,
+        "name": "Zart"
+    },
+    {
+        "id": 86,
+        "language_id": 7,
+        "nature_id": 9,
+        "name": "Amable"
+    },
+    {
+        "id": 87,
+        "language_id": 8,
+        "nature_id": 9,
+        "name": "Gentile"
+    },
+    {
+        "id": 88,
+        "language_id": 9,
+        "nature_id": 9,
+        "name": "Gentle"
+    },
+    {
+        "id": 89,
+        "language_id": 11,
+        "nature_id": 9,
+        "name": "おとなしい"
+    },
+    {
+        "id": 90,
+        "language_id": 12,
+        "nature_id": 9,
+        "name": "温顺"
+    },
+    {
+        "id": 91,
+        "language_id": 1,
+        "nature_id": 10,
+        "name": "せっかち"
+    },
+    {
+        "id": 92,
+        "language_id": 3,
+        "nature_id": 10,
+        "name": "성급"
+    },
+    {
+        "id": 93,
+        "language_id": 4,
+        "nature_id": 10,
+        "name": "急躁"
+    },
+    {
+        "id": 94,
+        "language_id": 5,
+        "nature_id": 10,
+        "name": "Pressé"
+    },
+    {
+        "id": 95,
+        "language_id": 6,
+        "nature_id": 10,
+        "name": "Hastig"
+    },
+    {
+        "id": 96,
+        "language_id": 7,
+        "nature_id": 10,
+        "name": "Activa"
+    },
+    {
+        "id": 97,
+        "language_id": 8,
+        "nature_id": 10,
+        "name": "Lesta"
+    },
+    {
+        "id": 98,
+        "language_id": 9,
+        "nature_id": 10,
+        "name": "Hasty"
+    },
+    {
+        "id": 99,
+        "language_id": 11,
+        "nature_id": 10,
+        "name": "せっかち"
+    },
+    {
+        "id": 100,
+        "language_id": 12,
+        "nature_id": 10,
+        "name": "急躁"
+    },
+    {
+        "id": 101,
+        "language_id": 1,
+        "nature_id": 11,
+        "name": "いじっぱり"
+    },
+    {
+        "id": 102,
+        "language_id": 3,
+        "nature_id": 11,
+        "name": "고집"
+    },
+    {
+        "id": 103,
+        "language_id": 4,
+        "nature_id": 11,
+        "name": "固執"
+    },
+    {
+        "id": 104,
+        "language_id": 5,
+        "nature_id": 11,
+        "name": "Rigide"
+    },
+    {
+        "id": 105,
+        "language_id": 6,
+        "nature_id": 11,
+        "name": "Hart"
+    },
+    {
+        "id": 106,
+        "language_id": 7,
+        "nature_id": 11,
+        "name": "Firme"
+    },
+    {
+        "id": 107,
+        "language_id": 8,
+        "nature_id": 11,
+        "name": "Decisa"
+    },
+    {
+        "id": 108,
+        "language_id": 9,
+        "nature_id": 11,
+        "name": "Adamant"
+    },
+    {
+        "id": 109,
+        "language_id": 11,
+        "nature_id": 11,
+        "name": "いじっぱり"
+    },
+    {
+        "id": 110,
+        "language_id": 12,
+        "nature_id": 11,
+        "name": "固执"
+    },
+    {
+        "id": 111,
+        "language_id": 1,
+        "nature_id": 12,
+        "name": "わんぱく"
+    },
+    {
+        "id": 112,
+        "language_id": 3,
+        "nature_id": 12,
+        "name": "장난꾸러기"
+    },
+    {
+        "id": 113,
+        "language_id": 4,
+        "nature_id": 12,
+        "name": "淘氣"
+    },
+    {
+        "id": 114,
+        "language_id": 5,
+        "nature_id": 12,
+        "name": "Malin"
+    },
+    {
+        "id": 115,
+        "language_id": 6,
+        "nature_id": 12,
+        "name": "Pfiffig"
+    },
+    {
+        "id": 116,
+        "language_id": 7,
+        "nature_id": 12,
+        "name": "Agitada"
+    },
+    {
+        "id": 117,
+        "language_id": 8,
+        "nature_id": 12,
+        "name": "Scaltra"
+    },
+    {
+        "id": 118,
+        "language_id": 9,
+        "nature_id": 12,
+        "name": "Impish"
+    },
+    {
+        "id": 119,
+        "language_id": 11,
+        "nature_id": 12,
+        "name": "わんぱく"
+    },
+    {
+        "id": 120,
+        "language_id": 12,
+        "nature_id": 12,
+        "name": "淘气"
+    },
+    {
+        "id": 121,
+        "language_id": 1,
+        "nature_id": 13,
+        "name": "てれや"
+    },
+    {
+        "id": 122,
+        "language_id": 3,
+        "nature_id": 13,
+        "name": "수줍음"
+    },
+    {
+        "id": 123,
+        "language_id": 4,
+        "nature_id": 13,
+        "name": "害羞"
+    },
+    {
+        "id": 124,
+        "language_id": 5,
+        "nature_id": 13,
+        "name": "Pudique"
+    },
+    {
+        "id": 125,
+        "language_id": 6,
+        "nature_id": 13,
+        "name": "Zaghaft"
+    },
+    {
+        "id": 126,
+        "language_id": 7,
+        "nature_id": 13,
+        "name": "Tímida"
+    },
+    {
+        "id": 127,
+        "language_id": 8,
+        "nature_id": 13,
+        "name": "Ritrosa"
+    },
+    {
+        "id": 128,
+        "language_id": 9,
+        "nature_id": 13,
+        "name": "Bashful"
+    },
+    {
+        "id": 129,
+        "language_id": 11,
+        "nature_id": 13,
+        "name": "てれや"
+    },
+    {
+        "id": 130,
+        "language_id": 12,
+        "nature_id": 13,
+        "name": "害羞"
+    },
+    {
+        "id": 131,
+        "language_id": 1,
+        "nature_id": 14,
+        "name": "しんちょう"
+    },
+    {
+        "id": 132,
+        "language_id": 3,
+        "nature_id": 14,
+        "name": "신중"
+    },
+    {
+        "id": 133,
+        "language_id": 4,
+        "nature_id": 14,
+        "name": "慎重"
+    },
+    {
+        "id": 134,
+        "language_id": 5,
+        "nature_id": 14,
+        "name": "Prudent"
+    },
+    {
+        "id": 135,
+        "language_id": 6,
+        "nature_id": 14,
+        "name": "Sacht"
+    },
+    {
+        "id": 136,
+        "language_id": 7,
+        "nature_id": 14,
+        "name": "Cauta"
+    },
+    {
+        "id": 137,
+        "language_id": 8,
+        "nature_id": 14,
+        "name": "Cauta"
+    },
+    {
+        "id": 138,
+        "language_id": 9,
+        "nature_id": 14,
+        "name": "Careful"
+    },
+    {
+        "id": 139,
+        "language_id": 11,
+        "nature_id": 14,
+        "name": "しんちょう"
+    },
+    {
+        "id": 140,
+        "language_id": 12,
+        "nature_id": 14,
+        "name": "慎重"
+    },
+    {
+        "id": 141,
+        "language_id": 1,
+        "nature_id": 15,
+        "name": "うっかりや"
+    },
+    {
+        "id": 142,
+        "language_id": 3,
+        "nature_id": 15,
+        "name": "덜렁"
+    },
+    {
+        "id": 143,
+        "language_id": 4,
+        "nature_id": 15,
+        "name": "馬虎"
+    },
+    {
+        "id": 144,
+        "language_id": 5,
+        "nature_id": 15,
+        "name": "Foufou"
+    },
+    {
+        "id": 145,
+        "language_id": 6,
+        "nature_id": 15,
+        "name": "Hitzig"
+    },
+    {
+        "id": 146,
+        "language_id": 7,
+        "nature_id": 15,
+        "name": "Alocada"
+    },
+    {
+        "id": 147,
+        "language_id": 8,
+        "nature_id": 15,
+        "name": "Ardente"
+    },
+    {
+        "id": 148,
+        "language_id": 9,
+        "nature_id": 15,
+        "name": "Rash"
+    },
+    {
+        "id": 149,
+        "language_id": 11,
+        "nature_id": 15,
+        "name": "うっかりや"
+    },
+    {
+        "id": 150,
+        "language_id": 12,
+        "nature_id": 15,
+        "name": "马虎"
+    },
+    {
+        "id": 151,
+        "language_id": 1,
+        "nature_id": 16,
+        "name": "ようき"
+    },
+    {
+        "id": 152,
+        "language_id": 3,
+        "nature_id": 16,
+        "name": "명랑"
+    },
+    {
+        "id": 153,
+        "language_id": 4,
+        "nature_id": 16,
+        "name": "爽朗"
+    },
+    {
+        "id": 154,
+        "language_id": 5,
+        "nature_id": 16,
+        "name": "Jovial"
+    },
+    {
+        "id": 155,
+        "language_id": 6,
+        "nature_id": 16,
+        "name": "Froh"
+    },
+    {
+        "id": 156,
+        "language_id": 7,
+        "nature_id": 16,
+        "name": "Alegre"
+    },
+    {
+        "id": 157,
+        "language_id": 8,
+        "nature_id": 16,
+        "name": "Allegra"
+    },
+    {
+        "id": 158,
+        "language_id": 9,
+        "nature_id": 16,
+        "name": "Jolly"
+    },
+    {
+        "id": 159,
+        "language_id": 11,
+        "nature_id": 16,
+        "name": "ようき"
+    },
+    {
+        "id": 160,
+        "language_id": 12,
+        "nature_id": 16,
+        "name": "爽朗"
+    },
+    {
+        "id": 161,
+        "language_id": 1,
+        "nature_id": 17,
+        "name": "やんちゃ"
+    },
+    {
+        "id": 162,
+        "language_id": 3,
+        "nature_id": 17,
+        "name": "개구쟁이"
+    },
+    {
+        "id": 163,
+        "language_id": 4,
+        "nature_id": 17,
+        "name": "頑皮"
+    },
+    {
+        "id": 164,
+        "language_id": 5,
+        "nature_id": 17,
+        "name": "Mauvais"
+    },
+    {
+        "id": 165,
+        "language_id": 6,
+        "nature_id": 17,
+        "name": "Frech"
+    },
+    {
+        "id": 166,
+        "language_id": 7,
+        "nature_id": 17,
+        "name": "Pícara"
+    },
+    {
+        "id": 167,
+        "language_id": 8,
+        "nature_id": 17,
+        "name": "Birbona"
+    },
+    {
+        "id": 168,
+        "language_id": 9,
+        "nature_id": 17,
+        "name": "Naughty"
+    },
+    {
+        "id": 169,
+        "language_id": 11,
+        "nature_id": 17,
+        "name": "やんちゃ"
+    },
+    {
+        "id": 170,
+        "language_id": 12,
+        "nature_id": 17,
+        "name": "顽皮"
+    },
+    {
+        "id": 171,
+        "language_id": 1,
+        "nature_id": 18,
+        "name": "のうてんき"
+    },
+    {
+        "id": 172,
+        "language_id": 3,
+        "nature_id": 18,
+        "name": "촐랑"
+    },
+    {
+        "id": 173,
+        "language_id": 4,
+        "nature_id": 18,
+        "name": "樂天"
+    },
+    {
+        "id": 174,
+        "language_id": 5,
+        "nature_id": 18,
+        "name": "Lâche"
+    },
+    {
+        "id": 175,
+        "language_id": 6,
+        "nature_id": 18,
+        "name": "Lasch"
+    },
+    {
+        "id": 176,
+        "language_id": 7,
+        "nature_id": 18,
+        "name": "Floja"
+    },
+    {
+        "id": 177,
+        "language_id": 8,
+        "nature_id": 18,
+        "name": "Fiacca"
+    },
+    {
+        "id": 178,
+        "language_id": 9,
+        "nature_id": 18,
+        "name": "Lax"
+    },
+    {
+        "id": 179,
+        "language_id": 11,
+        "nature_id": 18,
+        "name": "のうてんき"
+    },
+    {
+        "id": 180,
+        "language_id": 12,
+        "nature_id": 18,
+        "name": "乐天"
+    },
+    {
+        "id": 181,
+        "language_id": 1,
+        "nature_id": 19,
+        "name": "きまぐれ"
+    },
+    {
+        "id": 182,
+        "language_id": 3,
+        "nature_id": 19,
+        "name": "변덕"
+    },
+    {
+        "id": 183,
+        "language_id": 4,
+        "nature_id": 19,
+        "name": "浮躁"
+    },
+    {
+        "id": 184,
+        "language_id": 5,
+        "nature_id": 19,
+        "name": "Bizarre"
+    },
+    {
+        "id": 185,
+        "language_id": 6,
+        "nature_id": 19,
+        "name": "Kauzig"
+    },
+    {
+        "id": 186,
+        "language_id": 7,
+        "nature_id": 19,
+        "name": "Rara"
+    },
+    {
+        "id": 187,
+        "language_id": 8,
+        "nature_id": 19,
+        "name": "Furba"
+    },
+    {
+        "id": 188,
+        "language_id": 9,
+        "nature_id": 19,
+        "name": "Quirky"
+    },
+    {
+        "id": 189,
+        "language_id": 11,
+        "nature_id": 19,
+        "name": "きまぐれ"
+    },
+    {
+        "id": 190,
+        "language_id": 12,
+        "nature_id": 19,
+        "name": "浮躁"
+    },
+    {
+        "id": 191,
+        "language_id": 1,
+        "nature_id": 20,
+        "name": "むじゃき"
+    },
+    {
+        "id": 192,
+        "language_id": 3,
+        "nature_id": 20,
+        "name": "천진난만"
+    },
+    {
+        "id": 193,
+        "language_id": 4,
+        "nature_id": 20,
+        "name": "天真"
+    },
+    {
+        "id": 194,
+        "language_id": 5,
+        "nature_id": 20,
+        "name": "Naïf"
+    },
+    {
+        "id": 195,
+        "language_id": 6,
+        "nature_id": 20,
+        "name": "Naiv"
+    },
+    {
+        "id": 196,
+        "language_id": 7,
+        "nature_id": 20,
+        "name": "Ingenua"
+    },
+    {
+        "id": 197,
+        "language_id": 8,
+        "nature_id": 20,
+        "name": "Ingenua"
+    },
+    {
+        "id": 198,
+        "language_id": 9,
+        "nature_id": 20,
+        "name": "Naive"
+    },
+    {
+        "id": 199,
+        "language_id": 11,
+        "nature_id": 20,
+        "name": "むじゃき"
+    },
+    {
+        "id": 200,
+        "language_id": 12,
+        "nature_id": 20,
+        "name": "天真"
+    },
+    {
+        "id": 201,
+        "language_id": 1,
+        "nature_id": 21,
+        "name": "ゆうかん"
+    },
+    {
+        "id": 202,
+        "language_id": 3,
+        "nature_id": 21,
+        "name": "용감"
+    },
+    {
+        "id": 203,
+        "language_id": 4,
+        "nature_id": 21,
+        "name": "勇敢"
+    },
+    {
+        "id": 204,
+        "language_id": 5,
+        "nature_id": 21,
+        "name": "Brave"
+    },
+    {
+        "id": 205,
+        "language_id": 6,
+        "nature_id": 21,
+        "name": "Mutig"
+    },
+    {
+        "id": 206,
+        "language_id": 7,
+        "nature_id": 21,
+        "name": "Audaz"
+    },
+    {
+        "id": 207,
+        "language_id": 8,
+        "nature_id": 21,
+        "name": "Audace"
+    },
+    {
+        "id": 208,
+        "language_id": 9,
+        "nature_id": 21,
+        "name": "Brave"
+    },
+    {
+        "id": 209,
+        "language_id": 11,
+        "nature_id": 21,
+        "name": "ゆうかん"
+    },
+    {
+        "id": 210,
+        "language_id": 12,
+        "nature_id": 21,
+        "name": "勇敢"
+    },
+    {
+        "id": 211,
+        "language_id": 1,
+        "nature_id": 22,
+        "name": "のんき"
+    },
+    {
+        "id": 212,
+        "language_id": 3,
+        "nature_id": 22,
+        "name": "무사태평"
+    },
+    {
+        "id": 213,
+        "language_id": 4,
+        "nature_id": 22,
+        "name": "悠閒"
+    },
+    {
+        "id": 214,
+        "language_id": 5,
+        "nature_id": 22,
+        "name": "Relax"
+    },
+    {
+        "id": 215,
+        "language_id": 6,
+        "nature_id": 22,
+        "name": "Locker"
+    },
+    {
+        "id": 216,
+        "language_id": 7,
+        "nature_id": 22,
+        "name": "Plácida"
+    },
+    {
+        "id": 217,
+        "language_id": 8,
+        "nature_id": 22,
+        "name": "Placida"
+    },
+    {
+        "id": 218,
+        "language_id": 9,
+        "nature_id": 22,
+        "name": "Relaxed"
+    },
+    {
+        "id": 219,
+        "language_id": 11,
+        "nature_id": 22,
+        "name": "のんき"
+    },
+    {
+        "id": 220,
+        "language_id": 12,
+        "nature_id": 22,
+        "name": "悠闲"
+    },
+    {
+        "id": 221,
+        "language_id": 1,
+        "nature_id": 23,
+        "name": "れいせい"
+    },
+    {
+        "id": 222,
+        "language_id": 3,
+        "nature_id": 23,
+        "name": "냉정"
+    },
+    {
+        "id": 223,
+        "language_id": 4,
+        "nature_id": 23,
+        "name": "冷靜"
+    },
+    {
+        "id": 224,
+        "language_id": 5,
+        "nature_id": 23,
+        "name": "Discret"
+    },
+    {
+        "id": 225,
+        "language_id": 6,
+        "nature_id": 23,
+        "name": "Ruhig"
+    },
+    {
+        "id": 226,
+        "language_id": 7,
+        "nature_id": 23,
+        "name": "Mansa"
+    },
+    {
+        "id": 227,
+        "language_id": 8,
+        "nature_id": 23,
+        "name": "Quieta"
+    },
+    {
+        "id": 228,
+        "language_id": 9,
+        "nature_id": 23,
+        "name": "Quiet"
+    },
+    {
+        "id": 229,
+        "language_id": 11,
+        "nature_id": 23,
+        "name": "れいせい"
+    },
+    {
+        "id": 230,
+        "language_id": 12,
+        "nature_id": 23,
+        "name": "冷静"
+    },
+    {
+        "id": 231,
+        "language_id": 1,
+        "nature_id": 24,
+        "name": "なまいき"
+    },
+    {
+        "id": 232,
+        "language_id": 3,
+        "nature_id": 24,
+        "name": "건방"
+    },
+    {
+        "id": 233,
+        "language_id": 4,
+        "nature_id": 24,
+        "name": "自大"
+    },
+    {
+        "id": 234,
+        "language_id": 5,
+        "nature_id": 24,
+        "name": "Malpoli"
+    },
+    {
+        "id": 235,
+        "language_id": 6,
+        "nature_id": 24,
+        "name": "Forsch"
+    },
+    {
+        "id": 236,
+        "language_id": 7,
+        "nature_id": 24,
+        "name": "Grosera"
+    },
+    {
+        "id": 237,
+        "language_id": 8,
+        "nature_id": 24,
+        "name": "Vivace"
+    },
+    {
+        "id": 238,
+        "language_id": 9,
+        "nature_id": 24,
+        "name": "Sassy"
+    },
+    {
+        "id": 239,
+        "language_id": 11,
+        "nature_id": 24,
+        "name": "なまいき"
+    },
+    {
+        "id": 240,
+        "language_id": 12,
+        "nature_id": 24,
+        "name": "自大"
+    },
+    {
+        "id": 241,
+        "language_id": 1,
+        "nature_id": 25,
+        "name": "まじめ"
+    },
+    {
+        "id": 242,
+        "language_id": 3,
+        "nature_id": 25,
+        "name": "성실"
+    },
+    {
+        "id": 243,
+        "language_id": 4,
+        "nature_id": 25,
+        "name": "認真"
+    },
+    {
+        "id": 244,
+        "language_id": 5,
+        "nature_id": 25,
+        "name": "Sérieux"
+    },
+    {
+        "id": 245,
+        "language_id": 6,
+        "nature_id": 25,
+        "name": "Ernst"
+    },
+    {
+        "id": 246,
+        "language_id": 7,
+        "nature_id": 25,
+        "name": "Seria"
+    },
+    {
+        "id": 247,
+        "language_id": 8,
+        "nature_id": 25,
+        "name": "Seria"
+    },
+    {
+        "id": 248,
+        "language_id": 9,
+        "nature_id": 25,
+        "name": "Serious"
+    },
+    {
+        "id": 249,
+        "language_id": 11,
+        "nature_id": 25,
+        "name": "まじめ"
+    },
+    {
+        "id": 250,
+        "language_id": 12,
+        "nature_id": 25,
+        "name": "认真"
+    }
+]

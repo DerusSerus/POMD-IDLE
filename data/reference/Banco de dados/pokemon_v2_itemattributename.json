@@ -1,0 +1,50 @@
+[
+    {
+        "id": 1,
+        "item_attribute_id": 1,
+        "language_id": 9,
+        "name": "Countable"
+    },
+    {
+        "id": 2,
+        "item_attribute_id": 2,
+        "language_id": 9,
+        "name": "Consumable"
+    },
+    {
+        "id": 3,
+        "item_attribute_id": 3,
+        "language_id": 9,
+        "name": "Usable_overworld"
+    },
+    {
+        "id": 4,
+        "item_attribute_id": 4,
+        "language_id": 9,
+        "name": "Usable_in_battle"
+    },
+    {
+        "id": 5,
+        "item_attribute_id": 5,
+        "language_id": 9,
+        "name": "Holdable"
+    },
+    {
+        "id": 6,
+        "item_attribute_id": 6,
+        "language_id": 9,
+        "name": "Holdable_passive"
+    },
+    {
+        "id": 7,
+        "item_attribute_id": 7,
+        "language_id": 9,
+        "name": "Holdable_active"
+    },
+    {
+        "id": 8,
+        "item_attribute_id": 8,
+        "language_id": 9,
+        "name": "Underground"
+    }
+]

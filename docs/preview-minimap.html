@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>PRÉVIA DO LAYOUT: MiniMap + DevTool Empurrado</title><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><style>
+ body {
+ background: #0a1220;
+ margin: 0;
+ padding: 30px 0;
+ font-family: 'Press Start 2P', monospace;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 20px;
+ }
+ .titulo-preview {
+ color: #ffe67a;
+ font-size: 12px;
+ text-align: center;
+ line-height: 1.6;
+ text-shadow: 2px 2px #000;
+ }
+ .titulo-preview span { color: #66ccff; font-size: 9px; }
+
+ /* ===== REPLICA DO VIEWPORT DO JOGO ===== */
+ #viewport-principal {
+ display: flex;
+ flex-direction: row;
+ gap: 15px;
+ align-items: flex-start;
+ justify-content: center;
+ box-sizing: border-box;
+ }
+
+ /* Card do líder (esquerda) - mock */
+ #card-lider-mock {
+ width: 150px; height: 220px;
+ background: linear-gradient(145deg, #15263b, #0c1726);
+ border: 3px solid #3f718c; border-radius: 4px;
+ box-sizing: border-box; padding: 10px;
+ font-size: 7px; color: #fff;
+ }
+
+ /* Bloco central do jogo */
+ #bloco-central-jogo {
+ display: flex; flex-direction: column; gap: 12px; width: 652px;
+ }
+ #canvas-fake {
+ width: 640px; height: 480px;
+ box-sizing: content-box;
+ border: 6px solid #174b75; outline: 2px solid #91d9e8; outline-offset: -5px;
+ background: #172538;
+ box-shadow: 0 0 0 3px #0c1522, 0 8px 24px rgba(0, 0, 0, 0.65);
+ display: flex; align-items: center; justify-content: center;
+ color: #4a7a9b; font-size: 10px; text-align: center; line-height: 1.8;
+ }
+ #painel-mock {
+ width: 652px; background: linear-gradient(145deg, rgba(22,46,68,.97), rgba(10,24,40,.97));
+ border: 3px solid #397b9d; border-radius: 4px;
+ box-sizing: border-box; padding: 12px; margin-top: 15px;
+ font-size: 8.5px; color: #fff; line-height: 1.8;
+ }
+
+ /* ============================================================
+ NOVO: QUADRADO DO MINIMAP (no lugar que o DevTool ocupava)
+ ============================================================ */
+ #coluna-minimap {
+ display: flex; flex-direction: column; gap: 10px;
+ align-items: center;
+ }
+ #minimap-moldura {
+ /* Quadrado do PMDO: mesma linguagem visual dos painéis do jogo */
+ background: linear-gradient(145deg, #15263b, #0c1726);
+ border: 3px solid #3f718c; border-radius: 4px;
+ box-shadow: inset 0 0 0 2px #0b1420, 5px 5px 15px rgba(0,0,0,0.5);
+ padding: 8px;
+ box-sizing: border-box;
+ }
+ #minimap-canvas {
+ display: block;
+ background: #10131c;
+ image-rendering: pixelated;
+ image-rendering: crisp-edges;
+ }
+ .legenda-minimapa {
+ font-size: 6px; color: #888; text-align: center; line-height: 1.7;
+ }
+ #legenda-marcadores {
+ font-size: 6px; color: #666; line-height: 2;
+ background: rgba(10, 18, 32, 0.6);
+ border: 1px solid #2a3a52; border-radius: 3px;
+ padding: 6px 8px;
+ }
+
+ /* Dev Toolkit Panel (agora MAIS PRA DIREITA) */
+ #dev-toolkit-panel {
+ width: 180px; height: 480px;
+ background: linear-gradient(145deg, #15263b, #0c1726);
+ border: 3px solid #3f718c; border-radius: 4px;
+ box-sizing: border-box; padding: 12px;
+ display: flex; flex-direction: column; gap: 10px;
+ box-shadow: inset 0 0 0 2px #0b1420, 5px 5px 15px rgba(0,0,0,0.5);
+ }
+ #dev-toolkit-panel h3 {
+ font-size: 10px; color: #66ccff; text-align: center;
+ margin: 0 0 2px 0; border-bottom: 2px solid #333;
+ padding-bottom: 6px; line-height: 1.4;
+ }
+ .dev-section-title { font-size: 7px; color: #888; text-transform: uppercase; margin-top: 2px; }
+ .btn-dev {
+ background: linear-gradient(#243b52, #16283b);
+ border: 2px solid #4c7892; color: #fff;
+ padding: 8px 4px; font-family: 'Press Start 2P', monospace;
+ font-size: 8px; cursor: pointer; border-radius: 3px;
+ text-transform: uppercase; text-align: center; width: 100%; box-sizing: border-box;
+ }
+ .btn-dev[disabled] { opacity: 0.4; cursor: not-allowed; }
+</style></head><body><div class="titulo-preview">
+ PRÉVIA DO LAYOUT PROPOSTO<br><span>DevTool empurrado pra direita + Quadrado do MiniMap no lugar liberado</span></div><div id="viewport-principal"><!-- ESQUERDA: card do líder (mock simplificado) --><div id="card-lider-mock">
+ CARD DO LÍDER<br>(esquerda)
+ </div><!-- CENTRO: canvas do jogo (mock) --><div id="bloco-central-jogo"><div id="canvas-fake">CANVAS DO JOGO<br>640 x 480<br>(inalterado)</div><div id="painel-mock"> CONSOLE DE DIÁLOGOS (inalterado)</div></div><!-- NOVO: QUADRADO DO MINIMAP no espaço entre canvas e DevTool --><div id="coluna-minimap"><div id="minimap-moldura"><canvas id="minimap-canvas" width="126" height="96"></canvas><div class="legenda-minimapa">MINIMAP<br>42 x 32 SQMs<br>(3 px / SQM)</div></div><!-- LEGENDA DOS MARCADORES CANÔNICOS --><div id="legenda-marcadores"><div><span style="color:#fff;">JOGADOR (pisca)</span></div><div><span style="color:#ffd800;">ALIADO</span></div><div><span style="color:#3fd8e8;">ITEM</span></div><div><span style="color:#f85040;"></span> TRAP RUIM</div><div>▢ <span style="color:#3fd8e8;">ESCALA</span></div><div>· <span style="color:#3fd8e8;">TRAP BOA</span></div></div></div><!-- DIREITA: Dev Toolkit (empurrado mais pra direita) --><div id="dev-toolkit-panel"><h3>DEV TOOLKIT<br>PANEL</h3><div class="dev-section-title">Invocações</div><button class="btn-dev">+1 MOB</button><div class="dev-section-title">Espaço Debug</div><button class="btn-dev" disabled>+100 OURO</button><button class="btn-dev">CURAR HP</button><button class="btn-dev">+50 EXP</button><div class="dev-section-title"> Audio Debug</div><button class="btn-dev">TESTAR SOM</button><div class="dev-section-title">Console Dev</div><div class="legenda-minimapa" style="color:#5a8;">️ DEV LOG...</div></div></div><script>
+ // =====================================================================
+ // MOCK DO MINIMAP: desenha uma masmorra fake 42x32 só para a prévia,
+ // imitando salas + corredores do MapGeneratorPMDO (visual aproximado).
+ // Marcadores canônicos do PMDO aplicados.
+ // =====================================================================
+ const canvas = document.getElementById("minimap-canvas");
+ const ctx = canvas.getContext("2d");
+ ctx.imageSmoothingEnabled = false;
+
+ const LARGURA_MAPA = 42;
+ const ALTURA_MAPA = 32;
+ const ESCALA = 3; // 3 px por SQM => 126 x 96 px
+
+ // Fundo escuro do minimap (áreas não exploradas)
+ ctx.fillStyle = "#10131c";
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ // Salas dummy (visual aproximado de uma masmorra gerada)
+ const salas = [
+ { x: 3, y: 3, w: 8, h: 6 },
+ { x: 18, y: 2, w: 7, h: 5 },
+ { x: 32, y: 4, w: 7, h: 7 },
+ { x: 6, y: 14, w: 6, h: 7 },
+ { x: 19, y: 12, w: 10, h: 8 },
+ { x: 34, y: 16, w: 6, h: 5 },
+ { x: 4, y: 24, w: 9, h: 5 },
+ { x: 24, y: 24, w: 8, h: 6 }
+ ];
+
+ // Chão das salas (cinza-azulado claro)
+ ctx.fillStyle = "#8ba6c8";
+ for (const sala of salas) {
+ ctx.fillRect(sala.x * ESCALA, sala.y * ESCALA, sala.w * ESCALA, sala.h * ESCALA);
+ }
+
+ // Corredores conectando as salas (linhas de 1 SQM)
+ ctx.fillStyle = "#8ba6c8";
+ const corredores = [
+ { x: 10, y: 6, dx: 8, dy: 0 }, // sala 1 -> sala 2
+ { x: 25, y: 4, dx: 7, dy: 0 }, // sala 2 -> sala 3
+ { x: 7, y: 9, dx: 0, dy: 5 }, // sala 1 -> sala 4
+ { x: 12, y: 17, dx: 7, dy: 0 }, // sala 4 -> sala 5
+ { x: 29, y: 16, dx: 5, dy: 0 }, // sala 5 -> sala 6
+ { x: 7, y: 21, dx: 0, dy: 3 }, // sala 4 -> sala 7
+ { x: 13, y: 26, dx: 11, dy: 0 }, // sala 7 -> sala 8
+ { x: 36, y: 9, dx: 0, dy: 7 } // sala 3 -> sala 6
+ ];
+ for (const c of corredores) {
+ ctx.fillRect(c.x * ESCALA, c.y * ESCALA, Math.max(c.dx, 1) * ESCALA, Math.max(c.dy, 1) * ESCALA);
+ }
+
+ // =====================================================================
+ // MARCADORES CANÔNICOS DO PMDO
+ // =====================================================================
+
+ // JOGADOR: pontinho branco com bordas pretas, piscando branco
+ // (ocupando o SQM inteiro de 3x3 px, com contorno de 1px em volta)
+ const jogadorX = 22, jogadorY = 15;
+ const desenharJogador = (visivel) => {
+ const px = jogadorX * ESCALA;
+ const py = jogadorY * ESCALA;
+ // Borda preta (1 px em volta do SQM)
+ ctx.fillStyle = "#000000";
+ ctx.fillRect(px - 1, py - 1, ESCALA + 2, ESCALA + 2);
+ // Miolo branco (pisca: alterna entre branco cheio e branco apagado)
+ ctx.fillStyle = visivel ? "#ffffff" : "#707880";
+ ctx.fillRect(px, py, ESCALA, ESCALA);
+ };
+
+ // ALIADOS: pontinho amarelo (membros da equipe no mapa)
+ ctx.fillStyle = "#ffd800";
+ ctx.fillRect(19 * ESCALA, 14 * ESCALA, ESCALA, ESCALA);
+ ctx.fillRect(23 * ESCALA, 17 * ESCALA, ESCALA, ESCALA);
+
+ // ITENS: pontinho azul-ciano (itens jogados no chão)
+ ctx.fillStyle = "#3fd8e8";
+ ctx.fillRect(8 * ESCALA, 5 * ESCALA, ESCALA, ESCALA); // numa sala
+ ctx.fillRect(21 * ESCALA, 26 * ESCALA, ESCALA, ESCALA); // noutra sala
+
+ // TRAPS RUINS: X vermelho (armadilhas perigosas reveladas)
+ const desenharXVermelho = (gx, gy) => {
+ const px = gx * ESCALA;
+ const py = gy * ESCALA;
+ ctx.strokeStyle = "#f85040";
+ ctx.lineWidth = 1;
+ ctx.beginPath();
+ ctx.moveTo(px + 0.5, py + 0.5); ctx.lineTo(px + ESCALA - 0.5, py + ESCALA - 0.5);
+ ctx.moveTo(px + ESCALA - 0.5, py + 0.5); ctx.lineTo(px + 0.5, py + ESCALA - 0.5);
+ ctx.stroke();
+ };
+ desenharXVermelho(13, 15); // no corredor
+ desenharXVermelho(35, 26); // numa sala
+
+ // ESCADA: quadrado azul-ciano com centro transparente
+ const desenharEscada = (gx, gy) => {
+ const px = gx * ESCALA;
+ const py = gy * ESCALA;
+ ctx.strokeStyle = "#3fd8e8";
+ ctx.lineWidth = 1;
+ ctx.strokeRect(px + 0.5, py + 0.5, ESCALA - 1, ESCALA - 1);
+ // centro fica transparente (mostra o chão por baixo)
+ };
+ desenharEscada(28, 27); // próxima sala do canto inferior direito
+
+ // TRAP BOA: um ÚNICO pixel azul-ciano (Wonder Tile e afins)
+ ctx.fillStyle = "#3fd8e8";
+ ctx.fillRect(10 * ESCALA + 1, 26 * ESCALA + 1, 1, 1); // 1 px só
+ ctx.fillRect(36 * ESCALA + 1, 6 * ESCALA + 1, 1, 1); // 1 px só
+
+ // ANIMAÇÃO: o jogador pisca branco (~2x por segundo, como no PMDO)
+ let visivel = true;
+ desenharJogador(true);
+ setInterval(() => {
+ visivel = !visivel;
+ desenharJogador(visivel);
+ }, 500);
+</script></body></html>

@@ -1,0 +1,34 @@
+[
+    {
+        "id": 1,
+        "name": "countable"
+    },
+    {
+        "id": 2,
+        "name": "consumable"
+    },
+    {
+        "id": 3,
+        "name": "usable-overworld"
+    },
+    {
+        "id": 4,
+        "name": "usable-in-battle"
+    },
+    {
+        "id": 5,
+        "name": "holdable"
+    },
+    {
+        "id": 6,
+        "name": "holdable-passive"
+    },
+    {
+        "id": 7,
+        "name": "holdable-active"
+    },
+    {
+        "id": 8,
+        "name": "underground"
+    }
+]

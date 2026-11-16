@@ -1,0 +1,117 @@
+{
+  "communities": {
+    "0": [
+      "json",
+      "os",
+      "reference_converto_conversor_pmd",
+      "sqlite3"
+    ],
+    "1": [
+      "pokemon_bulbasaur_animdata",
+      "pokemon_bulbasaur_animdata_xmlbulbasaur"
+    ],
+    "2": [
+      "pokemon_charmander_animdata",
+      "pokemon_charmander_animdata_xmlcharmander"
+    ],
+    "3": [
+      "pokemon_cyndaquil_animdata",
+      "pokemon_cyndaquil_animdata_xmlcyndaquil"
+    ],
+    "4": [
+      "pokemon_pikachu_animdata",
+      "pokemon_pikachu_animdata_xmlpikachu"
+    ],
+    "5": [
+      "pokemon_squirtle_animdata",
+      "pokemon_squirtle_animdata_xmlsquirtle"
+    ],
+    "6": [
+      "beams_data"
+    ],
+    "7": [
+      "growth_tables_data"
+    ],
+    "8": [
+      "monster_stats_data"
+    ],
+    "9": [
+      "monsters_gen1_data"
+    ],
+    "10": [
+      "skill_area_fx_data"
+    ],
+    "11": [
+      "skill_effects_data"
+    ],
+    "12": [
+      "skill_learnsets_data"
+    ],
+    "13": [
+      "skill_stats_auto_data"
+    ],
+    "14": [
+      "skill_statuses_data"
+    ],
+    "15": [
+      "skills_emitter_fx_data"
+    ],
+    "16": [
+      "skills_fx_data"
+    ]
+  },
+  "cohesion": {
+    "0": 0.5,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0
+  },
+  "gods": [
+    {
+      "id": "pokemon_bulbasaur_animdata_xmlbulbasaur",
+      "label": "xmlBulbasaur",
+      "degree": 1
+    },
+    {
+      "id": "pokemon_charmander_animdata_xmlcharmander",
+      "label": "xmlCharmander",
+      "degree": 1
+    },
+    {
+      "id": "pokemon_cyndaquil_animdata_xmlcyndaquil",
+      "label": "xmlCyndaquil",
+      "degree": 1
+    },
+    {
+      "id": "pokemon_pikachu_animdata_xmlpikachu",
+      "label": "xmlPikachu",
+      "degree": 1
+    },
+    {
+      "id": "pokemon_squirtle_animdata_xmlsquirtle",
+      "label": "xmlSquirtle",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "questions": [
+    {
+      "type": "no_signal",
+      "question": null,
+      "why": "Not enough signal to generate questions. This usually means the corpus has no AMBIGUOUS edges, no bridge nodes, no INFERRED relationships, and all communities are tightly cohesive. Add more files or run with --mode deep to extract richer edges."
+    }
+  ]
+}

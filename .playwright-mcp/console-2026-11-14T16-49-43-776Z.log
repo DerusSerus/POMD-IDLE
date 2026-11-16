@@ -1,0 +1,9 @@
+[     872ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_throw_arco:224
+[     873ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[     873ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261112_roda_icones:86
+[     873ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[     889ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[     889ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261112_regen:26
+[     890ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261114_magnet_bomb_shoot:4
+[     951ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[     999ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8001/favicon.ico:1

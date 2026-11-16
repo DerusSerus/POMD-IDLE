@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "billing": {
+    "agy": "subscription",
+    "ollama-qwen": "subscription",
+    "ollama-deepseek": "subscription",
+    "claude": "api"
+  }
+}

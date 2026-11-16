@@ -1,0 +1,5137 @@
+{
+  ".agents/skills/alethe/alethe-prices.json": {
+    "mtime": 1794171852.5930018,
+    "seen": 1794532020.781861,
+    "ast_hash": "26810da3eaeb9fc5ae120b365c25f316",
+    "semantic_hash": "26810da3eaeb9fc5ae120b365c25f316",
+    "ast_empty": true
+  },
+  ".agents/skills/alethe/playbooks.yaml": {
+    "mtime": 1794174596.2691514,
+    "seen": 1794532020.781868,
+    "ast_hash": "f7d0befb308043067e77490e6475be86",
+    "semantic_hash": "f7d0befb308043067e77490e6475be86"
+  },
+  ".agents/skills/alethe/prices.json": {
+    "mtime": 1794170428.5060136,
+    "seen": 1794532020.7821593,
+    "ast_hash": "4eafc167192c544fabf26021920d36d3",
+    "semantic_hash": "4eafc167192c544fabf26021920d36d3",
+    "ast_empty": true
+  },
+  ".agents/skills/alethe/schemas/plan.schema.json": {
+    "mtime": 1794170428.5141525,
+    "seen": 1794532020.7821624,
+    "ast_hash": "f8ad9f51586a95f2cc26d3a1034daaa3",
+    "semantic_hash": "f8ad9f51586a95f2cc26d3a1034daaa3",
+    "ast_empty": true
+  },
+  ".agents/skills/alethe/scripts/diagram.py": {
+    "mtime": 1794170428.5151565,
+    "seen": 1794532020.7821648,
+    "ast_hash": "1ca5f2630e0bf7a367bcc6ae71118974",
+    "semantic_hash": "1ca5f2630e0bf7a367bcc6ae71118974"
+  },
+  ".agents/skills/alethe/scripts/hook.py": {
+    "mtime": 1794170428.5166621,
+    "seen": 1794532020.7824078,
+    "ast_hash": "d04f1670db9cae4cbef903d181a89498",
+    "semantic_hash": "d04f1670db9cae4cbef903d181a89498"
+  },
+  ".agents/skills/alethe/scripts/orchestrate.py": {
+    "mtime": 1794170428.5176735,
+    "seen": 1794532020.782685,
+    "ast_hash": "a165c4995e3f8e227267fe15f746b793",
+    "semantic_hash": "a165c4995e3f8e227267fe15f746b793"
+  },
+  ".playwright-mcp/page-2026-11-12T19-33-43-130Z.yml": {
+    "mtime": 1794512023.131722,
+    "seen": 1794532020.7829103,
+    "ast_hash": "970daacb0e804b2559b8cb8d0351d839",
+    "semantic_hash": "970daacb0e804b2559b8cb8d0351d839",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T19-35-56-461Z.yml": {
+    "mtime": 1794512156.4626315,
+    "seen": 1794532020.7829134,
+    "ast_hash": "c812c0bb751f623d893b342630da3c56",
+    "semantic_hash": "c812c0bb751f623d893b342630da3c56",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T19-36-11-486Z.yml": {
+    "mtime": 1794512171.4878478,
+    "seen": 1794532020.7829156,
+    "ast_hash": "a6dfe0dba41b4b050f380d6f4915e9b3",
+    "semantic_hash": "a6dfe0dba41b4b050f380d6f4915e9b3",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T19-37-55-146Z.yml": {
+    "mtime": 1794512275.1469264,
+    "seen": 1794532020.7829173,
+    "ast_hash": "202dbc2d1977307deb734250480d4481",
+    "semantic_hash": "202dbc2d1977307deb734250480d4481",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-13-28-650Z.yml": {
+    "mtime": 1794514408.6517136,
+    "seen": 1794532020.7829201,
+    "ast_hash": "8bc61a7231bab8ace64021f07e7cdad4",
+    "semantic_hash": "8bc61a7231bab8ace64021f07e7cdad4",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-13-45-194Z.yml": {
+    "mtime": 1794514425.1951632,
+    "seen": 1794532020.7829225,
+    "ast_hash": "b20819d1e1f8ddd7d2bc3477b08bc3b9",
+    "semantic_hash": "b20819d1e1f8ddd7d2bc3477b08bc3b9",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-15-05-309Z.yml": {
+    "mtime": 1794514505.3110442,
+    "seen": 1794532020.782924,
+    "ast_hash": "cba0119158802be141b39998ea919524",
+    "semantic_hash": "cba0119158802be141b39998ea919524",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-17-12-336Z.yml": {
+    "mtime": 1794514632.338291,
+    "seen": 1794532020.7829258,
+    "ast_hash": "0d7f9f8fa3c16092f7107cd002bd43e7",
+    "semantic_hash": "0d7f9f8fa3c16092f7107cd002bd43e7",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-18-02-879Z.yml": {
+    "mtime": 1794514682.881986,
+    "seen": 1794532020.7829275,
+    "ast_hash": "f3ca541b16e41b9052fc56760c68b799",
+    "semantic_hash": "f3ca541b16e41b9052fc56760c68b799",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-18-41-866Z.yml": {
+    "mtime": 1794514721.8679097,
+    "seen": 1794532020.7829292,
+    "ast_hash": "810dbf0708e11bc5ce8f1732b90a28c4",
+    "semantic_hash": "810dbf0708e11bc5ce8f1732b90a28c4",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-18-47-146Z.yml": {
+    "mtime": 1794514727.1477566,
+    "seen": 1794532020.782931,
+    "ast_hash": "f38f6b52a8e02ed857fd2834be3cbf19",
+    "semantic_hash": "f38f6b52a8e02ed857fd2834be3cbf19",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-24-57-923Z.yml": {
+    "mtime": 1794515097.9243348,
+    "seen": 1794532020.7829328,
+    "ast_hash": "c8431302ab3008a39518423fb0a0e0ee",
+    "semantic_hash": "c8431302ab3008a39518423fb0a0e0ee",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-31-35-313Z.yml": {
+    "mtime": 1794515495.3139422,
+    "seen": 1794532020.7829347,
+    "ast_hash": "0fb41b6ecdcc21eaf9169b3a338efff2",
+    "semantic_hash": "0fb41b6ecdcc21eaf9169b3a338efff2",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-42-01-024Z.yml": {
+    "mtime": 1794516121.0249746,
+    "seen": 1794532020.7829363,
+    "ast_hash": "4bbb4a98d25607fe97fa801201468a82",
+    "semantic_hash": "4bbb4a98d25607fe97fa801201468a82",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T20-43-13-533Z.yml": {
+    "mtime": 1794516193.5346332,
+    "seen": 1794532020.7829378,
+    "ast_hash": "9574da5ccc5ba62f583481fd0e4692f1",
+    "semantic_hash": "9574da5ccc5ba62f583481fd0e4692f1",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-37-02-802Z.yml": {
+    "mtime": 1794519422.8033965,
+    "seen": 1794532020.7829406,
+    "ast_hash": "f6de5eb8b1c86d14552129cc9527de5b",
+    "semantic_hash": "f6de5eb8b1c86d14552129cc9527de5b",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-37-48-383Z.yml": {
+    "mtime": 1794519468.3846745,
+    "seen": 1794532020.7829423,
+    "ast_hash": "662ba599beca2dea65e62f4067e96580",
+    "semantic_hash": "662ba599beca2dea65e62f4067e96580",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-37-54-559Z.yml": {
+    "mtime": 1794519474.5597756,
+    "seen": 1794532020.782944,
+    "ast_hash": "b9a7e835e0f7d239286c04a3503a665b",
+    "semantic_hash": "b9a7e835e0f7d239286c04a3503a665b",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-37-55-593Z.yml": {
+    "mtime": 1794519475.5944464,
+    "seen": 1794532020.7829454,
+    "ast_hash": "b9a7e835e0f7d239286c04a3503a665b",
+    "semantic_hash": "b9a7e835e0f7d239286c04a3503a665b",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-38-00-381Z.yml": {
+    "mtime": 1794519480.3847425,
+    "seen": 1794532020.7829468,
+    "ast_hash": "30981d4cc13d45d8ca44e867cb7b4119",
+    "semantic_hash": "30981d4cc13d45d8ca44e867cb7b4119",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-38-01-417Z.yml": {
+    "mtime": 1794519481.4198275,
+    "seen": 1794532020.7829485,
+    "ast_hash": "30981d4cc13d45d8ca44e867cb7b4119",
+    "semantic_hash": "30981d4cc13d45d8ca44e867cb7b4119",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-46-43-338Z.yml": {
+    "mtime": 1794520003.340129,
+    "seen": 1794532020.7829506,
+    "ast_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "semantic_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-46-51-556Z.yml": {
+    "mtime": 1794520011.558244,
+    "seen": 1794532020.7829523,
+    "ast_hash": "f800121f6734a35e2e70ee8a418de30f",
+    "semantic_hash": "f800121f6734a35e2e70ee8a418de30f",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-46-52-600Z.yml": {
+    "mtime": 1794520012.6021032,
+    "seen": 1794532020.782954,
+    "ast_hash": "f800121f6734a35e2e70ee8a418de30f",
+    "semantic_hash": "f800121f6734a35e2e70ee8a418de30f",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-46-58-351Z.yml": {
+    "mtime": 1794520018.3535316,
+    "seen": 1794532020.782956,
+    "ast_hash": "3ff33a56786747cd10d7c52656a95595",
+    "semantic_hash": "3ff33a56786747cd10d7c52656a95595",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T21-46-59-399Z.yml": {
+    "mtime": 1794520019.400442,
+    "seen": 1794532020.7829573,
+    "ast_hash": "3ff33a56786747cd10d7c52656a95595",
+    "semantic_hash": "3ff33a56786747cd10d7c52656a95595",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-09-14-392Z.yml": {
+    "mtime": 1794521354.3952227,
+    "seen": 1794532020.7829587,
+    "ast_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "semantic_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-09-25-828Z.yml": {
+    "mtime": 1794521365.8309987,
+    "seen": 1794532020.7829607,
+    "ast_hash": "ca4387c00f9b214ae2be489ca5ebc1cd",
+    "semantic_hash": "ca4387c00f9b214ae2be489ca5ebc1cd",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-09-26-876Z.yml": {
+    "mtime": 1794521366.8787796,
+    "seen": 1794532020.7829623,
+    "ast_hash": "ca4387c00f9b214ae2be489ca5ebc1cd",
+    "semantic_hash": "ca4387c00f9b214ae2be489ca5ebc1cd",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-09-31-529Z.yml": {
+    "mtime": 1794521371.5338626,
+    "seen": 1794532020.7829642,
+    "ast_hash": "0828c153df126123acc1049e10085997",
+    "semantic_hash": "0828c153df126123acc1049e10085997",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-09-32-577Z.yml": {
+    "mtime": 1794521372.581037,
+    "seen": 1794532020.7829657,
+    "ast_hash": "0828c153df126123acc1049e10085997",
+    "semantic_hash": "0828c153df126123acc1049e10085997",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-11-35-981Z.yml": {
+    "mtime": 1794521495.9834986,
+    "seen": 1794532020.7829673,
+    "ast_hash": "8d0ae69aa9e8ba4eb1c3bdbd678519d3",
+    "semantic_hash": "8d0ae69aa9e8ba4eb1c3bdbd678519d3",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-11-37-519Z.yml": {
+    "mtime": 1794521497.521095,
+    "seen": 1794532020.782969,
+    "ast_hash": "8d0ae69aa9e8ba4eb1c3bdbd678519d3",
+    "semantic_hash": "8d0ae69aa9e8ba4eb1c3bdbd678519d3",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-12-26-296Z.yml": {
+    "mtime": 1794521546.2980046,
+    "seen": 1794532020.7829707,
+    "ast_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "semantic_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-12-48-380Z.yml": {
+    "mtime": 1794521568.3816054,
+    "seen": 1794532020.7829723,
+    "ast_hash": "e1c7a8a639447b4ce4702280eb4ab7da",
+    "semantic_hash": "e1c7a8a639447b4ce4702280eb4ab7da",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-12-49-615Z.yml": {
+    "mtime": 1794521569.6180408,
+    "seen": 1794532020.782974,
+    "ast_hash": "e1c7a8a639447b4ce4702280eb4ab7da",
+    "semantic_hash": "e1c7a8a639447b4ce4702280eb4ab7da",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-13-07-853Z.yml": {
+    "mtime": 1794521587.855981,
+    "seen": 1794532020.7829766,
+    "ast_hash": "f53ddbed8ae7284f0a4468102118d953",
+    "semantic_hash": "f53ddbed8ae7284f0a4468102118d953",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-13-09-089Z.yml": {
+    "mtime": 1794521589.091267,
+    "seen": 1794532020.782978,
+    "ast_hash": "f53ddbed8ae7284f0a4468102118d953",
+    "semantic_hash": "f53ddbed8ae7284f0a4468102118d953",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-13-35-667Z.yml": {
+    "mtime": 1794521615.6686926,
+    "seen": 1794532020.7829795,
+    "ast_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "semantic_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-17-29-480Z.yml": {
+    "mtime": 1794521849.4829135,
+    "seen": 1794532020.782981,
+    "ast_hash": "ef291acf7badd7cc4769a86656282618",
+    "semantic_hash": "ef291acf7badd7cc4769a86656282618",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-17-53-327Z.yml": {
+    "mtime": 1794521873.328346,
+    "seen": 1794532020.7829819,
+    "ast_hash": "e640d1dc9b51ec4f6979d98e34086650",
+    "semantic_hash": "e640d1dc9b51ec4f6979d98e34086650",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-17-54-576Z.yml": {
+    "mtime": 1794521874.579324,
+    "seen": 1794532020.7829838,
+    "ast_hash": "e640d1dc9b51ec4f6979d98e34086650",
+    "semantic_hash": "e640d1dc9b51ec4f6979d98e34086650",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-18-41-771Z.yml": {
+    "mtime": 1794521921.771721,
+    "seen": 1794532020.7829852,
+    "ast_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "semantic_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-18-45-404Z.yml": {
+    "mtime": 1794521925.4057755,
+    "seen": 1794532020.7829864,
+    "ast_hash": "d5fdd97cc486f755d23d5448c495d55f",
+    "semantic_hash": "d5fdd97cc486f755d23d5448c495d55f",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-18-46-643Z.yml": {
+    "mtime": 1794521926.6454341,
+    "seen": 1794532020.7829876,
+    "ast_hash": "d5fdd97cc486f755d23d5448c495d55f",
+    "semantic_hash": "d5fdd97cc486f755d23d5448c495d55f",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-18-55-200Z.yml": {
+    "mtime": 1794521935.2017741,
+    "seen": 1794532020.782989,
+    "ast_hash": "9c3a345f2bb1f6e938562a46a1c5fc34",
+    "semantic_hash": "9c3a345f2bb1f6e938562a46a1c5fc34",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-18-56-461Z.yml": {
+    "mtime": 1794521936.4634705,
+    "seen": 1794532020.7829907,
+    "ast_hash": "9c3a345f2bb1f6e938562a46a1c5fc34",
+    "semantic_hash": "9c3a345f2bb1f6e938562a46a1c5fc34",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-48-01-281Z.yml": {
+    "mtime": 1794523681.2830536,
+    "seen": 1794532020.782992,
+    "ast_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "semantic_hash": "0d233a7ab4b249260865a7d3c97e3301",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-53-33-169Z.yml": {
+    "mtime": 1794524013.1707857,
+    "seen": 1794532020.7829933,
+    "ast_hash": "14379ad215987695c44a8cdc24ee479d",
+    "semantic_hash": "14379ad215987695c44a8cdc24ee479d",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T22-55-47-313Z.yml": {
+    "mtime": 1794524147.314632,
+    "seen": 1794532020.7829947,
+    "ast_hash": "483f55d027b63172a4799b8ac44b0fd2",
+    "semantic_hash": "483f55d027b63172a4799b8ac44b0fd2",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-21-34-527Z.yml": {
+    "mtime": 1794525694.5289814,
+    "seen": 1794532020.7829962,
+    "ast_hash": "a4bbaf8b9c225bfea25a74c78435d7d7",
+    "semantic_hash": "a4bbaf8b9c225bfea25a74c78435d7d7",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-22-35-830Z.yml": {
+    "mtime": 1794525755.8319795,
+    "seen": 1794532020.782998,
+    "ast_hash": "ef291acf7badd7cc4769a86656282618",
+    "semantic_hash": "ef291acf7badd7cc4769a86656282618",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-23-33-115Z.yml": {
+    "mtime": 1794525813.1177292,
+    "seen": 1794532020.7829995,
+    "ast_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "semantic_hash": "c52e52cbf90153d345dc30d81cd6b938",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-28-09-380Z.yml": {
+    "mtime": 1794526089.3809247,
+    "seen": 1794532020.7830014,
+    "ast_hash": "6fca2b93e563ca8b30f919315b8c7f89",
+    "semantic_hash": "6fca2b93e563ca8b30f919315b8c7f89",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-53-41-852Z.yml": {
+    "mtime": 1794527621.8538566,
+    "seen": 1794532020.7830029,
+    "ast_hash": "0f212a5ebf2565ad6f0552eae2ce33fa",
+    "semantic_hash": "0f212a5ebf2565ad6f0552eae2ce33fa",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-12T23-54-14-292Z.yml": {
+    "mtime": 1794527654.2948313,
+    "seen": 1794532020.7830045,
+    "ast_hash": "e2b39f4581ed410276f1292eb2cdcbbc",
+    "semantic_hash": "e2b39f4581ed410276f1292eb2cdcbbc",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T00-32-25-026Z.yml": {
+    "mtime": 1794529945.0273871,
+    "seen": 1794532020.783006,
+    "ast_hash": "74439e85ee7b9d55ad86813a17db7d56",
+    "semantic_hash": "74439e85ee7b9d55ad86813a17db7d56",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T00-40-05-220Z.yml": {
+    "mtime": 1794530405.2215362,
+    "seen": 1794532020.7830074,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T00-40-34-495Z.yml": {
+    "mtime": 1794530434.4960399,
+    "seen": 1794532020.783009,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T00-44-03-945Z.yml": {
+    "mtime": 1794530643.9472308,
+    "seen": 1794532020.7830105,
+    "ast_hash": "0c124a502c4879a295dcd8a219989530",
+    "semantic_hash": "0c124a502c4879a295dcd8a219989530",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T00-46-44-517Z.yml": {
+    "mtime": 1794530804.5185866,
+    "seen": 1794532020.7830122,
+    "ast_hash": "b890ddb16ab118d8f098df163c1068dc",
+    "semantic_hash": "b890ddb16ab118d8f098df163c1068dc",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T01-01-08-486Z.yml": {
+    "mtime": 1794531668.4877615,
+    "seen": 1794532020.7830133,
+    "ast_hash": "ad8950da95ea122854cdf08b4e6ec018",
+    "semantic_hash": "ad8950da95ea122854cdf08b4e6ec018",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T01-02-32-973Z.yml": {
+    "mtime": 1794531752.9757152,
+    "seen": 1794532020.783015,
+    "ast_hash": "4ce4e2cf67ba4ea6c357d8f2c06c6180",
+    "semantic_hash": "4ce4e2cf67ba4ea6c357d8f2c06c6180",
+    "ast_empty": true
+  },
+  ".playwright-mcp/page-2026-11-13T01-03-49-673Z.yml": {
+    "mtime": 1794531829.674797,
+    "seen": 1794532020.7830164,
+    "ast_hash": "266a23202c7f67893adf806823b8bab3",
+    "semantic_hash": "266a23202c7f67893adf806823b8bab3",
+    "ast_empty": true
+  },
+  "_AnimData.cs": {
+    "mtime": 1794438743.059857,
+    "seen": 1794532020.7830176,
+    "ast_hash": "0eb607878570f115bae11c07f2a3193b",
+    "semantic_hash": "0eb607878570f115bae11c07f2a3193b"
+  },
+  "_CharAnimation.cs": {
+    "mtime": 1794438748.2473013,
+    "seen": 1794532020.7832325,
+    "ast_hash": "3e0101efa22737e68c53b338de0b5b12",
+    "semantic_hash": "3e0101efa22737e68c53b338de0b5b12"
+  },
+  "_GraphicsManager.cs": {
+    "mtime": 1794438859.7909484,
+    "seen": 1794532020.783429,
+    "ast_hash": "ae369da54c614408ee95f50180f06f28",
+    "semantic_hash": "ae369da54c614408ee95f50180f06f28"
+  },
+  "_bump_bust.cjs": {
+    "mtime": 1794456091.8684268,
+    "seen": 1794532020.7836225,
+    "ast_hash": "9eccedec24f6a4e520e5d7fab92018a3",
+    "semantic_hash": "9eccedec24f6a4e520e5d7fab92018a3"
+  },
+  "_scan_curers.cjs": {
+    "mtime": 1794456600.5773416,
+    "seen": 1794532020.7838123,
+    "ast_hash": "4292c928e7db20fd044f3533e75bef8d",
+    "semantic_hash": "4292c928e7db20fd044f3533e75bef8d"
+  },
+  "_scan_regen_skill.cjs": {
+    "mtime": 1794455226.9877994,
+    "seen": 1794532020.7840014,
+    "ast_hash": "846e86d008693791cc4aa6fe35840095",
+    "semantic_hash": "846e86d008693791cc4aa6fe35840095"
+  },
+  "_scan_regen_zone.cjs": {
+    "mtime": 1794455104.5963297,
+    "seen": 1794532020.7841911,
+    "ast_hash": "f6d2956fae3ed356937a84b735461764",
+    "semantic_hash": "f6d2956fae3ed356937a84b735461764"
+  },
+  "assets/particle/particles-manifest.js": {
+    "mtime": 1794505690.4300501,
+    "seen": 1794532020.78438,
+    "ast_hash": "77f25472d7184899754247839c3626cb",
+    "semantic_hash": "77f25472d7184899754247839c3626cb"
+  },
+  "assets/statusico/manifest.json": {
+    "mtime": 1794498127.6002755,
+    "seen": 1794532020.784585,
+    "ast_hash": "2996e5190e5f71cee00eb43d62ec89ed",
+    "semantic_hash": "2996e5190e5f71cee00eb43d62ec89ed"
+  },
+  "assets/tiles/temas/temas.js": {
+    "mtime": 1794360998.1479652,
+    "seen": 1794532020.7847927,
+    "ast_hash": "197e2371e6426ff1953d40f4236e7b71",
+    "semantic_hash": "197e2371e6426ff1953d40f4236e7b71"
+  },
+  "data/audit_vfx_coverage.json": {
+    "mtime": 1794511221.9552355,
+    "seen": 1794532020.7849948,
+    "ast_hash": "7d904ad5ca3de3d2bd38478a8c7903f9",
+    "semantic_hash": "7d904ad5ca3de3d2bd38478a8c7903f9",
+    "ast_empty": true
+  },
+  "data/audit_visual.json": {
+    "mtime": 1794511996.7871518,
+    "seen": 1794532020.7849975,
+    "ast_hash": "b5dcd8456e041074bf332d6eb50e77a9",
+    "semantic_hash": "b5dcd8456e041074bf332d6eb50e77a9",
+    "ast_empty": true
+  },
+  "data/beams.json": {
+    "mtime": 1794506418.7704542,
+    "seen": 1794532020.7849994,
+    "ast_hash": "74d05fd5e0483f8d0a12ac1f6ab56393",
+    "semantic_hash": "74d05fd5e0483f8d0a12ac1f6ab56393",
+    "ast_empty": true
+  },
+  "data/beams_data.js": {
+    "mtime": 1794506418.7717738,
+    "seen": 1794532020.7850013,
+    "ast_hash": "1254a5c36c5ab792d5acec516adb402c",
+    "semantic_hash": "1254a5c36c5ab792d5acec516adb402c"
+  },
+  "data/growth_tables_data.js": {
+    "mtime": 1794460269.5920527,
+    "seen": 1794532020.785198,
+    "ast_hash": "9516e6f8d99b399f91c42d00e49d919d",
+    "semantic_hash": "9516e6f8d99b399f91c42d00e49d919d"
+  },
+  "data/monster_stats_data.js": {
+    "mtime": 1794460213.2076275,
+    "seen": 1794532020.7853916,
+    "ast_hash": "dd63363b4bd3b2e1135fbc80cd762bdf",
+    "semantic_hash": "dd63363b4bd3b2e1135fbc80cd762bdf"
+  },
+  "data/monsters_gen1_data.js": {
+    "mtime": 1794459964.3469868,
+    "seen": 1794532020.7855806,
+    "ast_hash": "457bf56c726f8d629052479d21bd2156",
+    "semantic_hash": "457bf56c726f8d629052479d21bd2156"
+  },
+  "data/pokemon/Bulbasaur/AnimData.js": {
+    "mtime": 1791598272.0966444,
+    "seen": 1794532020.7857773,
+    "ast_hash": "52dbc176d5101590760773f8855f4327",
+    "semantic_hash": "52dbc176d5101590760773f8855f4327"
+  },
+  "data/pokemon/Charmander/AnimData.js": {
+    "mtime": 1791598272.1016588,
+    "seen": 1794532020.7859764,
+    "ast_hash": "bc01741a0752b997617faa8458c68bbe",
+    "semantic_hash": "bc01741a0752b997617faa8458c68bbe"
+  },
+  "data/pokemon/Cyndaquil/AnimData.js": {
+    "mtime": 1793745606.932522,
+    "seen": 1794532020.7861743,
+    "ast_hash": "7d2433baccb96c71537e2c6997c8fdb4",
+    "semantic_hash": "7d2433baccb96c71537e2c6997c8fdb4"
+  },
+  "data/pokemon/Pikachu/AnimData.js": {
+    "mtime": 1791598272.107203,
+    "seen": 1794532020.7863708,
+    "ast_hash": "761178b83ab84861c7bb030d39db5f37",
+    "semantic_hash": "761178b83ab84861c7bb030d39db5f37"
+  },
+  "data/pokemon/Squirtle/AnimData.js": {
+    "mtime": 1791598272.120898,
+    "seen": 1794532020.7865682,
+    "ast_hash": "410feae506562918783eb2223800fc3c",
+    "semantic_hash": "410feae506562918783eb2223800fc3c"
+  },
+  "data/reference/Banco de dados/auth_group.json": {
+    "mtime": 1791413206.4106607,
+    "seen": 1794532020.7867634,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/auth_group_permissions.json": {
+    "mtime": 1791413206.411661,
+    "seen": 1794532020.786766,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/auth_permission.json": {
+    "mtime": 1791413206.421465,
+    "seen": 1794532020.7867677,
+    "ast_hash": "2b7cab3ed27ed450d66cc6075259d6bd",
+    "semantic_hash": "2b7cab3ed27ed450d66cc6075259d6bd",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/auth_user.json": {
+    "mtime": 1791413206.4224682,
+    "seen": 1794532020.7867692,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/auth_user_groups.json": {
+    "mtime": 1791413206.411661,
+    "seen": 1794532020.786771,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/auth_user_user_permissions.json": {
+    "mtime": 1791413206.412805,
+    "seen": 1794532020.7867725,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/django_admin_log.json": {
+    "mtime": 1791413206.412805,
+    "seen": 1794532020.7867737,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/django_content_type.json": {
+    "mtime": 1791413206.415331,
+    "seen": 1794532020.7867754,
+    "ast_hash": "cf51615e076dc0e896644219d9c05ae9",
+    "semantic_hash": "cf51615e076dc0e896644219d9c05ae9",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/django_migrations.json": {
+    "mtime": 1791413206.4072392,
+    "seen": 1794532020.7867765,
+    "ast_hash": "7a152ad8e3c6131e4501842a07c0d1ab",
+    "semantic_hash": "7a152ad8e3c6131e4501842a07c0d1ab",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/django_session.json": {
+    "mtime": 1791413217.70606,
+    "seen": 1794532020.7867782,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/django_site.json": {
+    "mtime": 1791413217.7073548,
+    "seen": 1794532020.7867794,
+    "ast_hash": "9c741cfaf9dc72454c4d8db5956b44e2",
+    "semantic_hash": "9c741cfaf9dc72454c4d8db5956b44e2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_ability.json": {
+    "mtime": 1791413216.1784084,
+    "seen": 1794532020.7867808,
+    "ast_hash": "095ff89984adf0de12ae62b2b09d4d42",
+    "semantic_hash": "095ff89984adf0de12ae62b2b09d4d42",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_abilitychange.json": {
+    "mtime": 1791413216.1663368,
+    "seen": 1794532020.7867825,
+    "ast_hash": "6f7739f915776ce4d296c0e4ab0e989e",
+    "semantic_hash": "6f7739f915776ce4d296c0e4ab0e989e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_abilitychangeeffecttext.json": {
+    "mtime": 1791413216.0227127,
+    "seen": 1794532020.7867837,
+    "ast_hash": "2846fb329f5ceeec962c3a5ab599ce30",
+    "semantic_hash": "2846fb329f5ceeec962c3a5ab599ce30",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_abilityeffecttext.json": {
+    "mtime": 1791413216.0318449,
+    "seen": 1794532020.7867856,
+    "ast_hash": "2c95ace3744d7391452a4cb6157344ba",
+    "semantic_hash": "2c95ace3744d7391452a4cb6157344ba",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_abilityname.json": {
+    "mtime": 1791413216.2078621,
+    "seen": 1794532020.7867873,
+    "ast_hash": "c12d364f419b101d22eea199bf2e59a6",
+    "semantic_hash": "c12d364f419b101d22eea199bf2e59a6",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berry.json": {
+    "mtime": 1791413216.2242155,
+    "seen": 1794532020.7867887,
+    "ast_hash": "75d555e210da052c46cdb1592f9d8f71",
+    "semantic_hash": "75d555e210da052c46cdb1592f9d8f71",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berryfirmness.json": {
+    "mtime": 1791413216.2252204,
+    "seen": 1794532020.7867904,
+    "ast_hash": "e4244f3f8b6427604c42d812c10025d7",
+    "semantic_hash": "e4244f3f8b6427604c42d812c10025d7",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berryfirmnessname.json": {
+    "mtime": 1791413216.2272327,
+    "seen": 1794532020.7867923,
+    "ast_hash": "14a8356f42c90f6a7f9f87c5d82745c1",
+    "semantic_hash": "14a8356f42c90f6a7f9f87c5d82745c1",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berryflavor.json": {
+    "mtime": 1791413216.2293339,
+    "seen": 1794532020.7867935,
+    "ast_hash": "09a331172760115c3e5be01c16cb18fd",
+    "semantic_hash": "09a331172760115c3e5be01c16cb18fd",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berryflavormap.json": {
+    "mtime": 1791413216.1723633,
+    "seen": 1794532020.786795,
+    "ast_hash": "3fbd38ec2c2255cf4d0566343ce2d792",
+    "semantic_hash": "3fbd38ec2c2255cf4d0566343ce2d792",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_berryflavorname.json": {
+    "mtime": 1791413216.2303429,
+    "seen": 1794532020.7867966,
+    "ast_hash": "3f40c78037528a7133db0320cada029e",
+    "semantic_hash": "3f40c78037528a7133db0320cada029e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_characteristic.json": {
+    "mtime": 1791413216.122833,
+    "seen": 1794532020.786798,
+    "ast_hash": "dcd6884ecff757a837386baf98714be0",
+    "semantic_hash": "dcd6884ecff757a837386baf98714be0",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_characteristicdescription.json": {
+    "mtime": 1791413206.4278073,
+    "seen": 1794532020.7867994,
+    "ast_hash": "4f233170e408d69efd1e67667b5f4eb8",
+    "semantic_hash": "4f233170e408d69efd1e67667b5f4eb8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contestcombo.json": {
+    "mtime": 1791413208.1948574,
+    "seen": 1794532020.7868006,
+    "ast_hash": "84d16cca9c70ef84833fa2c42ae9bc4a",
+    "semantic_hash": "84d16cca9c70ef84833fa2c42ae9bc4a",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contesteffect.json": {
+    "mtime": 1791413208.201474,
+    "seen": 1794532020.7868025,
+    "ast_hash": "6fe60c4062898d313888079f2c13aa34",
+    "semantic_hash": "6fe60c4062898d313888079f2c13aa34",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contesteffecteffecttext.json": {
+    "mtime": 1791413216.0748463,
+    "seen": 1794532020.7868037,
+    "ast_hash": "2323f8a04b52387af831dd7a8e2e01e3",
+    "semantic_hash": "2323f8a04b52387af831dd7a8e2e01e3",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contesteffectflavortext.json": {
+    "mtime": 1791413216.12068,
+    "seen": 1794532020.7868054,
+    "ast_hash": "f3481c076affdea752192e96c58a1409",
+    "semantic_hash": "f3481c076affdea752192e96c58a1409",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contesttype.json": {
+    "mtime": 1791413216.232357,
+    "seen": 1794532020.786807,
+    "ast_hash": "96a886becc8ee5a205c6fea52c126fa2",
+    "semantic_hash": "96a886becc8ee5a205c6fea52c126fa2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_contesttypename.json": {
+    "mtime": 1791413216.2333834,
+    "seen": 1794532020.7868085,
+    "ast_hash": "fde6f7d29882f1408f20a7dbfcd6e9a8",
+    "semantic_hash": "fde6f7d29882f1408f20a7dbfcd6e9a8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_egggroup.json": {
+    "mtime": 1791413216.2348616,
+    "seen": 1794532020.7868102,
+    "ast_hash": "5715d03aba77cd35525d344800195edd",
+    "semantic_hash": "5715d03aba77cd35525d344800195edd",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_egggroupname.json": {
+    "mtime": 1791413216.2596686,
+    "seen": 1794532020.7868114,
+    "ast_hash": "6b3fe6ce86aa5cb1ca9d725ef4f443e2",
+    "semantic_hash": "6b3fe6ce86aa5cb1ca9d725ef4f443e2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encountercondition.json": {
+    "mtime": 1791413216.2659006,
+    "seen": 1794532020.7868133,
+    "ast_hash": "3532a4bf3e7bccd4696cb6b2d95a98d1",
+    "semantic_hash": "3532a4bf3e7bccd4696cb6b2d95a98d1",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encounterconditionname.json": {
+    "mtime": 1791413216.267176,
+    "seen": 1794532020.7868147,
+    "ast_hash": "43158935a0ad8a1f2b06d82f2bcdd5dc",
+    "semantic_hash": "43158935a0ad8a1f2b06d82f2bcdd5dc",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encounterconditionvalue.json": {
+    "mtime": 1791413216.2691846,
+    "seen": 1794532020.786816,
+    "ast_hash": "2a4d185c72615c850a1a6166acd2066d",
+    "semantic_hash": "2a4d185c72615c850a1a6166acd2066d",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encounterconditionvaluename.json": {
+    "mtime": 1791413216.2711916,
+    "seen": 1794532020.7868173,
+    "ast_hash": "e54bc0cf2826ad54756616b2abe33fae",
+    "semantic_hash": "e54bc0cf2826ad54756616b2abe33fae",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encountermethod.json": {
+    "mtime": 1791413216.2752366,
+    "seen": 1794532020.7868185,
+    "ast_hash": "32c759cf201ca251d2f9f8bb81a2fcce",
+    "semantic_hash": "32c759cf201ca251d2f9f8bb81a2fcce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encountermethodname.json": {
+    "mtime": 1791413216.2772439,
+    "seen": 1794532020.7868202,
+    "ast_hash": "876f44f6626f32713edc7929c4755586",
+    "semantic_hash": "876f44f6626f32713edc7929c4755586",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_encounterslot.json": {
+    "mtime": 1791413208.3176162,
+    "seen": 1794532020.7868211,
+    "ast_hash": "c825c033060f3f95f660854b58141058",
+    "semantic_hash": "c825c033060f3f95f660854b58141058",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_evolutionchain.json": {
+    "mtime": 1791413208.1925206,
+    "seen": 1794532020.7868223,
+    "ast_hash": "89579df75489cda4ce18f6b6be5fe649",
+    "semantic_hash": "89579df75489cda4ce18f6b6be5fe649",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_evolutiontrigger.json": {
+    "mtime": 1791413216.280288,
+    "seen": 1794532020.7868237,
+    "ast_hash": "7271b65b744c6b59eaf74f13e864339e",
+    "semantic_hash": "7271b65b744c6b59eaf74f13e864339e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_evolutiontriggername.json": {
+    "mtime": 1791413216.2813513,
+    "seen": 1794532020.7868252,
+    "ast_hash": "299499f2c68e0026a1a490186327c464",
+    "semantic_hash": "299499f2c68e0026a1a490186327c464",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_experience.json": {
+    "mtime": 1791413206.8356378,
+    "seen": 1794532020.7868266,
+    "ast_hash": "73101cc3b83f3ed62aa9fc0a77f3b013",
+    "semantic_hash": "73101cc3b83f3ed62aa9fc0a77f3b013",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_gender.json": {
+    "mtime": 1791413216.2833593,
+    "seen": 1794532020.786828,
+    "ast_hash": "644543127a66e94b6553974a6ff02458",
+    "semantic_hash": "644543127a66e94b6553974a6ff02458",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_generation.json": {
+    "mtime": 1791413216.2844262,
+    "seen": 1794532020.7868292,
+    "ast_hash": "419d8c695d2313f8c7b6763d18894bbb",
+    "semantic_hash": "419d8c695d2313f8c7b6763d18894bbb",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_generationname.json": {
+    "mtime": 1791413216.2854323,
+    "seen": 1794532020.786831,
+    "ast_hash": "e0d7f9466059f2823896c4b27861020e",
+    "semantic_hash": "e0d7f9466059f2823896c4b27861020e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_growthrate.json": {
+    "mtime": 1791413216.2864375,
+    "seen": 1794532020.786832,
+    "ast_hash": "c66981c0dc19ae62d6fdc59bbfbfdb49",
+    "semantic_hash": "c66981c0dc19ae62d6fdc59bbfbfdb49",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_growthratedescription.json": {
+    "mtime": 1791413206.4290235,
+    "seen": 1794532020.786834,
+    "ast_hash": "3995dad80f57176c24a606156f3c7190",
+    "semantic_hash": "3995dad80f57176c24a606156f3c7190",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_item.json": {
+    "mtime": 1791413216.3074503,
+    "seen": 1794532020.7868352,
+    "ast_hash": "6434d3d4528aa3375512f6c58a8e7a32",
+    "semantic_hash": "6434d3d4528aa3375512f6c58a8e7a32",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemattribute.json": {
+    "mtime": 1791413216.3094769,
+    "seen": 1794532020.7868366,
+    "ast_hash": "76ddea756762e3bf3f28850816a713cc",
+    "semantic_hash": "76ddea756762e3bf3f28850816a713cc",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemattributedescription.json": {
+    "mtime": 1791413215.999421,
+    "seen": 1794532020.7868383,
+    "ast_hash": "1119ac949c3953bbb4070af1129d8f28",
+    "semantic_hash": "1119ac949c3953bbb4070af1129d8f28",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemattributemap.json": {
+    "mtime": 1791413216.003433,
+    "seen": 1794532020.7868392,
+    "ast_hash": "4f5d35e9860452d4aef0999a840d9946",
+    "semantic_hash": "4f5d35e9860452d4aef0999a840d9946",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemattributename.json": {
+    "mtime": 1791413216.3104799,
+    "seen": 1794532020.7868412,
+    "ast_hash": "9249ee2451b50c9bfc1acdcafa97031a",
+    "semantic_hash": "9249ee2451b50c9bfc1acdcafa97031a",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemcategory.json": {
+    "mtime": 1791413216.3125098,
+    "seen": 1794532020.7868426,
+    "ast_hash": "7dc51f961edb1beed7460f549c59f29e",
+    "semantic_hash": "7dc51f961edb1beed7460f549c59f29e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemcategoryname.json": {
+    "mtime": 1791413216.3145154,
+    "seen": 1794532020.786844,
+    "ast_hash": "e49d11a43e73ed207e28484822e35e7c",
+    "semantic_hash": "e49d11a43e73ed207e28484822e35e7c",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemeffecttext.json": {
+    "mtime": 1791413216.054339,
+    "seen": 1794532020.7868452,
+    "ast_hash": "94182a98fd7562bfd79779cc5efc3e68",
+    "semantic_hash": "94182a98fd7562bfd79779cc5efc3e68",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemflingeffect.json": {
+    "mtime": 1791413216.31653,
+    "seen": 1794532020.7868464,
+    "ast_hash": "e8cac0139ef1cd88354ea2278d9ee74e",
+    "semantic_hash": "e8cac0139ef1cd88354ea2278d9ee74e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemflingeffecteffecttext.json": {
+    "mtime": 1791413216.1733804,
+    "seen": 1794532020.7868478,
+    "ast_hash": "d9800352e2c48ed405b1d54ea8fc18d2",
+    "semantic_hash": "d9800352e2c48ed405b1d54ea8fc18d2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemgameindex.json": {
+    "mtime": 1791413208.1885338,
+    "seen": 1794532020.7868495,
+    "ast_hash": "f2b0f227cc99ca22c5b89da42286dff7",
+    "semantic_hash": "f2b0f227cc99ca22c5b89da42286dff7",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itempocket.json": {
+    "mtime": 1791413216.4550312,
+    "seen": 1794532020.7868512,
+    "ast_hash": "a4bced755399d3103280449f6b6b60ca",
+    "semantic_hash": "a4bced755399d3103280449f6b6b60ca",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itempocketname.json": {
+    "mtime": 1791413216.4570413,
+    "seen": 1794532020.7868526,
+    "ast_hash": "0d24734480dcdbca653ff683e9899b90",
+    "semantic_hash": "0d24734480dcdbca653ff683e9899b90",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_itemsprites.json": {
+    "mtime": 1791413217.6914563,
+    "seen": 1794532020.7868538,
+    "ast_hash": "fec56fcd3b93593a6b04b63a858fb2ae",
+    "semantic_hash": "fec56fcd3b93593a6b04b63a858fb2ae",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_language.json": {
+    "mtime": 1791413216.9473078,
+    "seen": 1794532020.7868552,
+    "ast_hash": "6b7b1d2e00be9937ece9ae9c693f9951",
+    "semantic_hash": "6b7b1d2e00be9937ece9ae9c693f9951",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_languagename.json": {
+    "mtime": 1791413216.4590695,
+    "seen": 1794532020.7868564,
+    "ast_hash": "d4e3faa2036cc359c768fc07159c2378",
+    "semantic_hash": "d4e3faa2036cc359c768fc07159c2378",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_location.json": {
+    "mtime": 1791413216.4676516,
+    "seen": 1794532020.786858,
+    "ast_hash": "33e1321341a98c567a9b304a5f9ef62b",
+    "semantic_hash": "33e1321341a98c567a9b304a5f9ef62b",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_locationarea.json": {
+    "mtime": 1791413216.4753113,
+    "seen": 1794532020.7868595,
+    "ast_hash": "d3b3ce9194c35a2fa7d0b30ea3696dea",
+    "semantic_hash": "d3b3ce9194c35a2fa7d0b30ea3696dea",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_locationareaencounterrate.json": {
+    "mtime": 1791413209.0574236,
+    "seen": 1794532020.7868605,
+    "ast_hash": "c3234508510ce77c1015f2e86864df9a",
+    "semantic_hash": "c3234508510ce77c1015f2e86864df9a",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_locationareaname.json": {
+    "mtime": 1791413216.4894314,
+    "seen": 1794532020.786862,
+    "ast_hash": "201d5c7ea99d5785650e9cf39f9a41e8",
+    "semantic_hash": "201d5c7ea99d5785650e9cf39f9a41e8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_locationgameindex.json": {
+    "mtime": 1791413208.2075524,
+    "seen": 1794532020.786863,
+    "ast_hash": "3cd29e9596008d09c88d67a91cfe78f1",
+    "semantic_hash": "3cd29e9596008d09c88d67a91cfe78f1",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_locationname.json": {
+    "mtime": 1791413216.5221128,
+    "seen": 1794532020.7868643,
+    "ast_hash": "8cbf38df8f3a0494db0c0a7ab0902b3f",
+    "semantic_hash": "8cbf38df8f3a0494db0c0a7ab0902b3f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_machine.json": {
+    "mtime": 1791413209.0725305,
+    "seen": 1794532020.7868657,
+    "ast_hash": "605c35ee3a8687a345b070d0b835fcc0",
+    "semantic_hash": "605c35ee3a8687a345b070d0b835fcc0",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_move.json": {
+    "mtime": 1791413216.5405636,
+    "seen": 1794532020.7868671,
+    "ast_hash": "26181fecbda074e1a1800576758b4cc6",
+    "semantic_hash": "26181fecbda074e1a1800576758b4cc6",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveattribute.json": {
+    "mtime": 1791413216.5425694,
+    "seen": 1794532020.7868686,
+    "ast_hash": "ac80e447441a34f328ddf4b462a01dfa",
+    "semantic_hash": "ac80e447441a34f328ddf4b462a01dfa",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveattributedescription.json": {
+    "mtime": 1791413216.0064402,
+    "seen": 1794532020.7868698,
+    "ast_hash": "00909a84a1a2afddbc97af2a5683b390",
+    "semantic_hash": "00909a84a1a2afddbc97af2a5683b390",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveattributemap.json": {
+    "mtime": 1791413216.0183518,
+    "seen": 1794532020.7868712,
+    "ast_hash": "756590c8a486be5f48eae6a204deb0f6",
+    "semantic_hash": "756590c8a486be5f48eae6a204deb0f6",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveattributename.json": {
+    "mtime": 1791413216.5435727,
+    "seen": 1794532020.7868726,
+    "ast_hash": "04f68e9759580558e0e77ef5b6cc1916",
+    "semantic_hash": "04f68e9759580558e0e77ef5b6cc1916",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movebattlestyle.json": {
+    "mtime": 1791413216.5458777,
+    "seen": 1794532020.786874,
+    "ast_hash": "c7144e648cb88fcb32d8a5aa877a0477",
+    "semantic_hash": "c7144e648cb88fcb32d8a5aa877a0477",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movebattlestylename.json": {
+    "mtime": 1791413216.546882,
+    "seen": 1794532020.7868755,
+    "ast_hash": "5e9d26b22f0914049cc1f371fedc33a0",
+    "semantic_hash": "5e9d26b22f0914049cc1f371fedc33a0",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movechange.json": {
+    "mtime": 1791413209.0756705,
+    "seen": 1794532020.786879,
+    "ast_hash": "96f212276b58f9cb58be902b4b9e0228",
+    "semantic_hash": "96f212276b58f9cb58be902b4b9e0228",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movedamageclass.json": {
+    "mtime": 1791413216.5489066,
+    "seen": 1794532020.7868807,
+    "ast_hash": "cd390e96a698698f3dbcc32d6d774fb2",
+    "semantic_hash": "cd390e96a698698f3dbcc32d6d774fb2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movedamageclassdescription.json": {
+    "mtime": 1791413206.430764,
+    "seen": 1794532020.7868817,
+    "ast_hash": "7f94cc50792f40e1c8f184b7b0bce0d5",
+    "semantic_hash": "7f94cc50792f40e1c8f184b7b0bce0d5",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movedamageclassname.json": {
+    "mtime": 1791413216.54991,
+    "seen": 1794532020.7868834,
+    "ast_hash": "6a9962c75f0391f045896d8505e0b81b",
+    "semantic_hash": "6a9962c75f0391f045896d8505e0b81b",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveeffect.json": {
+    "mtime": 1791413206.4327705,
+    "seen": 1794532020.7868845,
+    "ast_hash": "fcd38d09ad30405e3fa99b069cb28536",
+    "semantic_hash": "fcd38d09ad30405e3fa99b069cb28536",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveeffectchange.json": {
+    "mtime": 1791413206.4327705,
+    "seen": 1794532020.786886,
+    "ast_hash": "94273e80d0f3b6cb3449ed872ea9b646",
+    "semantic_hash": "94273e80d0f3b6cb3449ed872ea9b646",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveeffectchangeeffecttext.json": {
+    "mtime": 1791413216.0946503,
+    "seen": 1794532020.7868872,
+    "ast_hash": "e4f7eb21a3172193bb04af554faa1eff",
+    "semantic_hash": "e4f7eb21a3172193bb04af554faa1eff",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_moveeffecteffecttext.json": {
+    "mtime": 1791413216.1101222,
+    "seen": 1794532020.7868886,
+    "ast_hash": "c3d16e34e3951fae1c8d8fd7c998b66c",
+    "semantic_hash": "c3d16e34e3951fae1c8d8fd7c998b66c",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movelearnmethod.json": {
+    "mtime": 1791413216.550919,
+    "seen": 1794532020.7868898,
+    "ast_hash": "7595258160c1ff7f8a649a71436153d3",
+    "semantic_hash": "7595258160c1ff7f8a649a71436153d3",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movelearnmethoddescription.json": {
+    "mtime": 1791413216.0204787,
+    "seen": 1794532020.7868912,
+    "ast_hash": "4b58b3ae3e2f756d4a4b697f02697990",
+    "semantic_hash": "4b58b3ae3e2f756d4a4b697f02697990",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movelearnmethodname.json": {
+    "mtime": 1791413216.5524247,
+    "seen": 1794532020.7868922,
+    "ast_hash": "46ef0b80a2a25e9d5b53c5f2cea80f28",
+    "semantic_hash": "46ef0b80a2a25e9d5b53c5f2cea80f28",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemeta.json": {
+    "mtime": 1791413206.8313887,
+    "seen": 1794532020.7868938,
+    "ast_hash": "5bdab874c4e725aa0dbe02b28bc31c9e",
+    "semantic_hash": "5bdab874c4e725aa0dbe02b28bc31c9e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemetaailment.json": {
+    "mtime": 1791413216.5534313,
+    "seen": 1794532020.786895,
+    "ast_hash": "c8d201072165174f8c388053e0cfcc9a",
+    "semantic_hash": "c8d201072165174f8c388053e0cfcc9a",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemetaailmentname.json": {
+    "mtime": 1791413216.555437,
+    "seen": 1794532020.7868965,
+    "ast_hash": "28e8e9bf9af4463fa70771c8c6048a10",
+    "semantic_hash": "28e8e9bf9af4463fa70771c8c6048a10",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemetacategory.json": {
+    "mtime": 1791413216.55644,
+    "seen": 1794532020.7868977,
+    "ast_hash": "28d6fa7ce373a05ed6e188dd666e4db9",
+    "semantic_hash": "28d6fa7ce373a05ed6e188dd666e4db9",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemetacategorydescription.json": {
+    "mtime": 1791413206.812474,
+    "seen": 1794532020.7868986,
+    "ast_hash": "90d765fc7a914bbdcab637542c1c0b37",
+    "semantic_hash": "90d765fc7a914bbdcab637542c1c0b37",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movemetastatchange.json": {
+    "mtime": 1791413206.8154473,
+    "seen": 1794532020.7869003,
+    "ast_hash": "0df9f62189c99c32b4255b7d9e78d967",
+    "semantic_hash": "0df9f62189c99c32b4255b7d9e78d967",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movetarget.json": {
+    "mtime": 1791413216.738977,
+    "seen": 1794532020.7869017,
+    "ast_hash": "91aa69c65d530032eb91983c0bb2e984",
+    "semantic_hash": "91aa69c65d530032eb91983c0bb2e984",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movetargetdescription.json": {
+    "mtime": 1791413206.8170469,
+    "seen": 1794532020.7869031,
+    "ast_hash": "fd19ed14aed083fc3170884397a412a9",
+    "semantic_hash": "fd19ed14aed083fc3170884397a412a9",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_movetargetname.json": {
+    "mtime": 1791413216.739982,
+    "seen": 1794532020.7869046,
+    "ast_hash": "a92d7d909c1fa0f88b6e227a68d8e3c3",
+    "semantic_hash": "a92d7d909c1fa0f88b6e227a68d8e3c3",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_nature.json": {
+    "mtime": 1791413216.742027,
+    "seen": 1794532020.786906,
+    "ast_hash": "f911cc734683f0268637d3a45fd8887f",
+    "semantic_hash": "f911cc734683f0268637d3a45fd8887f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_naturebattlestylepreference.json": {
+    "mtime": 1791413216.1617477,
+    "seen": 1794532020.7869074,
+    "ast_hash": "f1139c6cec33b530d5daa241353fc3c9",
+    "semantic_hash": "f1139c6cec33b530d5daa241353fc3c9",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_naturename.json": {
+    "mtime": 1791413216.74535,
+    "seen": 1794532020.7869086,
+    "ast_hash": "570f5824020769867c99dd0c597f33a2",
+    "semantic_hash": "570f5824020769867c99dd0c597f33a2",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_naturepokeathlonstat.json": {
+    "mtime": 1791413216.0044346,
+    "seen": 1794532020.78691,
+    "ast_hash": "ee5f59da777f8f1567c0d2b5fcea041f",
+    "semantic_hash": "ee5f59da777f8f1567c0d2b5fcea041f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_palpark.json": {
+    "mtime": 1791413208.324292,
+    "seen": 1794532020.7869115,
+    "ast_hash": "34135934288efba4fcd0d10dbca25718",
+    "semantic_hash": "34135934288efba4fcd0d10dbca25718",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_palparkarea.json": {
+    "mtime": 1791413216.746876,
+    "seen": 1794532020.7869127,
+    "ast_hash": "0fda2269cb74a1f01f9eb89c68653079",
+    "semantic_hash": "0fda2269cb74a1f01f9eb89c68653079",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_palparkareaname.json": {
+    "mtime": 1791413216.747922,
+    "seen": 1794532020.7869139,
+    "ast_hash": "6da60287effaba369fa814f45a2be378",
+    "semantic_hash": "6da60287effaba369fa814f45a2be378",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokeathlonstat.json": {
+    "mtime": 1791413216.747922,
+    "seen": 1794532020.7869153,
+    "ast_hash": "1bef7fdadf8bd1404aafec27428d2571",
+    "semantic_hash": "1bef7fdadf8bd1404aafec27428d2571",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokeathlonstatname.json": {
+    "mtime": 1791413216.7493515,
+    "seen": 1794532020.7869165,
+    "ast_hash": "4ebcd000c1fc8389ecca0d0f637bd880",
+    "semantic_hash": "4ebcd000c1fc8389ecca0d0f637bd880",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokedex.json": {
+    "mtime": 1791413216.7513626,
+    "seen": 1794532020.786918,
+    "ast_hash": "4d71b939810bb3d5c49f3e9ccaebcca3",
+    "semantic_hash": "4d71b939810bb3d5c49f3e9ccaebcca3",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokedexdescription.json": {
+    "mtime": 1791413206.8376796,
+    "seen": 1794532020.786919,
+    "ast_hash": "e113a1759c3cfacfde559cbedd229dc8",
+    "semantic_hash": "e113a1759c3cfacfde559cbedd229dc8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokedexname.json": {
+    "mtime": 1791413216.7523663,
+    "seen": 1794532020.7869208,
+    "ast_hash": "9813e3effea3919ddc8dffc6d9d10de1",
+    "semantic_hash": "9813e3effea3919ddc8dffc6d9d10de1",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokedexversiongroup.json": {
+    "mtime": 1791413206.8386831,
+    "seen": 1794532020.786922,
+    "ast_hash": "3c101362c288e1516c8909e9510e9d42",
+    "semantic_hash": "3c101362c288e1516c8909e9510e9d42",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemon.json": {
+    "mtime": 1791413217.5904894,
+    "seen": 1794532020.786923,
+    "ast_hash": "13860e8c300b2ba8ffbe9a515c791834",
+    "semantic_hash": "13860e8c300b2ba8ffbe9a515c791834",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonability.json": {
+    "mtime": 1791413206.8615167,
+    "seen": 1794532020.7869244,
+    "ast_hash": "d8affdb8f38b20ad977f177ee568658f",
+    "semantic_hash": "d8affdb8f38b20ad977f177ee568658f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemoncolor.json": {
+    "mtime": 1791413216.7705436,
+    "seen": 1794532020.7869256,
+    "ast_hash": "3941137efa478a22ee7e906e0bbac88e",
+    "semantic_hash": "3941137efa478a22ee7e906e0bbac88e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemoncolorname.json": {
+    "mtime": 1791413216.7744584,
+    "seen": 1794532020.7869272,
+    "ast_hash": "7553ee900da7fda779b501bfc32c2bb6",
+    "semantic_hash": "7553ee900da7fda779b501bfc32c2bb6",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemondexnumber.json": {
+    "mtime": 1791413208.4762454,
+    "seen": 1794532020.7869284,
+    "ast_hash": "d7fd554074e0f4580354b47d8d382792",
+    "semantic_hash": "d7fd554074e0f4580354b47d8d382792",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonegggroup.json": {
+    "mtime": 1791413209.0831952,
+    "seen": 1794532020.7869294,
+    "ast_hash": "9d8e1c97faeac002ba84f0591e1e4ec3",
+    "semantic_hash": "9d8e1c97faeac002ba84f0591e1e4ec3",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonevolution.json": {
+    "mtime": 1791413216.155581,
+    "seen": 1794532020.7869308,
+    "ast_hash": "cfafcf99642d7f4acf186f56320aef00",
+    "semantic_hash": "cfafcf99642d7f4acf186f56320aef00",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonform.json": {
+    "mtime": 1791413216.796632,
+    "seen": 1794532020.7869322,
+    "ast_hash": "cc62cb6e23946b40866eb206751465f7",
+    "semantic_hash": "cc62cb6e23946b40866eb206751465f7",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonformgeneration.json": {
+    "mtime": 1791413206.9043844,
+    "seen": 1794532020.7869332,
+    "ast_hash": "cc2fd69d7fa5e33152e71f826a0cdcbf",
+    "semantic_hash": "cc2fd69d7fa5e33152e71f826a0cdcbf",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonformname.json": {
+    "mtime": 1791413217.6645856,
+    "seen": 1794532020.7869346,
+    "ast_hash": "df57ffe692057936c35a74f9eadd34fc",
+    "semantic_hash": "df57ffe692057936c35a74f9eadd34fc",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonformsprites.json": {
+    "mtime": 1791413217.704557,
+    "seen": 1794532020.7869358,
+    "ast_hash": "9db596c6cad61a454ff785e59ceef82a",
+    "semantic_hash": "9db596c6cad61a454ff785e59ceef82a",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonformtype.json": {
+    "mtime": 1791413217.6743054,
+    "seen": 1794532020.786937,
+    "ast_hash": "d4b9577584203b0c6f2ed6eb3ace67bc",
+    "semantic_hash": "d4b9577584203b0c6f2ed6eb3ace67bc",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemongameindex.json": {
+    "mtime": 1791413206.9914613,
+    "seen": 1794532020.7869382,
+    "ast_hash": "b32afc740419c6fa1cfa3b5dc4cb04e5",
+    "semantic_hash": "b32afc740419c6fa1cfa3b5dc4cb04e5",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonhabitat.json": {
+    "mtime": 1791413216.7986968,
+    "seen": 1794532020.7869394,
+    "ast_hash": "ef2ae728c01ffb889bea498467dd66a8",
+    "semantic_hash": "ef2ae728c01ffb889bea498467dd66a8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonhabitatname.json": {
+    "mtime": 1791413216.7996986,
+    "seen": 1794532020.7869403,
+    "ast_hash": "7ef51b831e841ed3137269a0a9c61ffd",
+    "semantic_hash": "7ef51b831e841ed3137269a0a9c61ffd",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonitem.json": {
+    "mtime": 1791413209.1487231,
+    "seen": 1794532020.7869415,
+    "ast_hash": "10a8f51a6644ce3af8263948a0c93e79",
+    "semantic_hash": "10a8f51a6644ce3af8263948a0c93e79",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonshape.json": {
+    "mtime": 1791413216.8007016,
+    "seen": 1794532020.786943,
+    "ast_hash": "0e9319e0d301dade9dfea27880943bfa",
+    "semantic_hash": "0e9319e0d301dade9dfea27880943bfa",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonshapename.json": {
+    "mtime": 1791413216.8027458,
+    "seen": 1794532020.7869442,
+    "ast_hash": "884943b29219ad2d2ab124f25bc95169",
+    "semantic_hash": "884943b29219ad2d2ab124f25bc95169",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonspecies.json": {
+    "mtime": 1791413217.613534,
+    "seen": 1794532020.7869456,
+    "ast_hash": "181c84d9ef65eff4cead6a3ea1cdeee9",
+    "semantic_hash": "181c84d9ef65eff4cead6a3ea1cdeee9",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonspeciesdescription.json": {
+    "mtime": 1791413206.9991817,
+    "seen": 1794532020.7869468,
+    "ast_hash": "d92af66831cfafa990cc71fc00d36e1f",
+    "semantic_hash": "d92af66831cfafa990cc71fc00d36e1f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemonstat.json": {
+    "mtime": 1791413207.6202824,
+    "seen": 1794532020.7869477,
+    "ast_hash": "512209982070b9ea0a7c72fe1284765f",
+    "semantic_hash": "512209982070b9ea0a7c72fe1284765f",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemontype.json": {
+    "mtime": 1791413207.6524765,
+    "seen": 1794532020.7869492,
+    "ast_hash": "144e61b9671a81f9e1dcf9164a91e75e",
+    "semantic_hash": "144e61b9671a81f9e1dcf9164a91e75e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_pokemontypepast.json": {
+    "mtime": 1791413217.6733012,
+    "seen": 1794532020.7869506,
+    "ast_hash": "1387db62c936ab9e4aca09dd303d351e",
+    "semantic_hash": "1387db62c936ab9e4aca09dd303d351e",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_region.json": {
+    "mtime": 1791413216.9276004,
+    "seen": 1794532020.7869523,
+    "ast_hash": "7eed340f846952b4547f16f863977212",
+    "semantic_hash": "7eed340f846952b4547f16f863977212",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_regionname.json": {
+    "mtime": 1791413216.9296107,
+    "seen": 1794532020.7869534,
+    "ast_hash": "a7d21a74135a47dad405bfdccb14ea7b",
+    "semantic_hash": "a7d21a74135a47dad405bfdccb14ea7b",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_stat.json": {
+    "mtime": 1791413216.9316194,
+    "seen": 1794532020.786955,
+    "ast_hash": "35982c2d3234768012f60ea5619391a5",
+    "semantic_hash": "35982c2d3234768012f60ea5619391a5",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_statname.json": {
+    "mtime": 1791413216.9336257,
+    "seen": 1794532020.7869563,
+    "ast_hash": "19210fe114b8b4c5d07f83548357dd09",
+    "semantic_hash": "19210fe114b8b4c5d07f83548357dd09",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_supercontestcombo.json": {
+    "mtime": 1791413208.319168,
+    "seen": 1794532020.7869573,
+    "ast_hash": "ccc1040866537d6de0a8602682fabf50",
+    "semantic_hash": "ccc1040866537d6de0a8602682fabf50",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_supercontesteffect.json": {
+    "mtime": 1791413208.3202767,
+    "seen": 1794532020.7869587,
+    "ast_hash": "8b4604872cdf2251d3b018ff9a23f1e5",
+    "semantic_hash": "8b4604872cdf2251d3b018ff9a23f1e5",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_supercontesteffectflavortext.json": {
+    "mtime": 1791413216.117665,
+    "seen": 1794532020.78696,
+    "ast_hash": "956aef7736f8f90889896f6c9cecfccb",
+    "semantic_hash": "956aef7736f8f90889896f6c9cecfccb",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_type.json": {
+    "mtime": 1791413216.9348507,
+    "seen": 1794532020.786961,
+    "ast_hash": "1631b60519563ec142161cf06548f621",
+    "semantic_hash": "1631b60519563ec142161cf06548f621",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_typeefficacy.json": {
+    "mtime": 1791413217.6788075,
+    "seen": 1794532020.7869627,
+    "ast_hash": "017f0a99ac4b3490e0f8161e97880704",
+    "semantic_hash": "017f0a99ac4b3490e0f8161e97880704",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_typeefficacypast.json": {
+    "mtime": 1791413217.676344,
+    "seen": 1794532020.786964,
+    "ast_hash": "3c0c5de48caeca517b195ee81a634fb7",
+    "semantic_hash": "3c0c5de48caeca517b195ee81a634fb7",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_typegameindex.json": {
+    "mtime": 1791413206.4234922,
+    "seen": 1794532020.7869651,
+    "ast_hash": "e59ad1ea7cf7ab29eb7c5442748d2969",
+    "semantic_hash": "e59ad1ea7cf7ab29eb7c5442748d2969",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_typename.json": {
+    "mtime": 1791413216.9378686,
+    "seen": 1794532020.786966,
+    "ast_hash": "cded1d6324eb0bc7613fb89d085cf887",
+    "semantic_hash": "cded1d6324eb0bc7613fb89d085cf887",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_version.json": {
+    "mtime": 1791413216.9388857,
+    "seen": 1794532020.7869675,
+    "ast_hash": "ac47c2e120b1744693895dadc029f7a1",
+    "semantic_hash": "ac47c2e120b1744693895dadc029f7a1",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_versiongroup.json": {
+    "mtime": 1791413216.9398887,
+    "seen": 1794532020.7869692,
+    "ast_hash": "a71a12ff2e7118c671f9aefd232c3628",
+    "semantic_hash": "a71a12ff2e7118c671f9aefd232c3628",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_versiongroupmovelearnmethod.json": {
+    "mtime": 1791413215.997382,
+    "seen": 1794532020.7869704,
+    "ast_hash": "853d71d8ba92bdb3c7efbe49b5bc63f0",
+    "semantic_hash": "853d71d8ba92bdb3c7efbe49b5bc63f0",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_versiongroupregion.json": {
+    "mtime": 1791413208.430462,
+    "seen": 1794532020.7869716,
+    "ast_hash": "f8fa68fc0e24e6767ab020d451505499",
+    "semantic_hash": "f8fa68fc0e24e6767ab020d451505499",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/pokemon_v2_versionname.json": {
+    "mtime": 1791413216.9463048,
+    "seen": 1794532020.7869728,
+    "ast_hash": "0eaf0de10edcabadd11d2800ec228ee8",
+    "semantic_hash": "0eaf0de10edcabadd11d2800ec228ee8",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/sqlite_sequence.json": {
+    "mtime": 1791413206.4092767,
+    "seen": 1794532020.7869744,
+    "ast_hash": "2325afc08d8c96ae5f6c3c18737611e7",
+    "semantic_hash": "2325afc08d8c96ae5f6c3c18737611e7",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/tastypie_apiaccess.json": {
+    "mtime": 1791413217.708889,
+    "seen": 1794532020.7869759,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Banco de dados/tastypie_apikey.json": {
+    "mtime": 1791413217.708333,
+    "seen": 1794532020.786977,
+    "ast_hash": "d751713988987e9331980363e24189ce",
+    "semantic_hash": "d751713988987e9331980363e24189ce",
+    "ast_empty": true
+  },
+  "data/reference/Converto/conversor_pmd.py": {
+    "mtime": 1791412725.6500628,
+    "seen": 1794532020.7869785,
+    "ast_hash": "82e8ffe5135041e6a7a670d564ff333f",
+    "semantic_hash": "82e8ffe5135041e6a7a670d564ff333f"
+  },
+  "data/skill_area_fx.json": {
+    "mtime": 1794500366.805005,
+    "seen": 1794532020.7871926,
+    "ast_hash": "282201bf3f88d7c25dc23791a33eafaa",
+    "semantic_hash": "282201bf3f88d7c25dc23791a33eafaa",
+    "ast_empty": true
+  },
+  "data/skill_area_fx_data.js": {
+    "mtime": 1794500366.8060043,
+    "seen": 1794532020.787195,
+    "ast_hash": "f0c0fe33dc52910a2ba86bd5cf3a6d64",
+    "semantic_hash": "f0c0fe33dc52910a2ba86bd5cf3a6d64"
+  },
+  "data/skill_effects.json": {
+    "mtime": 1794501130.6763158,
+    "seen": 1794532020.7874055,
+    "ast_hash": "7e7e79376a1643e1f4218c57d1aa374a",
+    "semantic_hash": "7e7e79376a1643e1f4218c57d1aa374a",
+    "ast_empty": true
+  },
+  "data/skill_effects_data.js": {
+    "mtime": 1794501130.6763158,
+    "seen": 1794532020.7874079,
+    "ast_hash": "d7c71f0f007fc0509c7a8e64d55bbc37",
+    "semantic_hash": "d7c71f0f007fc0509c7a8e64d55bbc37"
+  },
+  "data/skill_learnsets_data.js": {
+    "mtime": 1794459964.3459818,
+    "seen": 1794532020.7875957,
+    "ast_hash": "cf4043267ad3b668265ff8b19db37ad5",
+    "semantic_hash": "cf4043267ad3b668265ff8b19db37ad5"
+  },
+  "data/skill_stats_auto.json": {
+    "mtime": 1794511996.4001849,
+    "seen": 1794532020.787784,
+    "ast_hash": "29bcadc58fefc514bd0b8b45801f1e99",
+    "semantic_hash": "29bcadc58fefc514bd0b8b45801f1e99",
+    "ast_empty": true
+  },
+  "data/skill_stats_auto_data.js": {
+    "mtime": 1794511996.4022288,
+    "seen": 1794532020.7877862,
+    "ast_hash": "68b915657ec7c2b86b6da62035d22598",
+    "semantic_hash": "68b915657ec7c2b86b6da62035d22598"
+  },
+  "data/skill_statuses.json": {
+    "mtime": 1794454399.3940248,
+    "seen": 1794532020.787974,
+    "ast_hash": "45d9b887d992dd93b4363615cd2fecc5",
+    "semantic_hash": "45d9b887d992dd93b4363615cd2fecc5",
+    "ast_empty": true
+  },
+  "data/skill_statuses_data.js": {
+    "mtime": 1794454399.3955445,
+    "seen": 1794532020.7879763,
+    "ast_hash": "8789d54c6740bd37525dcef4670f10ad",
+    "semantic_hash": "8789d54c6740bd37525dcef4670f10ad"
+  },
+  "data/skills_emitter_fx.json": {
+    "mtime": 1794511996.3942869,
+    "seen": 1794532020.7881637,
+    "ast_hash": "1983fcb8209462cbd178e476b192c71d",
+    "semantic_hash": "1983fcb8209462cbd178e476b192c71d",
+    "ast_empty": true
+  },
+  "data/skills_emitter_fx_data.js": {
+    "mtime": 1794511996.396791,
+    "seen": 1794532020.7881658,
+    "ast_hash": "d3a6472fdebdd678d046ee519804e9fd",
+    "semantic_hash": "d3a6472fdebdd678d046ee519804e9fd"
+  },
+  "data/skills_fx.json": {
+    "mtime": 1794437498.0005422,
+    "seen": 1794532020.7883532,
+    "ast_hash": "52f177df022354fa4b0f5e6c91a36f4c",
+    "semantic_hash": "52f177df022354fa4b0f5e6c91a36f4c",
+    "ast_empty": true
+  },
+  "data/skills_fx_data.js": {
+    "mtime": 1794437498.0030472,
+    "seen": 1794532020.7883554,
+    "ast_hash": "496649f43b7812c3e88e2d05508df089",
+    "semantic_hash": "496649f43b7812c3e88e2d05508df089"
+  },
+  "data/tema_musicas.json": {
+    "mtime": 1794526031.5951438,
+    "seen": 1794532020.788542,
+    "ast_hash": "65064b171fc9f2ffd01ada3f1e160c3e",
+    "semantic_hash": "65064b171fc9f2ffd01ada3f1e160c3e",
+    "ast_empty": true
+  },
+  "data/zone_spawns.json": {
+    "mtime": 1794371047.4731073,
+    "seen": 1794532020.7885442,
+    "ast_hash": "02a94316194cef4d7d6b7cf709f3610d",
+    "semantic_hash": "02a94316194cef4d7d6b7cf709f3610d",
+    "ast_empty": true
+  },
+  "opencode.json": {
+    "mtime": 1794494228.6219797,
+    "seen": 1794532020.7885456,
+    "ast_hash": "a6c98f0dfa471156eca59fff27404cd5",
+    "semantic_hash": "a6c98f0dfa471156eca59fff27404cd5"
+  },
+  "scripts/gerar_zone_spawns.cjs": {
+    "mtime": 1794371042.558199,
+    "seen": 1794532020.7887478,
+    "ast_hash": "c4d30176af78181df6a6d898b0fcafb7",
+    "semantic_hash": "c4d30176af78181df6a6d898b0fcafb7"
+  },
+  "src/audio/audioManager.js": {
+    "mtime": 1794526061.973768,
+    "seen": 1794532020.7889435,
+    "ast_hash": "be0422f54e307a5e91a76158b7149846",
+    "semantic_hash": "be0422f54e307a5e91a76158b7149846"
+  },
+  "src/combat/SkillData.js": {
+    "mtime": 1794458826.7698655,
+    "seen": 1794532020.7891426,
+    "ast_hash": "d66221fda4f5b5ddc78010d9a7335167",
+    "semantic_hash": "d66221fda4f5b5ddc78010d9a7335167"
+  },
+  "src/combat/SkillLogic.js": {
+    "mtime": 1794531981.7882092,
+    "seen": 1794532020.7893505,
+    "ast_hash": "b849f6e800f01779b013dc8e4d85c1f1",
+    "semantic_hash": "b849f6e800f01779b013dc8e4d85c1f1"
+  },
+  "src/combat/attackArea.js": {
+    "mtime": 1794516058.700957,
+    "seen": 1794532020.7895472,
+    "ast_hash": "c9b10ec334decc94ebd0b7000830b072",
+    "semantic_hash": "c9b10ec334decc94ebd0b7000830b072"
+  },
+  "src/combat/combate.js": {
+    "mtime": 1794498256.1467144,
+    "seen": 1794532020.7897468,
+    "ast_hash": "7d4348ada450137ea0eeeb283fc4b31b",
+    "semantic_hash": "7d4348ada450137ea0eeeb283fc4b31b"
+  },
+  "src/combat/regen.js": {
+    "mtime": 1794455264.9599562,
+    "seen": 1794532020.7899375,
+    "ast_hash": "0bdcc6b08edf901a244d8f2f7c9019af",
+    "semantic_hash": "0bdcc6b08edf901a244d8f2f7c9019af"
+  },
+  "src/combat/skillEffects.js": {
+    "mtime": 1794516075.4098713,
+    "seen": 1794532020.7901301,
+    "ast_hash": "44f8c0b6a29921d8c7d455a421cfbf26",
+    "semantic_hash": "44f8c0b6a29921d8c7d455a421cfbf26"
+  },
+  "src/combat/statStages.js": {
+    "mtime": 1794524130.6457865,
+    "seen": 1794532020.7903452,
+    "ast_hash": "3f9d5e88f6858f550777d9c422c7f3c9",
+    "semantic_hash": "3f9d5e88f6858f550777d9c422c7f3c9"
+  },
+  "src/combat/statusEngine.js": {
+    "mtime": 1794524134.4489596,
+    "seen": 1794532020.7905362,
+    "ast_hash": "bb8be9e75cd273a89b2d09fd897776d8",
+    "semantic_hash": "bb8be9e75cd273a89b2d09fd897776d8"
+  },
+  "src/data/AnimDataLoader.js": {
+    "mtime": 1794367142.9793625,
+    "seen": 1794532020.7907655,
+    "ast_hash": "cc404803e5b577c234bb8f0cccf3b040",
+    "semantic_hash": "cc404803e5b577c234bb8f0cccf3b040"
+  },
+  "src/data/ZoneLoader.js": {
+    "mtime": 1794526056.2317536,
+    "seen": 1794532020.7909539,
+    "ast_hash": "54003cc9fd9880133484870a3995398a",
+    "semantic_hash": "54003cc9fd9880133484870a3995398a"
+  },
+  "src/data/itensPmdo.js": {
+    "mtime": 1794454000.1219716,
+    "seen": 1794532020.7911413,
+    "ast_hash": "82cb17728739e687cf3e11c18e51bb14",
+    "semantic_hash": "82cb17728739e687cf3e11c18e51bb14"
+  },
+  "src/data/itensTeste.js": {
+    "mtime": 1794417893.9624925,
+    "seen": 1794532020.7913377,
+    "ast_hash": "0481ac4ee647a3561c9b90f36aab1002",
+    "semantic_hash": "0481ac4ee647a3561c9b90f36aab1002"
+  },
+  "src/data/speciesData.js": {
+    "mtime": 1794460278.7761872,
+    "seen": 1794532020.7915227,
+    "ast_hash": "33a50103ae933bac91431ad8612650db",
+    "semantic_hash": "33a50103ae933bac91431ad8612650db"
+  },
+  "src/debug/dev.js": {
+    "mtime": 1794513944.4094622,
+    "seen": 1794532020.7917218,
+    "ast_hash": "ba83348a945d22d91c513ff216dfbe53",
+    "semantic_hash": "ba83348a945d22d91c513ff216dfbe53"
+  },
+  "src/effects/effectManager.js": {
+    "mtime": 1794511895.6902826,
+    "seen": 1794532020.7919083,
+    "ast_hash": "91a03254154a6a7cec0c5bc58410bc59",
+    "semantic_hash": "91a03254154a6a7cec0c5bc58410bc59"
+  },
+  "src/entities/entidades.js": {
+    "mtime": 1794527489.6352623,
+    "seen": 1794532020.7921207,
+    "ast_hash": "f5a3852e4f765b077c4f9c6f7683bfdf",
+    "semantic_hash": "f5a3852e4f765b077c4f9c6f7683bfdf"
+  },
+  "src/entities/player.js": {
+    "mtime": 1794515369.6533337,
+    "seen": 1794532020.7923107,
+    "ast_hash": "44334c0a30898ccba6356711d6052468",
+    "semantic_hash": "44334c0a30898ccba6356711d6052468"
+  },
+  "src/entities/pokemonai.js": {
+    "mtime": 1794177046.835982,
+    "seen": 1794532020.7924972,
+    "ast_hash": "ec9bbbfdabcec36f4434bbbdb7349fa4",
+    "semantic_hash": "ec9bbbfdabcec36f4434bbbdb7349fa4"
+  },
+  "src/input/controles.js": {
+    "mtime": 1794527537.0731318,
+    "seen": 1794532020.7927616,
+    "ast_hash": "4260138d6d9f98b9f091c91154cee709",
+    "semantic_hash": "4260138d6d9f98b9f091c91154cee709"
+  },
+  "src/turns/turnos.js": {
+    "mtime": 1794501257.6157937,
+    "seen": 1794532020.7930846,
+    "ast_hash": "ff774ce7a7245b91bf763ceb87c1a47c",
+    "semantic_hash": "ff774ce7a7245b91bf763ceb87c1a47c"
+  },
+  "src/ui/PortraitRend.js": {
+    "mtime": 1794514599.5915942,
+    "seen": 1794532020.7933598,
+    "ast_hash": "8155907070dc9642f2db7d5ce91d9b43",
+    "semantic_hash": "8155907070dc9642f2db7d5ce91d9b43"
+  },
+  "src/ui/hud.js": {
+    "mtime": 1794515380.8212223,
+    "seen": 1794532020.7935748,
+    "ast_hash": "b7bf5d00e285794dcd54c7c6350a6477",
+    "semantic_hash": "b7bf5d00e285794dcd54c7c6350a6477"
+  },
+  "src/ui/hudLevelUp.js": {
+    "mtime": 1794451671.185608,
+    "seen": 1794532020.7938607,
+    "ast_hash": "c88ac968c81f6786edc1b2937dbd4d1b",
+    "semantic_hash": "c88ac968c81f6786edc1b2937dbd4d1b"
+  },
+  "src/ui/menuBolsa.js": {
+    "mtime": 1794453640.9946983,
+    "seen": 1794532020.7941544,
+    "ast_hash": "da0d378c971c3b041dc0119288c7427b",
+    "semantic_hash": "da0d378c971c3b041dc0119288c7427b"
+  },
+  "src/ui/menuGround.js": {
+    "mtime": 1794527457.4728692,
+    "seen": 1794532020.794364,
+    "ast_hash": "505a98f6af3e457aa7535799faf925a6",
+    "semantic_hash": "505a98f6af3e457aa7535799faf925a6"
+  },
+  "src/ui/menuHabilidades.js": {
+    "mtime": 1794515470.0294514,
+    "seen": 1794532020.7946515,
+    "ast_hash": "c443340c7d80fae526cccb173888d50e",
+    "semantic_hash": "c443340c7d80fae526cccb173888d50e"
+  },
+  "src/ui/minimap.js": {
+    "mtime": 1794458489.297394,
+    "seen": 1794532020.7950606,
+    "ast_hash": "6b6abe9cf0fac0216c9c3b7fae63b192",
+    "semantic_hash": "6b6abe9cf0fac0216c9c3b7fae63b192"
+  },
+  "src/ui/skillWheel.js": {
+    "mtime": 1794531821.2931843,
+    "seen": 1794532020.7953856,
+    "ast_hash": "2105ff7153bf8e46b47b5cb186404f4d",
+    "semantic_hash": "2105ff7153bf8e46b47b5cb186404f4d"
+  },
+  "src/ui/statusIcons.js": {
+    "mtime": 1794524125.422747,
+    "seen": 1794532020.7956183,
+    "ast_hash": "373353bac59576e11453419be1ed1f20",
+    "semantic_hash": "373353bac59576e11453419be1ed1f20"
+  },
+  "src/world/dungeon.js": {
+    "mtime": 1794526079.3069475,
+    "seen": 1794532020.7958126,
+    "ast_hash": "917b97e1a2fabfb86ce216d3b3ba0930",
+    "semantic_hash": "917b97e1a2fabfb86ce216d3b3ba0930"
+  },
+  "src/world/itensChao.js": {
+    "mtime": 1794527556.7123487,
+    "seen": 1794532020.7960114,
+    "ast_hash": "664653b30534fedbe8faf23dc827ecc6",
+    "semantic_hash": "664653b30534fedbe8faf23dc827ecc6"
+  },
+  "src/world/mapGenerator.js": {
+    "mtime": 1794371067.6662765,
+    "seen": 1794532020.7962062,
+    "ast_hash": "535316d24df1756e0e339425ec58f416",
+    "semantic_hash": "535316d24df1756e0e339425ec58f416"
+  },
+  "src/world/mapStatus.js": {
+    "mtime": 1794501252.1661196,
+    "seen": 1794532020.7963963,
+    "ast_hash": "8071fddbff4ec37c099f472bbace3298",
+    "semantic_hash": "8071fddbff4ec37c099f472bbace3298"
+  },
+  "src/world/renderer.js": {
+    "mtime": 1794521541.862722,
+    "seen": 1794532020.796586,
+    "ast_hash": "65554e4115a2ac2588ad815d69aba33f",
+    "semantic_hash": "65554e4115a2ac2588ad815d69aba33f"
+  },
+  "src/world/respawn.js": {
+    "mtime": 1794370198.2563581,
+    "seen": 1794532020.7967749,
+    "ast_hash": "6add0de01a816475c86c2da56fdf5bc8",
+    "semantic_hash": "6add0de01a816475c86c2da56fdf5bc8"
+  },
+  "tools/audit_vfx_by_category.js": {
+    "mtime": 1794511238.029055,
+    "seen": 1794532020.7969627,
+    "ast_hash": "afbbe63bec1e9035fcc5364724b19b74",
+    "semantic_hash": "afbbe63bec1e9035fcc5364724b19b74"
+  },
+  "tools/audit_vfx_coverage.js": {
+    "mtime": 1794511214.9928,
+    "seen": 1794532020.797164,
+    "ast_hash": "63f63dbe9c707873fd5ea09e549322b6",
+    "semantic_hash": "63f63dbe9c707873fd5ea09e549322b6"
+  },
+  "tools/audit_visual.js": {
+    "mtime": 1794511530.339934,
+    "seen": 1794532020.7973564,
+    "ast_hash": "f6e18868f34b90573c25ef3080d824dc",
+    "semantic_hash": "f6e18868f34b90573c25ef3080d824dc"
+  },
+  "tools/check_bytes.cjs": {
+    "mtime": 1794460431.0250876,
+    "seen": 1794532020.797548,
+    "ast_hash": "fd7d597556c6cb183af8a2009f974674",
+    "semantic_hash": "fd7d597556c6cb183af8a2009f974674"
+  },
+  "tools/debug_tiles.js": {
+    "mtime": 1794258716.0220258,
+    "seen": 1794532020.797737,
+    "ast_hash": "7f3922d2b3b9bf697ac661cf60377e2a",
+    "semantic_hash": "7f3922d2b3b9bf697ac661cf60377e2a"
+  },
+  "tools/diagnostico_quinas.js": {
+    "mtime": 1794361365.0407333,
+    "seen": 1794532020.797934,
+    "ast_hash": "4e7da3904a9ac018e48fa5c83b5ef937",
+    "semantic_hash": "4e7da3904a9ac018e48fa5c83b5ef937"
+  },
+  "tools/download_gen1_sprites.py": {
+    "mtime": 1793746698.6432586,
+    "seen": 1794532020.7981288,
+    "ast_hash": "ece7b60a0c68febe03223fc09907d483",
+    "semantic_hash": "ece7b60a0c68febe03223fc09907d483"
+  },
+  "tools/export_area_fx.js": {
+    "mtime": 1794500363.1772666,
+    "seen": 1794532020.7983232,
+    "ast_hash": "b47bf3ac9630c940b31563efda877fbd",
+    "semantic_hash": "b47bf3ac9630c940b31563efda877fbd"
+  },
+  "tools/export_beam_fx.js": {
+    "mtime": 1794506416.9730399,
+    "seen": 1794532020.7985606,
+    "ast_hash": "8c9b171ad86013b48a8b0475fae4ffa4",
+    "semantic_hash": "8c9b171ad86013b48a8b0475fae4ffa4"
+  },
+  "tools/export_emitter_fx.js": {
+    "mtime": 1794511985.3884063,
+    "seen": 1794532020.79875,
+    "ast_hash": "9364850a95e0ebb7a66d17225e86c2f3",
+    "semantic_hash": "9364850a95e0ebb7a66d17225e86c2f3"
+  },
+  "tools/export_growth_tables.js": {
+    "mtime": 1794460268.3373065,
+    "seen": 1794532020.7989395,
+    "ast_hash": "86c67b78ebc8ebf745b1dd064d9e5f4e",
+    "semantic_hash": "86c67b78ebc8ebf745b1dd064d9e5f4e"
+  },
+  "tools/export_learnsets.js": {
+    "mtime": 1794459958.8956873,
+    "seen": 1794532020.79913,
+    "ast_hash": "4fa0e7bf4666e7a5a8e3482c59b043cb",
+    "semantic_hash": "4fa0e7bf4666e7a5a8e3482c59b043cb"
+  },
+  "tools/export_monster_data.cjs": {
+    "mtime": 1794459952.6749027,
+    "seen": 1794532020.7993224,
+    "ast_hash": "a8ac76dd3f118a3d866d526b8e5c762b",
+    "semantic_hash": "a8ac76dd3f118a3d866d526b8e5c762b"
+  },
+  "tools/export_monster_stats.js": {
+    "mtime": 1794460211.781072,
+    "seen": 1794532020.7995133,
+    "ast_hash": "ed168ca098451111eccc20eabb2b7d92",
+    "semantic_hash": "ed168ca098451111eccc20eabb2b7d92"
+  },
+  "tools/export_skill_effects.js": {
+    "mtime": 1794501129.1354654,
+    "seen": 1794532020.7997034,
+    "ast_hash": "3bbb9f01baa0b2ebab0dae61178fc349",
+    "semantic_hash": "3bbb9f01baa0b2ebab0dae61178fc349"
+  },
+  "tools/export_skill_fx.js": {
+    "mtime": 1794437495.0924687,
+    "seen": 1794532020.7999113,
+    "ast_hash": "5870dacc4a0763bfc002c75278c362e1",
+    "semantic_hash": "5870dacc4a0763bfc002c75278c362e1"
+  },
+  "tools/export_skill_statuses.js": {
+    "mtime": 1794454396.9328732,
+    "seen": 1794532020.800193,
+    "ast_hash": "d7a0133fd91b8fea629a4cb35651c34c",
+    "semantic_hash": "d7a0133fd91b8fea629a4cb35651c34c"
+  },
+  "tools/extract_fx_assets.cjs": {
+    "mtime": 1794505600.8752258,
+    "seen": 1794532020.8003867,
+    "ast_hash": "491b10d3f05459063e6058c2d4263144",
+    "semantic_hash": "491b10d3f05459063e6058c2d4263144"
+  },
+  "tools/extrair_stage_icons.js": {
+    "mtime": 1794498126.2764502,
+    "seen": 1794532020.8005934,
+    "ast_hash": "da0325a42f6dbb3606cd326e1c1b0219",
+    "semantic_hash": "da0325a42f6dbb3606cd326e1c1b0219"
+  },
+  "tools/extrair_status_icons.js": {
+    "mtime": 1794456906.6988537,
+    "seen": 1794532020.80078,
+    "ast_hash": "6fb8ace770d284f59c970bed6c9967c4",
+    "semantic_hash": "6fb8ace770d284f59c970bed6c9967c4"
+  },
+  "tools/gerarItensPmdo.js": {
+    "mtime": 1794453996.2015638,
+    "seen": 1794532020.8009841,
+    "ast_hash": "6f8a87b9b6bcaa4509cb7e78be23750b",
+    "semantic_hash": "6f8a87b9b6bcaa4509cb7e78be23750b"
+  },
+  "tools/gerar_temas.py": {
+    "mtime": 1794360979.4798803,
+    "seen": 1794532020.8011754,
+    "ast_hash": "c8cf436c379b608b65b2e85993f52ebb",
+    "semantic_hash": "c8cf436c379b608b65b2e85993f52ebb"
+  },
+  "tools/import_spritecollab.py": {
+    "mtime": 1793747266.5616298,
+    "seen": 1794532020.8013914,
+    "ast_hash": "7e9709543ae3c4a1eb6ac214f04a881b",
+    "semantic_hash": "7e9709543ae3c4a1eb6ac214f04a881b"
+  },
+  "tools/local_llm.py": {
+    "mtime": 1793757591.329071,
+    "seen": 1794532020.8015785,
+    "ast_hash": "8b2ad54e170090f9cb3d674ae17d5282",
+    "semantic_hash": "8b2ad54e170090f9cb3d674ae17d5282"
+  },
+  "tools/ref_renoise.py": {
+    "mtime": 1794359598.3622003,
+    "seen": 1794532020.8017652,
+    "ast_hash": "5635c2e350b2635db34b336729819a8a",
+    "semantic_hash": "5635c2e350b2635db34b336729819a8a"
+  },
+  "tools/render_visual_report.js": {
+    "mtime": 1794511560.483837,
+    "seen": 1794532020.8019547,
+    "ast_hash": "e4a3ae3a0eee995515ed960785307fd4",
+    "semantic_hash": "e4a3ae3a0eee995515ed960785307fd4"
+  },
+  "tools/repair_mojibake.cjs": {
+    "mtime": 1794460447.7407515,
+    "seen": 1794532020.8021429,
+    "ast_hash": "e6b97b907e62215305247e078017fc28",
+    "semantic_hash": "e6b97b907e62215305247e078017fc28"
+  },
+  "tools/scan_mojibake.cjs": {
+    "mtime": 1794460356.2104776,
+    "seen": 1794532020.8023295,
+    "ast_hash": "50631671a0abe2f5e93b91b73b996a30",
+    "semantic_hash": "50631671a0abe2f5e93b91b73b996a30"
+  },
+  "tools/statusico/manifest.json": {
+    "mtime": 1794456845.402391,
+    "seen": 1794532020.8025312,
+    "ast_hash": "89810f6037489353e323f5e9519afd20",
+    "semantic_hash": "89810f6037489353e323f5e9519afd20"
+  },
+  "tools/test_hitbox_headless.cjs": {
+    "mtime": 1794498176.4599133,
+    "seen": 1794532020.802728,
+    "ast_hash": "82acd967024c89266b68487a98318126",
+    "semantic_hash": "82acd967024c89266b68487a98318126"
+  },
+  "tools/test_itens_headless.cjs": {
+    "mtime": 1794460449.1900039,
+    "seen": 1794532020.802919,
+    "ast_hash": "26cf08a7c3b997cc466f4b01cfa8da5b",
+    "semantic_hash": "26cf08a7c3b997cc466f4b01cfa8da5b"
+  },
+  "tools/test_map_gen.js": {
+    "mtime": 1794256491.3613026,
+    "seen": 1794532020.8031063,
+    "ast_hash": "37fa778663135eae2c976ef6411594d3",
+    "semantic_hash": "37fa778663135eae2c976ef6411594d3"
+  },
+  "tools/test_regen_headless.cjs": {
+    "mtime": 1794460414.221926,
+    "seen": 1794532020.8032913,
+    "ast_hash": "91d05231d895ee1b036db01e8b0415a0",
+    "semantic_hash": "91d05231d895ee1b036db01e8b0415a0"
+  },
+  "tools/test_skills_headless.cjs": {
+    "mtime": 1794515488.6001804,
+    "seen": 1794532020.8034801,
+    "ast_hash": "680705965702dadd1a1f654e2231820f",
+    "semantic_hash": "680705965702dadd1a1f654e2231820f"
+  },
+  "tools/test_species_headless.cjs": {
+    "mtime": 1794460399.3202443,
+    "seen": 1794532020.803666,
+    "ast_hash": "cc1eb3585cfca37b0249cc20c39cfca0",
+    "semantic_hash": "cc1eb3585cfca37b0249cc20c39cfca0"
+  },
+  "tools/test_status_headless.cjs": {
+    "mtime": 1794460325.8371613,
+    "seen": 1794532020.8038561,
+    "ast_hash": "9124ede5b864941aec2c4cc874da07b3",
+    "semantic_hash": "9124ede5b864941aec2c4cc874da07b3"
+  },
+  "tools/test_temas.js": {
+    "mtime": 1794361803.6042757,
+    "seen": 1794532020.8040452,
+    "ast_hash": "db9642e9ebf7330443165c08efb4c96d",
+    "semantic_hash": "db9642e9ebf7330443165c08efb4c96d"
+  },
+  "tools/test_vfx.js": {
+    "mtime": 1794437538.3946948,
+    "seen": 1794532020.8042316,
+    "ast_hash": "6bf7c604cb369c6e397bda8773941601",
+    "semantic_hash": "6bf7c604cb369c6e397bda8773941601"
+  },
+  "tools/traducoes_itens_pt.json": {
+    "mtime": 1794435651.9370854,
+    "seen": 1794532020.8044174,
+    "ast_hash": "1cbf027c57e9c1df6217f1e8b0cc2b7f",
+    "semantic_hash": "1cbf027c57e9c1df6217f1e8b0cc2b7f",
+    "ast_empty": true
+  },
+  "tools/valida_runtime.js": {
+    "mtime": 1794361334.1269982,
+    "seen": 1794532020.80442,
+    "ast_hash": "a7a4faab1ed7788a56b5439a8f26fc0f",
+    "semantic_hash": "a7a4faab1ed7788a56b5439a8f26fc0f"
+  },
+  "assets/music/Ambush Forest 2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8046067,
+    "ast_hash": "f68d360bf2a0dbd83357847715fe1351",
+    "semantic_hash": "f68d360bf2a0dbd83357847715fe1351"
+  },
+  "assets/music/Ambush Forest 3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8048131,
+    "ast_hash": "7ae7829293af430fb55a6eb85a9c2539",
+    "semantic_hash": "7ae7829293af430fb55a6eb85a9c2539"
+  },
+  "assets/music/Ambush Forest.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8050027,
+    "ast_hash": "dfe7eafa9321d43e3a1f4c19254d0e61",
+    "semantic_hash": "dfe7eafa9321d43e3a1f4c19254d0e61"
+  },
+  "assets/music/Barren Tundra 2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8051956,
+    "ast_hash": "455f72d3fad2613808fff2fcecc93019",
+    "semantic_hash": "455f72d3fad2613808fff2fcecc93019"
+  },
+  "assets/music/Barren Tundra.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.805406,
+    "ast_hash": "ac6f7cffc1a594fc48d60c9f50fce843",
+    "semantic_hash": "ac6f7cffc1a594fc48d60c9f50fce843"
+  },
+  "assets/music/Boss Battle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8055964,
+    "ast_hash": "e4f82a2c3bbec4db0381b1c414d32f90",
+    "semantic_hash": "e4f82a2c3bbec4db0381b1c414d32f90"
+  },
+  "assets/music/Bramble Thicket.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8057888,
+    "ast_hash": "d3dcfee9c90b39f5e585203821b8350f",
+    "semantic_hash": "d3dcfee9c90b39f5e585203821b8350f"
+  },
+  "assets/music/Bramble Woods.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.805981,
+    "ast_hash": "471351187fc4233d73a0ce78f8c2d1d6",
+    "semantic_hash": "471351187fc4233d73a0ce78f8c2d1d6"
+  },
+  "assets/music/Castaway Cave.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8061683,
+    "ast_hash": "27e5dd05e55c86eb28450b76eddb298a",
+    "semantic_hash": "27e5dd05e55c86eb28450b76eddb298a"
+  },
+  "assets/music/Champion Road.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8063605,
+    "ast_hash": "89f76afff4f7410272882b6de1dd3480",
+    "semantic_hash": "89f76afff4f7410272882b6de1dd3480"
+  },
+  "assets/music/Demonstration 2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.806549,
+    "ast_hash": "083518f71c12a44c4f7c453f4cefa083",
+    "semantic_hash": "083518f71c12a44c4f7c453f4cefa083"
+  },
+  "assets/music/Demonstration 3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8067381,
+    "ast_hash": "e897bccb5e59f58b846b598d41f46806",
+    "semantic_hash": "e897bccb5e59f58b846b598d41f46806"
+  },
+  "assets/music/Demonstration.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8069246,
+    "ast_hash": "f2c63bda2ded9f3ec9aeb08ac2f2ca8e",
+    "semantic_hash": "f2c63bda2ded9f3ec9aeb08ac2f2ca8e"
+  },
+  "assets/music/Depleted Basin.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8071103,
+    "ast_hash": "1fb8c17906f243080813cde8a25d9547",
+    "semantic_hash": "1fb8c17906f243080813cde8a25d9547"
+  },
+  "assets/music/Faded Trail.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8073013,
+    "ast_hash": "9d941cd480cb578f183e47674c8fcece",
+    "semantic_hash": "9d941cd480cb578f183e47674c8fcece"
+  },
+  "assets/music/Faultline Ridge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8074882,
+    "ast_hash": "29297be90e01d6db0f958df2393684d6",
+    "semantic_hash": "29297be90e01d6db0f958df2393684d6"
+  },
+  "assets/music/Fertile Valley.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.807676,
+    "ast_hash": "0a648514fc3c734ae901c790ca52d150",
+    "semantic_hash": "0a648514fc3c734ae901c790ca52d150"
+  },
+  "assets/music/Flyaway Cliffs.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8078692,
+    "ast_hash": "5ac94acd773a2f886ffaf33e44f49133",
+    "semantic_hash": "5ac94acd773a2f886ffaf33e44f49133"
+  },
+  "assets/music/Forsaken Desert.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8080592,
+    "ast_hash": "779c45e52d4569271e99f3d336ccdc08",
+    "semantic_hash": "779c45e52d4569271e99f3d336ccdc08"
+  },
+  "assets/music/Glacial Path.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.808245,
+    "ast_hash": "ad7adcfdf5656c18e68c905e01d6a83f",
+    "semantic_hash": "ad7adcfdf5656c18e68c905e01d6a83f"
+  },
+  "assets/music/Monster House.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8084364,
+    "ast_hash": "b407e3e0bc50d899fde59f1a567432aa",
+    "semantic_hash": "b407e3e0bc50d899fde59f1a567432aa"
+  },
+  "assets/music/Moonlit Courtyard.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8086236,
+    "ast_hash": "9e5edd432deb6b6c7129a53f11c478d4",
+    "semantic_hash": "9e5edd432deb6b6c7129a53f11c478d4"
+  },
+  "assets/music/Muddy Valley.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8088138,
+    "ast_hash": "987b26511c6a50c79c7d9a1b2fe4b703",
+    "semantic_hash": "987b26511c6a50c79c7d9a1b2fe4b703"
+  },
+  "assets/music/Mysterious Passage.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.809001,
+    "ast_hash": "a9fb4deb23818a1de694d77eb7eeb4a6",
+    "semantic_hash": "a9fb4deb23818a1de694d77eb7eeb4a6"
+  },
+  "assets/music/Overgrown Wilds.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.809194,
+    "ast_hash": "a1074342ffbe2abc423f747f3287c2e5",
+    "semantic_hash": "a1074342ffbe2abc423f747f3287c2e5"
+  },
+  "assets/music/Relic Tower.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8094754,
+    "ast_hash": "78ec9689f12f28314989768c65b552c7",
+    "semantic_hash": "78ec9689f12f28314989768c65b552c7"
+  },
+  "assets/music/Sickly Hollow 2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8096826,
+    "ast_hash": "211a717473415e280f0402800aa908d7",
+    "semantic_hash": "211a717473415e280f0402800aa908d7"
+  },
+  "assets/music/Sickly Hollow.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8098817,
+    "ast_hash": "6cfd3e53d884ca841ae9b18d91a08148",
+    "semantic_hash": "6cfd3e53d884ca841ae9b18d91a08148"
+  },
+  "assets/music/Snowbound Path.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.81008,
+    "ast_hash": "cf1770e6e69dd740d25ef68ddc92711c",
+    "semantic_hash": "cf1770e6e69dd740d25ef68ddc92711c"
+  },
+  "assets/music/Treeshroud Forest.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8102713,
+    "ast_hash": "e1531afa023d3e3cc6d641b1a7033beb",
+    "semantic_hash": "e1531afa023d3e3cc6d641b1a7033beb"
+  },
+  "assets/music/Trickster Woods.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8104777,
+    "ast_hash": "b8e8da50b64c7043b16369ad8718d964",
+    "semantic_hash": "b8e8da50b64c7043b16369ad8718d964"
+  },
+  "assets/music/Tropical Path.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8106694,
+    "ast_hash": "c489e2768e47f7b1d8232a69c0b5e0a9",
+    "semantic_hash": "c489e2768e47f7b1d8232a69c0b5e0a9"
+  },
+  "assets/music/Veiled Ridge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8108633,
+    "ast_hash": "4544c6c5dc568d4629bb08f8a4620131",
+    "semantic_hash": "4544c6c5dc568d4629bb08f8a4620131"
+  },
+  "assets/sound/Battle/DUN_Absorb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8110535,
+    "ast_hash": "fdeaaa23447a079b12d243095d9e5ba6",
+    "semantic_hash": "fdeaaa23447a079b12d243095d9e5ba6"
+  },
+  "assets/sound/Battle/DUN_Accupressure.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.811292,
+    "ast_hash": "47472c9e5400fe1c775a886b45498287",
+    "semantic_hash": "47472c9e5400fe1c775a886b45498287"
+  },
+  "assets/sound/Battle/DUN_Air_Slash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.81149,
+    "ast_hash": "c8a97455590e1b3eccde76fd97f3ae8f",
+    "semantic_hash": "c8a97455590e1b3eccde76fd97f3ae8f"
+  },
+  "assets/sound/Battle/DUN_Aqua_Ring.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8118467,
+    "ast_hash": "2596993243f2c5f47ea8cbf3bf6a90ee",
+    "semantic_hash": "2596993243f2c5f47ea8cbf3bf6a90ee"
+  },
+  "assets/sound/Battle/DUN_Aqua_Tail.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8120518,
+    "ast_hash": "7bc579270ef28a45091cb75c9daa971e",
+    "semantic_hash": "7bc579270ef28a45091cb75c9daa971e"
+  },
+  "assets/sound/Battle/DUN_Aqua_Tail_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8122509,
+    "ast_hash": "08b2202d468fadaf2d01e4c5389e6ed6",
+    "semantic_hash": "08b2202d468fadaf2d01e4c5389e6ed6"
+  },
+  "assets/sound/Battle/DUN_Aqua_Tail_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8124957,
+    "ast_hash": "862ead5aefd18369d4bcde4c9a4ea502",
+    "semantic_hash": "862ead5aefd18369d4bcde4c9a4ea502"
+  },
+  "assets/sound/Battle/DUN_Arm_Thrust.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.812696,
+    "ast_hash": "2ba8a98ce9aafd56d40bce6937f4eef5",
+    "semantic_hash": "2ba8a98ce9aafd56d40bce6937f4eef5"
+  },
+  "assets/sound/Battle/DUN_Aromatherapy.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8128905,
+    "ast_hash": "5fefa21222e06dc2bb9f2832b91b3cb3",
+    "semantic_hash": "5fefa21222e06dc2bb9f2832b91b3cb3"
+  },
+  "assets/sound/Battle/DUN_Aromatherapy_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8130844,
+    "ast_hash": "83dc579ddf91b5a2bc7f62a687c41322",
+    "semantic_hash": "83dc579ddf91b5a2bc7f62a687c41322"
+  },
+  "assets/sound/Battle/DUN_Assurance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8132782,
+    "ast_hash": "b491706c34c28dec1ea7e986aafa0186",
+    "semantic_hash": "b491706c34c28dec1ea7e986aafa0186"
+  },
+  "assets/sound/Battle/DUN_Astonish.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8135138,
+    "ast_hash": "eb7be5cecef3d300e8ffa9663d481360",
+    "semantic_hash": "eb7be5cecef3d300e8ffa9663d481360"
+  },
+  "assets/sound/Battle/DUN_Astonish_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.813721,
+    "ast_hash": "435664277f66f8f732c367a0cdc052ad",
+    "semantic_hash": "435664277f66f8f732c367a0cdc052ad"
+  },
+  "assets/sound/Battle/DUN_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8139174,
+    "ast_hash": "b0783515b62431c3a496ddbb435bb8cd",
+    "semantic_hash": "b0783515b62431c3a496ddbb435bb8cd"
+  },
+  "assets/sound/Battle/DUN_Attack_Order.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8141155,
+    "ast_hash": "257cda3f4aae2c35b703a490fb2b7280",
+    "semantic_hash": "257cda3f4aae2c35b703a490fb2b7280"
+  },
+  "assets/sound/Battle/DUN_Attack_Speed_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8143137,
+    "ast_hash": "3085d0d5b756e2426f124da63f0725b7",
+    "semantic_hash": "3085d0d5b756e2426f124da63f0725b7"
+  },
+  "assets/sound/Battle/DUN_Attack_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.814511,
+    "ast_hash": "6a4ae1a2a11ee784dcef2320f33560e6",
+    "semantic_hash": "6a4ae1a2a11ee784dcef2320f33560e6"
+  },
+  "assets/sound/Battle/DUN_Aura_Sphere.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8147025,
+    "ast_hash": "e110e3ae68e44179e3b4a8f05487e726",
+    "semantic_hash": "e110e3ae68e44179e3b4a8f05487e726"
+  },
+  "assets/sound/Battle/DUN_Aura_Sphere_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8148956,
+    "ast_hash": "3689f70444a1a4c10dd2f1a7f3656e0e",
+    "semantic_hash": "3689f70444a1a4c10dd2f1a7f3656e0e"
+  },
+  "assets/sound/Battle/DUN_Aurora_Beam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8150878,
+    "ast_hash": "e703866a80450f19036a13f560dfd75e",
+    "semantic_hash": "e703866a80450f19036a13f560dfd75e"
+  },
+  "assets/sound/Battle/DUN_Aurora_Beam_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.815282,
+    "ast_hash": "3209f62f852f492b261a8391789982b8",
+    "semantic_hash": "3209f62f852f492b261a8391789982b8"
+  },
+  "assets/sound/Battle/DUN_Avalanche.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8154764,
+    "ast_hash": "1e681321719b6820dd9c7d138e73a8a7",
+    "semantic_hash": "1e681321719b6820dd9c7d138e73a8a7"
+  },
+  "assets/sound/Battle/DUN_Belly_Drum.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8156674,
+    "ast_hash": "a07127f2cdee70d1dd5311352e10ece8",
+    "semantic_hash": "a07127f2cdee70d1dd5311352e10ece8"
+  },
+  "assets/sound/Battle/DUN_Bite.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8158615,
+    "ast_hash": "2b1a0db7c3b6cd5c4320d5cff15fc182",
+    "semantic_hash": "2b1a0db7c3b6cd5c4320d5cff15fc182"
+  },
+  "assets/sound/Battle/DUN_Blast_Burn.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.816059,
+    "ast_hash": "c8af7ede3f74b925135e6994fa321128",
+    "semantic_hash": "c8af7ede3f74b925135e6994fa321128"
+  },
+  "assets/sound/Battle/DUN_Blaze_Kick.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8162506,
+    "ast_hash": "dbf6615c57b1d9676969cc287a0ee3f1",
+    "semantic_hash": "dbf6615c57b1d9676969cc287a0ee3f1"
+  },
+  "assets/sound/Battle/DUN_Blowback_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8164434,
+    "ast_hash": "58f4c70ae309a7af81239c6c05242d5c",
+    "semantic_hash": "58f4c70ae309a7af81239c6c05242d5c"
+  },
+  "assets/sound/Battle/DUN_Brave_Bird.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8166358,
+    "ast_hash": "99d782ab0638c9650924617209ff038a",
+    "semantic_hash": "99d782ab0638c9650924617209ff038a"
+  },
+  "assets/sound/Battle/DUN_Brave_Bird_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.816828,
+    "ast_hash": "3a37df39279cee62312a4db69842f0a3",
+    "semantic_hash": "3a37df39279cee62312a4db69842f0a3"
+  },
+  "assets/sound/Battle/DUN_Brine.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8170207,
+    "ast_hash": "b998ac357bcbf18d59e73992a807fb07",
+    "semantic_hash": "b998ac357bcbf18d59e73992a807fb07"
+  },
+  "assets/sound/Battle/DUN_Bubble.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8172135,
+    "ast_hash": "4b56a99884ac36fdb25f462bf846202d",
+    "semantic_hash": "4b56a99884ac36fdb25f462bf846202d"
+  },
+  "assets/sound/Battle/DUN_BubbleBeam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8174057,
+    "ast_hash": "71e3551b9be885c78a12976a10230467",
+    "semantic_hash": "71e3551b9be885c78a12976a10230467"
+  },
+  "assets/sound/Battle/DUN_Bubble_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8176224,
+    "ast_hash": "a57b342fe216247aadbf5eb19112e494",
+    "semantic_hash": "a57b342fe216247aadbf5eb19112e494"
+  },
+  "assets/sound/Battle/DUN_Bug_Bite.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8178158,
+    "ast_hash": "4c787bf6d37c1a57c31af29f07c08406",
+    "semantic_hash": "4c787bf6d37c1a57c31af29f07c08406"
+  },
+  "assets/sound/Battle/DUN_Bug_Buzz.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8180103,
+    "ast_hash": "9ea1961c1cd1ca994407208e9fa5f706",
+    "semantic_hash": "9ea1961c1cd1ca994407208e9fa5f706"
+  },
+  "assets/sound/Battle/DUN_Bullet_Punch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8182006,
+    "ast_hash": "131bdc77964229cb61c2a27b95f49fcf",
+    "semantic_hash": "131bdc77964229cb61c2a27b95f49fcf"
+  },
+  "assets/sound/Battle/DUN_Bullet_Seed.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8183923,
+    "ast_hash": "375e19520a54dc185da61fc8308c9f0f",
+    "semantic_hash": "375e19520a54dc185da61fc8308c9f0f"
+  },
+  "assets/sound/Battle/DUN_Captivate.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8185894,
+    "ast_hash": "2ba03fa578f6a7ba14aef5edb6d34da6",
+    "semantic_hash": "2ba03fa578f6a7ba14aef5edb6d34da6"
+  },
+  "assets/sound/Battle/DUN_Charge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.818786,
+    "ast_hash": "160bef3b483cbf8bec91d6534f127556",
+    "semantic_hash": "160bef3b483cbf8bec91d6534f127556"
+  },
+  "assets/sound/Battle/DUN_Charge_Beam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8189783,
+    "ast_hash": "33d83e0f6efe1691648b8b925a0e4316",
+    "semantic_hash": "33d83e0f6efe1691648b8b925a0e4316"
+  },
+  "assets/sound/Battle/DUN_Charge_Beam_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8191712,
+    "ast_hash": "9efc0ccacc2ba1515ab2e59c544c052d",
+    "semantic_hash": "9efc0ccacc2ba1515ab2e59c544c052d"
+  },
+  "assets/sound/Battle/DUN_Charm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8193765,
+    "ast_hash": "00bbae1eccd1feab70b1038bea405de2",
+    "semantic_hash": "00bbae1eccd1feab70b1038bea405de2"
+  },
+  "assets/sound/Battle/DUN_Chestnut_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8195682,
+    "ast_hash": "ea9a63a5ac804373bbc118fda78f683c",
+    "semantic_hash": "ea9a63a5ac804373bbc118fda78f683c"
+  },
+  "assets/sound/Battle/DUN_Clamp.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8197622,
+    "ast_hash": "f92b8567b566057ebe1271f271173ea7",
+    "semantic_hash": "f92b8567b566057ebe1271f271173ea7"
+  },
+  "assets/sound/Battle/DUN_Close_Combat.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8199546,
+    "ast_hash": "bb02a35a1493b3ddedc202c32232a314",
+    "semantic_hash": "bb02a35a1493b3ddedc202c32232a314"
+  },
+  "assets/sound/Battle/DUN_Confuse_Ray.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8201468,
+    "ast_hash": "7271119abb53409cda210bffdb17ddbc",
+    "semantic_hash": "7271119abb53409cda210bffdb17ddbc"
+  },
+  "assets/sound/Battle/DUN_Confused.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.820338,
+    "ast_hash": "2af81e2fbf79ce63b6255834400edd74",
+    "semantic_hash": "2af81e2fbf79ce63b6255834400edd74"
+  },
+  "assets/sound/Battle/DUN_Confusion.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8205333,
+    "ast_hash": "8e5bedecfa3178dac07ac31f963c598a",
+    "semantic_hash": "8e5bedecfa3178dac07ac31f963c598a"
+  },
+  "assets/sound/Battle/DUN_Conversion.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8207262,
+    "ast_hash": "439fa7ffba92f016d3863f32026aed69",
+    "semantic_hash": "439fa7ffba92f016d3863f32026aed69"
+  },
+  "assets/sound/Battle/DUN_Conversion2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.820917,
+    "ast_hash": "608847214be66a235482666e2598a61d",
+    "semantic_hash": "608847214be66a235482666e2598a61d"
+  },
+  "assets/sound/Battle/DUN_Copycat.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8211093,
+    "ast_hash": "e969d27f9009fee656e5334b925169bc",
+    "semantic_hash": "e969d27f9009fee656e5334b925169bc"
+  },
+  "assets/sound/Battle/DUN_Copycat_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8213005,
+    "ast_hash": "b49ea7b46bbaf95a55a41512f538d2d2",
+    "semantic_hash": "b49ea7b46bbaf95a55a41512f538d2d2"
+  },
+  "assets/sound/Battle/DUN_Cosmic_Power.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8215063,
+    "ast_hash": "10c02394f2441be08165fba19efca08a",
+    "semantic_hash": "10c02394f2441be08165fba19efca08a"
+  },
+  "assets/sound/Battle/DUN_Cotton_Spore.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8216982,
+    "ast_hash": "361a0b1c14bf5442993024389fa5ae5d",
+    "semantic_hash": "361a0b1c14bf5442993024389fa5ae5d"
+  },
+  "assets/sound/Battle/DUN_Cross_Chop.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8218884,
+    "ast_hash": "bfbbaf65bbbc4e25da52b90782cde178",
+    "semantic_hash": "bfbbaf65bbbc4e25da52b90782cde178"
+  },
+  "assets/sound/Battle/DUN_Cross_Poison.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8220828,
+    "ast_hash": "77b2956bd8d82999ee67b2a1614f686d",
+    "semantic_hash": "77b2956bd8d82999ee67b2a1614f686d"
+  },
+  "assets/sound/Battle/DUN_Crush_Grip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8222744,
+    "ast_hash": "0ddd7bd94c756bc9cdf0c9e88bee2f16",
+    "semantic_hash": "0ddd7bd94c756bc9cdf0c9e88bee2f16"
+  },
+  "assets/sound/Battle/DUN_Curse.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.822478,
+    "ast_hash": "d0976749ded8fe42d1641452f083be55",
+    "semantic_hash": "d0976749ded8fe42d1641452f083be55"
+  },
+  "assets/sound/Battle/DUN_Curse_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.822678,
+    "ast_hash": "d07fff84f6e8ec07f738ddadeebcb3e5",
+    "semantic_hash": "d07fff84f6e8ec07f738ddadeebcb3e5"
+  },
+  "assets/sound/Battle/DUN_Cut.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.822869,
+    "ast_hash": "1162e389ad621aeb0db1351b2d9a26e7",
+    "semantic_hash": "1162e389ad621aeb0db1351b2d9a26e7"
+  },
+  "assets/sound/Battle/DUN_Dark_Pulse.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8230612,
+    "ast_hash": "0abeea357a64383c531b1a52ea96df5d",
+    "semantic_hash": "0abeea357a64383c531b1a52ea96df5d"
+  },
+  "assets/sound/Battle/DUN_Deep_Fall.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8232534,
+    "ast_hash": "777c5fda771f95364ca3ee6a8cadb53c",
+    "semantic_hash": "777c5fda771f95364ca3ee6a8cadb53c"
+  },
+  "assets/sound/Battle/DUN_Defend_Order.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8234444,
+    "ast_hash": "7a25f1420f51a5fa280cb7c566e06b00",
+    "semantic_hash": "7a25f1420f51a5fa280cb7c566e06b00"
+  },
+  "assets/sound/Battle/DUN_Defense_Curl.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.82364,
+    "ast_hash": "0777842e13ed7d6ffbc567ab480a6994",
+    "semantic_hash": "0777842e13ed7d6ffbc567ab480a6994"
+  },
+  "assets/sound/Battle/DUN_Defog.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.823836,
+    "ast_hash": "51defb883ed64362fdc984b5d30ea425",
+    "semantic_hash": "51defb883ed64362fdc984b5d30ea425"
+  },
+  "assets/sound/Battle/DUN_Destiny_Bond.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8240302,
+    "ast_hash": "5676813501f8518ca5bf2ab7472d4c1c",
+    "semantic_hash": "5676813501f8518ca5bf2ab7472d4c1c"
+  },
+  "assets/sound/Battle/DUN_Dig.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8242207,
+    "ast_hash": "a7a1b72bdc97613c2f7e7c252e135b06",
+    "semantic_hash": "a7a1b72bdc97613c2f7e7c252e135b06"
+  },
+  "assets/sound/Battle/DUN_Disable.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.824411,
+    "ast_hash": "1428762837eae0f876bba28dfe6beac8",
+    "semantic_hash": "1428762837eae0f876bba28dfe6beac8"
+  },
+  "assets/sound/Battle/DUN_Discharge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8246012,
+    "ast_hash": "99130187241479ee0f8520c227a11777",
+    "semantic_hash": "99130187241479ee0f8520c227a11777"
+  },
+  "assets/sound/Battle/DUN_Discharge_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8247912,
+    "ast_hash": "20ec984ca1b4c366d94333ac7be4bd66",
+    "semantic_hash": "20ec984ca1b4c366d94333ac7be4bd66"
+  },
+  "assets/sound/Battle/DUN_Dive.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8249798,
+    "ast_hash": "69efed085053cd4c7b8207c1709d5e2e",
+    "semantic_hash": "69efed085053cd4c7b8207c1709d5e2e"
+  },
+  "assets/sound/Battle/DUN_Dizzy_Punch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8251715,
+    "ast_hash": "ba2b91e2f17c601009ad7f4598653b69",
+    "semantic_hash": "ba2b91e2f17c601009ad7f4598653b69"
+  },
+  "assets/sound/Battle/DUN_Double_Kick.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8253667,
+    "ast_hash": "b15ae7d10745d18de804356dc7be3231",
+    "semantic_hash": "b15ae7d10745d18de804356dc7be3231"
+  },
+  "assets/sound/Battle/DUN_Double_Team.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8255599,
+    "ast_hash": "7791a7c3a13cdd685986ed21ef729b4f",
+    "semantic_hash": "7791a7c3a13cdd685986ed21ef729b4f"
+  },
+  "assets/sound/Battle/DUN_Draco_Meteor.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.825753,
+    "ast_hash": "78a96a865dd9b9c168b036e6d7709f5c",
+    "semantic_hash": "78a96a865dd9b9c168b036e6d7709f5c"
+  },
+  "assets/sound/Battle/DUN_Dragon_Dance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.825946,
+    "ast_hash": "039f36912441cb71ff63a89d9659f0da",
+    "semantic_hash": "039f36912441cb71ff63a89d9659f0da"
+  },
+  "assets/sound/Battle/DUN_Dragon_Pulse.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.826167,
+    "ast_hash": "ad6282a3ee8e569cf6f206415f57421c",
+    "semantic_hash": "ad6282a3ee8e569cf6f206415f57421c"
+  },
+  "assets/sound/Battle/DUN_Dragon_Rush.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8263605,
+    "ast_hash": "8b86d874d6388bda707bb558922903fa",
+    "semantic_hash": "8b86d874d6388bda707bb558922903fa"
+  },
+  "assets/sound/Battle/DUN_Drain_Punch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8265536,
+    "ast_hash": "26e3f10d891384d4de25862fed4a1332",
+    "semantic_hash": "26e3f10d891384d4de25862fed4a1332"
+  },
+  "assets/sound/Battle/DUN_Drill Peck.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8267453,
+    "ast_hash": "2711e92743ca33343d7c7b6a94c7c63b",
+    "semantic_hash": "2711e92743ca33343d7c7b6a94c7c63b"
+  },
+  "assets/sound/Battle/DUN_Drill Peck_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8269415,
+    "ast_hash": "7fbf2f6e69704fedba5c795eaa78070e",
+    "semantic_hash": "7fbf2f6e69704fedba5c795eaa78070e"
+  },
+  "assets/sound/Battle/DUN_Earth_Power.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8271358,
+    "ast_hash": "1a562a7b216573bed6b99eb2ea7579a9",
+    "semantic_hash": "1a562a7b216573bed6b99eb2ea7579a9"
+  },
+  "assets/sound/Battle/DUN_Embargo.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8273294,
+    "ast_hash": "bc6c95d57864199299c789cbf2c94322",
+    "semantic_hash": "bc6c95d57864199299c789cbf2c94322"
+  },
+  "assets/sound/Battle/DUN_Ember.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8275464,
+    "ast_hash": "c2a8baf1fdb05e2eb21605ef7c06cb77",
+    "semantic_hash": "c2a8baf1fdb05e2eb21605ef7c06cb77"
+  },
+  "assets/sound/Battle/DUN_Ember_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.827742,
+    "ast_hash": "3a23d7d2f31a8ad665a7bb1649091c11",
+    "semantic_hash": "3a23d7d2f31a8ad665a7bb1649091c11"
+  },
+  "assets/sound/Battle/DUN_Encore.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.827936,
+    "ast_hash": "d6e65e107084208c0832f8a2b3cf7964",
+    "semantic_hash": "d6e65e107084208c0832f8a2b3cf7964"
+  },
+  "assets/sound/Battle/DUN_Encore_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.828187,
+    "ast_hash": "6cdc51120fab6cbb49dcf7f7985efa9e",
+    "semantic_hash": "6cdc51120fab6cbb49dcf7f7985efa9e"
+  },
+  "assets/sound/Battle/DUN_Energy_Ball.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8285043,
+    "ast_hash": "c26d75798bf89837d70124a06e40bda3",
+    "semantic_hash": "c26d75798bf89837d70124a06e40bda3"
+  },
+  "assets/sound/Battle/DUN_Energy_Ball_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8288548,
+    "ast_hash": "cb46623083457432d73f0b84be564a56",
+    "semantic_hash": "cb46623083457432d73f0b84be564a56"
+  },
+  "assets/sound/Battle/DUN_Equip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.82905,
+    "ast_hash": "5b896fde9d62e91e4b5a1f26cfa7ba8b",
+    "semantic_hash": "5b896fde9d62e91e4b5a1f26cfa7ba8b"
+  },
+  "assets/sound/Battle/DUN_Explosion.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8293643,
+    "ast_hash": "41734ba9040204a9f649bce69177b64e",
+    "semantic_hash": "41734ba9040204a9f649bce69177b64e"
+  },
+  "assets/sound/Battle/DUN_Fake_Tears.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8295875,
+    "ast_hash": "4651de627525397da197e812c19968a0",
+    "semantic_hash": "4651de627525397da197e812c19968a0"
+  },
+  "assets/sound/Battle/DUN_Feather_Dance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.829797,
+    "ast_hash": "b820641deaa5a42c8c7e433266d28d23",
+    "semantic_hash": "b820641deaa5a42c8c7e433266d28d23"
+  },
+  "assets/sound/Battle/DUN_Feint.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.830009,
+    "ast_hash": "2a0dd42abccc8780ed3ee4829f5564bd",
+    "semantic_hash": "2a0dd42abccc8780ed3ee4829f5564bd"
+  },
+  "assets/sound/Battle/DUN_Feint_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8302145,
+    "ast_hash": "59b0102c2b80e33b559a3b35bcd69ec2",
+    "semantic_hash": "59b0102c2b80e33b559a3b35bcd69ec2"
+  },
+  "assets/sound/Battle/DUN_Feint_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.83045,
+    "ast_hash": "c6b71963275f05005f7397339dbf029f",
+    "semantic_hash": "c6b71963275f05005f7397339dbf029f"
+  },
+  "assets/sound/Battle/DUN_Fire_Blast.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.830651,
+    "ast_hash": "15d143b229741343e079dc69d7519d0b",
+    "semantic_hash": "15d143b229741343e079dc69d7519d0b"
+  },
+  "assets/sound/Battle/DUN_Fire_Blast_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.830863,
+    "ast_hash": "4efabe8e2d179a16a26454724193488d",
+    "semantic_hash": "4efabe8e2d179a16a26454724193488d"
+  },
+  "assets/sound/Battle/DUN_Fire_Spin.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8311276,
+    "ast_hash": "5c13a0c47c1a12babef7317911e7aa95",
+    "semantic_hash": "5c13a0c47c1a12babef7317911e7aa95"
+  },
+  "assets/sound/Battle/DUN_Flame_Wheel.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8313751,
+    "ast_hash": "10a8e44fab86f0674944cdcecbbae67c",
+    "semantic_hash": "10a8e44fab86f0674944cdcecbbae67c"
+  },
+  "assets/sound/Battle/DUN_Flamethrower.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8315744,
+    "ast_hash": "b132290f5805791add81abbdfab541b4",
+    "semantic_hash": "b132290f5805791add81abbdfab541b4"
+  },
+  "assets/sound/Battle/DUN_Flamethrower_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.831772,
+    "ast_hash": "eb27b524085a6bde9875082cb8bbed4a",
+    "semantic_hash": "eb27b524085a6bde9875082cb8bbed4a"
+  },
+  "assets/sound/Battle/DUN_Flamethrower_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.831968,
+    "ast_hash": "a2f93e19d5bf35df0a96d934d2e0f03e",
+    "semantic_hash": "a2f93e19d5bf35df0a96d934d2e0f03e"
+  },
+  "assets/sound/Battle/DUN_Flare_Blitz.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.832164,
+    "ast_hash": "4173b939ab5875216acdcb0aa5ce7040",
+    "semantic_hash": "4173b939ab5875216acdcb0aa5ce7040"
+  },
+  "assets/sound/Battle/DUN_Flare_Blitz_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8323805,
+    "ast_hash": "7432f5abed87b0e776253d46ceab382b",
+    "semantic_hash": "7432f5abed87b0e776253d46ceab382b"
+  },
+  "assets/sound/Battle/DUN_Flash_Cannon.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8325841,
+    "ast_hash": "a7946c62f42496c263e963cec7d1e9a9",
+    "semantic_hash": "a7946c62f42496c263e963cec7d1e9a9"
+  },
+  "assets/sound/Battle/DUN_Flash_Cannon_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8328092,
+    "ast_hash": "b2e9523cdbe5cab7f7369d8c0a3db826",
+    "semantic_hash": "b2e9523cdbe5cab7f7369d8c0a3db826"
+  },
+  "assets/sound/Battle/DUN_Fly.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8330035,
+    "ast_hash": "5e08a8e6371ebdb2fc15663b3a251a58",
+    "semantic_hash": "5e08a8e6371ebdb2fc15663b3a251a58"
+  },
+  "assets/sound/Battle/DUN_Focus_Blast.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8332043,
+    "ast_hash": "82afd0ea1935fcf9194d0c235ae7739d",
+    "semantic_hash": "82afd0ea1935fcf9194d0c235ae7739d"
+  },
+  "assets/sound/Battle/DUN_Focus_Blast_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8333983,
+    "ast_hash": "691a865b6226100d86c5ee6e4881b88a",
+    "semantic_hash": "691a865b6226100d86c5ee6e4881b88a"
+  },
+  "assets/sound/Battle/DUN_Focus_Energy.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8335903,
+    "ast_hash": "9bd6359ec0caa2345fb86de507f4fa4d",
+    "semantic_hash": "9bd6359ec0caa2345fb86de507f4fa4d"
+  },
+  "assets/sound/Battle/DUN_Foggy.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8338063,
+    "ast_hash": "6864f0b2718d8eb67ff01c653f8e2867",
+    "semantic_hash": "6864f0b2718d8eb67ff01c653f8e2867"
+  },
+  "assets/sound/Battle/DUN_Follow_Me.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8339977,
+    "ast_hash": "cfea875ab01217d7399627fabb31484b",
+    "semantic_hash": "cfea875ab01217d7399627fabb31484b"
+  },
+  "assets/sound/Battle/DUN_Food.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8341885,
+    "ast_hash": "8944a7ed3ea748475950fd9c7a95790c",
+    "semantic_hash": "8944a7ed3ea748475950fd9c7a95790c"
+  },
+  "assets/sound/Battle/DUN_Force_Palm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8343804,
+    "ast_hash": "21612c6a96ae228277be62bb8b8f8295",
+    "semantic_hash": "21612c6a96ae228277be62bb8b8f8295"
+  },
+  "assets/sound/Battle/DUN_Foresight.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8345702,
+    "ast_hash": "626b4fce77ab53f22cdda44df9d90316",
+    "semantic_hash": "626b4fce77ab53f22cdda44df9d90316"
+  },
+  "assets/sound/Battle/DUN_Frenzy_Plant.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.834777,
+    "ast_hash": "35b9962acee4519f4bf192722d727156",
+    "semantic_hash": "35b9962acee4519f4bf192722d727156"
+  },
+  "assets/sound/Battle/DUN_Fury_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.834979,
+    "ast_hash": "ed623d4fc35e060580f945bbed97ad66",
+    "semantic_hash": "ed623d4fc35e060580f945bbed97ad66"
+  },
+  "assets/sound/Battle/DUN_Fury_Cutter.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8351693,
+    "ast_hash": "578c254cb2b739a08cc97eda332acc72",
+    "semantic_hash": "578c254cb2b739a08cc97eda332acc72"
+  },
+  "assets/sound/Battle/DUN_Fury_Swipes.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8353603,
+    "ast_hash": "67463c49c00a5d054ea0abc33aebab29",
+    "semantic_hash": "67463c49c00a5d054ea0abc33aebab29"
+  },
+  "assets/sound/Battle/DUN_Gastro_Acid.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8355513,
+    "ast_hash": "80a0431a165255b0dd3a80b6f3898733",
+    "semantic_hash": "80a0431a165255b0dd3a80b6f3898733"
+  },
+  "assets/sound/Battle/DUN_Giga_Impact.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8357427,
+    "ast_hash": "7f72af9c4ec6f6e77aaf2a47aeddb646",
+    "semantic_hash": "7f72af9c4ec6f6e77aaf2a47aeddb646"
+  },
+  "assets/sound/Battle/DUN_Grass_Knot.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8359346,
+    "ast_hash": "94c574120e55b1ceb1ebdf11ed7bd851",
+    "semantic_hash": "94c574120e55b1ceb1ebdf11ed7bd851"
+  },
+  "assets/sound/Battle/DUN_Grass_Whistle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8361266,
+    "ast_hash": "ace8790ef159b12c15acd489ccd36894",
+    "semantic_hash": "ace8790ef159b12c15acd489ccd36894"
+  },
+  "assets/sound/Battle/DUN_Gravity.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.836347,
+    "ast_hash": "e652706a5d02d0c394bfc3eb81916aef",
+    "semantic_hash": "e652706a5d02d0c394bfc3eb81916aef"
+  },
+  "assets/sound/Battle/DUN_Growl.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8365386,
+    "ast_hash": "25da010eb31442bd26dd2c2efc79d4fc",
+    "semantic_hash": "25da010eb31442bd26dd2c2efc79d4fc"
+  },
+  "assets/sound/Battle/DUN_Growth.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8368006,
+    "ast_hash": "ba6fe7f8dca7c3199e1a1e14f4d0259d",
+    "semantic_hash": "ba6fe7f8dca7c3199e1a1e14f4d0259d"
+  },
+  "assets/sound/Battle/DUN_Growth_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8369923,
+    "ast_hash": "7a3e9eda6edbe416786c673083e36ce7",
+    "semantic_hash": "7a3e9eda6edbe416786c673083e36ce7"
+  },
+  "assets/sound/Battle/DUN_Grudge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.837184,
+    "ast_hash": "97bd6e6857026b99306ebeda7bb12aa2",
+    "semantic_hash": "97bd6e6857026b99306ebeda7bb12aa2"
+  },
+  "assets/sound/Battle/DUN_Guillotine.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8373852,
+    "ast_hash": "2cb8071081d03b1686a7c0537fe430e5",
+    "semantic_hash": "2cb8071081d03b1686a7c0537fe430e5"
+  },
+  "assets/sound/Battle/DUN_Gunk_Shot.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.837575,
+    "ast_hash": "aeecfc765a2a494aff332ba9dfc55193",
+    "semantic_hash": "aeecfc765a2a494aff332ba9dfc55193"
+  },
+  "assets/sound/Battle/DUN_Gunk_Shot_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8377724,
+    "ast_hash": "e809277271c77ca284b387e22bb80a27",
+    "semantic_hash": "e809277271c77ca284b387e22bb80a27"
+  },
+  "assets/sound/Battle/DUN_Gust_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8379629,
+    "ast_hash": "8e3b1a9d0ba80cbe80725fa5fa3df154",
+    "semantic_hash": "8e3b1a9d0ba80cbe80725fa5fa3df154"
+  },
+  "assets/sound/Battle/DUN_Gyro_Ball.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8381534,
+    "ast_hash": "d92e369d1ff37913c83fea1bcf1f69a1",
+    "semantic_hash": "d92e369d1ff37913c83fea1bcf1f69a1"
+  },
+  "assets/sound/Battle/DUN_HP_Drain_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8383424,
+    "ast_hash": "daca22663bf7409ecc18aab5fbadb411",
+    "semantic_hash": "daca22663bf7409ecc18aab5fbadb411"
+  },
+  "assets/sound/Battle/DUN_Hail.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.838536,
+    "ast_hash": "6f395561eb4ae7c253583db6ee94c8e1",
+    "semantic_hash": "6f395561eb4ae7c253583db6ee94c8e1"
+  },
+  "assets/sound/Battle/DUN_Hammer_Arm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.838728,
+    "ast_hash": "ff86f039672eeadf48baab4cfe218bbd",
+    "semantic_hash": "ff86f039672eeadf48baab4cfe218bbd"
+  },
+  "assets/sound/Battle/DUN_Harden.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8389218,
+    "ast_hash": "7dd527b2370b6fcda93868054a249f6c",
+    "semantic_hash": "7dd527b2370b6fcda93868054a249f6c"
+  },
+  "assets/sound/Battle/DUN_Head_Smash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.839114,
+    "ast_hash": "45793751b5bad6ee22a40a54a61cf314",
+    "semantic_hash": "45793751b5bad6ee22a40a54a61cf314"
+  },
+  "assets/sound/Battle/DUN_Heal_Bell.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8393085,
+    "ast_hash": "59dc93269edc1c88c10249fc27b3f371",
+    "semantic_hash": "59dc93269edc1c88c10249fc27b3f371"
+  },
+  "assets/sound/Battle/DUN_Heal_Block.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8395004,
+    "ast_hash": "f240acc6847639008f49c24a91e5c209",
+    "semantic_hash": "f240acc6847639008f49c24a91e5c209"
+  },
+  "assets/sound/Battle/DUN_Heal_Block_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8396955,
+    "ast_hash": "2215315f6f65e7718d9af8159c1c4d7f",
+    "semantic_hash": "2215315f6f65e7718d9af8159c1c4d7f"
+  },
+  "assets/sound/Battle/DUN_Healing_Wish.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8399222,
+    "ast_hash": "2bae0b368c2dd05b0eeffef87a4f184f",
+    "semantic_hash": "2bae0b368c2dd05b0eeffef87a4f184f"
+  },
+  "assets/sound/Battle/DUN_Healing_Wish_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8401158,
+    "ast_hash": "10838a5c2a37dc2690c54e93f022f793",
+    "semantic_hash": "10838a5c2a37dc2690c54e93f022f793"
+  },
+  "assets/sound/Battle/DUN_Heart_Swap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.840315,
+    "ast_hash": "7584b2c21fdc4d1f23289d18ec8beb3f",
+    "semantic_hash": "7584b2c21fdc4d1f23289d18ec8beb3f"
+  },
+  "assets/sound/Battle/DUN_Heat_Wave.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8405054,
+    "ast_hash": "4413e8a2dc32b76eb6325a8acae95f35",
+    "semantic_hash": "4413e8a2dc32b76eb6325a8acae95f35"
+  },
+  "assets/sound/Battle/DUN_Helping_Hand.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8406985,
+    "ast_hash": "4543b5eff89f0addab3fc7e4c8081750",
+    "semantic_hash": "4543b5eff89f0addab3fc7e4c8081750"
+  },
+  "assets/sound/Battle/DUN_Hidden_Power.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8408887,
+    "ast_hash": "c36178c2e49787e2109c514655b2175a",
+    "semantic_hash": "c36178c2e49787e2109c514655b2175a"
+  },
+  "assets/sound/Battle/DUN_Hit_Immune.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8410811,
+    "ast_hash": "b897d8290d58bc7b9ec207dd83334ae2",
+    "semantic_hash": "b897d8290d58bc7b9ec207dd83334ae2"
+  },
+  "assets/sound/Battle/DUN_Hit_NVE.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8412824,
+    "ast_hash": "e4d2d261a4f76af8aa43e271a4a19315",
+    "semantic_hash": "e4d2d261a4f76af8aa43e271a4a19315"
+  },
+  "assets/sound/Battle/DUN_Hit_Neutral.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.841473,
+    "ast_hash": "41e0b6b0a26c17d6ce34abf5b770194a",
+    "semantic_hash": "41e0b6b0a26c17d6ce34abf5b770194a"
+  },
+  "assets/sound/Battle/DUN_Hit_Super_Effective.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8416624,
+    "ast_hash": "c70903aa8b5a6fa1a91c7f08cbd5d18c",
+    "semantic_hash": "c70903aa8b5a6fa1a91c7f08cbd5d18c"
+  },
+  "assets/sound/Battle/DUN_Howling_Wind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8418553,
+    "ast_hash": "b56416dd61bbad6bd34b80742897c94e",
+    "semantic_hash": "b56416dd61bbad6bd34b80742897c94e"
+  },
+  "assets/sound/Battle/DUN_Hunger.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.842054,
+    "ast_hash": "cbd4fce56952681cf08d0e1d5b1de4e4",
+    "semantic_hash": "cbd4fce56952681cf08d0e1d5b1de4e4"
+  },
+  "assets/sound/Battle/DUN_Hydro_Pump.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8422453,
+    "ast_hash": "d9cbddd54b84ca7e28033a76f1bc736f",
+    "semantic_hash": "d9cbddd54b84ca7e28033a76f1bc736f"
+  },
+  "assets/sound/Battle/DUN_Hyper_Voice.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8424697,
+    "ast_hash": "9aaceff29ceef4d5802aa64a3c118039",
+    "semantic_hash": "9aaceff29ceef4d5802aa64a3c118039"
+  },
+  "assets/sound/Battle/DUN_Ice_Ball.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8427184,
+    "ast_hash": "87eb42c620f8986b98d033b29fa6c984",
+    "semantic_hash": "87eb42c620f8986b98d033b29fa6c984"
+  },
+  "assets/sound/Battle/DUN_Ice_Ball_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8429167,
+    "ast_hash": "57a58501c69d74429cad57bf33cdbf9a",
+    "semantic_hash": "57a58501c69d74429cad57bf33cdbf9a"
+  },
+  "assets/sound/Battle/DUN_Ice_Beam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8431125,
+    "ast_hash": "0c5b1c348dfd0dd545badbe94d1eef2e",
+    "semantic_hash": "0c5b1c348dfd0dd545badbe94d1eef2e"
+  },
+  "assets/sound/Battle/DUN_Ice_Beam_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8433092,
+    "ast_hash": "5c075e1c15194a45ccad91035f5d6609",
+    "semantic_hash": "5c075e1c15194a45ccad91035f5d6609"
+  },
+  "assets/sound/Battle/DUN_Ice_Fang.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8435237,
+    "ast_hash": "7cf59efe3af9b95beceb53f546a8cf30",
+    "semantic_hash": "7cf59efe3af9b95beceb53f546a8cf30"
+  },
+  "assets/sound/Battle/DUN_Ice_Shard.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8437166,
+    "ast_hash": "dd2fba1d600f9f1177ebd60b788fefd3",
+    "semantic_hash": "dd2fba1d600f9f1177ebd60b788fefd3"
+  },
+  "assets/sound/Battle/DUN_Ice_Shard_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8439116,
+    "ast_hash": "9a29d61a73c7e8f64a4f113faa634b61",
+    "semantic_hash": "9a29d61a73c7e8f64a4f113faa634b61"
+  },
+  "assets/sound/Battle/DUN_Icicle_Spear.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8441026,
+    "ast_hash": "3468878bff9540621bf108af70c0684f",
+    "semantic_hash": "3468878bff9540621bf108af70c0684f"
+  },
+  "assets/sound/Battle/DUN_Icy_Wind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8443823,
+    "ast_hash": "43eb74ba1467386c361e6a523dec024d",
+    "semantic_hash": "43eb74ba1467386c361e6a523dec024d"
+  },
+  "assets/sound/Battle/DUN_Identify.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8445954,
+    "ast_hash": "ea1de207ceb4c4634796eaf8f32f1055",
+    "semantic_hash": "ea1de207ceb4c4634796eaf8f32f1055"
+  },
+  "assets/sound/Battle/DUN_Identify_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.844795,
+    "ast_hash": "797f803bf0bba800308c5771ba6dd3c3",
+    "semantic_hash": "797f803bf0bba800308c5771ba6dd3c3"
+  },
+  "assets/sound/Battle/DUN_Ingrain.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.845163,
+    "ast_hash": "5127d1848d28de266f846df3057169df",
+    "semantic_hash": "5127d1848d28de266f846df3057169df"
+  },
+  "assets/sound/Battle/DUN_Iron_Head.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8453653,
+    "ast_hash": "a5eeb39094abdc1d78e856390aa519bf",
+    "semantic_hash": "a5eeb39094abdc1d78e856390aa519bf"
+  },
+  "assets/sound/Battle/DUN_Judgment.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8455596,
+    "ast_hash": "ebc7f648c89033f0124fae4301efa7ec",
+    "semantic_hash": "ebc7f648c89033f0124fae4301efa7ec"
+  },
+  "assets/sound/Battle/DUN_Karate_Chop.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8457515,
+    "ast_hash": "1efbcc4fffa80d24d01393f48aa6e239",
+    "semantic_hash": "1efbcc4fffa80d24d01393f48aa6e239"
+  },
+  "assets/sound/Battle/DUN_Kinesis.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8459523,
+    "ast_hash": "f14ae10813ceac66df8d24bf88552cfe",
+    "semantic_hash": "f14ae10813ceac66df8d24bf88552cfe"
+  },
+  "assets/sound/Battle/DUN_Knock_Off.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8461444,
+    "ast_hash": "0fe7be0bb7b0ee77424915fad303749b",
+    "semantic_hash": "0fe7be0bb7b0ee77424915fad303749b"
+  },
+  "assets/sound/Battle/DUN_Last_Resort.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8463402,
+    "ast_hash": "70b8faf61f5647c9114ced754da569f0",
+    "semantic_hash": "70b8faf61f5647c9114ced754da569f0"
+  },
+  "assets/sound/Battle/DUN_Lava_Plume.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8465352,
+    "ast_hash": "14159ea6fee8ac2b14b2060ceb7ce4b3",
+    "semantic_hash": "14159ea6fee8ac2b14b2060ceb7ce4b3"
+  },
+  "assets/sound/Battle/DUN_Leader_Change.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8467293,
+    "ast_hash": "f6ff9d49e7afdebd220773f6d845cd5d",
+    "semantic_hash": "f6ff9d49e7afdebd220773f6d845cd5d"
+  },
+  "assets/sound/Battle/DUN_Leaf_Blade.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.846926,
+    "ast_hash": "72ba95c71bd4b896ac5aa041c1aaf213",
+    "semantic_hash": "72ba95c71bd4b896ac5aa041c1aaf213"
+  },
+  "assets/sound/Battle/DUN_Leaf_Storm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8471186,
+    "ast_hash": "10d847858e3e7ce62afd25ab238a0910",
+    "semantic_hash": "10d847858e3e7ce62afd25ab238a0910"
+  },
+  "assets/sound/Battle/DUN_Leaf_Storm_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8473105,
+    "ast_hash": "24e18aea702decf1c29c69c65c1e4167",
+    "semantic_hash": "24e18aea702decf1c29c69c65c1e4167"
+  },
+  "assets/sound/Battle/DUN_Leaf_Storm_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.847509,
+    "ast_hash": "0c9cea8bf13848c3506eb0c7809695fc",
+    "semantic_hash": "0c9cea8bf13848c3506eb0c7809695fc"
+  },
+  "assets/sound/Battle/DUN_Leech_Seed.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8477013,
+    "ast_hash": "3e82fa9797220f5af0bb168bb015cde4",
+    "semantic_hash": "3e82fa9797220f5af0bb168bb015cde4"
+  },
+  "assets/sound/Battle/DUN_Leech_Seed_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8478937,
+    "ast_hash": "b12846a18fb790d5ad9a7ae8f14e9b0a",
+    "semantic_hash": "b12846a18fb790d5ad9a7ae8f14e9b0a"
+  },
+  "assets/sound/Battle/DUN_Leer.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.848085,
+    "ast_hash": "a1c955d506e803914d69927ee2ca518b",
+    "semantic_hash": "a1c955d506e803914d69927ee2ca518b"
+  },
+  "assets/sound/Battle/DUN_Leer_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.848278,
+    "ast_hash": "27c48577386b5fb8f1214cfa06d4bd38",
+    "semantic_hash": "27c48577386b5fb8f1214cfa06d4bd38"
+  },
+  "assets/sound/Battle/DUN_Light_Screen.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8484704,
+    "ast_hash": "81232d975689da0810a84416114ea615",
+    "semantic_hash": "81232d975689da0810a84416114ea615"
+  },
+  "assets/sound/Battle/DUN_Light_Screen_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8486612,
+    "ast_hash": "ef53ea38b85b4b99958aa70b729dcb0f",
+    "semantic_hash": "ef53ea38b85b4b99958aa70b729dcb0f"
+  },
+  "assets/sound/Battle/DUN_Lovely_Kiss.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8488522,
+    "ast_hash": "9dd073594c6bd4716747288c68e2e59e",
+    "semantic_hash": "9dd073594c6bd4716747288c68e2e59e"
+  },
+  "assets/sound/Battle/DUN_Luminous_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8490431,
+    "ast_hash": "ef31aa0256bd0d6c6818aa6362d5350b",
+    "semantic_hash": "ef31aa0256bd0d6c6818aa6362d5350b"
+  },
+  "assets/sound/Battle/DUN_Lunar_Dance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8492362,
+    "ast_hash": "d5a41eafc4a54dc148c1935e5bcc37cc",
+    "semantic_hash": "d5a41eafc4a54dc148c1935e5bcc37cc"
+  },
+  "assets/sound/Battle/DUN_Lunar_Dance_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8494406,
+    "ast_hash": "9d5f9c5d4d845fa772f20c16f2e43231",
+    "semantic_hash": "9d5f9c5d4d845fa772f20c16f2e43231"
+  },
+  "assets/sound/Battle/DUN_Magical_Leaf.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8496346,
+    "ast_hash": "5b5e8110bac19b3879b1edc396053bb7",
+    "semantic_hash": "5b5e8110bac19b3879b1edc396053bb7"
+  },
+  "assets/sound/Battle/DUN_Magma_Storm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8498263,
+    "ast_hash": "50c574516fbf1f1db45f41953f3d9218",
+    "semantic_hash": "50c574516fbf1f1db45f41953f3d9218"
+  },
+  "assets/sound/Battle/DUN_Magnet_Bomb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8500166,
+    "ast_hash": "d0f2f620dc73a2f7d4a5707ba2ffb3ea",
+    "semantic_hash": "d0f2f620dc73a2f7d4a5707ba2ffb3ea"
+  },
+  "assets/sound/Battle/DUN_Magnet_Rise.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8502097,
+    "ast_hash": "032d17d945be09f8e5714dd3a239d3f6",
+    "semantic_hash": "032d17d945be09f8e5714dd3a239d3f6"
+  },
+  "assets/sound/Battle/DUN_Me_First.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.850478,
+    "ast_hash": "7624b8fda1829a0c6754ebe148d64432",
+    "semantic_hash": "7624b8fda1829a0c6754ebe148d64432"
+  },
+  "assets/sound/Battle/DUN_Me_First_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8506775,
+    "ast_hash": "2ca79cf637ea1931bd9c7f0dd4b23616",
+    "semantic_hash": "2ca79cf637ea1931bd9c7f0dd4b23616"
+  },
+  "assets/sound/Battle/DUN_Mean_Look.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8508687,
+    "ast_hash": "75aeb521ced113a92c1bf45c8402ccac",
+    "semantic_hash": "75aeb521ced113a92c1bf45c8402ccac"
+  },
+  "assets/sound/Battle/DUN_Mega_Drain_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8510602,
+    "ast_hash": "6d91fe00f3600a3e8fd9a07d03fa6730",
+    "semantic_hash": "6d91fe00f3600a3e8fd9a07d03fa6730"
+  },
+  "assets/sound/Battle/DUN_Metal_Burst.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8512506,
+    "ast_hash": "ebe3a234abe00b1201057327b6ad91b0",
+    "semantic_hash": "ebe3a234abe00b1201057327b6ad91b0"
+  },
+  "assets/sound/Battle/DUN_Metal_Burst_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8514583,
+    "ast_hash": "924a3920563c4cf96b739ec32b1b301a",
+    "semantic_hash": "924a3920563c4cf96b739ec32b1b301a"
+  },
+  "assets/sound/Battle/DUN_Metal_Sound.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8516493,
+    "ast_hash": "aaef81bbd8e5d63c483f2db7a2d6afd0",
+    "semantic_hash": "aaef81bbd8e5d63c483f2db7a2d6afd0"
+  },
+  "assets/sound/Battle/DUN_Meteor_Mash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8518448,
+    "ast_hash": "2011afcb722aa5b6b012cc07c6bffc12",
+    "semantic_hash": "2011afcb722aa5b6b012cc07c6bffc12"
+  },
+  "assets/sound/Battle/DUN_Metronome.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8520663,
+    "ast_hash": "5ffdb13a25a19a6262f5b3e581c13293",
+    "semantic_hash": "5ffdb13a25a19a6262f5b3e581c13293"
+  },
+  "assets/sound/Battle/DUN_Milk_Drink.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8522573,
+    "ast_hash": "3a8822aee588f8df6c488749931998d4",
+    "semantic_hash": "3a8822aee588f8df6c488749931998d4"
+  },
+  "assets/sound/Battle/DUN_Mind_Reader.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.85248,
+    "ast_hash": "83fd4644e7cd4d920ea42c45ee2f7e59",
+    "semantic_hash": "83fd4644e7cd4d920ea42c45ee2f7e59"
+  },
+  "assets/sound/Battle/DUN_Miracle_Eye.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8526735,
+    "ast_hash": "ff1799fd300cd2491489c857bc661f00",
+    "semantic_hash": "ff1799fd300cd2491489c857bc661f00"
+  },
+  "assets/sound/Battle/DUN_Mirror_Shot.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8528795,
+    "ast_hash": "7db7f9344d5f5f1cade9bbedad8f791a",
+    "semantic_hash": "7db7f9344d5f5f1cade9bbedad8f791a"
+  },
+  "assets/sound/Battle/DUN_Mirror_Shot_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8530731,
+    "ast_hash": "9f272d3b3e39d948a0358d612f26829b",
+    "semantic_hash": "9f272d3b3e39d948a0358d612f26829b"
+  },
+  "assets/sound/Battle/DUN_Miss.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8532667,
+    "ast_hash": "12935327bf9ff65dccc2b64f3abe9338",
+    "semantic_hash": "12935327bf9ff65dccc2b64f3abe9338"
+  },
+  "assets/sound/Battle/DUN_Miss_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8534584,
+    "ast_hash": "6872952a3dd233007361ae998105b2ee",
+    "semantic_hash": "6872952a3dd233007361ae998105b2ee"
+  },
+  "assets/sound/Battle/DUN_Mist.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8536475,
+    "ast_hash": "2bb3d15ea07c9c30f4109b397df5419c",
+    "semantic_hash": "2bb3d15ea07c9c30f4109b397df5419c"
+  },
+  "assets/sound/Battle/DUN_Money.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8538454,
+    "ast_hash": "8259e15034286d3bbf6771e0fb4a1e6b",
+    "semantic_hash": "8259e15034286d3bbf6771e0fb4a1e6b"
+  },
+  "assets/sound/Battle/DUN_Moonlight.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8540387,
+    "ast_hash": "31bad54721fbdce4cc11a1c8b8785bf2",
+    "semantic_hash": "31bad54721fbdce4cc11a1c8b8785bf2"
+  },
+  "assets/sound/Battle/DUN_Morning_Sun.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8542314,
+    "ast_hash": "1e56117eca11da4dfc7fe047c7eecc4a",
+    "semantic_hash": "1e56117eca11da4dfc7fe047c7eecc4a"
+  },
+  "assets/sound/Battle/DUN_Move_Start.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8544219,
+    "ast_hash": "547699d71a1c7f6d8e59ae9602cc2046",
+    "semantic_hash": "547699d71a1c7f6d8e59ae9602cc2046"
+  },
+  "assets/sound/Battle/DUN_Mud_Bomb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8546119,
+    "ast_hash": "8f2e03973780e1313a744de4573c69dc",
+    "semantic_hash": "8f2e03973780e1313a744de4573c69dc"
+  },
+  "assets/sound/Battle/DUN_Mud_Sport.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8548117,
+    "ast_hash": "23b9bd5e54dba1116c65c72d5395b5d5",
+    "semantic_hash": "23b9bd5e54dba1116c65c72d5395b5d5"
+  },
+  "assets/sound/Battle/DUN_Nasty_Plot.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8550038,
+    "ast_hash": "592500e576b82e455f1301df685e3f72",
+    "semantic_hash": "592500e576b82e455f1301df685e3f72"
+  },
+  "assets/sound/Battle/DUN_Nasty_Plot_Start.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8551931,
+    "ast_hash": "88018154488b1dd0fa6d1b716dd3b531",
+    "semantic_hash": "88018154488b1dd0fa6d1b716dd3b531"
+  },
+  "assets/sound/Battle/DUN_Natural_Gift.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8554127,
+    "ast_hash": "a20c5e4dc82e4242a4344fc44a50813b",
+    "semantic_hash": "a20c5e4dc82e4242a4344fc44a50813b"
+  },
+  "assets/sound/Battle/DUN_Night_Shade.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8556008,
+    "ast_hash": "dc0138f4dff7f82ef98ec1a6e49485b1",
+    "semantic_hash": "dc0138f4dff7f82ef98ec1a6e49485b1"
+  },
+  "assets/sound/Battle/DUN_Night_Shade_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8557932,
+    "ast_hash": "1093e2450146418a79acc86011ce0720",
+    "semantic_hash": "1093e2450146418a79acc86011ce0720"
+  },
+  "assets/sound/Battle/DUN_Night_Shade_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8559844,
+    "ast_hash": "9a064161f263f9d34d6ce1c9468096a5",
+    "semantic_hash": "9a064161f263f9d34d6ce1c9468096a5"
+  },
+  "assets/sound/Battle/DUN_Night_Slash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8561742,
+    "ast_hash": "7f603caa520f8294f72255d5688c5372",
+    "semantic_hash": "7f603caa520f8294f72255d5688c5372"
+  },
+  "assets/sound/Battle/DUN_Nightmare.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8563638,
+    "ast_hash": "75e0ae92a4e3d53f47278c8b733c8320",
+    "semantic_hash": "75e0ae92a4e3d53f47278c8b733c8320"
+  },
+  "assets/sound/Battle/DUN_Octazooka.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8565521,
+    "ast_hash": "31b23b18a42b497f73eb0018475a31d4",
+    "semantic_hash": "31b23b18a42b497f73eb0018475a31d4"
+  },
+  "assets/sound/Battle/DUN_Ominous_Wind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8567421,
+    "ast_hash": "c3253e9d22d89c5890098fa6944862ad",
+    "semantic_hash": "c3253e9d22d89c5890098fa6944862ad"
+  },
+  "assets/sound/Battle/DUN_Open_Chamber.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8569374,
+    "ast_hash": "dd0b05a991c5e7f30f31a82c138de30d",
+    "semantic_hash": "dd0b05a991c5e7f30f31a82c138de30d"
+  },
+  "assets/sound/Battle/DUN_Overheat.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8571296,
+    "ast_hash": "37b9018a4a197c483a5547656c3bacbb",
+    "semantic_hash": "37b9018a4a197c483a5547656c3bacbb"
+  },
+  "assets/sound/Battle/DUN_Overheat_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.857324,
+    "ast_hash": "81ca7fd3f16d765441681afcb19aa637",
+    "semantic_hash": "81ca7fd3f16d765441681afcb19aa637"
+  },
+  "assets/sound/Battle/DUN_Paralyzed.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8575125,
+    "ast_hash": "c9fb2808df30015af648788a1ff20a4c",
+    "semantic_hash": "c9fb2808df30015af648788a1ff20a4c"
+  },
+  "assets/sound/Battle/DUN_Payback_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8577013,
+    "ast_hash": "e20892d8eff35d212aa1dfc87590fd16",
+    "semantic_hash": "e20892d8eff35d212aa1dfc87590fd16"
+  },
+  "assets/sound/Battle/DUN_Peck.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8578959,
+    "ast_hash": "ee3e387bf662bf96383f5e225154ed52",
+    "semantic_hash": "ee3e387bf662bf96383f5e225154ed52"
+  },
+  "assets/sound/Battle/DUN_Perish_Song.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.858086,
+    "ast_hash": "9cfb48d46f10a51449de44b4915928f7",
+    "semantic_hash": "9cfb48d46f10a51449de44b4915928f7"
+  },
+  "assets/sound/Battle/DUN_Petal_Dance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8582757,
+    "ast_hash": "ff216007b9aa11a7c1d5dce0725bb48c",
+    "semantic_hash": "ff216007b9aa11a7c1d5dce0725bb48c"
+  },
+  "assets/sound/Battle/DUN_Petrify_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8584645,
+    "ast_hash": "218c0f4ba8c1846a7a8deaf5b673ffe6",
+    "semantic_hash": "218c0f4ba8c1846a7a8deaf5b673ffe6"
+  },
+  "assets/sound/Battle/DUN_Pick_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8586543,
+    "ast_hash": "5cf02f128127fbecac95ac075b1f54ff",
+    "semantic_hash": "5cf02f128127fbecac95ac075b1f54ff"
+  },
+  "assets/sound/Battle/DUN_Pick_Up_Foe.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8588579,
+    "ast_hash": "65247099c520b0d9412acac4df4f15ad",
+    "semantic_hash": "65247099c520b0d9412acac4df4f15ad"
+  },
+  "assets/sound/Battle/DUN_Pitfall_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8590515,
+    "ast_hash": "acd5f23cbcf20f5b4d854934def97187",
+    "semantic_hash": "acd5f23cbcf20f5b4d854934def97187"
+  },
+  "assets/sound/Battle/DUN_Pluck.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.859249,
+    "ast_hash": "de438fd662822fb25aeb614b394cd956",
+    "semantic_hash": "de438fd662822fb25aeb614b394cd956"
+  },
+  "assets/sound/Battle/DUN_Poison_Jab.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8594556,
+    "ast_hash": "d86f6d93d0d7d0deeb35099b4d5b1e34",
+    "semantic_hash": "d86f6d93d0d7d0deeb35099b4d5b1e34"
+  },
+  "assets/sound/Battle/DUN_Pokemon_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.859666,
+    "ast_hash": "2f7eddef488a9c7a569aa9d72f3bf2c9",
+    "semantic_hash": "2f7eddef488a9c7a569aa9d72f3bf2c9"
+  },
+  "assets/sound/Battle/DUN_Pound.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8598714,
+    "ast_hash": "a5bb0d7342e75b89e64a991871fa3be9",
+    "semantic_hash": "a5bb0d7342e75b89e64a991871fa3be9"
+  },
+  "assets/sound/Battle/DUN_Power_Gem.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.860072,
+    "ast_hash": "8119edc9998776dacfd4a6afe5345810",
+    "semantic_hash": "8119edc9998776dacfd4a6afe5345810"
+  },
+  "assets/sound/Battle/DUN_Power_Gem_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8602734,
+    "ast_hash": "d280212ac8dee00511dab3fefe693b62",
+    "semantic_hash": "d280212ac8dee00511dab3fefe693b62"
+  },
+  "assets/sound/Battle/DUN_Power_Swap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8607006,
+    "ast_hash": "2b2fecb350358ad64380941a399a1a3d",
+    "semantic_hash": "2b2fecb350358ad64380941a399a1a3d"
+  },
+  "assets/sound/Battle/DUN_Power_Trick.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.860925,
+    "ast_hash": "d03686dcd399d46cdedab2633338dd9c",
+    "semantic_hash": "d03686dcd399d46cdedab2633338dd9c"
+  },
+  "assets/sound/Battle/DUN_Power_Whip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8611302,
+    "ast_hash": "9f76951659afb54352ba0290f7804faa",
+    "semantic_hash": "9f76951659afb54352ba0290f7804faa"
+  },
+  "assets/sound/Battle/DUN_Protect.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8614573,
+    "ast_hash": "a408585cef4de32411c4b56d67a96a8e",
+    "semantic_hash": "a408585cef4de32411c4b56d67a96a8e"
+  },
+  "assets/sound/Battle/DUN_Psybeam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8616605,
+    "ast_hash": "f37143e846a47038584b4a531d904c4f",
+    "semantic_hash": "f37143e846a47038584b4a531d904c4f"
+  },
+  "assets/sound/Battle/DUN_Psych_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8618684,
+    "ast_hash": "e30c74ae0571d5f248eb87041cebfce9",
+    "semantic_hash": "e30c74ae0571d5f248eb87041cebfce9"
+  },
+  "assets/sound/Battle/DUN_Psycho_Boost.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8620877,
+    "ast_hash": "e0afa6d95caeb88f01eb8b2735dfe3e7",
+    "semantic_hash": "e0afa6d95caeb88f01eb8b2735dfe3e7"
+  },
+  "assets/sound/Battle/DUN_Psycho_Shift.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.862349,
+    "ast_hash": "13ad534d675a77f1a8e3c37daf31edd4",
+    "semantic_hash": "13ad534d675a77f1a8e3c37daf31edd4"
+  },
+  "assets/sound/Battle/DUN_Punch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.862582,
+    "ast_hash": "e473de79b01a7d935e127a36f71ebe8f",
+    "semantic_hash": "e473de79b01a7d935e127a36f71ebe8f"
+  },
+  "assets/sound/Battle/DUN_Punishment.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8627865,
+    "ast_hash": "0cd16b6e437858aa1e9af99065071e7f",
+    "semantic_hash": "0cd16b6e437858aa1e9af99065071e7f"
+  },
+  "assets/sound/Battle/DUN_Radar_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.862986,
+    "ast_hash": "16b18935aadb01040612356f3528d180",
+    "semantic_hash": "16b18935aadb01040612356f3528d180"
+  },
+  "assets/sound/Battle/DUN_Rage.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8631885,
+    "ast_hash": "2142c744de30373ad94b62c8001d94b0",
+    "semantic_hash": "2142c744de30373ad94b62c8001d94b0"
+  },
+  "assets/sound/Battle/DUN_Razor_Leaf.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8633842,
+    "ast_hash": "7e383b1b527a114a6408ad0105387e55",
+    "semantic_hash": "7e383b1b527a114a6408ad0105387e55"
+  },
+  "assets/sound/Battle/DUN_Rest.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.86358,
+    "ast_hash": "3416d06ceafb67fa62005eba75019e10",
+    "semantic_hash": "3416d06ceafb67fa62005eba75019e10"
+  },
+  "assets/sound/Battle/DUN_Revenge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8637755,
+    "ast_hash": "d9ea64a423e7e23f2ec6882a8b5cdfc4",
+    "semantic_hash": "d9ea64a423e7e23f2ec6882a8b5cdfc4"
+  },
+  "assets/sound/Battle/DUN_Reversal.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8640456,
+    "ast_hash": "f8bfa8f1e2c526db2326f0d533002aef",
+    "semantic_hash": "f8bfa8f1e2c526db2326f0d533002aef"
+  },
+  "assets/sound/Battle/DUN_Roar_of_Time.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.86425,
+    "ast_hash": "c8542279b97d1b5818997a42f8a42a15",
+    "semantic_hash": "c8542279b97d1b5818997a42f8a42a15"
+  },
+  "assets/sound/Battle/DUN_Rock_Climb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.864449,
+    "ast_hash": "b78e12cc2afcda9af2ee10565574ce8f",
+    "semantic_hash": "b78e12cc2afcda9af2ee10565574ce8f"
+  },
+  "assets/sound/Battle/DUN_Rock_Climb_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8646476,
+    "ast_hash": "73fa2fa6dcfcd633503844a6b32ad16d",
+    "semantic_hash": "73fa2fa6dcfcd633503844a6b32ad16d"
+  },
+  "assets/sound/Battle/DUN_Rock_Polish.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8648417,
+    "ast_hash": "5f2bc49df665ffc32432b5c85465f8bd",
+    "semantic_hash": "5f2bc49df665ffc32432b5c85465f8bd"
+  },
+  "assets/sound/Battle/DUN_Rock_Slide.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8650577,
+    "ast_hash": "b83991672d076561fedb699ee234746f",
+    "semantic_hash": "b83991672d076561fedb699ee234746f"
+  },
+  "assets/sound/Battle/DUN_Rock_Smash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8652518,
+    "ast_hash": "172008cd47b0604fa891e6725d13ad6f",
+    "semantic_hash": "172008cd47b0604fa891e6725d13ad6f"
+  },
+  "assets/sound/Battle/DUN_Rock_Throw.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8654583,
+    "ast_hash": "f6e2c430beb5f2cc330d6a65e78d5c9d",
+    "semantic_hash": "f6e2c430beb5f2cc330d6a65e78d5c9d"
+  },
+  "assets/sound/Battle/DUN_Rock_Wrecker.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.865653,
+    "ast_hash": "2b6d61a98c02e68d2a028285ce3ae168",
+    "semantic_hash": "2b6d61a98c02e68d2a028285ce3ae168"
+  },
+  "assets/sound/Battle/DUN_Rollcall_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8658466,
+    "ast_hash": "5adf19395f667272fdab0fe55754d6e0",
+    "semantic_hash": "5adf19395f667272fdab0fe55754d6e0"
+  },
+  "assets/sound/Battle/DUN_Rollout.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8660438,
+    "ast_hash": "d48c6ac891314aa70bff66616bc95b23",
+    "semantic_hash": "d48c6ac891314aa70bff66616bc95b23"
+  },
+  "assets/sound/Battle/DUN_Roost.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8662372,
+    "ast_hash": "f31da458f606222eaed2f9e9bb69ba85",
+    "semantic_hash": "f31da458f606222eaed2f9e9bb69ba85"
+  },
+  "assets/sound/Battle/DUN_Sacred_Fire.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8664558,
+    "ast_hash": "05a03b16bc18185e54f24db6c8157c0f",
+    "semantic_hash": "05a03b16bc18185e54f24db6c8157c0f"
+  },
+  "assets/sound/Battle/DUN_Sacred_Fire_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8666477,
+    "ast_hash": "4d5bcc2e8ecca21998312cf70e885602",
+    "semantic_hash": "4d5bcc2e8ecca21998312cf70e885602"
+  },
+  "assets/sound/Battle/DUN_Safeguard.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8668425,
+    "ast_hash": "afa36a60c9181b55bff19d1f9e2276c1",
+    "semantic_hash": "afa36a60c9181b55bff19d1f9e2276c1"
+  },
+  "assets/sound/Battle/DUN_Sand_Tomb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.867114,
+    "ast_hash": "ff310eac39c440b8fbecdff24116af73",
+    "semantic_hash": "ff310eac39c440b8fbecdff24116af73"
+  },
+  "assets/sound/Battle/DUN_Scratch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8673077,
+    "ast_hash": "0f12e594760af045f533762f9a7b896f",
+    "semantic_hash": "0f12e594760af045f533762f9a7b896f"
+  },
+  "assets/sound/Battle/DUN_Screech.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8675025,
+    "ast_hash": "dda1a145d43436afaf5cd8cf1bd5d42a",
+    "semantic_hash": "dda1a145d43436afaf5cd8cf1bd5d42a"
+  },
+  "assets/sound/Battle/DUN_Sealed.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.867694,
+    "ast_hash": "789b17dea0a03d98cd350ef42ec34fc0",
+    "semantic_hash": "789b17dea0a03d98cd350ef42ec34fc0"
+  },
+  "assets/sound/Battle/DUN_Secret_Power.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.867887,
+    "ast_hash": "9333fb7affb309c281295f5903744185",
+    "semantic_hash": "9333fb7affb309c281295f5903744185"
+  },
+  "assets/sound/Battle/DUN_Seed_Bomb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.868079,
+    "ast_hash": "1fa2b65439fc939b3673558df45e4d5d",
+    "semantic_hash": "1fa2b65439fc939b3673558df45e4d5d"
+  },
+  "assets/sound/Battle/DUN_Seed_Flare.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8682704,
+    "ast_hash": "f1d0741b95de5a522dd92f19500f9f61",
+    "semantic_hash": "f1d0741b95de5a522dd92f19500f9f61"
+  },
+  "assets/sound/Battle/DUN_Seismic_Toss.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8684616,
+    "ast_hash": "def1481d6ae208c2e817e1bfc717ead0",
+    "semantic_hash": "def1481d6ae208c2e817e1bfc717ead0"
+  },
+  "assets/sound/Battle/DUN_Self-Destruct.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8686664,
+    "ast_hash": "2bccc6cac4e9e26526e9b30d2f8bd053",
+    "semantic_hash": "2bccc6cac4e9e26526e9b30d2f8bd053"
+  },
+  "assets/sound/Battle/DUN_Shadow_Ball.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.868858,
+    "ast_hash": "1287f4f7eb3488c1ec524fef2b539b73",
+    "semantic_hash": "1287f4f7eb3488c1ec524fef2b539b73"
+  },
+  "assets/sound/Battle/DUN_Shadow_Force.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8690512,
+    "ast_hash": "2a756d70c3bb720a5ebc39b80d9ef326",
+    "semantic_hash": "2a756d70c3bb720a5ebc39b80d9ef326"
+  },
+  "assets/sound/Battle/DUN_Shadow_Sneak.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8692474,
+    "ast_hash": "bbb756ef7b283f293ee3ff01ee75ddad",
+    "semantic_hash": "bbb756ef7b283f293ee3ff01ee75ddad"
+  },
+  "assets/sound/Battle/DUN_Sharpen.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.869445,
+    "ast_hash": "84e7d1f95d9e0783961a286d67bd8dc4",
+    "semantic_hash": "84e7d1f95d9e0783961a286d67bd8dc4"
+  },
+  "assets/sound/Battle/DUN_Shock_Wave.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.869643,
+    "ast_hash": "60eaf80791529881d9080736733ea640",
+    "semantic_hash": "60eaf80791529881d9080736733ea640"
+  },
+  "assets/sound/Battle/DUN_Shock_Wave_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.86984,
+    "ast_hash": "bc4b64a8d3936855b7b7fb6b5d6d674a",
+    "semantic_hash": "bc4b64a8d3936855b7b7fb6b5d6d674a"
+  },
+  "assets/sound/Battle/DUN_Silver_Wind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8700542,
+    "ast_hash": "f1c54a3f5ac35ba8c32e4aeb554fdc5a",
+    "semantic_hash": "f1c54a3f5ac35ba8c32e4aeb554fdc5a"
+  },
+  "assets/sound/Battle/DUN_Sing.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.870256,
+    "ast_hash": "e2fc8578fc813a94a8177adb397b9c60",
+    "semantic_hash": "e2fc8578fc813a94a8177adb397b9c60"
+  },
+  "assets/sound/Battle/DUN_Sketch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8704634,
+    "ast_hash": "836293884cdc31467565416166c839f5",
+    "semantic_hash": "836293884cdc31467565416166c839f5"
+  },
+  "assets/sound/Battle/DUN_Sky_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.870657,
+    "ast_hash": "999a87da7fb9be983cd6ee7a93b8b376",
+    "semantic_hash": "999a87da7fb9be983cd6ee7a93b8b376"
+  },
+  "assets/sound/Battle/DUN_Sky_Uppercut.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8708642,
+    "ast_hash": "3306b58deb5d1d2702b73f6e40382f58",
+    "semantic_hash": "3306b58deb5d1d2702b73f6e40382f58"
+  },
+  "assets/sound/Battle/DUN_Slash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8710828,
+    "ast_hash": "afa3cb3b74e9036fc7de16a93301e881",
+    "semantic_hash": "afa3cb3b74e9036fc7de16a93301e881"
+  },
+  "assets/sound/Battle/DUN_Sleep.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.871273,
+    "ast_hash": "5e6373c05799493dcc3ac1a843f8d0f8",
+    "semantic_hash": "5e6373c05799493dcc3ac1a843f8d0f8"
+  },
+  "assets/sound/Battle/DUN_Smelling_Salt.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8714635,
+    "ast_hash": "0feb00a5196051c2d4b78f23805c0b4e",
+    "semantic_hash": "0feb00a5196051c2d4b78f23805c0b4e"
+  },
+  "assets/sound/Battle/DUN_Smokescreen.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8716652,
+    "ast_hash": "dc4653cef3fed77490d57a3c671a14bb",
+    "semantic_hash": "dc4653cef3fed77490d57a3c671a14bb"
+  },
+  "assets/sound/Battle/DUN_Snadow_Sneak_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8718562,
+    "ast_hash": "e8be5d5e2cd9e9aafd42f7b73ef11a71",
+    "semantic_hash": "e8be5d5e2cd9e9aafd42f7b73ef11a71"
+  },
+  "assets/sound/Battle/DUN_Snore.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8720467,
+    "ast_hash": "e1c6e431a23bbd294115b22032c7cae9",
+    "semantic_hash": "e1c6e431a23bbd294115b22032c7cae9"
+  },
+  "assets/sound/Battle/DUN_Snowy_Weather.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8722382,
+    "ast_hash": "487c495daa9e82d4117ca615440fbcd7",
+    "semantic_hash": "487c495daa9e82d4117ca615440fbcd7"
+  },
+  "assets/sound/Battle/DUN_Softboiled_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.872463,
+    "ast_hash": "c0bf2049587493d16ef1877bcf9d2c01",
+    "semantic_hash": "c0bf2049587493d16ef1877bcf9d2c01"
+  },
+  "assets/sound/Battle/DUN_SpDef_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8726668,
+    "ast_hash": "b5d51d19ee208f30cc8c73b4298a130f",
+    "semantic_hash": "b5d51d19ee208f30cc8c73b4298a130f"
+  },
+  "assets/sound/Battle/DUN_Spacial_Rend.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8728597,
+    "ast_hash": "2bc9af2c5b5b2013b2c4540e8235c590",
+    "semantic_hash": "2bc9af2c5b5b2013b2c4540e8235c590"
+  },
+  "assets/sound/Battle/DUN_Spark.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8730512,
+    "ast_hash": "1086b0fb5d2bd9d93a99d58e06ee2023",
+    "semantic_hash": "1086b0fb5d2bd9d93a99d58e06ee2023"
+  },
+  "assets/sound/Battle/DUN_Spin_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.873243,
+    "ast_hash": "45f6b973555a956feac423674e7898e6",
+    "semantic_hash": "45f6b973555a956feac423674e7898e6"
+  },
+  "assets/sound/Battle/DUN_Spit_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.873439,
+    "ast_hash": "dbe67d9aa5f7d80579c9b528f5038437",
+    "semantic_hash": "dbe67d9aa5f7d80579c9b528f5038437"
+  },
+  "assets/sound/Battle/DUN_Spite.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.873633,
+    "ast_hash": "a92cda713427973a11399d2abbdb010b",
+    "semantic_hash": "a92cda713427973a11399d2abbdb010b"
+  },
+  "assets/sound/Battle/DUN_Spore.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8738468,
+    "ast_hash": "5d82747edf8c4d85a6c8cd6fb9698bdf",
+    "semantic_hash": "5d82747edf8c4d85a6c8cd6fb9698bdf"
+  },
+  "assets/sound/Battle/DUN_Sticky.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.874042,
+    "ast_hash": "1cf2aaffb247e4f8be8693326747d0cc",
+    "semantic_hash": "1cf2aaffb247e4f8be8693326747d0cc"
+  },
+  "assets/sound/Battle/DUN_Sticky_Trap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.874234,
+    "ast_hash": "50f86a8086691a90bed720b52503c743",
+    "semantic_hash": "50f86a8086691a90bed720b52503c743"
+  },
+  "assets/sound/Battle/DUN_Stomp.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8744242,
+    "ast_hash": "154316a9d2c7926bffd22933b904a6cb",
+    "semantic_hash": "154316a9d2c7926bffd22933b904a6cb"
+  },
+  "assets/sound/Battle/DUN_Stone_Edge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.874623,
+    "ast_hash": "50f1c18be32ee2d548515fb80b626dd0",
+    "semantic_hash": "50f1c18be32ee2d548515fb80b626dd0"
+  },
+  "assets/sound/Battle/DUN_String_Shot.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.874815,
+    "ast_hash": "9bc1b864efd193ba59d20623da440d2e",
+    "semantic_hash": "9bc1b864efd193ba59d20623da440d2e"
+  },
+  "assets/sound/Battle/DUN_String_Shot_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.875005,
+    "ast_hash": "52544a95a5184d0c77df7a3d677064c7",
+    "semantic_hash": "52544a95a5184d0c77df7a3d677064c7"
+  },
+  "assets/sound/Battle/DUN_Stun_Spore.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8751984,
+    "ast_hash": "10d9da8b542e74394f37431876a8a442",
+    "semantic_hash": "10d9da8b542e74394f37431876a8a442"
+  },
+  "assets/sound/Battle/DUN_Substitute.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8753893,
+    "ast_hash": "475263576b7faa4004eb9e76532d2edb",
+    "semantic_hash": "475263576b7faa4004eb9e76532d2edb"
+  },
+  "assets/sound/Battle/DUN_Sucker_Punch.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8757083,
+    "ast_hash": "a197baba7b579b4719faf754f87c1214",
+    "semantic_hash": "a197baba7b579b4719faf754f87c1214"
+  },
+  "assets/sound/Battle/DUN_Sunny_Day.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8759992,
+    "ast_hash": "1abaada994797912b5421cca91ad5866",
+    "semantic_hash": "1abaada994797912b5421cca91ad5866"
+  },
+  "assets/sound/Battle/DUN_Super_Fang.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8762565,
+    "ast_hash": "41a4e76fbf2a12eac880ff6709fc59e7",
+    "semantic_hash": "41a4e76fbf2a12eac880ff6709fc59e7"
+  },
+  "assets/sound/Battle/DUN_Superpower.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8764646,
+    "ast_hash": "661df4ac714b687346322a2abc66050f",
+    "semantic_hash": "661df4ac714b687346322a2abc66050f"
+  },
+  "assets/sound/Battle/DUN_Surf.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8766685,
+    "ast_hash": "2443764857d4272a8489cbbfc19864ad",
+    "semantic_hash": "2443764857d4272a8489cbbfc19864ad"
+  },
+  "assets/sound/Battle/DUN_Swallow.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8768744,
+    "ast_hash": "b18f3ceaae44136943e4f6036b267f5f",
+    "semantic_hash": "b18f3ceaae44136943e4f6036b267f5f"
+  },
+  "assets/sound/Battle/DUN_Sweet_Kiss.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.877078,
+    "ast_hash": "0561f4e860d042075ea1be5edf5a8ac4",
+    "semantic_hash": "0561f4e860d042075ea1be5edf5a8ac4"
+  },
+  "assets/sound/Battle/DUN_Sweet_Scent.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8772883,
+    "ast_hash": "c2211396166b5019a8ab9bcc89f685dc",
+    "semantic_hash": "c2211396166b5019a8ab9bcc89f685dc"
+  },
+  "assets/sound/Battle/DUN_Swift.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8774917,
+    "ast_hash": "1cd74f557ffe1fae3eca89b24ba5d817",
+    "semantic_hash": "1cd74f557ffe1fae3eca89b24ba5d817"
+  },
+  "assets/sound/Battle/DUN_Switcher.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.877691,
+    "ast_hash": "4796426f5305ba5ed034ab2950adfc74",
+    "semantic_hash": "4796426f5305ba5ed034ab2950adfc74"
+  },
+  "assets/sound/Battle/DUN_Swords_Dance_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8778977,
+    "ast_hash": "9151ab154eb6f5f941ed305e3a0d0eff",
+    "semantic_hash": "9151ab154eb6f5f941ed305e3a0d0eff"
+  },
+  "assets/sound/Battle/DUN_Synthesis.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8780992,
+    "ast_hash": "3f504a62c268784c96af932275ef01e9",
+    "semantic_hash": "3f504a62c268784c96af932275ef01e9"
+  },
+  "assets/sound/Battle/DUN_Tackle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8783154,
+    "ast_hash": "0d5ffc82777b0dc04439826c66fbcb96",
+    "semantic_hash": "0d5ffc82777b0dc04439826c66fbcb96"
+  },
+  "assets/sound/Battle/DUN_Tail_Glow.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8785164,
+    "ast_hash": "06ceb3a6165fcb542b69fbb34c51e18b",
+    "semantic_hash": "06ceb3a6165fcb542b69fbb34c51e18b"
+  },
+  "assets/sound/Battle/DUN_Tail_Whip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8787172,
+    "ast_hash": "2eff4208577da2c7ea93dbdbe5497228",
+    "semantic_hash": "2eff4208577da2c7ea93dbdbe5497228"
+  },
+  "assets/sound/Battle/DUN_Tailwind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8790517,
+    "ast_hash": "39b18c91c68ae16b889b747e0baa3dc1",
+    "semantic_hash": "39b18c91c68ae16b889b747e0baa3dc1"
+  },
+  "assets/sound/Battle/DUN_Tailwind_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.879431,
+    "ast_hash": "ccb384d041a70f50f839a4d9b25c2173",
+    "semantic_hash": "ccb384d041a70f50f839a4d9b25c2173"
+  },
+  "assets/sound/Battle/DUN_Taunt.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8796568,
+    "ast_hash": "6422681b2f05ebf1854781f133bf22ee",
+    "semantic_hash": "6422681b2f05ebf1854781f133bf22ee"
+  },
+  "assets/sound/Battle/DUN_Teeter_Dance.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8798602,
+    "ast_hash": "0e604f5673380ced3aa752267a331906",
+    "semantic_hash": "0e604f5673380ced3aa752267a331906"
+  },
+  "assets/sound/Battle/DUN_Thief.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8800588,
+    "ast_hash": "1978228aec04f117b2e83c79eb731d1b",
+    "semantic_hash": "1978228aec04f117b2e83c79eb731d1b"
+  },
+  "assets/sound/Battle/DUN_Throw_Arc.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8802574,
+    "ast_hash": "e772b0cdfd40654e8e6dc9ea935af945",
+    "semantic_hash": "e772b0cdfd40654e8e6dc9ea935af945"
+  },
+  "assets/sound/Battle/DUN_Throw_Spike.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8804574,
+    "ast_hash": "a2fbb2958ecaa1423786c2dd40519447",
+    "semantic_hash": "a2fbb2958ecaa1423786c2dd40519447"
+  },
+  "assets/sound/Battle/DUN_Throw_Start.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8806546,
+    "ast_hash": "96ba7aa25c3bcdd9f5d9d3baa30430ad",
+    "semantic_hash": "96ba7aa25c3bcdd9f5d9d3baa30430ad"
+  },
+  "assets/sound/Battle/DUN_Thunder_Fang.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8808618,
+    "ast_hash": "8b70a1ada2106a3b83fc3992ae60f2f0",
+    "semantic_hash": "8b70a1ada2106a3b83fc3992ae60f2f0"
+  },
+  "assets/sound/Battle/DUN_Thunder_Shock.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8810928,
+    "ast_hash": "ed2ea60ac4d7f9dbda95d751e4ec0a13",
+    "semantic_hash": "ed2ea60ac4d7f9dbda95d751e4ec0a13"
+  },
+  "assets/sound/Battle/DUN_Tickle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8813262,
+    "ast_hash": "a195127c6896ee59c8658523fb2ed377",
+    "semantic_hash": "a195127c6896ee59c8658523fb2ed377"
+  },
+  "assets/sound/Battle/DUN_Torment.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8815765,
+    "ast_hash": "c40254f102984fba54cf6f235f83c0f2",
+    "semantic_hash": "c40254f102984fba54cf6f235f83c0f2"
+  },
+  "assets/sound/Battle/DUN_Toxic.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8817847,
+    "ast_hash": "7ee5763b8e92a9bbc55463ba06d83cff",
+    "semantic_hash": "7ee5763b8e92a9bbc55463ba06d83cff"
+  },
+  "assets/sound/Battle/DUN_Trace.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8819838,
+    "ast_hash": "82180515c41506daad96988ec6b312b9",
+    "semantic_hash": "82180515c41506daad96988ec6b312b9"
+  },
+  "assets/sound/Battle/DUN_Transform.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.882182,
+    "ast_hash": "50866bb2d95a4c63f7fd4e8ce90f20a5",
+    "semantic_hash": "50866bb2d95a4c63f7fd4e8ce90f20a5"
+  },
+  "assets/sound/Battle/DUN_Trapbust_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8824024,
+    "ast_hash": "4580efbb0c7c2da4c6fdff5739d0dc9c",
+    "semantic_hash": "4580efbb0c7c2da4c6fdff5739d0dc9c"
+  },
+  "assets/sound/Battle/DUN_Trawl_Orb.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.88269,
+    "ast_hash": "1d6193a6feff97b2786adbf5a0e1a57c",
+    "semantic_hash": "1d6193a6feff97b2786adbf5a0e1a57c"
+  },
+  "assets/sound/Battle/DUN_Tri_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8828874,
+    "ast_hash": "0735493ff31f2f9db0f94a14690f0d43",
+    "semantic_hash": "0735493ff31f2f9db0f94a14690f0d43"
+  },
+  "assets/sound/Battle/DUN_Tri_Attack_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8830879,
+    "ast_hash": "db92c042b81ea7b9f152ccdde8b38b54",
+    "semantic_hash": "db92c042b81ea7b9f152ccdde8b38b54"
+  },
+  "assets/sound/Battle/DUN_Trump_Card.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8832898,
+    "ast_hash": "d009db26698b7a0b876615ddd938bf51",
+    "semantic_hash": "d009db26698b7a0b876615ddd938bf51"
+  },
+  "assets/sound/Battle/DUN_Twister.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8834848,
+    "ast_hash": "e090d07b25c57f935fc28069969f9555",
+    "semantic_hash": "e090d07b25c57f935fc28069969f9555"
+  },
+  "assets/sound/Battle/DUN_U-Turn.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8836792,
+    "ast_hash": "6f7f6bd144f5351057d40dfbf93874f4",
+    "semantic_hash": "6f7f6bd144f5351057d40dfbf93874f4"
+  },
+  "assets/sound/Battle/DUN_U-Turn_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8838723,
+    "ast_hash": "7600de91a8aeffab57a62f7cf2178da3",
+    "semantic_hash": "7600de91a8aeffab57a62f7cf2178da3"
+  },
+  "assets/sound/Battle/DUN_Uproar.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8840654,
+    "ast_hash": "09f2212cb16909f3666056626beabd20",
+    "semantic_hash": "09f2212cb16909f3666056626beabd20"
+  },
+  "assets/sound/Battle/DUN_Vice_Grip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8842576,
+    "ast_hash": "e389ff395a803b86e16d631c7cfc3519",
+    "semantic_hash": "e389ff395a803b86e16d631c7cfc3519"
+  },
+  "assets/sound/Battle/DUN_Wake_Up_Slap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8844502,
+    "ast_hash": "d974d4fadebaca767ea547bac3c11789",
+    "semantic_hash": "d974d4fadebaca767ea547bac3c11789"
+  },
+  "assets/sound/Battle/DUN_Water_Gun_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.884655,
+    "ast_hash": "1fee2d002efd6d7fd4a736763bdbafb0",
+    "semantic_hash": "1fee2d002efd6d7fd4a736763bdbafb0"
+  },
+  "assets/sound/Battle/DUN_Water_Gun_3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8848484,
+    "ast_hash": "733754b38097e30e4916d1998accc233",
+    "semantic_hash": "733754b38097e30e4916d1998accc233"
+  },
+  "assets/sound/Battle/DUN_Water_Sport.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8850515,
+    "ast_hash": "123b2c12a5700da1ebdc72dc4cd0e289",
+    "semantic_hash": "123b2c12a5700da1ebdc72dc4cd0e289"
+  },
+  "assets/sound/Battle/DUN_Water_Spout.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.885246,
+    "ast_hash": "0c30056ad68f2b428192c7b3e5698d1e",
+    "semantic_hash": "0c30056ad68f2b428192c7b3e5698d1e"
+  },
+  "assets/sound/Battle/DUN_Water_Spout_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8854837,
+    "ast_hash": "70340c78343bf0e9e64377567db76d46",
+    "semantic_hash": "70340c78343bf0e9e64377567db76d46"
+  },
+  "assets/sound/Battle/DUN_Waterfall.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8856761,
+    "ast_hash": "8d1d3dffa330dfabf061c7bb86af70c4",
+    "semantic_hash": "8d1d3dffa330dfabf061c7bb86af70c4"
+  },
+  "assets/sound/Battle/DUN_Weather_Ball.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8858707,
+    "ast_hash": "8ba4a2002137b2ebed0fc160fa4f00a7",
+    "semantic_hash": "8ba4a2002137b2ebed0fc160fa4f00a7"
+  },
+  "assets/sound/Battle/DUN_Weather_Ball_Fire.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.886065,
+    "ast_hash": "77ea0af9d2f61e41c4ba3c2a0442ca25",
+    "semantic_hash": "77ea0af9d2f61e41c4ba3c2a0442ca25"
+  },
+  "assets/sound/Battle/DUN_Weather_Ball_Rock.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8862615,
+    "ast_hash": "c91dbd161a96be8621758e1f48dd90e0",
+    "semantic_hash": "c91dbd161a96be8621758e1f48dd90e0"
+  },
+  "assets/sound/Battle/DUN_Weather_Ball_Water.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8864553,
+    "ast_hash": "a91095dedc93cfc6d694b63f3aa7a420",
+    "semantic_hash": "a91095dedc93cfc6d694b63f3aa7a420"
+  },
+  "assets/sound/Battle/DUN_Whirlpool.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8866484,
+    "ast_hash": "673e7ff9e5394dc11a44811f42c2b216",
+    "semantic_hash": "673e7ff9e5394dc11a44811f42c2b216"
+  },
+  "assets/sound/Battle/DUN_Whirlwind.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8868403,
+    "ast_hash": "5169ed8939d781c3b118df33024c2c3a",
+    "semantic_hash": "5169ed8939d781c3b118df33024c2c3a"
+  },
+  "assets/sound/Battle/DUN_Wing_Attack.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8870325,
+    "ast_hash": "cebbe32e87f8f20dfc61ceeb00d8df1e",
+    "semantic_hash": "cebbe32e87f8f20dfc61ceeb00d8df1e"
+  },
+  "assets/sound/Battle/DUN_Wing_Attack_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8872256,
+    "ast_hash": "8f7ba1ea25d3562cba1d7d4e304b07cc",
+    "semantic_hash": "8f7ba1ea25d3562cba1d7d4e304b07cc"
+  },
+  "assets/sound/Battle/DUN_Wish.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8874183,
+    "ast_hash": "4955dbf58f8ac261627678094fcf06c5",
+    "semantic_hash": "4955dbf58f8ac261627678094fcf06c5"
+  },
+  "assets/sound/Battle/DUN_Wonder_Tile.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8876133,
+    "ast_hash": "0ae37db4ab3e61ec92dcdb5cce6c8296",
+    "semantic_hash": "0ae37db4ab3e61ec92dcdb5cce6c8296"
+  },
+  "assets/sound/Battle/DUN_Wood_Hammer.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8878934,
+    "ast_hash": "677bca6a885f3d8c7b41d6e6606022c3",
+    "semantic_hash": "677bca6a885f3d8c7b41d6e6606022c3"
+  },
+  "assets/sound/Battle/DUN_Worry_Seed.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8880877,
+    "ast_hash": "61b5e0f978f4804734c8f894988508d5",
+    "semantic_hash": "61b5e0f978f4804734c8f894988508d5"
+  },
+  "assets/sound/Battle/DUN_Wrap.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8882818,
+    "ast_hash": "6fa17628add002849285530683c73816",
+    "semantic_hash": "6fa17628add002849285530683c73816"
+  },
+  "assets/sound/Battle/DUN_Wring_Out.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8884726,
+    "ast_hash": "b24e0f45872443ce2d37c9a875ba4ae3",
+    "semantic_hash": "b24e0f45872443ce2d37c9a875ba4ae3"
+  },
+  "assets/sound/Battle/DUN_X-Scissor.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8886635,
+    "ast_hash": "408cc5e4a5f9e28e606c871146d547b0",
+    "semantic_hash": "408cc5e4a5f9e28e606c871146d547b0"
+  },
+  "assets/sound/Battle/DUN_Zap_Cannon.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8888538,
+    "ast_hash": "9c3dbc39267c26d13405dcab6e47a271",
+    "semantic_hash": "9c3dbc39267c26d13405dcab6e47a271"
+  },
+  "assets/sound/Battle/DUN_Zen_Headbutt.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8890479,
+    "ast_hash": "912f866b8aa500d4d1833721e5467b4c",
+    "semantic_hash": "912f866b8aa500d4d1833721e5467b4c"
+  },
+  "assets/sound/Battle/DUN_Zen_Headbutt_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.889241,
+    "ast_hash": "1e9f3082c29c2a425155dee1b806c650",
+    "semantic_hash": "1e9f3082c29c2a425155dee1b806c650"
+  },
+  "assets/sound/Battle/EVT_CH20_Tower_Cracks.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.889435,
+    "ast_hash": "a6eecc096cca1b75db46e7c10383eaae",
+    "semantic_hash": "a6eecc096cca1b75db46e7c10383eaae"
+  },
+  "assets/sound/Battle/EVT_Emote_Complain_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8896286,
+    "ast_hash": "59c61330ff404dabf9df18b5a142b24e",
+    "semantic_hash": "59c61330ff404dabf9df18b5a142b24e"
+  },
+  "assets/sound/Battle/EVT_Emote_Sweating.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8898237,
+    "ast_hash": "4e4bf10ee2455b355299eecb36559cee",
+    "semantic_hash": "4e4bf10ee2455b355299eecb36559cee"
+  },
+  "assets/sound/Battle/EVT_Tackle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8900197,
+    "ast_hash": "b4ff3d423eae2db87e6efad76e1f6811",
+    "semantic_hash": "b4ff3d423eae2db87e6efad76e1f6811"
+  },
+  "assets/sound/Battle/EVT_Tower_Quake.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.890211,
+    "ast_hash": "d9e440bc5e2307ec872b0c5c95b61347",
+    "semantic_hash": "d9e440bc5e2307ec872b0c5c95b61347"
+  },
+  "assets/sound/Battle/_UNK_DUN_Attack_Charge.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8904028,
+    "ast_hash": "93db7b97fb3a98d433d2d5727d0bfb25",
+    "semantic_hash": "93db7b97fb3a98d433d2d5727d0bfb25"
+  },
+  "assets/sound/Battle/_UNK_DUN_Break.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8906019,
+    "ast_hash": "ce6533e605e920c86c892bc5469b9356",
+    "semantic_hash": "ce6533e605e920c86c892bc5469b9356"
+  },
+  "assets/sound/Battle/_UNK_DUN_Clank.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8907912,
+    "ast_hash": "fd56d80cf4a1186d522674e7ea072351",
+    "semantic_hash": "fd56d80cf4a1186d522674e7ea072351"
+  },
+  "assets/sound/Battle/_UNK_DUN_Drill.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8909798,
+    "ast_hash": "3b22b2371e832e9a583b640c32beea26",
+    "semantic_hash": "3b22b2371e832e9a583b640c32beea26"
+  },
+  "assets/sound/Battle/_UNK_DUN_Echo_Hit.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8912706,
+    "ast_hash": "d14889b68662024bfe810d3e877c67a8",
+    "semantic_hash": "d14889b68662024bfe810d3e877c67a8"
+  },
+  "assets/sound/Battle/_UNK_DUN_Energy.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8916526,
+    "ast_hash": "68a19b602368186a6d59dc3e5b4edf17",
+    "semantic_hash": "68a19b602368186a6d59dc3e5b4edf17"
+  },
+  "assets/sound/Battle/_UNK_DUN_Flash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8919864,
+    "ast_hash": "6a79b75af88408b3db3f028f3ba6769c",
+    "semantic_hash": "6a79b75af88408b3db3f028f3ba6769c"
+  },
+  "assets/sound/Battle/_UNK_DUN_Heave_Up.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.892304,
+    "ast_hash": "43c301fa45c4fb4dd39b690dd6a670e6",
+    "semantic_hash": "43c301fa45c4fb4dd39b690dd6a670e6"
+  },
+  "assets/sound/Battle/_UNK_DUN_Hurl_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.892583,
+    "ast_hash": "5917771f45ba63426d57e1aac1611ece",
+    "semantic_hash": "5917771f45ba63426d57e1aac1611ece"
+  },
+  "assets/sound/Battle/_UNK_DUN_Mecha.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8928573,
+    "ast_hash": "992d59f2fb4755011332953ea659a0cf",
+    "semantic_hash": "992d59f2fb4755011332953ea659a0cf"
+  },
+  "assets/sound/Battle/_UNK_DUN_Rustle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8931406,
+    "ast_hash": "5068841c1ca7b4e8ce5ca0a628f637bb",
+    "semantic_hash": "5068841c1ca7b4e8ce5ca0a628f637bb"
+  },
+  "assets/sound/Battle/_UNK_DUN_Rustle_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8933697,
+    "ast_hash": "edc9105dfe9d0a9bc2e89407da533fa6",
+    "semantic_hash": "edc9105dfe9d0a9bc2e89407da533fa6"
+  },
+  "assets/sound/Battle/_UNK_DUN_Shatter.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8935926,
+    "ast_hash": "23dbab98652d1b860b7c55a0305b07b6",
+    "semantic_hash": "23dbab98652d1b860b7c55a0305b07b6"
+  },
+  "assets/sound/Battle/_UNK_DUN_Shatter_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8938048,
+    "ast_hash": "b9448c54218db07c0fb67397c0cba249",
+    "semantic_hash": "b9448c54218db07c0fb67397c0cba249"
+  },
+  "assets/sound/Battle/_UNK_DUN_Sneeze.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8940125,
+    "ast_hash": "58b5f313de4b421407dc2a458183c392",
+    "semantic_hash": "58b5f313de4b421407dc2a458183c392"
+  },
+  "assets/sound/Battle/_UNK_DUN_Splash.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8942177,
+    "ast_hash": "ce079c776dfce5a8d5a65a076c869680",
+    "semantic_hash": "ce079c776dfce5a8d5a65a076c869680"
+  },
+  "assets/sound/Battle/_UNK_DUN_Spray.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.894428,
+    "ast_hash": "6204c6d7a12e94ad33eaa039f0965fac",
+    "semantic_hash": "6204c6d7a12e94ad33eaa039f0965fac"
+  },
+  "assets/sound/Battle/_UNK_DUN_Spray_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.894771,
+    "ast_hash": "2ee1f1795dd101da110b6f2756e71ba9",
+    "semantic_hash": "2ee1f1795dd101da110b6f2756e71ba9"
+  },
+  "assets/sound/Battle/_UNK_DUN_Spray_Hit.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8949811,
+    "ast_hash": "bb8b0398f08a0969eb0b670debacb6bb",
+    "semantic_hash": "bb8b0398f08a0969eb0b670debacb6bb"
+  },
+  "assets/sound/Battle/_UNK_DUN_Spreading_Light.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8952034,
+    "ast_hash": "1fed4086b53fbf2e4e28f2828e529a0c",
+    "semantic_hash": "1fed4086b53fbf2e4e28f2828e529a0c"
+  },
+  "assets/sound/Battle/_UNK_DUN_Suspense.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8954163,
+    "ast_hash": "94d83634381335e607e143769d89848f",
+    "semantic_hash": "94d83634381335e607e143769d89848f"
+  },
+  "assets/sound/Battle/_UNK_DUN_Taunt.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8956351,
+    "ast_hash": "2b2b858a807e6c966f03053504c41cd8",
+    "semantic_hash": "2b2b858a807e6c966f03053504c41cd8"
+  },
+  "assets/sound/Battle/_UNK_DUN_Throw.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8958297,
+    "ast_hash": "5054b4c847140b37579da9d4b49e2d2a",
+    "semantic_hash": "5054b4c847140b37579da9d4b49e2d2a"
+  },
+  "assets/sound/Battle/_UNK_DUN_Twinkle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8960238,
+    "ast_hash": "0c714d3dd501aa626def2666b90a26a6",
+    "semantic_hash": "0c714d3dd501aa626def2666b90a26a6"
+  },
+  "assets/sound/Battle/_UNK_DUN_Water_Echo_2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8962176,
+    "ast_hash": "6cca55a143738b78375ed6d35ae446e5",
+    "semantic_hash": "6cca55a143738b78375ed6d35ae446e5"
+  },
+  "assets/sound/Battle/_UNK_DUN_Whip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.896412,
+    "ast_hash": "2a5f24398387aa3c70dd41d6f475cd92",
+    "semantic_hash": "2a5f24398387aa3c70dd41d6f475cd92"
+  },
+  "assets/sound/Battle/_UNK_EVT_016.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8966057,
+    "ast_hash": "21592fbe44e7454074dfa783326151cf",
+    "semantic_hash": "21592fbe44e7454074dfa783326151cf"
+  },
+  "assets/sound/Battle/_UNK_EVT_036.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8968468,
+    "ast_hash": "6301f797e4afd132b3505731db849aa4",
+    "semantic_hash": "6301f797e4afd132b3505731db849aa4"
+  },
+  "assets/sound/Battle/_UNK_EVT_069.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8970718,
+    "ast_hash": "11ebe763a91428af8bc601616eb7dc7a",
+    "semantic_hash": "11ebe763a91428af8bc601616eb7dc7a"
+  },
+  "assets/sound/Battle/_UNK_EVT_073.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8972726,
+    "ast_hash": "93d25a3b315ac8eaf3a5fb9c7db4ffd1",
+    "semantic_hash": "93d25a3b315ac8eaf3a5fb9c7db4ffd1"
+  },
+  "assets/sound/Fanfare/Item.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8974953,
+    "ast_hash": "a529596a66c75f8202e3ff8455f6ab20",
+    "semantic_hash": "a529596a66c75f8202e3ff8455f6ab20"
+  },
+  "assets/sound/Fanfare/JoinTeam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8976932,
+    "ast_hash": "6dfe36fd80c9c04a150888a4666f42ae",
+    "semantic_hash": "6dfe36fd80c9c04a150888a4666f42ae"
+  },
+  "assets/sound/Fanfare/LearnSkill.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8978918,
+    "ast_hash": "7ddc457838edc8c66807383ca754f63a",
+    "semantic_hash": "7ddc457838edc8c66807383ca754f63a"
+  },
+  "assets/sound/Fanfare/LeaveTeam.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8981235,
+    "ast_hash": "a61f6d243a08496bcd033f7b75d54018",
+    "semantic_hash": "a61f6d243a08496bcd033f7b75d54018"
+  },
+  "assets/sound/Fanfare/LevelDown.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8983116,
+    "ast_hash": "e764a5250bedd84acfb2927888453d95",
+    "semantic_hash": "e764a5250bedd84acfb2927888453d95"
+  },
+  "assets/sound/Fanfare/LevelUp.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8984997,
+    "ast_hash": "d85b6d0d3ab5ad70b6fb2e17a3851ae8",
+    "semantic_hash": "d85b6d0d3ab5ad70b6fb2e17a3851ae8"
+  },
+  "assets/sound/Fanfare/MissionClear.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8986866,
+    "ast_hash": "ee21cced8e08ec84b5a51b369744f1c2",
+    "semantic_hash": "ee21cced8e08ec84b5a51b369744f1c2"
+  },
+  "assets/sound/Fanfare/MissionFail.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8988793,
+    "ast_hash": "3ac9a23af8906f8b0b09eb7bac5d24e6",
+    "semantic_hash": "3ac9a23af8906f8b0b09eb7bac5d24e6"
+  },
+  "assets/sound/Fanfare/NewArea.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.899066,
+    "ast_hash": "89492785d3fab95e0a929e1ac51b9a82",
+    "semantic_hash": "89492785d3fab95e0a929e1ac51b9a82"
+  },
+  "assets/sound/Fanfare/Note.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8992634,
+    "ast_hash": "b9e196d91d9cea3279e07be56c96165a",
+    "semantic_hash": "b9e196d91d9cea3279e07be56c96165a"
+  },
+  "assets/sound/Fanfare/Promotion.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8994503,
+    "ast_hash": "8b38fcbfb1a80b67f5bf32fde56cb0a9",
+    "semantic_hash": "8b38fcbfb1a80b67f5bf32fde56cb0a9"
+  },
+  "assets/sound/Fanfare/RankUp.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8996365,
+    "ast_hash": "f50914b7b755981e14d8dc4a99b3b0fa",
+    "semantic_hash": "f50914b7b755981e14d8dc4a99b3b0fa"
+  },
+  "assets/sound/Fanfare/Treasure.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.8998237,
+    "ast_hash": "3eed3473f47551b8a45ff8024243d7c7",
+    "semantic_hash": "3eed3473f47551b8a45ff8024243d7c7"
+  },
+  "assets/sound/Menu/Cancel.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9000175,
+    "ast_hash": "b149f8582469f383db90c78b551d7bec",
+    "semantic_hash": "b149f8582469f383db90c78b551d7bec"
+  },
+  "assets/sound/Menu/Click.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9002109,
+    "ast_hash": "df0eb825df081285e9cb0a6b9bcbe4b0",
+    "semantic_hash": "df0eb825df081285e9cb0a6b9bcbe4b0"
+  },
+  "assets/sound/Menu/Confirm.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9004397,
+    "ast_hash": "96fb5ef41a22058716ac1a88980f89a1",
+    "semantic_hash": "96fb5ef41a22058716ac1a88980f89a1"
+  },
+  "assets/sound/Menu/Error.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9006343,
+    "ast_hash": "738d7286a1a916ceed92a622c2b499bf",
+    "semantic_hash": "738d7286a1a916ceed92a622c2b499bf"
+  },
+  "assets/sound/Menu/Select.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9008265,
+    "ast_hash": "17f0f9518bbee7b1e9e62db1fd43656e",
+    "semantic_hash": "17f0f9518bbee7b1e9e62db1fd43656e"
+  },
+  "assets/sound/Menu/Skip.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9010153,
+    "ast_hash": "3c81175b03c4c32e8b78baa3a6e51c47",
+    "semantic_hash": "3c81175b03c4c32e8b78baa3a6e51c47"
+  },
+  "assets/sound/Menu/Sort.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9012022,
+    "ast_hash": "05635b78229e86401ba369b3a9c5a111",
+    "semantic_hash": "05635b78229e86401ba369b3a9c5a111"
+  },
+  "assets/sound/Menu/Speak.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9014027,
+    "ast_hash": "759f2a3a319485b59d0ef8c6488a279d",
+    "semantic_hash": "759f2a3a319485b59d0ef8c6488a279d"
+  },
+  "assets/sound/Menu/Toggle.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9015894,
+    "ast_hash": "58975b18f516f699c21edbc3a954fae0",
+    "semantic_hash": "58975b18f516f699c21edbc3a954fae0"
+  },
+  "assets/sound/Menu/Unknown-1.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9017742,
+    "ast_hash": "7d4ccd98057e678c808c59111496522f",
+    "semantic_hash": "7d4ccd98057e678c808c59111496522f"
+  },
+  "assets/sound/Menu/Unknown-2.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9019601,
+    "ast_hash": "c5f8d307ba86c8e15626c2e141190fe6",
+    "semantic_hash": "c5f8d307ba86c8e15626c2e141190fe6"
+  },
+  "assets/sound/Menu/Unknown-3.ogg": {
+    "mtime": 1777245418.0,
+    "seen": 1794532020.9021466,
+    "ast_hash": "bbe15932dcfab53dc969517cb6644a43",
+    "semantic_hash": "bbe15932dcfab53dc969517cb6644a43"
+  }
+}

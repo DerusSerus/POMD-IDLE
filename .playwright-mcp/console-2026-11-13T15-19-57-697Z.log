@@ -1,0 +1,24 @@
+[     104ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_dummy:110
+[     105ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[     105ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261112_roda_icones:86
+[     105ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[     106ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[     106ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261112_regen:26
+[     107ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261113_process:4
+[     147ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[    3783ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=20261113_mira_desarma:374
+[    3802ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175
+[    3802ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175
+[    3855ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8001/favicon.ico:1
+[  206809ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_dummy:110
+[  206811ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[  206811ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261112_roda_icones:86
+[  206815ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[  206818ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[  206818ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261112_regen:26
+[  206819ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261113_process:4
+[  206876ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[  207964ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8001/favicon.ico:1
+[  208022ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=20261113_mira_desarma:374
+[  208035ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175
+[  208035ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175

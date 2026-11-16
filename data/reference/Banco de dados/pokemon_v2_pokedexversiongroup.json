@@ -1,0 +1,172 @@
+[
+    {
+        "id": 1,
+        "pokedex_id": 2,
+        "version_group_id": 1
+    },
+    {
+        "id": 2,
+        "pokedex_id": 2,
+        "version_group_id": 2
+    },
+    {
+        "id": 3,
+        "pokedex_id": 2,
+        "version_group_id": 7
+    },
+    {
+        "id": 4,
+        "pokedex_id": 3,
+        "version_group_id": 3
+    },
+    {
+        "id": 5,
+        "pokedex_id": 3,
+        "version_group_id": 4
+    },
+    {
+        "id": 6,
+        "pokedex_id": 4,
+        "version_group_id": 5
+    },
+    {
+        "id": 7,
+        "pokedex_id": 4,
+        "version_group_id": 6
+    },
+    {
+        "id": 8,
+        "pokedex_id": 5,
+        "version_group_id": 8
+    },
+    {
+        "id": 9,
+        "pokedex_id": 6,
+        "version_group_id": 9
+    },
+    {
+        "id": 10,
+        "pokedex_id": 7,
+        "version_group_id": 10
+    },
+    {
+        "id": 11,
+        "pokedex_id": 8,
+        "version_group_id": 11
+    },
+    {
+        "id": 12,
+        "pokedex_id": 9,
+        "version_group_id": 14
+    },
+    {
+        "id": 13,
+        "pokedex_id": 12,
+        "version_group_id": 15
+    },
+    {
+        "id": 14,
+        "pokedex_id": 13,
+        "version_group_id": 15
+    },
+    {
+        "id": 15,
+        "pokedex_id": 14,
+        "version_group_id": 15
+    },
+    {
+        "id": 16,
+        "pokedex_id": 15,
+        "version_group_id": 16
+    },
+    {
+        "id": 17,
+        "pokedex_id": 16,
+        "version_group_id": 17
+    },
+    {
+        "id": 18,
+        "pokedex_id": 17,
+        "version_group_id": 17
+    },
+    {
+        "id": 19,
+        "pokedex_id": 18,
+        "version_group_id": 17
+    },
+    {
+        "id": 20,
+        "pokedex_id": 19,
+        "version_group_id": 17
+    },
+    {
+        "id": 21,
+        "pokedex_id": 20,
+        "version_group_id": 17
+    },
+    {
+        "id": 22,
+        "pokedex_id": 21,
+        "version_group_id": 18
+    },
+    {
+        "id": 23,
+        "pokedex_id": 22,
+        "version_group_id": 18
+    },
+    {
+        "id": 24,
+        "pokedex_id": 23,
+        "version_group_id": 18
+    },
+    {
+        "id": 25,
+        "pokedex_id": 24,
+        "version_group_id": 18
+    },
+    {
+        "id": 26,
+        "pokedex_id": 25,
+        "version_group_id": 18
+    },
+    {
+        "id": 27,
+        "pokedex_id": 26,
+        "version_group_id": 19
+    },
+    {
+        "id": 28,
+        "pokedex_id": 27,
+        "version_group_id": 20
+    },
+    {
+        "id": 29,
+        "pokedex_id": 28,
+        "version_group_id": 20
+    },
+    {
+        "id": 30,
+        "pokedex_id": 29,
+        "version_group_id": 20
+    },
+    {
+        "id": 31,
+        "pokedex_id": 30,
+        "version_group_id": 24
+    },
+    {
+        "id": 32,
+        "pokedex_id": 31,
+        "version_group_id": 25
+    },
+    {
+        "id": 33,
+        "pokedex_id": 32,
+        "version_group_id": 26
+    },
+    {
+        "id": 34,
+        "pokedex_id": 33,
+        "version_group_id": 27
+    }
+]

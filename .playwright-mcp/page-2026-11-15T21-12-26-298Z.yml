@@ -1,0 +1,77 @@
+- generic [ref=f10e1]:
+  - heading "PMD - Explorers Engine" [level=1] [ref=f10e2]
+  - generic [ref=f10e3]:
+    - generic [ref=f10e65]:
+      - generic [ref=f10e66]: BULBASAUR
+      - generic [ref=f10e67]:
+        - generic [ref=f10e68]:
+          - generic [ref=f10e69]: Lv. 5
+          - generic [ref=f10e70]:
+            - text: HP
+            - generic [ref=f10e71]: 18/18
+        - generic "HP" [ref=f10e72]
+        - generic "EXP" [ref=f10e74]
+        - generic [ref=f10e75]:
+          - generic [ref=f10e76]: EXP
+          - generic [ref=f10e77]: 0/44
+    - generic [ref=f10e15]:
+      - generic [ref=f10e16]: "OURO RECOLHIDO: 0"
+      - generic [ref=f10e17]:
+        - text: AGUARDANDO ESCOLHA DO SEU PARCEIRO POK?MON...
+        - generic [ref=f10e78]: "Bulbasaur conhece: Investida, Rosnadura"
+        - generic [ref=f10e79]: BULBASAUR entrou na masmorra!
+        - generic [ref=f10e80]: "? TEMA DO ANDAR B1F: SECRET GARDEN (tema 1/28)"
+        - generic [ref=f10e81]: 4 itens no chÃ£o deste andar!
+      - generic [ref=f10e18]: "WASD: MOVER 2 TECLAS JUNTAS: VIRAR DIAGONAL F: ATACAR / GROUND (desce / confirma) ALT + WASD: USAR SKILL 1-4 ESPA?O: ESPERAR I: BOLSA Q: SKILLS"
+      - 'button "Modo Autom?tico: DESLIGADO" [ref=f10e19] [cursor=pointer]'
+    - generic [ref=f10e23]:
+      - heading "DEV TOOLKIT PANEL" [level=3] [ref=f10e24]: DEV TOOLKITPANEL
+      - generic [ref=f10e25]: Invoca??es
+      - button "+1 MOB" [ref=f10e26] [cursor=pointer]
+      - button "SPAWN DUMMY (INIMIGO)" [ref=f10e27] [cursor=pointer]
+      - button "SPAWN DUMMY (ALIADO)" [ref=f10e28] [cursor=pointer]
+      - button "ITEM ALEAT?RIO" [ref=f10e29] [cursor=pointer]
+      - button "TESTAR VFX" [ref=f10e30] [cursor=pointer]
+      - generic [ref=f10e31]: Skill (selecion?vel)
+      - textbox "Buscar skill..." [ref=f10e33]
+      - button "USAR SKILL" [ref=f10e34] [cursor=pointer]
+      - button "REPOSI??O" [ref=f10e35] [cursor=pointer]
+      - generic [ref=f10e36]: Espa?o Debug
+      - button "+100 OURO" [ref=f10e37]
+      - button "CURAR HP" [ref=f10e38] [cursor=pointer]
+      - button "+50 EXP" [ref=f10e39] [cursor=pointer]
+      - button "VENENO" [ref=f10e40] [cursor=pointer]
+      - button "? VENENO GRAVE" [ref=f10e41] [cursor=pointer]
+      - button "QUEIMADURA" [ref=f10e42] [cursor=pointer]
+      - button "PARALISIA" [ref=f10e43] [cursor=pointer]
+      - button "SONO" [ref=f10e44] [cursor=pointer]
+      - button "? CONGELO" [ref=f10e45] [cursor=pointer]
+      - button "CURAR STATUS" [ref=f10e46] [cursor=pointer]
+      - generic [ref=f10e47]: Menu Debug
+      - 'button "BORDA: VERDE CL?SSICO" [ref=f10e48] [cursor=pointer]'
+      - generic [ref=f10e49]: Audio Debug
+      - button "TESTAR SOM" [ref=f10e50] [cursor=pointer]
+      - generic [ref=f10e51]: Clima
+      - 'button "CLIMA: CHUVA" [ref=f10e52] [cursor=pointer]'
+      - 'button "CLIMA: SOL" [ref=f10e53] [cursor=pointer]'
+      - 'button "CLIMA: GRANIZO" [ref=f10e54] [cursor=pointer]'
+      - 'button "CLIMA: NEVE" [ref=f10e55] [cursor=pointer]'
+      - button "LIMPAR CLIMA" [ref=f10e56] [cursor=pointer]
+      - generic [ref=f10e57]: Console Dev
+      - generic [ref=f10e58]:
+        - text: "? SISTEMA SANDBOX ONLINE..."
+        - generic [ref=f10e59]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f10e60]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERAguardando in?cio do jogo"
+        - generic [ref=f10e61]: "Buscar skill: 643 registradas. Digite qualquer parte do nome."
+        - generic [ref=f10e82]: "REPOSI??O B1F (secret_garden): cota m?x 10 mobs vivos, 1 a cada 85 rodadas"
+        - generic [ref=f10e83]: "INICIAL B1F (secret_garden): 7 mobs ? 7? (pool 5-7, clump 30)"
+        - generic [ref=f10e84]: "SPAWN: CATERPIE NO GRID [10, 6]"
+        - generic [ref=f10e85]: "SPAWN: CATERPIE NO GRID [33, 16]"
+        - generic [ref=f10e86]: "SPAWN: CATERPIE NO GRID [9, 6]"
+        - generic [ref=f10e87]: "SPAWN: CATERPIE NO GRID [29, 7]"
+        - generic [ref=f10e88]: "SPAWN: CATERPIE NO GRID [18, 6]"
+        - generic [ref=f10e89]: "SPAWN: CATERPIE NO GRID [19, 23]"
+        - generic [ref=f10e90]: "SPAWN: CATERPIE NO GRID [32, 25]"
+        - generic [ref=f10e91]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f10e92]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f10e93]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"

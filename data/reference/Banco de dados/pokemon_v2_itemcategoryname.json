@@ -1,0 +1,302 @@
+[
+    {
+        "id": 1,
+        "item_category_id": 1,
+        "language_id": 9,
+        "name": "Stat boosts"
+    },
+    {
+        "id": 2,
+        "item_category_id": 2,
+        "language_id": 9,
+        "name": "Effort drop"
+    },
+    {
+        "id": 3,
+        "item_category_id": 3,
+        "language_id": 9,
+        "name": "Medicine"
+    },
+    {
+        "id": 4,
+        "item_category_id": 4,
+        "language_id": 9,
+        "name": "Other"
+    },
+    {
+        "id": 5,
+        "item_category_id": 5,
+        "language_id": 9,
+        "name": "In a pinch"
+    },
+    {
+        "id": 6,
+        "item_category_id": 6,
+        "language_id": 9,
+        "name": "Picky healing"
+    },
+    {
+        "id": 7,
+        "item_category_id": 7,
+        "language_id": 9,
+        "name": "Type protection"
+    },
+    {
+        "id": 8,
+        "item_category_id": 8,
+        "language_id": 9,
+        "name": "Baking only"
+    },
+    {
+        "id": 9,
+        "item_category_id": 9,
+        "language_id": 9,
+        "name": "Collectibles"
+    },
+    {
+        "id": 10,
+        "item_category_id": 10,
+        "language_id": 9,
+        "name": "Evolution"
+    },
+    {
+        "id": 11,
+        "item_category_id": 11,
+        "language_id": 9,
+        "name": "Spelunking"
+    },
+    {
+        "id": 12,
+        "item_category_id": 12,
+        "language_id": 9,
+        "name": "Held items"
+    },
+    {
+        "id": 13,
+        "item_category_id": 13,
+        "language_id": 9,
+        "name": "Choice"
+    },
+    {
+        "id": 14,
+        "item_category_id": 14,
+        "language_id": 9,
+        "name": "Effort training"
+    },
+    {
+        "id": 15,
+        "item_category_id": 15,
+        "language_id": 9,
+        "name": "Bad held items"
+    },
+    {
+        "id": 16,
+        "item_category_id": 16,
+        "language_id": 9,
+        "name": "Training"
+    },
+    {
+        "id": 17,
+        "item_category_id": 17,
+        "language_id": 9,
+        "name": "Plates"
+    },
+    {
+        "id": 18,
+        "item_category_id": 18,
+        "language_id": 9,
+        "name": "Species-specific"
+    },
+    {
+        "id": 19,
+        "item_category_id": 19,
+        "language_id": 9,
+        "name": "Type enhancement"
+    },
+    {
+        "id": 20,
+        "item_category_id": 20,
+        "language_id": 9,
+        "name": "Event items"
+    },
+    {
+        "id": 21,
+        "item_category_id": 21,
+        "language_id": 9,
+        "name": "Gameplay"
+    },
+    {
+        "id": 22,
+        "item_category_id": 22,
+        "language_id": 9,
+        "name": "Plot advancement"
+    },
+    {
+        "id": 23,
+        "item_category_id": 23,
+        "language_id": 9,
+        "name": "Unused"
+    },
+    {
+        "id": 24,
+        "item_category_id": 24,
+        "language_id": 9,
+        "name": "Loot"
+    },
+    {
+        "id": 25,
+        "item_category_id": 25,
+        "language_id": 9,
+        "name": "All mail"
+    },
+    {
+        "id": 26,
+        "item_category_id": 26,
+        "language_id": 9,
+        "name": "Vitamins"
+    },
+    {
+        "id": 27,
+        "item_category_id": 27,
+        "language_id": 9,
+        "name": "Healing"
+    },
+    {
+        "id": 28,
+        "item_category_id": 28,
+        "language_id": 9,
+        "name": "PP recovery"
+    },
+    {
+        "id": 29,
+        "item_category_id": 29,
+        "language_id": 9,
+        "name": "Revival"
+    },
+    {
+        "id": 30,
+        "item_category_id": 30,
+        "language_id": 9,
+        "name": "Status cures"
+    },
+    {
+        "id": 31,
+        "item_category_id": 32,
+        "language_id": 9,
+        "name": "Mulch"
+    },
+    {
+        "id": 32,
+        "item_category_id": 33,
+        "language_id": 9,
+        "name": "Special balls"
+    },
+    {
+        "id": 33,
+        "item_category_id": 34,
+        "language_id": 9,
+        "name": "Standard balls"
+    },
+    {
+        "id": 34,
+        "item_category_id": 35,
+        "language_id": 9,
+        "name": "Dex completion"
+    },
+    {
+        "id": 35,
+        "item_category_id": 36,
+        "language_id": 9,
+        "name": "Scarves"
+    },
+    {
+        "id": 36,
+        "item_category_id": 37,
+        "language_id": 9,
+        "name": "All machines"
+    },
+    {
+        "id": 37,
+        "item_category_id": 38,
+        "language_id": 9,
+        "name": "Flutes"
+    },
+    {
+        "id": 38,
+        "item_category_id": 39,
+        "language_id": 9,
+        "name": "Apricorn balls"
+    },
+    {
+        "id": 39,
+        "item_category_id": 40,
+        "language_id": 9,
+        "name": "Apricorn Box"
+    },
+    {
+        "id": 40,
+        "item_category_id": 41,
+        "language_id": 9,
+        "name": "Data Cards"
+    },
+    {
+        "id": 41,
+        "item_category_id": 42,
+        "language_id": 9,
+        "name": "Jewels"
+    },
+    {
+        "id": 42,
+        "item_category_id": 43,
+        "language_id": 9,
+        "name": "Miracle Shooter"
+    },
+    {
+        "id": 43,
+        "item_category_id": 44,
+        "language_id": 9,
+        "name": "Mega Stones"
+    },
+    {
+        "id": 44,
+        "item_category_id": 45,
+        "language_id": 9,
+        "name": "Memories"
+    },
+    {
+        "id": 45,
+        "item_category_id": 46,
+        "language_id": 9,
+        "name": "Z-Crystals"
+    },
+    {
+        "id": 46,
+        "item_category_id": 47,
+        "language_id": 9,
+        "name": "Species candies"
+    },
+    {
+        "id": 47,
+        "item_category_id": 48,
+        "language_id": 9,
+        "name": "Catching bonus"
+    },
+    {
+        "id": 48,
+        "item_category_id": 49,
+        "language_id": 9,
+        "name": "Dynamax crystals"
+    },
+    {
+        "id": 49,
+        "item_category_id": 50,
+        "language_id": 9,
+        "name": "Nature mints"
+    },
+    {
+        "id": 50,
+        "item_category_id": 51,
+        "language_id": 9,
+        "name": "Curry ingredients"
+    }
+]

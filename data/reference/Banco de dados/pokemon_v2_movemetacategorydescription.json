@@ -1,0 +1,86 @@
+[
+    {
+        "id": 1,
+        "description": "Inflicts damage",
+        "language_id": 9,
+        "move_meta_category_id": 0
+    },
+    {
+        "id": 2,
+        "description": "No damage; inflicts status ailment",
+        "language_id": 9,
+        "move_meta_category_id": 1
+    },
+    {
+        "id": 3,
+        "description": "No damage; lowers target's stats or raises user's stats",
+        "language_id": 9,
+        "move_meta_category_id": 2
+    },
+    {
+        "id": 4,
+        "description": "No damage; heals the user",
+        "language_id": 9,
+        "move_meta_category_id": 3
+    },
+    {
+        "id": 5,
+        "description": "Inflicts damage; inflicts status ailment",
+        "language_id": 9,
+        "move_meta_category_id": 4
+    },
+    {
+        "id": 6,
+        "description": "No damage; inflicts status ailment; raises target's stats",
+        "language_id": 9,
+        "move_meta_category_id": 5
+    },
+    {
+        "id": 7,
+        "description": "Inflicts damage; lowers target's stats",
+        "language_id": 9,
+        "move_meta_category_id": 6
+    },
+    {
+        "id": 8,
+        "description": "Inflicts damage; raises user's stats",
+        "language_id": 9,
+        "move_meta_category_id": 7
+    },
+    {
+        "id": 9,
+        "description": "Inflicts damage; absorbs damage done to heal the user",
+        "language_id": 9,
+        "move_meta_category_id": 8
+    },
+    {
+        "id": 10,
+        "description": "One-hit KO",
+        "language_id": 9,
+        "move_meta_category_id": 9
+    },
+    {
+        "id": 11,
+        "description": "Effect on the whole field",
+        "language_id": 9,
+        "move_meta_category_id": 10
+    },
+    {
+        "id": 12,
+        "description": "Effect on one side of the field",
+        "language_id": 9,
+        "move_meta_category_id": 11
+    },
+    {
+        "id": 13,
+        "description": "Forces target to switch out",
+        "language_id": 9,
+        "move_meta_category_id": 12
+    },
+    {
+        "id": 14,
+        "description": "Unique effect",
+        "language_id": 9,
+        "move_meta_category_id": 13
+    }
+]

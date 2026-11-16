@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "name": "speed"
+    },
+    {
+        "id": 2,
+        "name": "power"
+    },
+    {
+        "id": 3,
+        "name": "skill"
+    },
+    {
+        "id": 4,
+        "name": "stamina"
+    },
+    {
+        "id": 5,
+        "name": "jump"
+    }
+]

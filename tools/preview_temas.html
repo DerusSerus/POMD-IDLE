@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia dos Temas — POMD IDLE</title>
+<style>
+ body{background:#141713;color:#dfe6d8;font-family:system-ui,Segoe UI,sans-serif;padding:18px}
+ h1{font-size:18px;margin:0 0 4px}
+ sub-info,.sub{color:#93a58f;font-size:12px;margin-bottom:14px;display:block}
+ .grade{display:flex;flex-wrap:wrap;gap:14px}
+ .card{background:#1d231c;border:1px solid #3a4a38;border-radius:8px;padding:10px;width:560px}
+ .card h2{font-size:13px;margin:2px 0 8px}
+ .card .id{color:#8aa886;font-size:11px;font-weight:normal}
+ canvas{image-rendering:pixelated;display:block;background:#000;border-radius:4px}
+ .blocos{display:flex;gap:10px;margin-top:8px}
+ .blocos div{font-size:10px;color:#9a9;text-align:center}
+ #status{position:fixed;top:8px;right:12px;background:#000a;padding:4px 10px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Prévia dos temas gerados (26 papéis de parede + variantes 50/25/25)</h1>
+<span class="sub">Renderização 100% fiel às regras de autotiling do jogo (mesma lógica do dungeon.js).
+MOCK = salas/corredores (quinas QNO/QNE/QSO/QSE e bocas BCima/BBaixo/BEsq/BDir);
+MOCK2 = o caso do bug do usuário (parede fina de 1 SQM: FinaH/FinaV, Pilar, PontaBaixo).
+Variantes sorteadas pelo ReNoise canônico (murmur3 x64 128, seed fixa de prévia).
+Abra este arquivo pelo navegador; as imagens vêm de ../assets/tiles/temas/.</span>
+<div id="status">…</div>
+<div class="grade" id="grade"></div>
+<script>
+const TEMAS = [{"id": "_legado", "nome": "Legado (atual)"}, {"id": "amp_plains", "nome": "Amp Plains", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "PontaBaixo": 2}, "chao": {"Centro": 3}}}, {"id": "apple_woods", "nome": "Apple Woods", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "barren_valley", "nome": "Barren Valley", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2}, "chao": {"Centro": 3}}}, {"id": "beach_cave", "nome": "Beach Cave", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "QSE": 2, "QSO": 2, "QNE": 3, "QNO": 3, "FinaH": 2, "FinaV": 2, "Pilar": 2, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 2, "PontaDir": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 2}, "chao": {"Centro": 3}}}, {"id": "brine_cave", "nome": "Brine Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "buried_relic_1", "nome": "Buried Relic 1", "var": {"parede": {"L": 2, "Centro": 3, "O": 2, "N": 3, "QSE": 3, "QSO": 2, "QNE": 2, "QNO": 3, "FinaH": 3, "FinaV": 3, "PontaBaixo": 2, "DobraVSO": 3, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "buried_relic_2", "nome": "Buried Relic 2", "var": {"parede": {"Centro": 3, "N": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "buried_relic_3", "nome": "Buried Relic 3", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 2, "QSO": 2, "QNE": 2, "QNO": 2, "FinaH": 2, "PontaBaixo": 2, "PontaEsq": 2, "PontaDir": 2, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "chasm_cave_1", "nome": "Chasm Cave 1", "var": {"parede": {"Centro": 3, "QNE": 2, "QNO": 2, "DobraVSO": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "chasm_cave_2", "nome": "Chasm Cave 2", "var": {"parede": {"Centro": 3, "QNE": 2, "QNO": 2, "DobraVSO": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "concealed_ruins", "nome": "Concealed Ruins", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "craggy_coast", "nome": "Craggy Coast", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "craggy_peak", "nome": "Craggy Peak", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "crystal_cave_1", "nome": "Crystal Cave 1", "var": {"parede": {"S": 2, "Centro": 3, "N": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "crystal_cave_2", "nome": "Crystal Cave 2", "var": {"parede": {"S": 2, "Centro": 3, "N": 3, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "crystal_crossing", "nome": "Crystal Crossing", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "PontaBaixo": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "dark_crater", "nome": "Dark Crater", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QNE": 2}, "chao": {"Centro": 3}}}, {"id": "dark_hill_1", "nome": "Dark Hill 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "dark_hill_2", "nome": "Dark Hill 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "dark_ice_mountain", "nome": "Dark Ice Mountain", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 3, "Centro": 3, "O": 2, "NE": 2, "N": 3, "NO": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 2, "FinaH": 2, "FinaV": 3, "PontaEsq": 2, "PontaCima": 2, "DobraVSO": 3, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "dark_ice_mountain_peak", "nome": "Dark Ice Mountain Peak", "var": {"parede": {"SE": 3, "S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "NE": 3, "N": 3, "NO": 2, "QSE": 2, "QSO": 3, "QNE": 3, "QNO": 3, "FinaH": 2, "FinaV": 2, "Pilar": 2, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 3, "PontaDir": 3, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "dark_wasteland", "nome": "Dark Wasteland", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "NE": 3, "N": 3, "NO": 3, "QSE": 2, "FinaH": 3, "FinaV": 3, "Pilar": 2, "PontaBaixo": 3, "PontaEsq": 2, "PontaCima": 3, "PontaDir": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "darknight_relic", "nome": "Darknight Relic", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "FinaH": 3, "FinaV": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "deep_boulder_quarry", "nome": "Deep Boulder Quarry", "var": {"parede": {"Centro": 3, "N": 3, "DobraVNO": 2, "DobraVNE": 2, "DobraHNO": 2, "DobraHNE": 3}, "chao": {"Centro": 2}}}, {"id": "deep_dark_crater", "nome": "Deep Dark Crater", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QNE": 2}, "chao": {"Centro": 3}}}, {"id": "deep_dusk_forest_1", "nome": "Deep Dusk Forest 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2}, "chao": {"Centro": 3}}}, {"id": "deep_dusk_forest_2", "nome": "Deep Dusk Forest 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2}, "chao": {"Centro": 3}}}, {"id": "deep_limestone_cavern", "nome": "Deep Limestone Cavern", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "FinaH": 3, "FinaV": 3, "Pilar": 3, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "deep_sealed_ruin", "nome": "Deep Sealed Ruin", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 2}, "chao": {"Centro": 3}}}, {"id": "desert_region", "nome": "Desert Region", "var": {"parede": {"Centro": 3, "N": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 2, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "drenched_bluff", "nome": "Drenched Bluff", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "PontaCima": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "dusk_forest_1", "nome": "Dusk Forest 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "dusk_forest_2", "nome": "Dusk Forest 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "electric_maze", "nome": "Electric Maze", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "far_amp_plains", "nome": "Far Amp Plains", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "PontaBaixo": 2}, "chao": {"Centro": 3}}}, {"id": "final_maze_2", "nome": "Final Maze 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSO": 2, "QNE": 3, "QNO": 2, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "foggy_forest", "nome": "Foggy Forest", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "forest_area", "nome": "Forest Area", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "forest_path", "nome": "Forest Path", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 3, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "frosty_forest", "nome": "Frosty Forest", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 2, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "future_temporal_spire", "nome": "Future Temporal Spire", "var": {"parede": {"SE": 3, "S": 3, "SO": 3, "L": 3, "Centro": 3, "O": 3, "NE": 3, "N": 3, "NO": 3, "FinaH": 3, "FinaV": 3, "Pilar": 3, "PontaBaixo": 3, "PontaEsq": 3, "PontaCima": 3, "PontaDir": 3}, "chao": {"Centro": 3}}}, {"id": "future_temporal_tower", "nome": "Future Temporal Tower", "var": {"parede": {"SE": 3, "S": 3, "SO": 3, "L": 3, "Centro": 3, "O": 3, "NE": 3, "N": 3, "NO": 2, "FinaH": 2, "FinaV": 3, "Pilar": 2, "PontaBaixo": 3, "PontaEsq": 2, "PontaCima": 3, "PontaDir": 3}, "chao": {"Centro": 3}}}, {"id": "golden_chamber", "nome": "Golden Chamber", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "grass_maze", "nome": "Grass Maze", "var": {"parede": {"S": 2, "L": 3, "Centro": 3, "O": 2, "N": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 2}}}, {"id": "great_canyon", "nome": "Great Canyon", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSE": 2, "QSO": 3, "QNE": 3, "QNO": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "hidden_highland", "nome": "Hidden Highland", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "hidden_land", "nome": "Hidden Land", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "high_cave_area", "nome": "High Cave Area", "var": {"parede": {"L": 2, "Centro": 3, "N": 2, "QNO": 2, "DobraVNE": 2, "DobraVSE": 2}, "chao": {"Centro": 3}}}, {"id": "howling_forest_1", "nome": "Howling Forest 1", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2, "PontaEsq": 2}, "chao": {"Centro": 3}}}, {"id": "howling_forest_2", "nome": "Howling Forest 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "QNE": 2}, "chao": {"Centro": 3}}}, {"id": "ice_aegis_cave", "nome": "Ice Aegis Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "ice_maze", "nome": "Ice Maze", "var": {"parede": {"Centro": 3, "NE": 2, "N": 3, "QSO": 2, "QNE": 2, "QNO": 2, "Pilar": 2, "PontaBaixo": 2, "PontaEsq": 2, "DobraVSO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 2}}}, {"id": "icicle_forest", "nome": "Icicle Forest", "var": {"parede": {"S": 3, "L": 2, "Centro": 3, "O": 2, "N": 3, "FinaH": 2}, "chao": {"Centro": 3}}}, {"id": "joyous_tower", "nome": "Joyous Tower", "var": {"parede": {"SE": 3, "S": 3, "SO": 3, "L": 3, "Centro": 3, "O": 3, "NE": 3, "N": 3, "NO": 3, "QSE": 2, "FinaH": 3, "FinaV": 3, "Pilar": 3, "PontaBaixo": 3, "PontaEsq": 2, "PontaCima": 3, "PontaDir": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "lapis_cave", "nome": "Lapis Cave", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2}, "chao": {"Centro": 3}}}, {"id": "lightning_field", "nome": "Lightning Field", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "NO": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 2}, "chao": {"Centro": 2}}}, {"id": "limestone_cavern", "nome": "Limestone Cavern", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "FinaH": 2}, "chao": {"Centro": 3}}}, {"id": "lower_brine_cave", "nome": "Lower Brine Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "lush_prairie", "nome": "Lush Prairie", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSO": 2, "QNE": 3, "QNO": 2, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "magma_cavern_2", "nome": "Magma Cavern 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "FinaH": 3, "FinaV": 3}, "chao": {"Centro": 2}}}, {"id": "magma_cavern_3", "nome": "Magma Cavern 3", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "QNE": 2}, "chao": {"Centro": 3}}}, {"id": "meteor_cave", "nome": "Meteor Cave", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSE": 2, "QNE": 3, "QNO": 3, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 2}}}, {"id": "miracle_sea", "nome": "Miracle Sea", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "QSE": 2, "QSO": 2, "PontaBaixo": 2, "PontaCima": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {}}}, {"id": "moonlit_courtyard", "nome": "Moonlit Courtyard", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "FinaH": 2, "PontaEsq": 2}, "chao": {"Centro": 3}}}, {"id": "moonlit_courtyard_2", "nome": "Moonlit Courtyard 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {}}}, {"id": "mt_blaze", "nome": "Mt Blaze", "var": {"parede": {"S": 2, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSO": 2, "QNE": 2, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 2}}}, {"id": "mt_bristle", "nome": "Mt Bristle", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSE": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "mt_faraway_2", "nome": "Mt Faraway 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 3, "QSE": 3, "QSO": 2, "QNE": 3, "QNO": 3, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "mt_faraway_4", "nome": "Mt Faraway 4", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 2, "QSO": 2, "QNE": 2, "QNO": 3, "Pilar": 2, "PontaBaixo": 2, "DobraVSO": 3, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "mt_freeze", "nome": "Mt Freeze", "var": {"parede": {"L": 2, "Centro": 3, "O": 2, "N": 2, "QNO": 3}, "chao": {"Centro": 3}}}, {"id": "mt_horn", "nome": "Mt Horn", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2}, "chao": {"Centro": 3}}}, {"id": "mt_steel_1", "nome": "Mt Steel 1", "var": {"parede": {"L": 2, "Centro": 3, "NE": 2, "N": 3, "QNO": 2, "DobraVSO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "mt_steel_2", "nome": "Mt Steel 2", "var": {"parede": {"L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 3, "QSO": 2, "QNE": 2, "QNO": 3, "DobraVSO": 3, "DobraVNE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "mt_thunder", "nome": "Mt Thunder", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSE": 2, "QSO": 2, "QNE": 3, "QNO": 3, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 2}}}, {"id": "mt_thunder_peak", "nome": "Mt Thunder Peak", "var": {"parede": {}, "chao": {"Centro": 3}}}, {"id": "mt_travail", "nome": "Mt Travail", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "murky_cave", "nome": "Murky Cave", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3}, "chao": {"Centro": 3}}}, {"id": "murky_forest", "nome": "Murky Forest", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "mystery_jungle_1", "nome": "Mystery Jungle 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "mystery_jungle_2", "nome": "Mystery Jungle 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "mystifying_forest", "nome": "Mystifying Forest", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "northern_desert_1", "nome": "Northern Desert 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVNE": 2}, "chao": {"Centro": 3}}}, {"id": "northern_desert_2", "nome": "Northern Desert 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVNE": 2}, "chao": {"Centro": 3}}}, {"id": "northern_range_1", "nome": "Northern Range 1", "var": {"parede": {"Centro": 3, "N": 3, "DobraVNO": 2, "DobraVNE": 2, "DobraHNO": 2, "DobraHNE": 3}, "chao": {"Centro": 2}}}, {"id": "northern_range_2", "nome": "Northern Range 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSE": 2, "QNE": 3, "QNO": 3, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 2}}}, {"id": "northwind_field", "nome": "Northwind Field", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QNE": 2}, "chao": {"Centro": 2}}}, {"id": "pitfall_valley_1", "nome": "Pitfall Valley 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "FinaV": 2}, "chao": {"Centro": 3}}}, {"id": "poison_maze", "nome": "Poison Maze", "var": {"parede": {"L": 2, "Centro": 2, "O": 2, "N": 2, "QSE": 2, "QSO": 2, "QNE": 2, "QNO": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2}}}, {"id": "purity_forest_2", "nome": "Purity Forest 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSO": 2, "QNE": 3, "QNO": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "purity_forest_4", "nome": "Purity Forest 4", "var": {"parede": {"SE": 2, "S": 3, "SO": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "FinaH": 2, "PontaEsq": 2, "DobraVSE": 2}, "chao": {"Centro": 2}}}, {"id": "purity_forest_6", "nome": "Purity Forest 6", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSO": 2, "QNE": 2, "FinaH": 3, "FinaV": 3, "Pilar": 2}, "chao": {"Centro": 3}}}, {"id": "purity_forest_7", "nome": "Purity Forest 7", "var": {"parede": {"L": 2, "Centro": 3, "O": 2, "N": 2, "QNO": 3}, "chao": {"Centro": 3}}}, {"id": "purity_forest_8", "nome": "Purity Forest 8", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 3, "DobraVSE": 2}, "chao": {"Centro": 3}}}, {"id": "purity_forest_9", "nome": "Purity Forest 9", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSO": 2, "QNE": 2, "QNO": 2}, "chao": {"Centro": 3}}}, {"id": "quicksand_cave", "nome": "Quicksand Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "quicksand_pit", "nome": "Quicksand Pit", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "quicksand_unused", "nome": "Quicksand Unused", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "rescue_team_maze", "nome": "Rescue Team Maze", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2}, "chao": {"Centro": 3}}}, {"id": "rock_aegis_cave", "nome": "Rock Aegis Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "rock_maze", "nome": "Rock Maze", "var": {"parede": {"SE": 2, "Centro": 2, "NE": 3, "N": 3, "NO": 2, "FinaH": 2, "Pilar": 2, "PontaEsq": 2, "PontaDir": 2}, "chao": {"Centro": 2}}}, {"id": "rock_path_rb", "nome": "Rock Path RB", "var": {"parede": {"Centro": 3, "N": 3, "DobraVNO": 2, "DobraVNE": 2, "DobraHNO": 2, "DobraHNE": 3}, "chao": {"Centro": 2}}}, {"id": "rock_path_tds", "nome": "Rock Path TDS", "var": {"parede": {"SE": 2, "S": 3, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2, "FinaH": 2, "PontaBaixo": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "sealed_ruin", "nome": "Sealed Ruin", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "side_path", "nome": "Side Path", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "silent_chasm", "nome": "Silent Chasm", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "FinaH": 3, "FinaV": 3, "PontaBaixo": 2, "PontaCima": 2, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "silver_trench_3", "nome": "Silver Trench 3", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {}}}, {"id": "sky_peak_4th_pass", "nome": "Sky Peak 4th Pass", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "FinaH": 2, "PontaEsq": 2}, "chao": {"Centro": 3}}}, {"id": "sky_peak_7th_pass", "nome": "Sky Peak 7th Pass", "var": {"parede": {"L": 3, "Centro": 3, "O": 3, "N": 3, "FinaH": 3, "FinaV": 2}, "chao": {"Centro": 3}}}, {"id": "sky_peak_summit_pass", "nome": "Sky Peak Summit Pass", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2}, "chao": {"Centro": 3}}}, {"id": "sky_ruins", "nome": "Sky Ruins", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2, "QNE": 2}, "chao": {"Centro": 3}}}, {"id": "sky_ruins_area", "nome": "Sky Ruins Area", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "sky_tower", "nome": "Sky Tower", "var": {"parede": {"S": 3, "L": 2, "Centro": 3, "O": 2, "N": 2, "QSO": 3, "QNE": 2, "FinaH": 2, "FinaV": 2, "PontaBaixo": 2, "PontaDir": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"SE": 2, "S": 2, "SO": 3, "L": 2, "Centro": 2, "O": 2, "NE": 2, "N": 2, "NO": 2}}}, {"id": "snow_path", "nome": "Snow Path", "var": {"parede": {"Centro": 3, "N": 3, "QSE": 3, "QSO": 2, "QNE": 3, "QNO": 3}, "chao": {"Centro": 2}}}, {"id": "solar_cave_1", "nome": "Solar Cave 1", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2, "FinaH": 2, "FinaV": 2, "Pilar": 2, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 2, "PontaDir": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "southern_cavern_1", "nome": "Southern Cavern 1", "var": {"parede": {}, "chao": {"Centro": 3}}}, {"id": "southern_cavern_2", "nome": "Southern Cavern 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2}, "chao": {"Centro": 3}}}, {"id": "southern_jungle", "nome": "Southern Jungle", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "spacial_cliffs", "nome": "Spacial Cliffs", "var": {"parede": {"SE": 3, "S": 2, "SO": 2, "L": 3, "Centro": 3, "O": 2, "NE": 3, "N": 3, "NO": 3, "FinaH": 2, "FinaV": 2, "Pilar": 3, "PontaBaixo": 2, "PontaEsq": 3, "PontaCima": 3}, "chao": {"Centro": 3}}}, {"id": "spacial_rift_1", "nome": "Spacial Rift 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "FinaV": 2, "PontaBaixo": 2}, "chao": {"Centro": 3}}}, {"id": "spacial_rift_2", "nome": "Spacial Rift 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2}, "chao": {"Centro": 3}}}, {"id": "steam_cave", "nome": "Steam Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "PontaBaixo": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "steel_aegis_cave", "nome": "Steel Aegis Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "stormy_sea_1", "nome": "Stormy Sea 1", "var": {"parede": {"S": 2, "L": 3, "Centro": 3, "O": 2, "N": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {}}}, {"id": "stormy_sea_2", "nome": "Stormy Sea 2", "var": {"parede": {"S": 2, "L": 3, "Centro": 3, "O": 2, "N": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {}}}, {"id": "surrounded_sea", "nome": "Surrounded Sea", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {}}}, {"id": "temporal_spire", "nome": "Temporal Spire", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "temporal_tower", "nome": "Temporal Tower", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "temporal_unused", "nome": "Temporal Unused", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "test_dungeon", "nome": "Test Dungeon", "var": {"parede": {}, "chao": {}}}, {"id": "the_nightmare", "nome": "The Nightmare", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "thunderwave_cave", "nome": "Thunderwave Cave", "var": {"parede": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 3, "NO": 2, "QNE": 2, "QNO": 2, "FinaH": 2, "FinaV": 2, "Pilar": 2, "PontaBaixo": 2, "PontaEsq": 2, "PontaCima": 2, "PontaDir": 2, "DobraVSO": 2, "DobraVNE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 3}}}, {"id": "tiny_meadow", "nome": "Tiny Meadow", "var": {"parede": {"L": 2, "Centro": 3, "O": 2, "N": 3}, "chao": {"Centro": 3}}}, {"id": "tiny_woods", "nome": "Tiny Woods", "var": {"parede": {"SO": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "FinaH": 3, "FinaV": 2, "PontaBaixo": 2, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 2, "O": 2, "NE": 2, "N": 2, "NO": 2, "BCima": 2, "BDir": 2, "BEsq": 2, "BBaixo": 2}}}, {"id": "treeshroud_forest_1", "nome": "Treeshroud Forest 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2}, "chao": {"Centro": 3}}}, {"id": "treeshroud_forest_2", "nome": "Treeshroud Forest 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "DobraVSO": 2}, "chao": {"Centro": 3}}}, {"id": "unused_brine_cave", "nome": "Unused Brine Cave", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "unused_steam_cave", "nome": "Unused Steam Cave", "var": {"parede": {"S": 3, "SO": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "FinaH": 2, "PontaBaixo": 2, "PontaEsq": 2}, "chao": {"Centro": 3}}}, {"id": "unused_waterfall_pond", "nome": "Unused Waterfall Pond", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "NO": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 2, "FinaV": 2, "PontaBaixo": 2, "PontaCima": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "uproar_forest", "nome": "Uproar Forest", "var": {"parede": {"S": 2, "L": 3, "Centro": 3, "O": 2, "N": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"Centro": 2}}}, {"id": "vast_ice_mountain", "nome": "Vast Ice Mountain", "var": {"parede": {"SE": 2, "S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "FinaV": 2, "DobraVNO": 2}, "chao": {"Centro": 3}}}, {"id": "vast_ice_mountain_peak", "nome": "Vast Ice Mountain Peak", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "NE": 2, "N": 3, "NO": 2, "PontaEsq": 2}, "chao": {"Centro": 3}}}, {"id": "water_maze", "nome": "Water Maze", "var": {"parede": {"L": 2, "Centro": 2, "O": 2, "N": 2, "QSE": 2, "QSO": 2, "QNE": 2, "QNO": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraVNE": 2, "DobraVSE": 2, "DobraHNO": 2, "DobraHNE": 2}, "chao": {"SE": 2, "S": 2, "SO": 2, "L": 2, "Centro": 3, "O": 2, "NE": 2, "N": 2, "NO": 2}}}, {"id": "waterfall_cave", "nome": "Waterfall Cave", "var": {"parede": {"S": 3, "SO": 2, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "waterfall_pond", "nome": "Waterfall Pond", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 3, "NO": 2, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 2, "FinaV": 2, "PontaBaixo": 2, "PontaCima": 2, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "western_cave_1", "nome": "Western Cave 1", "var": {"parede": {"L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "FinaV": 2, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraHNO": 2, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "western_cave_2", "nome": "Western Cave 2", "var": {"parede": {"L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "FinaV": 2, "PontaBaixo": 2, "DobraVSO": 2, "DobraVNO": 2, "DobraHNO": 2, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "wish_cave_1", "nome": "Wish Cave 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "wish_cave_2", "nome": "Wish Cave 2", "var": {"parede": {"S": 2, "L": 2, "Centro": 3, "O": 2, "N": 2}, "chao": {"Centro": 3}}}, {"id": "world_abyss_2", "nome": "World Abyss 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "wyvern_hill", "nome": "Wyvern Hill", "var": {"parede": {"L": 3, "Centro": 3, "O": 3, "N": 3, "QSE": 3, "QSO": 3, "QNE": 3, "QNO": 3, "FinaH": 3, "FinaV": 3, "DobraVSO": 3, "DobraVNO": 3, "DobraVNE": 3, "DobraVSE": 3, "DobraHNO": 3, "DobraHNE": 3}, "chao": {"Centro": 3}}}, {"id": "zero_isle_east_3", "nome": "Zero Isle East 3", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 2}, "chao": {"Centro": 3}}}, {"id": "zero_isle_east_4", "nome": "Zero Isle East 4", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3}, "chao": {"Centro": 3}}}, {"id": "zero_isle_south_1", "nome": "Zero Isle South 1", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "PontaBaixo": 2, "PontaDir": 2}, "chao": {"Centro": 3}}}, {"id": "zero_isle_south_2", "nome": "Zero Isle South 2", "var": {"parede": {"S": 3, "L": 3, "Centro": 3, "O": 3, "N": 3, "NO": 2, "PontaBaixo": 2}, "chao": {"Centro": 3}}}];
+// Mock 16x12: sala A (topo esq.) → corredor vertical → sala B (meio, larga);
+// abaixo, sala D → corredor horizontal → sala C. Os 4 cantos de sala produzem
+// as quinas QSE/QSO/QNO/QNE; as 4 conexões de corredor produzem BB/BCima/BDir/BEsq.
+const MOCK = [
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1],
+ [1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,1,1,1,1,0,0,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+// Mock2 16x8 — o caso do bug do usuário: parede de 1 SQM de espessura.
+// Sala em cima (rows 1-4), parede fina horizontal (row 5, FinaH), corredor
+// abaixo (row 6); pilar isolado (4,3) e parede fina vertical (11,3)-(11,4)
+// com PontaBaixo no topo (11,3). A junção (11,5) = máscara 0x0E, fora da
+// tabela → Centro (= default canônico TilexFF do GetTileVariants).
+const MOCK2 = [
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,1,0,0,0,0,0,0,1,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+const POS = {SE:[0,0],S:[1,0],SO:[2,0],L:[0,1],Centro:[1,1],O:[2,1],NE:[0,2],N:[1,2],NO:[2,2]};
+const POSQ = {QSE:[3,0],QSO:[4,0],QNE:[3,1],QNO:[4,1]};      // quinas de parede
+const POSB = {BCima:[3,0],BDir:[4,0],BEsq:[3,1],BBaixo:[4,1]}; // bocas de corredor (chão)
+// 13 papéis de parede fina/ponta/junção — fileiras 2-5 do bloco de parede
+// (idem dict tilesParedes do dungeon.js e POS_RARAS do gerar_temas.py).
+const POSR = {FinaH:[3,2],FinaV:[4,2],Pilar:[0,3],PontaBaixo:[1,3],PontaEsq:[2,3],
+ PontaCima:[3,3],PontaDir:[4,3],DobraVSO:[0,4],DobraVNO:[1,4],
+ DobraVNE:[2,4],DobraVSE:[3,4],DobraHNO:[4,4],DobraHNE:[0,5]};
+// Tabela máscara→papel (26 papéis). Bits (AutoTileAdjacent): 0x01=Baixo
+// 0x02=Esq 0x04=Cima 0x08=Dir 0x10=SO 0x20=NO 0x40=NE 0x80=SE — bit LIGADO
+// = vizinho é do MESMO terreno (parede; fora do mapa = parede). Máscara fora
+// da tabela → Centro (default canônico TilexFF do GetTileVariants).
+const PAPEL_PAREDE = {0xFF:'Centro',0x6E:'N',0x9B:'S',0xCD:'L',0x37:'O',
+ 0x26:'NO',0x4C:'NE',0x13:'SO',0x89:'SE',
+ 0xDF:'QNO',0xBF:'QNE',0xEF:'QSO',0x7F:'QSE',
+ 0x00:'Pilar',0x01:'PontaBaixo',0x02:'PontaEsq',0x04:'PontaCima',0x08:'PontaDir',
+ 0x05:'FinaV',0x0A:'FinaH',
+ 0x17:'DobraVSO',0x27:'DobraVNO',0x4D:'DobraVNE',0x8D:'DobraVSE',
+ 0x2E:'DobraHNO',0x4E:'DobraHNE'};
+const XB=9,YB=163,PITCH=25,SALTO_P=75,SALTO_C=300;
+function ehChao(m,x,y){return y>=0&&y<m.length&&x>=0&&x<m[0].length&&m[y][x]===0;}
+// Máscara canônica da camada de parede (MapLayer.CalculateAutotiles): bit
+// LIGADO = vizinho é do MESMO terreno; fora do mapa = parede. Diagonal só
+// conta quando os 2 cardeais adjacentes E a diagonal são do mesmo terreno.
+function mascaraParede(m,x,y){
+ const p=(xx,yy)=>!ehChao(m,xx,yy);
+ let k=0;
+ if(p(x,y+1))k|=0x01;
+ if(p(x-1,y))k|=0x02;
+ if(p(x,y-1))k|=0x04;
+ if(p(x+1,y))k|=0x08;
+ if((k&0x03)===0x03&&p(x-1,y+1))k|=0x10;
+ if((k&0x06)===0x06&&p(x-1,y-1))k|=0x20;
+ if((k&0x0C)===0x0C&&p(x+1,y-1))k|=0x40;
+ if((k&0x09)===0x09&&p(x+1,y+1))k|=0x80;
+ return k;
+}
+function chaveParede(m,x,y){return PAPEL_PAREDE[mascaraParede(m,x,y)]||'Centro';}
+function chaveChao(m,x,y){
+ const pC=!ehChao(m,x,y-1),pB=!ehChao(m,x,y+1),pE=!ehChao(m,x-1,y),pD=!ehChao(m,x+1,y);
+ if(pC&&pE&&!pB&&!pD)return"NO"; if(pC&&pD&&!pB&&!pE)return"NE";
+ if(pB&&pE&&!pC&&!pD)return"SO"; if(pB&&pD&&!pC&&!pE)return"SE";
+ if(pC&&!pB)return"S"; if(pB&&!pC)return"N"; if(pE&&!pD)return"L"; if(pD&&!pE)return"O";
+ // Boca de corredor: os 4 cardeais são chão (máscara 0x9F/6F/CF/3F — nunca
+ // 0x05/0x0A de corredor 1-largura) + exatamente o par de diagonais parede do
+ // mesmo lado (as "bochechas" da boca). Casos raros fora disso → Centro
+ // (= default canônico TilexFF).
+ const pNO=!ehChao(m,x-1,y-1),pNE=!ehChao(m,x+1,y-1),pSO=!ehChao(m,x-1,y+1),pSE=!ehChao(m,x+1,y+1);
+ if(!pC&&!pB&&!pE&&!pD){
+  if(pNO&&pNE&&!pSO&&!pSE)return"BCima";
+  if(pSO&&pSE&&!pNO&&!pNE)return"BBaixo";
+  if(pNO&&pSO&&!pNE&&!pSE)return"BEsq";
+  if(pNE&&pSE&&!pNO&&!pSO)return"BDir";
+ }
+ return"Centro";
+}
+// ReNoise canônico (RogueElements Rand/Noise/ReNoise.cs — murmur3 x64 128),
+// port JS BigInt bit-a-bit validado contra tools/ref_renoise.py. No jogo a
+// seed é a FirstSeed do andar; na prévia, uma seed fixa p/ reproducibilidade.
+const M64=(1n<<64n)-1n;
+const rotl64=(v,k)=>((v<<k)|(v>>(64n-k)))&M64;
+const fmix64=k=>{k^=k>>33n;k=(k*0xFF51AFD7ED558CCDn)&M64;k^=k>>33n;k=(k*0xC4CEB9FE1A85EC53n)&M64;k^=k>>33n;return k;};
+const bswap64=v=>{let r=0n;for(let i=0n;i<8n;i++)r|=((v>>(i*8n))&0xFFn)<<(56n-i*8n);return r;};
+function renoiseGet2D(seed,x,y){
+ const C1=0x87C37B91114253D5n,C2=0x4CF5AD432745937Fn;
+ const k1=bswap64(BigInt.asUintN(64,BigInt(x)));
+ const k2=bswap64(BigInt.asUintN(64,BigInt(y)));
+ let h1=seed&M64,h2=seed&M64;
+ let a1=(k1*C1)&M64;a1=(rotl64(a1,31n)*C2)&M64;h1^=a1;
+ h1=(((rotl64(h1,27n)+h2)&M64)*5n+0x52DCE729n)&M64;
+ let a2=(k2*C2)&M64;a2=(rotl64(a2,33n)*C1)&M64;h2^=a2;
+ h2=(((rotl64(h2,31n)+h1)&M64)*5n+0x38495AB5n)&M64;
+ h1^=16n;h2^=16n;
+ h1=(h1+h2)&M64;h2=(h2+h1)&M64;
+ h1=fmix64(h1);h2=fmix64(h2);
+ h1=(h1+h2)&M64;h2=(h2+h1)&M64;
+ return h1;
+}
+const SEED_PREVIA=20261110n;
+// AutoTileBase.SelectTileVariant canônico: cada variante é metade tão
+// provável quanto a anterior (50/25/25 para count=3; bit 1 encerra o loop).
+function varianteDe(x,y,n){
+ if(n<2)return 0;
+ let r=renoiseGet2D(SEED_PREVIA,x,y),v=0;
+ for(let i=0;i<n-1;i++){
+  if(r%2n===0n){v++;r>>=1n;}
+  else break;
+ }
+ return v;
+}
+// Nº de variantes do papel no tema (manifesto "var"; só papéis com n>=2 —
+// ausente = 1). _legado não tem "var" (V1/V2 ficam vazias no sheet).
+function nVariantes(t,tipo,papel){return (t.var&&t.var[tipo]&&t.var[tipo][papel])||1;}
+function src(papel,tipo,v){const c=POS[papel]||POSQ[papel]||POSB[papel]||POSR[papel];return [XB+c[0]*PITCH+(tipo==='parede'?SALTO_P:SALTO_C),YB+(c[1]+6*v)*PITCH];}
+function desenhaMock(img,t,canvas,mock){
+ const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+ for(let y=0;y<mock.length;y++)for(let x=0;x<mock[0].length;x++){
+  if(mock[y][x]===0){const papel=chaveChao(mock,x,y);const s=src(papel,'chao',varianteDe(x,y,nVariantes(t,'chao',papel)));ctx.drawImage(img,s[0],s[1],24,24,x*24,y*24,24,24);}
+  else{const papel=chaveParede(mock,x,y);const s=src(papel,'parede',varianteDe(x,y,nVariantes(t,'parede',papel)));ctx.drawImage(img,s[0],s[1],24,24,x*24,y*24,24,24);}
+ }
+}
+const grade=document.getElementById('grade');
+let ok=0,falha=0;
+function atualiza(){document.getElementById('status').textContent='carregados '+ok+'/'+TEMAS.length+' | falhas '+falha;}
+TEMAS.forEach(function(t){
+ const card=document.createElement('div');card.className='card';
+ const h=document.createElement('h2');
+ h.innerHTML=t.nome+' <span class="id">('+t.id+')</span>';
+ card.appendChild(h);
+ const mock=document.createElement('canvas');mock.width=384;mock.height=288;
+ mock.style.width='384px';mock.style.height='288px';
+ card.appendChild(mock);
+ const mock2=document.createElement('canvas');mock2.width=384;mock2.height=192;
+ mock2.style.width='384px';mock2.style.height='192px';
+ card.appendChild(mock2);
+ const blocos=document.createElement('div');blocos.className='blocos';
+ card.appendChild(blocos);
+ grade.appendChild(card);
+ const img=new Image();
+ img.onload=function(){
+  desenhaMock(img,t,mock,MOCK);
+  desenhaMock(img,t,mock2,MOCK2);
+  [[SALTO_P,0,149,'paredes base (3x3 + quinas + finas)'],
+   [SALTO_P,150,149,'paredes variante V1 (fileira +6)'],
+   [SALTO_P,300,149,'paredes variante V2 (fileira +12)'],
+   [SALTO_C,0,74,'chao base (3x3 + bocas)'],
+   [SALTO_C,150,74,'chao variante V1 (fileira +6)'],
+   [SALTO_C,300,74,'chao variante V2 (fileira +12)']].forEach(function(b){
+   const wrap=document.createElement('div');
+   const cv=document.createElement('canvas');cv.width=124;cv.height=b[2];
+   cv.style.width='248px';cv.style.height=(b[2]*2)+'px';
+   const c2=cv.getContext('2d');c2.imageSmoothingEnabled=false;
+   c2.drawImage(img,XB+b[0],YB+b[1],124,b[2],0,0,124,b[2]);
+   wrap.appendChild(cv);
+   const leg=document.createElement('div');leg.textContent=b[3];
+   wrap.appendChild(leg);
+   blocos.appendChild(wrap);
+  });
+  ok++;atualiza();
+ };
+ img.onerror=function(){
+  const p=document.createElement('p');p.style.color='#f88';
+  p.textContent='ERRO ao carregar '+t.id+'.png';
+  card.appendChild(p);falha++;atualiza();
+ };
+ img.src='../assets/tiles/temas/'+t.id+'.png';
+});
+atualiza();
+</script>
+</body>
+</html>

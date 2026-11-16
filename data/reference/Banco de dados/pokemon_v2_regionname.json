@@ -1,0 +1,482 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "region_id": 1,
+        "name": "カントー"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "region_id": 1,
+        "name": "관동"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "region_id": 1,
+        "name": "關都"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "region_id": 1,
+        "name": "Kanto"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "region_id": 1,
+        "name": "Kanto"
+    },
+    {
+        "id": 6,
+        "language_id": 8,
+        "region_id": 1,
+        "name": "Kanto"
+    },
+    {
+        "id": 7,
+        "language_id": 9,
+        "region_id": 1,
+        "name": "Kanto"
+    },
+    {
+        "id": 8,
+        "language_id": 12,
+        "region_id": 1,
+        "name": "关都"
+    },
+    {
+        "id": 9,
+        "language_id": 1,
+        "region_id": 2,
+        "name": "ジョウト"
+    },
+    {
+        "id": 10,
+        "language_id": 3,
+        "region_id": 2,
+        "name": "성도"
+    },
+    {
+        "id": 11,
+        "language_id": 4,
+        "region_id": 2,
+        "name": "城都"
+    },
+    {
+        "id": 12,
+        "language_id": 5,
+        "region_id": 2,
+        "name": "Johto"
+    },
+    {
+        "id": 13,
+        "language_id": 6,
+        "region_id": 2,
+        "name": "Johto"
+    },
+    {
+        "id": 14,
+        "language_id": 8,
+        "region_id": 2,
+        "name": "Johto"
+    },
+    {
+        "id": 15,
+        "language_id": 9,
+        "region_id": 2,
+        "name": "Johto"
+    },
+    {
+        "id": 16,
+        "language_id": 12,
+        "region_id": 2,
+        "name": "城都"
+    },
+    {
+        "id": 17,
+        "language_id": 1,
+        "region_id": 3,
+        "name": "ホウエン"
+    },
+    {
+        "id": 18,
+        "language_id": 3,
+        "region_id": 3,
+        "name": "호연"
+    },
+    {
+        "id": 19,
+        "language_id": 4,
+        "region_id": 3,
+        "name": "豐緣"
+    },
+    {
+        "id": 20,
+        "language_id": 5,
+        "region_id": 3,
+        "name": "Hoenn"
+    },
+    {
+        "id": 21,
+        "language_id": 6,
+        "region_id": 3,
+        "name": "Hoenn"
+    },
+    {
+        "id": 22,
+        "language_id": 8,
+        "region_id": 3,
+        "name": "Hoenn"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "region_id": 3,
+        "name": "Hoenn"
+    },
+    {
+        "id": 24,
+        "language_id": 12,
+        "region_id": 3,
+        "name": "丰缘"
+    },
+    {
+        "id": 25,
+        "language_id": 1,
+        "region_id": 4,
+        "name": "シンオウ"
+    },
+    {
+        "id": 26,
+        "language_id": 3,
+        "region_id": 4,
+        "name": "신오"
+    },
+    {
+        "id": 27,
+        "language_id": 4,
+        "region_id": 4,
+        "name": "神奧"
+    },
+    {
+        "id": 28,
+        "language_id": 5,
+        "region_id": 4,
+        "name": "Sinnoh"
+    },
+    {
+        "id": 29,
+        "language_id": 6,
+        "region_id": 4,
+        "name": "Sinnoh"
+    },
+    {
+        "id": 30,
+        "language_id": 8,
+        "region_id": 4,
+        "name": "Sinnoh"
+    },
+    {
+        "id": 31,
+        "language_id": 9,
+        "region_id": 4,
+        "name": "Sinnoh"
+    },
+    {
+        "id": 32,
+        "language_id": 12,
+        "region_id": 4,
+        "name": "神奥"
+    },
+    {
+        "id": 33,
+        "language_id": 1,
+        "region_id": 5,
+        "name": "イッシュ"
+    },
+    {
+        "id": 34,
+        "language_id": 3,
+        "region_id": 5,
+        "name": "하나"
+    },
+    {
+        "id": 35,
+        "language_id": 4,
+        "region_id": 5,
+        "name": "合眾"
+    },
+    {
+        "id": 36,
+        "language_id": 5,
+        "region_id": 5,
+        "name": "Unys"
+    },
+    {
+        "id": 37,
+        "language_id": 6,
+        "region_id": 5,
+        "name": "Einall"
+    },
+    {
+        "id": 38,
+        "language_id": 8,
+        "region_id": 5,
+        "name": "Unima"
+    },
+    {
+        "id": 39,
+        "language_id": 9,
+        "region_id": 5,
+        "name": "Unova"
+    },
+    {
+        "id": 40,
+        "language_id": 12,
+        "region_id": 5,
+        "name": "合众"
+    },
+    {
+        "id": 41,
+        "language_id": 1,
+        "region_id": 6,
+        "name": "カロス"
+    },
+    {
+        "id": 42,
+        "language_id": 3,
+        "region_id": 6,
+        "name": "칼로스"
+    },
+    {
+        "id": 43,
+        "language_id": 4,
+        "region_id": 6,
+        "name": "卡洛斯"
+    },
+    {
+        "id": 44,
+        "language_id": 5,
+        "region_id": 6,
+        "name": "Kalos"
+    },
+    {
+        "id": 45,
+        "language_id": 6,
+        "region_id": 6,
+        "name": "Kalos"
+    },
+    {
+        "id": 46,
+        "language_id": 8,
+        "region_id": 6,
+        "name": "Kalos"
+    },
+    {
+        "id": 47,
+        "language_id": 9,
+        "region_id": 6,
+        "name": "Kalos"
+    },
+    {
+        "id": 48,
+        "language_id": 12,
+        "region_id": 6,
+        "name": "卡洛斯"
+    },
+    {
+        "id": 49,
+        "language_id": 1,
+        "region_id": 7,
+        "name": "アローラ"
+    },
+    {
+        "id": 50,
+        "language_id": 3,
+        "region_id": 7,
+        "name": "알로라"
+    },
+    {
+        "id": 51,
+        "language_id": 4,
+        "region_id": 7,
+        "name": "阿羅拉"
+    },
+    {
+        "id": 52,
+        "language_id": 5,
+        "region_id": 7,
+        "name": "Alola"
+    },
+    {
+        "id": 53,
+        "language_id": 6,
+        "region_id": 7,
+        "name": "Alola"
+    },
+    {
+        "id": 54,
+        "language_id": 8,
+        "region_id": 7,
+        "name": "Alola"
+    },
+    {
+        "id": 55,
+        "language_id": 9,
+        "region_id": 7,
+        "name": "Alola"
+    },
+    {
+        "id": 56,
+        "language_id": 12,
+        "region_id": 7,
+        "name": "阿罗拉"
+    },
+    {
+        "id": 57,
+        "language_id": 1,
+        "region_id": 8,
+        "name": "ガラル"
+    },
+    {
+        "id": 58,
+        "language_id": 3,
+        "region_id": 8,
+        "name": "가라르"
+    },
+    {
+        "id": 59,
+        "language_id": 4,
+        "region_id": 8,
+        "name": "伽勒爾"
+    },
+    {
+        "id": 60,
+        "language_id": 5,
+        "region_id": 8,
+        "name": "Galar"
+    },
+    {
+        "id": 61,
+        "language_id": 6,
+        "region_id": 8,
+        "name": "Galar"
+    },
+    {
+        "id": 62,
+        "language_id": 8,
+        "region_id": 8,
+        "name": "Galar"
+    },
+    {
+        "id": 63,
+        "language_id": 9,
+        "region_id": 8,
+        "name": "Galar"
+    },
+    {
+        "id": 64,
+        "language_id": 12,
+        "region_id": 8,
+        "name": "伽勒尔"
+    },
+    {
+        "id": 65,
+        "language_id": 1,
+        "region_id": 9,
+        "name": "ヒスイ"
+    },
+    {
+        "id": 66,
+        "language_id": 3,
+        "region_id": 9,
+        "name": "히스이"
+    },
+    {
+        "id": 67,
+        "language_id": 4,
+        "region_id": 9,
+        "name": "洗翠"
+    },
+    {
+        "id": 68,
+        "language_id": 5,
+        "region_id": 9,
+        "name": "Hisui"
+    },
+    {
+        "id": 69,
+        "language_id": 6,
+        "region_id": 9,
+        "name": "Hisui"
+    },
+    {
+        "id": 70,
+        "language_id": 8,
+        "region_id": 9,
+        "name": "Hisui"
+    },
+    {
+        "id": 71,
+        "language_id": 9,
+        "region_id": 9,
+        "name": "Hisui"
+    },
+    {
+        "id": 72,
+        "language_id": 12,
+        "region_id": 9,
+        "name": "洗翠"
+    },
+    {
+        "id": 73,
+        "language_id": 1,
+        "region_id": 10,
+        "name": "パルデア"
+    },
+    {
+        "id": 74,
+        "language_id": 3,
+        "region_id": 10,
+        "name": "팔데아"
+    },
+    {
+        "id": 75,
+        "language_id": 4,
+        "region_id": 10,
+        "name": "帕底亞"
+    },
+    {
+        "id": 76,
+        "language_id": 5,
+        "region_id": 10,
+        "name": "Paldea"
+    },
+    {
+        "id": 77,
+        "language_id": 6,
+        "region_id": 10,
+        "name": "Paldea"
+    },
+    {
+        "id": 78,
+        "language_id": 8,
+        "region_id": 10,
+        "name": "Paldea"
+    },
+    {
+        "id": 79,
+        "language_id": 9,
+        "region_id": 10,
+        "name": "Paldea"
+    },
+    {
+        "id": 80,
+        "language_id": 12,
+        "region_id": 10,
+        "name": "帕底亚"
+    }
+]

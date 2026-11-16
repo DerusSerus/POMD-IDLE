@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "name": "forest"
+    },
+    {
+        "id": 2,
+        "name": "field"
+    },
+    {
+        "id": 3,
+        "name": "mountain"
+    },
+    {
+        "id": 4,
+        "name": "pond"
+    },
+    {
+        "id": 5,
+        "name": "sea"
+    }
+]

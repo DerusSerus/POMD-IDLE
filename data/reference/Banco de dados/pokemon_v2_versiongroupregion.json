@@ -1,0 +1,142 @@
+[
+    {
+        "id": 1,
+        "region_id": 1,
+        "version_group_id": 1
+    },
+    {
+        "id": 2,
+        "region_id": 1,
+        "version_group_id": 2
+    },
+    {
+        "id": 3,
+        "region_id": 1,
+        "version_group_id": 3
+    },
+    {
+        "id": 4,
+        "region_id": 2,
+        "version_group_id": 3
+    },
+    {
+        "id": 5,
+        "region_id": 1,
+        "version_group_id": 4
+    },
+    {
+        "id": 6,
+        "region_id": 2,
+        "version_group_id": 4
+    },
+    {
+        "id": 7,
+        "region_id": 3,
+        "version_group_id": 5
+    },
+    {
+        "id": 8,
+        "region_id": 3,
+        "version_group_id": 6
+    },
+    {
+        "id": 9,
+        "region_id": 1,
+        "version_group_id": 7
+    },
+    {
+        "id": 10,
+        "region_id": 4,
+        "version_group_id": 8
+    },
+    {
+        "id": 11,
+        "region_id": 4,
+        "version_group_id": 9
+    },
+    {
+        "id": 12,
+        "region_id": 1,
+        "version_group_id": 10
+    },
+    {
+        "id": 13,
+        "region_id": 2,
+        "version_group_id": 10
+    },
+    {
+        "id": 14,
+        "region_id": 5,
+        "version_group_id": 11
+    },
+    {
+        "id": 15,
+        "region_id": 5,
+        "version_group_id": 14
+    },
+    {
+        "id": 16,
+        "region_id": 6,
+        "version_group_id": 15
+    },
+    {
+        "id": 17,
+        "region_id": 3,
+        "version_group_id": 16
+    },
+    {
+        "id": 18,
+        "region_id": 7,
+        "version_group_id": 17
+    },
+    {
+        "id": 19,
+        "region_id": 7,
+        "version_group_id": 18
+    },
+    {
+        "id": 20,
+        "region_id": 1,
+        "version_group_id": 19
+    },
+    {
+        "id": 21,
+        "region_id": 8,
+        "version_group_id": 20
+    },
+    {
+        "id": 22,
+        "region_id": 8,
+        "version_group_id": 21
+    },
+    {
+        "id": 23,
+        "region_id": 8,
+        "version_group_id": 22
+    },
+    {
+        "id": 24,
+        "region_id": 4,
+        "version_group_id": 23
+    },
+    {
+        "id": 25,
+        "region_id": 9,
+        "version_group_id": 24
+    },
+    {
+        "id": 26,
+        "region_id": 10,
+        "version_group_id": 25
+    },
+    {
+        "id": 27,
+        "region_id": 10,
+        "version_group_id": 26
+    },
+    {
+        "id": 28,
+        "region_id": 10,
+        "version_group_id": 27
+    }
+]

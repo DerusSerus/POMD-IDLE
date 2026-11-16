@@ -1,0 +1,50 @@
+{
+  "AGENTS.md": {
+    "mtime": 1794365896.7337596,
+    "seen": 1794536673.298556,
+    "ast_hash": "d3d5cd676c238ee992ac52d09b99feb9",
+    "semantic_hash": "d3d5cd676c238ee992ac52d09b99feb9"
+  },
+  "CHANGELOG.md": {
+    "mtime": 1794536352.594382,
+    "seen": 1794536673.298561,
+    "ast_hash": "7e719edfadcf20d84df90b541128645e",
+    "semantic_hash": "7e719edfadcf20d84df90b541128645e"
+  },
+  "EMOTICONS-OFFSETS-PMDO-2026-11-12.md": {
+    "mtime": 1794521952.609228,
+    "seen": 1794536673.2985635,
+    "ast_hash": "316778185db1c9fc40522a9ca2e447e7",
+    "semantic_hash": "316778185db1c9fc40522a9ca2e447e7"
+  },
+  "LEIA-ME.md": {
+    "mtime": 1791602637.758106,
+    "seen": 1794536673.2985651,
+    "ast_hash": "5d5402e1739b27e37bdb22582abf33c2",
+    "semantic_hash": "5d5402e1739b27e37bdb22582abf33c2"
+  },
+  "RELATORIO-SKILLS-2026-11-12.md": {
+    "mtime": 1794498227.3733923,
+    "seen": 1794536673.2985666,
+    "ast_hash": "8fe996190829e9b585cb0f146f9ca088",
+    "semantic_hash": "8fe996190829e9b585cb0f146f9ca088"
+  },
+  "RELATORIO-TESTES-2026-11-12.md": {
+    "mtime": 1794525203.7472987,
+    "seen": 1794536673.2985678,
+    "ast_hash": "3650f56c272960f8678c92c0aa2c3505",
+    "semantic_hash": "3650f56c272960f8678c92c0aa2c3505"
+  },
+  "RELATORIO-VISUAL-SKILLS-2026-11-12.md": {
+    "mtime": 1794512009.8308716,
+    "seen": 1794536673.298569,
+    "ast_hash": "9ece449a76ecbe9d0386d0244aca58e5",
+    "semantic_hash": "9ece449a76ecbe9d0386d0244aca58e5"
+  },
+  "ROADMAP.md": {
+    "mtime": 1794532815.6690702,
+    "seen": 1794536673.29857,
+    "ast_hash": "7ac14aa1dfe0b688eb34128b5442fac5",
+    "semantic_hash": "7ac14aa1dfe0b688eb34128b5442fac5"
+  }
+}

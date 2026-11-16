@@ -1,0 +1,54 @@
+[
+    {
+        "id": 1,
+        "name": "swarm"
+    },
+    {
+        "id": 2,
+        "name": "time"
+    },
+    {
+        "id": 3,
+        "name": "radar"
+    },
+    {
+        "id": 4,
+        "name": "slot2"
+    },
+    {
+        "id": 5,
+        "name": "radio"
+    },
+    {
+        "id": 6,
+        "name": "season"
+    },
+    {
+        "id": 7,
+        "name": "starter"
+    },
+    {
+        "id": 8,
+        "name": "tv-option"
+    },
+    {
+        "id": 9,
+        "name": "story-progress"
+    },
+    {
+        "id": 10,
+        "name": "other"
+    },
+    {
+        "id": 11,
+        "name": "item"
+    },
+    {
+        "id": 12,
+        "name": "weekday"
+    },
+    {
+        "id": 13,
+        "name": "first-party-pokemon"
+    }
+]

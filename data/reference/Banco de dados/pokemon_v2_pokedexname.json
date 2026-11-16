@@ -1,0 +1,362 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "pokedex_id": 1,
+        "name": "National"
+    },
+    {
+        "id": 2,
+        "language_id": 6,
+        "pokedex_id": 1,
+        "name": "National"
+    },
+    {
+        "id": 3,
+        "language_id": 7,
+        "pokedex_id": 1,
+        "name": "Nacional"
+    },
+    {
+        "id": 4,
+        "language_id": 9,
+        "pokedex_id": 1,
+        "name": "National"
+    },
+    {
+        "id": 5,
+        "language_id": 5,
+        "pokedex_id": 2,
+        "name": "Kanto"
+    },
+    {
+        "id": 6,
+        "language_id": 6,
+        "pokedex_id": 2,
+        "name": "Kanto"
+    },
+    {
+        "id": 7,
+        "language_id": 7,
+        "pokedex_id": 2,
+        "name": "Kanto"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "pokedex_id": 2,
+        "name": "Kanto"
+    },
+    {
+        "id": 9,
+        "language_id": 5,
+        "pokedex_id": 3,
+        "name": "Johto initial"
+    },
+    {
+        "id": 10,
+        "language_id": 6,
+        "pokedex_id": 3,
+        "name": "Original Johto"
+    },
+    {
+        "id": 11,
+        "language_id": 9,
+        "pokedex_id": 3,
+        "name": "Original Johto"
+    },
+    {
+        "id": 12,
+        "language_id": 5,
+        "pokedex_id": 4,
+        "name": "Hoenn initial"
+    },
+    {
+        "id": 13,
+        "language_id": 6,
+        "pokedex_id": 4,
+        "name": "Original Hoenn"
+    },
+    {
+        "id": 14,
+        "language_id": 9,
+        "pokedex_id": 4,
+        "name": "Original Hoenn"
+    },
+    {
+        "id": 15,
+        "language_id": 5,
+        "pokedex_id": 5,
+        "name": "Sinnoh initial"
+    },
+    {
+        "id": 16,
+        "language_id": 6,
+        "pokedex_id": 5,
+        "name": "Original Sinnoh"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "pokedex_id": 5,
+        "name": "Original Sinnoh"
+    },
+    {
+        "id": 18,
+        "language_id": 5,
+        "pokedex_id": 6,
+        "name": "Sinnoh étendu"
+    },
+    {
+        "id": 19,
+        "language_id": 6,
+        "pokedex_id": 6,
+        "name": "Erweitertes Sinnoh"
+    },
+    {
+        "id": 20,
+        "language_id": 9,
+        "pokedex_id": 6,
+        "name": "Extended Sinnoh"
+    },
+    {
+        "id": 21,
+        "language_id": 5,
+        "pokedex_id": 7,
+        "name": "Johto amélioré"
+    },
+    {
+        "id": 22,
+        "language_id": 6,
+        "pokedex_id": 7,
+        "name": "Aktualisiertes Johto"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "pokedex_id": 7,
+        "name": "Updated Johto"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "pokedex_id": 8,
+        "name": "Unys initial"
+    },
+    {
+        "id": 25,
+        "language_id": 6,
+        "pokedex_id": 8,
+        "name": "Original Einall"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "pokedex_id": 8,
+        "name": "Original Unova"
+    },
+    {
+        "id": 27,
+        "language_id": 5,
+        "pokedex_id": 9,
+        "name": "Unys amélioré"
+    },
+    {
+        "id": 28,
+        "language_id": 6,
+        "pokedex_id": 9,
+        "name": "Aktualisiertes Einall"
+    },
+    {
+        "id": 29,
+        "language_id": 9,
+        "pokedex_id": 9,
+        "name": "Updated Unova"
+    },
+    {
+        "id": 30,
+        "language_id": 5,
+        "pokedex_id": 11,
+        "name": "Galerie"
+    },
+    {
+        "id": 31,
+        "language_id": 6,
+        "pokedex_id": 11,
+        "name": "Gallerie"
+    },
+    {
+        "id": 32,
+        "language_id": 9,
+        "pokedex_id": 11,
+        "name": "Gallery"
+    },
+    {
+        "id": 33,
+        "language_id": 5,
+        "pokedex_id": 12,
+        "name": "Kalos : Centre"
+    },
+    {
+        "id": 34,
+        "language_id": 6,
+        "pokedex_id": 12,
+        "name": "Kalos-Zentral"
+    },
+    {
+        "id": 35,
+        "language_id": 9,
+        "pokedex_id": 12,
+        "name": "Central Kalos"
+    },
+    {
+        "id": 36,
+        "language_id": 5,
+        "pokedex_id": 13,
+        "name": "Kalos : Côtes"
+    },
+    {
+        "id": 37,
+        "language_id": 6,
+        "pokedex_id": 13,
+        "name": "Kalos-Küste"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "pokedex_id": 13,
+        "name": "Coastal Kalos"
+    },
+    {
+        "id": 39,
+        "language_id": 5,
+        "pokedex_id": 14,
+        "name": "Kalos : Monts"
+    },
+    {
+        "id": 40,
+        "language_id": 6,
+        "pokedex_id": 14,
+        "name": "Kalos-Gebirge"
+    },
+    {
+        "id": 41,
+        "language_id": 9,
+        "pokedex_id": 14,
+        "name": "Mountain Kalos"
+    },
+    {
+        "id": 42,
+        "language_id": 5,
+        "pokedex_id": 15,
+        "name": "Hoenn amélioré"
+    },
+    {
+        "id": 43,
+        "language_id": 6,
+        "pokedex_id": 15,
+        "name": "Neue Hoenn"
+    },
+    {
+        "id": 44,
+        "language_id": 9,
+        "pokedex_id": 15,
+        "name": "New Hoenn"
+    },
+    {
+        "id": 45,
+        "language_id": 9,
+        "pokedex_id": 16,
+        "name": "Original Alola"
+    },
+    {
+        "id": 46,
+        "language_id": 9,
+        "pokedex_id": 17,
+        "name": "Original Melemele"
+    },
+    {
+        "id": 47,
+        "language_id": 9,
+        "pokedex_id": 18,
+        "name": "Original Akala"
+    },
+    {
+        "id": 48,
+        "language_id": 9,
+        "pokedex_id": 19,
+        "name": "Original Ula'ula"
+    },
+    {
+        "id": 49,
+        "language_id": 9,
+        "pokedex_id": 20,
+        "name": "Original Poni"
+    },
+    {
+        "id": 50,
+        "language_id": 9,
+        "pokedex_id": 21,
+        "name": "Updated Alola"
+    },
+    {
+        "id": 51,
+        "language_id": 9,
+        "pokedex_id": 22,
+        "name": "Updated Melemele"
+    },
+    {
+        "id": 52,
+        "language_id": 9,
+        "pokedex_id": 23,
+        "name": "Updated Akala"
+    },
+    {
+        "id": 53,
+        "language_id": 9,
+        "pokedex_id": 24,
+        "name": "Updated Ula'ula"
+    },
+    {
+        "id": 54,
+        "language_id": 9,
+        "pokedex_id": 25,
+        "name": "Updated Poni"
+    },
+    {
+        "id": 55,
+        "language_id": 9,
+        "pokedex_id": 26,
+        "name": "Let’s Go Kanto"
+    },
+    {
+        "id": 56,
+        "language_id": 9,
+        "pokedex_id": 27,
+        "name": "Galar"
+    },
+    {
+        "id": 57,
+        "language_id": 9,
+        "pokedex_id": 28,
+        "name": "Isle of Armor"
+    },
+    {
+        "id": 58,
+        "language_id": 9,
+        "pokedex_id": 29,
+        "name": "Crown Tundra"
+    },
+    {
+        "id": 59,
+        "language_id": 9,
+        "pokedex_id": 30,
+        "name": "Hisui"
+    },
+    {
+        "id": 60,
+        "language_id": 9,
+        "pokedex_id": 31,
+        "name": "Paldea"
+    }
+]

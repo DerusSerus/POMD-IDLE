@@ -1,0 +1,671 @@
+// --- MOTOR DE AUTOTILING UNIVERSAL PROCEDURAL PMDO (DUNGEON MANAGER SEAMLESS) ---
+// --- + SISTEMA DE TEMAS DE TILESET POR ANDAR (B1F legado / B2F+ temas PMDO) ---
+// --- + VARIANTES DECORATIVAS CANÔNICAS (ReNoise/SelectTileVariant 50/25/25) ---
+//
+// Fontes canônicas (Regra 4 — RogueEssence/RogueElements no GitHub):
+// - MapLayer.cs :: CalculateAutotiles — bit LIGADO = vizinho é do MESMO
+// terreno (parede-vizinho-de-parede no layer de parede); fora do mapa =
+// mesmo terreno. Seed de variante do andar = rand.FirstSeed do mapa.
+// - AutoTileAdjacent.cs :: GetTileVariants — 48 máscaras no switch, default
+// → TilexFF (Centro). Bits: 0x01=Baixo 0x02=Esq 0x04=Cima 0x08=Dir,
+// 0x10=SO 0x20=NO 0x40=NE 0x80=SE (diagonal só conta com os 2 cardeais
+// E a diagonal do mesmo terreno).
+// - AutoTileBase.cs :: SelectTileVariant(ReNoise.Get2DUInt64(x,y), count)
+// — cada variante é metade tão provável quanto a anterior (50/25/25
+// para count=3; bit 1 encerra o loop).
+// - ReNoise.cs (RogueElements, submodule) — murmur3 x64 128; port BigInt
+// abaixo validado bit-a-bit contra tools/ref_renoise.py (vetores golden
+// no tools/test_temas.js).
+
+// ---------------------------------------------------------------------------
+// MURMUR3 X64 128 (ReNoise.Get2DUInt64 canônico) — port BigInt validado 8/8
+// vetores golden. Seeds de 64 bits EXIGEM BigInt (number perde precisão).
+// ---------------------------------------------------------------------------
+const RE_M64 = (1n << 64n) - 1n;
+const RE_rotl64 = (v, k) => ((v << k) | (v >> (64n - k))) & RE_M64;
+const RE_fmix64 = k => {
+ k ^= k >> 33n; k = (k * 0xFF51AFD7ED558CCDn) & RE_M64;
+ k ^= k >> 33n; k = (k * 0xC4CEB9FE1A85EC53n) & RE_M64;
+ k ^= k >> 33n; return k;
+};
+const RE_bswap64 = v => {
+ let r = 0n;
+ for (let i = 0n; i < 8n; i++) r |= ((v >> (i * 8n)) & 0xFFn) << (56n - i * 8n);
+ return r;
+};
+function renoiseGet2D(seed, x, y) {
+ const C1 = 0x87C37B91114253D5n, C2 = 0x4CF5AD432745937Fn;
+ const k1 = RE_bswap64(BigInt.asUintN(64, BigInt(x)));
+ const k2 = RE_bswap64(BigInt.asUintN(64, BigInt(y)));
+ let h1 = seed & RE_M64, h2 = seed & RE_M64;
+ let a1 = (k1 * C1) & RE_M64; a1 = (RE_rotl64(a1, 31n) * C2) & RE_M64; h1 ^= a1;
+ h1 = (((RE_rotl64(h1, 27n) + h2) & RE_M64) * 5n + 0x52DCE729n) & RE_M64;
+ let a2 = (k2 * C2) & RE_M64; a2 = (RE_rotl64(a2, 33n) * C1) & RE_M64; h2 ^= a2;
+ h2 = (((RE_rotl64(h2, 31n) + h1) & RE_M64) * 5n + 0x38495AB5n) & RE_M64;
+ h1 ^= 16n; h2 ^= 16n;
+ h1 = (h1 + h2) & RE_M64; h2 = (h2 + h1) & RE_M64;
+ h1 = RE_fmix64(h1); h2 = RE_fmix64(h2);
+ h1 = (h1 + h2) & RE_M64; h2 = (h2 + h1) & RE_M64;
+ return h1;
+}
+
+// Seed determinística do andar (equivalente funcional do rand.FirstSeed do
+// mapa canônico): FNV-1a 64-bit sobre a matriz gerada — o mesmo andar sempre
+// sorteia as mesmas variantes; um andar regenerado (matriz diferente) muda.
+function fnv1a64(matriz, largura, altura) {
+ let h = 0xCBF29CE484222325n;
+ for (let y = 0; y < altura; y++) {
+ const linha = matriz[y];
+ for (let x = 0; x < largura; x++) {
+ h ^= BigInt(linha[x]);
+ h = (h * 0x100000001B3n) & RE_M64;
+ }
+ }
+ return h;
+}
+
+// ---------------------------------------------------------------------------
+// TABELA MÁSCARA→PAPEL DA PAREDE (26 papéis — 100% das máscaras que ocorrem
+// nos mapas; espaço canônico completo = 48). Máscara fora da tabela → Centro
+// (default canônico TilexFF do AutoTileAdjacent.GetTileVariants).
+// ---------------------------------------------------------------------------
+const PAPEL_PAREDE_POR_MASCARA = {
+ 0xFF: "Centro", 0x6E: "N", 0x9B: "S", 0xCD: "L", 0x37: "O",
+ 0x26: "NO", 0x4C: "NE", 0x13: "SO", 0x89: "SE",
+ 0xDF: "QNO", 0xBF: "QNE", 0xEF: "QSO", 0x7F: "QSE",
+ 0x00: "Pilar", 0x01: "PontaBaixo", 0x02: "PontaEsq", 0x04: "PontaCima", 0x08: "PontaDir",
+ 0x05: "FinaV", 0x0A: "FinaH",
+ 0x17: "DobraVSO", 0x27: "DobraVNO", 0x4D: "DobraVNE", 0x8D: "DobraVSE",
+ 0x2E: "DobraHNO", 0x4E: "DobraHNE"
+};
+
+// Chaves que existem no bloco de CHÃO do mini-sheet (3x3 + bocas de corredor
+// nas colunas 3-4). Os 13 papéis de parede fina/ponta/junção SÓ existem no
+// bloco de parede — as células correspondentes do bloco de chão são vazias.
+const CHAVES_CHAO = new Set(["NO", "N", "NE", "O", "Centro", "L", "SO", "S", "SE",
+ "BCima", "BDir", "BEsq", "BBaixo"]);
+
+class DungeonManager {
+ constructor() {
+ this.colunasGrid = 42;
+ this.linhasGrid = 32;
+ this.tamanhoBloco = 24; // Mantém o tamanho do SQM físico nativo a 24px
+
+ this.tilesetCarregado = false;
+ this.imgTileset = new Image();
+
+ // Dimensões de corte dos tiles originais
+ this.tw = 24;
+ this.th = 24;
+
+ // =========================================================================
+ // MATRIZ DE CONFIGURAÇÃO 3X3 + COLUNAS 3-4 (QUINAS/BOCAS/FINAS) — AUTOTILING PMD
+ // =========================================================================
+ let yBase = 163;
+ let xBase = 9;
+
+ this.tilesParedes = {
+ "NO": { x: xBase + (2 * 25), y: yBase + (2 * 25) },
+ "N": { x: xBase + (1 * 25), y: yBase + (2 * 25) },
+ "NE": { x: xBase + (0 * 25), y: yBase + (2 * 25) },
+ "O": { x: xBase + (2 * 25), y: yBase + (1 * 25) },
+ "Centro": { x: xBase + (1 * 25), y: yBase + (1 * 25) },
+ "L": { x: xBase + (0 * 25), y: yBase + (1 * 25) },
+ "SO": { x: xBase + (2 * 25), y: yBase },
+ "S": { x: xBase + (1 * 25), y: yBase },
+ "SE": { x: xBase, y: yBase },
+ // Colunas 3-4 — QUINAS DE PAREDE (Tilex7F/BF/DF/EF canônicos):
+ // célula de parede diagonal ao canto da sala (4 cardeais parede +
+ // exatamente 1 diagonal chão). Segue o espelhamento do bloco 3x3:
+ // fileira 0 = papéis S-ish, fileira 1 = N-ish; coluna 3 = L-ish,
+ // coluna 4 = O-ish.
+ "QSE": { x: xBase + (3 * 25), y: yBase },
+ "QSO": { x: xBase + (4 * 25), y: yBase },
+ "QNE": { x: xBase + (3 * 25), y: yBase + (1 * 25) },
+ "QNO": { x: xBase + (4 * 25), y: yBase + (1 * 25) },
+ // Colunas 3-4 — BOCAS DE CORREDOR de chão (Tilex9F/6F/CF/3F):
+ // célula de chão na boca do corredor (4 cardeais chão + exatamente
+ // o par de diagonais parede do mesmo lado). Nomeada pelo lado onde
+ // o corredor conecta (BCima = corredor por cima).
+ "BCima": { x: xBase + (3 * 25), y: yBase },
+ "BDir": { x: xBase + (4 * 25), y: yBase },
+ "BEsq": { x: xBase + (3 * 25), y: yBase + (1 * 25) },
+ "BBaixo": { x: xBase + (4 * 25), y: yBase + (1 * 25) },
+ // -------------------------------------------------------------------------
+ // FILEIRAS 2-5 — PAREDES FINAS DE 1 SQM + PONTAS + JUNÇÕES (o bug do
+ // usuário: parede fina perto de corredor renderizava faces erradas).
+ // Máscaras derivadas do AutoTileAdjacent (bit = vizinho parede):
+ // Pilar=0x00 PontaBaixo=0x01 PontaEsq=0x02 PontaCima=0x04 PontaDir=0x08
+ // FinaV=0x05 (cima+baixo) FinaH=0x0A (esq+dir)
+ // DobraVSO=0x17 DobraVNO=0x27 DobraVNE=0x4D DobraVSE=0x8D (T vertical)
+ // DobraHNO=0x2E DobraHNE=0x4E (T horizontal)
+ // Junções com borda (0x3F/0x0E/0xCF) e máscaras fora da tabela →
+ // Centro (default canônico TilexFF). Idem POS_RARAS do gerador.
+ // -------------------------------------------------------------------------
+ "FinaH": { x: xBase + (3 * 25), y: yBase + (2 * 25) },
+ "FinaV": { x: xBase + (4 * 25), y: yBase + (2 * 25) },
+ "Pilar": { x: xBase, y: yBase + (3 * 25) },
+ "PontaBaixo": { x: xBase + (1 * 25), y: yBase + (3 * 25) },
+ "PontaEsq": { x: xBase + (2 * 25), y: yBase + (3 * 25) },
+ "PontaCima": { x: xBase + (3 * 25), y: yBase + (3 * 25) },
+ "PontaDir": { x: xBase + (4 * 25), y: yBase + (3 * 25) },
+ "DobraVSO": { x: xBase, y: yBase + (4 * 25) },
+ "DobraVNO": { x: xBase + (1 * 25), y: yBase + (4 * 25) },
+ "DobraVNE": { x: xBase + (2 * 25), y: yBase + (4 * 25) },
+ "DobraVSE": { x: xBase + (3 * 25), y: yBase + (4 * 25) },
+ "DobraHNO": { x: xBase + (4 * 25), y: yBase + (4 * 25) },
+ "DobraHNE": { x: xBase, y: yBase + (5 * 25) }
+ };
+
+ // Saltos de colunas do tileset PMD
+ this.saltoParedeReal = 75; // Coluna de paredes
+ this.saltoChaoReal = 300; // Coluna de chão (Areia Rosa)
+
+ // Cache de canvases 24x24 px isolados (elimina 100% de linhas de grade ciano e bleeding)
+ // — cada chave mapeia para um ARRAY de canvases (1 a 3 variantes;
+ // o comprimento do array É a contagem canônica de variantes do tema).
+ this.canvasesParedes = {};
+ this.canvasesChao = {};
+
+ // Variantes decorativas do andar: bits-grid 2 bits/célula (LSB e bit 1
+ // do ReNoise) pré-computado em gerarNovoMapa; ver _indiceVariante().
+ this.seedAndar = 0n;
+ this.bitsVariantes = null;
+
+ this.gerador = (typeof MapGeneratorPMDO !== "undefined") ? new MapGeneratorPMDO() : null;
+ this.mapaAtual = null;
+ this.matrizTiles = null;
+
+ // =========================================================================
+ // SISTEMA DE TEMAS DE TILESET POR ANDAR (teste do ROADMAP):
+ // B1F usa o tema _legado (recorte pixel-idêntico do tileset.png
+ // original); a partir do B2F cada andar usa um dos 154 temas canônicos
+ // do PMDO (Data/AutoTile + Content/Tile) em rotação cíclica. Os
+ // mini-sheets 433x612 (bloco 3x3 + quinas + bocas + 13 papéis de parede
+ // fina nas fileiras 2-5, com variantes V1/V2 nas fileiras +6/+12) em
+ // assets/tiles/temas/<id>.png usam a MESMA geometria da extração
+ // abaixo (xBase/yBase/pitch/saltos) — nenhuma mudança de coordenadas
+ // no runtime. Sem temas.js carregado, o caminho clássico do tileset.png
+ // original permanece (regressão zero).
+ // =========================================================================
+ this.cacheTemas = {}; // id -> { img, canvasesParedes, canvasesChao }
+ this.temaAtual = null; // id do tema aplicado (null até a 1ª carga)
+ this.seqTema = 0; // token anti-corrida entre cargas assíncronas
+ const manifesto = window.TEMAS_MANIFEST;
+ this.manifestoTemas = (manifesto && Array.isArray(manifesto.temas) && manifesto.temas.length > 0) ? manifesto : null;
+
+ if (!this.manifestoTemas) {
+ // Sem manifesto de temas: caminho clássico do tileset.png original
+ this.imgTileset.onload = () => {
+ this._extrairTilesIsolados();
+ this.tilesetCarregado = true;
+ };
+ this.imgTileset.onerror = () => {
+ console.warn("️ [DUNGEON] Erro ao carregar 'tileset.png'.");
+ };
+ this.imgTileset.src = "assets/tiles/tileset.png";
+ }
+
+ // Gera o mapa inicial da masmorra (com manifesto, o gerarNovoMapa
+ // também aplica o tema do andar atual: B1F → _legado)
+ this.gerarNovoMapa(this.colunasGrid, this.linhasGrid);
+
+ // Sprite canônica da Escada de Descida extraída do PMDO
+ // (Content/Object/STAIRS_DOWN.dir => assets/object/Stairs_Down.png)
+ // 24x24 px = exatamente 1 SQM, encaixe direto sem recorte
+ this.imgEscada = new Image();
+ this.imgEscada.onerror = () => {
+ console.warn("️ [DUNGEON] Erro ao carregar 'assets/object/Stairs_Down.png'.");
+ };
+ this.imgEscada.src = "assets/object/Stairs_Down.png";
+ }
+
+ _extrairTilesDeImagem(img, legado, varInfo) {
+ const tb = this.tamanhoBloco;
+ const extrair = (srcX, srcY) => {
+ const c = document.createElement("canvas");
+ c.width = tb;
+ c.height = tb;
+ const ctx = c.getContext("2d");
+ ctx.imageSmoothingEnabled = false;
+ // Copia estritamente os 24x24 pixels úteis interiores da célula
+ ctx.drawImage(img, srcX, srcY, this.tw, this.th, 0, 0, tb, tb);
+ return c;
+ };
+
+ // Contagem canônica de variantes do papel no tema (manifesto "var" do
+ // gerar_temas.py — só papéis com n>=2; ausente = 1 variante). Legado e
+ // caminho clássico: sempre 1 (V1/V2 do _legado.png são vazias).
+ const nVar = (tipo, papel) => {
+ if (legado || !varInfo || !varInfo[tipo]) return 1;
+ return varInfo[tipo][papel] || 1;
+ };
+
+ const canvasesParedes = {};
+ const canvasesChao = {};
+ for (const chave in this.tilesParedes) {
+ const coord = this.tilesParedes[chave];
+ // Variantes V1/V2 ficam 6 fileiras (+150px) abaixo da base de cada
+ // papel no mini-sheet — mesma geometria do gerar_temas.py.
+ const nP = nVar("parede", chave);
+ const arrP = [];
+ for (let v = 0; v < nP; v++) {
+ arrP.push(extrair(coord.x + this.saltoParedeReal, coord.y + 6 * v * 25));
+ }
+ canvasesParedes[chave] = arrP;
+
+ if (CHAVES_CHAO.has(chave)) {
+ const nC = nVar("chao", chave);
+ const arrC = [];
+ for (let v = 0; v < nC; v++) {
+ arrC.push(extrair(coord.x + this.saltoChaoReal, coord.y + 6 * v * 25));
+ }
+ canvasesChao[chave] = arrC;
+ }
+ }
+
+ // Caminho legado (tileset.png clássico): o tileset original NÃO tem
+ // quinas de parede, bocas de corredor nem os 13 papéis de parede
+ // fina/ponta/junção nas colunas 3-4/fileiras 2-5 — substitui todos
+ // pelos Centros do mesmo tipo, mantendo o B1F pixel-idêntico ao
+ // visual de sempre (rocha maciça, piso liso).
+ if (legado) {
+ const remapear = [
+ "QNO", "QNE", "QSO", "QSE",
+ "BCima", "BBaixo", "BEsq", "BDir",
+ "Pilar", "PontaBaixo", "PontaEsq", "PontaCima", "PontaDir",
+ "FinaV", "FinaH",
+ "DobraVSO", "DobraVNO", "DobraVNE", "DobraVSE", "DobraHNO", "DobraHNE"
+ ];
+ for (const chave of remapear) {
+ canvasesParedes[chave] = canvasesParedes["Centro"];
+ if (canvasesChao[chave]) canvasesChao[chave] = canvasesChao["Centro"];
+ }
+ }
+ return { canvasesParedes, canvasesChao };
+ }
+
+ _extrairTilesIsolados() {
+ // Caminho clássico: extrai do tileset.png original (legado=true — o
+ // tileset antigo não possui quinas/bocas/paredes finas, caem no Centro)
+ const extraido = this._extrairTilesDeImagem(this.imgTileset, true, null);
+ this.canvasesParedes = extraido.canvasesParedes;
+ this.canvasesChao = extraido.canvasesChao;
+ }
+
+ // =========================================================================
+ // TEMAS DE TILESET POR ANDAR (manifesto window.TEMAS_MANIFEST gerado pelo
+ // tools/gerar_temas.py): rotação _legado (B1F) → 154 temas PMDO → repete.
+ // Carga assíncrona com token anti-corrida; PNG que falha mantém o tema
+ // anterior no ar (e no 1º andar cai no resgate do tileset.png clássico).
+ // =========================================================================
+ _urlTema(id) {
+ const versao = encodeURIComponent(this.manifestoTemas.versao || "1");
+ return "assets/tiles/temas/" + encodeURIComponent(id) + ".png?v=" + versao;
+ }
+
+ temaDoAndar(andar) {
+ if (!this.manifestoTemas) return null;
+ const temas = this.manifestoTemas.temas;
+ // A antiga grade de teste "_legado" (B1F placeholder) foi substituída pelo tema canônico
+ // do Secret Garden (o B1F da jornada atual) — Western Cave 1, conforme Data/Zone/secret_garden.json
+ const indice = (((andar - 1) % temas.length) + temas.length) % temas.length;
+ let tema = temas[indice];
+ if (tema && tema.id === '_legado') {
+ tema = temas.find(t => t.id === 'western_cave_1') || tema;
+ }
+ return tema;
+ }
+
+ aplicarTemaDoAndar(andar) {
+ if (!this.manifestoTemas) return;
+ const tema = this.temaDoAndar(andar);
+ if (!tema) return;
+ this._carregarTema(tema.id);
+
+ // Aquece o cache HTTP do próximo tema do ciclo (descida fica instantânea)
+ const proximo = this.temaDoAndar(andar + 1);
+ if (proximo && !this.cacheTemas[proximo.id]) {
+ const imgPre = new Image();
+ imgPre.src = this._urlTema(proximo.id);
+ }
+ }
+
+ _infoTema(id) {
+ if (!this.manifestoTemas) return null;
+ return this.manifestoTemas.temas.find(t => t.id === id) || null;
+ }
+
+ _carregarTema(id) {
+ if (!id || !this.manifestoTemas) return;
+ if (this.temaAtual === id && this.tilesetCarregado) return;
+
+ // Invalida qualquer carga assíncrona em voo (troca de alvo de tema)
+ const seq = ++this.seqTema;
+
+ if (this.cacheTemas[id]) {
+ this._aplicarTema(id);
+ return;
+ }
+
+ const img = new Image();
+ img.onload = () => {
+ // "var" do manifesto: contagem de variantes por papel do tema
+ const info = this._infoTema(id);
+ const extraido = this._extrairTilesDeImagem(img, false, info && info.var);
+ this.cacheTemas[id] = {
+ img: img,
+ canvasesParedes: extraido.canvasesParedes,
+ canvasesChao: extraido.canvasesChao
+ };
+ if (seq === this.seqTema) this._aplicarTema(id);
+ };
+ img.onerror = () => {
+ console.warn("️ [DUNGEON] Erro ao carregar o tema '" + id + ".png' — mantendo o tema atual.");
+ if (seq === this.seqTema && !this.tilesetCarregado) {
+ // Resgate do 1º andar: sem nenhum tema, cai no tileset.png clássico
+ this.imgTileset.onload = () => {
+ this._extrairTilesIsolados();
+ this.temaAtual = "_classico";
+ this.tilesetCarregado = true;
+ };
+ this.imgTileset.onerror = () => {
+ console.warn("️ [DUNGEON] Erro ao carregar 'tileset.png'.");
+ };
+ this.imgTileset.src = "assets/tiles/tileset.png";
+ }
+ };
+ img.src = this._urlTema(id);
+ }
+
+ _aplicarTema(id) {
+ const tema = this.cacheTemas[id];
+ if (!tema) return;
+ // Troca atômica dos canvases ativos (o frame em curso permanece coerente)
+ this.canvasesParedes = tema.canvasesParedes;
+ this.canvasesChao = tema.canvasesChao;
+ this.temaAtual = id;
+ if (!this.tilesetCarregado) this.tilesetCarregado = true;
+ }
+
+ /**
+ * Gera uma nova masmorra aleatória usando o algoritmo GridFloorGen do PMDO.
+ */
+ gerarNovoMapa(largura = 42, altura = 32) {
+ if (!this.gerador && typeof MapGeneratorPMDO !== "undefined") {
+ this.gerador = new MapGeneratorPMDO();
+ }
+
+ this.colunasGrid = largura;
+ this.linhasGrid = altura;
+
+ if (this.gerador) {
+ this.mapaAtual = this.gerador.gerar(this.colunasGrid, this.linhasGrid, 3, 3);
+ this.matrizTiles = this.mapaAtual.matriz;
+ } else {
+ // Fallback de segurança se MapGeneratorPMDO ainda não estiver carregado
+ this.matrizTiles = Array.from({ length: altura }, (_, y) =>
+ new Uint8Array(largura).map((_, x) =>
+ (x === 0 || x === largura - 1 || y === 0 || y === altura - 1) ? 1 : 0
+ )
+ );
+ this.mapaAtual = {
+ largura,
+ altura,
+ matriz: this.matrizTiles,
+ salas: [{ id: 0, x: 2, y: 2, w: largura - 4, h: altura - 4, centroX: Math.floor(largura / 2), centroY: Math.floor(altura / 2) }],
+ spawnLider: { x: Math.floor(largura / 2), y: Math.floor(altura / 2) },
+ spawnsInimigos: [],
+ escada: null
+ };
+ }
+
+ // -------------------------------------------------------------------------
+ // VARIANTES DECORATIVAS DO ANDAR (canônico PMDO): seed = FNV-1a 64-bit
+ // da matriz (equivalente do rand.FirstSeed — o gerador usa Math.random,
+ // sem seed exposta) + bits-grid pré-computado (2 bits/célula: LSB e bit 1
+ // do ReNoise murmur3, tudo o que SelectTileVariant lê para n<=3).
+ // Range estendido ±20 células: o entorno além-mapa também varia.
+ // Benchmark: 5904 hashes = ~19ms (uma vez por andar).
+ // -------------------------------------------------------------------------
+ this.seedAndar = fnv1a64(this.matrizTiles, this.colunasGrid, this.linhasGrid);
+ const stride = this.colunasGrid + 40;
+ const bits = new Uint8Array(stride * (this.linhasGrid + 40));
+ for (let y = -20; y < this.linhasGrid + 20; y++) {
+ for (let x = -20; x < this.colunasGrid + 20; x++) {
+ const h = renoiseGet2D(this.seedAndar, x, y);
+ bits[(y + 20) * stride + (x + 20)] = Number(h & 1n) | (Number((h >> 1n) & 1n) << 1);
+ }
+ }
+ this.bitsVariantes = bits;
+
+ // Fonte oficial do marcador de escada no minimap (quadrado azul-ciano):
+ // atualiza o window.escadaGrid a cada andar regenerado (Zone.GetMap canônico)
+ window.escadaGrid = (this.mapaAtual && this.mapaAtual.escada) ? this.mapaAtual.escada : null;
+
+ // Novo andar = novo conjunto de itens no chão
+ if (window.itensChaoManager && typeof window.itensChaoManager.limpar === "function") {
+ window.itensChaoManager.limpar();
+ }
+
+ // Aplica o tema de tileset do andar corrente (no-op sem manifesto):
+ // rotação _legado (B1F) → 154 temas PMDO (B2F+) → repete no ciclo
+ this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
+
+ // Sorteia o clima do andar (30% de chance dos 4 climas; vale pelo andar):
+ if (window.climaEngine && typeof window.climaEngine.sortearParaAndar === "function") {
+ window.climaEngine.sortearParaAndar();
+ }
+
+ return this.mapaAtual;
+ }
+
+ // =========================================================================
+ // CONSULTA DA ESCADA: SQM único da escada de descida do andar atual.
+ // BlockItem: true no stairs_go_down.json — itens futuros NUNCA devem nascer
+ // neste SQM (checar com ehEscada antes de despawnar qualquer item).
+ // =========================================================================
+ ehEscada(x, y) {
+ const escada = (this.mapaAtual && this.mapaAtual.escada) || window.escadaGrid;
+ return Boolean(escada
+ && Number.isInteger(x) && Number.isInteger(y)
+ && escada.x === x && escada.y === y);
+ }
+
+ isChao(x, y) {
+ if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
+ if (!this.matrizTiles) return false;
+ if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return false;
+ return this.matrizTiles[y][x] === 0;
+ }
+
+ obterAtorEm(x, y, ignorarAtor = null) {
+ const ocupantes = [window.player || window.player, ...(window.listaInimigos || []), ...(window.listaAliados || [])];
+ return ocupantes.find(actor => actor && !actor.estaMorrendo && actor !== ignorarAtor && actor.gridX === x && actor.gridY === y) || null;
+ }
+
+ verificarChaoCaminhavel(x, y, ignorarAtor = null) {
+ if (!this.isChao(x, y)) return false;
+ return !this.obterAtorEm(x, y, ignorarAtor);
+ }
+
+ obterSalaEm(x, y) {
+ if (!this.mapaAtual || !this.mapaAtual.salas) return null;
+ return this.mapaAtual.salas.find(s =>
+ x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h
+ ) || null;
+ }
+
+ // =========================================================================
+ // AUTOTILING CANÔNICO 8-DIRECIONAL DO PMDO PARA PAREDES (máscara 26 papéis)
+ // =========================================================================
+ // Máscara canônica (MapLayer.CalculateAutotiles + AutoTileAdjacent): bit
+ // LIGADO = vizinho é do MESMO terreno (parede; fora do mapa = parede —
+ // isChao já devolve false lá fora). Diagonal só conta quando os 2
+ // cardeais adjacentes E a diagonal são do mesmo terreno.
+ _mascaraParede(x, y) {
+ const chaoBaixo = this.isChao(x, y + 1);
+ const chaoCima = this.isChao(x, y - 1);
+ const chaoEsq = this.isChao(x - 1, y);
+ const chaoDir = this.isChao(x + 1, y);
+
+ let k = 0;
+ if (!chaoBaixo) k |= 0x01; // Baixo
+ if (!chaoEsq) k |= 0x02; // Esquerda
+ if (!chaoCima) k |= 0x04; // Cima
+ if (!chaoDir) k |= 0x08; // Direita
+ if ((k & 0x03) === 0x03 && !this.isChao(x - 1, y + 1)) k |= 0x10; // SO
+ if ((k & 0x06) === 0x06 && !this.isChao(x - 1, y - 1)) k |= 0x20; // NO
+ if ((k & 0x0C) === 0x0C && !this.isChao(x + 1, y - 1)) k |= 0x40; // NE
+ if ((k & 0x09) === 0x09 && !this.isChao(x + 1, y + 1)) k |= 0x80; // SE
+ return k;
+ }
+
+ obterChaveAutotilingParede(x, y) {
+ // 26 papéis; máscara fora da tabela → Centro (default canônico TilexFF
+ // do AutoTileAdjacent.GetTileVariants — junções com borda 0x3F/0x0E/
+ // 0xCF e recortes raros caem aqui, exatamente como no jogo)
+ return PAPEL_PAREDE_POR_MASCARA[this._mascaraParede(x, y)] || "Centro";
+ }
+
+ // =========================================================================
+ // AUTOTILING CANÔNICO DO PMDO PARA CHÃO (SEAMLESS FLOOR TEXTURE)
+ // Mantém o piso de areia e pedrinhas limpo, contínuo e orgânico como no PMDO
+ // =========================================================================
+ obterChaveAutotilingChao(x, y) {
+ const pCima = !this.isChao(x, y - 1);
+ const pBaixo = !this.isChao(x, y + 1);
+ const pEsq = !this.isChao(x - 1, y);
+ const pDir = !this.isChao(x + 1, y);
+
+ // Cantos internos do chão (parede em cima+esquerda etc.): tile de canto
+ // real do sheet. As máscaras de canto do CHÃO são espelhadas 180° em
+ // relação às de parede (NO↔SE, NE↔SO) porque o papel é nomeado pela
+ // região de chão — espelho exato do AutoTileAdjacent do PMDO.
+ if (pCima && pEsq && !pBaixo && !pDir) return "NO";
+ if (pCima && pDir && !pBaixo && !pEsq) return "NE";
+ if (pBaixo && pEsq && !pCima && !pDir) return "SO";
+ if (pBaixo && pDir && !pCima && !pEsq) return "SE";
+
+ // Borda superior do chão encostada na parede Norte (recebe sombra suave)
+ if (pCima && !pBaixo) return "S";
+ // Borda inferior do chão encostada na parede Sul
+ if (pBaixo && !pCima) return "N";
+ // Margens laterais
+ if (pEsq && !pDir) return "L";
+ if (pDir && !pEsq) return "O";
+
+ // BOCA DE CORREDOR (Tilex9F/6F/CF/3F do AutoTileAdjacent): os 4
+ // cardeais são chão e EXATAMENTE o par de diagonais de um mesmo lado é
+ // parede (as "bochechas" da boca do corredor, ~4,7% do chão). O guard
+ // dos 4 cardeais é essencial: corredores de 1 célula de largura
+ // (cardeais opostos parede, máscara 0x05/0x0A) NÃO são boca — ficam
+ // Centro (simplificação acordada). Outros arranjos → Centro (default
+ // TilexFF).
+ const pNO = !this.isChao(x - 1, y - 1);
+ const pNE = !this.isChao(x + 1, y - 1);
+ const pSO = !this.isChao(x - 1, y + 1);
+ const pSE = !this.isChao(x + 1, y + 1);
+ if (!pCima && !pBaixo && !pEsq && !pDir) {
+ if (pNO && pNE && !pSO && !pSE) return "BCima";
+ if (pSO && pSE && !pNO && !pNE) return "BBaixo";
+ if (pNO && pSO && !pNE && !pSE) return "BEsq";
+ if (pNE && pSE && !pNO && !pSO) return "BDir";
+ }
+
+ // Miolo e quinas com piso contínuo sem cortes artificiais
+ return "Centro";
+ }
+
+ // =========================================================================
+ // VARIANTE DECORATIVA DA CÉLULA (AutoTileBase.SelectTileVariant canônico):
+ // cada variante é metade tão provável quanto a anterior — 50/25/25 para
+ // n=3, 50/50 para n=2, 100% para n=1. Implementação por bits (idêntica ao
+ // loop com break da fonte): bit0=1 → v0; senão bit1=1 → v1; senão v2.
+ // =========================================================================
+ _indiceVariante(x, y, n) {
+ if (n < 2 || !this.bitsVariantes) return 0;
+ const stride = this.colunasGrid + 40;
+ const b = this.bitsVariantes[(y + 20) * stride + (x + 20)];
+ if (b & 1) return 0;
+ return (n > 2) ? ((b & 2) ? 1 : 2) : 1;
+ }
+
+ desenharCenario(ctx) {
+ ctx.save();
+ ctx.imageSmoothingEnabled = false;
+
+ // Se o tileset ainda não carregou, desenha placeholders sólidos
+ if (!this.tilesetCarregado) {
+ for (let y = 0; y < this.linhasGrid; y++) {
+ for (let x = 0; x < this.colunasGrid; x++) {
+ ctx.fillStyle = this.isChao(x, y) ? "#333333" : "#2d4a1d";
+ ctx.fillRect(x * this.tamanhoBloco, y * this.tamanhoBloco, this.tamanhoBloco, this.tamanhoBloco);
+ }
+ }
+ this._desenharEscada(ctx);
+ ctx.restore();
+ return;
+ }
+
+ const tb = this.tamanhoBloco;
+ const rochaSolida = this.canvasesParedes["Centro"];
+ const pisoCentro = this.canvasesChao["Centro"];
+
+ // 1. Preenche todo o entorno além-mapa com rocha maciça contínua da caverna
+ // Área estendida (-20 a +20) para cobrir a visão móvel da câmera 13x10 —
+ // com variantes do Centro sorteadas pelo ReNoise (o bits-grid cobre
+ // também o entorno além-mapa, como as coords absolutas do jogo)
+ const nRocha = rochaSolida.length;
+ for (let y = -20; y < this.linhasGrid + 20; y++) {
+ for (let x = -20; x < this.colunasGrid + 20; x++) {
+ if (x >= 0 && x < this.colunasGrid && y >= 0 && y < this.linhasGrid) continue;
+ ctx.drawImage(rochaSolida[this._indiceVariante(x, y, nRocha)], x * tb, y * tb, tb, tb);
+ }
+ }
+
+ // 2. Renderiza os blocos da masmorra com Autotiling Canônico PMDO
+ // + variante decorativa da célula (SelectTileVariant 50/25/25)
+ for (let y = 0; y < this.linhasGrid; y++) {
+ for (let x = 0; x < this.colunasGrid; x++) {
+ const posX = x * tb;
+ const posY = y * tb;
+
+ if (!this.isChao(x, y)) {
+ // Parede ou Rocha Sólida
+ const arr = this.canvasesParedes[this.obterChaveAutotilingParede(x, y)] || rochaSolida;
+ ctx.drawImage(arr[this._indiceVariante(x, y, arr.length)], posX, posY, tb, tb);
+ } else {
+ // Chão transitável de Areia Rosa
+ const arr = this.canvasesChao[this.obterChaveAutotilingChao(x, y)] || pisoCentro;
+ ctx.drawImage(arr[this._indiceVariante(x, y, arr.length)], posX, posY, tb, tb);
+ }
+ }
+ }
+
+ // 3. ESCADA DE DESCIDA: sprite canônica Stairs_Down.png do PMDO sobre o
+ // piso (objeto de chão — personagens caminham por cima dela)
+ this._desenharEscada(ctx);
+
+ ctx.restore();
+ }
+
+ /**
+ * Desenha a sprite real da escada (24x24 = 1 SQM) no SQM marcado do andar.
+ */
+ _desenharEscada(ctx) {
+ if (!window.escadaGrid) return;
+ if (!this.imgEscada.complete || this.imgEscada.naturalWidth === 0) return;
+ ctx.drawImage(
+ this.imgEscada,
+ window.escadaGrid.x * this.tamanhoBloco,
+ window.escadaGrid.y * this.tamanhoBloco,
+ this.tamanhoBloco,
+ this.tamanhoBloco
+ );
+ }
+}
+
+// Injeção automática da engine
+window.dungeon = new DungeonManager();
+window.DungeonManager = DungeonManager;

@@ -1,0 +1,128 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "move_damage_class_id": 1,
+        "name": "へんか"
+    },
+    {
+        "id": 2,
+        "language_id": 4,
+        "move_damage_class_id": 1,
+        "name": "變化"
+    },
+    {
+        "id": 3,
+        "language_id": 5,
+        "move_damage_class_id": 1,
+        "name": "statut"
+    },
+    {
+        "id": 4,
+        "language_id": 6,
+        "move_damage_class_id": 1,
+        "name": "status"
+    },
+    {
+        "id": 5,
+        "language_id": 7,
+        "move_damage_class_id": 1,
+        "name": "estado"
+    },
+    {
+        "id": 6,
+        "language_id": 9,
+        "move_damage_class_id": 1,
+        "name": "status"
+    },
+    {
+        "id": 7,
+        "language_id": 12,
+        "move_damage_class_id": 1,
+        "name": "变化"
+    },
+    {
+        "id": 8,
+        "language_id": 1,
+        "move_damage_class_id": 2,
+        "name": "ぶつり"
+    },
+    {
+        "id": 9,
+        "language_id": 4,
+        "move_damage_class_id": 2,
+        "name": "物理"
+    },
+    {
+        "id": 10,
+        "language_id": 5,
+        "move_damage_class_id": 2,
+        "name": "physique"
+    },
+    {
+        "id": 11,
+        "language_id": 6,
+        "move_damage_class_id": 2,
+        "name": "physisch"
+    },
+    {
+        "id": 12,
+        "language_id": 7,
+        "move_damage_class_id": 2,
+        "name": "físico"
+    },
+    {
+        "id": 13,
+        "language_id": 9,
+        "move_damage_class_id": 2,
+        "name": "physical"
+    },
+    {
+        "id": 14,
+        "language_id": 12,
+        "move_damage_class_id": 2,
+        "name": "物理"
+    },
+    {
+        "id": 15,
+        "language_id": 1,
+        "move_damage_class_id": 3,
+        "name": "とくしゅ"
+    },
+    {
+        "id": 16,
+        "language_id": 4,
+        "move_damage_class_id": 3,
+        "name": "特殊"
+    },
+    {
+        "id": 17,
+        "language_id": 5,
+        "move_damage_class_id": 3,
+        "name": "spéciale"
+    },
+    {
+        "id": 18,
+        "language_id": 6,
+        "move_damage_class_id": 3,
+        "name": "spezial"
+    },
+    {
+        "id": 19,
+        "language_id": 7,
+        "move_damage_class_id": 3,
+        "name": "especial"
+    },
+    {
+        "id": 20,
+        "language_id": 9,
+        "move_damage_class_id": 3,
+        "name": "special"
+    },
+    {
+        "id": 21,
+        "language_id": 12,
+        "move_damage_class_id": 3,
+        "name": "特殊"
+    }
+]

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Prévia de Effects (VFX) — POMD IDLE</title>
+<style>
+ body{background:#141713;color:#dfe6d8;font-family:system-ui,Segoe UI,sans-serif;padding:18px}
+ h1{font-size:18px;margin:0 0 12px}
+ .sub{color:#93a58f;font-size:12px;margin-bottom:16px;display:block}
+ .grade{display:flex;flex-wrap:wrap;gap:12px}
+ .card{background:#1d231c;border:1px solid #3a4a38;border-radius:8px;padding:8px;text-align:center}
+ .card h3{font-size:11px;margin:0 0 6px;word-break:break-all}
+ canvas{image-rendering:pixelated;background:#000;border-radius:4px}
+ #status{position:fixed;top:8px;right:12px;background:#000a;padding:6px 10px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<h1>Pré-visualização das Partículas de Golpe (PMDO)</h1>
+<span class="sub">Mostra o conteúdo de <code>assets/particle/</code>. Clique em um card para tocar a animação. Abra pelo navegador.</span>
+<div id="status">carregando…</div>
+<div class="grade" id="grade"></div>
+<script src="../assets/particle/particles-manifest.js"></script>
+<script>
+const manifest = window.PARTICLES_MANIFEST || {};
+const grade = document.getElementById('grade');
+const statusEl = document.getElementById('status');
+
+async function imgEl(nome) {
+  const img = new Image();
+  img.src = '../assets/particle/' + nome + '.png';
+  await new Promise(res => { img.onload = res; img.onerror = res; });
+  return img;
+}
+
+const nomes = Object.keys(manifest);
+statusEl.textContent = nomes.length + ' particles';
+
+for (const nome of nomes) {
+  const cfg = manifest[nome];
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h3>${nome}<br><small>${cfg.layout} · ${cfg.frames}f</small></h3><canvas width="128" height="128"></canvas>`;
+  const canvas = card.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  grade.appendChild(card);
+  const img = await imgEl(nome);
+  ctx.imageSmoothingEnabled = false;
+  const fw = (cfg.frameW || img.naturalWidth) || 64;
+  const fh = (cfg.frameH || img.naturalHeight) || 64;
+  const frames = Math.max(1, cfg.frames || 1);
+  let frame = 0, tick = 0;
+  function step() {
+    if (!img.complete) { requestAnimationFrame(step); return; }
+    tick++;
+    if (tick % 4 === 0) frame = (frame + 1) % frames;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const sx = (cfg.layout === 'strip') ? frame * fw : 0;
+    const px = (128 - fw) / 2, py = (128 - fh) / 2;
+    ctx.drawImage(img, sx, 0, fw, fh, px, py, fw, fh);
+    requestAnimationFrame(step);
+  }
+  card.addEventListener('mouseenter', () => { /* hover anima automaticamente */ });
+  step();
+}
+</script>
+</body>
+</html>

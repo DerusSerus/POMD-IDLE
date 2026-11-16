@@ -1,0 +1,83 @@
+- generic [ref=f75e1]:
+  - heading "PMD - Explorers Engine" [level=1] [ref=f75e2]
+  - generic [ref=f75e3]:
+    - generic [ref=f75e65]:
+      - generic [ref=f75e66]: BULBASAUR
+      - generic [ref=f75e67]:
+        - generic [ref=f75e68]:
+          - generic [ref=f75e69]: Lv. 5
+          - generic [ref=f75e70]:
+            - text: HP
+            - generic [ref=f75e71]: 18/18
+        - generic "HP" [ref=f75e72]
+        - generic "EXP" [ref=f75e74]
+        - generic [ref=f75e75]:
+          - generic [ref=f75e76]: EXP
+          - generic [ref=f75e77]: 0/44
+    - generic [ref=f75e15]:
+      - generic [ref=f75e16]: "OURO RECOLHIDO: 0"
+      - generic [ref=f75e17]:
+        - text: AGUARDANDO ESCOLHA DO SEU PARCEIRO POK?MON...
+        - generic [ref=f75e78]: "Bulbasaur conhece: Investida, Rosnadura"
+        - generic [ref=f75e79]: BULBASAUR entrou na masmorra!
+        - generic [ref=f75e80]: "? TEMA DO ANDAR B1F: SECRET GARDEN (tema 1/28)"
+        - generic [ref=f75e81]: 4 itens no chÃ£o deste andar!
+        - generic [ref=f75e96]: BULBASAUR usou HAMMER ARM!
+        - generic [ref=f75e97]: SUBSTITUTE recebeu 220 de dano.
+        - generic [ref=f75e98]: "Bulbasaur: Velocidade caiu para -1 (+0 para -1)."
+      - generic [ref=f75e18]: "WASD: MOVER 2 TECLAS JUNTAS: VIRAR DIAGONAL F: ATACAR / GROUND (desce / confirma) ALT + WASD: USAR SKILL 1-4 ESPA?O: ESPERAR I: BOLSA Q: SKILLS"
+      - 'button "Modo Autom?tico: DESLIGADO" [ref=f75e19] [cursor=pointer]'
+    - generic [ref=f75e23]:
+      - heading "DEV TOOLKIT PANEL" [level=3] [ref=f75e24]: DEV TOOLKITPANEL
+      - generic [ref=f75e25]: Invoca??es
+      - button "+1 MOB" [ref=f75e26] [cursor=pointer]
+      - button "SPAWN DUMMY (INIMIGO)" [ref=f75e27] [cursor=pointer]
+      - button "SPAWN DUMMY (ALIADO)" [ref=f75e28] [cursor=pointer]
+      - button "ITEM ALEAT?RIO" [ref=f75e29] [cursor=pointer]
+      - button "TESTAR VFX" [ref=f75e30] [cursor=pointer]
+      - generic [ref=f75e31]: Skill (selecion?vel)
+      - textbox "Buscar skill..." [ref=f75e33]
+      - button "USAR SKILL" [active] [ref=f75e34] [cursor=pointer]
+      - button "REPOSI??O" [ref=f75e35] [cursor=pointer]
+      - generic [ref=f75e36]: Espa?o Debug
+      - button "+100 OURO" [ref=f75e37]
+      - button "CURAR HP" [ref=f75e38] [cursor=pointer]
+      - button "+50 EXP" [ref=f75e39] [cursor=pointer]
+      - button "VENENO" [ref=f75e40] [cursor=pointer]
+      - button "? VENENO GRAVE" [ref=f75e41] [cursor=pointer]
+      - button "QUEIMADURA" [ref=f75e42] [cursor=pointer]
+      - button "PARALISIA" [ref=f75e43] [cursor=pointer]
+      - button "SONO" [ref=f75e44] [cursor=pointer]
+      - button "? CONGELO" [ref=f75e45] [cursor=pointer]
+      - button "CURAR STATUS" [ref=f75e46] [cursor=pointer]
+      - generic [ref=f75e47]: Menu Debug
+      - 'button "BORDA: VERDE CL?SSICO" [ref=f75e48] [cursor=pointer]'
+      - generic [ref=f75e49]: Audio Debug
+      - button "TESTAR SOM" [ref=f75e50] [cursor=pointer]
+      - generic [ref=f75e51]: Clima
+      - 'button "CLIMA: CHUVA" [ref=f75e52] [cursor=pointer]'
+      - 'button "CLIMA: SOL" [ref=f75e53] [cursor=pointer]'
+      - 'button "CLIMA: GRANIZO" [ref=f75e54] [cursor=pointer]'
+      - 'button "CLIMA: NEVE" [ref=f75e55] [cursor=pointer]'
+      - button "LIMPAR CLIMA" [ref=f75e56] [cursor=pointer]
+      - generic [ref=f75e57]: Console Dev
+      - generic [ref=f75e58]:
+        - text: "? SISTEMA SANDBOX ONLINE..."
+        - generic [ref=f75e59]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f75e60]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERAguardando in?cio do jogo"
+        - generic [ref=f75e61]: "Buscar skill: 643 registradas. Digite qualquer parte do nome."
+        - generic [ref=f75e82]: "REPOSI??O B1F (secret_garden): cota m?x 10 mobs vivos, 1 a cada 85 rodadas"
+        - generic [ref=f75e83]: "INICIAL B1F (secret_garden): 6 mobs ? 6? (pool 5-7, clump 30)"
+        - generic [ref=f75e84]: "SPAWN: CATERPIE NO GRID [34, 26]"
+        - generic [ref=f75e85]: "SPAWN: CATERPIE NO GRID [31, 15]"
+        - generic [ref=f75e86]: "SPAWN: CATERPIE NO GRID [9, 24]"
+        - generic [ref=f75e87]: "SPAWN: CATERPIE NO GRID [9, 4]"
+        - generic [ref=f75e88]: "SPAWN: CATERPIE NO GRID [32, 17]"
+        - generic [ref=f75e89]: "SPAWN: CATERPIE NO GRID [17, 14]"
+        - generic [ref=f75e90]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f75e91]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f75e92]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f75e93]: DUMMY INIMIGO invocado em [21, 24] — usa Restore todo turno, PP infinito, vida infinita.
+        - generic [ref=f75e94]: DUMMY INIMIGO invocado em [20, 23] — usa Restore todo turno, PP infinito, vida infinita.
+        - generic [ref=f75e95]: DUMMY INIMIGO invocado em [21, 23] — usa Restore todo turno, PP infinito, vida infinita.
+        - generic [ref=f75e99]: "SKILL: HAMMER ARM (VFX+SFX) usada em SUBSTITUTE."

@@ -1,0 +1,134 @@
+[
+    {
+        "id": 1,
+        "encounter_condition_id": 1,
+        "language_id": 5,
+        "name": "Essaim"
+    },
+    {
+        "id": 2,
+        "encounter_condition_id": 1,
+        "language_id": 6,
+        "name": "Schwarm"
+    },
+    {
+        "id": 3,
+        "encounter_condition_id": 1,
+        "language_id": 9,
+        "name": "Swarm"
+    },
+    {
+        "id": 4,
+        "encounter_condition_id": 2,
+        "language_id": 5,
+        "name": "Période horaire"
+    },
+    {
+        "id": 5,
+        "encounter_condition_id": 2,
+        "language_id": 6,
+        "name": "Tageszeit"
+    },
+    {
+        "id": 6,
+        "encounter_condition_id": 2,
+        "language_id": 9,
+        "name": "Time of day"
+    },
+    {
+        "id": 7,
+        "encounter_condition_id": 3,
+        "language_id": 5,
+        "name": "Poké Radar"
+    },
+    {
+        "id": 8,
+        "encounter_condition_id": 3,
+        "language_id": 6,
+        "name": "PokeRadar"
+    },
+    {
+        "id": 9,
+        "encounter_condition_id": 3,
+        "language_id": 9,
+        "name": "PokeRadar"
+    },
+    {
+        "id": 10,
+        "encounter_condition_id": 4,
+        "language_id": 5,
+        "name": "Jeu GBA dans le Slot 2"
+    },
+    {
+        "id": 11,
+        "encounter_condition_id": 4,
+        "language_id": 6,
+        "name": "Spiel der 3. Generation in Slot 2"
+    },
+    {
+        "id": 12,
+        "encounter_condition_id": 4,
+        "language_id": 9,
+        "name": "Gen 3 game in slot 2"
+    },
+    {
+        "id": 13,
+        "encounter_condition_id": 5,
+        "language_id": 5,
+        "name": "Radio"
+    },
+    {
+        "id": 14,
+        "encounter_condition_id": 5,
+        "language_id": 6,
+        "name": "Radio"
+    },
+    {
+        "id": 15,
+        "encounter_condition_id": 5,
+        "language_id": 9,
+        "name": "Radio"
+    },
+    {
+        "id": 16,
+        "encounter_condition_id": 6,
+        "language_id": 5,
+        "name": "Saison"
+    },
+    {
+        "id": 17,
+        "encounter_condition_id": 6,
+        "language_id": 6,
+        "name": "Jahreszeit"
+    },
+    {
+        "id": 18,
+        "encounter_condition_id": 6,
+        "language_id": 9,
+        "name": "Season"
+    },
+    {
+        "id": 19,
+        "encounter_condition_id": 7,
+        "language_id": 9,
+        "name": "Chosen Starter"
+    },
+    {
+        "id": 20,
+        "encounter_condition_id": 8,
+        "language_id": 9,
+        "name": "Chosen dialogue at the news report"
+    },
+    {
+        "id": 21,
+        "encounter_condition_id": 9,
+        "language_id": 9,
+        "name": "Story Progress"
+    },
+    {
+        "id": 22,
+        "encounter_condition_id": 10,
+        "language_id": 9,
+        "name": "Miscellaneous"
+    }
+]

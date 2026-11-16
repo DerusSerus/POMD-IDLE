@@ -1,0 +1,54 @@
+[
+    {
+        "id": 1,
+        "name": "level-up"
+    },
+    {
+        "id": 2,
+        "name": "trade"
+    },
+    {
+        "id": 3,
+        "name": "use-item"
+    },
+    {
+        "id": 4,
+        "name": "shed"
+    },
+    {
+        "id": 5,
+        "name": "spin"
+    },
+    {
+        "id": 6,
+        "name": "tower-of-darkness"
+    },
+    {
+        "id": 7,
+        "name": "tower-of-waters"
+    },
+    {
+        "id": 8,
+        "name": "three-critical-hits"
+    },
+    {
+        "id": 9,
+        "name": "take-damage"
+    },
+    {
+        "id": 10,
+        "name": "other"
+    },
+    {
+        "id": 11,
+        "name": "agile-style-move"
+    },
+    {
+        "id": 12,
+        "name": "strong-style-move"
+    },
+    {
+        "id": 13,
+        "name": "recoil-damage"
+    }
+]

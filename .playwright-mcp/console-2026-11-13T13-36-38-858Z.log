@@ -1,0 +1,17 @@
+[      28ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_dummy:110
+[      28ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[      28ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261112_roda_icones:86
+[      29ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[      29ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[      29ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261112_regen:26
+[      29ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261113_process:4
+[      64ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[    2912ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=20261113_process3:374
+[    2926ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175
+[    2926ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261113_dummy2:175
+[    2972ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8001/favicon.ico:1
+[   79095ms] [LOG] skill 715 - pose do atacante: Idle - fx: Leer,Emote_Sweating @ :9
+[   79702ms] [LOG] skill 740 - pose do atacante: Idle - fx: Gust,Gust @ :9
+[   80307ms] [LOG] skill 229 - pose do atacante: Idle - fx: Gust,Gust,Gust @ :9
+[   80913ms] [LOG] skill 542 - pose do atacante: Idle - fx: Gust,Gust,Gust,Gust,Gust @ :9
+[   81517ms] [LOG] skill 866 - pose do atacante: Idle - fx: Gust,Gust,Gust,Gust,Gust,Gust @ :9

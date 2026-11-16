@@ -1,0 +1,170 @@
+[
+    {
+        "id": 1,
+        "effect": "Halves the target's Defense for damage calculation, which is similar to doubling the attack's power.",
+        "language_id": 9,
+        "move_effect_change_id": 1
+    },
+    {
+        "id": 2,
+        "effect": "Hits Pokémon under the effects of dig and fly.",
+        "language_id": 9,
+        "move_effect_change_id": 2
+    },
+    {
+        "id": 3,
+        "effect": "Does nothing in trainer battles.",
+        "language_id": 9,
+        "move_effect_change_id": 3
+    },
+    {
+        "id": 4,
+        "effect": "Works while asleep through sleep talk if not at full health.",
+        "language_id": 9,
+        "move_effect_change_id": 4
+    },
+    {
+        "id": 5,
+        "effect": "If this move misses, the user takes 1 point of damage in recoil.",
+        "language_id": 9,
+        "move_effect_change_id": 5
+    },
+    {
+        "id": 6,
+        "effect": "If this move misses, the user takes damage equal to half of its max HP rounded down.",
+        "language_id": 9,
+        "move_effect_change_id": 6
+    },
+    {
+        "id": 7,
+        "effect": "Locks the user into this move.  Due to a bug, if this move misses, its accuracy drops to 1/256 as long as the user is still locked in.",
+        "language_id": 9,
+        "move_effect_change_id": 7
+    },
+    {
+        "id": 8,
+        "effect": "Can call any move except for struggle and itself.",
+        "language_id": 9,
+        "move_effect_change_id": 8
+    },
+    {
+        "id": 9,
+        "effect": "Does not interact with stomp.",
+        "language_id": 9,
+        "move_effect_change_id": 9
+    },
+    {
+        "id": 10,
+        "effect": "Raises evasion by one stage.",
+        "language_id": 9,
+        "move_effect_change_id": 10
+    },
+    {
+        "id": 11,
+        "effect": "Does not raise Defense.",
+        "language_id": 9,
+        "move_effect_change_id": 11
+    },
+    {
+        "id": 12,
+        "effect": "Does not hit Pokémon under the effects of dig.",
+        "language_id": 9,
+        "move_effect_change_id": 12
+    },
+    {
+        "id": 13,
+        "effect": "Does not hit Pokémon under the effects of fly.",
+        "language_id": 9,
+        "move_effect_change_id": 13
+    },
+    {
+        "id": 14,
+        "effect": "Does not interact with minimize.",
+        "language_id": 9,
+        "move_effect_change_id": 14
+    },
+    {
+        "id": 15,
+        "effect": "Does not hit Pokémon under the effects of fly.",
+        "language_id": 9,
+        "move_effect_change_id": 15
+    },
+    {
+        "id": 16,
+        "effect": "Determines damage using each participant's base Attack and the opponent's base Defense in place of calculated stats.",
+        "language_id": 9,
+        "move_effect_change_id": 16
+    },
+    {
+        "id": 17,
+        "effect": "swift can hit the user while in the air, and no other moves can.  Due to a bug, if the user fails to carry out the move's second turn, e.g. due to paralysis, it remains in the air until it switches out or uses Fly again successfully.  It can act as if it were on the ground in the meantime, but moves still miss it.",
+        "language_id": 9,
+        "move_effect_change_id": 17
+    },
+    {
+        "id": 18,
+        "effect": "Does not raise Defense or Special Defense.",
+        "language_id": 9,
+        "move_effect_change_id": 18
+    },
+    {
+        "id": 19,
+        "effect": "Does not raise the user's Special Defense.",
+        "language_id": 9,
+        "move_effect_change_id": 19
+    },
+    {
+        "id": 20,
+        "effect": "Heals replacement Pokémon by half of their max HP.",
+        "language_id": 9,
+        "move_effect_change_id": 20
+    },
+    {
+        "id": 21,
+        "effect": "Inflicts normal-type damage.",
+        "language_id": 9,
+        "move_effect_change_id": 21
+    },
+    {
+        "id": 22,
+        "effect": "swift can hit the user while underground, and no other moves can.  Due to a bug, if the user fails to carry out the move's second turn, e.g. due to paralysis, it remains underground until it switches out or uses Dig again successfully.  It can act as if it were aboveground in the meantime, but moves still miss it.",
+        "language_id": 9,
+        "move_effect_change_id": 22
+    },
+    {
+        "id": 23,
+        "effect": "Does not interact with hail.",
+        "language_id": 9,
+        "move_effect_change_id": 23
+    },
+    {
+        "id": 24,
+        "effect": "Ignores wonder guard.",
+        "language_id": 9,
+        "move_effect_change_id": 24
+    },
+    {
+        "id": 25,
+        "effect": "Lasts either two or three turns.",
+        "language_id": 9,
+        "move_effect_change_id": 25
+    },
+    {
+        "id": 26,
+        "effect": "If the target is not under the effect of detect or protect, this move will fail.",
+        "language_id": 9,
+        "move_effect_change_id": 26
+    },
+    {
+        "id": 27,
+        "effect": "The user receieves 1/2 of the damage dealt in recoil.",
+        "language_id": 9,
+        "move_effect_change_id": 27
+    },
+    {
+        "id": 28,
+        "effect": "The barriers are destroyed even if this move has no effect.",
+        "language_id": 9,
+        "move_effect_change_id": 28
+    }
+]

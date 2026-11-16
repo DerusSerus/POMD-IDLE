@@ -1,0 +1,227 @@
+// Handlers incrementais de eventos de batalha ($type PMDC/RogueEssence) para o battleEventDispatcher (Fase 5)
+ // Implementação progressiva e tolerante: aplica efeitos quando há informação suficiente, com fallback seguro.
+ (function () {
+   'use strict';
+
+   function getDisp() {
+     return (typeof window !== 'undefined') ? window.battleEventDispatcher : null;
+   }
+
+   function toArray(v) {
+     if (Array.isArray(v)) return v;
+     if (v == null) return [];
+     return [v];
+   }
+
+   function pick(ev, keys, fallback) {
+     if (!ev || typeof ev !== 'object') return fallback;
+     for (const k of keys) {
+       if (ev[k] !== undefined) return ev[k];
+     }
+     return fallback;
+   }
+
+   function alvoPrincipal(ctx, ev) {
+     // Alguns eventos indicam afetar usuário; por padrão afeta alvo principal.
+     const targetUser = !!pick(ev, ['AffectTarget', 'TargetUser', 'AffectUser'], false);
+     if (targetUser) return ctx && ctx.atacante ? ctx.atacante : null;
+     return (ctx && ctx.alvo) ? ctx.alvo : (ctx && ctx.atacante ? ctx.atacante : null);
+   }
+
+   function alvosEvento(ctx, ev) {
+     const targetUser = !!pick(ev, ['AffectTarget', 'TargetUser', 'AffectUser'], false);
+     if (targetUser) return ctx && ctx.atacante ? [ctx.atacante] : [];
+     if (ctx && Array.isArray(ctx.alvos) && ctx.alvos.length) return ctx.alvos;
+     if (ctx && ctx.alvo) return [ctx.alvo];
+     return ctx && ctx.atacante ? [ctx.atacante] : [];
+   }
+
+   function aplicarStatusEm(entidade, statusId, ev) {
+     if (!entidade || !statusId) return false;
+     const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+     if (!se || typeof se.aplicarStatus !== 'function') return false;
+     try {
+       const op = {};
+       // alguns eventos trazem duração/stack; statusEngine atual pode ignorar campos extras
+       const stack = pick(ev, ['Stack', 'Stacks', 'StatusStack'], null);
+       if (stack != null) op.stack = stack;
+       se.aplicarStatus(entidade, String(statusId), op);
+       return true;
+     } catch (_) { return false; }
+   }
+
+   function removerStatusEm(entidade, statusId, ev) {
+     if (!entidade) return false;
+     const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+     if (!se) return false;
+     try {
+       const id = statusId != null ? String(statusId) : (entidade.statusAtual ? String(entidade.statusAtual) : null);
+       if (typeof se.removerStatus === 'function') {
+         se.removerStatus(entidade, id, { silencioso: !!pick(ev, ['Silent', 'Msg', 'NoMsg'], false) && pick(ev, ['Msg'], true) === false });
+         return true;
+       }
+     } catch (_) {}
+     return false;
+   }
+
+   function alterarStages(entidade, ev) {
+     if (!entidade) return false;
+     const sse = (typeof window !== 'undefined') ? window.statStageEngine : null;
+     if (!sse || typeof sse.aplicarEstagio !== 'function') return false;
+     let ok = false;
+     // Formatos comuns: { StatusID/Stat, Stack/Delta } ou { States: [...] }
+     const stat = pick(ev, ['Stat', 'StatusID', 'Status', 'StatID'], null);
+     const delta = pick(ev, ['Stack', 'Delta', 'Stages', 'Amount'], null);
+     if (stat != null && delta != null) {
+       try { sse.aplicarEstagio(entidade, String(stat), Number(delta) || 0, {}); ok = true; } catch (_) {}
+     }
+     const mods = pick(ev, ['Modifiers', 'Stats', 'StatChanges'], null);
+     if (mods && typeof mods === 'object' && !Array.isArray(mods)) {
+       for (const k of Object.keys(mods)) {
+         try { sse.aplicarEstagio(entidade, String(k), Number(mods[k]) || 0, {}); ok = true; } catch (_) {}
+       }
+     }
+     return ok;
+   }
+
+   function curar(entidade, quantidade) {
+     if (!entidade) return false;
+     const q = Number(quantidade) || 0;
+     if (q <= 0) return false;
+     try {
+       if (typeof entidade.curar === 'function') { entidade.curar(q); return true; }
+       if (typeof entidade.hpAtual === 'number') {
+         const max = (typeof entidade.obterVidaMaxima === 'function') ? entidade.obterVidaMaxima() : (entidade.vidaMaxima || entidade.hpMax || entidade.hpAtual);
+         entidade.hpAtual = Math.min(Number(max) || entidade.hpAtual, entidade.hpAtual + q);
+         return true;
+       }
+     } catch (_) {}
+     return false;
+   }
+
+   function causarDano(entidade, quantidade) {
+     if (!entidade) return false;
+     const q = Number(quantidade) || 0;
+     if (q <= 0) return false;
+     try {
+       if (typeof entidade.receberDano === 'function') { entidade.receberDano(q); return true; }
+       if (typeof entidade.hpAtual === 'number') { entidade.hpAtual = Math.max(0, entidade.hpAtual - q); return true; }
+     } catch (_) {}
+     return false;
+   }
+
+   function registrar() {
+     const d = getDisp();
+     if (!d || typeof d.registrarHandler !== 'function') return;
+
+     // Status: aplicar
+     d.registrarHandler('PMDC.Dungeon.StatusBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       return { ok, statusId };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.StatusStackBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       return { ok, statusId };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.GiveStatusBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       return { ok, statusId };
+     });
+
+     // Status: remover
+     d.registrarHandler('PMDC.Dungeon.RemoveStatusBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) ok = removerStatusEm(alvo, statusId, ev) || ok;
+       return { ok, statusId };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RemoveStateStatusBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID', 'StateID'], null);
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) ok = removerStatusEm(alvo, statusId, ev) || ok;
+       return { ok, statusId };
+     });
+
+     // Estágios de stats
+     const stageTypes = [
+       'PMDC.Dungeon.StatChangeEvent',
+       'PMDC.Dungeon.StatusStackStateBattleEvent',
+       'PMDC.Dungeon.AffectHighestStatBattleEvent',
+       'PMDC.Dungeon.BoostCriticalEvent'
+     ];
+     for (const t of stageTypes) {
+       d.registrarHandler(t, function (ctx, ev) {
+         let ok = false;
+         // BoostCriticalEvent pode ser tratado como stage/status em algumas implementações; tentativa conservadora
+         if (t === 'PMDC.Dungeon.BoostCriticalEvent') {
+           for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, pick(ev, ['StatusID', 'Status'], 'focus_energy'), ev) || ok;
+           return { ok, criticalBoost: true };
+         }
+         for (const alvo of alvosEvento(ctx, ev)) ok = alterarStages(alvo, ev) || ok;
+         return { ok };
+       });
+     }
+
+     // Cura
+     d.registrarHandler('PMDC.Dungeon.RestoreHPEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.atacante);
+       const max = alvo && (typeof alvo.obterVidaMaxima === 'function' ? alvo.obterVidaMaxima() : (alvo.vidaMaxima || alvo.hpMax || 0));
+       let qtd = Number(pick(ev, ['HPNum', 'HP', 'Amount'], 0)) || 0;
+       const frac = Number(pick(ev, ['HPFraction', 'Fraction', 'Numerator'], 0)) || 0;
+       const denom = Number(pick(ev, ['Denominator'], 0)) || 0;
+       if (qtd <= 0 && frac > 0) {
+         const f = denom > 0 ? (frac / denom) : frac; // se Fraction já for fração, denom pode ser 0
+         qtd = Math.max(1, Math.floor((Number(max) || 0) * (f > 1 ? 1 : f)));
+       }
+       return { ok: curar(alvo, qtd), qtd };
+     });
+
+     // Dreno/Recoil/Corte de HP (aplicação conservadora em HP do usuário/alvo conforme contexto)
+     d.registrarHandler('PMDC.Dungeon.HPDrainEvent', function (ctx, ev) {
+       // normalmente drena do alvo para o usuário; aqui apenas garante que se houver valor explícito em contexto funcione
+       const alvo = alvoPrincipal(ctx, ev);
+       const user = ctx && ctx.atacante;
+       const qtd = Number(pick(ev, ['DrainHP', 'HP', 'Amount'], 0)) || 0;
+       let ok = false;
+       if (qtd > 0) { ok = causarDano(alvo, qtd) || ok; ok = curar(user, qtd) || ok; }
+       return { ok, qtd };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.HPRecoilEvent', function (ctx, ev) {
+       const user = ctx && ctx.atacante;
+       const frac = Number(pick(ev, ['Fraction', 'HPFraction'], 0)) || 0;
+       const denom = Number(pick(ev, ['Denominator'], 0)) || 0;
+       const danoRef = Number((ctx && ctx.dano) || pick(ev, ['Damage', 'HP'], 0)) || 0;
+       let qtd = Number(pick(ev, ['HP', 'Amount'], 0)) || 0;
+       if (qtd <= 0 && frac > 0) {
+         const f = denom > 0 ? (frac / denom) : frac;
+         qtd = Math.max(1, Math.floor(danoRef * (f > 1 ? 1 : f)));
+       }
+       return { ok: causarDano(user, qtd), qtd };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.CutHPDamageEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       const frac = Number(pick(ev, ['Fraction', 'HPFraction'], 0.5)) || 0.5;
+       const denom = Number(pick(ev, ['Denominator'], 0)) || 0;
+       const f = denom > 0 ? (frac / denom) : frac;
+       const hp = alvo && (typeof alvo.hpAtual === 'number' ? alvo.hpAtual : 0);
+       const qtd = Math.max(1, Math.floor(hp * (f > 1 ? 1 : f)));
+       return { ok: causarDano(alvo, qtd), qtd };
+     });
+
+     // Fallback seguro para eventos ainda não implementados explicitamente: tenta despachar aninhados.
+     // (não registra handlers "noop" destrutivos; tipos desconhecidos continuam como semHandler/fallback)
+   }
+
+   registrar();
+ })();

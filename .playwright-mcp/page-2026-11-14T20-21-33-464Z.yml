@@ -1,0 +1,254 @@
+- generic [active] [ref=f402e1]:
+  - banner [ref=f402e2]:
+    - banner [ref=f402e3]:
+      - link [ref=f402e4] [cursor=pointer]:
+        - /url: /wiki/Main_Page
+        - img "Bulbagarden Archives" [ref=f402e6]
+    - navigation "Main navigation" [ref=f402e7]:
+      - generic [ref=f402e8]:
+        - button "Bulbapedia" [ref=f402e9] [cursor=pointer]
+        - link "News" [ref=f402e13] [cursor=pointer]:
+          - /url: https://bulbagarden.net/
+        - link "Forums" [ref=f402e14] [cursor=pointer]:
+          - /url: https://bulbagarden.net/forums/
+        - link "Discord" [ref=f402e15] [cursor=pointer]:
+          - /url: https://discord.gg/bulbagarden
+        - button "Socials" [ref=f402e16] [cursor=pointer]
+        - button "More" [ref=f402e20] [cursor=pointer]
+      - generic [ref=f402e24]:
+        - button "Editors" [ref=f402e25] [cursor=pointer]
+        - button "Account" [ref=f402e29] [cursor=pointer]
+        - search [ref=f402e33]:
+          - searchbox "Search Bulbagarden Archives" [ref=f402e34]
+  - generic [ref=f402e38]:
+    - generic [ref=f402e42]:
+      - text: Got a spare minute? The Archives need some love. See the
+      - link "to-do list" [ref=f402e43] [cursor=pointer]:
+        - /url: /wiki/Archives:To-do_list
+      - text: to find a way to help. If you upload a new image make sure you name and categorize it properly. If in doubt, ask an
+      - link "admin" [ref=f402e44] [cursor=pointer]:
+        - /url: /wiki/Archives:Staff
+      - text: or see our
+      - link "FAQ" [ref=f402e45] [cursor=pointer]:
+        - /url: /wiki/Archives:FAQ
+      - text: page.
+    - main [ref=f402e46]:
+      - generic [ref=f402e47]:
+        - navigation "Namespaces" [ref=f402e48]:
+          - list [ref=f402e50]:
+            - listitem [ref=f402e51]:
+              - link "File" [ref=f402e52] [cursor=pointer]:
+                - /url: /wiki/File:Fly_PMD_TDS.png
+            - listitem [ref=f402e53]:
+              - link "Discussion" [ref=f402e54] [cursor=pointer]:
+                - /url: /w/index.php?title=File_talk:Fly_PMD_TDS.png&action=edit&redlink=1
+        - generic [ref=f402e55]:
+          - navigation "Views" [ref=f402e56]:
+            - list [ref=f402e58]:
+              - listitem [ref=f402e59]:
+                - link "View source" [ref=f402e60] [cursor=pointer]:
+                  - /url: /w/index.php?title=File:Fly_PMD_TDS.png&action=edit
+              - listitem [ref=f402e61]:
+                - link "View history" [ref=f402e62] [cursor=pointer]:
+                  - /url: /w/index.php?title=File:Fly_PMD_TDS.png&action=history
+          - button "More" [ref=f402e64] [cursor=pointer]
+      - generic [ref=f402e68]:
+        - heading "File:Fly PMD TDS.png" [level=1] [ref=f402e71]
+        - generic [ref=f402e72]:
+          - navigation [ref=f402e73]:
+            - listitem [ref=f402e74]:
+              - link "File" [ref=f402e75] [cursor=pointer]:
+                - /url: "#file"
+            - listitem [ref=f402e76]:
+              - link "File history" [ref=f402e77] [cursor=pointer]:
+                - /url: "#filehistory"
+            - listitem [ref=f402e78]:
+              - link "File usage" [ref=f402e79] [cursor=pointer]:
+                - /url: "#filelinks"
+            - listitem [ref=f402e80]:
+              - link "Global file usage" [ref=f402e81] [cursor=pointer]:
+                - /url: "#globalusage"
+          - generic [ref=f402e82]:
+            - link [ref=f402e83] [cursor=pointer]:
+              - /url: https://archives.bulbagarden.net/media/upload/b/ba/Fly_PMD_TDS.png
+              - img "File:Fly PMD TDS.png" [ref=f402e84]
+            - generic [ref=f402e85]: No higher resolution available.
+          - generic [ref=f402e86]:
+            - paragraph [ref=f402e87]:
+              - link "Fly_PMD_TDS.png" [ref=f402e89] [cursor=pointer]:
+                - /url: https://archives.bulbagarden.net/media/upload/b/ba/Fly_PMD_TDS.png
+              - generic [ref=f402e90]: "(256 × 192 pixels, file size: 197 KB, MIME type: image/png, looped, 197 frames, 7.0 s)"
+            - button "Open in Media Viewer" [ref=f402e91]
+          - paragraph [ref=f402e94]:
+            - strong [ref=f402e95]: "Note: Due to technical limitations, thumbnails of this file will not be animated."
+          - generic [ref=f402e97]:
+            - heading "Summary" [level=2] [ref=f402e98]
+            - table [ref=f402e99]:
+              - rowgroup [ref=f402e100]:
+                - row [ref=f402e101]:
+                  - cell [ref=f402e102]:
+                    - link [ref=f402e104] [cursor=pointer]:
+                      - /url: /wiki/File:Bag_TM_Flying_VI_Sprite.png
+                  - cell [ref=f402e106]:
+                    - link "Salamence" [ref=f402e107] [cursor=pointer]:
+                      - /url: https://bulbapedia.bulbagarden.net/wiki/Salamence_(Pok%C3%A9mon)
+                    - text: using
+                    - link "Fly" [ref=f402e108] [cursor=pointer]:
+                      - /url: https://bulbapedia.bulbagarden.net/wiki/Fly_(move)
+                    - text: in
+                    - 'link "Pokémon Mystery Dungeon: Explorers of Time, Darkness" [ref=f402e109] [cursor=pointer]':
+                      - /url: https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Mystery_Dungeon:_Explorers_of_Time_and_Explorers_of_Darkness
+                    - text: and
+                    - link "Sky" [ref=f402e110] [cursor=pointer]:
+                      - /url: https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Mystery_Dungeon:_Explorers_of_Sky
+                    - text: .
+            - table [ref=f402e111]:
+              - rowgroup [ref=f402e112]:
+                - row [ref=f402e113]:
+                  - columnheader [ref=f402e114]:
+                    - link [ref=f402e116] [cursor=pointer]:
+                      - /url: /wiki/File:Nate_OR_Run.png
+                  - columnheader "This image is an animated PNG file." [ref=f402e118]
+                  - columnheader [ref=f402e119]:
+                    - link [ref=f402e121] [cursor=pointer]:
+                      - /url: /wiki/File:Rosa_OR_Run.png
+                - row [ref=f402e123]:
+                  - cell "Both Nate and Rosa are animated in this template; however, some older browsers are limited to showing only the first frame of animated png files. If neither Trainer is moving in your browser, do not change the image." [ref=f402e124]: Both Nate and Rosa are animated in this template; however, some older browsers are limited to showing only the first frame of animated png files.If neither Trainer is moving in your browser, do not change the image.
+            - application "Raptive Video Player" [ref=f402e129]:
+              - generic:
+                - generic:
+                  - button "Pause"
+                - generic:
+                  - generic:
+                    - button "Unmute"
+                    - generic:
+                      - slider "Volume": "0"
+                - button "Enter fullscreen"
+                - slider "Seek" [ref=f402e131] [cursor=pointer]
+              - generic [ref=f402e136]: Video Muted
+            - heading "Licensing" [level=2] [ref=f402e137]
+            - generic [ref=f402e138]:
+              - link [ref=f402e141] [cursor=pointer]:
+                - /url: /wiki/File:Tag-copyright.png
+              - generic [ref=f402e143]:
+                - generic [ref=f402e144]: This image is a screenshot from a Pokémon game, or substantially derived from one.
+                - generic [ref=f402e145]:
+                  - text: The contributor claims this to be
+                  - link "fair use" [ref=f402e146] [cursor=pointer]:
+                    - /url: https://en.wikipedia.org/wiki/fair_use
+                  - text: .
+          - heading "File history" [level=2] [ref=f402e148]
+          - generic [ref=f402e149]:
+            - paragraph [ref=f402e150]: Click on a date/time to view the file as it appeared at that time.
+            - table [ref=f402e151]:
+              - rowgroup [ref=f402e152]:
+                - row [ref=f402e153]:
+                  - columnheader [ref=f402e154]
+                  - columnheader "Date/Time" [ref=f402e155]
+                  - columnheader "Thumbnail" [ref=f402e156]
+                  - columnheader "Dimensions" [ref=f402e157]
+                  - columnheader "User" [ref=f402e158]
+                  - columnheader "Comment" [ref=f402e159]
+                - row [ref=f402e160]:
+                  - cell "current" [ref=f402e161]
+                  - cell [ref=f402e162]:
+                    - link "13:41, 21 April 2025" [ref=f402e163] [cursor=pointer]:
+                      - /url: https://archives.bulbagarden.net/media/upload/b/ba/Fly_PMD_TDS.png
+                  - cell [ref=f402e164]:
+                    - link [ref=f402e165] [cursor=pointer]:
+                      - /url: https://archives.bulbagarden.net/media/upload/b/ba/Fly_PMD_TDS.png
+                      - img "Thumbnail for version as of 13:41, 21 April 2025" [ref=f402e166]
+                  - cell "256 × 192 (197 KB)" [ref=f402e167]
+                  - cell [ref=f402e168]:
+                    - link "Eridanus" [ref=f402e169] [cursor=pointer]:
+                      - /url: /wiki/User:Eridanus
+                    - generic [ref=f402e171]:
+                      - text: (
+                      - link "talk" [ref=f402e172] [cursor=pointer]:
+                        - /url: /wiki/User_talk:Eridanus
+                      - text: "|"
+                      - link "contribs" [ref=f402e173] [cursor=pointer]:
+                        - /url: /wiki/Special:Contributions/Eridanus
+                      - text: )
+                  - 'cell "{{mv/spin|Salamence|Fly|pmdtds|type=Flying|target=Kabutops|ani=yes}}" [ref=f402e174]'
+          - paragraph [ref=f402e176]: You cannot overwrite this file.
+          - heading "File usage" [level=2] [ref=f402e177]
+          - paragraph [ref=f402e179]: There are no pages that use this file.
+          - heading "Global file usage" [level=2] [ref=f402e180]
+          - generic [ref=f402e181]:
+            - paragraph [ref=f402e182]: "The following other wikis use this file:"
+            - list [ref=f402e183]:
+              - listitem [ref=f402e184]:
+                - text: Usage on bulbapedia.bulbagarden.net
+                - list [ref=f402e185]:
+                  - listitem [ref=f402e186]:
+                    - link "Fly (move)" [ref=f402e187] [cursor=pointer]:
+                      - /url: //bulbapedia.bulbagarden.net/wiki/Fly_(move)
+      - generic [ref=f402e189]:
+        - link "Categories:" [ref=f402e190] [cursor=pointer]:
+          - /url: /wiki/Special:Categories
+        - list [ref=f402e191]:
+          - listitem [ref=f402e192]:
+            - link "Animated images" [ref=f402e193] [cursor=pointer]:
+              - /url: /wiki/Category:Animated_images
+            - text: ","
+          - listitem [ref=f402e194]:
+            - link "Animated png files" [ref=f402e195] [cursor=pointer]:
+              - /url: /wiki/Category:Animated_png_files
+            - text: ","
+          - listitem [ref=f402e196]:
+            - 'link "Moves (Mystery Dungeon: Explorers)" [ref=f402e197] [cursor=pointer]':
+              - /url: /wiki/Category:Moves_(Mystery_Dungeon:_Explorers)
+            - text: ","
+          - listitem [ref=f402e198]:
+            - link "Salamence" [ref=f402e199] [cursor=pointer]:
+              - /url: /wiki/Category:Salamence
+            - text: ","
+          - listitem [ref=f402e200]:
+            - link "Kabutops" [ref=f402e201] [cursor=pointer]:
+              - /url: /wiki/Category:Kabutops
+            - text: ","
+          - listitem [ref=f402e202]:
+            - link "Game fair use images" [ref=f402e203] [cursor=pointer]:
+              - /url: /wiki/Category:Game_fair_use_images
+            - text: ","
+          - listitem [ref=f402e204]:
+            - link "Game screenshots" [ref=f402e205] [cursor=pointer]:
+              - /url: /wiki/Category:Game_screenshots
+  - contentinfo [ref=f402e206]:
+    - generic [ref=f402e207]:
+      - generic [ref=f402e208]: This page was last modified on 21 April 2025, at 13:41.
+      - generic [ref=f402e209]:
+        - text: Content is available under
+        - link "Attribution-NonCommercial-ShareAlike 2.5" [ref=f402e210] [cursor=pointer]:
+          - /url: https://creativecommons.org/licenses/by-nc-sa/2.5/
+        - text: . (see
+        - link "Copyrights" [ref=f402e211] [cursor=pointer]:
+          - /url: https://bulbapedia.bulbagarden.net/wiki/Bulbapedia:Copyrights
+        - text: for details)
+      - list [ref=f402e212]:
+        - listitem [ref=f402e213]:
+          - link "Privacy policy" [ref=f402e214] [cursor=pointer]:
+            - /url: /wiki/Archives:Privacy_policy
+        - listitem [ref=f402e215]:
+          - link "About Bulbagarden Archives" [ref=f402e216] [cursor=pointer]:
+            - /url: /wiki/Archives:About
+        - listitem [ref=f402e217]:
+          - link "Disclaimers" [ref=f402e218] [cursor=pointer]:
+            - /url: /wiki/Archives:General_disclaimer
+    - generic [ref=f402e219]: A Raptive Partner SiteAdvertising on Bulbapedia is provided by Raptive
+  - iframe [ref=f402e223]:
+    - iframe [ref=f426e2]:
+      - generic [ref=f428e1]:
+        - generic [ref=f428e4]:
+          - generic [ref=f428e7]:
+            - link [ref=f428e8] [cursor=pointer]:
+              - /url: https://exch.quantserve.com/r?&a=p-1RYxePXT9bCS2&labels=_qc.clk,_click.adserver.rtb,_click.rand.433632292&rtbip=192.184.70.231&rtb_id=CThQMvL-0gsWEQAYMvL-0gsWGDyMmaSSvrweu22pKeI&redirecturl3=https://servedby.flashtalking.com/click/8/225751;9862731;6568212;210;0/?gdpr=0&ft_impID=EBA10DB3-D8E4-CF08-50C6-70FF7F113A7A&ft_custom=qbvIrK64yqnnuMj4_qfN-_Ps1KTzvpuw-LvKpau7y6r-s87_lfLMrJW7o4faiQ==&g=689248AE2F3EC2&random=424770.37895585684&ft_width=728&ft_height=90&url=https://www.adobe.com/br/creativecloud/plans.html?sdid=WPHDHWG1&mv=display&mv2=display
+              - img "Click Here" [ref=f428e9]
+            - link [ref=f428e11] [cursor=pointer]:
+              - /url: https://www.flashtalking.com/consumer-privacy
+              - img "AdChoices arrow" [ref=f428e12]
+          - link [ref=f428e13] [cursor=pointer]:
+            - /url: "https://pixel.quantcount.com/r?a=p-9fYuixa7g_Hm2;rand=433632292;labels=_click.creative.iab,_qc.iab.clk.p-1RYxePXT9bCS2.${LINE_ITEM_ID}.10804280;redirecturl2=http://www.quantcast.com/adchoices"
+        - iframe
+        - iframe

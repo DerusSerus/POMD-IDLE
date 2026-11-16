@@ -1,0 +1,58 @@
+[
+    {
+        "id": 1,
+        "is_battle_only": 0,
+        "game_index": 1,
+        "move_damage_class_id": null,
+        "name": "hp"
+    },
+    {
+        "id": 2,
+        "is_battle_only": 0,
+        "game_index": 2,
+        "move_damage_class_id": 2,
+        "name": "attack"
+    },
+    {
+        "id": 3,
+        "is_battle_only": 0,
+        "game_index": 3,
+        "move_damage_class_id": 2,
+        "name": "defense"
+    },
+    {
+        "id": 4,
+        "is_battle_only": 0,
+        "game_index": 5,
+        "move_damage_class_id": 3,
+        "name": "special-attack"
+    },
+    {
+        "id": 5,
+        "is_battle_only": 0,
+        "game_index": 6,
+        "move_damage_class_id": 3,
+        "name": "special-defense"
+    },
+    {
+        "id": 6,
+        "is_battle_only": 0,
+        "game_index": 4,
+        "move_damage_class_id": null,
+        "name": "speed"
+    },
+    {
+        "id": 7,
+        "is_battle_only": 1,
+        "game_index": 0,
+        "move_damage_class_id": null,
+        "name": "accuracy"
+    },
+    {
+        "id": 8,
+        "is_battle_only": 1,
+        "game_index": 0,
+        "move_damage_class_id": null,
+        "name": "evasion"
+    }
+]

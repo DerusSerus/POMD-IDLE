@@ -1,0 +1,188 @@
+[
+    {
+        "id": 1,
+        "app": "contenttypes",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:11:58.565850"
+    },
+    {
+        "id": 2,
+        "app": "auth",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:11:58.652661"
+    },
+    {
+        "id": 3,
+        "app": "admin",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:11:58.675375"
+    },
+    {
+        "id": 4,
+        "app": "admin",
+        "name": "0002_logentry_remove_auto_add",
+        "applied": "2023-07-30 01:11:58.696246"
+    },
+    {
+        "id": 5,
+        "app": "admin",
+        "name": "0003_logentry_add_action_flag_choices",
+        "applied": "2023-07-30 01:11:58.721421"
+    },
+    {
+        "id": 6,
+        "app": "contenttypes",
+        "name": "0002_remove_content_type_name",
+        "applied": "2023-07-30 01:11:58.772804"
+    },
+    {
+        "id": 7,
+        "app": "auth",
+        "name": "0002_alter_permission_name_max_length",
+        "applied": "2023-07-30 01:11:58.796412"
+    },
+    {
+        "id": 8,
+        "app": "auth",
+        "name": "0003_alter_user_email_max_length",
+        "applied": "2023-07-30 01:11:58.837744"
+    },
+    {
+        "id": 9,
+        "app": "auth",
+        "name": "0004_alter_user_username_opts",
+        "applied": "2023-07-30 01:11:58.867706"
+    },
+    {
+        "id": 10,
+        "app": "auth",
+        "name": "0005_alter_user_last_login_null",
+        "applied": "2023-07-30 01:11:58.897494"
+    },
+    {
+        "id": 11,
+        "app": "auth",
+        "name": "0006_require_contenttypes_0002",
+        "applied": "2023-07-30 01:11:58.905841"
+    },
+    {
+        "id": 12,
+        "app": "auth",
+        "name": "0007_alter_validators_add_error_messages",
+        "applied": "2023-07-30 01:11:58.932094"
+    },
+    {
+        "id": 13,
+        "app": "auth",
+        "name": "0008_alter_user_username_max_length",
+        "applied": "2023-07-30 01:11:58.953080"
+    },
+    {
+        "id": 14,
+        "app": "auth",
+        "name": "0009_alter_user_last_name_max_length",
+        "applied": "2023-07-30 01:11:58.985306"
+    },
+    {
+        "id": 15,
+        "app": "pokemon_v2",
+        "name": "0001_squashed_0002_auto_20160301_1408",
+        "applied": "2023-07-30 01:12:10.439591"
+    },
+    {
+        "id": 16,
+        "app": "pokemon_v2",
+        "name": "0002_itemsprites_pokemonformsprites_pokemonsprites",
+        "applied": "2023-07-30 01:12:10.641605"
+    },
+    {
+        "id": 17,
+        "app": "pokemon_v2",
+        "name": "0003_auto_20160530_1132",
+        "applied": "2023-07-30 01:12:13.163450"
+    },
+    {
+        "id": 18,
+        "app": "pokemon_v2",
+        "name": "0004_iso639length_20191217",
+        "applied": "2023-07-30 01:12:13.217562"
+    },
+    {
+        "id": 19,
+        "app": "pokemon_v2",
+        "name": "0005_auto_20200709_1930",
+        "applied": "2023-07-30 01:12:13.248510"
+    },
+    {
+        "id": 20,
+        "app": "pokemon_v2",
+        "name": "0006_auto_20200725_2205",
+        "applied": "2023-07-30 01:12:13.403174"
+    },
+    {
+        "id": 21,
+        "app": "pokemon_v2",
+        "name": "0007_auto_20200815_0610",
+        "applied": "2023-07-30 01:12:13.604550"
+    },
+    {
+        "id": 22,
+        "app": "pokemon_v2",
+        "name": "0008_auto_20201123_2045",
+        "applied": "2023-07-30 01:12:13.674816"
+    },
+    {
+        "id": 23,
+        "app": "pokemon_v2",
+        "name": "0009_pokemontypepast",
+        "applied": "2023-07-30 01:12:13.756367"
+    },
+    {
+        "id": 24,
+        "app": "pokemon_v2",
+        "name": "0010_pokemonformtype",
+        "applied": "2023-07-30 01:12:13.841699"
+    },
+    {
+        "id": 25,
+        "app": "pokemon_v2",
+        "name": "0011_typeefficacypast",
+        "applied": "2023-07-30 01:12:14.059990"
+    },
+    {
+        "id": 26,
+        "app": "pokemon_v2",
+        "name": "0012_auto_20220626_1402",
+        "applied": "2023-07-30 01:12:14.120316"
+    },
+    {
+        "id": 27,
+        "app": "sessions",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:12:14.136562"
+    },
+    {
+        "id": 28,
+        "app": "sites",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:12:14.155472"
+    },
+    {
+        "id": 29,
+        "app": "sites",
+        "name": "0002_alter_domain_unique",
+        "applied": "2023-07-30 01:12:14.191595"
+    },
+    {
+        "id": 30,
+        "app": "tastypie",
+        "name": "0001_initial",
+        "applied": "2023-07-30 01:12:14.224739"
+    },
+    {
+        "id": 31,
+        "app": "tastypie",
+        "name": "0002_api_access_url_length",
+        "applied": "2023-07-30 01:12:14.248863"
+    }
+]

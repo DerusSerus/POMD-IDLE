@@ -1,0 +1,56 @@
+- generic [active] [ref=f36e1]:
+  - heading "PMD - Explorers Engine" [level=1] [ref=f36e2]
+  - generic [ref=f36e3]:
+    - generic [ref=f36e4]:
+      - generic [ref=f36e6]:
+        - heading "QUEM SER? O SEU L?DER DE EQUIPE?" [level=2] [ref=f36e7]: QUEM SER? O SEUL?DER DE EQUIPE?
+        - generic [ref=f36e8]:
+          - button "Cyndaquil" [ref=f36e9] [cursor=pointer]
+          - button "Pikachu" [ref=f36e10] [cursor=pointer]
+          - button "Charmander" [ref=f36e11] [cursor=pointer]
+          - button "Bulbasaur" [ref=f36e12] [cursor=pointer]
+          - button "Squirtle" [ref=f36e13] [cursor=pointer]
+      - generic [ref=f36e15]:
+        - generic [ref=f36e16]: "OURO RECOLHIDO: 0"
+        - generic [ref=f36e17]: AGUARDANDO ESCOLHA DO SEU PARCEIRO POK?MON...
+        - generic [ref=f36e18]: "WASD: MOVER 2 TECLAS JUNTAS: VIRAR DIAGONAL F: ATACAR / GROUND (desce / confirma) ALT + WASD: USAR SKILL 1-4 ESPA?O: ESPERAR I: BOLSA Q: SKILLS"
+        - 'button "Modo Autom?tico: DESLIGADO" [ref=f36e19] [cursor=pointer]'
+    - generic [ref=f36e23]:
+      - heading "DEV TOOLKIT PANEL" [level=3] [ref=f36e24]: DEV TOOLKITPANEL
+      - generic [ref=f36e25]: Invoca??es
+      - button "+1 MOB" [ref=f36e26] [cursor=pointer]
+      - button "SPAWN DUMMY (INIMIGO)" [ref=f36e27] [cursor=pointer]
+      - button "SPAWN DUMMY (ALIADO)" [ref=f36e28] [cursor=pointer]
+      - button "ITEM ALEAT?RIO" [ref=f36e29] [cursor=pointer]
+      - button "TESTAR VFX" [ref=f36e30] [cursor=pointer]
+      - generic [ref=f36e31]: Skill (selecion?vel)
+      - textbox "Buscar skill..." [ref=f36e33]
+      - button "USAR SKILL" [ref=f36e34] [cursor=pointer]
+      - button "REPOSI??O" [ref=f36e35] [cursor=pointer]
+      - generic [ref=f36e36]: Espa?o Debug
+      - button "+100 OURO" [ref=f36e37]
+      - button "CURAR HP" [ref=f36e38] [cursor=pointer]
+      - button "+50 EXP" [ref=f36e39] [cursor=pointer]
+      - button "VENENO" [ref=f36e40] [cursor=pointer]
+      - button "? VENENO GRAVE" [ref=f36e41] [cursor=pointer]
+      - button "QUEIMADURA" [ref=f36e42] [cursor=pointer]
+      - button "PARALISIA" [ref=f36e43] [cursor=pointer]
+      - button "SONO" [ref=f36e44] [cursor=pointer]
+      - button "? CONGELO" [ref=f36e45] [cursor=pointer]
+      - button "CURAR STATUS" [ref=f36e46] [cursor=pointer]
+      - generic [ref=f36e47]: Menu Debug
+      - 'button "BORDA: VERDE CL?SSICO" [ref=f36e48] [cursor=pointer]'
+      - generic [ref=f36e49]: Audio Debug
+      - button "TESTAR SOM" [ref=f36e50] [cursor=pointer]
+      - generic [ref=f36e51]: Clima
+      - 'button "CLIMA: CHUVA" [ref=f36e52] [cursor=pointer]'
+      - 'button "CLIMA: SOL" [ref=f36e53] [cursor=pointer]'
+      - 'button "CLIMA: GRANIZO" [ref=f36e54] [cursor=pointer]'
+      - 'button "CLIMA: NEVE" [ref=f36e55] [cursor=pointer]'
+      - button "LIMPAR CLIMA" [ref=f36e56] [cursor=pointer]
+      - generic [ref=f36e57]: Console Dev
+      - generic [ref=f36e58]:
+        - text: "? SISTEMA SANDBOX ONLINE..."
+        - generic [ref=f36e59]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f36e60]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERAguardando in?cio do jogo"
+        - generic [ref=f36e61]: "Buscar skill: 643 registradas. Digite qualquer parte do nome."

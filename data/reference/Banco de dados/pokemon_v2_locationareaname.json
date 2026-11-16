@@ -1,0 +1,8786 @@
+[
+    {
+        "id": 1,
+        "language_id": 9,
+        "location_area_id": 1,
+        "name": "Canalave City"
+    },
+    {
+        "id": 2,
+        "language_id": 5,
+        "location_area_id": 1,
+        "name": "Joliberges"
+    },
+    {
+        "id": 3,
+        "language_id": 9,
+        "location_area_id": 2,
+        "name": "Eterna City"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "location_area_id": 2,
+        "name": "Vestigion"
+    },
+    {
+        "id": 5,
+        "language_id": 9,
+        "location_area_id": 3,
+        "name": "Pastoria City"
+    },
+    {
+        "id": 6,
+        "language_id": 5,
+        "location_area_id": 3,
+        "name": "Verchamps"
+    },
+    {
+        "id": 7,
+        "language_id": 9,
+        "location_area_id": 4,
+        "name": "Sunyshore City"
+    },
+    {
+        "id": 8,
+        "language_id": 5,
+        "location_area_id": 4,
+        "name": "Rivamar"
+    },
+    {
+        "id": 9,
+        "language_id": 9,
+        "location_area_id": 5,
+        "name": "Sinnoh League"
+    },
+    {
+        "id": 10,
+        "language_id": 5,
+        "location_area_id": 5,
+        "name": "Ligue Pokémon"
+    },
+    {
+        "id": 11,
+        "language_id": 9,
+        "location_area_id": 6,
+        "name": "Oreburgh mine (1F)"
+    },
+    {
+        "id": 12,
+        "language_id": 5,
+        "location_area_id": 6,
+        "name": "Mine Charbourg (RdC)"
+    },
+    {
+        "id": 13,
+        "language_id": 9,
+        "location_area_id": 7,
+        "name": "Oreburgh mine (B1F)"
+    },
+    {
+        "id": 14,
+        "language_id": 5,
+        "location_area_id": 7,
+        "name": "Mine Charbourg (sous-sol)"
+    },
+    {
+        "id": 15,
+        "language_id": 9,
+        "location_area_id": 8,
+        "name": "Valley Windworks"
+    },
+    {
+        "id": 16,
+        "language_id": 5,
+        "location_area_id": 8,
+        "name": "Les Eoliennes"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "location_area_id": 9,
+        "name": "Eterna Forest"
+    },
+    {
+        "id": 18,
+        "language_id": 5,
+        "location_area_id": 9,
+        "name": "Forêt Vestigion"
+    },
+    {
+        "id": 19,
+        "language_id": 9,
+        "location_area_id": 10,
+        "name": "Fuego Ironworks"
+    },
+    {
+        "id": 20,
+        "language_id": 5,
+        "location_area_id": 10,
+        "name": "Forge Fuego"
+    },
+    {
+        "id": 21,
+        "language_id": 9,
+        "location_area_id": 11,
+        "name": "Mount Coronet (1F Road 207)"
+    },
+    {
+        "id": 22,
+        "language_id": 5,
+        "location_area_id": 11,
+        "name": "Mont Couronné (RdC côté route 207)"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "location_area_id": 12,
+        "name": "Mount Coronet (2F)"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "location_area_id": 12,
+        "name": "Mont Couronné (1er ét.)"
+    },
+    {
+        "id": 25,
+        "language_id": 9,
+        "location_area_id": 13,
+        "name": "Mount Coronet (3F)"
+    },
+    {
+        "id": 26,
+        "language_id": 5,
+        "location_area_id": 13,
+        "name": "Mont Couronné (2e ét.)"
+    },
+    {
+        "id": 27,
+        "language_id": 9,
+        "location_area_id": 14,
+        "name": "Mount Coronet (exterior snowfall)"
+    },
+    {
+        "id": 28,
+        "language_id": 5,
+        "location_area_id": 14,
+        "name": "Mont Couronné (extérieur neige)"
+    },
+    {
+        "id": 29,
+        "language_id": 9,
+        "location_area_id": 15,
+        "name": "Mount Coronet (exterior blizzard)"
+    },
+    {
+        "id": 30,
+        "language_id": 5,
+        "location_area_id": 15,
+        "name": "Mont Couronné (extérieur blizzard)"
+    },
+    {
+        "id": 31,
+        "language_id": 9,
+        "location_area_id": 16,
+        "name": "Mount Coronet (4F)"
+    },
+    {
+        "id": 32,
+        "language_id": 5,
+        "location_area_id": 16,
+        "name": "Mont Couronné (3e ét.)"
+    },
+    {
+        "id": 33,
+        "language_id": 9,
+        "location_area_id": 17,
+        "name": "Mount Coronet (4F small room)"
+    },
+    {
+        "id": 34,
+        "language_id": 5,
+        "location_area_id": 17,
+        "name": "Mont Couronné (3e ét., petite salle)"
+    },
+    {
+        "id": 35,
+        "language_id": 9,
+        "location_area_id": 18,
+        "name": "Mount Coronet (5F)"
+    },
+    {
+        "id": 36,
+        "language_id": 5,
+        "location_area_id": 18,
+        "name": "Mont Couronné (4e ét.)"
+    },
+    {
+        "id": 37,
+        "language_id": 9,
+        "location_area_id": 19,
+        "name": "Mount Coronet (6F)"
+    },
+    {
+        "id": 38,
+        "language_id": 5,
+        "location_area_id": 19,
+        "name": "Mont Couronné (5e ét.)"
+    },
+    {
+        "id": 39,
+        "language_id": 9,
+        "location_area_id": 20,
+        "name": "Mount Coronet (1F from exterior)"
+    },
+    {
+        "id": 40,
+        "language_id": 5,
+        "location_area_id": 20,
+        "name": "Mont Couronné (RdC depuis l'extérieur)"
+    },
+    {
+        "id": 41,
+        "language_id": 9,
+        "location_area_id": 21,
+        "name": "Mount Coronet (1F Road 216)"
+    },
+    {
+        "id": 42,
+        "language_id": 5,
+        "location_area_id": 21,
+        "name": "Mont Couronné (RdC côté route 216)"
+    },
+    {
+        "id": 43,
+        "language_id": 9,
+        "location_area_id": 22,
+        "name": "Mount Coronet (1F Road 211)"
+    },
+    {
+        "id": 44,
+        "language_id": 5,
+        "location_area_id": 22,
+        "name": "Mont Couronné (RdC côté route 211)"
+    },
+    {
+        "id": 45,
+        "language_id": 9,
+        "location_area_id": 23,
+        "name": "Mount Coronet (B1F)"
+    },
+    {
+        "id": 46,
+        "language_id": 5,
+        "location_area_id": 23,
+        "name": "Mont Couronné (sous-sol)"
+    },
+    {
+        "id": 47,
+        "language_id": 9,
+        "location_area_id": 24,
+        "name": "Great Marsh Area 1"
+    },
+    {
+        "id": 48,
+        "language_id": 5,
+        "location_area_id": 24,
+        "name": "Grand Marais Zone 1"
+    },
+    {
+        "id": 49,
+        "language_id": 9,
+        "location_area_id": 25,
+        "name": "Great Marsh Area 2"
+    },
+    {
+        "id": 50,
+        "language_id": 5,
+        "location_area_id": 25,
+        "name": "Grand Marais Zone 2"
+    },
+    {
+        "id": 51,
+        "language_id": 9,
+        "location_area_id": 26,
+        "name": "Great Marsh Area 3"
+    },
+    {
+        "id": 52,
+        "language_id": 5,
+        "location_area_id": 26,
+        "name": "Grand Marais Zone 3"
+    },
+    {
+        "id": 53,
+        "language_id": 9,
+        "location_area_id": 27,
+        "name": "Great Marsh Area 4"
+    },
+    {
+        "id": 54,
+        "language_id": 5,
+        "location_area_id": 27,
+        "name": "Grand Marais Zone 4"
+    },
+    {
+        "id": 55,
+        "language_id": 9,
+        "location_area_id": 28,
+        "name": "Great Marsh Area 5"
+    },
+    {
+        "id": 56,
+        "language_id": 5,
+        "location_area_id": 28,
+        "name": "Grand Marais Zone 5"
+    },
+    {
+        "id": 57,
+        "language_id": 9,
+        "location_area_id": 29,
+        "name": "Great Marsh Area 6"
+    },
+    {
+        "id": 58,
+        "language_id": 5,
+        "location_area_id": 29,
+        "name": "Grand Marais Zone 6"
+    },
+    {
+        "id": 59,
+        "language_id": 9,
+        "location_area_id": 30,
+        "name": "Solaceon Ruins (2F)"
+    },
+    {
+        "id": 60,
+        "language_id": 5,
+        "location_area_id": 30,
+        "name": "Ruines Bonville (étage)"
+    },
+    {
+        "id": 61,
+        "language_id": 9,
+        "location_area_id": 31,
+        "name": "Solaceon Ruins (1F)"
+    },
+    {
+        "id": 62,
+        "language_id": 5,
+        "location_area_id": 31,
+        "name": "Ruines Bonville (RdC)"
+    },
+    {
+        "id": 63,
+        "language_id": 9,
+        "location_area_id": 32,
+        "name": "Solaceon Ruins (B1F A)"
+    },
+    {
+        "id": 64,
+        "language_id": 5,
+        "location_area_id": 32,
+        "name": "Ruines Bonville (1er s-sol A)"
+    },
+    {
+        "id": 65,
+        "language_id": 9,
+        "location_area_id": 33,
+        "name": "Solaceon Ruins (B1F B)"
+    },
+    {
+        "id": 66,
+        "language_id": 5,
+        "location_area_id": 33,
+        "name": "Ruines Bonville (1er s-sol B)"
+    },
+    {
+        "id": 67,
+        "language_id": 9,
+        "location_area_id": 34,
+        "name": "Solaceon Ruins (B1F C)"
+    },
+    {
+        "id": 68,
+        "language_id": 5,
+        "location_area_id": 34,
+        "name": "Ruines Bonville (1er s-sol C)"
+    },
+    {
+        "id": 69,
+        "language_id": 9,
+        "location_area_id": 35,
+        "name": "Solaceon Ruins (B2F A)"
+    },
+    {
+        "id": 70,
+        "language_id": 5,
+        "location_area_id": 35,
+        "name": "Ruines Bonville (2e s-sol A)"
+    },
+    {
+        "id": 71,
+        "language_id": 9,
+        "location_area_id": 36,
+        "name": "Solaceon Ruins (B2F B)"
+    },
+    {
+        "id": 72,
+        "language_id": 5,
+        "location_area_id": 36,
+        "name": "Ruines Bonville (2e s-sol B)"
+    },
+    {
+        "id": 73,
+        "language_id": 9,
+        "location_area_id": 37,
+        "name": "Solaceon Ruins (B2F C)"
+    },
+    {
+        "id": 74,
+        "language_id": 5,
+        "location_area_id": 37,
+        "name": "Ruines Bonville (2e s-sol C)"
+    },
+    {
+        "id": 75,
+        "language_id": 9,
+        "location_area_id": 38,
+        "name": "Solaceon Ruins (B3F A)"
+    },
+    {
+        "id": 76,
+        "language_id": 5,
+        "location_area_id": 38,
+        "name": "Ruines Bonville (3e s-sol A)"
+    },
+    {
+        "id": 77,
+        "language_id": 9,
+        "location_area_id": 39,
+        "name": "Solaceon Ruins (B3F B)"
+    },
+    {
+        "id": 78,
+        "language_id": 5,
+        "location_area_id": 39,
+        "name": "Ruines Bonville (3e s-sol B)"
+    },
+    {
+        "id": 79,
+        "language_id": 9,
+        "location_area_id": 40,
+        "name": "Solaceon Ruins (B3F C)"
+    },
+    {
+        "id": 80,
+        "language_id": 5,
+        "location_area_id": 40,
+        "name": "Ruines Bonville (3e s-sol C)"
+    },
+    {
+        "id": 81,
+        "language_id": 9,
+        "location_area_id": 41,
+        "name": "Solaceon Ruins (B3F D)"
+    },
+    {
+        "id": 82,
+        "language_id": 5,
+        "location_area_id": 41,
+        "name": "Ruines Bonville (3e s-sol D)"
+    },
+    {
+        "id": 83,
+        "language_id": 9,
+        "location_area_id": 42,
+        "name": "Solaceon Ruins (B3F E)"
+    },
+    {
+        "id": 84,
+        "language_id": 5,
+        "location_area_id": 42,
+        "name": "Ruines Bonville (3e s-sol E)"
+    },
+    {
+        "id": 85,
+        "language_id": 9,
+        "location_area_id": 43,
+        "name": "Solaceon Ruins (B4F A)"
+    },
+    {
+        "id": 86,
+        "language_id": 5,
+        "location_area_id": 43,
+        "name": "Ruines Bonville (4e s-sol A)"
+    },
+    {
+        "id": 87,
+        "language_id": 9,
+        "location_area_id": 44,
+        "name": "Solaceon Ruins (B4F B)"
+    },
+    {
+        "id": 88,
+        "language_id": 5,
+        "location_area_id": 44,
+        "name": "Ruines Bonville (4e s-sol B)"
+    },
+    {
+        "id": 89,
+        "language_id": 9,
+        "location_area_id": 45,
+        "name": "Solaceon Ruins (B4F C)"
+    },
+    {
+        "id": 90,
+        "language_id": 5,
+        "location_area_id": 45,
+        "name": "Ruines Bonville (4e s-sol C)"
+    },
+    {
+        "id": 91,
+        "language_id": 9,
+        "location_area_id": 46,
+        "name": "Solaceon Ruins (B4F D)"
+    },
+    {
+        "id": 92,
+        "language_id": 5,
+        "location_area_id": 46,
+        "name": "Ruines Bonville (4e s-sol D)"
+    },
+    {
+        "id": 93,
+        "language_id": 9,
+        "location_area_id": 47,
+        "name": "Solaceon Ruins (B5F)"
+    },
+    {
+        "id": 94,
+        "language_id": 5,
+        "location_area_id": 47,
+        "name": "Ruines Bonville (5e s-sol)"
+    },
+    {
+        "id": 95,
+        "language_id": 9,
+        "location_area_id": 48,
+        "name": "Victory Road (1F)"
+    },
+    {
+        "id": 96,
+        "language_id": 5,
+        "location_area_id": 48,
+        "name": "Route Victoire (RdC)"
+    },
+    {
+        "id": 97,
+        "language_id": 9,
+        "location_area_id": 49,
+        "name": "Victory Road (2F)"
+    },
+    {
+        "id": 98,
+        "language_id": 5,
+        "location_area_id": 49,
+        "name": "Route Victoire (étage)"
+    },
+    {
+        "id": 99,
+        "language_id": 9,
+        "location_area_id": 50,
+        "name": "Victory Road (B1F)"
+    },
+    {
+        "id": 100,
+        "language_id": 5,
+        "location_area_id": 50,
+        "name": "Route Victoire (sous-sol)"
+    },
+    {
+        "id": 101,
+        "language_id": 9,
+        "location_area_id": 51,
+        "name": "Victory Road (inside B1F)"
+    },
+    {
+        "id": 102,
+        "language_id": 5,
+        "location_area_id": 51,
+        "name": "Route Victoire (intérieur sous-sol)"
+    },
+    {
+        "id": 103,
+        "language_id": 9,
+        "location_area_id": 52,
+        "name": "Victory Road (inside)"
+    },
+    {
+        "id": 104,
+        "language_id": 5,
+        "location_area_id": 52,
+        "name": "Route Victoire (intérieur)"
+    },
+    {
+        "id": 105,
+        "language_id": 9,
+        "location_area_id": 53,
+        "name": "Victory Road (inside exit)"
+    },
+    {
+        "id": 106,
+        "language_id": 5,
+        "location_area_id": 53,
+        "name": "Route Victoire (intérieur, sortie)"
+    },
+    {
+        "id": 107,
+        "language_id": 9,
+        "location_area_id": 54,
+        "name": "Ravaged Path"
+    },
+    {
+        "id": 108,
+        "language_id": 5,
+        "location_area_id": 54,
+        "name": "Chemin Rocheux"
+    },
+    {
+        "id": 109,
+        "language_id": 9,
+        "location_area_id": 55,
+        "name": "Oreburgh Gate (1F)"
+    },
+    {
+        "id": 110,
+        "language_id": 5,
+        "location_area_id": 55,
+        "name": "Entrée Charbourg (RdC)"
+    },
+    {
+        "id": 111,
+        "language_id": 9,
+        "location_area_id": 56,
+        "name": "Oreburgh Gate (B1F)"
+    },
+    {
+        "id": 112,
+        "language_id": 5,
+        "location_area_id": 56,
+        "name": "Entrée Charbourg (sous-sol)"
+    },
+    {
+        "id": 113,
+        "language_id": 9,
+        "location_area_id": 57,
+        "name": "Stark Mountain exterior"
+    },
+    {
+        "id": 114,
+        "language_id": 5,
+        "location_area_id": 57,
+        "name": "Mont Abrupt (extérieur)"
+    },
+    {
+        "id": 115,
+        "language_id": 9,
+        "location_area_id": 58,
+        "name": "Stark Mountain entrance"
+    },
+    {
+        "id": 116,
+        "language_id": 5,
+        "location_area_id": 58,
+        "name": "Mont Abrupt (entrée)"
+    },
+    {
+        "id": 117,
+        "language_id": 9,
+        "location_area_id": 59,
+        "name": "Stark Mountain main cavern"
+    },
+    {
+        "id": 118,
+        "language_id": 5,
+        "location_area_id": 59,
+        "name": "Mont Abrupt (caverne principale)"
+    },
+    {
+        "id": 119,
+        "language_id": 9,
+        "location_area_id": 60,
+        "name": "Sendoff Spring"
+    },
+    {
+        "id": 120,
+        "language_id": 5,
+        "location_area_id": 60,
+        "name": "Source Adieu"
+    },
+    {
+        "id": 121,
+        "language_id": 9,
+        "location_area_id": 61,
+        "name": "Turnback Cave (pillar 1)"
+    },
+    {
+        "id": 122,
+        "language_id": 5,
+        "location_area_id": 61,
+        "name": "Grotte Retour (1er pilier)"
+    },
+    {
+        "id": 123,
+        "language_id": 9,
+        "location_area_id": 62,
+        "name": "Turnback Cave (pillar 2)"
+    },
+    {
+        "id": 124,
+        "language_id": 5,
+        "location_area_id": 62,
+        "name": "Grotte Retour (2e pilier)"
+    },
+    {
+        "id": 125,
+        "language_id": 9,
+        "location_area_id": 63,
+        "name": "Turnback Cave (pillar 3)"
+    },
+    {
+        "id": 126,
+        "language_id": 5,
+        "location_area_id": 63,
+        "name": "Grotte Retour (3e pilier)"
+    },
+    {
+        "id": 127,
+        "language_id": 9,
+        "location_area_id": 64,
+        "name": "Turnback Cave (before pillar 1)"
+    },
+    {
+        "id": 128,
+        "language_id": 5,
+        "location_area_id": 64,
+        "name": "Grotte Retour (avant 1er pilier)"
+    },
+    {
+        "id": 129,
+        "language_id": 9,
+        "location_area_id": 70,
+        "name": "Turnback Cave (between pillars 1 and 2)"
+    },
+    {
+        "id": 130,
+        "language_id": 5,
+        "location_area_id": 70,
+        "name": "Grotte Retour (entre 1er et 2e piliers)"
+    },
+    {
+        "id": 131,
+        "language_id": 9,
+        "location_area_id": 76,
+        "name": "Turnback Cave (between pillars 2 and 3)"
+    },
+    {
+        "id": 132,
+        "language_id": 5,
+        "location_area_id": 76,
+        "name": "Grotte Retour (entre 2e et 3e piliers)"
+    },
+    {
+        "id": 133,
+        "language_id": 9,
+        "location_area_id": 82,
+        "name": "Turnback Cave (after pillar 3)"
+    },
+    {
+        "id": 134,
+        "language_id": 5,
+        "location_area_id": 82,
+        "name": "Grotte Retour (après 3e pilier)"
+    },
+    {
+        "id": 135,
+        "language_id": 9,
+        "location_area_id": 107,
+        "name": "Snowpoint Temple (1F)"
+    },
+    {
+        "id": 136,
+        "language_id": 5,
+        "location_area_id": 107,
+        "name": "Temple Frimapic (RdC)"
+    },
+    {
+        "id": 137,
+        "language_id": 9,
+        "location_area_id": 108,
+        "name": "Snowpoint Temple (B1F)"
+    },
+    {
+        "id": 138,
+        "language_id": 5,
+        "location_area_id": 108,
+        "name": "Temple Frimapic (1er s-sol)"
+    },
+    {
+        "id": 139,
+        "language_id": 9,
+        "location_area_id": 109,
+        "name": "Snowpoint Temple (B2F)"
+    },
+    {
+        "id": 140,
+        "language_id": 5,
+        "location_area_id": 109,
+        "name": "Temple Frimapic (2e s-sol)"
+    },
+    {
+        "id": 141,
+        "language_id": 9,
+        "location_area_id": 110,
+        "name": "Snowpoint Temple (B3F)"
+    },
+    {
+        "id": 142,
+        "language_id": 5,
+        "location_area_id": 110,
+        "name": "Temple Frimapic (3e s-sol)"
+    },
+    {
+        "id": 143,
+        "language_id": 9,
+        "location_area_id": 111,
+        "name": "Snowpoint Temple (B4F)"
+    },
+    {
+        "id": 144,
+        "language_id": 5,
+        "location_area_id": 111,
+        "name": "Temple Frimapic (4e s-sol)"
+    },
+    {
+        "id": 145,
+        "language_id": 9,
+        "location_area_id": 112,
+        "name": "Snowpoint Temple (B5F)"
+    },
+    {
+        "id": 146,
+        "language_id": 5,
+        "location_area_id": 112,
+        "name": "Temple Frimapic (5e s-sol)"
+    },
+    {
+        "id": 147,
+        "language_id": 9,
+        "location_area_id": 113,
+        "name": "Wayward Cave (1F)"
+    },
+    {
+        "id": 148,
+        "language_id": 5,
+        "location_area_id": 113,
+        "name": "Grotte Revèche (RdC)"
+    },
+    {
+        "id": 149,
+        "language_id": 9,
+        "location_area_id": 114,
+        "name": "Wayward Cave (B1F)"
+    },
+    {
+        "id": 150,
+        "language_id": 5,
+        "location_area_id": 114,
+        "name": "Grotte Revèche (sous-sol)"
+    },
+    {
+        "id": 151,
+        "language_id": 9,
+        "location_area_id": 115,
+        "name": "Ruin Maniac Cave (0–9 different Unown caught)"
+    },
+    {
+        "id": 152,
+        "language_id": 5,
+        "location_area_id": 115,
+        "name": "Grotte Ruinemaniac (de 0 à 9 Zarbi différents capturés)"
+    },
+    {
+        "id": 153,
+        "language_id": 9,
+        "location_area_id": 116,
+        "name": "Ruin Maniac Cave (10–25 different Unown caught)"
+    },
+    {
+        "id": 154,
+        "language_id": 5,
+        "location_area_id": 116,
+        "name": "Grotte Ruinemaniac (de 10 à 25 Zarbi différents capturés)"
+    },
+    {
+        "id": 155,
+        "language_id": 9,
+        "location_area_id": 117,
+        "name": "Maniac Tunnel (26+ different Unown caught)"
+    },
+    {
+        "id": 156,
+        "language_id": 5,
+        "location_area_id": 117,
+        "name": "Tunnel Ruinemaniac (+ de 26 Zarbi différents attrapés)"
+    },
+    {
+        "id": 157,
+        "language_id": 9,
+        "location_area_id": 118,
+        "name": "Trophy Garden"
+    },
+    {
+        "id": 158,
+        "language_id": 5,
+        "location_area_id": 118,
+        "name": "Jardin Trophée"
+    },
+    {
+        "id": 159,
+        "language_id": 9,
+        "location_area_id": 119,
+        "name": "Iron Island area"
+    },
+    {
+        "id": 160,
+        "language_id": 5,
+        "location_area_id": 119,
+        "name": "Ile de Fer (alentours)"
+    },
+    {
+        "id": 161,
+        "language_id": 9,
+        "location_area_id": 120,
+        "name": "Iron Island (1F)"
+    },
+    {
+        "id": 162,
+        "language_id": 5,
+        "location_area_id": 120,
+        "name": "Ile de Fer (RdC)"
+    },
+    {
+        "id": 163,
+        "language_id": 9,
+        "location_area_id": 121,
+        "name": "Iron Island (B1F left)"
+    },
+    {
+        "id": 164,
+        "language_id": 5,
+        "location_area_id": 121,
+        "name": "Ile de Fer (1er s-sol gauche)"
+    },
+    {
+        "id": 165,
+        "language_id": 9,
+        "location_area_id": 122,
+        "name": "Iron Island (B1F right)"
+    },
+    {
+        "id": 166,
+        "language_id": 5,
+        "location_area_id": 122,
+        "name": "Ile de Fer (1er s-sol droit)"
+    },
+    {
+        "id": 167,
+        "language_id": 9,
+        "location_area_id": 123,
+        "name": "Iron Island (B2F right)"
+    },
+    {
+        "id": 168,
+        "language_id": 5,
+        "location_area_id": 123,
+        "name": "Ile de Fer (2e s-sol droit)"
+    },
+    {
+        "id": 169,
+        "language_id": 9,
+        "location_area_id": 124,
+        "name": "Iron Island (B2F left)"
+    },
+    {
+        "id": 170,
+        "language_id": 5,
+        "location_area_id": 124,
+        "name": "Ile de Fer (2e s-sol gauche)"
+    },
+    {
+        "id": 171,
+        "language_id": 9,
+        "location_area_id": 125,
+        "name": "Iron Island (B3F)"
+    },
+    {
+        "id": 172,
+        "language_id": 5,
+        "location_area_id": 125,
+        "name": "Ile de Fer (3e s-sol)"
+    },
+    {
+        "id": 173,
+        "language_id": 9,
+        "location_area_id": 126,
+        "name": "Old Chateau (entrance)"
+    },
+    {
+        "id": 174,
+        "language_id": 5,
+        "location_area_id": 126,
+        "name": "Vieux Château (entrée)"
+    },
+    {
+        "id": 175,
+        "language_id": 9,
+        "location_area_id": 127,
+        "name": "Old Chateau (dining room)"
+    },
+    {
+        "id": 176,
+        "language_id": 5,
+        "location_area_id": 127,
+        "name": "Vieux Château (salle à manger)"
+    },
+    {
+        "id": 177,
+        "language_id": 9,
+        "location_area_id": 128,
+        "name": "Old Chateau (2F private room)"
+    },
+    {
+        "id": 178,
+        "language_id": 5,
+        "location_area_id": 128,
+        "name": "Vieux Château (étage pièce privée)"
+    },
+    {
+        "id": 179,
+        "language_id": 9,
+        "location_area_id": 129,
+        "name": "Old Chateau (2F)"
+    },
+    {
+        "id": 180,
+        "language_id": 5,
+        "location_area_id": 129,
+        "name": "Vieux Château (étage)"
+    },
+    {
+        "id": 181,
+        "language_id": 9,
+        "location_area_id": 130,
+        "name": "Old Chateau (2F leftmost room)"
+    },
+    {
+        "id": 182,
+        "language_id": 5,
+        "location_area_id": 130,
+        "name": "Vieux Château (étage pièce tout à gauche)"
+    },
+    {
+        "id": 183,
+        "language_id": 9,
+        "location_area_id": 131,
+        "name": "Old Chateau (2F left room)"
+    },
+    {
+        "id": 184,
+        "language_id": 5,
+        "location_area_id": 131,
+        "name": "Vieux Château (étage pièce centre gauche)"
+    },
+    {
+        "id": 185,
+        "language_id": 9,
+        "location_area_id": 132,
+        "name": "Old Chateau (2F middle room)"
+    },
+    {
+        "id": 186,
+        "language_id": 5,
+        "location_area_id": 132,
+        "name": "Vieux Château (étage pièce du centre)"
+    },
+    {
+        "id": 187,
+        "language_id": 9,
+        "location_area_id": 133,
+        "name": "Old Chateau (2F right room)"
+    },
+    {
+        "id": 188,
+        "language_id": 5,
+        "location_area_id": 133,
+        "name": "Vieux Château (étage pièce centre droite)"
+    },
+    {
+        "id": 189,
+        "language_id": 9,
+        "location_area_id": 134,
+        "name": "Old Chateau (2F rightmost room)"
+    },
+    {
+        "id": 190,
+        "language_id": 5,
+        "location_area_id": 134,
+        "name": "Vieux Château (étage pièce tout à droite)"
+    },
+    {
+        "id": 191,
+        "language_id": 9,
+        "location_area_id": 135,
+        "name": "Lake Verity (before Galactic intervention)"
+    },
+    {
+        "id": 192,
+        "language_id": 5,
+        "location_area_id": 135,
+        "name": "Lac Vérité (avant la team Galaxie)"
+    },
+    {
+        "id": 193,
+        "language_id": 9,
+        "location_area_id": 136,
+        "name": "Lake Verity (after Galactic intervention)"
+    },
+    {
+        "id": 194,
+        "language_id": 5,
+        "location_area_id": 136,
+        "name": "Lac Vérité (après la team Galaxie)"
+    },
+    {
+        "id": 195,
+        "language_id": 9,
+        "location_area_id": 137,
+        "name": "Lake Valor"
+    },
+    {
+        "id": 196,
+        "language_id": 5,
+        "location_area_id": 137,
+        "name": "Lac Courage"
+    },
+    {
+        "id": 197,
+        "language_id": 9,
+        "location_area_id": 138,
+        "name": "Lake Acuity"
+    },
+    {
+        "id": 198,
+        "language_id": 5,
+        "location_area_id": 138,
+        "name": "Lac Savoir"
+    },
+    {
+        "id": 199,
+        "language_id": 9,
+        "location_area_id": 139,
+        "name": "Valor Lakefront"
+    },
+    {
+        "id": 200,
+        "language_id": 5,
+        "location_area_id": 139,
+        "name": "Rive Lac Courage"
+    },
+    {
+        "id": 201,
+        "language_id": 9,
+        "location_area_id": 140,
+        "name": "Acuity Lakefront"
+    },
+    {
+        "id": 202,
+        "language_id": 5,
+        "location_area_id": 140,
+        "name": "Rive Lac Savoir"
+    },
+    {
+        "id": 203,
+        "language_id": 9,
+        "location_area_id": 141,
+        "name": "Road 201"
+    },
+    {
+        "id": 204,
+        "language_id": 5,
+        "location_area_id": 141,
+        "name": "Route 201"
+    },
+    {
+        "id": 205,
+        "language_id": 9,
+        "location_area_id": 142,
+        "name": "Road 202"
+    },
+    {
+        "id": 206,
+        "language_id": 5,
+        "location_area_id": 142,
+        "name": "Route 202"
+    },
+    {
+        "id": 207,
+        "language_id": 9,
+        "location_area_id": 143,
+        "name": "Road 203"
+    },
+    {
+        "id": 208,
+        "language_id": 5,
+        "location_area_id": 143,
+        "name": "Route 203"
+    },
+    {
+        "id": 209,
+        "language_id": 9,
+        "location_area_id": 144,
+        "name": "Road 204 (south, towards Jubilife City)"
+    },
+    {
+        "id": 210,
+        "language_id": 5,
+        "location_area_id": 144,
+        "name": "Route 204 (sud, vers Féli-Cité)"
+    },
+    {
+        "id": 211,
+        "language_id": 9,
+        "location_area_id": 145,
+        "name": "Road 204 (north, towards Floaroma Town)"
+    },
+    {
+        "id": 212,
+        "language_id": 5,
+        "location_area_id": 145,
+        "name": "Route 204 (nord, vers Floraville)"
+    },
+    {
+        "id": 213,
+        "language_id": 9,
+        "location_area_id": 146,
+        "name": "Road 205 (south, towards Floaroma Town)"
+    },
+    {
+        "id": 214,
+        "language_id": 5,
+        "location_area_id": 146,
+        "name": "Route 205 (sud, vers Floraville)"
+    },
+    {
+        "id": 215,
+        "language_id": 9,
+        "location_area_id": 147,
+        "name": "Road 205 (east, towards Eterna City)"
+    },
+    {
+        "id": 216,
+        "language_id": 5,
+        "location_area_id": 147,
+        "name": "Route 205 (est, vers Vestigion)"
+    },
+    {
+        "id": 217,
+        "language_id": 9,
+        "location_area_id": 148,
+        "name": "Road 206"
+    },
+    {
+        "id": 218,
+        "language_id": 5,
+        "location_area_id": 148,
+        "name": "Route 206"
+    },
+    {
+        "id": 219,
+        "language_id": 9,
+        "location_area_id": 149,
+        "name": "Road 207"
+    },
+    {
+        "id": 220,
+        "language_id": 5,
+        "location_area_id": 149,
+        "name": "Route 207"
+    },
+    {
+        "id": 221,
+        "language_id": 9,
+        "location_area_id": 150,
+        "name": "Road 208"
+    },
+    {
+        "id": 222,
+        "language_id": 5,
+        "location_area_id": 150,
+        "name": "Route 208"
+    },
+    {
+        "id": 223,
+        "language_id": 9,
+        "location_area_id": 151,
+        "name": "Road 209"
+    },
+    {
+        "id": 224,
+        "language_id": 5,
+        "location_area_id": 151,
+        "name": "Route 209"
+    },
+    {
+        "id": 225,
+        "language_id": 9,
+        "location_area_id": 152,
+        "name": "Lost Tower (1F)"
+    },
+    {
+        "id": 226,
+        "language_id": 5,
+        "location_area_id": 152,
+        "name": "Tour Perdue (RdC)"
+    },
+    {
+        "id": 227,
+        "language_id": 9,
+        "location_area_id": 153,
+        "name": "Lost Tower (2F)"
+    },
+    {
+        "id": 228,
+        "language_id": 5,
+        "location_area_id": 153,
+        "name": "Tour Perdue (1er ét.)"
+    },
+    {
+        "id": 229,
+        "language_id": 9,
+        "location_area_id": 154,
+        "name": "Lost Tower (3F)"
+    },
+    {
+        "id": 230,
+        "language_id": 5,
+        "location_area_id": 154,
+        "name": "Tour Perdue (2e ét.)"
+    },
+    {
+        "id": 231,
+        "language_id": 9,
+        "location_area_id": 155,
+        "name": "Lost Tower (4F)"
+    },
+    {
+        "id": 232,
+        "language_id": 5,
+        "location_area_id": 155,
+        "name": "Tour Perdue (3e ét.)"
+    },
+    {
+        "id": 233,
+        "language_id": 9,
+        "location_area_id": 156,
+        "name": "Lost Tower (5F)"
+    },
+    {
+        "id": 234,
+        "language_id": 5,
+        "location_area_id": 156,
+        "name": "Tour Perdue (4e ét.)"
+    },
+    {
+        "id": 235,
+        "language_id": 9,
+        "location_area_id": 157,
+        "name": "Road 210 (south, towards Solaceon Town)"
+    },
+    {
+        "id": 236,
+        "language_id": 5,
+        "location_area_id": 157,
+        "name": "Route 210 (sud, vers Bonville)"
+    },
+    {
+        "id": 237,
+        "language_id": 9,
+        "location_area_id": 158,
+        "name": "Road 210 (west, towards Celestic Town)"
+    },
+    {
+        "id": 238,
+        "language_id": 5,
+        "location_area_id": 158,
+        "name": "Route 210 (ouest, vers Celestia)"
+    },
+    {
+        "id": 239,
+        "language_id": 9,
+        "location_area_id": 159,
+        "name": "Road 211 (west, towards Eterna City)"
+    },
+    {
+        "id": 240,
+        "language_id": 5,
+        "location_area_id": 159,
+        "name": "Route 211 (ouest, vers Vestigion)"
+    },
+    {
+        "id": 241,
+        "language_id": 9,
+        "location_area_id": 160,
+        "name": "Road 211 (east, towards Celestic Town)"
+    },
+    {
+        "id": 242,
+        "language_id": 5,
+        "location_area_id": 160,
+        "name": "Route 211 (est, vers Celestia)"
+    },
+    {
+        "id": 243,
+        "language_id": 9,
+        "location_area_id": 161,
+        "name": "Road 212 (north, towards Hearthome City)"
+    },
+    {
+        "id": 244,
+        "language_id": 5,
+        "location_area_id": 161,
+        "name": "Route 212 (nord, vers Unionpolis)"
+    },
+    {
+        "id": 245,
+        "language_id": 9,
+        "location_area_id": 162,
+        "name": "Road 212 (east, towards Pastoria City)"
+    },
+    {
+        "id": 246,
+        "language_id": 5,
+        "location_area_id": 162,
+        "name": "Route 212 (est, vers Verchamps)"
+    },
+    {
+        "id": 247,
+        "language_id": 9,
+        "location_area_id": 163,
+        "name": "Road 213"
+    },
+    {
+        "id": 248,
+        "language_id": 5,
+        "location_area_id": 163,
+        "name": "Route 213"
+    },
+    {
+        "id": 249,
+        "language_id": 9,
+        "location_area_id": 164,
+        "name": "Road 214"
+    },
+    {
+        "id": 250,
+        "language_id": 5,
+        "location_area_id": 164,
+        "name": "Route 214"
+    },
+    {
+        "id": 251,
+        "language_id": 9,
+        "location_area_id": 165,
+        "name": "Road 215"
+    },
+    {
+        "id": 252,
+        "language_id": 5,
+        "location_area_id": 165,
+        "name": "Route 215"
+    },
+    {
+        "id": 253,
+        "language_id": 9,
+        "location_area_id": 166,
+        "name": "Road 216"
+    },
+    {
+        "id": 254,
+        "language_id": 5,
+        "location_area_id": 166,
+        "name": "Route 216"
+    },
+    {
+        "id": 255,
+        "language_id": 9,
+        "location_area_id": 167,
+        "name": "Road 217"
+    },
+    {
+        "id": 256,
+        "language_id": 5,
+        "location_area_id": 167,
+        "name": "Route 217"
+    },
+    {
+        "id": 257,
+        "language_id": 9,
+        "location_area_id": 168,
+        "name": "Road 218"
+    },
+    {
+        "id": 258,
+        "language_id": 5,
+        "location_area_id": 168,
+        "name": "Route 218"
+    },
+    {
+        "id": 259,
+        "language_id": 9,
+        "location_area_id": 169,
+        "name": "Road 219"
+    },
+    {
+        "id": 260,
+        "language_id": 5,
+        "location_area_id": 169,
+        "name": "Route 219"
+    },
+    {
+        "id": 261,
+        "language_id": 9,
+        "location_area_id": 170,
+        "name": "Road 221"
+    },
+    {
+        "id": 262,
+        "language_id": 5,
+        "location_area_id": 170,
+        "name": "Route 221"
+    },
+    {
+        "id": 263,
+        "language_id": 9,
+        "location_area_id": 171,
+        "name": "Road 222"
+    },
+    {
+        "id": 264,
+        "language_id": 5,
+        "location_area_id": 171,
+        "name": "Route 222"
+    },
+    {
+        "id": 265,
+        "language_id": 9,
+        "location_area_id": 172,
+        "name": "Road 224"
+    },
+    {
+        "id": 266,
+        "language_id": 5,
+        "location_area_id": 172,
+        "name": "Route 224"
+    },
+    {
+        "id": 267,
+        "language_id": 9,
+        "location_area_id": 173,
+        "name": "Road 225"
+    },
+    {
+        "id": 268,
+        "language_id": 5,
+        "location_area_id": 173,
+        "name": "Route 225"
+    },
+    {
+        "id": 269,
+        "language_id": 9,
+        "location_area_id": 174,
+        "name": "Road 227"
+    },
+    {
+        "id": 270,
+        "language_id": 5,
+        "location_area_id": 174,
+        "name": "Route 227"
+    },
+    {
+        "id": 271,
+        "language_id": 9,
+        "location_area_id": 175,
+        "name": "Road 228"
+    },
+    {
+        "id": 272,
+        "language_id": 5,
+        "location_area_id": 175,
+        "name": "Route 228"
+    },
+    {
+        "id": 273,
+        "language_id": 9,
+        "location_area_id": 176,
+        "name": "Road 229"
+    },
+    {
+        "id": 274,
+        "language_id": 5,
+        "location_area_id": 176,
+        "name": "Route 229"
+    },
+    {
+        "id": 275,
+        "language_id": 9,
+        "location_area_id": 177,
+        "name": "Twinleaf Town"
+    },
+    {
+        "id": 276,
+        "language_id": 5,
+        "location_area_id": 177,
+        "name": "Bonaugure"
+    },
+    {
+        "id": 277,
+        "language_id": 9,
+        "location_area_id": 178,
+        "name": "Celestic Town"
+    },
+    {
+        "id": 278,
+        "language_id": 5,
+        "location_area_id": 178,
+        "name": "Célestia"
+    },
+    {
+        "id": 279,
+        "language_id": 9,
+        "location_area_id": 179,
+        "name": "Resort Area"
+    },
+    {
+        "id": 280,
+        "language_id": 5,
+        "location_area_id": 179,
+        "name": "Aire de Détente"
+    },
+    {
+        "id": 281,
+        "language_id": 9,
+        "location_area_id": 180,
+        "name": "Road 220"
+    },
+    {
+        "id": 282,
+        "language_id": 5,
+        "location_area_id": 180,
+        "name": "Route 220"
+    },
+    {
+        "id": 283,
+        "language_id": 9,
+        "location_area_id": 181,
+        "name": "Road 223"
+    },
+    {
+        "id": 284,
+        "language_id": 5,
+        "location_area_id": 181,
+        "name": "Route 223"
+    },
+    {
+        "id": 285,
+        "language_id": 9,
+        "location_area_id": 182,
+        "name": "Road 226"
+    },
+    {
+        "id": 286,
+        "language_id": 5,
+        "location_area_id": 182,
+        "name": "Route 226"
+    },
+    {
+        "id": 287,
+        "language_id": 9,
+        "location_area_id": 183,
+        "name": "Road 230"
+    },
+    {
+        "id": 288,
+        "language_id": 5,
+        "location_area_id": 183,
+        "name": "Route 230"
+    },
+    {
+        "id": 289,
+        "language_id": 9,
+        "location_area_id": 184,
+        "name": "New Bark Town"
+    },
+    {
+        "id": 290,
+        "language_id": 5,
+        "location_area_id": 184,
+        "name": "Bourg Geon"
+    },
+    {
+        "id": 291,
+        "language_id": 9,
+        "location_area_id": 185,
+        "name": "Road 29"
+    },
+    {
+        "id": 292,
+        "language_id": 5,
+        "location_area_id": 185,
+        "name": "Route 29"
+    },
+    {
+        "id": 293,
+        "language_id": 9,
+        "location_area_id": 186,
+        "name": "Cherrygrove City"
+    },
+    {
+        "id": 294,
+        "language_id": 5,
+        "location_area_id": 186,
+        "name": "Ville Griotte"
+    },
+    {
+        "id": 295,
+        "language_id": 9,
+        "location_area_id": 187,
+        "name": "Road 30"
+    },
+    {
+        "id": 296,
+        "language_id": 5,
+        "location_area_id": 187,
+        "name": "Route 30"
+    },
+    {
+        "id": 297,
+        "language_id": 9,
+        "location_area_id": 188,
+        "name": "Road 31"
+    },
+    {
+        "id": 298,
+        "language_id": 5,
+        "location_area_id": 188,
+        "name": "Route 31"
+    },
+    {
+        "id": 299,
+        "language_id": 9,
+        "location_area_id": 189,
+        "name": "Violet City"
+    },
+    {
+        "id": 300,
+        "language_id": 5,
+        "location_area_id": 189,
+        "name": "Mauville"
+    },
+    {
+        "id": 301,
+        "language_id": 9,
+        "location_area_id": 190,
+        "name": "Sprout Tower (2F)"
+    },
+    {
+        "id": 302,
+        "language_id": 5,
+        "location_area_id": 190,
+        "name": "Tour CHETIFLOR (1er ét.)"
+    },
+    {
+        "id": 303,
+        "language_id": 9,
+        "location_area_id": 191,
+        "name": "Sprout Tower (3F)"
+    },
+    {
+        "id": 304,
+        "language_id": 5,
+        "location_area_id": 191,
+        "name": "Tour CHETIFLOR (2e ét.)"
+    },
+    {
+        "id": 305,
+        "language_id": 9,
+        "location_area_id": 192,
+        "name": "Road 32"
+    },
+    {
+        "id": 306,
+        "language_id": 5,
+        "location_area_id": 192,
+        "name": "Route 32"
+    },
+    {
+        "id": 307,
+        "language_id": 9,
+        "location_area_id": 193,
+        "name": "Ruins of Alph (outside)"
+    },
+    {
+        "id": 308,
+        "language_id": 5,
+        "location_area_id": 193,
+        "name": "Ruines d'Alpha (extérieur)"
+    },
+    {
+        "id": 309,
+        "language_id": 9,
+        "location_area_id": 194,
+        "name": "Ruins of Alph (interior A)"
+    },
+    {
+        "id": 310,
+        "language_id": 5,
+        "location_area_id": 194,
+        "name": "Ruines d'Alpha (intérieur A)"
+    },
+    {
+        "id": 311,
+        "language_id": 9,
+        "location_area_id": 195,
+        "name": "Ruins of Alph (interior B)"
+    },
+    {
+        "id": 312,
+        "language_id": 5,
+        "location_area_id": 195,
+        "name": "Ruines d'Alpha (intérieur B)"
+    },
+    {
+        "id": 313,
+        "language_id": 9,
+        "location_area_id": 196,
+        "name": "Ruins of Alph (interior C)"
+    },
+    {
+        "id": 314,
+        "language_id": 5,
+        "location_area_id": 196,
+        "name": "Ruines d'Alpha (intérieur C)"
+    },
+    {
+        "id": 315,
+        "language_id": 9,
+        "location_area_id": 197,
+        "name": "Ruins of Alph (interior D)"
+    },
+    {
+        "id": 316,
+        "language_id": 5,
+        "location_area_id": 197,
+        "name": "Ruines d'Alpha (intérieur D)"
+    },
+    {
+        "id": 317,
+        "language_id": 9,
+        "location_area_id": 198,
+        "name": "Union Cave (1F)"
+    },
+    {
+        "id": 318,
+        "language_id": 5,
+        "location_area_id": 198,
+        "name": "Caves Jumelles (RdC)"
+    },
+    {
+        "id": 319,
+        "language_id": 9,
+        "location_area_id": 199,
+        "name": "Union Cave (B1F)"
+    },
+    {
+        "id": 320,
+        "language_id": 5,
+        "location_area_id": 199,
+        "name": "Caves Jumelles (1er s-sol)"
+    },
+    {
+        "id": 321,
+        "language_id": 9,
+        "location_area_id": 200,
+        "name": "Union Cave (B2F)"
+    },
+    {
+        "id": 322,
+        "language_id": 5,
+        "location_area_id": 200,
+        "name": "Caves Jumelles (2e s-sol)"
+    },
+    {
+        "id": 323,
+        "language_id": 9,
+        "location_area_id": 201,
+        "name": "Road 33"
+    },
+    {
+        "id": 324,
+        "language_id": 5,
+        "location_area_id": 201,
+        "name": "Route 33"
+    },
+    {
+        "id": 325,
+        "language_id": 9,
+        "location_area_id": 202,
+        "name": "Slowpoke Well (1F)"
+    },
+    {
+        "id": 326,
+        "language_id": 5,
+        "location_area_id": 202,
+        "name": "Puits RAMOLOSS (RdC)"
+    },
+    {
+        "id": 327,
+        "language_id": 9,
+        "location_area_id": 203,
+        "name": "Slowpoke Well (B1F)"
+    },
+    {
+        "id": 328,
+        "language_id": 5,
+        "location_area_id": 203,
+        "name": "Puits RAMOLOSS (Sous-sol)"
+    },
+    {
+        "id": 329,
+        "language_id": 9,
+        "location_area_id": 204,
+        "name": "Ilex Forest"
+    },
+    {
+        "id": 330,
+        "language_id": 5,
+        "location_area_id": 204,
+        "name": "Bois aux Chênes"
+    },
+    {
+        "id": 331,
+        "language_id": 9,
+        "location_area_id": 205,
+        "name": "Road 34"
+    },
+    {
+        "id": 332,
+        "language_id": 5,
+        "location_area_id": 205,
+        "name": "Route 34"
+    },
+    {
+        "id": 333,
+        "language_id": 9,
+        "location_area_id": 206,
+        "name": "Road 35"
+    },
+    {
+        "id": 334,
+        "language_id": 5,
+        "location_area_id": 206,
+        "name": "Route 35"
+    },
+    {
+        "id": 335,
+        "language_id": 9,
+        "location_area_id": 207,
+        "name": "National Park"
+    },
+    {
+        "id": 336,
+        "language_id": 5,
+        "location_area_id": 207,
+        "name": "Parc Naturel"
+    },
+    {
+        "id": 337,
+        "language_id": 9,
+        "location_area_id": 208,
+        "name": "Unknown Area; all bugs"
+    },
+    {
+        "id": 338,
+        "language_id": 5,
+        "location_area_id": 208,
+        "name": "Zone inconnue ; que des insectes"
+    },
+    {
+        "id": 339,
+        "language_id": 9,
+        "location_area_id": 209,
+        "name": "Road 36"
+    },
+    {
+        "id": 340,
+        "language_id": 5,
+        "location_area_id": 209,
+        "name": "Route 36"
+    },
+    {
+        "id": 341,
+        "language_id": 9,
+        "location_area_id": 210,
+        "name": "Road 37"
+    },
+    {
+        "id": 342,
+        "language_id": 5,
+        "location_area_id": 210,
+        "name": "Route 37"
+    },
+    {
+        "id": 343,
+        "language_id": 9,
+        "location_area_id": 211,
+        "name": "Ecruteak City"
+    },
+    {
+        "id": 344,
+        "language_id": 5,
+        "location_area_id": 211,
+        "name": "Rosalia"
+    },
+    {
+        "id": 345,
+        "language_id": 9,
+        "location_area_id": 212,
+        "name": "Burned Tower (1F)"
+    },
+    {
+        "id": 346,
+        "language_id": 5,
+        "location_area_id": 212,
+        "name": "Tour Cendrée (RdC)"
+    },
+    {
+        "id": 347,
+        "language_id": 9,
+        "location_area_id": 213,
+        "name": "Burned Tower (B1F)"
+    },
+    {
+        "id": 348,
+        "language_id": 5,
+        "location_area_id": 213,
+        "name": "Tour Cendrée (sous-sol)"
+    },
+    {
+        "id": 349,
+        "language_id": 9,
+        "location_area_id": 214,
+        "name": "Bell Tower (2F)"
+    },
+    {
+        "id": 350,
+        "language_id": 5,
+        "location_area_id": 214,
+        "name": "Tour Carillon (1er ét.)"
+    },
+    {
+        "id": 351,
+        "language_id": 9,
+        "location_area_id": 215,
+        "name": "Bell Tower (3F)"
+    },
+    {
+        "id": 352,
+        "language_id": 5,
+        "location_area_id": 215,
+        "name": "Tour Carillon (2e ét.)"
+    },
+    {
+        "id": 353,
+        "language_id": 9,
+        "location_area_id": 216,
+        "name": "Bell Tower (4F)"
+    },
+    {
+        "id": 354,
+        "language_id": 5,
+        "location_area_id": 216,
+        "name": "Tour Carillon (3e ét.)"
+    },
+    {
+        "id": 355,
+        "language_id": 9,
+        "location_area_id": 217,
+        "name": "Bell Tower (5F)"
+    },
+    {
+        "id": 356,
+        "language_id": 5,
+        "location_area_id": 217,
+        "name": "Tour Carillon (4e ét.)"
+    },
+    {
+        "id": 357,
+        "language_id": 9,
+        "location_area_id": 218,
+        "name": "Bell Tower (6F)"
+    },
+    {
+        "id": 358,
+        "language_id": 5,
+        "location_area_id": 218,
+        "name": "Tour Carillon (5e ét.)"
+    },
+    {
+        "id": 359,
+        "language_id": 9,
+        "location_area_id": 219,
+        "name": "Bell Tower (7F)"
+    },
+    {
+        "id": 360,
+        "language_id": 5,
+        "location_area_id": 219,
+        "name": "Tour Carillon (6e ét.)"
+    },
+    {
+        "id": 361,
+        "language_id": 9,
+        "location_area_id": 220,
+        "name": "Bell Tower (8F)"
+    },
+    {
+        "id": 362,
+        "language_id": 5,
+        "location_area_id": 220,
+        "name": "Tour Carillon (7e ét.)"
+    },
+    {
+        "id": 363,
+        "language_id": 9,
+        "location_area_id": 221,
+        "name": "Bell Tower (9F)"
+    },
+    {
+        "id": 364,
+        "language_id": 5,
+        "location_area_id": 221,
+        "name": "Tour Carillon (8e ét.)"
+    },
+    {
+        "id": 365,
+        "language_id": 9,
+        "location_area_id": 222,
+        "name": "Road 38"
+    },
+    {
+        "id": 366,
+        "language_id": 5,
+        "location_area_id": 222,
+        "name": "Route 38"
+    },
+    {
+        "id": 367,
+        "language_id": 9,
+        "location_area_id": 223,
+        "name": "Road 39"
+    },
+    {
+        "id": 368,
+        "language_id": 5,
+        "location_area_id": 223,
+        "name": "Route 39"
+    },
+    {
+        "id": 369,
+        "language_id": 9,
+        "location_area_id": 224,
+        "name": "Olivine City"
+    },
+    {
+        "id": 370,
+        "language_id": 5,
+        "location_area_id": 224,
+        "name": "Oliville"
+    },
+    {
+        "id": 371,
+        "language_id": 9,
+        "location_area_id": 225,
+        "name": "Road 40"
+    },
+    {
+        "id": 372,
+        "language_id": 5,
+        "location_area_id": 225,
+        "name": "Route 4"
+    },
+    {
+        "id": 373,
+        "language_id": 9,
+        "location_area_id": 226,
+        "name": "Road 41"
+    },
+    {
+        "id": 374,
+        "language_id": 5,
+        "location_area_id": 226,
+        "name": "Route 41"
+    },
+    {
+        "id": 375,
+        "language_id": 9,
+        "location_area_id": 227,
+        "name": "Whirl Islands (1F)"
+    },
+    {
+        "id": 376,
+        "language_id": 5,
+        "location_area_id": 227,
+        "name": "Tourb'Iles (RdC)"
+    },
+    {
+        "id": 377,
+        "language_id": 9,
+        "location_area_id": 228,
+        "name": "Whirl Islands (B1F)"
+    },
+    {
+        "id": 378,
+        "language_id": 5,
+        "location_area_id": 228,
+        "name": "Tourb'Iles (1er s-sol)"
+    },
+    {
+        "id": 379,
+        "language_id": 9,
+        "location_area_id": 229,
+        "name": "Whirl Islands (empty floor X)"
+    },
+    {
+        "id": 380,
+        "language_id": 5,
+        "location_area_id": 229,
+        "name": "Tourb'Iles (étage vide X)"
+    },
+    {
+        "id": 381,
+        "language_id": 9,
+        "location_area_id": 230,
+        "name": "Whirl Islands (B2F)"
+    },
+    {
+        "id": 382,
+        "language_id": 5,
+        "location_area_id": 230,
+        "name": "Tourb'Iles (2e s-sol)"
+    },
+    {
+        "id": 383,
+        "language_id": 9,
+        "location_area_id": 231,
+        "name": "Whirl Islands (empty floor Y)"
+    },
+    {
+        "id": 384,
+        "language_id": 5,
+        "location_area_id": 231,
+        "name": "Tourb'Iles (étage vide Y)"
+    },
+    {
+        "id": 385,
+        "language_id": 9,
+        "location_area_id": 232,
+        "name": "Whirl Islands (B3F)"
+    },
+    {
+        "id": 386,
+        "language_id": 5,
+        "location_area_id": 232,
+        "name": "Tourb'Iles (3e s-sol)"
+    },
+    {
+        "id": 387,
+        "language_id": 9,
+        "location_area_id": 235,
+        "name": "Cianwood City"
+    },
+    {
+        "id": 388,
+        "language_id": 5,
+        "location_area_id": 235,
+        "name": "Irisia"
+    },
+    {
+        "id": 389,
+        "language_id": 9,
+        "location_area_id": 236,
+        "name": "Road 42"
+    },
+    {
+        "id": 390,
+        "language_id": 5,
+        "location_area_id": 236,
+        "name": "Route 42"
+    },
+    {
+        "id": 391,
+        "language_id": 9,
+        "location_area_id": 237,
+        "name": "Mount Mortar (1F)"
+    },
+    {
+        "id": 392,
+        "language_id": 5,
+        "location_area_id": 237,
+        "name": "Mont Creuset (RdC)"
+    },
+    {
+        "id": 393,
+        "language_id": 9,
+        "location_area_id": 238,
+        "name": "Mount Mortar (Lower Cave)"
+    },
+    {
+        "id": 394,
+        "language_id": 5,
+        "location_area_id": 238,
+        "name": "Mont Creuset (caverne inférieure)"
+    },
+    {
+        "id": 395,
+        "language_id": 9,
+        "location_area_id": 239,
+        "name": "Mount Mortar (Upper Cave)"
+    },
+    {
+        "id": 396,
+        "language_id": 5,
+        "location_area_id": 239,
+        "name": "Mont Creuset (caverne supérieure)"
+    },
+    {
+        "id": 397,
+        "language_id": 9,
+        "location_area_id": 240,
+        "name": "Mount Mortar (B1F)"
+    },
+    {
+        "id": 398,
+        "language_id": 5,
+        "location_area_id": 240,
+        "name": "Mont Creuset (sous-sol)"
+    },
+    {
+        "id": 399,
+        "language_id": 9,
+        "location_area_id": 241,
+        "name": "Road 43"
+    },
+    {
+        "id": 400,
+        "language_id": 5,
+        "location_area_id": 241,
+        "name": "Route 43"
+    },
+    {
+        "id": 401,
+        "language_id": 9,
+        "location_area_id": 242,
+        "name": "Lake of Rage"
+    },
+    {
+        "id": 402,
+        "language_id": 5,
+        "location_area_id": 242,
+        "name": "Lac Colère"
+    },
+    {
+        "id": 403,
+        "language_id": 9,
+        "location_area_id": 243,
+        "name": "Road 44"
+    },
+    {
+        "id": 404,
+        "language_id": 5,
+        "location_area_id": 243,
+        "name": "Route 44"
+    },
+    {
+        "id": 405,
+        "language_id": 9,
+        "location_area_id": 244,
+        "name": "Ice Path (1F)"
+    },
+    {
+        "id": 406,
+        "language_id": 5,
+        "location_area_id": 244,
+        "name": "Route de Glace (RdC)"
+    },
+    {
+        "id": 407,
+        "language_id": 9,
+        "location_area_id": 245,
+        "name": "Ice Path (B1F)"
+    },
+    {
+        "id": 408,
+        "language_id": 5,
+        "location_area_id": 245,
+        "name": "Route de Glace (1er s-sol)"
+    },
+    {
+        "id": 409,
+        "language_id": 9,
+        "location_area_id": 246,
+        "name": "Ice Path (B2F)"
+    },
+    {
+        "id": 410,
+        "language_id": 5,
+        "location_area_id": 246,
+        "name": "Route de Glace (2e s-sol)"
+    },
+    {
+        "id": 411,
+        "language_id": 9,
+        "location_area_id": 247,
+        "name": "Ice Path (B3F)"
+    },
+    {
+        "id": 412,
+        "language_id": 5,
+        "location_area_id": 247,
+        "name": "Route de Glace (3e s-sol)"
+    },
+    {
+        "id": 413,
+        "language_id": 9,
+        "location_area_id": 249,
+        "name": "Blackthorn City"
+    },
+    {
+        "id": 414,
+        "language_id": 5,
+        "location_area_id": 249,
+        "name": "Ebènelle"
+    },
+    {
+        "id": 415,
+        "language_id": 9,
+        "location_area_id": 250,
+        "name": "Dragon's Den"
+    },
+    {
+        "id": 416,
+        "language_id": 5,
+        "location_area_id": 250,
+        "name": "Antre du Dragon"
+    },
+    {
+        "id": 417,
+        "language_id": 9,
+        "location_area_id": 251,
+        "name": "Road 45"
+    },
+    {
+        "id": 418,
+        "language_id": 5,
+        "location_area_id": 251,
+        "name": "Route 45"
+    },
+    {
+        "id": 419,
+        "language_id": 9,
+        "location_area_id": 252,
+        "name": "Road 46"
+    },
+    {
+        "id": 420,
+        "language_id": 5,
+        "location_area_id": 252,
+        "name": "Route 46"
+    },
+    {
+        "id": 421,
+        "language_id": 9,
+        "location_area_id": 253,
+        "name": "Dark Cave (Violet City entrance)"
+    },
+    {
+        "id": 422,
+        "language_id": 5,
+        "location_area_id": 253,
+        "name": "Antre Noir (entrée Mauville)"
+    },
+    {
+        "id": 423,
+        "language_id": 9,
+        "location_area_id": 254,
+        "name": "Dark Cave (Blackthorn City entrance)"
+    },
+    {
+        "id": 424,
+        "language_id": 5,
+        "location_area_id": 254,
+        "name": "Antre Noir (entrée Ebènelle)"
+    },
+    {
+        "id": 425,
+        "language_id": 9,
+        "location_area_id": 255,
+        "name": "Road 47"
+    },
+    {
+        "id": 426,
+        "language_id": 5,
+        "location_area_id": 255,
+        "name": "Route 47"
+    },
+    {
+        "id": 427,
+        "language_id": 9,
+        "location_area_id": 256,
+        "name": "Mount Moon Square"
+    },
+    {
+        "id": 428,
+        "language_id": 5,
+        "location_area_id": 256,
+        "name": "Aire de repos du Mont Sélénite"
+    },
+    {
+        "id": 429,
+        "language_id": 9,
+        "location_area_id": 257,
+        "name": "Unknown Area; all Poliwag"
+    },
+    {
+        "id": 430,
+        "language_id": 5,
+        "location_area_id": 257,
+        "name": "Zone inconnue ; que des Ptitard"
+    },
+    {
+        "id": 431,
+        "language_id": 9,
+        "location_area_id": 258,
+        "name": "Seafoam Islands (1F)"
+    },
+    {
+        "id": 432,
+        "language_id": 5,
+        "location_area_id": 258,
+        "name": "Iles Ecume (RdC)"
+    },
+    {
+        "id": 433,
+        "language_id": 9,
+        "location_area_id": 259,
+        "name": "Seafoam Islands (B1F)"
+    },
+    {
+        "id": 434,
+        "language_id": 5,
+        "location_area_id": 259,
+        "name": "Iles Ecume (1er s-sol)"
+    },
+    {
+        "id": 435,
+        "language_id": 9,
+        "location_area_id": 260,
+        "name": "Seafoam Islands (B2F)"
+    },
+    {
+        "id": 436,
+        "language_id": 5,
+        "location_area_id": 260,
+        "name": "Iles Ecume (2e s-sol)"
+    },
+    {
+        "id": 437,
+        "language_id": 9,
+        "location_area_id": 261,
+        "name": "Seafoam Islands (B3F)"
+    },
+    {
+        "id": 438,
+        "language_id": 5,
+        "location_area_id": 261,
+        "name": "Iles Ecume (3e s-sol)"
+    },
+    {
+        "id": 439,
+        "language_id": 9,
+        "location_area_id": 262,
+        "name": "Seafoam Islands (B4F)"
+    },
+    {
+        "id": 440,
+        "language_id": 5,
+        "location_area_id": 262,
+        "name": "Iles Ecume (4e s-sol)"
+    },
+    {
+        "id": 441,
+        "language_id": 9,
+        "location_area_id": 263,
+        "name": "Mount Silver (2F)"
+    },
+    {
+        "id": 442,
+        "language_id": 5,
+        "location_area_id": 263,
+        "name": "Mont Argenté (1er étage)"
+    },
+    {
+        "id": 443,
+        "language_id": 9,
+        "location_area_id": 264,
+        "name": "Mount Silver (1F top)"
+    },
+    {
+        "id": 444,
+        "language_id": 5,
+        "location_area_id": 264,
+        "name": "Mont Argenté (RdC haut)"
+    },
+    {
+        "id": 445,
+        "language_id": 9,
+        "location_area_id": 265,
+        "name": "Mount Silver (4F)"
+    },
+    {
+        "id": 446,
+        "language_id": 5,
+        "location_area_id": 265,
+        "name": "Mont Argenté (3e étage)"
+    },
+    {
+        "id": 447,
+        "language_id": 9,
+        "location_area_id": 266,
+        "name": "Road 47 (cave gate)"
+    },
+    {
+        "id": 448,
+        "language_id": 5,
+        "location_area_id": 266,
+        "name": "Route 47 (Portail Falaise)"
+    },
+    {
+        "id": 449,
+        "language_id": 9,
+        "location_area_id": 267,
+        "name": "Road 47 (inside cave)"
+    },
+    {
+        "id": 450,
+        "language_id": 5,
+        "location_area_id": 267,
+        "name": "Route 47 (Grotte Falaise)"
+    },
+    {
+        "id": 451,
+        "language_id": 9,
+        "location_area_id": 268,
+        "name": "Bell Tower (10F)"
+    },
+    {
+        "id": 452,
+        "language_id": 5,
+        "location_area_id": 268,
+        "name": "Tour Carillon (9e ét.)"
+    },
+    {
+        "id": 453,
+        "language_id": 9,
+        "location_area_id": 269,
+        "name": "Mount Silver (outside)"
+    },
+    {
+        "id": 454,
+        "language_id": 5,
+        "location_area_id": 269,
+        "name": "Mont Argenté (extérieur)"
+    },
+    {
+        "id": 455,
+        "language_id": 9,
+        "location_area_id": 270,
+        "name": "Mount Silver (1F)"
+    },
+    {
+        "id": 456,
+        "language_id": 5,
+        "location_area_id": 270,
+        "name": "Mont Argenté (RdC)"
+    },
+    {
+        "id": 457,
+        "language_id": 9,
+        "location_area_id": 271,
+        "name": "Mount Silver (mountainside)"
+    },
+    {
+        "id": 458,
+        "language_id": 5,
+        "location_area_id": 271,
+        "name": "Mont Argenté (flancs)"
+    },
+    {
+        "id": 459,
+        "language_id": 9,
+        "location_area_id": 272,
+        "name": "Mount Silver (3F)"
+    },
+    {
+        "id": 460,
+        "language_id": 5,
+        "location_area_id": 272,
+        "name": "Mont Argenté (2e étage)"
+    },
+    {
+        "id": 461,
+        "language_id": 9,
+        "location_area_id": 273,
+        "name": "Mount Silver (top)"
+    },
+    {
+        "id": 462,
+        "language_id": 5,
+        "location_area_id": 273,
+        "name": "Mon Argenté (sommet)"
+    },
+    {
+        "id": 463,
+        "language_id": 9,
+        "location_area_id": 275,
+        "name": "Unknown Area; all Rattata"
+    },
+    {
+        "id": 464,
+        "language_id": 5,
+        "location_area_id": 275,
+        "name": "Zone inconnue ; que des Rattata"
+    },
+    {
+        "id": 465,
+        "language_id": 9,
+        "location_area_id": 276,
+        "name": "Road 12"
+    },
+    {
+        "id": 466,
+        "language_id": 5,
+        "location_area_id": 276,
+        "name": "Route 12"
+    },
+    {
+        "id": 467,
+        "language_id": 9,
+        "location_area_id": 277,
+        "name": "Road 19"
+    },
+    {
+        "id": 468,
+        "language_id": 5,
+        "location_area_id": 277,
+        "name": "Route 19"
+    },
+    {
+        "id": 469,
+        "language_id": 9,
+        "location_area_id": 278,
+        "name": "Road 20"
+    },
+    {
+        "id": 470,
+        "language_id": 5,
+        "location_area_id": 278,
+        "name": "Route 20"
+    },
+    {
+        "id": 471,
+        "language_id": 9,
+        "location_area_id": 279,
+        "name": "Cinnabar Island"
+    },
+    {
+        "id": 472,
+        "language_id": 5,
+        "location_area_id": 279,
+        "name": "Cramois'Ile"
+    },
+    {
+        "id": 473,
+        "language_id": 9,
+        "location_area_id": 280,
+        "name": "Viridian City"
+    },
+    {
+        "id": 474,
+        "language_id": 5,
+        "location_area_id": 280,
+        "name": "Jadielle"
+    },
+    {
+        "id": 475,
+        "language_id": 9,
+        "location_area_id": 281,
+        "name": "Cerulean City"
+    },
+    {
+        "id": 476,
+        "language_id": 5,
+        "location_area_id": 281,
+        "name": "Azuria"
+    },
+    {
+        "id": 477,
+        "language_id": 9,
+        "location_area_id": 282,
+        "name": "Vermilion City"
+    },
+    {
+        "id": 478,
+        "language_id": 5,
+        "location_area_id": 282,
+        "name": "Carmin sur Mer"
+    },
+    {
+        "id": 479,
+        "language_id": 9,
+        "location_area_id": 283,
+        "name": "Celadon City"
+    },
+    {
+        "id": 480,
+        "language_id": 5,
+        "location_area_id": 283,
+        "name": "Céladopole"
+    },
+    {
+        "id": 481,
+        "language_id": 9,
+        "location_area_id": 284,
+        "name": "Fuchsia City"
+    },
+    {
+        "id": 482,
+        "language_id": 5,
+        "location_area_id": 284,
+        "name": "Parmanie"
+    },
+    {
+        "id": 483,
+        "language_id": 9,
+        "location_area_id": 285,
+        "name": "Pallet Town"
+    },
+    {
+        "id": 484,
+        "language_id": 5,
+        "location_area_id": 285,
+        "name": "Bourg Palette"
+    },
+    {
+        "id": 485,
+        "language_id": 9,
+        "location_area_id": 286,
+        "name": "Road 48"
+    },
+    {
+        "id": 486,
+        "language_id": 5,
+        "location_area_id": 286,
+        "name": "Route 47"
+    },
+    {
+        "id": 487,
+        "language_id": 9,
+        "location_area_id": 287,
+        "name": "Road 26"
+    },
+    {
+        "id": 488,
+        "language_id": 5,
+        "location_area_id": 287,
+        "name": "Route 26"
+    },
+    {
+        "id": 489,
+        "language_id": 9,
+        "location_area_id": 288,
+        "name": "Road 27"
+    },
+    {
+        "id": 490,
+        "language_id": 5,
+        "location_area_id": 288,
+        "name": "Route 27"
+    },
+    {
+        "id": 491,
+        "language_id": 9,
+        "location_area_id": 289,
+        "name": "Road 28"
+    },
+    {
+        "id": 492,
+        "language_id": 5,
+        "location_area_id": 289,
+        "name": "Route 28"
+    },
+    {
+        "id": 493,
+        "language_id": 9,
+        "location_area_id": 290,
+        "name": "Mount Moon (1F)"
+    },
+    {
+        "id": 494,
+        "language_id": 5,
+        "location_area_id": 290,
+        "name": "Mont Sélénite (RdC)"
+    },
+    {
+        "id": 495,
+        "language_id": 9,
+        "location_area_id": 291,
+        "name": "Mount Moon (2F)"
+    },
+    {
+        "id": 496,
+        "language_id": 5,
+        "location_area_id": 291,
+        "name": "Mont Sélénite (étage)"
+    },
+    {
+        "id": 497,
+        "language_id": 9,
+        "location_area_id": 292,
+        "name": "Rock Tunnel (1F)"
+    },
+    {
+        "id": 498,
+        "language_id": 5,
+        "location_area_id": 292,
+        "name": "Grotte (RdC)"
+    },
+    {
+        "id": 499,
+        "language_id": 9,
+        "location_area_id": 293,
+        "name": "Rock Tunnel (B1F)"
+    },
+    {
+        "id": 500,
+        "language_id": 5,
+        "location_area_id": 293,
+        "name": "Grotte (1er s-sol)"
+    },
+    {
+        "id": 501,
+        "language_id": 9,
+        "location_area_id": 294,
+        "name": "Victory Road 1 (1F)"
+    },
+    {
+        "id": 502,
+        "language_id": 5,
+        "location_area_id": 294,
+        "name": "Route Victoire 1 (RdC)"
+    },
+    {
+        "id": 503,
+        "language_id": 9,
+        "location_area_id": 295,
+        "name": "Road 1"
+    },
+    {
+        "id": 504,
+        "language_id": 5,
+        "location_area_id": 295,
+        "name": "Route 1"
+    },
+    {
+        "id": 505,
+        "language_id": 9,
+        "location_area_id": 296,
+        "name": "Road 2 (south, towards Viridian City)"
+    },
+    {
+        "id": 506,
+        "language_id": 5,
+        "location_area_id": 296,
+        "name": "Route 2 (sud, vers Jadielle)"
+    },
+    {
+        "id": 507,
+        "language_id": 9,
+        "location_area_id": 297,
+        "name": "Road 3"
+    },
+    {
+        "id": 508,
+        "language_id": 5,
+        "location_area_id": 297,
+        "name": "Route 3"
+    },
+    {
+        "id": 509,
+        "language_id": 9,
+        "location_area_id": 298,
+        "name": "Road 4"
+    },
+    {
+        "id": 510,
+        "language_id": 5,
+        "location_area_id": 298,
+        "name": "Route 4"
+    },
+    {
+        "id": 511,
+        "language_id": 9,
+        "location_area_id": 299,
+        "name": "Road 5"
+    },
+    {
+        "id": 512,
+        "language_id": 5,
+        "location_area_id": 299,
+        "name": "Route 5"
+    },
+    {
+        "id": 513,
+        "language_id": 9,
+        "location_area_id": 300,
+        "name": "Road 6"
+    },
+    {
+        "id": 514,
+        "language_id": 5,
+        "location_area_id": 300,
+        "name": "Route 6"
+    },
+    {
+        "id": 515,
+        "language_id": 9,
+        "location_area_id": 301,
+        "name": "Road 7"
+    },
+    {
+        "id": 516,
+        "language_id": 5,
+        "location_area_id": 301,
+        "name": "Route 7"
+    },
+    {
+        "id": 517,
+        "language_id": 9,
+        "location_area_id": 302,
+        "name": "Road 8"
+    },
+    {
+        "id": 518,
+        "language_id": 5,
+        "location_area_id": 302,
+        "name": "Route 8"
+    },
+    {
+        "id": 519,
+        "language_id": 9,
+        "location_area_id": 303,
+        "name": "Road 9"
+    },
+    {
+        "id": 520,
+        "language_id": 5,
+        "location_area_id": 303,
+        "name": "Route 9"
+    },
+    {
+        "id": 521,
+        "language_id": 9,
+        "location_area_id": 304,
+        "name": "Road 10"
+    },
+    {
+        "id": 522,
+        "language_id": 5,
+        "location_area_id": 304,
+        "name": "Route 1"
+    },
+    {
+        "id": 523,
+        "language_id": 9,
+        "location_area_id": 305,
+        "name": "Road 11"
+    },
+    {
+        "id": 524,
+        "language_id": 5,
+        "location_area_id": 305,
+        "name": "Route 1"
+    },
+    {
+        "id": 525,
+        "language_id": 9,
+        "location_area_id": 306,
+        "name": "Road 13"
+    },
+    {
+        "id": 526,
+        "language_id": 5,
+        "location_area_id": 306,
+        "name": "Route 13"
+    },
+    {
+        "id": 527,
+        "language_id": 9,
+        "location_area_id": 307,
+        "name": "Road 14"
+    },
+    {
+        "id": 528,
+        "language_id": 5,
+        "location_area_id": 307,
+        "name": "Route 14"
+    },
+    {
+        "id": 529,
+        "language_id": 9,
+        "location_area_id": 308,
+        "name": "Road 15"
+    },
+    {
+        "id": 530,
+        "language_id": 5,
+        "location_area_id": 308,
+        "name": "Route 15"
+    },
+    {
+        "id": 531,
+        "language_id": 9,
+        "location_area_id": 309,
+        "name": "Road 16"
+    },
+    {
+        "id": 532,
+        "language_id": 5,
+        "location_area_id": 309,
+        "name": "Route 16"
+    },
+    {
+        "id": 533,
+        "language_id": 9,
+        "location_area_id": 310,
+        "name": "Road 17"
+    },
+    {
+        "id": 534,
+        "language_id": 5,
+        "location_area_id": 310,
+        "name": "Route 17"
+    },
+    {
+        "id": 535,
+        "language_id": 9,
+        "location_area_id": 311,
+        "name": "Road 18"
+    },
+    {
+        "id": 536,
+        "language_id": 5,
+        "location_area_id": 311,
+        "name": "Route 18"
+    },
+    {
+        "id": 537,
+        "language_id": 9,
+        "location_area_id": 312,
+        "name": "Road 21"
+    },
+    {
+        "id": 538,
+        "language_id": 5,
+        "location_area_id": 312,
+        "name": "Route 21"
+    },
+    {
+        "id": 539,
+        "language_id": 9,
+        "location_area_id": 313,
+        "name": "Road 22"
+    },
+    {
+        "id": 540,
+        "language_id": 5,
+        "location_area_id": 313,
+        "name": "Route 22"
+    },
+    {
+        "id": 541,
+        "language_id": 9,
+        "location_area_id": 314,
+        "name": "Road 24"
+    },
+    {
+        "id": 542,
+        "language_id": 5,
+        "location_area_id": 314,
+        "name": "Route 24"
+    },
+    {
+        "id": 543,
+        "language_id": 9,
+        "location_area_id": 315,
+        "name": "Road 25"
+    },
+    {
+        "id": 544,
+        "language_id": 5,
+        "location_area_id": 315,
+        "name": "Route 25"
+    },
+    {
+        "id": 545,
+        "language_id": 9,
+        "location_area_id": 316,
+        "name": "Tohjo Falls"
+    },
+    {
+        "id": 546,
+        "language_id": 5,
+        "location_area_id": 316,
+        "name": "Chutes Tohjo"
+    },
+    {
+        "id": 547,
+        "language_id": 9,
+        "location_area_id": 317,
+        "name": "Digletts Cave"
+    },
+    {
+        "id": 548,
+        "language_id": 5,
+        "location_area_id": 317,
+        "name": "Cave Taupiqueur"
+    },
+    {
+        "id": 549,
+        "language_id": 9,
+        "location_area_id": 318,
+        "name": "Victory Road 1 (2F)"
+    },
+    {
+        "id": 550,
+        "language_id": 5,
+        "location_area_id": 318,
+        "name": "Route Victoire 1 (1er ét.)"
+    },
+    {
+        "id": 551,
+        "language_id": 9,
+        "location_area_id": 319,
+        "name": "Victory Road 1 (3F)"
+    },
+    {
+        "id": 552,
+        "language_id": 5,
+        "location_area_id": 319,
+        "name": "Route Victoire 1 (2e ét.)"
+    },
+    {
+        "id": 553,
+        "language_id": 9,
+        "location_area_id": 320,
+        "name": "Road 2 (north, towards Pewter City)"
+    },
+    {
+        "id": 554,
+        "language_id": 5,
+        "location_area_id": 320,
+        "name": "Route 2 (nord, vers Argenta)"
+    },
+    {
+        "id": 555,
+        "language_id": 9,
+        "location_area_id": 321,
+        "name": "Viridian Forest"
+    },
+    {
+        "id": 556,
+        "language_id": 5,
+        "location_area_id": 321,
+        "name": "Forêt de Jade"
+    },
+    {
+        "id": 557,
+        "language_id": 9,
+        "location_area_id": 323,
+        "name": "Cerulean Cave (1F)"
+    },
+    {
+        "id": 558,
+        "language_id": 5,
+        "location_area_id": 323,
+        "name": "Caverne Azurée (RdC)"
+    },
+    {
+        "id": 559,
+        "language_id": 9,
+        "location_area_id": 324,
+        "name": "Cerulean Cave (2F)"
+    },
+    {
+        "id": 560,
+        "language_id": 5,
+        "location_area_id": 324,
+        "name": "Caverne Azurée (étage)"
+    },
+    {
+        "id": 561,
+        "language_id": 9,
+        "location_area_id": 325,
+        "name": "Cerulean Cave (B1F)"
+    },
+    {
+        "id": 562,
+        "language_id": 5,
+        "location_area_id": 325,
+        "name": "Caverne Azurée (sous-sol)"
+    },
+    {
+        "id": 563,
+        "language_id": 9,
+        "location_area_id": 326,
+        "name": "Mount Moon (B1F)"
+    },
+    {
+        "id": 564,
+        "language_id": 5,
+        "location_area_id": 326,
+        "name": "Mont Sélénite (1er s-sol)"
+    },
+    {
+        "id": 565,
+        "language_id": 9,
+        "location_area_id": 327,
+        "name": "Mount Moon (B2F)"
+    },
+    {
+        "id": 566,
+        "language_id": 5,
+        "location_area_id": 327,
+        "name": "Mont Sélénite (2e s-sol)"
+    },
+    {
+        "id": 567,
+        "language_id": 9,
+        "location_area_id": 328,
+        "name": "Rock Tunnel (B2F)"
+    },
+    {
+        "id": 568,
+        "language_id": 5,
+        "location_area_id": 328,
+        "name": "Grotte (2e s-sol)"
+    },
+    {
+        "id": 569,
+        "language_id": 9,
+        "location_area_id": 329,
+        "name": "Road 23"
+    },
+    {
+        "id": 570,
+        "language_id": 5,
+        "location_area_id": 329,
+        "name": "Route 23"
+    },
+    {
+        "id": 571,
+        "language_id": 9,
+        "location_area_id": 330,
+        "name": "Power Plant"
+    },
+    {
+        "id": 572,
+        "language_id": 5,
+        "location_area_id": 330,
+        "name": "Centrale"
+    },
+    {
+        "id": 573,
+        "language_id": 9,
+        "location_area_id": 331,
+        "name": "Victory Road 2 (1F)"
+    },
+    {
+        "id": 574,
+        "language_id": 5,
+        "location_area_id": 331,
+        "name": "Route Victoire 2 (RdC)"
+    },
+    {
+        "id": 575,
+        "language_id": 9,
+        "location_area_id": 332,
+        "name": "Victory Road 2 (2F)"
+    },
+    {
+        "id": 576,
+        "language_id": 5,
+        "location_area_id": 332,
+        "name": "Route Victoire 2 (1er ét.)"
+    },
+    {
+        "id": 577,
+        "language_id": 9,
+        "location_area_id": 333,
+        "name": "Victory Road 2 (3F)"
+    },
+    {
+        "id": 578,
+        "language_id": 5,
+        "location_area_id": 333,
+        "name": "Route Victoire 2 (2e ét.)"
+    },
+    {
+        "id": 579,
+        "language_id": 9,
+        "location_area_id": 334,
+        "name": "Pokemon Tower (1F)"
+    },
+    {
+        "id": 580,
+        "language_id": 5,
+        "location_area_id": 334,
+        "name": "Tour Pokémon (RdC)"
+    },
+    {
+        "id": 581,
+        "language_id": 9,
+        "location_area_id": 335,
+        "name": "Pokemon Tower (2F)"
+    },
+    {
+        "id": 582,
+        "language_id": 5,
+        "location_area_id": 335,
+        "name": "Tour Pokémon (1er ét.)"
+    },
+    {
+        "id": 583,
+        "language_id": 9,
+        "location_area_id": 336,
+        "name": "Pokemon Tower (3F)"
+    },
+    {
+        "id": 584,
+        "language_id": 5,
+        "location_area_id": 336,
+        "name": "Tour Pokémon (2e ét.)"
+    },
+    {
+        "id": 585,
+        "language_id": 9,
+        "location_area_id": 337,
+        "name": "Pokemon Tower (4F)"
+    },
+    {
+        "id": 586,
+        "language_id": 5,
+        "location_area_id": 337,
+        "name": "Tour Pokémon (3e ét.)"
+    },
+    {
+        "id": 587,
+        "language_id": 9,
+        "location_area_id": 338,
+        "name": "Pokemon Tower (5F)"
+    },
+    {
+        "id": 588,
+        "language_id": 5,
+        "location_area_id": 338,
+        "name": "Tour Pokémon (4e ét.)"
+    },
+    {
+        "id": 589,
+        "language_id": 9,
+        "location_area_id": 339,
+        "name": "Pokemon Tower (6F)"
+    },
+    {
+        "id": 590,
+        "language_id": 5,
+        "location_area_id": 339,
+        "name": "Tour Pokémon (5e ét.)"
+    },
+    {
+        "id": 591,
+        "language_id": 9,
+        "location_area_id": 340,
+        "name": "Pokemon Tower (7F)"
+    },
+    {
+        "id": 592,
+        "language_id": 5,
+        "location_area_id": 340,
+        "name": "Tour Pokémon (6e ét.)"
+    },
+    {
+        "id": 593,
+        "language_id": 9,
+        "location_area_id": 341,
+        "name": "Pokemon Mansion (1F)"
+    },
+    {
+        "id": 594,
+        "language_id": 5,
+        "location_area_id": 341,
+        "name": "Manoir Pokémon (RdC)"
+    },
+    {
+        "id": 595,
+        "language_id": 9,
+        "location_area_id": 342,
+        "name": "Pokemon Mansion (2F)"
+    },
+    {
+        "id": 596,
+        "language_id": 5,
+        "location_area_id": 342,
+        "name": "Manoir Pokémon (1er ét.)"
+    },
+    {
+        "id": 597,
+        "language_id": 9,
+        "location_area_id": 343,
+        "name": "Pokemon Mansion (3F)"
+    },
+    {
+        "id": 598,
+        "language_id": 5,
+        "location_area_id": 343,
+        "name": "Manoir Pokémon (2e ét.)"
+    },
+    {
+        "id": 599,
+        "language_id": 9,
+        "location_area_id": 344,
+        "name": "Pokemon Mansion (B1F)"
+    },
+    {
+        "id": 600,
+        "language_id": 5,
+        "location_area_id": 344,
+        "name": "Manoir Pokémon (sous-sol)"
+    },
+    {
+        "id": 601,
+        "language_id": 9,
+        "location_area_id": 345,
+        "name": "Safari Zone (middle)"
+    },
+    {
+        "id": 602,
+        "language_id": 5,
+        "location_area_id": 345,
+        "name": "Parc Safari (centre)"
+    },
+    {
+        "id": 603,
+        "language_id": 9,
+        "location_area_id": 346,
+        "name": "Safari Zone (Area 1, east)"
+    },
+    {
+        "id": 604,
+        "language_id": 5,
+        "location_area_id": 346,
+        "name": "Parc Safari (Zone 1, est)"
+    },
+    {
+        "id": 605,
+        "language_id": 9,
+        "location_area_id": 347,
+        "name": "Safari Zone (Area 2, north)"
+    },
+    {
+        "id": 606,
+        "language_id": 5,
+        "location_area_id": 347,
+        "name": "Parc Safari (Zone 2, nord)"
+    },
+    {
+        "id": 607,
+        "language_id": 9,
+        "location_area_id": 348,
+        "name": "Safari Zone (Area 3, west)"
+    },
+    {
+        "id": 608,
+        "language_id": 5,
+        "location_area_id": 348,
+        "name": "Parc Safari (Zone 3, ouest)"
+    },
+    {
+        "id": 609,
+        "language_id": 9,
+        "location_area_id": 349,
+        "name": "S.S. Anne dock"
+    },
+    {
+        "id": 610,
+        "language_id": 5,
+        "location_area_id": 349,
+        "name": "Pont de l'Océane"
+    },
+    {
+        "id": 611,
+        "language_id": 9,
+        "location_area_id": 350,
+        "name": "Petalburg City"
+    },
+    {
+        "id": 612,
+        "language_id": 5,
+        "location_area_id": 350,
+        "name": "Clémenti-Ville"
+    },
+    {
+        "id": 613,
+        "language_id": 9,
+        "location_area_id": 351,
+        "name": "Slateport City"
+    },
+    {
+        "id": 614,
+        "language_id": 5,
+        "location_area_id": 351,
+        "name": "Poivressel"
+    },
+    {
+        "id": 615,
+        "language_id": 9,
+        "location_area_id": 352,
+        "name": "Lilycove City"
+    },
+    {
+        "id": 616,
+        "language_id": 5,
+        "location_area_id": 352,
+        "name": "Nénucrique"
+    },
+    {
+        "id": 617,
+        "language_id": 9,
+        "location_area_id": 353,
+        "name": "Mossdeep City"
+    },
+    {
+        "id": 618,
+        "language_id": 5,
+        "location_area_id": 353,
+        "name": "Algatia"
+    },
+    {
+        "id": 619,
+        "language_id": 9,
+        "location_area_id": 354,
+        "name": "Sootopolis City"
+    },
+    {
+        "id": 620,
+        "language_id": 5,
+        "location_area_id": 354,
+        "name": "Atalanopolis"
+    },
+    {
+        "id": 621,
+        "language_id": 9,
+        "location_area_id": 355,
+        "name": "Ever Grande City"
+    },
+    {
+        "id": 622,
+        "language_id": 5,
+        "location_area_id": 355,
+        "name": "Éternara"
+    },
+    {
+        "id": 623,
+        "language_id": 9,
+        "location_area_id": 356,
+        "name": "Meteor Falls"
+    },
+    {
+        "id": 624,
+        "language_id": 5,
+        "location_area_id": 356,
+        "name": "Site Météore"
+    },
+    {
+        "id": 625,
+        "language_id": 9,
+        "location_area_id": 357,
+        "name": "Meteor Falls (back)"
+    },
+    {
+        "id": 626,
+        "language_id": 5,
+        "location_area_id": 357,
+        "name": "Site Météore (arrière)"
+    },
+    {
+        "id": 627,
+        "language_id": 9,
+        "location_area_id": 358,
+        "name": "Meteor Falls (B1F)"
+    },
+    {
+        "id": 628,
+        "language_id": 5,
+        "location_area_id": 358,
+        "name": "Site Météore (sous-sol)"
+    },
+    {
+        "id": 629,
+        "language_id": 9,
+        "location_area_id": 359,
+        "name": "Meteor Falls (back/small room)"
+    },
+    {
+        "id": 630,
+        "language_id": 5,
+        "location_area_id": 359,
+        "name": "Site Météore (petite salle)"
+    },
+    {
+        "id": 631,
+        "language_id": 9,
+        "location_area_id": 360,
+        "name": "Rusturf Tunnel"
+    },
+    {
+        "id": 632,
+        "language_id": 5,
+        "location_area_id": 360,
+        "name": "Tunnel Mérazon"
+    },
+    {
+        "id": 633,
+        "language_id": 9,
+        "location_area_id": 361,
+        "name": "Granite Cave (1F)"
+    },
+    {
+        "id": 634,
+        "language_id": 5,
+        "location_area_id": 361,
+        "name": "Grotte Granite (RdC)"
+    },
+    {
+        "id": 635,
+        "language_id": 9,
+        "location_area_id": 362,
+        "name": "Granite Cave (B1F)"
+    },
+    {
+        "id": 636,
+        "language_id": 5,
+        "location_area_id": 362,
+        "name": "Grotte Granite (1er s-sol)"
+    },
+    {
+        "id": 637,
+        "language_id": 9,
+        "location_area_id": 363,
+        "name": "Granite Cave (B2F)"
+    },
+    {
+        "id": 638,
+        "language_id": 5,
+        "location_area_id": 363,
+        "name": "Grotte Granite (2e s-sol)"
+    },
+    {
+        "id": 639,
+        "language_id": 9,
+        "location_area_id": 364,
+        "name": "Granite Cave (1F/small room)"
+    },
+    {
+        "id": 640,
+        "language_id": 5,
+        "location_area_id": 364,
+        "name": "Grotte Granite (RdC, petite salle)"
+    },
+    {
+        "id": 641,
+        "language_id": 9,
+        "location_area_id": 365,
+        "name": "Petalburg Woods"
+    },
+    {
+        "id": 642,
+        "language_id": 5,
+        "location_area_id": 365,
+        "name": "Bois Clémenti"
+    },
+    {
+        "id": 643,
+        "language_id": 9,
+        "location_area_id": 366,
+        "name": "Jagged Pass"
+    },
+    {
+        "id": 644,
+        "language_id": 5,
+        "location_area_id": 366,
+        "name": "Sentier Sinuroc"
+    },
+    {
+        "id": 645,
+        "language_id": 9,
+        "location_area_id": 367,
+        "name": "Fiery Path"
+    },
+    {
+        "id": 646,
+        "language_id": 5,
+        "location_area_id": 367,
+        "name": "Chemin Ardent"
+    },
+    {
+        "id": 647,
+        "language_id": 9,
+        "location_area_id": 368,
+        "name": "Mount Pyre (1F)"
+    },
+    {
+        "id": 648,
+        "language_id": 5,
+        "location_area_id": 368,
+        "name": "Mont Mémoria (RdC)"
+    },
+    {
+        "id": 649,
+        "language_id": 9,
+        "location_area_id": 369,
+        "name": "Mount Pyre (2F)"
+    },
+    {
+        "id": 650,
+        "language_id": 5,
+        "location_area_id": 369,
+        "name": "Mont Mémoria (1er ét.)"
+    },
+    {
+        "id": 651,
+        "language_id": 9,
+        "location_area_id": 370,
+        "name": "Mount Pyre (3F)"
+    },
+    {
+        "id": 652,
+        "language_id": 5,
+        "location_area_id": 370,
+        "name": "Mont Mémoria (2e ét.)"
+    },
+    {
+        "id": 653,
+        "language_id": 9,
+        "location_area_id": 371,
+        "name": "Mount Pyre (4F)"
+    },
+    {
+        "id": 654,
+        "language_id": 5,
+        "location_area_id": 371,
+        "name": "Mont Mémoria (3e ét.)"
+    },
+    {
+        "id": 655,
+        "language_id": 9,
+        "location_area_id": 372,
+        "name": "Mount Pyre (5F)"
+    },
+    {
+        "id": 656,
+        "language_id": 5,
+        "location_area_id": 372,
+        "name": "Mont Mémoria (4e ét.)"
+    },
+    {
+        "id": 657,
+        "language_id": 9,
+        "location_area_id": 373,
+        "name": "Mount Pyre (6F)"
+    },
+    {
+        "id": 658,
+        "language_id": 5,
+        "location_area_id": 373,
+        "name": "Mont Mémoria (5e ét.)"
+    },
+    {
+        "id": 659,
+        "language_id": 9,
+        "location_area_id": 374,
+        "name": "Mount Pyre (outside)"
+    },
+    {
+        "id": 660,
+        "language_id": 5,
+        "location_area_id": 374,
+        "name": "Mont Mémoria (extérieur)"
+    },
+    {
+        "id": 661,
+        "language_id": 9,
+        "location_area_id": 375,
+        "name": "Mount Pyre (summit)"
+    },
+    {
+        "id": 662,
+        "language_id": 5,
+        "location_area_id": 375,
+        "name": "Mont Mémoria (sommet)"
+    },
+    {
+        "id": 663,
+        "language_id": 9,
+        "location_area_id": 376,
+        "name": "Seafloor Cavern"
+    },
+    {
+        "id": 664,
+        "language_id": 5,
+        "location_area_id": 376,
+        "name": "Caverne Fondmer"
+    },
+    {
+        "id": 665,
+        "language_id": 9,
+        "location_area_id": 377,
+        "name": "Cave of Origin (entrance)"
+    },
+    {
+        "id": 666,
+        "language_id": 5,
+        "location_area_id": 377,
+        "name": "Grotte Origine (entrée)"
+    },
+    {
+        "id": 667,
+        "language_id": 9,
+        "location_area_id": 378,
+        "name": "Cave of Origin (1F)"
+    },
+    {
+        "id": 668,
+        "language_id": 5,
+        "location_area_id": 378,
+        "name": "Grotte Origine (RdC)"
+    },
+    {
+        "id": 669,
+        "language_id": 9,
+        "location_area_id": 379,
+        "name": "Cave of Origin (B1F)"
+    },
+    {
+        "id": 670,
+        "language_id": 5,
+        "location_area_id": 379,
+        "name": "Grotte Origine (1er s-sol)"
+    },
+    {
+        "id": 671,
+        "language_id": 9,
+        "location_area_id": 380,
+        "name": "Cave of Origin (B2F)"
+    },
+    {
+        "id": 672,
+        "language_id": 5,
+        "location_area_id": 380,
+        "name": "Grotte Origine (2e s-sol)"
+    },
+    {
+        "id": 673,
+        "language_id": 9,
+        "location_area_id": 381,
+        "name": "Cave of Origin (B3F)"
+    },
+    {
+        "id": 674,
+        "language_id": 5,
+        "location_area_id": 381,
+        "name": "Grotte Origine (3e s-sol)"
+    },
+    {
+        "id": 675,
+        "language_id": 9,
+        "location_area_id": 382,
+        "name": "Victory Road (1F)"
+    },
+    {
+        "id": 676,
+        "language_id": 5,
+        "location_area_id": 382,
+        "name": "Route Victoire (RdC)"
+    },
+    {
+        "id": 677,
+        "language_id": 9,
+        "location_area_id": 383,
+        "name": "Victory Road (B1F)"
+    },
+    {
+        "id": 678,
+        "language_id": 5,
+        "location_area_id": 383,
+        "name": "Route Victoire (1er s-sol)"
+    },
+    {
+        "id": 679,
+        "language_id": 9,
+        "location_area_id": 384,
+        "name": "Victory Road (B2F)"
+    },
+    {
+        "id": 680,
+        "language_id": 5,
+        "location_area_id": 384,
+        "name": "Route Victoire (2e s-sol)"
+    },
+    {
+        "id": 681,
+        "language_id": 9,
+        "location_area_id": 385,
+        "name": "Shoal Cave"
+    },
+    {
+        "id": 682,
+        "language_id": 5,
+        "location_area_id": 385,
+        "name": "Grotte Tréfonds"
+    },
+    {
+        "id": 683,
+        "language_id": 9,
+        "location_area_id": 386,
+        "name": "Shoal Cave (B1F)"
+    },
+    {
+        "id": 684,
+        "language_id": 5,
+        "location_area_id": 386,
+        "name": "Grotte Tréfonds (sous-sol)"
+    },
+    {
+        "id": 685,
+        "language_id": 9,
+        "location_area_id": 387,
+        "name": "New Mauville (entrance)"
+    },
+    {
+        "id": 686,
+        "language_id": 5,
+        "location_area_id": 387,
+        "name": "New Lavandia (entrée)"
+    },
+    {
+        "id": 687,
+        "language_id": 9,
+        "location_area_id": 388,
+        "name": "New Mauville"
+    },
+    {
+        "id": 688,
+        "language_id": 5,
+        "location_area_id": 388,
+        "name": "New Lavandia"
+    },
+    {
+        "id": 689,
+        "language_id": 9,
+        "location_area_id": 389,
+        "name": "Abandoned Ship"
+    },
+    {
+        "id": 690,
+        "language_id": 5,
+        "location_area_id": 389,
+        "name": "Épave"
+    },
+    {
+        "id": 691,
+        "language_id": 9,
+        "location_area_id": 390,
+        "name": "Sky Pillar (1F)"
+    },
+    {
+        "id": 692,
+        "language_id": 5,
+        "location_area_id": 390,
+        "name": "Pilier Céleste (RdC)"
+    },
+    {
+        "id": 693,
+        "language_id": 9,
+        "location_area_id": 391,
+        "name": "Sky Pillar (3F)"
+    },
+    {
+        "id": 694,
+        "language_id": 5,
+        "location_area_id": 391,
+        "name": "Pilier Céleste (2e ét.)"
+    },
+    {
+        "id": 695,
+        "language_id": 9,
+        "location_area_id": 392,
+        "name": "Sky Pillar (5F)"
+    },
+    {
+        "id": 696,
+        "language_id": 5,
+        "location_area_id": 392,
+        "name": "Pilier Céleste (4e ét.)"
+    },
+    {
+        "id": 697,
+        "language_id": 9,
+        "location_area_id": 393,
+        "name": "Road 101"
+    },
+    {
+        "id": 698,
+        "language_id": 5,
+        "location_area_id": 393,
+        "name": "Route 101"
+    },
+    {
+        "id": 699,
+        "language_id": 9,
+        "location_area_id": 394,
+        "name": "Road 102"
+    },
+    {
+        "id": 700,
+        "language_id": 5,
+        "location_area_id": 394,
+        "name": "Route 102"
+    },
+    {
+        "id": 701,
+        "language_id": 9,
+        "location_area_id": 395,
+        "name": "Road 103"
+    },
+    {
+        "id": 702,
+        "language_id": 5,
+        "location_area_id": 395,
+        "name": "Route 103"
+    },
+    {
+        "id": 703,
+        "language_id": 9,
+        "location_area_id": 396,
+        "name": "Road 104"
+    },
+    {
+        "id": 704,
+        "language_id": 5,
+        "location_area_id": 396,
+        "name": "Route 104"
+    },
+    {
+        "id": 705,
+        "language_id": 9,
+        "location_area_id": 397,
+        "name": "Road 105"
+    },
+    {
+        "id": 706,
+        "language_id": 5,
+        "location_area_id": 397,
+        "name": "Route 105"
+    },
+    {
+        "id": 707,
+        "language_id": 9,
+        "location_area_id": 398,
+        "name": "Road 106"
+    },
+    {
+        "id": 708,
+        "language_id": 5,
+        "location_area_id": 398,
+        "name": "Route 106"
+    },
+    {
+        "id": 709,
+        "language_id": 9,
+        "location_area_id": 399,
+        "name": "Road 107"
+    },
+    {
+        "id": 710,
+        "language_id": 5,
+        "location_area_id": 399,
+        "name": "Route 107"
+    },
+    {
+        "id": 711,
+        "language_id": 9,
+        "location_area_id": 400,
+        "name": "Road 108"
+    },
+    {
+        "id": 712,
+        "language_id": 5,
+        "location_area_id": 400,
+        "name": "Route 108"
+    },
+    {
+        "id": 713,
+        "language_id": 9,
+        "location_area_id": 401,
+        "name": "Road 109"
+    },
+    {
+        "id": 714,
+        "language_id": 5,
+        "location_area_id": 401,
+        "name": "Route 109"
+    },
+    {
+        "id": 715,
+        "language_id": 9,
+        "location_area_id": 402,
+        "name": "Road 110"
+    },
+    {
+        "id": 716,
+        "language_id": 5,
+        "location_area_id": 402,
+        "name": "Route 110"
+    },
+    {
+        "id": 717,
+        "language_id": 9,
+        "location_area_id": 403,
+        "name": "Road 111"
+    },
+    {
+        "id": 718,
+        "language_id": 5,
+        "location_area_id": 403,
+        "name": "Route 111"
+    },
+    {
+        "id": 719,
+        "language_id": 9,
+        "location_area_id": 404,
+        "name": "Road 112"
+    },
+    {
+        "id": 720,
+        "language_id": 5,
+        "location_area_id": 404,
+        "name": "Route 112"
+    },
+    {
+        "id": 721,
+        "language_id": 9,
+        "location_area_id": 405,
+        "name": "Road 113"
+    },
+    {
+        "id": 722,
+        "language_id": 5,
+        "location_area_id": 405,
+        "name": "Route 113"
+    },
+    {
+        "id": 723,
+        "language_id": 9,
+        "location_area_id": 406,
+        "name": "Road 114"
+    },
+    {
+        "id": 724,
+        "language_id": 5,
+        "location_area_id": 406,
+        "name": "Route 114"
+    },
+    {
+        "id": 725,
+        "language_id": 9,
+        "location_area_id": 407,
+        "name": "Road 115"
+    },
+    {
+        "id": 726,
+        "language_id": 5,
+        "location_area_id": 407,
+        "name": "Route 115"
+    },
+    {
+        "id": 727,
+        "language_id": 9,
+        "location_area_id": 408,
+        "name": "Road 116"
+    },
+    {
+        "id": 728,
+        "language_id": 5,
+        "location_area_id": 408,
+        "name": "Route 116"
+    },
+    {
+        "id": 729,
+        "language_id": 9,
+        "location_area_id": 409,
+        "name": "Road 117"
+    },
+    {
+        "id": 730,
+        "language_id": 5,
+        "location_area_id": 409,
+        "name": "Route 117"
+    },
+    {
+        "id": 731,
+        "language_id": 9,
+        "location_area_id": 410,
+        "name": "Road 118"
+    },
+    {
+        "id": 732,
+        "language_id": 5,
+        "location_area_id": 410,
+        "name": "Route 118"
+    },
+    {
+        "id": 733,
+        "language_id": 9,
+        "location_area_id": 411,
+        "name": "Road 119"
+    },
+    {
+        "id": 734,
+        "language_id": 5,
+        "location_area_id": 411,
+        "name": "Route 119"
+    },
+    {
+        "id": 735,
+        "language_id": 9,
+        "location_area_id": 412,
+        "name": "Road 120"
+    },
+    {
+        "id": 736,
+        "language_id": 5,
+        "location_area_id": 412,
+        "name": "Route 120"
+    },
+    {
+        "id": 737,
+        "language_id": 9,
+        "location_area_id": 413,
+        "name": "Road 121"
+    },
+    {
+        "id": 738,
+        "language_id": 5,
+        "location_area_id": 413,
+        "name": "Route 121"
+    },
+    {
+        "id": 739,
+        "language_id": 9,
+        "location_area_id": 414,
+        "name": "Road 122"
+    },
+    {
+        "id": 740,
+        "language_id": 5,
+        "location_area_id": 414,
+        "name": "Route 122"
+    },
+    {
+        "id": 741,
+        "language_id": 9,
+        "location_area_id": 415,
+        "name": "Road 123"
+    },
+    {
+        "id": 742,
+        "language_id": 5,
+        "location_area_id": 415,
+        "name": "Route 123"
+    },
+    {
+        "id": 743,
+        "language_id": 9,
+        "location_area_id": 416,
+        "name": "Road 124"
+    },
+    {
+        "id": 744,
+        "language_id": 5,
+        "location_area_id": 416,
+        "name": "Route 124"
+    },
+    {
+        "id": 745,
+        "language_id": 9,
+        "location_area_id": 417,
+        "name": "Road 124 (underwater)"
+    },
+    {
+        "id": 746,
+        "language_id": 5,
+        "location_area_id": 417,
+        "name": "Route 124 (sous l'eau)"
+    },
+    {
+        "id": 747,
+        "language_id": 9,
+        "location_area_id": 418,
+        "name": "Road 125"
+    },
+    {
+        "id": 748,
+        "language_id": 5,
+        "location_area_id": 418,
+        "name": "Route 125"
+    },
+    {
+        "id": 749,
+        "language_id": 9,
+        "location_area_id": 419,
+        "name": "Road 126"
+    },
+    {
+        "id": 750,
+        "language_id": 5,
+        "location_area_id": 419,
+        "name": "Route 126"
+    },
+    {
+        "id": 751,
+        "language_id": 9,
+        "location_area_id": 420,
+        "name": "Road 126 (underwater)"
+    },
+    {
+        "id": 752,
+        "language_id": 5,
+        "location_area_id": 420,
+        "name": "Route 126 (sous l'eau)"
+    },
+    {
+        "id": 753,
+        "language_id": 9,
+        "location_area_id": 421,
+        "name": "Road 127"
+    },
+    {
+        "id": 754,
+        "language_id": 5,
+        "location_area_id": 421,
+        "name": "Route 127"
+    },
+    {
+        "id": 755,
+        "language_id": 9,
+        "location_area_id": 422,
+        "name": "Road 128"
+    },
+    {
+        "id": 756,
+        "language_id": 5,
+        "location_area_id": 422,
+        "name": "Route 128"
+    },
+    {
+        "id": 757,
+        "language_id": 9,
+        "location_area_id": 423,
+        "name": "Road 129"
+    },
+    {
+        "id": 758,
+        "language_id": 5,
+        "location_area_id": 423,
+        "name": "Route 129"
+    },
+    {
+        "id": 759,
+        "language_id": 9,
+        "location_area_id": 424,
+        "name": "Road 130"
+    },
+    {
+        "id": 760,
+        "language_id": 5,
+        "location_area_id": 424,
+        "name": "Route 130"
+    },
+    {
+        "id": 761,
+        "language_id": 9,
+        "location_area_id": 425,
+        "name": "Road 131"
+    },
+    {
+        "id": 762,
+        "language_id": 5,
+        "location_area_id": 425,
+        "name": "Route 131"
+    },
+    {
+        "id": 763,
+        "language_id": 9,
+        "location_area_id": 426,
+        "name": "Road 132"
+    },
+    {
+        "id": 764,
+        "language_id": 5,
+        "location_area_id": 426,
+        "name": "Route 132"
+    },
+    {
+        "id": 765,
+        "language_id": 9,
+        "location_area_id": 427,
+        "name": "Road 133"
+    },
+    {
+        "id": 766,
+        "language_id": 5,
+        "location_area_id": 427,
+        "name": "Route 133"
+    },
+    {
+        "id": 767,
+        "language_id": 9,
+        "location_area_id": 428,
+        "name": "Road 134"
+    },
+    {
+        "id": 768,
+        "language_id": 5,
+        "location_area_id": 428,
+        "name": "Route 134"
+    },
+    {
+        "id": 769,
+        "language_id": 9,
+        "location_area_id": 429,
+        "name": "Safari Zone (NW/mach bike area)"
+    },
+    {
+        "id": 770,
+        "language_id": 5,
+        "location_area_id": 429,
+        "name": "Parc Safari (nord-ouest)"
+    },
+    {
+        "id": 771,
+        "language_id": 9,
+        "location_area_id": 430,
+        "name": "Safari Zone (NE/acro bike area)"
+    },
+    {
+        "id": 772,
+        "language_id": 5,
+        "location_area_id": 430,
+        "name": "Parc Safari (nord-est)"
+    },
+    {
+        "id": 773,
+        "language_id": 9,
+        "location_area_id": 431,
+        "name": "Safari Zone (SW)"
+    },
+    {
+        "id": 774,
+        "language_id": 5,
+        "location_area_id": 431,
+        "name": "Parc Safari (sud-ouest)"
+    },
+    {
+        "id": 775,
+        "language_id": 9,
+        "location_area_id": 432,
+        "name": "Safari Zone (SE)"
+    },
+    {
+        "id": 776,
+        "language_id": 5,
+        "location_area_id": 432,
+        "name": "Parc Safari (sud-est)"
+    },
+    {
+        "id": 777,
+        "language_id": 9,
+        "location_area_id": 433,
+        "name": "Dewford Town"
+    },
+    {
+        "id": 778,
+        "language_id": 5,
+        "location_area_id": 433,
+        "name": "Myokara"
+    },
+    {
+        "id": 779,
+        "language_id": 9,
+        "location_area_id": 434,
+        "name": "Pacifidlog Town"
+    },
+    {
+        "id": 780,
+        "language_id": 5,
+        "location_area_id": 434,
+        "name": "Pacifiville"
+    },
+    {
+        "id": 781,
+        "language_id": 9,
+        "location_area_id": 435,
+        "name": "Safari Zone (expansion south)"
+    },
+    {
+        "id": 782,
+        "language_id": 5,
+        "location_area_id": 435,
+        "name": "Parc Safari (ext. sud à l’est)"
+    },
+    {
+        "id": 783,
+        "language_id": 9,
+        "location_area_id": 436,
+        "name": "Safari Zone (expansion north)"
+    },
+    {
+        "id": 784,
+        "language_id": 5,
+        "location_area_id": 436,
+        "name": "Parc Safari (ext. nord à l’est)"
+    },
+    {
+        "id": 785,
+        "language_id": 9,
+        "location_area_id": 437,
+        "name": "Magma Hideout"
+    },
+    {
+        "id": 786,
+        "language_id": 5,
+        "location_area_id": 437,
+        "name": "Planque Magma"
+    },
+    {
+        "id": 787,
+        "language_id": 9,
+        "location_area_id": 438,
+        "name": "Mirage Tower"
+    },
+    {
+        "id": 788,
+        "language_id": 5,
+        "location_area_id": 438,
+        "name": "Tour Mirage"
+    },
+    {
+        "id": 789,
+        "language_id": 9,
+        "location_area_id": 439,
+        "name": "Desert Underpass"
+    },
+    {
+        "id": 790,
+        "language_id": 5,
+        "location_area_id": 439,
+        "name": "Voie du Désert"
+    },
+    {
+        "id": 791,
+        "language_id": 9,
+        "location_area_id": 440,
+        "name": "Artisan Cave"
+    },
+    {
+        "id": 792,
+        "language_id": 5,
+        "location_area_id": 440,
+        "name": "Grotte Atelier"
+    },
+    {
+        "id": 793,
+        "language_id": 9,
+        "location_area_id": 441,
+        "name": "Altering Cave (A)"
+    },
+    {
+        "id": 794,
+        "language_id": 5,
+        "location_area_id": 441,
+        "name": "Grotte Métamo (A)"
+    },
+    {
+        "id": 795,
+        "language_id": 9,
+        "location_area_id": 442,
+        "name": "Altering Cave (B)"
+    },
+    {
+        "id": 796,
+        "language_id": 5,
+        "location_area_id": 442,
+        "name": "Grotte Métamo (B)"
+    },
+    {
+        "id": 797,
+        "language_id": 9,
+        "location_area_id": 443,
+        "name": "Altering Cave (C)"
+    },
+    {
+        "id": 798,
+        "language_id": 5,
+        "location_area_id": 443,
+        "name": "Grotte Métamo (C)"
+    },
+    {
+        "id": 799,
+        "language_id": 9,
+        "location_area_id": 444,
+        "name": "Altering Cave (D)"
+    },
+    {
+        "id": 800,
+        "language_id": 5,
+        "location_area_id": 444,
+        "name": "Grotte Métamo (D)"
+    },
+    {
+        "id": 801,
+        "language_id": 9,
+        "location_area_id": 445,
+        "name": "Altering Cave (E)"
+    },
+    {
+        "id": 802,
+        "language_id": 5,
+        "location_area_id": 445,
+        "name": "Grotte Métamo (E)"
+    },
+    {
+        "id": 803,
+        "language_id": 9,
+        "location_area_id": 446,
+        "name": "Altering Cave (F)"
+    },
+    {
+        "id": 804,
+        "language_id": 5,
+        "location_area_id": 446,
+        "name": "Grotte Métamo (F)"
+    },
+    {
+        "id": 805,
+        "language_id": 9,
+        "location_area_id": 447,
+        "name": "Altering Cave (G)"
+    },
+    {
+        "id": 806,
+        "language_id": 5,
+        "location_area_id": 447,
+        "name": "Grotte Métamo (G)"
+    },
+    {
+        "id": 807,
+        "language_id": 9,
+        "location_area_id": 448,
+        "name": "Altering Cave (H)"
+    },
+    {
+        "id": 808,
+        "language_id": 5,
+        "location_area_id": 448,
+        "name": "Grotte Métamo (H)"
+    },
+    {
+        "id": 809,
+        "language_id": 9,
+        "location_area_id": 449,
+        "name": "Altering Cave (I)"
+    },
+    {
+        "id": 810,
+        "language_id": 5,
+        "location_area_id": 449,
+        "name": "Grotte Métamo (I)"
+    },
+    {
+        "id": 811,
+        "language_id": 9,
+        "location_area_id": 450,
+        "name": "Monean Chamber"
+    },
+    {
+        "id": 812,
+        "language_id": 5,
+        "location_area_id": 450,
+        "name": "Chambre Anemune"
+    },
+    {
+        "id": 813,
+        "language_id": 9,
+        "location_area_id": 451,
+        "name": "Liptoo Chamber"
+    },
+    {
+        "id": 814,
+        "language_id": 5,
+        "location_area_id": 451,
+        "name": "Chambre Deulipe"
+    },
+    {
+        "id": 815,
+        "language_id": 9,
+        "location_area_id": 452,
+        "name": "Weepth Chamber"
+    },
+    {
+        "id": 816,
+        "language_id": 5,
+        "location_area_id": 452,
+        "name": "Chambre Prois"
+    },
+    {
+        "id": 817,
+        "language_id": 9,
+        "location_area_id": 453,
+        "name": "Dilford Chamber"
+    },
+    {
+        "id": 818,
+        "language_id": 5,
+        "location_area_id": 453,
+        "name": "Chambre Jonquatre"
+    },
+    {
+        "id": 819,
+        "language_id": 9,
+        "location_area_id": 454,
+        "name": "Scufib Chamber"
+    },
+    {
+        "id": 820,
+        "language_id": 5,
+        "location_area_id": 454,
+        "name": "Chambre Hibicinq"
+    },
+    {
+        "id": 821,
+        "language_id": 9,
+        "location_area_id": 455,
+        "name": "Rixy Chamber"
+    },
+    {
+        "id": 822,
+        "language_id": 5,
+        "location_area_id": 455,
+        "name": "Chambre Irix"
+    },
+    {
+        "id": 823,
+        "language_id": 9,
+        "location_area_id": 456,
+        "name": "Viapos Chamber"
+    },
+    {
+        "id": 824,
+        "language_id": 5,
+        "location_area_id": 456,
+        "name": "Chambre Poinsept"
+    },
+    {
+        "id": 825,
+        "language_id": 9,
+        "location_area_id": 461,
+        "name": "S.S. Anne"
+    },
+    {
+        "id": 826,
+        "language_id": 5,
+        "location_area_id": 461,
+        "name": "L'Océane"
+    },
+    {
+        "id": 827,
+        "language_id": 9,
+        "location_area_id": 488,
+        "name": "Mount Ember"
+    },
+    {
+        "id": 828,
+        "language_id": 5,
+        "location_area_id": 488,
+        "name": "Mont Braise"
+    },
+    {
+        "id": 829,
+        "language_id": 9,
+        "location_area_id": 489,
+        "name": "Mount Ember (cave)"
+    },
+    {
+        "id": 830,
+        "language_id": 5,
+        "location_area_id": 489,
+        "name": "Mont Braise (caverne)"
+    },
+    {
+        "id": 831,
+        "language_id": 9,
+        "location_area_id": 490,
+        "name": "Mount Ember (inside)"
+    },
+    {
+        "id": 832,
+        "language_id": 5,
+        "location_area_id": 490,
+        "name": "Mont Braise (intérieur)"
+    },
+    {
+        "id": 833,
+        "language_id": 9,
+        "location_area_id": 491,
+        "name": "Mount Ember (1F, cave behind team rocket)"
+    },
+    {
+        "id": 834,
+        "language_id": 5,
+        "location_area_id": 491,
+        "name": "Mont Braise (RdC, caverne derrière Team Rocket)"
+    },
+    {
+        "id": 835,
+        "language_id": 9,
+        "location_area_id": 492,
+        "name": "Mount Ember (B1F)"
+    },
+    {
+        "id": 836,
+        "language_id": 5,
+        "location_area_id": 492,
+        "name": "Mont Braise (1er s-sol)"
+    },
+    {
+        "id": 837,
+        "language_id": 9,
+        "location_area_id": 493,
+        "name": "Mount Ember (B2F)"
+    },
+    {
+        "id": 838,
+        "language_id": 5,
+        "location_area_id": 493,
+        "name": "Mont Braise (2e s-sol)"
+    },
+    {
+        "id": 839,
+        "language_id": 9,
+        "location_area_id": 494,
+        "name": "Mount Ember (B3F)"
+    },
+    {
+        "id": 840,
+        "language_id": 5,
+        "location_area_id": 494,
+        "name": "Mont Braise (3e s-sol)"
+    },
+    {
+        "id": 841,
+        "language_id": 9,
+        "location_area_id": 495,
+        "name": "Berry Forest"
+    },
+    {
+        "id": 842,
+        "language_id": 5,
+        "location_area_id": 495,
+        "name": "Bois Baies"
+    },
+    {
+        "id": 843,
+        "language_id": 9,
+        "location_area_id": 496,
+        "name": "Icefall Cave (entrance)"
+    },
+    {
+        "id": 844,
+        "language_id": 5,
+        "location_area_id": 496,
+        "name": "Grotte de Glace (entrée)"
+    },
+    {
+        "id": 845,
+        "language_id": 9,
+        "location_area_id": 497,
+        "name": "Icefall Cave (1F)"
+    },
+    {
+        "id": 846,
+        "language_id": 5,
+        "location_area_id": 497,
+        "name": "Grotte de Glace (RdC)"
+    },
+    {
+        "id": 847,
+        "language_id": 9,
+        "location_area_id": 498,
+        "name": "Icefall Cave (B1F)"
+    },
+    {
+        "id": 848,
+        "language_id": 5,
+        "location_area_id": 498,
+        "name": "Grotte de Glace (sous-sol)"
+    },
+    {
+        "id": 849,
+        "language_id": 9,
+        "location_area_id": 499,
+        "name": "Icefall Cave (waterfall)"
+    },
+    {
+        "id": 850,
+        "language_id": 5,
+        "location_area_id": 499,
+        "name": "Grotte de Glace (cascade)"
+    },
+    {
+        "id": 851,
+        "language_id": 9,
+        "location_area_id": 500,
+        "name": "Pattern Bush"
+    },
+    {
+        "id": 852,
+        "language_id": 5,
+        "location_area_id": 500,
+        "name": "Forbuissons"
+    },
+    {
+        "id": 853,
+        "language_id": 9,
+        "location_area_id": 501,
+        "name": "Lost Cave (room 1)"
+    },
+    {
+        "id": 854,
+        "language_id": 5,
+        "location_area_id": 501,
+        "name": "Grotte Perdue (salle 1)"
+    },
+    {
+        "id": 855,
+        "language_id": 9,
+        "location_area_id": 502,
+        "name": "Lost Cave (room 2)"
+    },
+    {
+        "id": 856,
+        "language_id": 5,
+        "location_area_id": 502,
+        "name": "Grotte Perdue (salle 2)"
+    },
+    {
+        "id": 857,
+        "language_id": 9,
+        "location_area_id": 503,
+        "name": "Lost Cave (room 3)"
+    },
+    {
+        "id": 858,
+        "language_id": 5,
+        "location_area_id": 503,
+        "name": "Grotte Perdue (salle 3)"
+    },
+    {
+        "id": 859,
+        "language_id": 9,
+        "location_area_id": 504,
+        "name": "Lost Cave (room 4)"
+    },
+    {
+        "id": 860,
+        "language_id": 5,
+        "location_area_id": 504,
+        "name": "Grotte Perdue (salle 4)"
+    },
+    {
+        "id": 861,
+        "language_id": 9,
+        "location_area_id": 505,
+        "name": "Lost Cave (room 5)"
+    },
+    {
+        "id": 862,
+        "language_id": 5,
+        "location_area_id": 505,
+        "name": "Grotte Perdue (salle 5)"
+    },
+    {
+        "id": 863,
+        "language_id": 9,
+        "location_area_id": 506,
+        "name": "Lost Cave (room 6)"
+    },
+    {
+        "id": 864,
+        "language_id": 5,
+        "location_area_id": 506,
+        "name": "Grotte Perdue (salle 6)"
+    },
+    {
+        "id": 865,
+        "language_id": 9,
+        "location_area_id": 507,
+        "name": "Lost Cave (room 7)"
+    },
+    {
+        "id": 866,
+        "language_id": 5,
+        "location_area_id": 507,
+        "name": "Grotte Perdue (salle 7)"
+    },
+    {
+        "id": 867,
+        "language_id": 9,
+        "location_area_id": 508,
+        "name": "Lost Cave (room 8)"
+    },
+    {
+        "id": 868,
+        "language_id": 5,
+        "location_area_id": 508,
+        "name": "Grotte Perdue (salle 8)"
+    },
+    {
+        "id": 869,
+        "language_id": 9,
+        "location_area_id": 509,
+        "name": "Lost Cave (room 9)"
+    },
+    {
+        "id": 870,
+        "language_id": 5,
+        "location_area_id": 509,
+        "name": "Grotte Perdue (salle 9)"
+    },
+    {
+        "id": 871,
+        "language_id": 9,
+        "location_area_id": 510,
+        "name": "Lost Cave (room 10)"
+    },
+    {
+        "id": 872,
+        "language_id": 5,
+        "location_area_id": 510,
+        "name": "Grotte Perdue (salle 10)"
+    },
+    {
+        "id": 873,
+        "language_id": 9,
+        "location_area_id": 511,
+        "name": "Lost Cave (item rooms)"
+    },
+    {
+        "id": 874,
+        "language_id": 5,
+        "location_area_id": 511,
+        "name": "Grotte Perdue (salle des objets)"
+    },
+    {
+        "id": 875,
+        "language_id": 9,
+        "location_area_id": 512,
+        "name": "Kindle Road"
+    },
+    {
+        "id": 876,
+        "language_id": 5,
+        "location_area_id": 512,
+        "name": "Route Tison"
+    },
+    {
+        "id": 877,
+        "language_id": 9,
+        "location_area_id": 513,
+        "name": "Treasure Beach"
+    },
+    {
+        "id": 878,
+        "language_id": 5,
+        "location_area_id": 513,
+        "name": "Plage Trésor"
+    },
+    {
+        "id": 879,
+        "language_id": 9,
+        "location_area_id": 514,
+        "name": "Cape Brink"
+    },
+    {
+        "id": 880,
+        "language_id": 5,
+        "location_area_id": 514,
+        "name": "Cap Falaise"
+    },
+    {
+        "id": 881,
+        "language_id": 9,
+        "location_area_id": 515,
+        "name": "Bond Bridge"
+    },
+    {
+        "id": 882,
+        "language_id": 5,
+        "location_area_id": 515,
+        "name": "Pont du Lien"
+    },
+    {
+        "id": 883,
+        "language_id": 9,
+        "location_area_id": 516,
+        "name": "Three Isle Port"
+    },
+    {
+        "id": 884,
+        "language_id": 5,
+        "location_area_id": 516,
+        "name": "Port Ile 3"
+    },
+    {
+        "id": 885,
+        "language_id": 9,
+        "location_area_id": 517,
+        "name": "Resort Gorgeous"
+    },
+    {
+        "id": 886,
+        "language_id": 5,
+        "location_area_id": 517,
+        "name": "Camp de Vacances"
+    },
+    {
+        "id": 887,
+        "language_id": 9,
+        "location_area_id": 518,
+        "name": "Water Labyrinth"
+    },
+    {
+        "id": 888,
+        "language_id": 5,
+        "location_area_id": 518,
+        "name": "Labyrinthe d'O"
+    },
+    {
+        "id": 889,
+        "language_id": 9,
+        "location_area_id": 519,
+        "name": "Five Isle Meadow"
+    },
+    {
+        "id": 890,
+        "language_id": 5,
+        "location_area_id": 519,
+        "name": "Pré Ile 5"
+    },
+    {
+        "id": 891,
+        "language_id": 9,
+        "location_area_id": 520,
+        "name": "Memorial Pillar"
+    },
+    {
+        "id": 892,
+        "language_id": 5,
+        "location_area_id": 520,
+        "name": "Mémorial"
+    },
+    {
+        "id": 893,
+        "language_id": 9,
+        "location_area_id": 521,
+        "name": "Outcast Island"
+    },
+    {
+        "id": 894,
+        "language_id": 5,
+        "location_area_id": 521,
+        "name": "Ile du Lointain"
+    },
+    {
+        "id": 895,
+        "language_id": 9,
+        "location_area_id": 522,
+        "name": "Green Path"
+    },
+    {
+        "id": 896,
+        "language_id": 5,
+        "location_area_id": 522,
+        "name": "Chemin Vert"
+    },
+    {
+        "id": 897,
+        "language_id": 9,
+        "location_area_id": 523,
+        "name": "Water Path"
+    },
+    {
+        "id": 898,
+        "language_id": 5,
+        "location_area_id": 523,
+        "name": "Agualcanal"
+    },
+    {
+        "id": 899,
+        "language_id": 9,
+        "location_area_id": 524,
+        "name": "Ruin Valley"
+    },
+    {
+        "id": 900,
+        "language_id": 5,
+        "location_area_id": 524,
+        "name": "Vallée Ruine"
+    },
+    {
+        "id": 901,
+        "language_id": 9,
+        "location_area_id": 525,
+        "name": "Trainer Tower"
+    },
+    {
+        "id": 902,
+        "language_id": 5,
+        "location_area_id": 525,
+        "name": "Tour Dresseurs"
+    },
+    {
+        "id": 903,
+        "language_id": 9,
+        "location_area_id": 526,
+        "name": "Canyon Entrance"
+    },
+    {
+        "id": 904,
+        "language_id": 5,
+        "location_area_id": 526,
+        "name": "Entrée du Canyon"
+    },
+    {
+        "id": 905,
+        "language_id": 9,
+        "location_area_id": 527,
+        "name": "Sevault Canyon"
+    },
+    {
+        "id": 906,
+        "language_id": 5,
+        "location_area_id": 527,
+        "name": "Canyon Sesor"
+    },
+    {
+        "id": 907,
+        "language_id": 9,
+        "location_area_id": 528,
+        "name": "Tanoby Ruins"
+    },
+    {
+        "id": 908,
+        "language_id": 5,
+        "location_area_id": 528,
+        "name": "Ruines Tanoby"
+    },
+    {
+        "id": 909,
+        "language_id": 9,
+        "location_area_id": 561,
+        "name": "One Island"
+    },
+    {
+        "id": 910,
+        "language_id": 5,
+        "location_area_id": 561,
+        "name": "Ile 1"
+    },
+    {
+        "id": 911,
+        "language_id": 9,
+        "location_area_id": 562,
+        "name": "Four Island"
+    },
+    {
+        "id": 912,
+        "language_id": 5,
+        "location_area_id": 562,
+        "name": "Ile 4"
+    },
+    {
+        "id": 913,
+        "language_id": 9,
+        "location_area_id": 563,
+        "name": "Five Island"
+    },
+    {
+        "id": 914,
+        "language_id": 5,
+        "location_area_id": 563,
+        "name": "Ile 5"
+    },
+    {
+        "id": 915,
+        "language_id": 9,
+        "location_area_id": 564,
+        "name": "Altering Cave (A)"
+    },
+    {
+        "id": 916,
+        "language_id": 5,
+        "location_area_id": 564,
+        "name": "Grotte Métamo (A)"
+    },
+    {
+        "id": 917,
+        "language_id": 9,
+        "location_area_id": 565,
+        "name": "Altering Cave (B)"
+    },
+    {
+        "id": 918,
+        "language_id": 5,
+        "location_area_id": 565,
+        "name": "Grotte Métamo (B)"
+    },
+    {
+        "id": 919,
+        "language_id": 9,
+        "location_area_id": 566,
+        "name": "Altering Cave (C)"
+    },
+    {
+        "id": 920,
+        "language_id": 5,
+        "location_area_id": 566,
+        "name": "Grotte Métamo (C)"
+    },
+    {
+        "id": 921,
+        "language_id": 9,
+        "location_area_id": 567,
+        "name": "Altering Cave (D)"
+    },
+    {
+        "id": 922,
+        "language_id": 5,
+        "location_area_id": 567,
+        "name": "Grotte Métamo (D)"
+    },
+    {
+        "id": 923,
+        "language_id": 9,
+        "location_area_id": 568,
+        "name": "Altering Cave (E)"
+    },
+    {
+        "id": 924,
+        "language_id": 5,
+        "location_area_id": 568,
+        "name": "Grotte Métamo (E)"
+    },
+    {
+        "id": 925,
+        "language_id": 9,
+        "location_area_id": 569,
+        "name": "Altering Cave (F)"
+    },
+    {
+        "id": 926,
+        "language_id": 5,
+        "location_area_id": 569,
+        "name": "Grotte Métamo (F)"
+    },
+    {
+        "id": 927,
+        "language_id": 9,
+        "location_area_id": 570,
+        "name": "Altering Cave (G)"
+    },
+    {
+        "id": 928,
+        "language_id": 5,
+        "location_area_id": 570,
+        "name": "Grotte Métamo (G)"
+    },
+    {
+        "id": 929,
+        "language_id": 9,
+        "location_area_id": 571,
+        "name": "Altering Cave (H)"
+    },
+    {
+        "id": 930,
+        "language_id": 5,
+        "location_area_id": 571,
+        "name": "Grotte Métamo (H)"
+    },
+    {
+        "id": 931,
+        "language_id": 9,
+        "location_area_id": 572,
+        "name": "Altering Cave (I)"
+    },
+    {
+        "id": 932,
+        "language_id": 5,
+        "location_area_id": 572,
+        "name": "Grotte Métamo (I)"
+    },
+    {
+        "id": 933,
+        "language_id": 9,
+        "location_area_id": 576,
+        "name": "Striaton City"
+    },
+    {
+        "id": 934,
+        "language_id": 5,
+        "location_area_id": 576,
+        "name": "Ogoesse"
+    },
+    {
+        "id": 935,
+        "language_id": 9,
+        "location_area_id": 577,
+        "name": "Driftveil City"
+    },
+    {
+        "id": 936,
+        "language_id": 5,
+        "location_area_id": 577,
+        "name": "Port Yoneuve"
+    },
+    {
+        "id": 937,
+        "language_id": 9,
+        "location_area_id": 578,
+        "name": "Icirrus City"
+    },
+    {
+        "id": 938,
+        "language_id": 5,
+        "location_area_id": 578,
+        "name": "Flocombe"
+    },
+    {
+        "id": 939,
+        "language_id": 9,
+        "location_area_id": 579,
+        "name": "Dreamyard"
+    },
+    {
+        "id": 940,
+        "language_id": 5,
+        "location_area_id": 579,
+        "name": "Vestiges du Rêve"
+    },
+    {
+        "id": 941,
+        "language_id": 9,
+        "location_area_id": 580,
+        "name": "Dreamyard (B1F)"
+    },
+    {
+        "id": 942,
+        "language_id": 5,
+        "location_area_id": 580,
+        "name": "Vestiges du Rêve (sous-sol)"
+    },
+    {
+        "id": 943,
+        "language_id": 9,
+        "location_area_id": 581,
+        "name": "Pinwheel Forest (outside)"
+    },
+    {
+        "id": 944,
+        "language_id": 5,
+        "location_area_id": 581,
+        "name": "Forêt d'Empoigne (extérieur)"
+    },
+    {
+        "id": 945,
+        "language_id": 9,
+        "location_area_id": 582,
+        "name": "Pinwheel Forest (inside)"
+    },
+    {
+        "id": 946,
+        "language_id": 5,
+        "location_area_id": 582,
+        "name": "Forêt d'Empoigne (intérieur)"
+    },
+    {
+        "id": 947,
+        "language_id": 9,
+        "location_area_id": 583,
+        "name": "Desert Resort (entrance)"
+    },
+    {
+        "id": 948,
+        "language_id": 5,
+        "location_area_id": 583,
+        "name": "Désert Délassant (entrée)"
+    },
+    {
+        "id": 949,
+        "language_id": 9,
+        "location_area_id": 584,
+        "name": "Desert Resort"
+    },
+    {
+        "id": 950,
+        "language_id": 5,
+        "location_area_id": 584,
+        "name": "Désert Délassant"
+    },
+    {
+        "id": 951,
+        "language_id": 9,
+        "location_area_id": 585,
+        "name": "Relic Castle (A)"
+    },
+    {
+        "id": 952,
+        "language_id": 5,
+        "location_area_id": 585,
+        "name": "Château Enfoui (A)"
+    },
+    {
+        "id": 953,
+        "language_id": 9,
+        "location_area_id": 586,
+        "name": "Relic Castle (B)"
+    },
+    {
+        "id": 954,
+        "language_id": 5,
+        "location_area_id": 586,
+        "name": "Château Enfoui (B)"
+    },
+    {
+        "id": 955,
+        "language_id": 9,
+        "location_area_id": 587,
+        "name": "Relic Castle (C)"
+    },
+    {
+        "id": 956,
+        "language_id": 5,
+        "location_area_id": 587,
+        "name": "Château Enfoui (C)"
+    },
+    {
+        "id": 957,
+        "language_id": 9,
+        "location_area_id": 588,
+        "name": "Relic Castle (D)"
+    },
+    {
+        "id": 958,
+        "language_id": 5,
+        "location_area_id": 588,
+        "name": "Château Enfoui (D)"
+    },
+    {
+        "id": 959,
+        "language_id": 9,
+        "location_area_id": 589,
+        "name": "Cold Storage"
+    },
+    {
+        "id": 960,
+        "language_id": 5,
+        "location_area_id": 589,
+        "name": "Hangar Frigorifique"
+    },
+    {
+        "id": 961,
+        "language_id": 9,
+        "location_area_id": 590,
+        "name": "Chargestone Cave (1F)"
+    },
+    {
+        "id": 962,
+        "language_id": 5,
+        "location_area_id": 590,
+        "name": "Grotte Électrolithe (RdC)"
+    },
+    {
+        "id": 963,
+        "language_id": 9,
+        "location_area_id": 591,
+        "name": "Chargestone Cave (B1F)"
+    },
+    {
+        "id": 964,
+        "language_id": 5,
+        "location_area_id": 591,
+        "name": "Grotte Électrolithe (1er s-sol)"
+    },
+    {
+        "id": 965,
+        "language_id": 9,
+        "location_area_id": 592,
+        "name": "Chargestone Cave (B2F)"
+    },
+    {
+        "id": 966,
+        "language_id": 5,
+        "location_area_id": 592,
+        "name": "Grotte Électrolithe (2e s-sol)"
+    },
+    {
+        "id": 967,
+        "language_id": 9,
+        "location_area_id": 593,
+        "name": "Twist Mountain"
+    },
+    {
+        "id": 968,
+        "language_id": 5,
+        "location_area_id": 593,
+        "name": "Mont Foré"
+    },
+    {
+        "id": 969,
+        "language_id": 9,
+        "location_area_id": 594,
+        "name": "Dragonspiral Tower (entrance)"
+    },
+    {
+        "id": 970,
+        "language_id": 5,
+        "location_area_id": 594,
+        "name": "Tour Dragospire (entrée)"
+    },
+    {
+        "id": 971,
+        "language_id": 9,
+        "location_area_id": 595,
+        "name": "Dragonspiral Tower (outside)"
+    },
+    {
+        "id": 972,
+        "language_id": 5,
+        "location_area_id": 595,
+        "name": "Tour Dragospire (extérieur)"
+    },
+    {
+        "id": 973,
+        "language_id": 9,
+        "location_area_id": 596,
+        "name": "Dragonspiral Tower (1F)"
+    },
+    {
+        "id": 974,
+        "language_id": 5,
+        "location_area_id": 596,
+        "name": "Tour Dragospire (RdC)"
+    },
+    {
+        "id": 975,
+        "language_id": 9,
+        "location_area_id": 597,
+        "name": "Dragonspiral Tower (2F)"
+    },
+    {
+        "id": 976,
+        "language_id": 5,
+        "location_area_id": 597,
+        "name": "Tour Dragospire (1er ét.)"
+    },
+    {
+        "id": 977,
+        "language_id": 9,
+        "location_area_id": 598,
+        "name": "Victory Road (outside)"
+    },
+    {
+        "id": 978,
+        "language_id": 5,
+        "location_area_id": 598,
+        "name": "Route Victoire (extérieur)"
+    },
+    {
+        "id": 979,
+        "language_id": 9,
+        "location_area_id": 599,
+        "name": "Victory Road (unknown area 53)"
+    },
+    {
+        "id": 980,
+        "language_id": 5,
+        "location_area_id": 599,
+        "name": "Route Victoire (zone inconnue 53)"
+    },
+    {
+        "id": 981,
+        "language_id": 9,
+        "location_area_id": 600,
+        "name": "Victory Road (unknown area 54)"
+    },
+    {
+        "id": 982,
+        "language_id": 5,
+        "location_area_id": 600,
+        "name": "Route Victoire (zone inconnue 54)"
+    },
+    {
+        "id": 983,
+        "language_id": 9,
+        "location_area_id": 601,
+        "name": "Victory Road (unknown area 55)"
+    },
+    {
+        "id": 984,
+        "language_id": 5,
+        "location_area_id": 601,
+        "name": "Route Victoire (zone inconnue 55)"
+    },
+    {
+        "id": 985,
+        "language_id": 9,
+        "location_area_id": 602,
+        "name": "Victory Road (unknown area 56)"
+    },
+    {
+        "id": 986,
+        "language_id": 5,
+        "location_area_id": 602,
+        "name": "Route Victoire (zone inconnue 56)"
+    },
+    {
+        "id": 987,
+        "language_id": 9,
+        "location_area_id": 603,
+        "name": "Victory Road (unknown area 57)"
+    },
+    {
+        "id": 988,
+        "language_id": 5,
+        "location_area_id": 603,
+        "name": "Route Victoire (zone inconnue 57)"
+    },
+    {
+        "id": 989,
+        "language_id": 9,
+        "location_area_id": 604,
+        "name": "Victory Road (unknown area 58)"
+    },
+    {
+        "id": 990,
+        "language_id": 5,
+        "location_area_id": 604,
+        "name": "Route Victoire (zone inconnue 58)"
+    },
+    {
+        "id": 991,
+        "language_id": 9,
+        "location_area_id": 605,
+        "name": "Victory Road (unknown area 59)"
+    },
+    {
+        "id": 992,
+        "language_id": 5,
+        "location_area_id": 605,
+        "name": "Route Victoire (zone inconnue 59)"
+    },
+    {
+        "id": 993,
+        "language_id": 9,
+        "location_area_id": 606,
+        "name": "Victory Road (unknown area 60)"
+    },
+    {
+        "id": 994,
+        "language_id": 5,
+        "location_area_id": 606,
+        "name": "Route Victoire (zone inconnue 60)"
+    },
+    {
+        "id": 995,
+        "language_id": 9,
+        "location_area_id": 607,
+        "name": "Victory Road (unknown area 61)"
+    },
+    {
+        "id": 996,
+        "language_id": 5,
+        "location_area_id": 607,
+        "name": "Route Victoire (zone inconnue 61)"
+    },
+    {
+        "id": 997,
+        "language_id": 9,
+        "location_area_id": 608,
+        "name": "Victory Road (unknown area 62)"
+    },
+    {
+        "id": 998,
+        "language_id": 5,
+        "location_area_id": 608,
+        "name": "Route Victoire (zone inconnue 62)"
+    },
+    {
+        "id": 999,
+        "language_id": 9,
+        "location_area_id": 609,
+        "name": "Victory Road (unknown area 63)"
+    },
+    {
+        "id": 1000,
+        "language_id": 5,
+        "location_area_id": 609,
+        "name": "Route Victoire (zone inconnue 63)"
+    },
+    {
+        "id": 1001,
+        "language_id": 9,
+        "location_area_id": 610,
+        "name": "Victory Road (unknown area 64)"
+    },
+    {
+        "id": 1002,
+        "language_id": 5,
+        "location_area_id": 610,
+        "name": "Route Victoire (zone inconnue 64)"
+    },
+    {
+        "id": 1003,
+        "language_id": 9,
+        "location_area_id": 611,
+        "name": "Victory Road (unknown area 65)"
+    },
+    {
+        "id": 1004,
+        "language_id": 5,
+        "location_area_id": 611,
+        "name": "Route Victoire (zone inconnue 65)"
+    },
+    {
+        "id": 1005,
+        "language_id": 9,
+        "location_area_id": 612,
+        "name": "Victory Road (unknown area 66)"
+    },
+    {
+        "id": 1006,
+        "language_id": 5,
+        "location_area_id": 612,
+        "name": "Route Victoire (zone inconnue 66)"
+    },
+    {
+        "id": 1007,
+        "language_id": 9,
+        "location_area_id": 613,
+        "name": "Trial Chamber"
+    },
+    {
+        "id": 1008,
+        "language_id": 5,
+        "location_area_id": 613,
+        "name": "Salle Épreuve"
+    },
+    {
+        "id": 1009,
+        "language_id": 9,
+        "location_area_id": 614,
+        "name": "Giant Chasm (outside)"
+    },
+    {
+        "id": 1010,
+        "language_id": 5,
+        "location_area_id": 614,
+        "name": "Grotte Cyclopéenne (extérieur)"
+    },
+    {
+        "id": 1011,
+        "language_id": 9,
+        "location_area_id": 615,
+        "name": "Giant Chasm"
+    },
+    {
+        "id": 1012,
+        "language_id": 5,
+        "location_area_id": 615,
+        "name": "Grotte Cyclopéenne"
+    },
+    {
+        "id": 1013,
+        "language_id": 9,
+        "location_area_id": 616,
+        "name": "Giant Chasm (forest)"
+    },
+    {
+        "id": 1014,
+        "language_id": 5,
+        "location_area_id": 616,
+        "name": "Grotte Cyclopéenne (forêt)"
+    },
+    {
+        "id": 1015,
+        "language_id": 9,
+        "location_area_id": 617,
+        "name": "Giant Chasm (forest cave)"
+    },
+    {
+        "id": 1016,
+        "language_id": 5,
+        "location_area_id": 617,
+        "name": "Grotte Cyclopéenne (caverne-forêt)"
+    },
+    {
+        "id": 1017,
+        "language_id": 9,
+        "location_area_id": 618,
+        "name": "P2 Laboratory"
+    },
+    {
+        "id": 1018,
+        "language_id": 5,
+        "location_area_id": 618,
+        "name": "Labo P2"
+    },
+    {
+        "id": 1019,
+        "language_id": 9,
+        "location_area_id": 619,
+        "name": "Undella Bay"
+    },
+    {
+        "id": 1020,
+        "language_id": 5,
+        "location_area_id": 619,
+        "name": "Baie Vaguelone"
+    },
+    {
+        "id": 1021,
+        "language_id": 9,
+        "location_area_id": 620,
+        "name": "Driftveil Drawbridge"
+    },
+    {
+        "id": 1022,
+        "language_id": 5,
+        "location_area_id": 620,
+        "name": "Pont Yoneuve"
+    },
+    {
+        "id": 1023,
+        "language_id": 9,
+        "location_area_id": 621,
+        "name": "Village Bridge"
+    },
+    {
+        "id": 1024,
+        "language_id": 5,
+        "location_area_id": 621,
+        "name": "Pont du Hameau"
+    },
+    {
+        "id": 1025,
+        "language_id": 9,
+        "location_area_id": 622,
+        "name": "Marvelous Bridge"
+    },
+    {
+        "id": 1026,
+        "language_id": 5,
+        "location_area_id": 622,
+        "name": "Pont de l'Inconnu"
+    },
+    {
+        "id": 1027,
+        "language_id": 9,
+        "location_area_id": 623,
+        "name": "Road 1"
+    },
+    {
+        "id": 1028,
+        "language_id": 5,
+        "location_area_id": 623,
+        "name": "Route 1"
+    },
+    {
+        "id": 1029,
+        "language_id": 9,
+        "location_area_id": 624,
+        "name": "Road 2"
+    },
+    {
+        "id": 1030,
+        "language_id": 5,
+        "location_area_id": 624,
+        "name": "Route 2"
+    },
+    {
+        "id": 1031,
+        "language_id": 9,
+        "location_area_id": 625,
+        "name": "Road 3"
+    },
+    {
+        "id": 1032,
+        "language_id": 5,
+        "location_area_id": 625,
+        "name": "Route 3"
+    },
+    {
+        "id": 1033,
+        "language_id": 9,
+        "location_area_id": 626,
+        "name": "Wellspring Cave"
+    },
+    {
+        "id": 1034,
+        "language_id": 5,
+        "location_area_id": 626,
+        "name": "Veine Souterraine"
+    },
+    {
+        "id": 1035,
+        "language_id": 9,
+        "location_area_id": 627,
+        "name": "Road 4"
+    },
+    {
+        "id": 1036,
+        "language_id": 5,
+        "location_area_id": 627,
+        "name": "Route 4"
+    },
+    {
+        "id": 1037,
+        "language_id": 9,
+        "location_area_id": 628,
+        "name": "Road 5"
+    },
+    {
+        "id": 1038,
+        "language_id": 5,
+        "location_area_id": 628,
+        "name": "Route 5"
+    },
+    {
+        "id": 1039,
+        "language_id": 9,
+        "location_area_id": 629,
+        "name": "Road 6"
+    },
+    {
+        "id": 1040,
+        "language_id": 5,
+        "location_area_id": 629,
+        "name": "Route 6"
+    },
+    {
+        "id": 1041,
+        "language_id": 9,
+        "location_area_id": 630,
+        "name": "Mistralton Cave"
+    },
+    {
+        "id": 1042,
+        "language_id": 5,
+        "location_area_id": 630,
+        "name": "Grotte Parsemille"
+    },
+    {
+        "id": 1043,
+        "language_id": 9,
+        "location_area_id": 631,
+        "name": "Guidance Chamber"
+    },
+    {
+        "id": 1044,
+        "language_id": 5,
+        "location_area_id": 631,
+        "name": "Espace Guide"
+    },
+    {
+        "id": 1045,
+        "language_id": 9,
+        "location_area_id": 632,
+        "name": "Road 7"
+    },
+    {
+        "id": 1046,
+        "language_id": 5,
+        "location_area_id": 632,
+        "name": "Route 7"
+    },
+    {
+        "id": 1047,
+        "language_id": 9,
+        "location_area_id": 633,
+        "name": "Celestial Tower (2F)"
+    },
+    {
+        "id": 1048,
+        "language_id": 5,
+        "location_area_id": 633,
+        "name": "Tour des Cieux (1er ét.)"
+    },
+    {
+        "id": 1049,
+        "language_id": 9,
+        "location_area_id": 634,
+        "name": "Celestial Tower (3F)"
+    },
+    {
+        "id": 1050,
+        "language_id": 5,
+        "location_area_id": 634,
+        "name": "Tour des Cieux (2e ét.)"
+    },
+    {
+        "id": 1051,
+        "language_id": 9,
+        "location_area_id": 635,
+        "name": "Celestial Tower (4F)"
+    },
+    {
+        "id": 1052,
+        "language_id": 5,
+        "location_area_id": 635,
+        "name": "Tour des Cieux (3e ét.)"
+    },
+    {
+        "id": 1053,
+        "language_id": 9,
+        "location_area_id": 636,
+        "name": "Celestial Tower (5F)"
+    },
+    {
+        "id": 1054,
+        "language_id": 5,
+        "location_area_id": 636,
+        "name": "Tour des Cieux (4e ét.)"
+    },
+    {
+        "id": 1055,
+        "language_id": 9,
+        "location_area_id": 637,
+        "name": "Road 8"
+    },
+    {
+        "id": 1056,
+        "language_id": 5,
+        "location_area_id": 637,
+        "name": "Route 8"
+    },
+    {
+        "id": 1057,
+        "language_id": 9,
+        "location_area_id": 638,
+        "name": "Moor of Icirrus"
+    },
+    {
+        "id": 1058,
+        "language_id": 5,
+        "location_area_id": 638,
+        "name": "Tourbière Flocombe"
+    },
+    {
+        "id": 1059,
+        "language_id": 9,
+        "location_area_id": 639,
+        "name": "Road 9"
+    },
+    {
+        "id": 1060,
+        "language_id": 5,
+        "location_area_id": 639,
+        "name": "Route 9"
+    },
+    {
+        "id": 1061,
+        "language_id": 9,
+        "location_area_id": 640,
+        "name": "Challengers Cave (1F)"
+    },
+    {
+        "id": 1062,
+        "language_id": 5,
+        "location_area_id": 640,
+        "name": "Antre d'Entraînement (RdC)"
+    },
+    {
+        "id": 1063,
+        "language_id": 9,
+        "location_area_id": 641,
+        "name": "Challengers Cave (B1F)"
+    },
+    {
+        "id": 1064,
+        "language_id": 5,
+        "location_area_id": 641,
+        "name": "Antre d'Entraînement (1er s-sol)"
+    },
+    {
+        "id": 1065,
+        "language_id": 9,
+        "location_area_id": 642,
+        "name": "Challengers Cave (B2F)"
+    },
+    {
+        "id": 1066,
+        "language_id": 5,
+        "location_area_id": 642,
+        "name": "Antre d'Entraînement (2e s-sol)"
+    },
+    {
+        "id": 1067,
+        "language_id": 9,
+        "location_area_id": 643,
+        "name": "Road 10"
+    },
+    {
+        "id": 1068,
+        "language_id": 5,
+        "location_area_id": 643,
+        "name": "Route 10"
+    },
+    {
+        "id": 1069,
+        "language_id": 9,
+        "location_area_id": 644,
+        "name": "Road 10 (Victory Road gate)"
+    },
+    {
+        "id": 1070,
+        "language_id": 5,
+        "location_area_id": 644,
+        "name": "Route 10 (point de contrôle des badges)"
+    },
+    {
+        "id": 1071,
+        "language_id": 9,
+        "location_area_id": 645,
+        "name": "Road 11"
+    },
+    {
+        "id": 1072,
+        "language_id": 5,
+        "location_area_id": 645,
+        "name": "Route 11"
+    },
+    {
+        "id": 1073,
+        "language_id": 9,
+        "location_area_id": 646,
+        "name": "Road 12"
+    },
+    {
+        "id": 1074,
+        "language_id": 5,
+        "location_area_id": 646,
+        "name": "Route 12"
+    },
+    {
+        "id": 1075,
+        "language_id": 9,
+        "location_area_id": 647,
+        "name": "Road 13"
+    },
+    {
+        "id": 1076,
+        "language_id": 5,
+        "location_area_id": 647,
+        "name": "Route 13"
+    },
+    {
+        "id": 1077,
+        "language_id": 9,
+        "location_area_id": 648,
+        "name": "Road 14"
+    },
+    {
+        "id": 1078,
+        "language_id": 5,
+        "location_area_id": 648,
+        "name": "Route 14"
+    },
+    {
+        "id": 1079,
+        "language_id": 9,
+        "location_area_id": 649,
+        "name": "Abundant Shrine"
+    },
+    {
+        "id": 1080,
+        "language_id": 5,
+        "location_area_id": 649,
+        "name": "Autel Abondance"
+    },
+    {
+        "id": 1081,
+        "language_id": 9,
+        "location_area_id": 650,
+        "name": "Road 15"
+    },
+    {
+        "id": 1082,
+        "language_id": 5,
+        "location_area_id": 650,
+        "name": "Route 15"
+    },
+    {
+        "id": 1083,
+        "language_id": 9,
+        "location_area_id": 651,
+        "name": "Road 16"
+    },
+    {
+        "id": 1084,
+        "language_id": 5,
+        "location_area_id": 651,
+        "name": "Route 16"
+    },
+    {
+        "id": 1085,
+        "language_id": 9,
+        "location_area_id": 652,
+        "name": "Lostlorn Forest"
+    },
+    {
+        "id": 1086,
+        "language_id": 5,
+        "location_area_id": 652,
+        "name": "Bois des Illusions"
+    },
+    {
+        "id": 1087,
+        "language_id": 9,
+        "location_area_id": 653,
+        "name": "Road 18"
+    },
+    {
+        "id": 1088,
+        "language_id": 5,
+        "location_area_id": 653,
+        "name": "Route 18"
+    },
+    {
+        "id": 1089,
+        "language_id": 9,
+        "location_area_id": 654,
+        "name": "Undella Town"
+    },
+    {
+        "id": 1090,
+        "language_id": 5,
+        "location_area_id": 654,
+        "name": "Vaguelone"
+    },
+    {
+        "id": 1091,
+        "language_id": 9,
+        "location_area_id": 655,
+        "name": "Road 17"
+    },
+    {
+        "id": 1092,
+        "language_id": 5,
+        "location_area_id": 655,
+        "name": "Route 17"
+    },
+    {
+        "id": 1093,
+        "language_id": 9,
+        "location_area_id": 656,
+        "name": "Castelia City"
+    },
+    {
+        "id": 1094,
+        "language_id": 5,
+        "location_area_id": 656,
+        "name": "Volucité"
+    },
+    {
+        "id": 1095,
+        "language_id": 9,
+        "location_area_id": 657,
+        "name": "Aspertia City"
+    },
+    {
+        "id": 1096,
+        "language_id": 5,
+        "location_area_id": 657,
+        "name": "Pavonnay"
+    },
+    {
+        "id": 1097,
+        "language_id": 9,
+        "location_area_id": 658,
+        "name": "Virbank City"
+    },
+    {
+        "id": 1098,
+        "language_id": 5,
+        "location_area_id": 658,
+        "name": "Ondes-sur-Mer"
+    },
+    {
+        "id": 1099,
+        "language_id": 9,
+        "location_area_id": 659,
+        "name": "Humilau City"
+    },
+    {
+        "id": 1100,
+        "language_id": 5,
+        "location_area_id": 659,
+        "name": "Papeloa"
+    },
+    {
+        "id": 1101,
+        "language_id": 9,
+        "location_area_id": 660,
+        "name": "Victory Road (7F)"
+    },
+    {
+        "id": 1102,
+        "language_id": 5,
+        "location_area_id": 660,
+        "name": "Route Victoire (6e ét.)"
+    },
+    {
+        "id": 1103,
+        "language_id": 9,
+        "location_area_id": 661,
+        "name": "Victory Road 2 (unknown area 71)"
+    },
+    {
+        "id": 1104,
+        "language_id": 5,
+        "location_area_id": 661,
+        "name": "Route Victoire 2 (zone inconnue 71)"
+    },
+    {
+        "id": 1105,
+        "language_id": 9,
+        "location_area_id": 662,
+        "name": "Victory Road 2 (unknown area 72)"
+    },
+    {
+        "id": 1106,
+        "language_id": 5,
+        "location_area_id": 662,
+        "name": "Route Victoire 2 (zone inconnue 72)"
+    },
+    {
+        "id": 1107,
+        "language_id": 9,
+        "location_area_id": 663,
+        "name": "Victory Road 2 (unknown area 73)"
+    },
+    {
+        "id": 1108,
+        "language_id": 5,
+        "location_area_id": 663,
+        "name": "Route Victoire 2 (zone inconnue 73)"
+    },
+    {
+        "id": 1109,
+        "language_id": 9,
+        "location_area_id": 664,
+        "name": "Victory Road 2 (unknown area 74)"
+    },
+    {
+        "id": 1110,
+        "language_id": 5,
+        "location_area_id": 664,
+        "name": "Route Victoire 2 (zone inconnue 74)"
+    },
+    {
+        "id": 1111,
+        "language_id": 9,
+        "location_area_id": 665,
+        "name": "Victory Road 2 (unknown area 75)"
+    },
+    {
+        "id": 1112,
+        "language_id": 5,
+        "location_area_id": 665,
+        "name": "Route Victoire 2 (zone inconnue 75)"
+    },
+    {
+        "id": 1113,
+        "language_id": 9,
+        "location_area_id": 666,
+        "name": "Victory Road 2 (unknown area 76)"
+    },
+    {
+        "id": 1114,
+        "language_id": 5,
+        "location_area_id": 666,
+        "name": "Route Victoire 2 (zone inconnue 76)"
+    },
+    {
+        "id": 1115,
+        "language_id": 9,
+        "location_area_id": 667,
+        "name": "Victory Road 2 (unknown area 77)"
+    },
+    {
+        "id": 1116,
+        "language_id": 5,
+        "location_area_id": 667,
+        "name": "Route Victoire 2 (zone inconnue 77)"
+    },
+    {
+        "id": 1117,
+        "language_id": 9,
+        "location_area_id": 668,
+        "name": "Victory Road 2 (unknown area 78)"
+    },
+    {
+        "id": 1118,
+        "language_id": 5,
+        "location_area_id": 668,
+        "name": "Route Victoire 2 (zone inconnue 78)"
+    },
+    {
+        "id": 1119,
+        "language_id": 9,
+        "location_area_id": 669,
+        "name": "Victory Road 2 (unknown area 79)"
+    },
+    {
+        "id": 1120,
+        "language_id": 5,
+        "location_area_id": 669,
+        "name": "Route Victoire 2 (zone inconnue 79)"
+    },
+    {
+        "id": 1121,
+        "language_id": 9,
+        "location_area_id": 670,
+        "name": "Victory Road 2 (unknown area 80)"
+    },
+    {
+        "id": 1122,
+        "language_id": 5,
+        "location_area_id": 670,
+        "name": "Route Victoire 2 (zone inconnue 80)"
+    },
+    {
+        "id": 1123,
+        "language_id": 9,
+        "location_area_id": 671,
+        "name": "Castelia Sewers"
+    },
+    {
+        "id": 1124,
+        "language_id": 5,
+        "location_area_id": 671,
+        "name": "Égouts de Volucité"
+    },
+    {
+        "id": 1125,
+        "language_id": 9,
+        "location_area_id": 672,
+        "name": "Castelia Sewers (unknown area 38)"
+    },
+    {
+        "id": 1126,
+        "language_id": 5,
+        "location_area_id": 672,
+        "name": "Égouts de Volucité (zone inconnue 38)"
+    },
+    {
+        "id": 1127,
+        "language_id": 9,
+        "location_area_id": 673,
+        "name": "Floccesy Ranch (outer)"
+    },
+    {
+        "id": 1128,
+        "language_id": 5,
+        "location_area_id": 673,
+        "name": "Ranch d'Amaillide (extérieur)"
+    },
+    {
+        "id": 1129,
+        "language_id": 9,
+        "location_area_id": 674,
+        "name": "Floccesy Ranch (inner)"
+    },
+    {
+        "id": 1130,
+        "language_id": 5,
+        "location_area_id": 674,
+        "name": "Ranch d'Amaillide (intérieur)"
+    },
+    {
+        "id": 1131,
+        "language_id": 9,
+        "location_area_id": 675,
+        "name": "Virbank Complex (outer)"
+    },
+    {
+        "id": 1132,
+        "language_id": 5,
+        "location_area_id": 675,
+        "name": "Z.I. d'Ondes-sur-Mer (extérieur)"
+    },
+    {
+        "id": 1133,
+        "language_id": 9,
+        "location_area_id": 676,
+        "name": "Virbank Complex (inner)"
+    },
+    {
+        "id": 1134,
+        "language_id": 5,
+        "location_area_id": 676,
+        "name": "Z.I. d'Ondes-sur-Mer (intérieur)"
+    },
+    {
+        "id": 1135,
+        "language_id": 9,
+        "location_area_id": 677,
+        "name": "Reversal Mountain (unknown area 48)"
+    },
+    {
+        "id": 1136,
+        "language_id": 5,
+        "location_area_id": 677,
+        "name": "Mont Renenvers (zone inconnue 48)"
+    },
+    {
+        "id": 1137,
+        "language_id": 9,
+        "location_area_id": 678,
+        "name": "Reversal Mountain (unknown area 49)"
+    },
+    {
+        "id": 1138,
+        "language_id": 5,
+        "location_area_id": 678,
+        "name": "Mont Renenvers (zone inconnue49)"
+    },
+    {
+        "id": 1139,
+        "language_id": 9,
+        "location_area_id": 679,
+        "name": "Reversal Mountain (unknown area 50)"
+    },
+    {
+        "id": 1140,
+        "language_id": 5,
+        "location_area_id": 679,
+        "name": "Mont Renenvers (zone inconnue 50)"
+    },
+    {
+        "id": 1141,
+        "language_id": 9,
+        "location_area_id": 680,
+        "name": "Reversal Mountain (unknown area 51)"
+    },
+    {
+        "id": 1142,
+        "language_id": 5,
+        "location_area_id": 680,
+        "name": "Mont Renenvers (zone inconnue 51)"
+    },
+    {
+        "id": 1143,
+        "language_id": 9,
+        "location_area_id": 681,
+        "name": "Reversal Mountain (unknown area 52)"
+    },
+    {
+        "id": 1144,
+        "language_id": 5,
+        "location_area_id": 681,
+        "name": "Mont Renenvers (zone inconnue 52)"
+    },
+    {
+        "id": 1145,
+        "language_id": 9,
+        "location_area_id": 682,
+        "name": "Reversal Mountain (unknown area 53)"
+    },
+    {
+        "id": 1146,
+        "language_id": 5,
+        "location_area_id": 682,
+        "name": "Mont Renenvers (zone inconnue 53)"
+    },
+    {
+        "id": 1147,
+        "language_id": 9,
+        "location_area_id": 683,
+        "name": "Reversal Mountain (unknown area 54)"
+    },
+    {
+        "id": 1148,
+        "language_id": 5,
+        "location_area_id": 683,
+        "name": "Mont Renenvers (zone inconnue 54)"
+    },
+    {
+        "id": 1149,
+        "language_id": 9,
+        "location_area_id": 684,
+        "name": "Reversal Mountain (unknown area 55)"
+    },
+    {
+        "id": 1150,
+        "language_id": 5,
+        "location_area_id": 684,
+        "name": "Mont Renenvers (zone inconnue 55)"
+    },
+    {
+        "id": 1151,
+        "language_id": 9,
+        "location_area_id": 685,
+        "name": "Reversal Mountain (unknown area 56)"
+    },
+    {
+        "id": 1152,
+        "language_id": 5,
+        "location_area_id": 685,
+        "name": "Mont Renenvers (zone inconnue 56)"
+    },
+    {
+        "id": 1153,
+        "language_id": 9,
+        "location_area_id": 686,
+        "name": "Reversal Mountain (unknown area 57)"
+    },
+    {
+        "id": 1154,
+        "language_id": 5,
+        "location_area_id": 686,
+        "name": "Mont Renenvers (zone inconnue 57)"
+    },
+    {
+        "id": 1155,
+        "language_id": 9,
+        "location_area_id": 687,
+        "name": "Reversal Mountain (unknown area 58)"
+    },
+    {
+        "id": 1156,
+        "language_id": 5,
+        "location_area_id": 687,
+        "name": "Mont Renenvers (zone inconnue 58)"
+    },
+    {
+        "id": 1157,
+        "language_id": 9,
+        "location_area_id": 688,
+        "name": "Reversal Mountain (unknown area 59)"
+    },
+    {
+        "id": 1158,
+        "language_id": 5,
+        "location_area_id": 688,
+        "name": "Mont Renenvers (zone inconnue 59)"
+    },
+    {
+        "id": 1159,
+        "language_id": 9,
+        "location_area_id": 689,
+        "name": "Reversal Mountain (unknown area 60)"
+    },
+    {
+        "id": 1160,
+        "language_id": 5,
+        "location_area_id": 689,
+        "name": "Mont Renenvers (zone inconnue 60)"
+    },
+    {
+        "id": 1161,
+        "language_id": 9,
+        "location_area_id": 690,
+        "name": "Strange House (1F)"
+    },
+    {
+        "id": 1162,
+        "language_id": 5,
+        "location_area_id": 690,
+        "name": "Manoir de l'Étrange (RdC)"
+    },
+    {
+        "id": 1163,
+        "language_id": 9,
+        "location_area_id": 691,
+        "name": "Strange House (B1F)"
+    },
+    {
+        "id": 1164,
+        "language_id": 5,
+        "location_area_id": 691,
+        "name": "Manoir de l'Étrange (sous-sol)"
+    },
+    {
+        "id": 1165,
+        "language_id": 9,
+        "location_area_id": 692,
+        "name": "Relic Tunnel (Castelia Sewers entrance)"
+    },
+    {
+        "id": 1166,
+        "language_id": 5,
+        "location_area_id": 692,
+        "name": "Chemin Enfoui (entrée des égoûts de Volucité)"
+    },
+    {
+        "id": 1167,
+        "language_id": 9,
+        "location_area_id": 693,
+        "name": "Relic Tunnel (Relic Castle entrance)"
+    },
+    {
+        "id": 1168,
+        "language_id": 5,
+        "location_area_id": 693,
+        "name": "Chemin Enfoui (entrée du Château Enfoui)"
+    },
+    {
+        "id": 1169,
+        "language_id": 9,
+        "location_area_id": 694,
+        "name": "Relic Tunnel (PWT entrance)"
+    },
+    {
+        "id": 1170,
+        "language_id": 5,
+        "location_area_id": 694,
+        "name": "Chemin Enfoui (entrée PWT)"
+    },
+    {
+        "id": 1171,
+        "language_id": 9,
+        "location_area_id": 695,
+        "name": "Clay Tunnel"
+    },
+    {
+        "id": 1172,
+        "language_id": 5,
+        "location_area_id": 695,
+        "name": "Route Bardane"
+    },
+    {
+        "id": 1173,
+        "language_id": 9,
+        "location_area_id": 696,
+        "name": "Underground Ruins"
+    },
+    {
+        "id": 1174,
+        "language_id": 5,
+        "location_area_id": 696,
+        "name": "Ruines Enfouies"
+    },
+    {
+        "id": 1175,
+        "language_id": 9,
+        "location_area_id": 697,
+        "name": "Rocky Mountain Room"
+    },
+    {
+        "id": 1176,
+        "language_id": 5,
+        "location_area_id": 697,
+        "name": "Salle Pic Rocheux"
+    },
+    {
+        "id": 1177,
+        "language_id": 9,
+        "location_area_id": 698,
+        "name": "Glacier Room"
+    },
+    {
+        "id": 1178,
+        "language_id": 5,
+        "location_area_id": 698,
+        "name": "Salle Iceberg"
+    },
+    {
+        "id": 1179,
+        "language_id": 9,
+        "location_area_id": 699,
+        "name": "Iron Room"
+    },
+    {
+        "id": 1180,
+        "language_id": 5,
+        "location_area_id": 699,
+        "name": "Salle Fer"
+    },
+    {
+        "id": 1181,
+        "language_id": 9,
+        "location_area_id": 700,
+        "name": "Seaside Cave (1F)"
+    },
+    {
+        "id": 1182,
+        "language_id": 5,
+        "location_area_id": 700,
+        "name": "Grotte Littorale (RdC)"
+    },
+    {
+        "id": 1183,
+        "language_id": 9,
+        "location_area_id": 701,
+        "name": "Seaside Cave (B1F)"
+    },
+    {
+        "id": 1184,
+        "language_id": 5,
+        "location_area_id": 701,
+        "name": "Grotte Littorale (sous-sol)"
+    },
+    {
+        "id": 1185,
+        "language_id": 9,
+        "location_area_id": 702,
+        "name": "Nature Sanctuary"
+    },
+    {
+        "id": 1186,
+        "language_id": 5,
+        "location_area_id": 702,
+        "name": "Réserve Naturelle"
+    },
+    {
+        "id": 1187,
+        "language_id": 9,
+        "location_area_id": 703,
+        "name": "Road 19"
+    },
+    {
+        "id": 1188,
+        "language_id": 5,
+        "location_area_id": 703,
+        "name": "Route 19"
+    },
+    {
+        "id": 1189,
+        "language_id": 9,
+        "location_area_id": 704,
+        "name": "Road 20"
+    },
+    {
+        "id": 1190,
+        "language_id": 5,
+        "location_area_id": 704,
+        "name": "Route 20"
+    },
+    {
+        "id": 1191,
+        "language_id": 9,
+        "location_area_id": 705,
+        "name": "Road 22"
+    },
+    {
+        "id": 1192,
+        "language_id": 5,
+        "location_area_id": 705,
+        "name": "Route 22"
+    },
+    {
+        "id": 1193,
+        "language_id": 9,
+        "location_area_id": 706,
+        "name": "Road 23"
+    },
+    {
+        "id": 1194,
+        "language_id": 5,
+        "location_area_id": 706,
+        "name": "Route 230"
+    },
+    {
+        "id": 1195,
+        "language_id": 9,
+        "location_area_id": 707,
+        "name": "Road 21"
+    },
+    {
+        "id": 1196,
+        "language_id": 5,
+        "location_area_id": 707,
+        "name": "Route 21"
+    },
+    {
+        "id": 1197,
+        "language_id": 9,
+        "location_area_id": 708,
+        "name": "Couriway Town"
+    },
+    {
+        "id": 1198,
+        "language_id": 5,
+        "location_area_id": 708,
+        "name": "Mozheim"
+    },
+    {
+        "id": 1199,
+        "language_id": 9,
+        "location_area_id": 709,
+        "name": "Ambrette Town"
+    },
+    {
+        "id": 1200,
+        "language_id": 5,
+        "location_area_id": 709,
+        "name": "Roche-sur-Gliffe"
+    },
+    {
+        "id": 1201,
+        "language_id": 9,
+        "location_area_id": 710,
+        "name": "Cyllage City"
+    },
+    {
+        "id": 1202,
+        "language_id": 5,
+        "location_area_id": 710,
+        "name": "Relifac-le-Haut"
+    },
+    {
+        "id": 1203,
+        "language_id": 9,
+        "location_area_id": 711,
+        "name": "Shalour City"
+    },
+    {
+        "id": 1204,
+        "language_id": 5,
+        "location_area_id": 711,
+        "name": "Yantreizh"
+    },
+    {
+        "id": 1205,
+        "language_id": 9,
+        "location_area_id": 712,
+        "name": "Laverre City"
+    },
+    {
+        "id": 1206,
+        "language_id": 5,
+        "location_area_id": 712,
+        "name": "Romant-sous-Bois"
+    },
+    {
+        "id": 1207,
+        "language_id": 9,
+        "location_area_id": 713,
+        "name": "Road 2"
+    },
+    {
+        "id": 1208,
+        "language_id": 5,
+        "location_area_id": 713,
+        "name": "Route 2"
+    },
+    {
+        "id": 1209,
+        "language_id": 9,
+        "location_area_id": 714,
+        "name": "Road 3"
+    },
+    {
+        "id": 1210,
+        "language_id": 5,
+        "location_area_id": 714,
+        "name": "Route 3"
+    },
+    {
+        "id": 1211,
+        "language_id": 9,
+        "location_area_id": 715,
+        "name": "Road 4"
+    },
+    {
+        "id": 1212,
+        "language_id": 5,
+        "location_area_id": 715,
+        "name": "Route 4"
+    },
+    {
+        "id": 1213,
+        "language_id": 9,
+        "location_area_id": 716,
+        "name": "Road 5"
+    },
+    {
+        "id": 1214,
+        "language_id": 5,
+        "location_area_id": 716,
+        "name": "Route 5"
+    },
+    {
+        "id": 1215,
+        "language_id": 9,
+        "location_area_id": 717,
+        "name": "Road 6"
+    },
+    {
+        "id": 1216,
+        "language_id": 5,
+        "location_area_id": 717,
+        "name": "Route 6"
+    },
+    {
+        "id": 1217,
+        "language_id": 9,
+        "location_area_id": 718,
+        "name": "Road 7"
+    },
+    {
+        "id": 1218,
+        "language_id": 5,
+        "location_area_id": 718,
+        "name": "Route 7"
+    },
+    {
+        "id": 1219,
+        "language_id": 9,
+        "location_area_id": 719,
+        "name": "Road 8"
+    },
+    {
+        "id": 1220,
+        "language_id": 5,
+        "location_area_id": 719,
+        "name": "Route 8"
+    },
+    {
+        "id": 1221,
+        "language_id": 9,
+        "location_area_id": 720,
+        "name": "Road 9"
+    },
+    {
+        "id": 1222,
+        "language_id": 5,
+        "location_area_id": 720,
+        "name": "Route 9"
+    },
+    {
+        "id": 1223,
+        "language_id": 9,
+        "location_area_id": 721,
+        "name": "Road 10"
+    },
+    {
+        "id": 1224,
+        "language_id": 5,
+        "location_area_id": 721,
+        "name": "Route 10"
+    },
+    {
+        "id": 1225,
+        "language_id": 9,
+        "location_area_id": 722,
+        "name": "Road 11"
+    },
+    {
+        "id": 1226,
+        "language_id": 5,
+        "location_area_id": 722,
+        "name": "Route 11"
+    },
+    {
+        "id": 1227,
+        "language_id": 9,
+        "location_area_id": 723,
+        "name": "Road 12"
+    },
+    {
+        "id": 1228,
+        "language_id": 5,
+        "location_area_id": 723,
+        "name": "Route 12"
+    },
+    {
+        "id": 1229,
+        "language_id": 9,
+        "location_area_id": 724,
+        "name": "Road 13"
+    },
+    {
+        "id": 1230,
+        "language_id": 5,
+        "location_area_id": 724,
+        "name": "Route 13"
+    },
+    {
+        "id": 1231,
+        "language_id": 9,
+        "location_area_id": 725,
+        "name": "Road 14"
+    },
+    {
+        "id": 1232,
+        "language_id": 5,
+        "location_area_id": 725,
+        "name": "Route 14"
+    },
+    {
+        "id": 1233,
+        "language_id": 9,
+        "location_area_id": 726,
+        "name": "Road 15"
+    },
+    {
+        "id": 1234,
+        "language_id": 5,
+        "location_area_id": 726,
+        "name": "Route 15"
+    },
+    {
+        "id": 1235,
+        "language_id": 9,
+        "location_area_id": 727,
+        "name": "Road 16"
+    },
+    {
+        "id": 1236,
+        "language_id": 5,
+        "location_area_id": 727,
+        "name": "Route 16"
+    },
+    {
+        "id": 1237,
+        "language_id": 9,
+        "location_area_id": 728,
+        "name": "Road 17"
+    },
+    {
+        "id": 1238,
+        "language_id": 5,
+        "location_area_id": 728,
+        "name": "Route 17"
+    },
+    {
+        "id": 1239,
+        "language_id": 9,
+        "location_area_id": 729,
+        "name": "Road 18"
+    },
+    {
+        "id": 1240,
+        "language_id": 5,
+        "location_area_id": 729,
+        "name": "Route 18"
+    },
+    {
+        "id": 1241,
+        "language_id": 9,
+        "location_area_id": 730,
+        "name": "Road 19"
+    },
+    {
+        "id": 1242,
+        "language_id": 5,
+        "location_area_id": 730,
+        "name": "Route 19"
+    },
+    {
+        "id": 1243,
+        "language_id": 9,
+        "location_area_id": 731,
+        "name": "Road 20"
+    },
+    {
+        "id": 1244,
+        "language_id": 5,
+        "location_area_id": 731,
+        "name": "Route 20"
+    },
+    {
+        "id": 1245,
+        "language_id": 9,
+        "location_area_id": 732,
+        "name": "Road 21"
+    },
+    {
+        "id": 1246,
+        "language_id": 5,
+        "location_area_id": 732,
+        "name": "Route 21"
+    },
+    {
+        "id": 1247,
+        "language_id": 9,
+        "location_area_id": 733,
+        "name": "Road 22"
+    },
+    {
+        "id": 1248,
+        "language_id": 5,
+        "location_area_id": 733,
+        "name": "Route 22"
+    },
+    {
+        "id": 1249,
+        "language_id": 9,
+        "location_area_id": 734,
+        "name": "Santalune Forest"
+    },
+    {
+        "id": 1250,
+        "language_id": 5,
+        "location_area_id": 734,
+        "name": "Forêt de Neuvartault"
+    },
+    {
+        "id": 1251,
+        "language_id": 9,
+        "location_area_id": 735,
+        "name": "Parfum Palace"
+    },
+    {
+        "id": 1252,
+        "language_id": 5,
+        "location_area_id": 735,
+        "name": "Palais Chaydeuvre"
+    },
+    {
+        "id": 1253,
+        "language_id": 9,
+        "location_area_id": 736,
+        "name": "Glittering Cave (unknown area 303)"
+    },
+    {
+        "id": 1254,
+        "language_id": 5,
+        "location_area_id": 736,
+        "name": "Grotte Étincelante (zone inconnue 303)"
+    },
+    {
+        "id": 1255,
+        "language_id": 9,
+        "location_area_id": 737,
+        "name": "Glittering Cave (unknown area 304)"
+    },
+    {
+        "id": 1256,
+        "language_id": 5,
+        "location_area_id": 737,
+        "name": "Grotte Étincelante (zone inconnue 304)"
+    },
+    {
+        "id": 1257,
+        "language_id": 9,
+        "location_area_id": 738,
+        "name": "Reflection Cave (unknown area 305)"
+    },
+    {
+        "id": 1258,
+        "language_id": 5,
+        "location_area_id": 738,
+        "name": "Grotte Miroitante (zone inconnue 305)"
+    },
+    {
+        "id": 1259,
+        "language_id": 9,
+        "location_area_id": 739,
+        "name": "Reflection Cave (unknown area 306)"
+    },
+    {
+        "id": 1260,
+        "language_id": 5,
+        "location_area_id": 739,
+        "name": "Grotte Miroitante (zone inconnue 306)"
+    },
+    {
+        "id": 1261,
+        "language_id": 9,
+        "location_area_id": 740,
+        "name": "Reflection Cave (unknown area 307)"
+    },
+    {
+        "id": 1262,
+        "language_id": 5,
+        "location_area_id": 740,
+        "name": "Grotte Miroitante (zone inconnue 307)"
+    },
+    {
+        "id": 1263,
+        "language_id": 9,
+        "location_area_id": 741,
+        "name": "Reflection Cave (unknown area 308)"
+    },
+    {
+        "id": 1264,
+        "language_id": 5,
+        "location_area_id": 741,
+        "name": "Grotte Miroitante (zone inconnue 308)"
+    },
+    {
+        "id": 1265,
+        "language_id": 9,
+        "location_area_id": 742,
+        "name": "Frost Cavern (unknown area 313)"
+    },
+    {
+        "id": 1266,
+        "language_id": 5,
+        "location_area_id": 742,
+        "name": "Caverne Gelée (zone inconnue 313)"
+    },
+    {
+        "id": 1267,
+        "language_id": 9,
+        "location_area_id": 743,
+        "name": "Frost Cavern (unknown area 314)"
+    },
+    {
+        "id": 1268,
+        "language_id": 5,
+        "location_area_id": 743,
+        "name": "Caverne Gelée (zone inconnue 314)"
+    },
+    {
+        "id": 1269,
+        "language_id": 9,
+        "location_area_id": 744,
+        "name": "Frost Cavern (unknown area 315)"
+    },
+    {
+        "id": 1270,
+        "language_id": 5,
+        "location_area_id": 744,
+        "name": "Caverne Gelée (zone inconnue 315)"
+    },
+    {
+        "id": 1271,
+        "language_id": 9,
+        "location_area_id": 745,
+        "name": "Frost Cavern (unknown area 316)"
+    },
+    {
+        "id": 1272,
+        "language_id": 5,
+        "location_area_id": 745,
+        "name": "Caverne Gelée (zone inconnue 316)"
+    },
+    {
+        "id": 1273,
+        "language_id": 9,
+        "location_area_id": 746,
+        "name": "Frost Cavern (unknown area 317)"
+    },
+    {
+        "id": 1274,
+        "language_id": 5,
+        "location_area_id": 746,
+        "name": "Caverne Gelée (zone inconnue 317)"
+    },
+    {
+        "id": 1275,
+        "language_id": 9,
+        "location_area_id": 747,
+        "name": "Pokemon Village"
+    },
+    {
+        "id": 1276,
+        "language_id": 5,
+        "location_area_id": 747,
+        "name": "Village Pokémon"
+    },
+    {
+        "id": 1277,
+        "language_id": 9,
+        "location_area_id": 748,
+        "name": "Victory Road (unknown area 322)"
+    },
+    {
+        "id": 1278,
+        "language_id": 5,
+        "location_area_id": 748,
+        "name": "Route Victoire (zone inconnue 322)"
+    },
+    {
+        "id": 1279,
+        "language_id": 9,
+        "location_area_id": 749,
+        "name": "Victory Road (unknown area 324)"
+    },
+    {
+        "id": 1280,
+        "language_id": 5,
+        "location_area_id": 749,
+        "name": "Route Victoire (zone inconnue 324)"
+    },
+    {
+        "id": 1281,
+        "language_id": 9,
+        "location_area_id": 750,
+        "name": "Victory Road (unknown area 326)"
+    },
+    {
+        "id": 1282,
+        "language_id": 5,
+        "location_area_id": 750,
+        "name": "Route Victoire (zone inconnue 326)"
+    },
+    {
+        "id": 1283,
+        "language_id": 9,
+        "location_area_id": 751,
+        "name": "Victory Road (unknown area 327)"
+    },
+    {
+        "id": 1284,
+        "language_id": 5,
+        "location_area_id": 751,
+        "name": "Route Victoire (zone inconnue 327)"
+    },
+    {
+        "id": 1285,
+        "language_id": 9,
+        "location_area_id": 752,
+        "name": "Victory Road (unknown area 328)"
+    },
+    {
+        "id": 1286,
+        "language_id": 5,
+        "location_area_id": 752,
+        "name": "Route Victoire (zone inconnue 328)"
+    },
+    {
+        "id": 1287,
+        "language_id": 9,
+        "location_area_id": 753,
+        "name": "Connecting Cave"
+    },
+    {
+        "id": 1288,
+        "language_id": 5,
+        "location_area_id": 753,
+        "name": "Cave Connecterre"
+    },
+    {
+        "id": 1289,
+        "language_id": 9,
+        "location_area_id": 754,
+        "name": "Terminus Cave (unknown area 343)"
+    },
+    {
+        "id": 1290,
+        "language_id": 5,
+        "location_area_id": 754,
+        "name": "Grotte Coda (zone inconnue 343)"
+    },
+    {
+        "id": 1291,
+        "language_id": 9,
+        "location_area_id": 755,
+        "name": "Terminus Cave (unknown area 344)"
+    },
+    {
+        "id": 1292,
+        "language_id": 5,
+        "location_area_id": 755,
+        "name": "Grotte Coda (zone inconnue 344)"
+    },
+    {
+        "id": 1293,
+        "language_id": 9,
+        "location_area_id": 756,
+        "name": "Terminus Cave (unknown area 345)"
+    },
+    {
+        "id": 1294,
+        "language_id": 5,
+        "location_area_id": 756,
+        "name": "Grotte Coda (zone inconnue 345)"
+    },
+    {
+        "id": 1295,
+        "language_id": 9,
+        "location_area_id": 757,
+        "name": "Terminus Cave (unknown area 347)"
+    },
+    {
+        "id": 1296,
+        "language_id": 5,
+        "location_area_id": 757,
+        "name": "Grotte Coda (zone inconnue 347)"
+    },
+    {
+        "id": 1297,
+        "language_id": 9,
+        "location_area_id": 758,
+        "name": "Terminus Cave (unknown area 348)"
+    },
+    {
+        "id": 1298,
+        "language_id": 5,
+        "location_area_id": 758,
+        "name": "Grotte Coda (zone inconnue 348)"
+    },
+    {
+        "id": 1299,
+        "language_id": 9,
+        "location_area_id": 759,
+        "name": "Lost Hotel"
+    },
+    {
+        "id": 1300,
+        "language_id": 5,
+        "location_area_id": 759,
+        "name": "Hôtel Désolation"
+    },
+    {
+        "id": 1301,
+        "language_id": 9,
+        "location_area_id": 760,
+        "name": "Azure Bay"
+    },
+    {
+        "id": 1302,
+        "language_id": 5,
+        "location_area_id": 760,
+        "name": "Baie Azur"
+    },
+    {
+        "id": 1303,
+        "language_id": 9,
+        "location_area_id": 761,
+        "name": "Pokemon Center (Road 4)"
+    },
+    {
+        "id": 1304,
+        "language_id": 5,
+        "location_area_id": 761,
+        "name": "Centre Pokémon (Route 4)"
+    },
+    {
+        "id": 1305,
+        "language_id": 9,
+        "location_area_id": 762,
+        "name": "Fighting Dojo"
+    },
+    {
+        "id": 1306,
+        "language_id": 5,
+        "location_area_id": 762,
+        "name": "Dojo de Combat"
+    },
+    {
+        "id": 1307,
+        "language_id": 9,
+        "location_area_id": 763,
+        "name": "Celadon Mansion rooftop"
+    },
+    {
+        "id": 1308,
+        "language_id": 5,
+        "location_area_id": 763,
+        "name": "Toit du manoir Céladon"
+    },
+    {
+        "id": 1309,
+        "language_id": 9,
+        "location_area_id": 764,
+        "name": "Silph Co. 7F"
+    },
+    {
+        "id": 1310,
+        "language_id": 5,
+        "location_area_id": 764,
+        "name": "Sylphe SARL (6e ét.)"
+    },
+    {
+        "id": 1311,
+        "language_id": 9,
+        "location_area_id": 765,
+        "name": "Goldenrod City (north gate)"
+    },
+    {
+        "id": 1312,
+        "language_id": 5,
+        "location_area_id": 765,
+        "name": "Doublonville (porte Nord)"
+    },
+    {
+        "id": 1313,
+        "language_id": 9,
+        "location_area_id": 766,
+        "name": "Goldenrod City (Bill's house)"
+    },
+    {
+        "id": 1314,
+        "language_id": 5,
+        "location_area_id": 766,
+        "name": "Doublonville (maison de Bill)"
+    },
+    {
+        "id": 1315,
+        "language_id": 9,
+        "location_area_id": 767,
+        "name": "Cianwood City (Mania's house)"
+    },
+    {
+        "id": 1316,
+        "language_id": 5,
+        "location_area_id": 767,
+        "name": "Irisia (maison à l'ouest du centre Pokémon)"
+    },
+    {
+        "id": 1317,
+        "language_id": 9,
+        "location_area_id": 768,
+        "name": "Weather Institute (Road 119)"
+    },
+    {
+        "id": 1318,
+        "language_id": 5,
+        "location_area_id": 768,
+        "name": "Centre météo (Route 119)"
+    },
+    {
+        "id": 1319,
+        "language_id": 9,
+        "location_area_id": 769,
+        "name": "Mossdeep City (Steven's house)"
+    },
+    {
+        "id": 1320,
+        "language_id": 5,
+        "location_area_id": 769,
+        "name": "Algatia (maison de Pierre Rochard)"
+    },
+    {
+        "id": 1321,
+        "language_id": 9,
+        "location_area_id": 770,
+        "name": "Littleroot Town"
+    },
+    {
+        "id": 1322,
+        "language_id": 5,
+        "location_area_id": 770,
+        "name": "Bourg-en-Vol"
+    },
+    {
+        "id": 1323,
+        "language_id": 9,
+        "location_area_id": 771,
+        "name": "Hearthome City"
+    },
+    {
+        "id": 1324,
+        "language_id": 5,
+        "location_area_id": 771,
+        "name": "Unionpolis"
+    },
+    {
+        "id": 1325,
+        "language_id": 9,
+        "location_area_id": 772,
+        "name": "Veilstone City"
+    },
+    {
+        "id": 1326,
+        "language_id": 5,
+        "location_area_id": 772,
+        "name": "Voilaroc"
+    },
+    {
+        "id": 1327,
+        "language_id": 9,
+        "location_area_id": 773,
+        "name": "Cianwood City (Kirk's house)"
+    },
+    {
+        "id": 1328,
+        "language_id": 5,
+        "location_area_id": 773,
+        "name": "Irisia (maison à l'ouest du centre Pokémon)"
+    },
+    {
+        "id": 1329,
+        "language_id": 9,
+        "location_area_id": 774,
+        "name": "Nuvema Town"
+    },
+    {
+        "id": 1330,
+        "language_id": 5,
+        "location_area_id": 774,
+        "name": "Renouet"
+    },
+    {
+        "id": 1331,
+        "language_id": 9,
+        "location_area_id": 775,
+        "name": "Game Freak HQ 1F (Castelia City)"
+    },
+    {
+        "id": 1332,
+        "language_id": 5,
+        "location_area_id": 775,
+        "name": "Bureaux de Game Freak (Volucité)"
+    },
+    {
+        "id": 1333,
+        "language_id": 9,
+        "location_area_id": 776,
+        "name": "Weather Institute (Road 6)"
+    },
+    {
+        "id": 1334,
+        "language_id": 5,
+        "location_area_id": 776,
+        "name": "Centre météo (Route 6)"
+    },
+    {
+        "id": 1335,
+        "language_id": 9,
+        "location_area_id": 777,
+        "name": "Floccesy Town"
+    },
+    {
+        "id": 1336,
+        "language_id": 5,
+        "location_area_id": 777,
+        "name": "Amaillide"
+    },
+    {
+        "id": 1337,
+        "language_id": 9,
+        "location_area_id": 778,
+        "name": "Aquacorde Town"
+    },
+    {
+        "id": 1338,
+        "language_id": 5,
+        "location_area_id": 778,
+        "name": "Quarellis"
+    },
+    {
+        "id": 1339,
+        "language_id": 9,
+        "location_area_id": 779,
+        "name": "Lumiose City"
+    },
+    {
+        "id": 1340,
+        "language_id": 5,
+        "location_area_id": 779,
+        "name": "Illumis"
+    },
+    {
+        "id": 1341,
+        "language_id": 9,
+        "location_area_id": 780,
+        "name": "Tower of Mastery"
+    },
+    {
+        "id": 1342,
+        "language_id": 5,
+        "location_area_id": 780,
+        "name": "Tour Maîtrise"
+    },
+    {
+        "id": 1343,
+        "language_id": 9,
+        "location_area_id": 781,
+        "name": "Contest Hall (Slateport City)"
+    },
+    {
+        "id": 1344,
+        "language_id": 5,
+        "location_area_id": 781,
+        "name": "Centre de concours (Poivressel)"
+    },
+    {
+        "id": 1345,
+        "language_id": 9,
+        "location_area_id": 782,
+        "name": "Contest Hall (Verdanturf Town)"
+    },
+    {
+        "id": 1346,
+        "language_id": 5,
+        "location_area_id": 782,
+        "name": "Centre de concours (Vergazon)"
+    },
+    {
+        "id": 1347,
+        "language_id": 9,
+        "location_area_id": 783,
+        "name": "Contest Hall (Fallarbor Town)"
+    },
+    {
+        "id": 1348,
+        "language_id": 5,
+        "location_area_id": 783,
+        "name": "Centre de concours (Autéquia)"
+    },
+    {
+        "id": 1349,
+        "language_id": 9,
+        "location_area_id": 784,
+        "name": "Contest Hall (Lilycove City)"
+    },
+    {
+        "id": 1350,
+        "language_id": 5,
+        "location_area_id": 784,
+        "name": "Centre de concours (Nénucrique)"
+    },
+    {
+        "id": 1351,
+        "language_id": 9,
+        "location_area_id": 785,
+        "name": "Southern Island"
+    },
+    {
+        "id": 1352,
+        "language_id": 5,
+        "location_area_id": 785,
+        "name": "Île du Sud"
+    },
+    {
+        "id": 1353,
+        "language_id": 9,
+        "location_area_id": 786,
+        "name": "Battle Resort"
+    },
+    {
+        "id": 1354,
+        "language_id": 5,
+        "location_area_id": 786,
+        "name": "Atoll de Combat"
+    },
+    {
+        "id": 1355,
+        "language_id": 9,
+        "location_area_id": 787,
+        "name": "Lavaridge Town"
+    },
+    {
+        "id": 1356,
+        "language_id": 5,
+        "location_area_id": 787,
+        "name": "Vermilava"
+    },
+    {
+        "id": 1357,
+        "language_id": 9,
+        "location_area_id": 788,
+        "name": "Eterna City (west gate)"
+    },
+    {
+        "id": 1358,
+        "language_id": 5,
+        "location_area_id": 788,
+        "name": "Vestigion (porte ouest)"
+    },
+    {
+        "id": 1359,
+        "language_id": 9,
+        "location_area_id": 789,
+        "name": "Hearthome City (west gate)"
+    },
+    {
+        "id": 1360,
+        "language_id": 5,
+        "location_area_id": 789,
+        "name": "Unionpolis (porte ouest)"
+    },
+    {
+        "id": 1361,
+        "language_id": 9,
+        "location_area_id": 790,
+        "name": "Violet City (Poke Mart)"
+    },
+    {
+        "id": 1362,
+        "language_id": 5,
+        "location_area_id": 790,
+        "name": "Mauville (Boutique Pokémon)"
+    },
+    {
+        "id": 1363,
+        "language_id": 9,
+        "location_area_id": 791,
+        "name": "Violet City (Pokemon Center)"
+    },
+    {
+        "id": 1364,
+        "language_id": 5,
+        "location_area_id": 791,
+        "name": "Mauville (Centre Pokémon)"
+    },
+    {
+        "id": 1365,
+        "language_id": 9,
+        "location_area_id": 792,
+        "name": "Nacrene City (west gate)"
+    },
+    {
+        "id": 1366,
+        "language_id": 5,
+        "location_area_id": 792,
+        "name": "Maillard (porte ouest)"
+    },
+    {
+        "id": 1367,
+        "language_id": 9,
+        "location_area_id": 793,
+        "name": "Bell Tower (roof)"
+    },
+    {
+        "id": 1368,
+        "language_id": 5,
+        "location_area_id": 793,
+        "name": "Tour Carillon (toit)"
+    },
+    {
+        "id": 1369,
+        "language_id": 9,
+        "location_area_id": 794,
+        "name": "Roaming Kanto"
+    },
+    {
+        "id": 1370,
+        "language_id": 5,
+        "location_area_id": 794,
+        "name": "Sillonnant Kanto"
+    },
+    {
+        "id": 1371,
+        "language_id": 9,
+        "location_area_id": 795,
+        "name": "Roaming Johto"
+    },
+    {
+        "id": 1372,
+        "language_id": 5,
+        "location_area_id": 795,
+        "name": "Sillonnant Johto"
+    },
+    {
+        "id": 1373,
+        "language_id": 9,
+        "location_area_id": 796,
+        "name": "Roaming Hoenn"
+    },
+    {
+        "id": 1374,
+        "language_id": 5,
+        "location_area_id": 796,
+        "name": "Sillonnant Hoenn"
+    },
+    {
+        "id": 1375,
+        "language_id": 9,
+        "location_area_id": 797,
+        "name": "Roaming Sinnoh"
+    },
+    {
+        "id": 1376,
+        "language_id": 5,
+        "location_area_id": 797,
+        "name": "Sillonnant Sinnoh"
+    },
+    {
+        "id": 1377,
+        "language_id": 9,
+        "location_area_id": 798,
+        "name": "Azalea Town"
+    },
+    {
+        "id": 1378,
+        "language_id": 5,
+        "location_area_id": 798,
+        "name": "Ecorcia"
+    },
+    {
+        "id": 1379,
+        "language_id": 9,
+        "location_area_id": 800,
+        "name": "Mahogany City"
+    },
+    {
+        "id": 1380,
+        "language_id": 5,
+        "location_area_id": 800,
+        "name": "Acajou"
+    },
+    {
+        "id": 1381,
+        "language_id": 9,
+        "location_area_id": 801,
+        "name": "Cave of Origin (B4F)"
+    },
+    {
+        "id": 1382,
+        "language_id": 5,
+        "location_area_id": 801,
+        "name": "Grotte Origine (4e s-sol)"
+    },
+    {
+        "id": 1383,
+        "language_id": 9,
+        "location_area_id": 802,
+        "name": "Terra Cave"
+    },
+    {
+        "id": 1384,
+        "language_id": 5,
+        "location_area_id": 802,
+        "name": "Grotte Terra"
+    },
+    {
+        "id": 1385,
+        "language_id": 9,
+        "location_area_id": 803,
+        "name": "Marine Cave"
+    },
+    {
+        "id": 1386,
+        "language_id": 5,
+        "location_area_id": 803,
+        "name": "Grotte Marine"
+    },
+    {
+        "id": 1387,
+        "language_id": 9,
+        "location_area_id": 804,
+        "name": "Sky Pillar Apex"
+    },
+    {
+        "id": 1388,
+        "language_id": 5,
+        "location_area_id": 804,
+        "name": "Pilier Céleste (sommet)"
+    },
+    {
+        "id": 1389,
+        "language_id": 9,
+        "location_area_id": 805,
+        "name": "Bell Tower (1F)"
+    },
+    {
+        "id": 1390,
+        "language_id": 5,
+        "location_area_id": 805,
+        "name": "Tour Carillon (RdC)"
+    },
+    {
+        "id": 1391,
+        "language_id": 9,
+        "location_area_id": 806,
+        "name": "Birth Island"
+    },
+    {
+        "id": 1392,
+        "language_id": 5,
+        "location_area_id": 806,
+        "name": "Île Aurore"
+    },
+    {
+        "id": 1393,
+        "language_id": 9,
+        "location_area_id": 807,
+        "name": "Navel Rock"
+    },
+    {
+        "id": 1394,
+        "language_id": 5,
+        "location_area_id": 807,
+        "name": "Roc Nombri"
+    },
+    {
+        "id": 1395,
+        "language_id": 9,
+        "location_area_id": 808,
+        "name": "Faraway Island"
+    },
+    {
+        "id": 1396,
+        "language_id": 5,
+        "location_area_id": 808,
+        "name": "Île lointaine"
+    },
+    {
+        "id": 1397,
+        "language_id": 9,
+        "location_area_id": 809,
+        "name": "Hoenn Battle Frontier"
+    },
+    {
+        "id": 1398,
+        "language_id": 5,
+        "location_area_id": 809,
+        "name": "Zone de Combat"
+    },
+    {
+        "id": 1399,
+        "language_id": 9,
+        "location_area_id": 810,
+        "name": "Desert Ruins"
+    },
+    {
+        "id": 1400,
+        "language_id": 5,
+        "location_area_id": 810,
+        "name": "Ruines Désert"
+    },
+    {
+        "id": 1401,
+        "language_id": 9,
+        "location_area_id": 811,
+        "name": "Island Cave"
+    },
+    {
+        "id": 1402,
+        "language_id": 5,
+        "location_area_id": 811,
+        "name": "Grotte de l’Îlot"
+    },
+    {
+        "id": 1403,
+        "language_id": 9,
+        "location_area_id": 812,
+        "name": "Ancient Tomb"
+    },
+    {
+        "id": 1404,
+        "language_id": 5,
+        "location_area_id": 812,
+        "name": "Tombeau Antique"
+    },
+    {
+        "id": 1405,
+        "language_id": 9,
+        "location_area_id": 813,
+        "name": "Safari Zone Peak"
+    },
+    {
+        "id": 1406,
+        "language_id": 5,
+        "location_area_id": 813,
+        "name": "Parc Safari - Rochers"
+    },
+    {
+        "id": 1407,
+        "language_id": 9,
+        "location_area_id": 814,
+        "name": "Safari Zone Desert"
+    },
+    {
+        "id": 1408,
+        "language_id": 5,
+        "location_area_id": 814,
+        "name": "Parc Safari - Désert"
+    },
+    {
+        "id": 1409,
+        "language_id": 9,
+        "location_area_id": 815,
+        "name": "Safari Zone Plains"
+    },
+    {
+        "id": 1410,
+        "language_id": 5,
+        "location_area_id": 815,
+        "name": "Parc Safari - Prairie"
+    },
+    {
+        "id": 1411,
+        "language_id": 9,
+        "location_area_id": 816,
+        "name": "Safari Zone Meadow"
+    },
+    {
+        "id": 1412,
+        "language_id": 5,
+        "location_area_id": 816,
+        "name": "Parc Safari - Champ de fleurs"
+    },
+    {
+        "id": 1413,
+        "language_id": 9,
+        "location_area_id": 817,
+        "name": "Safari Zone Forest"
+    },
+    {
+        "id": 1414,
+        "language_id": 5,
+        "location_area_id": 817,
+        "name": "Parc Safari - Bois "
+    },
+    {
+        "id": 1415,
+        "language_id": 9,
+        "location_area_id": 818,
+        "name": "Safari Zone Swamp"
+    },
+    {
+        "id": 1416,
+        "language_id": 5,
+        "location_area_id": 818,
+        "name": "Parc Safari - Bois et lacs"
+    },
+    {
+        "id": 1417,
+        "language_id": 9,
+        "location_area_id": 819,
+        "name": "Safari Zone Marshland"
+    },
+    {
+        "id": 1418,
+        "language_id": 5,
+        "location_area_id": 819,
+        "name": "Parc Safari - Marais"
+    },
+    {
+        "id": 1419,
+        "language_id": 9,
+        "location_area_id": 820,
+        "name": "Safari Zone Mountain"
+    },
+    {
+        "id": 1420,
+        "language_id": 5,
+        "location_area_id": 820,
+        "name": "Parc Safari - Montagne"
+    },
+    {
+        "id": 1421,
+        "language_id": 9,
+        "location_area_id": 821,
+        "name": "Safari Zone Rocky Beach"
+    },
+    {
+        "id": 1422,
+        "language_id": 5,
+        "location_area_id": 821,
+        "name": "Parc Safari - Rocs et lacs"
+    },
+    {
+        "id": 1423,
+        "language_id": 9,
+        "location_area_id": 822,
+        "name": "Safari Zone Wasteland"
+    },
+    {
+        "id": 1424,
+        "language_id": 5,
+        "location_area_id": 822,
+        "name": "Parc Safari - Terre aride"
+    },
+    {
+        "id": 1425,
+        "language_id": 9,
+        "location_area_id": 823,
+        "name": "Safari Zone Savannah"
+    },
+    {
+        "id": 1426,
+        "language_id": 5,
+        "location_area_id": 823,
+        "name": "Parc Safari - Savane"
+    },
+    {
+        "id": 1427,
+        "language_id": 9,
+        "location_area_id": 824,
+        "name": "Safari Zone Wetland"
+    },
+    {
+        "id": 1428,
+        "language_id": 5,
+        "location_area_id": 824,
+        "name": "Parc Safari - Terre humide"
+    },
+    {
+        "id": 1429,
+        "language_id": 9,
+        "location_area_id": 825,
+        "name": "Mount Ember Summit"
+    },
+    {
+        "id": 1430,
+        "language_id": 5,
+        "location_area_id": 825,
+        "name": "Mont Braise (sommet)"
+    },
+    {
+        "id": 1431,
+        "language_id": 9,
+        "location_area_id": 826,
+        "name": "Embedded Tower (Kyogre’s room)"
+    },
+    {
+        "id": 1432,
+        "language_id": 5,
+        "location_area_id": 826,
+        "name": "Tour Enfouie (salle de Kyogre)"
+    },
+    {
+        "id": 1433,
+        "language_id": 9,
+        "location_area_id": 827,
+        "name": "Embedded Tower (Groudon’s room)"
+    },
+    {
+        "id": 1434,
+        "language_id": 5,
+        "location_area_id": 827,
+        "name": "Tour Enfouie (salle de Groudon)"
+    },
+    {
+        "id": 1435,
+        "language_id": 9,
+        "location_area_id": 828,
+        "name": "Embedded Tower (Rayquaza’s room)"
+    },
+    {
+        "id": 1436,
+        "language_id": 5,
+        "location_area_id": 828,
+        "name": "Tour Enfouie (salle de Rayquaza)"
+    },
+    {
+        "id": 1437,
+        "language_id": 9,
+        "location_area_id": 829,
+        "name": "Lake Acuity Cavern"
+    },
+    {
+        "id": 1438,
+        "language_id": 5,
+        "location_area_id": 829,
+        "name": "Lac Savoir (caverne)"
+    },
+    {
+        "id": 1439,
+        "language_id": 9,
+        "location_area_id": 830,
+        "name": "Lake Valor Cavern"
+    },
+    {
+        "id": 1440,
+        "language_id": 5,
+        "location_area_id": 830,
+        "name": "Lac Courage (caverne)"
+    },
+    {
+        "id": 1441,
+        "language_id": 9,
+        "location_area_id": 831,
+        "name": "Spear Pillar"
+    },
+    {
+        "id": 1442,
+        "language_id": 5,
+        "location_area_id": 831,
+        "name": "Colonnes Lances"
+    },
+    {
+        "id": 1443,
+        "language_id": 9,
+        "location_area_id": 832,
+        "name": "Pokemon Center (Road 3)"
+    },
+    {
+        "id": 1444,
+        "language_id": 5,
+        "location_area_id": 832,
+        "name": "Centre Pokémon (Route 3)"
+    },
+    {
+        "id": 1445,
+        "language_id": 9,
+        "location_area_id": 833,
+        "name": "Cinnabar Lab (Cinnabar Island)"
+    },
+    {
+        "id": 1446,
+        "language_id": 5,
+        "location_area_id": 833,
+        "name": "Laboratoire (Cramois'Île)"
+    },
+    {
+        "id": 1447,
+        "language_id": 9,
+        "location_area_id": 834,
+        "name": "Rustboro City"
+    },
+    {
+        "id": 1448,
+        "language_id": 5,
+        "location_area_id": 834,
+        "name": "Mérouville"
+    },
+    {
+        "id": 1449,
+        "language_id": 9,
+        "location_area_id": 835,
+        "name": "Silph Co."
+    },
+    {
+        "id": 1450,
+        "language_id": 5,
+        "location_area_id": 835,
+        "name": "Sylphe SARL"
+    },
+    {
+        "id": 1451,
+        "language_id": 9,
+        "location_area_id": 836,
+        "name": "Pokemon Center (Cianwood City)"
+    },
+    {
+        "id": 1452,
+        "language_id": 5,
+        "location_area_id": 836,
+        "name": "Centre Pokémon (Irisia)"
+    },
+    {
+        "id": 1453,
+        "language_id": 9,
+        "location_area_id": 837,
+        "name": "Stark Mountain (Heatran Chamber)"
+    },
+    {
+        "id": 1454,
+        "language_id": 5,
+        "location_area_id": 837,
+        "name": "Mont Abrupt (salle d'Heatran)"
+    },
+    {
+        "id": 1455,
+        "language_id": 9,
+        "location_area_id": 838,
+        "name": "Newmoon Island"
+    },
+    {
+        "id": 1456,
+        "language_id": 5,
+        "location_area_id": 838,
+        "name": "Ile Nouvellelune"
+    },
+    {
+        "id": 1457,
+        "language_id": 9,
+        "location_area_id": 839,
+        "name": "Flower Paradise"
+    },
+    {
+        "id": 1458,
+        "language_id": 5,
+        "location_area_id": 839,
+        "name": "Paradis Fleuri"
+    },
+    {
+        "id": 1459,
+        "language_id": 9,
+        "location_area_id": 840,
+        "name": "Hall of Origin"
+    },
+    {
+        "id": 1460,
+        "language_id": 5,
+        "location_area_id": 840,
+        "name": "Salle Originelle"
+    },
+    {
+        "id": 1461,
+        "language_id": 9,
+        "location_area_id": 841,
+        "name": "Team Rocket HQ"
+    },
+    {
+        "id": 1462,
+        "language_id": 5,
+        "location_area_id": 841,
+        "name": "Repaire Rocket d'Acajou"
+    },
+    {
+        "id": 1463,
+        "language_id": 9,
+        "location_area_id": 842,
+        "name": "Sinjoy Ruins"
+    },
+    {
+        "id": 1464,
+        "language_id": 5,
+        "location_area_id": 842,
+        "name": "Ruines Sinjoh"
+    }
+]

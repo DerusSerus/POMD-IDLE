@@ -1,0 +1,50 @@
+[
+    {
+        "id": 1,
+        "description": "Has a count in the bag",
+        "item_attribute_id": 1,
+        "language_id": 9
+    },
+    {
+        "id": 2,
+        "description": "Consumed when used",
+        "item_attribute_id": 2,
+        "language_id": 9
+    },
+    {
+        "id": 3,
+        "description": "Usable outside battle",
+        "item_attribute_id": 3,
+        "language_id": 9
+    },
+    {
+        "id": 4,
+        "description": "Usable in battle",
+        "item_attribute_id": 4,
+        "language_id": 9
+    },
+    {
+        "id": 5,
+        "description": "Can be held by a Pokémon",
+        "item_attribute_id": 5,
+        "language_id": 9
+    },
+    {
+        "id": 6,
+        "description": "Works passively when held",
+        "item_attribute_id": 6,
+        "language_id": 9
+    },
+    {
+        "id": 7,
+        "description": "Usable by a Pokémon when held",
+        "item_attribute_id": 7,
+        "language_id": 9
+    },
+    {
+        "id": 8,
+        "description": "Appears in Sinnoh Underground",
+        "item_attribute_id": 8,
+        "language_id": 9
+    }
+]

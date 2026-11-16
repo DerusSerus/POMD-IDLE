@@ -1,0 +1,2192 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "version_id": 1,
+        "name": "赤"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "version_id": 1,
+        "name": "레드"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "version_id": 1,
+        "name": "紅"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "version_id": 1,
+        "name": "Rouge"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "version_id": 1,
+        "name": "Rot"
+    },
+    {
+        "id": 6,
+        "language_id": 7,
+        "version_id": 1,
+        "name": "Rojo"
+    },
+    {
+        "id": 7,
+        "language_id": 8,
+        "version_id": 1,
+        "name": "Rossa"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "version_id": 1,
+        "name": "Red"
+    },
+    {
+        "id": 9,
+        "language_id": 12,
+        "version_id": 1,
+        "name": "紅"
+    },
+    {
+        "id": 10,
+        "language_id": 1,
+        "version_id": 2,
+        "name": "緑"
+    },
+    {
+        "id": 11,
+        "language_id": 3,
+        "version_id": 2,
+        "name": "블루"
+    },
+    {
+        "id": 12,
+        "language_id": 4,
+        "version_id": 2,
+        "name": "藍"
+    },
+    {
+        "id": 13,
+        "language_id": 5,
+        "version_id": 2,
+        "name": "Bleu"
+    },
+    {
+        "id": 14,
+        "language_id": 6,
+        "version_id": 2,
+        "name": "Blau"
+    },
+    {
+        "id": 15,
+        "language_id": 7,
+        "version_id": 2,
+        "name": "Azul"
+    },
+    {
+        "id": 16,
+        "language_id": 8,
+        "version_id": 2,
+        "name": "Blu"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "version_id": 2,
+        "name": "Blue"
+    },
+    {
+        "id": 18,
+        "language_id": 12,
+        "version_id": 2,
+        "name": "藍"
+    },
+    {
+        "id": 19,
+        "language_id": 1,
+        "version_id": 3,
+        "name": "ピカチュウ"
+    },
+    {
+        "id": 20,
+        "language_id": 3,
+        "version_id": 3,
+        "name": "피카츄"
+    },
+    {
+        "id": 21,
+        "language_id": 4,
+        "version_id": 3,
+        "name": "皮卡丘"
+    },
+    {
+        "id": 22,
+        "language_id": 5,
+        "version_id": 3,
+        "name": "Jaune"
+    },
+    {
+        "id": 23,
+        "language_id": 6,
+        "version_id": 3,
+        "name": "Gelb"
+    },
+    {
+        "id": 24,
+        "language_id": 7,
+        "version_id": 3,
+        "name": "Amarillo"
+    },
+    {
+        "id": 25,
+        "language_id": 8,
+        "version_id": 3,
+        "name": "Gialla"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "version_id": 3,
+        "name": "Yellow"
+    },
+    {
+        "id": 27,
+        "language_id": 12,
+        "version_id": 3,
+        "name": "皮卡丘"
+    },
+    {
+        "id": 28,
+        "language_id": 1,
+        "version_id": 4,
+        "name": "金"
+    },
+    {
+        "id": 29,
+        "language_id": 3,
+        "version_id": 4,
+        "name": "골드"
+    },
+    {
+        "id": 30,
+        "language_id": 4,
+        "version_id": 4,
+        "name": "金"
+    },
+    {
+        "id": 31,
+        "language_id": 5,
+        "version_id": 4,
+        "name": "Or"
+    },
+    {
+        "id": 32,
+        "language_id": 6,
+        "version_id": 4,
+        "name": "Gold"
+    },
+    {
+        "id": 33,
+        "language_id": 7,
+        "version_id": 4,
+        "name": "Oro"
+    },
+    {
+        "id": 34,
+        "language_id": 8,
+        "version_id": 4,
+        "name": "Oro"
+    },
+    {
+        "id": 35,
+        "language_id": 9,
+        "version_id": 4,
+        "name": "Gold"
+    },
+    {
+        "id": 36,
+        "language_id": 12,
+        "version_id": 4,
+        "name": "金"
+    },
+    {
+        "id": 37,
+        "language_id": 1,
+        "version_id": 5,
+        "name": "銀"
+    },
+    {
+        "id": 38,
+        "language_id": 3,
+        "version_id": 5,
+        "name": "실버"
+    },
+    {
+        "id": 39,
+        "language_id": 4,
+        "version_id": 5,
+        "name": "銀"
+    },
+    {
+        "id": 40,
+        "language_id": 5,
+        "version_id": 5,
+        "name": "Argent"
+    },
+    {
+        "id": 41,
+        "language_id": 6,
+        "version_id": 5,
+        "name": "Silber"
+    },
+    {
+        "id": 42,
+        "language_id": 7,
+        "version_id": 5,
+        "name": "Plata"
+    },
+    {
+        "id": 43,
+        "language_id": 8,
+        "version_id": 5,
+        "name": "Argento"
+    },
+    {
+        "id": 44,
+        "language_id": 9,
+        "version_id": 5,
+        "name": "Silver"
+    },
+    {
+        "id": 45,
+        "language_id": 12,
+        "version_id": 5,
+        "name": "銀"
+    },
+    {
+        "id": 46,
+        "language_id": 1,
+        "version_id": 6,
+        "name": "クリスタル"
+    },
+    {
+        "id": 47,
+        "language_id": 3,
+        "version_id": 6,
+        "name": "크리스탈"
+    },
+    {
+        "id": 48,
+        "language_id": 4,
+        "version_id": 6,
+        "name": "水晶"
+    },
+    {
+        "id": 49,
+        "language_id": 5,
+        "version_id": 6,
+        "name": "Cristal"
+    },
+    {
+        "id": 50,
+        "language_id": 6,
+        "version_id": 6,
+        "name": "Kristall"
+    },
+    {
+        "id": 51,
+        "language_id": 7,
+        "version_id": 6,
+        "name": "Cristal"
+    },
+    {
+        "id": 52,
+        "language_id": 8,
+        "version_id": 6,
+        "name": "Cristallo"
+    },
+    {
+        "id": 53,
+        "language_id": 9,
+        "version_id": 6,
+        "name": "Crystal"
+    },
+    {
+        "id": 54,
+        "language_id": 12,
+        "version_id": 6,
+        "name": "水晶"
+    },
+    {
+        "id": 55,
+        "language_id": 1,
+        "version_id": 7,
+        "name": "ルビー"
+    },
+    {
+        "id": 56,
+        "language_id": 3,
+        "version_id": 7,
+        "name": "루비"
+    },
+    {
+        "id": 57,
+        "language_id": 4,
+        "version_id": 7,
+        "name": "紅寶石"
+    },
+    {
+        "id": 58,
+        "language_id": 5,
+        "version_id": 7,
+        "name": "Rubis"
+    },
+    {
+        "id": 59,
+        "language_id": 6,
+        "version_id": 7,
+        "name": "Rubin"
+    },
+    {
+        "id": 60,
+        "language_id": 7,
+        "version_id": 7,
+        "name": "Rubí"
+    },
+    {
+        "id": 61,
+        "language_id": 8,
+        "version_id": 7,
+        "name": "Rubino"
+    },
+    {
+        "id": 62,
+        "language_id": 9,
+        "version_id": 7,
+        "name": "Ruby"
+    },
+    {
+        "id": 63,
+        "language_id": 12,
+        "version_id": 7,
+        "name": "紅寶石"
+    },
+    {
+        "id": 64,
+        "language_id": 1,
+        "version_id": 8,
+        "name": "サファイア"
+    },
+    {
+        "id": 65,
+        "language_id": 3,
+        "version_id": 8,
+        "name": "사파이어"
+    },
+    {
+        "id": 66,
+        "language_id": 4,
+        "version_id": 8,
+        "name": "藍寶石"
+    },
+    {
+        "id": 67,
+        "language_id": 5,
+        "version_id": 8,
+        "name": "Saphir"
+    },
+    {
+        "id": 68,
+        "language_id": 6,
+        "version_id": 8,
+        "name": "Saphir"
+    },
+    {
+        "id": 69,
+        "language_id": 7,
+        "version_id": 8,
+        "name": "Zafiro"
+    },
+    {
+        "id": 70,
+        "language_id": 8,
+        "version_id": 8,
+        "name": "Zaffiro"
+    },
+    {
+        "id": 71,
+        "language_id": 9,
+        "version_id": 8,
+        "name": "Sapphire"
+    },
+    {
+        "id": 72,
+        "language_id": 12,
+        "version_id": 8,
+        "name": "藍寶石"
+    },
+    {
+        "id": 73,
+        "language_id": 1,
+        "version_id": 9,
+        "name": "エメラルド"
+    },
+    {
+        "id": 74,
+        "language_id": 3,
+        "version_id": 9,
+        "name": "에메랄드"
+    },
+    {
+        "id": 75,
+        "language_id": 4,
+        "version_id": 9,
+        "name": "綠寶石"
+    },
+    {
+        "id": 76,
+        "language_id": 5,
+        "version_id": 9,
+        "name": "Émeraude"
+    },
+    {
+        "id": 77,
+        "language_id": 6,
+        "version_id": 9,
+        "name": "Smaragd"
+    },
+    {
+        "id": 78,
+        "language_id": 7,
+        "version_id": 9,
+        "name": "Esmeralda"
+    },
+    {
+        "id": 79,
+        "language_id": 8,
+        "version_id": 9,
+        "name": "Smeraldo"
+    },
+    {
+        "id": 80,
+        "language_id": 9,
+        "version_id": 9,
+        "name": "Emerald"
+    },
+    {
+        "id": 81,
+        "language_id": 12,
+        "version_id": 9,
+        "name": "綠寶石"
+    },
+    {
+        "id": 82,
+        "language_id": 1,
+        "version_id": 10,
+        "name": "ファイアレッド"
+    },
+    {
+        "id": 83,
+        "language_id": 3,
+        "version_id": 10,
+        "name": "파이어레드"
+    },
+    {
+        "id": 84,
+        "language_id": 4,
+        "version_id": 10,
+        "name": "火紅"
+    },
+    {
+        "id": 85,
+        "language_id": 5,
+        "version_id": 10,
+        "name": "Rouge Feu"
+    },
+    {
+        "id": 86,
+        "language_id": 6,
+        "version_id": 10,
+        "name": "Feuerrot"
+    },
+    {
+        "id": 87,
+        "language_id": 7,
+        "version_id": 10,
+        "name": "Rojo Fuego"
+    },
+    {
+        "id": 88,
+        "language_id": 8,
+        "version_id": 10,
+        "name": "Rosso Fuoco"
+    },
+    {
+        "id": 89,
+        "language_id": 9,
+        "version_id": 10,
+        "name": "FireRed"
+    },
+    {
+        "id": 90,
+        "language_id": 12,
+        "version_id": 10,
+        "name": "火紅"
+    },
+    {
+        "id": 91,
+        "language_id": 1,
+        "version_id": 11,
+        "name": "リーフグリーン"
+    },
+    {
+        "id": 92,
+        "language_id": 3,
+        "version_id": 11,
+        "name": "리프그린"
+    },
+    {
+        "id": 93,
+        "language_id": 4,
+        "version_id": 11,
+        "name": "葉綠"
+    },
+    {
+        "id": 94,
+        "language_id": 5,
+        "version_id": 11,
+        "name": "Vert Feuille"
+    },
+    {
+        "id": 95,
+        "language_id": 6,
+        "version_id": 11,
+        "name": "Blattgrün"
+    },
+    {
+        "id": 96,
+        "language_id": 7,
+        "version_id": 11,
+        "name": "Verde Hoja"
+    },
+    {
+        "id": 97,
+        "language_id": 8,
+        "version_id": 11,
+        "name": "Verde Foglia"
+    },
+    {
+        "id": 98,
+        "language_id": 9,
+        "version_id": 11,
+        "name": "LeafGreen"
+    },
+    {
+        "id": 99,
+        "language_id": 12,
+        "version_id": 11,
+        "name": "葉綠"
+    },
+    {
+        "id": 100,
+        "language_id": 1,
+        "version_id": 12,
+        "name": "ダイヤモンド"
+    },
+    {
+        "id": 101,
+        "language_id": 3,
+        "version_id": 12,
+        "name": "디아루가"
+    },
+    {
+        "id": 102,
+        "language_id": 4,
+        "version_id": 12,
+        "name": "鑽石"
+    },
+    {
+        "id": 103,
+        "language_id": 5,
+        "version_id": 12,
+        "name": "Diamant"
+    },
+    {
+        "id": 104,
+        "language_id": 6,
+        "version_id": 12,
+        "name": "Diamant"
+    },
+    {
+        "id": 105,
+        "language_id": 7,
+        "version_id": 12,
+        "name": "Diamante"
+    },
+    {
+        "id": 106,
+        "language_id": 8,
+        "version_id": 12,
+        "name": "Diamante"
+    },
+    {
+        "id": 107,
+        "language_id": 9,
+        "version_id": 12,
+        "name": "Diamond"
+    },
+    {
+        "id": 108,
+        "language_id": 12,
+        "version_id": 12,
+        "name": "钻石"
+    },
+    {
+        "id": 109,
+        "language_id": 1,
+        "version_id": 13,
+        "name": "パール"
+    },
+    {
+        "id": 110,
+        "language_id": 3,
+        "version_id": 13,
+        "name": "펄기아"
+    },
+    {
+        "id": 111,
+        "language_id": 4,
+        "version_id": 13,
+        "name": "珍珠"
+    },
+    {
+        "id": 112,
+        "language_id": 5,
+        "version_id": 13,
+        "name": "Perle"
+    },
+    {
+        "id": 113,
+        "language_id": 6,
+        "version_id": 13,
+        "name": "Perl"
+    },
+    {
+        "id": 114,
+        "language_id": 7,
+        "version_id": 13,
+        "name": "Perla"
+    },
+    {
+        "id": 115,
+        "language_id": 8,
+        "version_id": 13,
+        "name": "Perla"
+    },
+    {
+        "id": 116,
+        "language_id": 9,
+        "version_id": 13,
+        "name": "Pearl"
+    },
+    {
+        "id": 117,
+        "language_id": 12,
+        "version_id": 13,
+        "name": "珍珠"
+    },
+    {
+        "id": 118,
+        "language_id": 1,
+        "version_id": 14,
+        "name": "プラチナ"
+    },
+    {
+        "id": 119,
+        "language_id": 3,
+        "version_id": 14,
+        "name": "기라티나"
+    },
+    {
+        "id": 120,
+        "language_id": 4,
+        "version_id": 14,
+        "name": "白金"
+    },
+    {
+        "id": 121,
+        "language_id": 5,
+        "version_id": 14,
+        "name": "Platine"
+    },
+    {
+        "id": 122,
+        "language_id": 6,
+        "version_id": 14,
+        "name": "Platin"
+    },
+    {
+        "id": 123,
+        "language_id": 7,
+        "version_id": 14,
+        "name": "Platino"
+    },
+    {
+        "id": 124,
+        "language_id": 8,
+        "version_id": 14,
+        "name": "Platino"
+    },
+    {
+        "id": 125,
+        "language_id": 9,
+        "version_id": 14,
+        "name": "Platinum"
+    },
+    {
+        "id": 126,
+        "language_id": 12,
+        "version_id": 14,
+        "name": "白金"
+    },
+    {
+        "id": 127,
+        "language_id": 1,
+        "version_id": 15,
+        "name": "ハートゴールド"
+    },
+    {
+        "id": 128,
+        "language_id": 3,
+        "version_id": 15,
+        "name": "하트골드"
+    },
+    {
+        "id": 129,
+        "language_id": 4,
+        "version_id": 15,
+        "name": "心金"
+    },
+    {
+        "id": 130,
+        "language_id": 5,
+        "version_id": 15,
+        "name": "Or HeartGold"
+    },
+    {
+        "id": 131,
+        "language_id": 6,
+        "version_id": 15,
+        "name": "HeartGold"
+    },
+    {
+        "id": 132,
+        "language_id": 7,
+        "version_id": 15,
+        "name": "Oro HeartGold"
+    },
+    {
+        "id": 133,
+        "language_id": 8,
+        "version_id": 15,
+        "name": "Oro HeartGold"
+    },
+    {
+        "id": 134,
+        "language_id": 9,
+        "version_id": 15,
+        "name": "HeartGold"
+    },
+    {
+        "id": 135,
+        "language_id": 12,
+        "version_id": 15,
+        "name": "心金"
+    },
+    {
+        "id": 136,
+        "language_id": 1,
+        "version_id": 16,
+        "name": "ソウルシルバー"
+    },
+    {
+        "id": 137,
+        "language_id": 3,
+        "version_id": 16,
+        "name": "소울실버"
+    },
+    {
+        "id": 138,
+        "language_id": 4,
+        "version_id": 16,
+        "name": "魂銀"
+    },
+    {
+        "id": 139,
+        "language_id": 5,
+        "version_id": 16,
+        "name": "Argent SoulSilver"
+    },
+    {
+        "id": 140,
+        "language_id": 6,
+        "version_id": 16,
+        "name": "SoulSilver"
+    },
+    {
+        "id": 141,
+        "language_id": 7,
+        "version_id": 16,
+        "name": "Plata SoulSilver"
+    },
+    {
+        "id": 142,
+        "language_id": 8,
+        "version_id": 16,
+        "name": "Argento SoulSilver"
+    },
+    {
+        "id": 143,
+        "language_id": 9,
+        "version_id": 16,
+        "name": "SoulSilver"
+    },
+    {
+        "id": 144,
+        "language_id": 12,
+        "version_id": 16,
+        "name": "魂銀"
+    },
+    {
+        "id": 145,
+        "language_id": 1,
+        "version_id": 17,
+        "name": "ブラック"
+    },
+    {
+        "id": 146,
+        "language_id": 3,
+        "version_id": 17,
+        "name": "블랙"
+    },
+    {
+        "id": 147,
+        "language_id": 4,
+        "version_id": 17,
+        "name": "黑"
+    },
+    {
+        "id": 148,
+        "language_id": 5,
+        "version_id": 17,
+        "name": "Noir"
+    },
+    {
+        "id": 149,
+        "language_id": 6,
+        "version_id": 17,
+        "name": "Schwarz"
+    },
+    {
+        "id": 150,
+        "language_id": 7,
+        "version_id": 17,
+        "name": "Negro"
+    },
+    {
+        "id": 151,
+        "language_id": 8,
+        "version_id": 17,
+        "name": "Nera"
+    },
+    {
+        "id": 152,
+        "language_id": 9,
+        "version_id": 17,
+        "name": "Black"
+    },
+    {
+        "id": 153,
+        "language_id": 12,
+        "version_id": 17,
+        "name": "黑"
+    },
+    {
+        "id": 154,
+        "language_id": 1,
+        "version_id": 18,
+        "name": "ホワイト"
+    },
+    {
+        "id": 155,
+        "language_id": 3,
+        "version_id": 18,
+        "name": "화이트"
+    },
+    {
+        "id": 156,
+        "language_id": 4,
+        "version_id": 18,
+        "name": "白"
+    },
+    {
+        "id": 157,
+        "language_id": 5,
+        "version_id": 18,
+        "name": "Blanc"
+    },
+    {
+        "id": 158,
+        "language_id": 6,
+        "version_id": 18,
+        "name": "Weiß"
+    },
+    {
+        "id": 159,
+        "language_id": 7,
+        "version_id": 18,
+        "name": "Blanco"
+    },
+    {
+        "id": 160,
+        "language_id": 8,
+        "version_id": 18,
+        "name": "Bianca"
+    },
+    {
+        "id": 161,
+        "language_id": 9,
+        "version_id": 18,
+        "name": "White"
+    },
+    {
+        "id": 162,
+        "language_id": 12,
+        "version_id": 18,
+        "name": "白"
+    },
+    {
+        "id": 163,
+        "language_id": 1,
+        "version_id": 19,
+        "name": "コロシアム"
+    },
+    {
+        "id": 164,
+        "language_id": 3,
+        "version_id": 19,
+        "name": "콜로세움"
+    },
+    {
+        "id": 165,
+        "language_id": 5,
+        "version_id": 19,
+        "name": "Colosseum"
+    },
+    {
+        "id": 166,
+        "language_id": 6,
+        "version_id": 19,
+        "name": "Colosseum"
+    },
+    {
+        "id": 167,
+        "language_id": 7,
+        "version_id": 19,
+        "name": "Colosseum"
+    },
+    {
+        "id": 168,
+        "language_id": 8,
+        "version_id": 19,
+        "name": "Colosseum"
+    },
+    {
+        "id": 169,
+        "language_id": 9,
+        "version_id": 19,
+        "name": "Colosseum"
+    },
+    {
+        "id": 170,
+        "language_id": 1,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 171,
+        "language_id": 3,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 172,
+        "language_id": 5,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 173,
+        "language_id": 6,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 174,
+        "language_id": 7,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 175,
+        "language_id": 8,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 176,
+        "language_id": 9,
+        "version_id": 20,
+        "name": "XD"
+    },
+    {
+        "id": 177,
+        "language_id": 1,
+        "version_id": 21,
+        "name": "ブラック2"
+    },
+    {
+        "id": 178,
+        "language_id": 3,
+        "version_id": 21,
+        "name": "블랙 2"
+    },
+    {
+        "id": 179,
+        "language_id": 4,
+        "version_id": 21,
+        "name": "黑2"
+    },
+    {
+        "id": 180,
+        "language_id": 5,
+        "version_id": 21,
+        "name": "Noir 2"
+    },
+    {
+        "id": 181,
+        "language_id": 6,
+        "version_id": 21,
+        "name": "Schwarz 2"
+    },
+    {
+        "id": 182,
+        "language_id": 7,
+        "version_id": 21,
+        "name": "Negro 2"
+    },
+    {
+        "id": 183,
+        "language_id": 8,
+        "version_id": 21,
+        "name": "Nera 2"
+    },
+    {
+        "id": 184,
+        "language_id": 9,
+        "version_id": 21,
+        "name": "Black 2"
+    },
+    {
+        "id": 185,
+        "language_id": 12,
+        "version_id": 21,
+        "name": "黑2"
+    },
+    {
+        "id": 186,
+        "language_id": 1,
+        "version_id": 22,
+        "name": "ホワイト2"
+    },
+    {
+        "id": 187,
+        "language_id": 3,
+        "version_id": 22,
+        "name": "화이트 2"
+    },
+    {
+        "id": 188,
+        "language_id": 4,
+        "version_id": 22,
+        "name": "白"
+    },
+    {
+        "id": 189,
+        "language_id": 5,
+        "version_id": 22,
+        "name": "Blanc 2"
+    },
+    {
+        "id": 190,
+        "language_id": 6,
+        "version_id": 22,
+        "name": "Weiß 2"
+    },
+    {
+        "id": 191,
+        "language_id": 7,
+        "version_id": 22,
+        "name": "Blanco 2"
+    },
+    {
+        "id": 192,
+        "language_id": 8,
+        "version_id": 22,
+        "name": "Bianca 2"
+    },
+    {
+        "id": 193,
+        "language_id": 9,
+        "version_id": 22,
+        "name": "White 2"
+    },
+    {
+        "id": 194,
+        "language_id": 12,
+        "version_id": 22,
+        "name": "白2"
+    },
+    {
+        "id": 195,
+        "language_id": 1,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 196,
+        "language_id": 3,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 197,
+        "language_id": 4,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 198,
+        "language_id": 5,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 199,
+        "language_id": 6,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 200,
+        "language_id": 7,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 201,
+        "language_id": 8,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 202,
+        "language_id": 9,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 203,
+        "language_id": 12,
+        "version_id": 23,
+        "name": "X"
+    },
+    {
+        "id": 204,
+        "language_id": 1,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 205,
+        "language_id": 3,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 206,
+        "language_id": 4,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 207,
+        "language_id": 5,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 208,
+        "language_id": 6,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 209,
+        "language_id": 7,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 210,
+        "language_id": 8,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 211,
+        "language_id": 9,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 212,
+        "language_id": 12,
+        "version_id": 24,
+        "name": "Y"
+    },
+    {
+        "id": 213,
+        "language_id": 1,
+        "version_id": 25,
+        "name": "オメガルビー"
+    },
+    {
+        "id": 214,
+        "language_id": 3,
+        "version_id": 25,
+        "name": "오메가루비"
+    },
+    {
+        "id": 215,
+        "language_id": 4,
+        "version_id": 25,
+        "name": "歐米加紅寶石"
+    },
+    {
+        "id": 216,
+        "language_id": 5,
+        "version_id": 25,
+        "name": "Rubis Oméga"
+    },
+    {
+        "id": 217,
+        "language_id": 6,
+        "version_id": 25,
+        "name": "Omega Rubin"
+    },
+    {
+        "id": 218,
+        "language_id": 7,
+        "version_id": 25,
+        "name": "Rubí Omega"
+    },
+    {
+        "id": 219,
+        "language_id": 8,
+        "version_id": 25,
+        "name": "Rubino Omega"
+    },
+    {
+        "id": 220,
+        "language_id": 9,
+        "version_id": 25,
+        "name": "Omega Ruby"
+    },
+    {
+        "id": 221,
+        "language_id": 12,
+        "version_id": 25,
+        "name": "欧米伽红宝石"
+    },
+    {
+        "id": 222,
+        "language_id": 1,
+        "version_id": 26,
+        "name": "アルファサファイア"
+    },
+    {
+        "id": 223,
+        "language_id": 3,
+        "version_id": 26,
+        "name": "알파사파이어"
+    },
+    {
+        "id": 224,
+        "language_id": 4,
+        "version_id": 26,
+        "name": "阿爾法藍寶石"
+    },
+    {
+        "id": 225,
+        "language_id": 5,
+        "version_id": 26,
+        "name": "Saphir Alpha"
+    },
+    {
+        "id": 226,
+        "language_id": 6,
+        "version_id": 26,
+        "name": "Alpha Saphir"
+    },
+    {
+        "id": 227,
+        "language_id": 7,
+        "version_id": 26,
+        "name": "Zafiro Alfa"
+    },
+    {
+        "id": 228,
+        "language_id": 8,
+        "version_id": 26,
+        "name": "Zaffiro Alpha"
+    },
+    {
+        "id": 229,
+        "language_id": 9,
+        "version_id": 26,
+        "name": "Alpha Sapphire"
+    },
+    {
+        "id": 230,
+        "language_id": 12,
+        "version_id": 26,
+        "name": "阿尔法蓝宝石"
+    },
+    {
+        "id": 231,
+        "language_id": 1,
+        "version_id": 27,
+        "name": "サン"
+    },
+    {
+        "id": 232,
+        "language_id": 3,
+        "version_id": 27,
+        "name": "썬"
+    },
+    {
+        "id": 233,
+        "language_id": 4,
+        "version_id": 27,
+        "name": "太陽"
+    },
+    {
+        "id": 234,
+        "language_id": 5,
+        "version_id": 27,
+        "name": "Soleil"
+    },
+    {
+        "id": 235,
+        "language_id": 6,
+        "version_id": 27,
+        "name": "Sonne"
+    },
+    {
+        "id": 236,
+        "language_id": 7,
+        "version_id": 27,
+        "name": "Sol"
+    },
+    {
+        "id": 237,
+        "language_id": 8,
+        "version_id": 27,
+        "name": "Sole"
+    },
+    {
+        "id": 238,
+        "language_id": 9,
+        "version_id": 27,
+        "name": "Sun"
+    },
+    {
+        "id": 239,
+        "language_id": 12,
+        "version_id": 27,
+        "name": "太阳"
+    },
+    {
+        "id": 240,
+        "language_id": 1,
+        "version_id": 28,
+        "name": "ムーン"
+    },
+    {
+        "id": 241,
+        "language_id": 3,
+        "version_id": 28,
+        "name": "문"
+    },
+    {
+        "id": 242,
+        "language_id": 4,
+        "version_id": 28,
+        "name": "月亮"
+    },
+    {
+        "id": 243,
+        "language_id": 5,
+        "version_id": 28,
+        "name": "Lune"
+    },
+    {
+        "id": 244,
+        "language_id": 6,
+        "version_id": 28,
+        "name": "Mond"
+    },
+    {
+        "id": 245,
+        "language_id": 7,
+        "version_id": 28,
+        "name": "Luna"
+    },
+    {
+        "id": 246,
+        "language_id": 8,
+        "version_id": 28,
+        "name": "Luna"
+    },
+    {
+        "id": 247,
+        "language_id": 9,
+        "version_id": 28,
+        "name": "Moon"
+    },
+    {
+        "id": 248,
+        "language_id": 12,
+        "version_id": 28,
+        "name": "月亮"
+    },
+    {
+        "id": 249,
+        "language_id": 1,
+        "version_id": 29,
+        "name": "ウルトラサン"
+    },
+    {
+        "id": 250,
+        "language_id": 3,
+        "version_id": 29,
+        "name": "울트라썬"
+    },
+    {
+        "id": 251,
+        "language_id": 4,
+        "version_id": 29,
+        "name": "究極之日"
+    },
+    {
+        "id": 252,
+        "language_id": 5,
+        "version_id": 29,
+        "name": "Ultra-Soleil"
+    },
+    {
+        "id": 253,
+        "language_id": 6,
+        "version_id": 29,
+        "name": "Ultrasonne"
+    },
+    {
+        "id": 254,
+        "language_id": 7,
+        "version_id": 29,
+        "name": "Ultrasol"
+    },
+    {
+        "id": 255,
+        "language_id": 8,
+        "version_id": 29,
+        "name": "Ultrasole"
+    },
+    {
+        "id": 256,
+        "language_id": 9,
+        "version_id": 29,
+        "name": "Ultra Sun"
+    },
+    {
+        "id": 257,
+        "language_id": 12,
+        "version_id": 29,
+        "name": "究极之日"
+    },
+    {
+        "id": 258,
+        "language_id": 1,
+        "version_id": 30,
+        "name": "ウルトラムーン"
+    },
+    {
+        "id": 259,
+        "language_id": 3,
+        "version_id": 30,
+        "name": "울트라문"
+    },
+    {
+        "id": 260,
+        "language_id": 4,
+        "version_id": 30,
+        "name": "究極之月"
+    },
+    {
+        "id": 261,
+        "language_id": 5,
+        "version_id": 30,
+        "name": "Ultra-Lune"
+    },
+    {
+        "id": 262,
+        "language_id": 6,
+        "version_id": 30,
+        "name": "Ultramond"
+    },
+    {
+        "id": 263,
+        "language_id": 7,
+        "version_id": 30,
+        "name": "Ultraluna"
+    },
+    {
+        "id": 264,
+        "language_id": 8,
+        "version_id": 30,
+        "name": "Ultraluna"
+    },
+    {
+        "id": 265,
+        "language_id": 9,
+        "version_id": 30,
+        "name": "Ultra Moon"
+    },
+    {
+        "id": 266,
+        "language_id": 12,
+        "version_id": 30,
+        "name": "究极之月"
+    },
+    {
+        "id": 267,
+        "language_id": 1,
+        "version_id": 31,
+        "name": "Let's Go! ピカチュウ"
+    },
+    {
+        "id": 268,
+        "language_id": 3,
+        "version_id": 31,
+        "name": "레츠고! 피카츄"
+    },
+    {
+        "id": 269,
+        "language_id": 4,
+        "version_id": 31,
+        "name": "Let's Go！皮卡丘"
+    },
+    {
+        "id": 270,
+        "language_id": 5,
+        "version_id": 31,
+        "name": "Let's Go, Pikachu"
+    },
+    {
+        "id": 271,
+        "language_id": 6,
+        "version_id": 31,
+        "name": "Let's Go, Pikachu!"
+    },
+    {
+        "id": 272,
+        "language_id": 7,
+        "version_id": 31,
+        "name": "Let's Go, Pikachu!"
+    },
+    {
+        "id": 273,
+        "language_id": 8,
+        "version_id": 31,
+        "name": "Let's Go, Pikachu!"
+    },
+    {
+        "id": 274,
+        "language_id": 9,
+        "version_id": 31,
+        "name": "Let's Go, Pikachu!"
+    },
+    {
+        "id": 275,
+        "language_id": 12,
+        "version_id": 31,
+        "name": "Let's Go！皮卡丘"
+    },
+    {
+        "id": 276,
+        "language_id": 1,
+        "version_id": 32,
+        "name": "Let's Go! イーブイ"
+    },
+    {
+        "id": 277,
+        "language_id": 3,
+        "version_id": 32,
+        "name": "레츠고! 이브이"
+    },
+    {
+        "id": 278,
+        "language_id": 4,
+        "version_id": 32,
+        "name": "Let's Go！伊布"
+    },
+    {
+        "id": 279,
+        "language_id": 5,
+        "version_id": 32,
+        "name": "Let's Go, Évoli"
+    },
+    {
+        "id": 280,
+        "language_id": 6,
+        "version_id": 32,
+        "name": "Let's Go, Evoli!"
+    },
+    {
+        "id": 281,
+        "language_id": 8,
+        "version_id": 32,
+        "name": "Let's Go, Eevee!"
+    },
+    {
+        "id": 282,
+        "language_id": 7,
+        "version_id": 32,
+        "name": "Let's Go, Eevee!"
+    },
+    {
+        "id": 283,
+        "language_id": 9,
+        "version_id": 32,
+        "name": "Let's Go, Eevee!"
+    },
+    {
+        "id": 284,
+        "language_id": 12,
+        "version_id": 32,
+        "name": "Let's Go！伊布"
+    },
+    {
+        "id": 285,
+        "language_id": 1,
+        "version_id": 33,
+        "name": " ソード"
+    },
+    {
+        "id": 286,
+        "language_id": 3,
+        "version_id": 33,
+        "name": "소드"
+    },
+    {
+        "id": 287,
+        "language_id": 4,
+        "version_id": 33,
+        "name": "劍"
+    },
+    {
+        "id": 288,
+        "language_id": 5,
+        "version_id": 33,
+        "name": "Épée"
+    },
+    {
+        "id": 289,
+        "language_id": 6,
+        "version_id": 33,
+        "name": "Schwert"
+    },
+    {
+        "id": 290,
+        "language_id": 7,
+        "version_id": 33,
+        "name": "Espada"
+    },
+    {
+        "id": 291,
+        "language_id": 8,
+        "version_id": 33,
+        "name": "çSpada"
+    },
+    {
+        "id": 292,
+        "language_id": 9,
+        "version_id": 33,
+        "name": "Sword"
+    },
+    {
+        "id": 293,
+        "language_id": 12,
+        "version_id": 33,
+        "name": "剑"
+    },
+    {
+        "id": 294,
+        "language_id": 1,
+        "version_id": 34,
+        "name": "シールド"
+    },
+    {
+        "id": 295,
+        "language_id": 3,
+        "version_id": 34,
+        "name": "실드"
+    },
+    {
+        "id": 296,
+        "language_id": 4,
+        "version_id": 34,
+        "name": "盾"
+    },
+    {
+        "id": 297,
+        "language_id": 5,
+        "version_id": 34,
+        "name": "Bouclier"
+    },
+    {
+        "id": 298,
+        "language_id": 6,
+        "version_id": 34,
+        "name": "Schild"
+    },
+    {
+        "id": 299,
+        "language_id": 7,
+        "version_id": 34,
+        "name": "Escudo"
+    },
+    {
+        "id": 300,
+        "language_id": 8,
+        "version_id": 34,
+        "name": "Spada"
+    },
+    {
+        "id": 301,
+        "language_id": 9,
+        "version_id": 34,
+        "name": "Shield"
+    },
+    {
+        "id": 302,
+        "language_id": 12,
+        "version_id": 34,
+        "name": "盾"
+    },
+    {
+        "id": 303,
+        "language_id": 1,
+        "version_id": 35,
+        "name": "鎧の孤島"
+    },
+    {
+        "id": 304,
+        "language_id": 3,
+        "version_id": 35,
+        "name": "갑옷의 외딴섬"
+    },
+    {
+        "id": 305,
+        "language_id": 4,
+        "version_id": 35,
+        "name": "鎧之孤島"
+    },
+    {
+        "id": 306,
+        "language_id": 5,
+        "version_id": 35,
+        "name": "L'île solitaire de l'Armure"
+    },
+    {
+        "id": 307,
+        "language_id": 6,
+        "version_id": 35,
+        "name": "Die Insel der Rüstung"
+    },
+    {
+        "id": 308,
+        "language_id": 7,
+        "version_id": 35,
+        "name": "La isla de la armadura"
+    },
+    {
+        "id": 309,
+        "language_id": 8,
+        "version_id": 35,
+        "name": "L'isola solitaria dell'armatura"
+    },
+    {
+        "id": 310,
+        "language_id": 9,
+        "version_id": 35,
+        "name": "The Isle of Armor"
+    },
+    {
+        "id": 311,
+        "language_id": 12,
+        "version_id": 35,
+        "name": "铠之孤岛"
+    },
+    {
+        "id": 312,
+        "language_id": 1,
+        "version_id": 36,
+        "name": "冠の雪原"
+    },
+    {
+        "id": 313,
+        "language_id": 3,
+        "version_id": 36,
+        "name": "왕관의 설원"
+    },
+    {
+        "id": 314,
+        "language_id": 4,
+        "version_id": 36,
+        "name": "冠之雪原"
+    },
+    {
+        "id": 315,
+        "language_id": 5,
+        "version_id": 36,
+        "name": "Les terres enneigées de la Couronne"
+    },
+    {
+        "id": 316,
+        "language_id": 6,
+        "version_id": 36,
+        "name": "Die Schneelande der Krone"
+    },
+    {
+        "id": 317,
+        "language_id": 7,
+        "version_id": 36,
+        "name": "Las nieves de la corona"
+    },
+    {
+        "id": 318,
+        "language_id": 8,
+        "version_id": 36,
+        "name": "Le terre innevate della corona"
+    },
+    {
+        "id": 319,
+        "language_id": 9,
+        "version_id": 36,
+        "name": "The Crown Tundra"
+    },
+    {
+        "id": 320,
+        "language_id": 12,
+        "version_id": 36,
+        "name": "冠之雪原"
+    },
+    {
+        "id": 321,
+        "language_id": 1,
+        "version_id": 37,
+        "name": "ブリリアントダイヤモンド"
+    },
+    {
+        "id": 322,
+        "language_id": 3,
+        "version_id": 37,
+        "name": "브릴리언트 다이아몬드"
+    },
+    {
+        "id": 323,
+        "language_id": 4,
+        "version_id": 37,
+        "name": "晶燦鑽石"
+    },
+    {
+        "id": 324,
+        "language_id": 5,
+        "version_id": 37,
+        "name": "Diamant Étincelant"
+    },
+    {
+        "id": 325,
+        "language_id": 6,
+        "version_id": 37,
+        "name": "Strahlender Diamant"
+    },
+    {
+        "id": 326,
+        "language_id": 7,
+        "version_id": 37,
+        "name": "Diamante Brillante"
+    },
+    {
+        "id": 327,
+        "language_id": 8,
+        "version_id": 37,
+        "name": "Diamante Lucente"
+    },
+    {
+        "id": 328,
+        "language_id": 9,
+        "version_id": 37,
+        "name": "Brilliant Diamond"
+    },
+    {
+        "id": 329,
+        "language_id": 12,
+        "version_id": 37,
+        "name": "晶灿钻石"
+    },
+    {
+        "id": 330,
+        "language_id": 1,
+        "version_id": 38,
+        "name": "シャイニングパール"
+    },
+    {
+        "id": 331,
+        "language_id": 3,
+        "version_id": 38,
+        "name": "샤이닝 펄"
+    },
+    {
+        "id": 332,
+        "language_id": 4,
+        "version_id": 38,
+        "name": "明亮珍珠"
+    },
+    {
+        "id": 333,
+        "language_id": 5,
+        "version_id": 38,
+        "name": "Perle Scintillante"
+    },
+    {
+        "id": 334,
+        "language_id": 6,
+        "version_id": 38,
+        "name": "Leuchtende Perle"
+    },
+    {
+        "id": 335,
+        "language_id": 7,
+        "version_id": 38,
+        "name": "Perla Reluciente"
+    },
+    {
+        "id": 336,
+        "language_id": 8,
+        "version_id": 38,
+        "name": "Perla Splendente"
+    },
+    {
+        "id": 337,
+        "language_id": 9,
+        "version_id": 38,
+        "name": "Shining Pearl"
+    },
+    {
+        "id": 338,
+        "language_id": 12,
+        "version_id": 38,
+        "name": "明亮珍珠"
+    },
+    {
+        "id": 339,
+        "language_id": 1,
+        "version_id": 39,
+        "name": "LEGENDS アルセウス"
+    },
+    {
+        "id": 340,
+        "language_id": 3,
+        "version_id": 39,
+        "name": "LEGENDS 아르세우스"
+    },
+    {
+        "id": 341,
+        "language_id": 4,
+        "version_id": 39,
+        "name": "傳說 阿爾宙斯"
+    },
+    {
+        "id": 342,
+        "language_id": 5,
+        "version_id": 39,
+        "name": "Légendes : Arceus"
+    },
+    {
+        "id": 343,
+        "language_id": 6,
+        "version_id": 39,
+        "name": "Legenden: Arceus"
+    },
+    {
+        "id": 344,
+        "language_id": 7,
+        "version_id": 39,
+        "name": "Leyendas: Arceus"
+    },
+    {
+        "id": 345,
+        "language_id": 8,
+        "version_id": 39,
+        "name": "Leggende: Arceus"
+    },
+    {
+        "id": 346,
+        "language_id": 9,
+        "version_id": 39,
+        "name": "Legends: Arceus"
+    },
+    {
+        "id": 347,
+        "language_id": 12,
+        "version_id": 39,
+        "name": "传说 阿尔宙斯"
+    },
+    {
+        "id": 348,
+        "language_id": 1,
+        "version_id": 40,
+        "name": "スカーレット"
+    },
+    {
+        "id": 349,
+        "language_id": 3,
+        "version_id": 40,
+        "name": "스칼렛"
+    },
+    {
+        "id": 350,
+        "language_id": 4,
+        "version_id": 40,
+        "name": "朱"
+    },
+    {
+        "id": 351,
+        "language_id": 5,
+        "version_id": 40,
+        "name": "Écarlate"
+    },
+    {
+        "id": 352,
+        "language_id": 6,
+        "version_id": 40,
+        "name": "Karmesin"
+    },
+    {
+        "id": 353,
+        "language_id": 7,
+        "version_id": 40,
+        "name": "Escarlata"
+    },
+    {
+        "id": 354,
+        "language_id": 8,
+        "version_id": 40,
+        "name": "Scarlatto"
+    },
+    {
+        "id": 355,
+        "language_id": 9,
+        "version_id": 40,
+        "name": "Scarlet"
+    },
+    {
+        "id": 356,
+        "language_id": 12,
+        "version_id": 40,
+        "name": "朱"
+    },
+    {
+        "id": 357,
+        "language_id": 1,
+        "version_id": 41,
+        "name": "バイオレット"
+    },
+    {
+        "id": 358,
+        "language_id": 3,
+        "version_id": 41,
+        "name": "바이올렛"
+    },
+    {
+        "id": 359,
+        "language_id": 4,
+        "version_id": 41,
+        "name": "紫"
+    },
+    {
+        "id": 360,
+        "language_id": 5,
+        "version_id": 41,
+        "name": "Violet"
+    },
+    {
+        "id": 361,
+        "language_id": 6,
+        "version_id": 41,
+        "name": "Purpur"
+    },
+    {
+        "id": 362,
+        "language_id": 7,
+        "version_id": 41,
+        "name": "Púrpura"
+    },
+    {
+        "id": 363,
+        "language_id": 8,
+        "version_id": 41,
+        "name": "Violetto"
+    },
+    {
+        "id": 364,
+        "language_id": 9,
+        "version_id": 41,
+        "name": "Violet"
+    },
+    {
+        "id": 365,
+        "language_id": 12,
+        "version_id": 41,
+        "name": "紫"
+    }
+]

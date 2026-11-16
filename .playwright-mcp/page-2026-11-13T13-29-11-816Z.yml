@@ -1,0 +1,7 @@
+- generic [active] [ref=f43e1]:
+  - heading "Pré-visualização das Partículas de Golpe (PMDO)" [level=1] [ref=f43e2]
+  - generic [ref=f43e3]:
+    - text: Mostra o conteúdo de
+    - code [ref=f43e4]: assets/particle/
+    - text: . Clique em um card para tocar a animação. Abra pelo navegador.
+  - generic [ref=f43e5]: carregando…

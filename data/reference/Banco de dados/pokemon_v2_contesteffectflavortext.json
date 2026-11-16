@@ -1,0 +1,200 @@
+[
+    {
+        "id": 1,
+        "flavor_text": "A highly appealing move.",
+        "contest_effect_id": 1,
+        "language_id": 9
+    },
+    {
+        "id": 2,
+        "flavor_text": "Affected by how well the appeal in front goes.",
+        "contest_effect_id": 2,
+        "language_id": 9
+    },
+    {
+        "id": 3,
+        "flavor_text": "After this move, the user is more easily startled.",
+        "contest_effect_id": 3,
+        "language_id": 9
+    },
+    {
+        "id": 4,
+        "flavor_text": "Badly startles the Pokémon in front.",
+        "contest_effect_id": 4,
+        "language_id": 9
+    },
+    {
+        "id": 5,
+        "flavor_text": "Badly startles those that have made appeals.",
+        "contest_effect_id": 5,
+        "language_id": 9
+    },
+    {
+        "id": 6,
+        "flavor_text": "Jams the others, and misses one turn of appeals.",
+        "contest_effect_id": 6,
+        "language_id": 9
+    },
+    {
+        "id": 7,
+        "flavor_text": "Makes a great appeal, but allows no more to the end.",
+        "contest_effect_id": 7,
+        "language_id": 9
+    },
+    {
+        "id": 8,
+        "flavor_text": "Startles all Pokémon that have done their appeals.",
+        "contest_effect_id": 8,
+        "language_id": 9
+    },
+    {
+        "id": 9,
+        "flavor_text": "Startles the Pokémon that appealed before the user.",
+        "contest_effect_id": 9,
+        "language_id": 9
+    },
+    {
+        "id": 10,
+        "flavor_text": "Startles the Pokémon that has the judge's attention.",
+        "contest_effect_id": 10,
+        "language_id": 9
+    },
+    {
+        "id": 11,
+        "flavor_text": "The appeal works best the more the crowd is excited.",
+        "contest_effect_id": 11,
+        "language_id": 9
+    },
+    {
+        "id": 12,
+        "flavor_text": "Works well if it's the same type as the one before.",
+        "contest_effect_id": 12,
+        "language_id": 9
+    },
+    {
+        "id": 13,
+        "flavor_text": "An appeal that excites the audience in any contest.",
+        "contest_effect_id": 13,
+        "language_id": 9
+    },
+    {
+        "id": 14,
+        "flavor_text": "Badly startles all Pokémon that made good appeals.",
+        "contest_effect_id": 14,
+        "language_id": 9
+    },
+    {
+        "id": 15,
+        "flavor_text": "Can avoid being startled by others.",
+        "contest_effect_id": 15,
+        "language_id": 9
+    },
+    {
+        "id": 16,
+        "flavor_text": "Can avoid being startled by others once.",
+        "contest_effect_id": 16,
+        "language_id": 9
+    },
+    {
+        "id": 17,
+        "flavor_text": "Can be repeatedly used without boring the judge.",
+        "contest_effect_id": 17,
+        "language_id": 9
+    },
+    {
+        "id": 18,
+        "flavor_text": "Makes all Pokémon after the user nervous.",
+        "contest_effect_id": 18,
+        "language_id": 9
+    },
+    {
+        "id": 19,
+        "flavor_text": "Makes the appeal as good as the one before it.",
+        "contest_effect_id": 19,
+        "language_id": 9
+    },
+    {
+        "id": 20,
+        "flavor_text": "Makes the appeal as good as those before it.",
+        "contest_effect_id": 20,
+        "language_id": 9
+    },
+    {
+        "id": 21,
+        "flavor_text": "Scrambles up the order of appeals on the next turn.",
+        "contest_effect_id": 21,
+        "language_id": 9
+    },
+    {
+        "id": 22,
+        "flavor_text": "Shifts the judge's attention from others.",
+        "contest_effect_id": 22,
+        "language_id": 9
+    },
+    {
+        "id": 23,
+        "flavor_text": "Startles Pokémon that made a same-type appeal.",
+        "contest_effect_id": 23,
+        "language_id": 9
+    },
+    {
+        "id": 24,
+        "flavor_text": "Temporarily stops the crowd from getting excited.",
+        "contest_effect_id": 24,
+        "language_id": 9
+    },
+    {
+        "id": 25,
+        "flavor_text": "The appeal's quality depends on its timing.",
+        "contest_effect_id": 25,
+        "language_id": 9
+    },
+    {
+        "id": 26,
+        "flavor_text": "The appeal works better the later it is performed.",
+        "contest_effect_id": 26,
+        "language_id": 9
+    },
+    {
+        "id": 27,
+        "flavor_text": "The appeal works great if performed first.",
+        "contest_effect_id": 27,
+        "language_id": 9
+    },
+    {
+        "id": 28,
+        "flavor_text": "The appeal works great if performed last.",
+        "contest_effect_id": 28,
+        "language_id": 9
+    },
+    {
+        "id": 29,
+        "flavor_text": "The appeal works well if the user's condition is good.",
+        "contest_effect_id": 29,
+        "language_id": 9
+    },
+    {
+        "id": 30,
+        "flavor_text": "The next appeal can be made earlier next turn.",
+        "contest_effect_id": 30,
+        "language_id": 9
+    },
+    {
+        "id": 31,
+        "flavor_text": "The next appeal can be made later next turn.",
+        "contest_effect_id": 31,
+        "language_id": 9
+    },
+    {
+        "id": 32,
+        "flavor_text": "Ups the user's condition.  Helps prevent nervousness.",
+        "contest_effect_id": 32,
+        "language_id": 9
+    },
+    {
+        "id": 33,
+        "flavor_text": "Worsens the condition of those that made appeals.",
+        "contest_effect_id": 33,
+        "language_id": 9
+    }
+]

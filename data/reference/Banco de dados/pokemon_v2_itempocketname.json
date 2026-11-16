@@ -1,0 +1,242 @@
+[
+    {
+        "id": 1,
+        "item_pocket_id": 1,
+        "language_id": 4,
+        "name": "道具"
+    },
+    {
+        "id": 2,
+        "item_pocket_id": 1,
+        "language_id": 5,
+        "name": "Objets"
+    },
+    {
+        "id": 3,
+        "item_pocket_id": 1,
+        "language_id": 7,
+        "name": "Objetos"
+    },
+    {
+        "id": 4,
+        "item_pocket_id": 1,
+        "language_id": 9,
+        "name": "Items"
+    },
+    {
+        "id": 5,
+        "item_pocket_id": 1,
+        "language_id": 12,
+        "name": "道具"
+    },
+    {
+        "id": 6,
+        "item_pocket_id": 2,
+        "language_id": 4,
+        "name": "回復道具"
+    },
+    {
+        "id": 7,
+        "item_pocket_id": 2,
+        "language_id": 5,
+        "name": "Médicaments"
+    },
+    {
+        "id": 8,
+        "item_pocket_id": 2,
+        "language_id": 7,
+        "name": "Medicinas"
+    },
+    {
+        "id": 9,
+        "item_pocket_id": 2,
+        "language_id": 9,
+        "name": "Medicine"
+    },
+    {
+        "id": 10,
+        "item_pocket_id": 2,
+        "language_id": 12,
+        "name": "回复道具"
+    },
+    {
+        "id": 11,
+        "item_pocket_id": 3,
+        "language_id": 4,
+        "name": "精靈球"
+    },
+    {
+        "id": 12,
+        "item_pocket_id": 3,
+        "language_id": 5,
+        "name": "Balls"
+    },
+    {
+        "id": 13,
+        "item_pocket_id": 3,
+        "language_id": 7,
+        "name": "Bolas"
+    },
+    {
+        "id": 14,
+        "item_pocket_id": 3,
+        "language_id": 9,
+        "name": "Poké Balls"
+    },
+    {
+        "id": 15,
+        "item_pocket_id": 3,
+        "language_id": 12,
+        "name": "精灵球"
+    },
+    {
+        "id": 16,
+        "item_pocket_id": 4,
+        "language_id": 4,
+        "name": "招式及秘傳學習器"
+    },
+    {
+        "id": 17,
+        "item_pocket_id": 4,
+        "language_id": 5,
+        "name": "CT & CS"
+    },
+    {
+        "id": 18,
+        "item_pocket_id": 4,
+        "language_id": 7,
+        "name": "MT y MO"
+    },
+    {
+        "id": 19,
+        "item_pocket_id": 4,
+        "language_id": 9,
+        "name": "TMs and HMs"
+    },
+    {
+        "id": 20,
+        "item_pocket_id": 4,
+        "language_id": 12,
+        "name": "招式及秘传学习器"
+    },
+    {
+        "id": 21,
+        "item_pocket_id": 5,
+        "language_id": 4,
+        "name": "樹果"
+    },
+    {
+        "id": 22,
+        "item_pocket_id": 5,
+        "language_id": 5,
+        "name": "Baies"
+    },
+    {
+        "id": 23,
+        "item_pocket_id": 5,
+        "language_id": 7,
+        "name": "Bayas"
+    },
+    {
+        "id": 24,
+        "item_pocket_id": 5,
+        "language_id": 9,
+        "name": "Berries"
+    },
+    {
+        "id": 25,
+        "item_pocket_id": 5,
+        "language_id": 12,
+        "name": "树果"
+    },
+    {
+        "id": 26,
+        "item_pocket_id": 6,
+        "language_id": 4,
+        "name": "郵件"
+    },
+    {
+        "id": 27,
+        "item_pocket_id": 6,
+        "language_id": 5,
+        "name": "Lettres"
+    },
+    {
+        "id": 28,
+        "item_pocket_id": 6,
+        "language_id": 7,
+        "name": "Correo"
+    },
+    {
+        "id": 29,
+        "item_pocket_id": 6,
+        "language_id": 9,
+        "name": "Mail"
+    },
+    {
+        "id": 30,
+        "item_pocket_id": 6,
+        "language_id": 12,
+        "name": "邮件"
+    },
+    {
+        "id": 31,
+        "item_pocket_id": 7,
+        "language_id": 4,
+        "name": "戰鬥道具"
+    },
+    {
+        "id": 32,
+        "item_pocket_id": 7,
+        "language_id": 5,
+        "name": "Objets de combat"
+    },
+    {
+        "id": 33,
+        "item_pocket_id": 7,
+        "language_id": 7,
+        "name": "Objetos de combate"
+    },
+    {
+        "id": 34,
+        "item_pocket_id": 7,
+        "language_id": 9,
+        "name": "Battle Items"
+    },
+    {
+        "id": 35,
+        "item_pocket_id": 7,
+        "language_id": 12,
+        "name": "战斗道具"
+    },
+    {
+        "id": 36,
+        "item_pocket_id": 8,
+        "language_id": 4,
+        "name": "重要物品"
+    },
+    {
+        "id": 37,
+        "item_pocket_id": 8,
+        "language_id": 5,
+        "name": "Object rares"
+    },
+    {
+        "id": 38,
+        "item_pocket_id": 8,
+        "language_id": 7,
+        "name": "Objetos clave"
+    },
+    {
+        "id": 39,
+        "item_pocket_id": 8,
+        "language_id": 9,
+        "name": "Key Items"
+    },
+    {
+        "id": 40,
+        "item_pocket_id": 8,
+        "language_id": 12,
+        "name": "重要物品"
+    }
+]

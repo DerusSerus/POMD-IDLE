@@ -1,0 +1,25 @@
+[    1161ms] [WARNING] TOC: State or element not initialized @ https://archives.bulbagarden.net/w/load.php?lang=en&modules=skins.bulbavector&skin=bulbavector&version=1bvtl:35
+[    1164ms] [WARNING] This page is using the deprecated ResourceLoader module "mediawiki.Uri".
+[1.43] Please use browser native URL. See https://www.mediawiki.org/wiki/Migrating_mw.Uri_to_URL @ https://archives.bulbagarden.net/w/load.php?lang=en&modules=startup&only=scripts&raw=1&skin=bulbavector:12
+[    2004ms] [WARNING] [GPT] PubAdsService.getTargeting is deprecated, use googletag.getConfig('targeting') instead.
+https://goo.gle/gpt-message#200 @ https://securepubads.g.doubleclick.net/pagead/managed/js/gpt/m202611120101/pubads_impl.js?cb=122882267:23
+[    2015ms] [WARNING] [GPT] Slot.setTargeting is deprecated, use Slot.setConfig({targeting: ...}) instead.
+https://goo.gle/gpt-message#171 @ https://securepubads.g.doubleclick.net/pagead/managed/js/gpt/m202611120101/pubads_impl.js?cb=122882267:23
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    4445ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/711890.gif?credir=https%3A%2F%2Frtb-csync.smartadserver.com%2Fredir%2F%3Fissi%3D1%26partnerid%3D136%26partneruserid%3D&gdpr=0&gdpr_consent=:1
+[    5378ms] [TIMEEND] a: 0.007080078125 ms @ https://static.adsafeprotected.com/sca.17.6.4.js:32
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    5550ms] [DIR] SyntaxError @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    5825ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://idsync.rlcdn.com/420486.gif?partner_uid=C9037E11-3EB3-4DCD-8B48-538116EDFBF4:1
+[    7164ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_RESET @ https://visitor.omnitagjs.com/visitor/sync?uid=3496f2c9155784213a7b528f78bb441a&visitor=MWGRNSXU-R-BAC&name=RUBICON:1
+[    7359ms] Failed to read a named property 'addEventListener' from 'Window': Blocked a frame with origin "https://cbfcb48040daecd407fb2bade1ea5376.safeframe.googlesyndication.com" from accessing a cross-origin frame.
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2
+[    4230ms] [ERROR] Failed to load resource: the server responded with a status of 451 () @ https://id.rlcdn.com/713263.gif:1
+[    5734ms] [WARNING] The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127 @ https://js.ad-score.com/score.min.js?pid=1000925&tt=g:2

@@ -1,0 +1,44 @@
+[
+    {
+        "id": 1,
+        "item_fling_effect_id": 1,
+        "language_id": 9,
+        "effect": "Badly poisons the target."
+    },
+    {
+        "id": 2,
+        "item_fling_effect_id": 2,
+        "language_id": 9,
+        "effect": "Burns the target."
+    },
+    {
+        "id": 3,
+        "item_fling_effect_id": 3,
+        "language_id": 9,
+        "effect": "Immediately activates the berry's effect on the target."
+    },
+    {
+        "id": 4,
+        "item_fling_effect_id": 4,
+        "language_id": 9,
+        "effect": "Immediately activates the herb's effect on the target."
+    },
+    {
+        "id": 5,
+        "item_fling_effect_id": 5,
+        "language_id": 9,
+        "effect": "Paralyzes the target."
+    },
+    {
+        "id": 6,
+        "item_fling_effect_id": 6,
+        "language_id": 9,
+        "effect": "Poisons the target."
+    },
+    {
+        "id": 7,
+        "item_fling_effect_id": 7,
+        "language_id": 9,
+        "effect": "Target will flinch if it has not yet gone this turn."
+    }
+]

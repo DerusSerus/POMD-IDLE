@@ -1,0 +1,801 @@
+// --- COORDENADOR CENTRAL DE TURNOS (TURNOS.JS) ---
+// N?cleo inspirado no can?nico RogueEssence/PMDO:
+// - TurnOrder { turnTier, faction, turnIndex }
+// - TurnState { currentOrder, turnToChar }
+// - elegibilidade por tier/velocidade (MovementSpeed/TurnWait)
+// - ciclo de fac??es (Player -> Friend -> Foe) por tier
+// - fechamento de rodada (ProcessMapTurnEnd-like): ticks/reposi??o -> avan?o do contador -> reset
+// Implementa??o h?brida: ordem/fila can?nica com execu??o compat?vel com anima??es e APIs existentes.
+
+class TurnManager {
+  static Faction = Object.freeze({ NONE: -1, PLAYER: 0, FRIEND: 1, FOE: 2 });
+  static TurnTier = Object.freeze({
+    TIER_0: 0,
+    TIER_1_4: 1,
+    TIER_1_3: 2,
+    TIER_1_2: 3,
+    TIER_2_3: 4,
+    TIER_3_4: 5
+  });
+
+  constructor() {
+    this.estadoAtual = "AGUARDANDO_PLAYER";
+    this.numeroRodada = 1; // equivalente pr?tico ao (MapTurns + 1) exibido
+
+    this.turnState = {
+      currentOrder: { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 },
+      turnToChar: []
+    };
+    this._roundPhase = "idle"; // idle | actor_turn | waiting_action | map_turn_end
+    this._processing = false;
+    this._waitingActor = null;
+    this._waitTicks = 0;
+    this._waitKind = null; // player_action | npc_action | npc_move
+    this._waitSince = 0;
+    this._npcActionStarted = false;
+
+    // Compatibilidade legada
+    this.listaAtacantesInimigos = [];
+    this.indiceInimigoAtual = 0;
+
+    this._bootstrapped = false;
+    this._turnosIniciados = false;
+  }
+
+  _ensureBootstrap() {
+    if (this._bootstrapped) return;
+    this._bootstrapped = true;
+    this.resetRound();
+  }
+
+  _jogoPronto() {
+    return !!(window.jogoIniciado && (window.player));
+  }
+
+  _garantirInicioSePronto() {
+    if (!this._jogoPronto()) return false;
+    if (!this._turnosIniciados) {
+      this._turnosIniciados = true;
+      this.numeroRodada = 1;
+      this.resetRound();
+    }
+    return true;
+  }
+
+  _log(msg) {
+    if (window.DevSandbox && typeof window.DevSandbox.enviarMensagemDevLog === "function") {
+      window.DevSandbox.enviarMensagemDevLog(msg);
+    }
+  }
+
+  estaEmCombate() {
+    const heroi = window.player;
+    if (!heroi || !Array.isArray(window.listaInimigos) || window.listaInimigos.length === 0) return false;
+    for (let i = 0; i < window.listaInimigos.length; i++) {
+      const e = window.listaInimigos[i];
+      if (!e || e.estaMorrendo) continue;
+      const dist = Math.max(Math.abs(heroi.gridX - e.gridX), Math.abs(heroi.gridY - e.gridY));
+      if (dist <= 5) return true;
+    }
+    return false;
+  }
+
+  _distChebyshev(a, b) {
+    if (!a || !b) return Infinity;
+    return Math.max(Math.abs((a.gridX|0) - (b.gridX|0)), Math.abs((a.gridY|0) - (b.gridY|0)));
+  }
+
+  _menorDistInimigoAoPlayer() {
+    const heroi = window.player;
+    if (!heroi || !Array.isArray(window.listaInimigos)) return Infinity;
+    let menor = Infinity;
+    for (let i = 0; i < window.listaInimigos.length; i++) {
+      const e = window.listaInimigos[i];
+      if (!e || e.estaMorrendo) continue;
+      const d = this._distChebyshev(heroi, e);
+      if (d < menor) menor = d;
+    }
+    return menor;
+  }
+
+  _podeAvancoRapidoGlobal() {
+    // Inspirado no PMDO: fora de perigo imediato/combate vis?vel, o fluxo anda livremente.
+    // "Perto mas n?o t?o perto" ainda permite avan?o r?pido; sem inimigos por perto, acelera totalmente.
+    const heroi = window.player;
+    if (!heroi || heroi.estaMorrendo) return false;
+    if (Array.isArray(window.listaInimigos) && window.listaInimigos.some(e => e && !e.estaMorrendo && (e.travadoNoAtaque || e.acaoAtual === "Attack"))) return false;
+    const menor = this._menorDistInimigoAoPlayer();
+    return menor > 2; // sem inimigo adjacente/muito pr?ximo
+  }
+
+  _semInimigosPorPerto() {
+    const menor = this._menorDistInimigoAoPlayer();
+    return !Number.isFinite(menor) || menor > 6;
+  }
+
+  _npcEhRelevanteVisualmente(ator, info = {}) {
+    if (!ator) return false;
+    const heroi = window.player;
+    const dist = heroi ? this._distChebyshev(heroi, ator) : Infinity;
+    // Perto do jogador/c?mera ou em a??o de combate pr?xima: manter sincroniza??o visual.
+    if (dist <= 8) return true;
+    if (info.action && dist <= 10) return true;
+    if (ator.travadoNoAtaque || ator.acaoAtual === "Attack" || ator.acaoAtual === "Hurt" || ator.acaoAtual === "Pain") return true;
+    return false;
+  }
+
+  _snapMovimentoAtor(ator) {
+    if (!ator) return;
+    if (Number.isFinite(ator.destinoPixelX)) ator.pixelX = ator.destinoPixelX;
+    if (Number.isFinite(ator.destinoPixelY)) ator.pixelY = ator.destinoPixelY;
+    ator.estaAndando = false;
+  }
+
+  mudarEstado(novoEstado, msgDebug) {
+    this.estadoAtual = novoEstado;
+    const tier = this.turnState?.currentOrder?.turnTier ?? 0;
+    const fac = this.turnState?.currentOrder?.faction ?? 0;
+    const idx = this.turnState?.currentOrder?.turnIndex ?? 0;
+    this._log(` <span style="color: #66ccff;">[R${this.numeroRodada} T${tier} F${fac} I${idx}] ${novoEstado}</span><span style="color: #aaa;">${msgDebug || ""}</span>`);
+  }
+
+  obterResumoTurno() {
+    const heroi = window.player;
+    const atual = this.getCurrentTurnChar();
+    return {
+      rodada: this.numeroRodada,
+      estado: this.estadoAtual,
+      roundPhase: this._roundPhase,
+      order: { ...this.turnState.currentOrder },
+      filaAtual: (this.turnState.turnToChar || []).map(a => a?.nome || a?.id || "ator"),
+      atorAtual: atual ? { nome: atual.nome, faction: this.getFactionOfActor(atual), speed: this.getMovementSpeed(atual), acted: Number(atual._turnsActedThisRound)||0 } : null,
+      lider: heroi ? {
+        nome: heroi.nome,
+        turnUsed: !!heroi.turnUsed,
+        turnWait: Number(heroi.turnWait) || 0,
+        movementSpeed: this.getMovementSpeed(heroi),
+        acted: Number(heroi._turnsActedThisRound) || 0,
+        slots: this.getTotalTurnSlots(heroi)
+      } : null
+    };
+  }
+
+  ensureTurnProps(ator) {
+    if (!ator || typeof ator !== "object") return null;
+    if (!Number.isFinite(ator.turnWait)) ator.turnWait = 0;
+    if (typeof ator.turnUsed !== "boolean") ator.turnUsed = false;
+    if (!Number.isFinite(ator.movementSpeed)) ator.movementSpeed = 0;
+    if (!Number.isFinite(ator._turnsActedThisRound)) ator._turnsActedThisRound = 0;
+    return ator;
+  }
+
+  getMovementSpeed(ator) {
+    this.ensureTurnProps(ator);
+    if (!ator) return 0;
+    let speed = Math.trunc(Number(ator.movementSpeed) || 0);
+    try {
+      if (window.statStageEngine && typeof window.statStageEngine.obterEstagio === "function") {
+        const st = Number(window.statStageEngine.obterEstagio(ator, "spd")) || 0;
+        if (st >= 3) speed = Math.max(speed, 3);
+        else if (st === 2) speed = Math.max(speed, 2);
+        else if (st === 1) speed = Math.max(speed, 1);
+        else if (st <= -3) speed = Math.min(speed, -3);
+        else if (st === -2) speed = Math.min(speed, -2);
+        else if (st === -1) speed = Math.min(speed, -1);
+      }
+    } catch (_) { /* noop */ }
+    if (speed > 3) speed = 3;
+    if (speed < -6) speed = -6;
+    return speed;
+  }
+
+  canCharacterMoveOnTier(ator, turnTier) {
+    if (!ator) return false;
+    this.ensureTurnProps(ator);
+    if (ator.estaMorrendo || ator.dead) return false;
+    const speed = this.getMovementSpeed(ator);
+    switch (turnTier) {
+      case TurnManager.TurnTier.TIER_0:
+        // Faixa neutra (-1 a +1): o ator age sempre, como Velocidade 0.
+        // Se a Velocidade for -2 ou menor, só age quando o turnWait zerar
+        // (perde rodadas). Se for +2 ou maior, age normalmente e ganha os
+        // tiers superiores extras.
+        if (speed >= -1 && speed <= 1) return true;
+        if (speed >= 2) return true;
+        return (Number(ator.turnWait) || 0) <= 0;
+      case TurnManager.TurnTier.TIER_1_4:
+      case TurnManager.TurnTier.TIER_3_4:
+        return speed === 3;
+      case TurnManager.TurnTier.TIER_1_3:
+      case TurnManager.TurnTier.TIER_2_3:
+        return speed === 2;
+      case TurnManager.TurnTier.TIER_1_2:
+        return speed === 3; // Velocidade +1 agora faz parte da faixa neutra do TIER_0
+      default:
+        return false;
+    }
+  }
+
+  getEligibleTierList(ator) {
+    if (!ator) return [];
+    const tiers = [];
+    for (let tier = TurnManager.TurnTier.TIER_0; tier <= TurnManager.TurnTier.TIER_3_4; tier++) {
+      if (this.canCharacterMoveOnTier(ator, tier)) tiers.push(tier);
+    }
+    return tiers;
+  }
+
+  getTotalTurnSlots(ator) { return this.getEligibleTierList(ator).length; }
+
+  canActorTakeAnotherTurnThisRound(ator) {
+    if (!ator) return false;
+    this.ensureTurnProps(ator);
+    if (ator.estaMorrendo || ator.dead) return false;
+    const acted = Number(ator._turnsActedThisRound) || 0;
+    const slots = this.getTotalTurnSlots(ator);
+    return acted < slots;
+  }
+
+  isEligibleToMove(ator) {
+    if (!ator) return false;
+    this.ensureTurnProps(ator);
+    if (ator.estaMorrendo || ator.dead) return false;
+    if (ator.turnUsed) return false;
+    return this.canCharacterMoveOnTier(ator, this.turnState.currentOrder.turnTier);
+  }
+
+  consumirTurnoAtor(ator, opts = {}) {
+    if (!ator) return;
+    this.ensureTurnProps(ator);
+    const walked = !!opts.walked;
+    const action = opts.action !== false;
+    ator.turnUsed = !!action;
+    if (action) {
+      ator.turnWait = (walked ? -this.getMovementSpeed(ator) : 0) + 1;
+      ator._turnsActedThisRound = (Number(ator._turnsActedThisRound) || 0) + 1;
+    }
+  }
+
+  getFactionOfActor(ator) {
+    if (!ator) return TurnManager.Faction.NONE;
+    if (ator === (window.player)) return TurnManager.Faction.PLAYER;
+    if (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator)) return TurnManager.Faction.FRIEND;
+    if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) return TurnManager.Faction.FOE;
+    if (ator.ehAliado || ator.faction === "friend" || ator.faccao === "friend") return TurnManager.Faction.FRIEND;
+    return TurnManager.Faction.FOE;
+  }
+
+  _collectActorsByFaction(faction) {
+    const player = window.player;
+    if (faction === TurnManager.Faction.PLAYER) return player && !player.estaMorrendo ? [player] : [];
+    if (faction === TurnManager.Faction.FRIEND) return Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+    if (faction === TurnManager.Faction.FOE) return Array.isArray(window.listaInimigos) ? window.listaInimigos.filter(a => a && !a.estaMorrendo) : [];
+    return [];
+  }
+
+  regenerateTurnMap() {
+    const faction = this.turnState.currentOrder.faction;
+    const actors = this._collectActorsByFaction(faction);
+    this.turnState.turnToChar = actors.filter(a => {
+      this.ensureTurnProps(a);
+      if (a.estaMorrendo || a.dead) return false;
+      if (a.turnUsed) return false; // j? agiu neste tier/fac??o
+      if (!this.canActorTakeAnotherTurnThisRound(a)) return false;
+      return this.canCharacterMoveOnTier(a, this.turnState.currentOrder.turnTier);
+    });
+    if (this.turnState.currentOrder.turnIndex >= this.turnState.turnToChar.length) {
+      this.turnState.currentOrder.turnIndex = 0;
+    }
+  }
+
+  getCurrentTurnChar() {
+    const list = this.turnState.turnToChar || [];
+    const idx = this.turnState.currentOrder.turnIndex || 0;
+    if (idx < 0 || idx >= list.length) return null;
+    return list[idx] || null;
+  }
+
+  _resetActorsForRoundStart() {
+    const all = [
+      window.player,
+      ...(Array.isArray(window.listaAliados) ? window.listaAliados : []),
+      ...(Array.isArray(window.listaInimigos) ? window.listaInimigos : [])
+    ].filter(Boolean);
+    const seen = new Set();
+    for (const a of all) {
+      if (seen.has(a)) continue;
+      seen.add(a);
+      this.ensureTurnProps(a);
+      a.turnUsed = false;
+      a._turnsActedThisRound = 0;
+      const speed = this.getMovementSpeed(a);
+      if (speed < 0) a.turnWait = Math.max(0, (Number(a.turnWait) || 0) - 1);
+      else a.turnWait = 0;
+    }
+  }
+
+  resetRound() {
+    this._ensureBootstrapState();
+    this.turnState.currentOrder = { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 };
+    this.turnState.turnToChar = [];
+    this._roundPhase = "idle";
+    this._waitingActor = null;
+    this._waitTicks = 0;
+    this._waitKind = null;
+    this._npcActionStarted = false;
+    this._waitSince = 0;
+    this._resetActorsForRoundStart();
+    this._processTurnStartForFaction();
+    this.regenerateTurnMap();
+    this._syncStateWithCurrentActor();
+  }
+
+  _ensureBootstrapState() {
+    if (!this.turnState || !this.turnState.currentOrder) {
+      this.turnState = { currentOrder: { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 }, turnToChar: [] };
+    }
+  }
+
+  _advanceOrderPastCurrentFactionTier() {
+    const order = this.turnState.currentOrder;
+    if (order.faction === TurnManager.Faction.PLAYER) { order.faction = TurnManager.Faction.FRIEND; order.turnIndex = 0; return "faction"; }
+    if (order.faction === TurnManager.Faction.FRIEND) { order.faction = TurnManager.Faction.FOE; order.turnIndex = 0; return "faction"; }
+    if (order.faction === TurnManager.Faction.FOE) {
+      if (order.turnTier < TurnManager.TurnTier.TIER_3_4) { order.turnTier += 1; order.faction = TurnManager.Faction.PLAYER; order.turnIndex = 0; return "tier"; }
+      return "round_end";
+    }
+    order.faction = TurnManager.Faction.PLAYER; order.turnIndex = 0; return "faction";
+  }
+
+  _processTurnStartForFaction() {
+    const faction = this.turnState.currentOrder.faction;
+    const tier = this.turnState.currentOrder.turnTier;
+    const actors = this._collectActorsByFaction(faction).filter(a => this.canCharacterMoveOnTier(a, tier) && this.canActorTakeAnotherTurnThisRound(a));
+    for (const a of actors) { this.ensureTurnProps(a); a.turnUsed = false; }
+  }
+
+  _finishActorTurn(ator, opts = {}) {
+    if (!ator) return;
+    this.consumirTurnoAtor(ator, opts);
+    // N?o incrementa ?ndice: regenerateTurnMap remove atores com turnUsed/ineleg?veis,
+    // ent?o o pr?ximo ator da mesma fac??o/tier ocupa a mesma posi??o.
+  }
+
+  moveToUsableTurn(maxSteps = 512) {
+    this._ensureBootstrap();
+    if (!this._jogoPronto()) {
+      this._roundPhase = "idle";
+      this.turnState.turnToChar = [];
+      return null;
+    }
+    let steps = 0;
+    while (steps++ < maxSteps) {
+      if (window.heroiHP <= 0) { this.mudarEstado("AGUARDANDO_PLAYER", "Her?i derrotado"); return null; }
+      this.regenerateTurnMap();
+      const list = this.turnState.turnToChar || [];
+      if (list.length === 0) {
+        const adv = this._advanceOrderPastCurrentFactionTier();
+        if (adv === "round_end") {
+          const acionouAuto = this._finalizarRodadaInterna();
+          if (acionouAuto) return null;
+          continue;
+        }
+        this._processTurnStartForFaction();
+        continue;
+      }
+
+      while (this.turnState.currentOrder.turnIndex < list.length) {
+        const ator = list[this.turnState.currentOrder.turnIndex];
+        if (ator && !ator.estaMorrendo && this.canCharacterMoveOnTier(ator, this.turnState.currentOrder.turnTier) && this.canActorTakeAnotherTurnThisRound(ator)) {
+          this._syncStateWithCurrentActor(ator);
+          return ator;
+        }
+        this.turnState.currentOrder.turnIndex++;
+      }
+
+      this.turnState.currentOrder.turnIndex = 0;
+      const adv = this._advanceOrderPastCurrentFactionTier();
+      if (adv === "round_end") {
+        const acionouAuto = this._finalizarRodadaInterna();
+        if (acionouAuto) return null;
+      } else {
+        this._processTurnStartForFaction();
+      }
+    }
+    return null;
+  }
+
+  _syncStateWithCurrentActor(ator = this.getCurrentTurnChar()) {
+    if (!ator) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", "Sem ator eleg?vel"); return; }
+    const faction = this.getFactionOfActor(ator);
+    if (faction === TurnManager.Faction.PLAYER) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", `${ator.nome || "Player"} pronto`); }
+    else if (faction === TurnManager.Faction.FRIEND) this.mudarEstado("EXECUTANDO_ALIADOS", `${ator.nome || "Aliado"} agindo`);
+    else this.mudarEstado("EXECUTANDO_INIMIGOS", `${ator.nome || "Inimigo"} agindo`);
+  }
+
+  registrarAcaoJogador(atacou, opts = {}) {
+    this._ensureBootstrap();
+    const current = this.getCurrentTurnChar();
+    const player = window.player;
+    const playerTurn = current === player || this.estadoAtual === "AGUARDANDO_PLAYER" || this.estadoAtual === "EXECUTANDO_PLAYER";
+    if (!player || !playerTurn) return;
+
+    const actionConsumes = (opts && Object.prototype.hasOwnProperty.call(opts, "action"))
+      ? !!opts.action
+      : (!!atacou || !!(opts && (opts.walked || opts.move || opts.wait || opts.blocked)));
+
+    if (current !== player) {
+      this.regenerateTurnMap();
+      const idx = (this.turnState.turnToChar || []).indexOf(player);
+      if (idx >= 0) this.turnState.currentOrder.turnIndex = idx;
+    }
+
+    if (!atacou) {
+      this._waitingActor = player; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
+      this.mudarEstado("EXECUTANDO_PLAYER", `${player.nome || "Player"}${opts && opts.walked ? " (movimento)" : " (espera)"}`);
+      this._finishActorTurn(player, { action: actionConsumes, walked: !!opts.walked });
+      if (opts && (opts.walked || opts.move)) this._monitorPlayerMove();
+      else setTimeout(() => this._afterPlayerActionResolved(), 0);
+      return;
+    }
+
+    this._waitingActor = player; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
+    if (window.player) window.player.animacaoConcluida = false;
+    this.mudarEstado("EXECUTANDO_PLAYER", player.nome || "Player");
+    this._finishActorTurn(player, { action: actionConsumes, walked: !!opts.walked });
+    this._monitorPlayerAction();
+  }
+
+  _monitorPlayerMove() {
+    const self = this;
+    function step() {
+      const p = window.player;
+      self._waitTicks++;
+      if (!p) { self._afterPlayerActionResolved(); return; }
+      const andando = !!p.estaAndando;
+      const distPx = Math.abs((p.pixelX || 0) - (p.destinoPixelX || 0)) + Math.abs((p.pixelY || 0) - (p.destinoPixelY || 0));
+      if (!andando && distPx <= 1.5) { setTimeout(() => self._afterPlayerActionResolved(), self._podeAvancoRapidoGlobal() ? 0 : 40); return; }
+      if (self._waitTicks > 240) { p.pixelX = p.destinoPixelX; p.pixelY = p.destinoPixelY; p.estaAndando = false; self._afterPlayerActionResolved(); return; }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  _monitorPlayerAction() {
+    const self = this;
+    function step() {
+      self._waitTicks++;
+      if (self._waitTicks < 6) { requestAnimationFrame(step); return; }
+      const p = window.player;
+      const playerLivre = !p || p.animacaoConcluida || p.acaoAtual === "Idle" || !p.travadoNoAtaque;
+      const alvo = p ? p.alvoParaDarDano : null;
+      const alvoEmHurt = alvo && (alvo.acaoAtual === "Hurt" || alvo.acaoAtual === "Pain") && !alvo.animacaoConcluida && !alvo.estaMorrendo;
+      if (playerLivre && !alvoEmHurt) setTimeout(() => self._afterPlayerActionResolved(), self._podeAvancoRapidoGlobal() ? 0 : 120);
+      else requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  _afterPlayerActionResolved() {
+    this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._waitSince = 0;
+    setTimeout(() => this.processNext(), 0);
+  }
+
+  _actorCanActNow(ator) {
+    if (!ator || ator.estaMorrendo) return false;
+    if (window.statusEngine && typeof window.statusEngine.podeAgir === "function") {
+      const res = window.statusEngine.podeAgir(ator, { silencioso: false });
+      if (!res || res.pode === false) return false;
+    }
+    return true;
+  }
+
+  _startNpcAction(ator) {
+    this.ensureTurnProps(ator);
+    this._waitingActor = ator; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = Date.now();
+
+    if (ator.dummyRestoreInfinito) {
+      const motor = window.skillLogicEngine || window.skillLogic;
+      if (motor && typeof motor.calcularEExecutarAtaque === 'function') {
+        try { motor.calcularEExecutarAtaque(105, ator, ator); } catch (_) {}
+      }
+      this._waitKind = "npc_action";
+      this._finishActorTurn(ator, { action: true, walked: false });
+      this._monitorNpcCompletion(ator, { action: true, moved: false });
+      return;
+    }
+
+    if (!this._actorCanActNow(ator)) {
+      this._finishActorTurn(ator, { action: true, walked: false, blocked: true });
+      setTimeout(() => this.processNext(), this._podeAvancoRapidoGlobal() ? 0 : 80);
+      return;
+    }
+
+    const faction = this.getFactionOfActor(ator);
+    let acted = false, moved = false;
+    try {
+      if (faction === TurnManager.Faction.FOE) {
+        const before = { x: ator.gridX, y: ator.gridY };
+        if (window.aiInimigo && typeof window.aiInimigo.processarIAInimigo === "function") window.aiInimigo.processarIAInimigo(ator);
+        moved = !!ator.estaAndando || ator.gridX !== before.x || ator.gridY !== before.y;
+        acted = true;
+        if (!ator.travadoNoAtaque && !ator.estaAndando) {
+          const heroi = window.player;
+          if (heroi && !heroi.estaMorrendo) {
+            const dx = Math.abs(heroi.gridX - ator.gridX), dy = Math.abs(heroi.gridY - ator.gridY);
+            if (dx <= 1 && dy <= 1) {
+              this._performNpcMeleeAttack(ator, heroi);
+              this._waitKind = "npc_action";
+              this._finishActorTurn(ator, { action: true, walked: false });
+              this._monitorNpcCompletion(ator, { action: true, moved: false });
+              return;
+            }
+          }
+        }
+      } else if (faction === TurnManager.Faction.FRIEND) {
+        const heroi = window.player;
+        if (heroi && window.aiInimigo && typeof window.aiInimigo.calcularProximoPasso === "function") {
+          const dist = Math.max(Math.abs(heroi.gridX - ator.gridX), Math.abs(heroi.gridY - ator.gridY));
+          if (dist > 2) {
+            const passo = window.aiInimigo.calcularProximoPasso(ator, heroi, 0);
+            if (passo && window.dungeon?.verificarChaoCaminhavel(passo.x, passo.y, ator)) {
+              ator.atualizarDirecaoOlhar?.(passo.dx, passo.dy);
+              ator.definirDestinoGrid?.(passo.x, passo.y);
+              moved = !!ator.estaAndando;
+            }
+          }
+        }
+        acted = true;
+      } else {
+        acted = true;
+      }
+    } catch (e) {
+      this._log(` <span style="color:#f88;">[TURNO] Erro NPC ${ator?.nome || "?"}: ${e?.message || e}</span>`);
+      acted = true;
+    }
+
+    this._waitKind = moved ? "npc_move" : "npc_action";
+    this._finishActorTurn(ator, { action: !!acted, walked: !!moved });
+    this._monitorNpcCompletion(ator, { action: !!acted, moved: !!moved });
+  }
+
+  _performNpcMeleeAttack(inimigo, alvo) {
+    if (!inimigo || !alvo || inimigo.estaMorrendo || alvo.estaMorrendo) return;
+    let direcaoX = Math.sign(alvo.gridX - inimigo.gridX), direcaoY = Math.sign(alvo.gridY - inimigo.gridY);
+    if (typeof inimigo.atualizarDirecaoOlhar === "function") inimigo.atualizarDirecaoOlhar(direcaoX, direcaoY);
+    inimigo.animacaoConcluida = false; inimigo.coluna = 0; inimigo.contadorDuracaoFrame = 0;
+    if (typeof window !== "undefined") window.ultimoMultiplicadorCombate = 1.0;
+    if (typeof window !== "undefined") window.ultimoCriticoCombate = false;
+    let danoInimigo = 5;
+    if (window.combate && alvo) {
+      const tiposLider = Array.isArray(alvo.tiposElementais) ? alvo.tiposElementais : [alvo.tipoElemental || "NORMAL"];
+      const multInimigo = window.combate.calcularDanoFinal({
+        nivelAtacante: inimigo.nivel || 1, nivelDefensor: alvo.nivel || 1, poderMagia: 40, tipoAtaque: "NORMAL", categoriaAtaque: 1,
+        queimado: inimigo.statusAtual === "burn", tipo1Alvo: (tiposLider[0] || "NORMAL"), tipo2Alvo: (tiposLider[1] || "NENHUM"),
+        atkFisicoUsuario: inimigo.atkFisicoUsuario, defFisicaAlvo: alvo.defFisicaAlvo,
+        estagioAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(inimigo, 'atk') : 0,
+        estagioSpAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(inimigo, 'spAtk') : 0,
+        estagioDef: window.statStageEngine ? window.statStageEngine.obterEstagio(alvo, 'def') : 0,
+        estagioSpDef: window.statStageEngine ? window.statStageEngine.obterEstagio(alvo, 'spDef') : 0
+      });
+      danoInimigo = Math.max(1, multInimigo.valorDano);
+      window.ultimoMultiplicadorCombate = multInimigo.multiplicador;
+    }
+    if (typeof inimigo.dispararAtaque === "function") inimigo.dispararAtaque(alvo, danoInimigo);
+    if (inimigo && inimigo.tipoElemental === "VENENOSO" && Math.random() < 0.3) {
+      if (window.statusEngine) window.statusEngine.aplicarStatus(alvo, "poison", { silencioso: alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic" });
+      else if (alvo && typeof alvo.aplicarStatus === "function") alvo.aplicarStatus("poison");
+    }
+  }
+
+  _monitorNpcCompletion(ator, info = {}) {
+    const self = this;
+    const moved = !!info.moved;
+    const semPerto = this._semInimigosPorPerto();
+    const rapidoGlobal = this._podeAvancoRapidoGlobal();
+    const relevante = semPerto ? false : this._npcEhRelevanteVisualmente(ator, { action: !moved });
+
+    function delayNext() {
+      if (semPerto || (rapidoGlobal && !relevante)) return 0;
+      if (moved) return relevante ? 60 : 0;
+      return relevante ? 90 : 0;
+    }
+    function done() {
+      self._waitingActor = null; self._waitKind = null; self._waitTicks = 0; self._npcActionStarted = false; self._waitSince = 0;
+      const d = delayNext();
+      // sempre deferir para evitar reentr?ncia em processNext (_processing guard)
+      setTimeout(() => self.processNext(), d > 0 ? d : 0);
+    }
+
+    // Sem inimigos por perto ou contexto totalmente r?pido/distante: resolve imediatamente
+    if (semPerto || (rapidoGlobal && !relevante)) {
+      if (moved) this._snapMovimentoAtor(ator);
+      done();
+      return;
+    }
+
+    // Fora de foco: n?o desperdi?ar tempo
+    if (moved && !relevante) {
+      this._snapMovimentoAtor(ator);
+      done();
+      return;
+    }
+    if (!moved && !relevante && !ator?.travadoNoAtaque && ator?.acaoAtual !== "Attack") {
+      done();
+      return;
+    }
+
+    let finished = false;
+    const safeDone = () => { if (finished) return; finished = true; done(); };
+    const hardTimeout = setTimeout(() => {
+      if (moved) self._snapMovimentoAtor(ator);
+      safeDone();
+    }, relevante ? 1200 : 300);
+
+    function step() {
+      if (finished) return;
+      if (!ator || ator.estaMorrendo) { clearTimeout(hardTimeout); safeDone(); return; }
+      self._waitTicks++;
+
+      const player = window.player;
+      const playerEmHurt = player && (player.acaoAtual === "Hurt" || player.acaoAtual === "Pain") && !player.animacaoConcluida && window.heroiHP > 0;
+
+      if (moved) {
+        const andando = !!ator.estaAndando;
+        const distPx = Math.abs((ator.pixelX || 0) - (ator.destinoPixelX || 0)) + Math.abs((ator.pixelY || 0) - (ator.destinoPixelY || 0));
+        if (!andando && distPx <= 1.5) { clearTimeout(hardTimeout); safeDone(); return; }
+        // acelera se sair de relev?ncia ou se estiver em modo r?pido sem risco visual
+        if ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 20)) {
+          self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
+        }
+        if (self._waitTicks > 180) { self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return; }
+        requestAnimationFrame(step); return;
+      }
+
+      if (ator.travadoNoAtaque || ator.acaoAtual === "Attack") self._npcActionStarted = true;
+      const atacanteLivre = (self._npcActionStarted && (ator.animacaoConcluida || ator.acaoAtual === "Idle"))
+        || (!ator.travadoNoAtaque && (ator.acaoAtual === "Idle" || ator.acaoAtual === "Walk" || ator.acaoAtual === undefined || ator.acaoAtual === null) && self._waitTicks > 4);
+
+      // Se o player n?o est? sofrendo hit, mesmo a??es "relevantes" n?o devem segurar o loop por muito tempo fora de combate direto
+      if (atacanteLivre && !playerEmHurt) { clearTimeout(hardTimeout); safeDone(); return; }
+      if (!playerEmHurt && self._podeAvancoRapidoGlobal() && self._waitTicks > 30) { clearTimeout(hardTimeout); safeDone(); return; }
+      if (self._waitTicks > (relevante ? 240 : 120)) { clearTimeout(hardTimeout); safeDone(); return; }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  processNext() {
+    if (this._processing) return;
+    this._processing = true;
+    try {
+      this._ensureBootstrap();
+      if (!this._garantirInicioSePronto()) {
+        this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
+        this._roundPhase = "idle";
+        this.mudarEstado("AGUARDANDO_PLAYER", "Aguardando in?cio do jogo");
+        return;
+      }
+      if (this._waitingActor) {
+        const w = this._waitingActor;
+        const waitedMs = this._waitSince ? (Date.now() - this._waitSince) : 0;
+        const player = window.player;
+        const playerEmHurt = player && (player.acaoAtual === "Hurt" || player.acaoAtual === "Pain") && !player.animacaoConcluida && window.heroiHP > 0;
+        if (w !== player && (this._semInimigosPorPerto() || waitedMs > 1500)) {
+          if (w && w.estaAndando) this._snapMovimentoAtor(w);
+          this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
+        } else if (w === player && waitedMs > 5000 && !playerEmHurt) {
+          this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
+        } else {
+          return;
+        }
+      }
+      const ator = this.moveToUsableTurn();
+      if (!ator) return;
+      const faction = this.getFactionOfActor(ator);
+      if (faction === TurnManager.Faction.PLAYER) { this._syncStateWithCurrentActor(ator); return; }
+      this._syncStateWithCurrentActor(ator);
+      this._startNpcAction(ator);
+    } finally {
+      this._processing = false;
+    }
+  }
+
+  iniciarTurnoInimigos() { this.processNext(); }
+  executarProximoAtaqueInimigo() { this.processNext(); }
+
+  _finalizarRodadaInterna() {
+    this._roundPhase = "map_turn_end";
+
+    if (window.statusEngine && typeof window.statusEngine.tickFimDaRodada === "function") {
+      const alvos = [window.player, ...(window.listaInimigos || []), ...(window.listaAliados || [])];
+      const seen = new Set();
+      for (const ator of alvos) {
+        if (!ator || seen.has(ator) || ator.estaMorrendo) continue;
+        seen.add(ator);
+        this.ensureTurnProps(ator);
+        window.statusEngine.tickFimDaRodada(ator);
+        if (window.mapStatus && typeof window.mapStatus.tickAlvo === "function") window.mapStatus.tickAlvo(ator);
+        if (window.statStageEngine && typeof window.statStageEngine.tickVelocidade === "function") {
+          // mod_speed.json canônico: CountDownState 20 — o estágio de Velocidade dura 20 turnos de mapa
+          try { window.statStageEngine.tickVelocidade(ator); } catch (_) { /* silencioso */ }
+        }
+        if (window.REPEAT_HIT && ator._ultimaSkillRepetida != null && !ator._usouSkillNestaRodada) {
+          const cfg = window.REPEAT_HIT[Number(ator._ultimaSkillRepetida)];
+          if (cfg && cfg.everyTurn) { ator._repeticaoSkill = 0; ator._ultimaSkillRepetida = null; }
+        }
+        ator._usouSkillNestaRodada = false;
+      }
+    }
+
+    if (window.regen && typeof window.regen.aplicarRegeneracaoRodada === "function") window.regen.aplicarRegeneracaoRodada();
+    if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+    if (window.respawnInimigos && typeof window.respawnInimigos.verificarReposicao === "function") window.respawnInimigos.verificarReposicao(this.numeroRodada);
+
+    this.numeroRodada++;
+    this.resetRound();
+    this._roundPhase = "idle";
+    this.mudarEstado("AGUARDANDO_PLAYER", "A??o do jogador liberada");
+
+    const heroiPend = window.player;
+    if (heroiPend && Number.isFinite(heroiPend.acaoChargePendente) && !heroiPend.estaMorrendo) {
+      const pendId = heroiPend.acaoChargePendente;
+      heroiPend.acaoChargePendente = null;
+      const motor = window.skillLogicEngine || window.skillLogic;
+      if (motor && typeof motor.calcularEExecutarAtaque === "function") {
+        let alvoReal = null;
+        if (typeof window.alvoNaVisaoDoOlhar === "function") alvoReal = window.alvoNaVisaoDoOlhar(heroiPend);
+        if (!alvoReal && Array.isArray(window.listaInimigos)) alvoReal = window.listaInimigos.find(e => e && !e.estaMorrendo) || null;
+        motor.calcularEExecutarAtaque(pendId, heroiPend, alvoReal, { pularCustoPP: true });
+        this.registrarAcaoJogador(true, { autoCharge: true });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  processMapTurnEnd() { this.finalizarRodadaCompleta(); }
+
+  finalizarRodadaCompleta() {
+    const acionouAuto = this._finalizarRodadaInterna();
+    if (!acionouAuto) this.processNext();
+  }
+}
+
+window.turnos = new TurnManager();
+setTimeout(() => {
+  try { window.turnos?._ensureBootstrap?.(); window.turnos?.processNext?.(); } catch (_) {}
+}, 0);
+setInterval(() => {
+  try {
+    const tm = window.turnos;
+    if (!tm) return;
+    if (!tm._jogoPronto || !tm._jogoPronto()) return;
+    if (!tm._waitingActor) return;
+    const waitedMs = tm._waitSince ? (Date.now() - tm._waitSince) : 0;
+    if (waitedMs < 1200) return;
+    const player = window.player;
+    if (tm._waitingActor !== player) {
+      if (tm._waitingActor.estaAndando) tm._snapMovimentoAtor(tm._waitingActor);
+      tm._waitingActor = null; tm._waitKind = null; tm._waitTicks = 0; tm._npcActionStarted = false; tm._waitSince = 0;
+      tm.processNext();
+    } else if (waitedMs > 6000) {
+      tm._waitingActor = null; tm._waitKind = null; tm._waitTicks = 0; tm._npcActionStarted = false; tm._waitSince = 0;
+      tm.processNext();
+    }
+  } catch (_) {}
+}, 500);
+// Se o jogo iniciar depois, garante que o sistema de turnos comece sem precisar de a??o pr?via
+setInterval(() => {
+  try {
+    const tm = window.turnos;
+    if (!tm || !tm._jogoPronto || !tm._jogoPronto()) return;
+    if (!tm._turnosIniciados) { tm.processNext(); return; }
+    if (!tm._waitingActor && !tm._processing && tm.estadoAtual === "AGUARDANDO_PLAYER") {
+      // sem for?ar spam; processNext ? idempotente quando j? est? no turno do jogador
+      // mas se por algum motivo a fila n?o estiver pronta, processa
+      const atual = tm.getCurrentTurnChar ? tm.getCurrentTurnChar() : null;
+      if (!atual) tm.processNext();
+    }
+  } catch (_) {}
+}, 300);

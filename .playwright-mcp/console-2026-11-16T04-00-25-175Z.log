@@ -1,0 +1,8 @@
+[      37ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://127.0.0.1:8772/src/combat/attackArea.js?v=20261116_fase3:231
+[      37ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://127.0.0.1:8772/src/world/mapStatus.js?v=20261114_redex?v=20261112_mapstatus:31
+[      38ms] [LOG]  [STATUS] Motor de status can�nico PMDO inicializado (6 b�sicos). @ http://127.0.0.1:8772/src/combat/statusEngine.js?v=20261115_barriers2:167
+[      39ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3, spd expira em 20 turnos). @ http://127.0.0.1:8772/src/combat/statStages.js?v=20261115_spd20:41
+[      39ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://127.0.0.1:8772/src/combat/skillEffects.js?v=20261115_sp_spit2:4
+[      40ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://127.0.0.1:8772/src/combat/regen.js?v=20261114_redex:15
+[      68ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://127.0.0.1:8772/src/combat/SkillLogic.js?v=20261116_fase5c:82
+[     165ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://127.0.0.1:8772/src/debug/dev.js?v=20261115_alignmask:4

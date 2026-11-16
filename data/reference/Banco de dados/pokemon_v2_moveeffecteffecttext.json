@@ -1,0 +1,2900 @@
+[
+    {
+        "id": 1,
+        "effect": "Inflicts regular damage.",
+        "short_effect": "Inflicts regular damage with no additional effect.",
+        "language_id": 9,
+        "move_effect_id": 1
+    },
+    {
+        "id": 2,
+        "effect": "Puts the target to sleep.",
+        "short_effect": "Puts the target to sleep.",
+        "language_id": 9,
+        "move_effect_id": 2
+    },
+    {
+        "id": 3,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to poison the target.",
+        "short_effect": "Has a $effect_chance% chance to poison the target.",
+        "language_id": 9,
+        "move_effect_id": 3
+    },
+    {
+        "id": 4,
+        "effect": "Inflicts regular damage.  Drains half the damage inflicted to heal the user.",
+        "short_effect": "Drains half the damage inflicted to heal the user.",
+        "language_id": 9,
+        "move_effect_id": 4
+    },
+    {
+        "id": 5,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to burn the target.",
+        "short_effect": "Has a $effect_chance% chance to burn the target.",
+        "language_id": 9,
+        "move_effect_id": 5
+    },
+    {
+        "id": 6,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to freeze the target.",
+        "short_effect": "Has a $effect_chance% chance to freeze the target.",
+        "language_id": 9,
+        "move_effect_id": 6
+    },
+    {
+        "id": 7,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to paralyze the target.",
+        "short_effect": "Has a $effect_chance% chance to paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 7
+    },
+    {
+        "id": 8,
+        "effect": "User faints, even if the attack fails or misses.  Inflicts regular damage.",
+        "short_effect": "User faints.",
+        "language_id": 9,
+        "move_effect_id": 8
+    },
+    {
+        "id": 9,
+        "effect": "Fails if not used on a sleeping Pokémon.  Inflicts regular damage.  Drains half the damage inflicted to heal the user.",
+        "short_effect": "Only works on sleeping Pokémon.  Drains half the damage inflicted to heal the user.",
+        "language_id": 9,
+        "move_effect_id": 9
+    },
+    {
+        "id": 10,
+        "effect": "Uses the last move targeted at the user by a Pokémon still on the field.  A move counts as targeting the user even if it hit multiple Pokémon, as long as the user was one of them; however, moves targeting the field itself do not count.  If the user has not been targeted by an appropriate move since entering the field, or if no Pokémon that targeted the user remains on the field, this move will fail.\n\nMoves that failed, missed, had no effect, or were blocked are still copied.\n\nAssist moves, time-delayed moves, “meta” moves that operate on other moves/Pokémon/abilities, and some other special moves cannot be copied and are ignored; if the last move to hit the user was such a move, the previous move will be used instead.  The full list of ignored moves is: acid armor, acupressure, after you, agility, ally switch, amnesia, aqua ring, aromatherapy, aromatic mist, assist, autotomize, barrier, baton pass, belch, belly drum, bide, bulk up, calm mind, camouflage, celebrate, charge, coil, conversion, conversion 2, copycat, cosmic power, cotton guard, counter, crafty shield, curse, defend order, defense curl, destiny bond, detect, doom desire, double team, dragon dance, electric terrain, endure, final gambit, flower shield, focus energy, focus punch, follow me, future sight, geomancy, grassy terrain, gravity, growth, grudge, guard split, hail, happy hour, harden, haze, heal bell, heal order, heal pulse, healing wish, helping hand, hold hands, hone claws, howl, imprison, ingrain, ion deluge, iron defense, kings shield, light screen, lucky chant, lunar dance, magic coat, magnet rise, magnetic flux, mat block, me first, meditate, metronome, milk drink, mimic, minimize, mirror coat, mirror move, mist, misty terrain, moonlight, morning sun, mud sport, nasty plot, nature power, perish song, power split, power trick, protect, psych up, quick guard, quiver dance, rage powder, rain dance, recover, recycle, reflect, reflect type, refresh, rest, rock polish, role play, roost, rototiller, safeguard, sandstorm, shadow blast, shadow bolt, shadow half, shadow rush, shadow shed, shadow sky, shadow storm, shadow wave, sharpen, shell smash, shift gear, sketch, slack off, sleep talk, snatch, soft boiled, spikes, spiky shield, spit up, splash, stealth rock, sticky web, stockpile, struggle, substitute, sunny day, swallow, swords dance, synthesis, tail glow, tailwind, teleport, toxic spikes, transform, water sport, wide guard, wish, withdraw and work up.\n\nThis move cannot be selected by assist, metronome, or sleep talk, nor forced by encore.",
+        "short_effect": "Uses the target's last used move.",
+        "language_id": 9,
+        "move_effect_id": 10
+    },
+    {
+        "id": 11,
+        "effect": "Raises the user's Attack by one stage.",
+        "short_effect": "Raises the user's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 11
+    },
+    {
+        "id": 12,
+        "effect": "Raises the user's Defense by one stage.",
+        "short_effect": "Raises the user's Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 12
+    },
+    {
+        "id": 13,
+        "effect": "Raises the user's Special Attack by one stage.",
+        "short_effect": "Raises the user's Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 14
+    },
+    {
+        "id": 14,
+        "effect": "Raises the user's evasion by one stage.",
+        "short_effect": "Raises the user's evasion by one stage.",
+        "language_id": 9,
+        "move_effect_id": 17
+    },
+    {
+        "id": 15,
+        "effect": "Inflicts regular damage.  Ignores accuracy and evasion modifiers.",
+        "short_effect": "Never misses.",
+        "language_id": 9,
+        "move_effect_id": 18
+    },
+    {
+        "id": 16,
+        "effect": "Lowers the target's Attack by one stage.",
+        "short_effect": "Lowers the target's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 19
+    },
+    {
+        "id": 17,
+        "effect": "Lowers the target's Defense by one stage.",
+        "short_effect": "Lowers the target's Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 20
+    },
+    {
+        "id": 18,
+        "effect": "Lowers the target's Speed by one stage.",
+        "short_effect": "Lowers the target's Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 21
+    },
+    {
+        "id": 19,
+        "effect": "Lowers the target's accuracy by one stage.",
+        "short_effect": "Lowers the target's accuracy by one stage.",
+        "language_id": 9,
+        "move_effect_id": 24
+    },
+    {
+        "id": 20,
+        "effect": "Lowers the target's evasion by one stage.",
+        "short_effect": "Lowers the target's evasion by one stage.",
+        "language_id": 9,
+        "move_effect_id": 25
+    },
+    {
+        "id": 21,
+        "effect": "Removes stat, accuracy, and evasion modifiers from every Pokémon on the field.\n\nThis does not count as a stat reduction for the purposes of clear body or white smoke.",
+        "short_effect": "Resets all Pokémon's stats, accuracy, and evasion.",
+        "language_id": 9,
+        "move_effect_id": 26
+    },
+    {
+        "id": 22,
+        "effect": "User waits for two turns.  On the second turn, the user inflicts twice the damage it accumulated on the last Pokémon to hit it.  Damage inflicted is typeless.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User waits for two turns, then hits back for twice the damage it took.",
+        "language_id": 9,
+        "move_effect_id": 27
+    },
+    {
+        "id": 23,
+        "effect": "Inflicts regular damage.  User is forced to attack with this move for 2–3 turns,selected at random.  After the last hit, the user becomes confused.\n\nsafeguard does not protect against the confusion from this move.",
+        "short_effect": "Hits every turn for 2-3 turns, then confuses the user.",
+        "language_id": 9,
+        "move_effect_id": 28
+    },
+    {
+        "id": 24,
+        "effect": "Switches the target out for another of its trainer's Pokémon selected at random.  Wild battles end immediately.\n\nDoesn't affect Pokémon with suction cups or under the effect of ingrain.",
+        "short_effect": "Immediately ends wild battles.  Forces trainers to switch Pokémon.",
+        "language_id": 9,
+        "move_effect_id": 29
+    },
+    {
+        "id": 25,
+        "effect": "Inflicts regular damage.  Hits 2–5 times in one turn.\n\nHas a 3/8 chance each to hit 2 or 3 times, and a 1/8 chance each to hit 4 or 5 times.  Averages to 3 hits per use.",
+        "short_effect": "Hits 2-5 times in one turn.",
+        "language_id": 9,
+        "move_effect_id": 30
+    },
+    {
+        "id": 26,
+        "effect": "User's type changes to the type of one of its moves, selected at random.  hidden power and weather ball are treated as normal.  Only moves with a different type are eligible, and curse is never eligible.  If the user has no suitable moves, this move will fail.",
+        "short_effect": "User's type changes to the type of one of its moves at random.",
+        "language_id": 9,
+        "move_effect_id": 31
+    },
+    {
+        "id": 27,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to make the target flinch.",
+        "short_effect": "Has a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 32
+    },
+    {
+        "id": 28,
+        "effect": "Heals the user for half its max HP.",
+        "short_effect": "Heals the user by half its max HP.",
+        "language_id": 9,
+        "move_effect_id": 33
+    },
+    {
+        "id": 29,
+        "effect": "Badly poisons the target.  Never misses when used by a poison-type Pokémon.",
+        "short_effect": "Badly poisons the target, inflicting more damage every turn.",
+        "language_id": 9,
+        "move_effect_id": 34
+    },
+    {
+        "id": 30,
+        "effect": "Inflicts regular damage.  After the battle ends, the winner receives five times the user's level in extra money for each time this move was used.",
+        "short_effect": "Scatters money on the ground worth five times the user's level.",
+        "language_id": 9,
+        "move_effect_id": 35
+    },
+    {
+        "id": 31,
+        "effect": "Erects a barrier around the user's side of the field that reduces damage from special attacks by half for five turns.  In double battles, the reduction is 1/3.  Critical hits are not affected by the barrier.\n\nIf the user is holding light clay, the barrier lasts for eight turns.\n\nbrick break or defog used by an opponent will destroy the barrier.",
+        "short_effect": "Reduces damage from special attacks by 50% for five turns.",
+        "language_id": 9,
+        "move_effect_id": 36
+    },
+    {
+        "id": 32,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to burn, freeze, or paralyze the target.  One of these effects is selected at random; they do not each have independent chances to occur.",
+        "short_effect": "Has a $effect_chance% chance to burn, freeze, or paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 37
+    },
+    {
+        "id": 33,
+        "effect": "User falls to sleep and immediately regains all its HP.  If the user has another major status effect, sleep will replace it.  The user will always wake up after two turns, or one turn with early bird.\n\nThis move fails if the Pokémon cannot fall asleep due to uproar, insomnia, or vital spirit.  It also fails if the Pokémon is at full health or is already asleep.",
+        "short_effect": "User sleeps for two turns, completely healing itself.",
+        "language_id": 9,
+        "move_effect_id": 38
+    },
+    {
+        "id": 34,
+        "effect": "Inflicts damage equal to the target's max HP.  Ignores accuracy and evasion modifiers.  This move's accuracy is 30% plus 1% for each level the user is higher than the target.  If the user is a lower level than the target, this move will fail.\n\nBecause this move inflicts a specific and finite amount of damage, endure still prevents the target from fainting.\n\nThe effects of lock on, mind reader, and no guard still apply, as long as the user is equal or higher level than the target.  However, they will not give this move a chance to break through detect or protect.",
+        "short_effect": "Causes a one-hit KO.",
+        "language_id": 9,
+        "move_effect_id": 39
+    },
+    {
+        "id": 35,
+        "effect": "Inflicts regular damage.  User's critical hit rate is one level higher when using this move.  User charges for one turn before attacking.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "Requires a turn to charge before attacking.",
+        "language_id": 9,
+        "move_effect_id": 40
+    },
+    {
+        "id": 36,
+        "effect": "Inflicts typeless damage equal to half the target's remaining HP.",
+        "short_effect": "Inflicts damage equal to half the target's HP.",
+        "language_id": 9,
+        "move_effect_id": 41
+    },
+    {
+        "id": 37,
+        "effect": "Inflicts exactly 40 damage.",
+        "short_effect": "Inflicts 40 points of damage.",
+        "language_id": 9,
+        "move_effect_id": 42
+    },
+    {
+        "id": 38,
+        "effect": "Inflicts regular damage.  For the next 2–5 turns, the target cannot leave the field and is damaged for 1/16 its max HP at the end of each turn.  The user continues to use other moves during this time.  If the user leaves the field, this effect ends.\n\nHas a 3/8 chance each to hit 2 or 3 times, and a 1/8 chance each to hit 4 or 5 times.  Averages to 3 hits per use.\n\nrapid spin cancels this effect.",
+        "short_effect": "Prevents the target from fleeing and inflicts damage for 2-5 turns.",
+        "language_id": 9,
+        "move_effect_id": 43
+    },
+    {
+        "id": 39,
+        "effect": "Inflicts regular damage.  User's critical hit rate is one level higher when using this move.",
+        "short_effect": "Has an increased chance for a critical hit.",
+        "language_id": 9,
+        "move_effect_id": 44
+    },
+    {
+        "id": 40,
+        "effect": "Inflicts regular damage.  Hits twice in one turn.",
+        "short_effect": "Hits twice in one turn.",
+        "language_id": 9,
+        "move_effect_id": 45
+    },
+    {
+        "id": 41,
+        "effect": "Inflicts regular damage. If this move misses, is blocked by protect or detect, or has no effect, the user takes damage equal to half of its max HP rounded down.\n\nThis move cannot be used while gravity is in effect.",
+        "short_effect": "If the user misses, it takes half the damage it would have inflicted in recoil.",
+        "language_id": 9,
+        "move_effect_id": 46
+    },
+    {
+        "id": 42,
+        "effect": "Pokémon on the user's side of the field are immune to stat-lowering effects for five turns.\n\nguard swap, heart swap, and power swap may still be used.\n\ndefog used by an opponent will end this effect.",
+        "short_effect": "Protects the user's stats from being changed by enemy moves.",
+        "language_id": 9,
+        "move_effect_id": 47
+    },
+    {
+        "id": 43,
+        "effect": "User's critical hit rate is two levels higher until it leaves the field.  If the user has already used focus energy since entering the field, this move will fail.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "Increases the user's chance to score a critical hit.",
+        "language_id": 9,
+        "move_effect_id": 48
+    },
+    {
+        "id": 44,
+        "effect": "Inflicts regular damage.  User takes 1/4 the damage it inflicts in recoil.",
+        "short_effect": "User receives 1/4 the damage it inflicts in recoil.",
+        "language_id": 9,
+        "move_effect_id": 49
+    },
+    {
+        "id": 45,
+        "effect": "Confuses the target.",
+        "short_effect": "Confuses the target.",
+        "language_id": 9,
+        "move_effect_id": 50
+    },
+    {
+        "id": 46,
+        "effect": "Raises the user's Attack by two stages.",
+        "short_effect": "Raises the user's Attack by two stages.",
+        "language_id": 9,
+        "move_effect_id": 51
+    },
+    {
+        "id": 47,
+        "effect": "Raises the user's Defense by two stages.",
+        "short_effect": "Raises the user's Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 52
+    },
+    {
+        "id": 48,
+        "effect": "Raises the user's Speed by two stages.",
+        "short_effect": "Raises the user's Speed by two stages.",
+        "language_id": 9,
+        "move_effect_id": 53
+    },
+    {
+        "id": 49,
+        "effect": "Raises the user's Special Attack by two stages.",
+        "short_effect": "Raises the user's Special Attack by two stages.",
+        "language_id": 9,
+        "move_effect_id": 54
+    },
+    {
+        "id": 50,
+        "effect": "Raises the user's Special Defense by two stages.",
+        "short_effect": "Raises the user's Special Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 55
+    },
+    {
+        "id": 51,
+        "effect": "User copies the target's species, weight, type, ability, calculated stats (except HP), and moves.  Copied moves will all have 5 PP remaining.  IVs are copied for the purposes of hidden power, but stats are not recalculated.\n\nchoice band, choice scarf, and choice specs stay in effect, and the user must select a new move.\n\nThis move cannot be copied by mirror move, nor forced by encore.",
+        "short_effect": "User becomes a copy of the target until it leaves battle.",
+        "language_id": 9,
+        "move_effect_id": 58
+    },
+    {
+        "id": 52,
+        "effect": "Lowers the target's Attack by two stages.",
+        "short_effect": "Lowers the target's Attack by two stages.",
+        "language_id": 9,
+        "move_effect_id": 59
+    },
+    {
+        "id": 53,
+        "effect": "Lowers the target's Defense by two stages.",
+        "short_effect": "Lowers the target's Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 60
+    },
+    {
+        "id": 54,
+        "effect": "Lowers the target's Speed by two stages.",
+        "short_effect": "Lowers the target's Speed by two stages.",
+        "language_id": 9,
+        "move_effect_id": 61
+    },
+    {
+        "id": 55,
+        "effect": "Lowers the target's Special Attack by two stages.",
+        "short_effect": "Lowers the target's Special Attack by two stages.",
+        "language_id": 9,
+        "move_effect_id": 62
+    },
+    {
+        "id": 56,
+        "effect": "Lowers the target's Special Defense by two stages.",
+        "short_effect": "Lowers the target's Special Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 63
+    },
+    {
+        "id": 57,
+        "effect": "Erects a barrier around the user's side of the field that reduces damage from physical attacks by half for five turns.  In double battles, the reduction is 1/3.  Critical hits are not affected by the barrier.\n\nIf the user is holding light clay, the barrier lasts for eight turns.\n\nbrick break or defog used by an opponent will destroy the barrier.",
+        "short_effect": "Reduces damage from physical attacks by half.",
+        "language_id": 9,
+        "move_effect_id": 66
+    },
+    {
+        "id": 58,
+        "effect": "Poisons the target.",
+        "short_effect": "Poisons the target.",
+        "language_id": 9,
+        "move_effect_id": 67
+    },
+    {
+        "id": 59,
+        "effect": "Paralyzes the target.",
+        "short_effect": "Paralyzes the target.",
+        "language_id": 9,
+        "move_effect_id": 68
+    },
+    {
+        "id": 60,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Attack by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 69
+    },
+    {
+        "id": 61,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Defense by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 70
+    },
+    {
+        "id": 62,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Speed by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 71
+    },
+    {
+        "id": 63,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Special Attack by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 72
+    },
+    {
+        "id": 64,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Special Defense by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Special Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 73
+    },
+    {
+        "id": 65,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's accuracy by one stage.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's accuracy by one stage.",
+        "language_id": 9,
+        "move_effect_id": 74
+    },
+    {
+        "id": 66,
+        "effect": "XXX new effect for mystical-fire",
+        "short_effect": "XXX new effect for mystical-fire",
+        "language_id": 9,
+        "move_effect_id": 75
+    },
+    {
+        "id": 67,
+        "effect": "Inflicts regular damage.  User charges for one turn before attacking.  Critical hit chance is one level higher than normal.  Has a $effect_chance% chance to make the target flinch.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User charges for one turn before attacking.  Has a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 76
+    },
+    {
+        "id": 68,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to confuse the target.",
+        "short_effect": "Has a $effect_chance% chance to confuse the target.",
+        "language_id": 9,
+        "move_effect_id": 77
+    },
+    {
+        "id": 69,
+        "effect": "Inflicts regular damage.  Hits twice in the same turn.  Has a $effect_chance% chance to poison the target.",
+        "short_effect": "Hits twice in the same turn.  Has a $effect_chance% chance to poison the target.",
+        "language_id": 9,
+        "move_effect_id": 78
+    },
+    {
+        "id": 70,
+        "effect": "Inflicts regular damage.  Ignores accuracy and evasion modifiers.",
+        "short_effect": "Never misses.",
+        "language_id": 9,
+        "move_effect_id": 79
+    },
+    {
+        "id": 71,
+        "effect": "Transfers 1/4 the user's max HP into a doll that absorbs damage and causes most negative move effects to fail.  If the user leaves the field, the doll will vanish.  If the user cannot pay the HP cost, this move will fail.\n\nThe doll takes damage as normal, using the user's stats and types, and will break when its HP reaches zero.  Self-inflicted damage from confusion or recoil is not absorbed.  Healing effects from opponents ignore the doll and heal the user as normal.  Moves that work based on the user's HP still do so; the doll's HP does not influence any move.\n\nThe doll will block major status effects, confusion, and flinching.  The effects of smelling salts and wake up slap do not trigger against a doll, even if the Pokémon behind the doll has the appropriate major status effect.  Multi-turn trapping moves like wrap will hit the doll for their regular damage, but the multi-turn trapping and damage effects will not activate.\n\nMoves blocked or damage absorbed by the doll do not count as hitting the user or inflicting damage for any effects that respond to such, e.g., avalanche, counter, or a rowap berry.  magic coat still works as normal, even against moves the doll would block.  Opposing Pokémon that damage the doll with a leech move like absorb are healed as normal.\n\nIt will also block acupressure, block, the curse effect of curse, dream eater, embargo, flatter, gastro acid, grudge, heal block, leech seed, lock on, mean look, mimic, mind reader, nightmare, pain split, psycho shift, spider web, sketch, swagger, switcheroo, trick, worry seed, and yawn.  A Pokémon affected by yawn before summoning the doll will still fall to sleep.\n\nThe doll blocks intimidate, but all other abilities act as though the doll did not exist.  If the user has an ability that absorbs moves of a certain type for HP (such as volt absorb absorbing thunder wave), such moves will not be blocked.\n\nlife orb and berries that cause confusion still work as normal, but their respective HP loss and confusion are absorbed/blocked by the doll.\n\nThe user is still vulnerable to damage inflicted when entering or leaving the field, such as by pursuit or spikes; however, the doll will block the poison effect of toxic spikes.\n\nThe doll is passed on by baton pass.  It keeps its existing HP, but uses the replacement Pokémon's stats and types for damage calculation.\n\nAll other effects work as normal.",
+        "short_effect": "Transfers 1/4 of the user's max HP into a doll, protecting the user from further damage or status changes until it breaks.",
+        "language_id": 9,
+        "move_effect_id": 80
+    },
+    {
+        "id": 72,
+        "effect": "Inflicts regular damage.  User loses its next turn to \"recharge\", and cannot attack or switch out during that turn.",
+        "short_effect": "User foregoes its next turn to recharge.",
+        "language_id": 9,
+        "move_effect_id": 81
+    },
+    {
+        "id": 73,
+        "effect": "Inflicts regular damage.  Every time the user is hit after it uses this move but before its next action, its Attack raises by one stage.",
+        "short_effect": "If the user is hit after using this move, its Attack rises by one stage.",
+        "language_id": 9,
+        "move_effect_id": 82
+    },
+    {
+        "id": 74,
+        "effect": "This move is replaced by the target's last successfully used move, and its PP changes to 5.  If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if the user already knows the targeted move, this move will fail.  This effect vanishes when the user leaves the field.\n\nIf chatter, metronome, mimic, sketch, or struggle is selected, this move will fail.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome, nor forced by encore.",
+        "short_effect": "Copies the target's last used move.",
+        "language_id": 9,
+        "move_effect_id": 83
+    },
+    {
+        "id": 75,
+        "effect": "Selects any move at random and uses it.  Moves the user already knows are not eligible.  Assist, meta, protection, and reflection moves are also not eligible; specifically, assist, chatter, copycat, counter, covet, destiny bond, detect, endure, feint, focus punch, follow me, helping hand, me first, metronome, mimic, mirror coat, mirror move, protect, quick guard, sketch, sleep talk, snatch, struggle, switcheroo, thief, trick, and wide guard will not be selected by this move.\n\nThis move cannot be copied by mimic or mirror move, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "Randomly selects and uses any move in the game.",
+        "language_id": 9,
+        "move_effect_id": 84
+    },
+    {
+        "id": 76,
+        "effect": "Plants a seed on the target that drains 1/8 of its max HP at the end of every turn and heals the user for the amount taken.  Has no effect on grass Pokémon.  The seed remains until the target leaves the field.\n\nThe user takes damage instead of being healed if the target has liquid ooze.\n\nrapid spin will remove this effect.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "Seeds the target, stealing HP from it every turn.",
+        "language_id": 9,
+        "move_effect_id": 85
+    },
+    {
+        "id": 77,
+        "effect": "Does nothing.\n\nThis move cannot be used while gravity is in effect.",
+        "short_effect": "Does nothing.",
+        "language_id": 9,
+        "move_effect_id": 86
+    },
+    {
+        "id": 78,
+        "effect": "Disables the target's last used move, preventing its use for 4–7 turns, selected at random, or until the target leaves the field.  If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed,  if its last used move has 0 PP remaining, or if it already has a move disabled, this move will fail.",
+        "short_effect": "Disables the target's last used move for 1-8 turns.",
+        "language_id": 9,
+        "move_effect_id": 87
+    },
+    {
+        "id": 79,
+        "effect": "Inflicts damage equal to the user's level.  Type immunity applies, but other type effects are ignored.",
+        "short_effect": "Inflicts damage equal to the user's level.",
+        "language_id": 9,
+        "move_effect_id": 88
+    },
+    {
+        "id": 80,
+        "effect": "Inflicts typeless damage between 50% and 150% of the user's level, selected at random in increments of 10%.",
+        "short_effect": "Inflicts damage between 50% and 150% of the user's level.",
+        "language_id": 9,
+        "move_effect_id": 89
+    },
+    {
+        "id": 81,
+        "effect": "Targets the last opposing Pokémon to hit the user with a physical move this turn.  Inflicts twice the damage that move did to the user.  If there is no eligible target, this move will fail.  Type immunity applies, but other type effects are ignored.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome.",
+        "short_effect": "Inflicts twice the damage the user received from the last physical hit it took.",
+        "language_id": 9,
+        "move_effect_id": 90
+    },
+    {
+        "id": 82,
+        "effect": "The next 4–8 times (selected at random) the target attempts to move, it is forced to repeat its last used move.  If the selected move allows the trainer to select a target, an opponent will be selected at random each turn.  If the target is prevented from using the selected move by some other effect, struggle will be used instead.  This effect ends if the selected move runs out of PP.\n\nIf the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, if it does not know the selected move, or if the selected move has 0 PP remaining, this move will fail.  If the target's last used move was encore, mimic, mirror move, sketch, struggle, or transform, this move will fail.",
+        "short_effect": "Forces the target to repeat its last used move every turn for 2 to 6 turns.",
+        "language_id": 9,
+        "move_effect_id": 91
+    },
+    {
+        "id": 83,
+        "effect": "Changes the user's and target's remaining HP to the average of their current remaining HP.  Ignores accuracy and evasion modifiers.  This effect does not count as inflicting damage for other moves and effects that respond to damage taken.\n\nThis effect fails against a substitute.",
+        "short_effect": "Sets the user's and targets's HP to the average of their current HP.",
+        "language_id": 9,
+        "move_effect_id": 92
+    },
+    {
+        "id": 84,
+        "effect": "Only usable if the user is sleeping.  Inflicts regular damage.  Has a $effect_chance% chance to make the target flinch.",
+        "short_effect": "Has a $effect_chance% chance to make the target flinch.  Only works if the user is sleeping.",
+        "language_id": 9,
+        "move_effect_id": 93
+    },
+    {
+        "id": 85,
+        "effect": "Changes the user's type to a type either resistant or immune to the last damaging move that hit it.  The new type is selected at random and cannot be a type the user already is.  If there is no eligible new type, this move will fail.",
+        "short_effect": "Changes the user's type to a random type either resistant or immune to the last move used against it.",
+        "language_id": 9,
+        "move_effect_id": 94
+    },
+    {
+        "id": 86,
+        "effect": "If the user targets the same target again before the end of the next turn, the move it uses is guaranteed to hit.  This move itself also ignores accuracy and evasion modifiers.\n\nOne-hit KO moves are also guaranteed to hit, as long as the user is equal or higher level than the target.  This effect also allows the user to hit Pokémon that are off the field due to moves such as dig or fly.\n\nIf the target uses detect or protect while under the effect of this move, the user is not guaranteed to hit, but has a (100 - accuracy)% chance to break through the protection.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "Ensures that the user's next move will hit the target.",
+        "language_id": 9,
+        "move_effect_id": 95
+    },
+    {
+        "id": 87,
+        "effect": "Permanently replaces itself with the target's last used move.  If that move is chatter or struggle, this move will fail.\n\nThis move cannot be copied by mimic or mirror move, nor selected by assist or metronome, nor forced by encore.",
+        "short_effect": "Permanently becomes the target's last used move.",
+        "language_id": 9,
+        "move_effect_id": 96
+    },
+    {
+        "id": 88,
+        "effect": "Only usable if the user is sleeping.  Randomly selects and uses one of the user's other three moves.  Use of the selected move requires and costs 0 PP.\n\nThis move will not select assist, bide, bounce, chatter, copycat, dig, dive, fly, focus punch, me first, metronome, mirror move, shadow force, skull bash, sky attack, sky drop, sleep talk, solar beam, razor wind, or uproar.\n\nIf the selected move requires a recharge turn—i.e., one of blast burn, frenzy plant, giga impact, hydro cannon, hyper beam, roar of time, or rock wrecker—and the user is still sleeping next turn, then it's forced to use this move again and pay another PP for the recharge turn.\n\nThis move cannot be copied by mirror move, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "Randomly uses one of the user's other three moves.  Only works if the user is sleeping.",
+        "language_id": 9,
+        "move_effect_id": 98
+    },
+    {
+        "id": 89,
+        "effect": "If the user faints before its next move, the Pokémon that fainted it will automatically faint.  End-of-turn damage is ignored.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "If the user faints this turn, the target automatically will, too.",
+        "language_id": 9,
+        "move_effect_id": 99
+    },
+    {
+        "id": 90,
+        "effect": "Inflicts regular damage.  Power varies inversely with the user's proportional remaining HP.\n\n64 * current HP / max HP | Power\n-----------------------: | ----:\n 0– 1                    |  200\n 2– 5                    |  150\n 6–12                    |  100\n13–21                    |   80\n22–42                    |   40\n43–64                    |   20\n",
+        "short_effect": "Inflicts more damage when the user has less HP remaining, with a maximum of 200 power.",
+        "language_id": 9,
+        "move_effect_id": 100
+    },
+    {
+        "id": 91,
+        "effect": "Lowers the PP of the target's last used move by 4.  If the target hasn't used a move since entering the field, if it tried to use a move this turn and failed, or if its last used move has 0 PP remaining, this move will fail.",
+        "short_effect": "Lowers the PP of the target's last used move by 4.",
+        "language_id": 9,
+        "move_effect_id": 101
+    },
+    {
+        "id": 92,
+        "effect": "Inflicts regular damage.  Will not reduce the target's HP below 1.",
+        "short_effect": "Cannot lower the target's HP below 1.",
+        "language_id": 9,
+        "move_effect_id": 102
+    },
+    {
+        "id": 93,
+        "effect": "Removes major status effects and confusion from every Pokémon in the user's party.",
+        "short_effect": "Cures the entire party of major status effects.",
+        "language_id": 9,
+        "move_effect_id": 103
+    },
+    {
+        "id": 94,
+        "effect": "Inflicts regular damage.",
+        "short_effect": "Inflicts regular damage with no additional effect.",
+        "language_id": 9,
+        "move_effect_id": 104
+    },
+    {
+        "id": 95,
+        "effect": "Inflicts regular damage.  Hits three times in the same turn.  The second hit has double power, and the third hit has triple power.  Each hit has a separate accuracy check, and this move stops if a hit misses.\n\nskill link does not apply.",
+        "short_effect": "Hits three times, increasing power by 100% with each successful hit.",
+        "language_id": 9,
+        "move_effect_id": 105
+    },
+    {
+        "id": 96,
+        "effect": "Inflicts regular damage.  If the target is holding an item and the user is not, the user will permanently take the item.  Damage is still inflicted if an item cannot be taken.\n\nPokémon with sticky hold or multitype are immune to the item theft effect.\n\nThe target cannot recover its item with recycle.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Takes the target's item.",
+        "language_id": 9,
+        "move_effect_id": 106
+    },
+    {
+        "id": 97,
+        "effect": "The target cannot switch out normally.  Ignores accuracy and evasion modifiers.  This effect ends when the user leaves the field.\n\nThe target may still escape by using baton pass, u turn, or a shed shell.\n\nBoth the user and the target pass on this effect with baton pass.",
+        "short_effect": "Prevents the target from leaving battle.",
+        "language_id": 9,
+        "move_effect_id": 107
+    },
+    {
+        "id": 98,
+        "effect": "Only works on sleeping Pokémon.  Gives the target a nightmare, damaging it for 1/4 its max HP every turn.  If the target wakes up or leaves the field, this effect ends.",
+        "short_effect": "Target loses 1/4 its max HP every turn as long as it's asleep.",
+        "language_id": 9,
+        "move_effect_id": 108
+    },
+    {
+        "id": 99,
+        "effect": "Raises the user's evasion by two stages.\n\nstomp and steamroller have double power against Pokémon that have used this move since entering the field.",
+        "short_effect": "Raises the user's evasion by two stages.",
+        "language_id": 9,
+        "move_effect_id": 109
+    },
+    {
+        "id": 100,
+        "effect": "If the user is a ghost: user pays half its max HP to place a curse on the target, damaging it for 1/4 its max HP every turn.\nOtherwise: Lowers the user's Speed by one stage, and raises its Attack and Defense by one stage each.\n\nThe curse effect is passed on by baton pass.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Ghosts pay half their max HP to hurt the target every turn.  Others decrease Speed but raise Attack and Defense.",
+        "language_id": 9,
+        "move_effect_id": 110
+    },
+    {
+        "id": 101,
+        "effect": "No moves will hit the user for the remainder of this turn.  If the user is last to act this turn, this move will fail.\n\nIf the user successfully used detect, endure, protect, quick guard, or wide guard on the last turn, this move has a 50% chance to fail.\n\nlock on, mind reader, and no guard provide a (100 – accuracy)% chance for moves to break through this move.  This does not apply to one-hit KO moves (fissure, guillotine, horn drill, and sheer cold); those are always blocked by this move.\n\nthunder during rain dance and blizzard during hail have a 30% chance to break through this move.\n\nThe following effects are not prevented by this move:\n\n* acupressure from an ally\n* curse's curse effect\n* Delayed damage from doom desire and future sight; however, these moves will be prevented if they are used this turn\n* feint, which will also end this move's protection after it hits\n* imprison\n* perish song\n* shadow force\n* Moves that merely copy the user, such as transform or psych up\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Prevents any moves from hitting the user this turn.",
+        "language_id": 9,
+        "move_effect_id": 112
+    },
+    {
+        "id": 102,
+        "effect": "Scatters spikes around the opposing field, which damage opposing Pokémon that enter the field for 1/8 of their max HP.  Pokémon immune to ground moves are immune to this damage, except during gravity.  Up to three layers of spikes may be laid down, adding 1/16 to the damage done: two layers of spikes damage for 3/16 max HP, and three layers damage for 1/4 max HP.\n\nwonder guard does not block damage from this effect.\n\nrapid spin removes this effect from its user's side of the field.  defog removes this effect from its target's side of the field.",
+        "short_effect": "Scatters Spikes, hurting opposing Pokémon that switch in.",
+        "language_id": 9,
+        "move_effect_id": 113
+    },
+    {
+        "id": 103,
+        "effect": "Resets the target's evasion to normal and prevents any further boosting until the target leaves the field.  A ghost under this effect takes normal damage from normal and fighting moves.  This move itself ignores accuracy and evasion modifiers.",
+        "short_effect": "Forces the target to have no Evade, and allows it to be hit by Normal and Fighting moves even if it's a Ghost.",
+        "language_id": 9,
+        "move_effect_id": 114
+    },
+    {
+        "id": 104,
+        "effect": "Every Pokémon is given a counter that starts at 3 and decreases by 1 at the end of every turn, including this one.  When a Pokémon's counter reaches zero, that Pokémon faints.  A Pokémon that leaves the field will lose its counter; its replacement does not inherit the effect, and other Pokémon's counters remain.\n\nThis effect is passed on by baton pass.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "User and target both faint after three turns.",
+        "language_id": 9,
+        "move_effect_id": 115
+    },
+    {
+        "id": 105,
+        "effect": "Changes the weather to a sandstorm for five turns.  Pokémon that are not ground, rock, or steel take 1/16 their max HP at the end of every turn.  Every rock Pokémon's original Special Defense is raised by 50% for the duration of this effect.\n\nsolar beam's power is halved.\n\nmoonlight, morning sun, and synthesis only heal 1/4 the user's max HP.",
+        "short_effect": "Changes the weather to a sandstorm for five turns.",
+        "language_id": 9,
+        "move_effect_id": 116
+    },
+    {
+        "id": 106,
+        "effect": "The user's HP cannot be lowered below 1 by any means for the remainder of this turn.\n\nIf the user successfully used detect, endure, protect, quick guard, or wide guard on the last turn, this move has a 50% chance to fail.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Prevents the user's HP from lowering below 1 this turn.",
+        "language_id": 9,
+        "move_effect_id": 117
+    },
+    {
+        "id": 107,
+        "effect": "Inflicts regular damage.  User is forced to use this move for five turns.  Power doubles every time this move is used in succession to a maximum of 16x, and resets to normal after the lock-in ends.  If this move misses or becomes unusable, the lock-in ends.\n\nIf the user has used defense curl since entering the field, this move has double power.",
+        "short_effect": "Power doubles every turn this move is used in succession after the first, resetting after five turns.",
+        "language_id": 9,
+        "move_effect_id": 118
+    },
+    {
+        "id": 108,
+        "effect": "Raises the target's Attack by two stages, then confuses it.  If the target's Attack cannot be raised by two stages, the confusion is not applied.",
+        "short_effect": "Raises the target's Attack by two stages and confuses the target.",
+        "language_id": 9,
+        "move_effect_id": 119
+    },
+    {
+        "id": 109,
+        "effect": "Inflicts regular damage.  Power doubles after every time this move is used, whether consecutively or not, maxing out at 16x.  If this move misses or the user leaves the field, power resets.",
+        "short_effect": "Power doubles every turn this move is used in succession after the first, maxing out after five turns.",
+        "language_id": 9,
+        "move_effect_id": 120
+    },
+    {
+        "id": 110,
+        "effect": "Causes the target to fall in love with the user, giving it a 50% chance to do nothing each turn.  If the user and target are the same gender, or either is genderless, this move will fail.  If either Pokémon leaves the field, this effect ends.",
+        "short_effect": "Target falls in love if it has the opposite gender, and has a 50% chance to refuse attacking the user.",
+        "language_id": 9,
+        "move_effect_id": 121
+    },
+    {
+        "id": 111,
+        "effect": "Inflicts regular damage.  Power increases with happiness, given by `happiness * 2 / 5`, to a maximum of 102.  Power bottoms out at 1.",
+        "short_effect": "Power increases with happiness, up to a maximum of 102.",
+        "language_id": 9,
+        "move_effect_id": 122
+    },
+    {
+        "id": 112,
+        "effect": "Randomly uses one of the following effects.\n\nEffect                                             | Chance\n-------------------------------------------------- | -----:\nInflicts regular damage with 40 power  |    40%\nInflicts regular damage with 80 power  |    30%\nInflicts regular damage with 120 power |    10%\nHeals the target for 1/4 its max HP    |    20%\n\nOn average, this move inflicts regular damage with 52 power and heals the target for 1/20 its max HP.",
+        "short_effect": "Randomly inflicts damage with power from 40 to 120 or heals the target for 1/4 its max HP.",
+        "language_id": 9,
+        "move_effect_id": 123
+    },
+    {
+        "id": 113,
+        "effect": "Inflicts regular damage.  Power increases inversely with happiness, given by `(255 - happiness) * 2 / 5`, to a maximum of 102.  Power bottoms out at 1.",
+        "short_effect": "Power increases as happiness decreases, up to a maximum of 102.",
+        "language_id": 9,
+        "move_effect_id": 124
+    },
+    {
+        "id": 114,
+        "effect": "Protects Pokémon on the user's side of the field from major status effects and confusion for five turns.  Does not cancel existing ailments.  This effect remains even if the user leaves the field.\n\nIf yawn is used while this move is in effect, it will immediately fail.\n\ndefog used by an opponent will end this effect.\n\nThis effect does not prevent the confusion caused by outrage, petal dance, or thrash.",
+        "short_effect": "Protects the user's field from major status ailments and confusion for five turns.",
+        "language_id": 9,
+        "move_effect_id": 125
+    },
+    {
+        "id": 115,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to burn the target.  Frozen Pokémon may use this move, in which case they will thaw.",
+        "short_effect": "Has a $effect_chance% chance to burn the target.  Lets frozen Pokémon thaw themselves.",
+        "language_id": 9,
+        "move_effect_id": 126
+    },
+    {
+        "id": 116,
+        "effect": "Inflicts regular damage.  Power is selected at random between 10 and 150, with an average of 71:\n\nMagnitude | Power | Chance\n--------: | ----: | -----:\n        4 |    10 |     5%\n        5 |    30 |    10%\n        6 |    50 |    20%\n        7 |    70 |    30%\n        8 |    90 |    20%\n        9 |   110 |    10%\n       10 |   150 |     5%\n\nThis move has double power against Pokémon currently underground due to dig.",
+        "short_effect": "Power varies randomly from 10 to 150.",
+        "language_id": 9,
+        "move_effect_id": 127
+    },
+    {
+        "id": 117,
+        "effect": "User switches out, and the trainer selects a replacement Pokémon from the party.  Stat changes, confusion, and persistent move effects are passed along to the replacement Pokémon.\n\nThe following move effects are passed:\n\n* aqua ring\n* both the user's and target's effect of block, mean look, and spider web\n* the curse effect of curse\n* embargo\n* focus energy or an activated lansat berry\n* gastro acid\n* ingrain\n* being sapped by leech seed\n* being targeted by lock on or mind reader\n* magnet rise\n* perish song's counter\n* power trick\n* substitute; the doll's HP is unchanged\n\nThe replacement Pokémon does not trigger effects that respond to Pokémon switching in.",
+        "short_effect": "Allows the trainer to switch out the user and pass effects along to its replacement.",
+        "language_id": 9,
+        "move_effect_id": 128
+    },
+    {
+        "id": 118,
+        "effect": "Inflicts regular damage.  If the target attempts to switch out this turn before the user acts, this move hits the target before it leaves and has double power.\n\nThis effect can still hit a Pokémon that switches out when it has a substitute up or when an ally has used follow me.",
+        "short_effect": "Has double power against, and can hit, Pokémon attempting to switch out.",
+        "language_id": 9,
+        "move_effect_id": 129
+    },
+    {
+        "id": 119,
+        "effect": "Inflicts regular damage.  Removes leech seed from the user, frees the user from bind, clamp, fire spin, magma storm, sand tomb, whirlpool, and wrap, and clears spikes, stealth rock, and toxic spikes from the user's side of the field.  If this move misses or has no effect, its effect doesn't activate.",
+        "short_effect": "Frees the user from binding moves, removes Leech Seed, and blows away Spikes.",
+        "language_id": 9,
+        "move_effect_id": 130
+    },
+    {
+        "id": 120,
+        "effect": "Inflicts exactly 20 damage.",
+        "short_effect": "Inflicts 20 points of damage.",
+        "language_id": 9,
+        "move_effect_id": 131
+    },
+    {
+        "id": 121,
+        "effect": "Heals the user for half its max HP.\n\nDuring sunny day, the healing is increased to 2/3 max HP.\n\nDuring hail, rain dance, or sandstorm, the healing is decreased to 1/4 max HP.",
+        "short_effect": "Heals the user by half its max HP.  Affected by weather.",
+        "language_id": 9,
+        "move_effect_id": 133
+    },
+    {
+        "id": 122,
+        "effect": "Inflicts regular damage.  Power and type are determined by the user's IVs.\n\nPower is given by `x * 40 / 63 + 30`.  `x` is obtained by arranging bit 1 from the IV for each of Special Defense, Special Attack, Speed, Defense, Attack, and HP in that order.  (Bit 1 is 1 if the IV is of the form `4n + 2` or `4n + 3`.  `x` is then 64 * Special Defense IV bit 1, plus 32 * Special Attack IV bit 1, etc.)\n\nPower is always between 30 and 70, inclusive.  Average power is 49.5.\n\nType is given by `y * 15 / 63`, where `y` is similar to `x` above, except constructed from bit 0.  (Bit 0 is 1 if the IV is odd.)  The result is looked up in the following table.\n\nValue | Type\n----: | --------\n    0 | fighting\n    1 | flying\n    2 | poison\n    3 | ground\n    4 | rock\n    5 | bug\n    6 | ghost\n    7 | steel\n    8 | fire\n    9 | water\n   10 | grass\n   11 | electric\n   12 | psychic\n   13 | ice\n   14 | dragon\n   15 | dark\n\nThis move thus cannot be normal.  Most other types have an equal 1/16 chance to be selected, given random IVs.  However, due to the flooring used here, bug, fighting, and grass appear 5/64 of the time, and dark only 1/64 of the time.",
+        "short_effect": "Power and type depend upon user's IVs.  Power can range from 30 to 70.",
+        "language_id": 9,
+        "move_effect_id": 136
+    },
+    {
+        "id": 123,
+        "effect": "Changes the weather to rain for five turns, during which water moves inflict 50% extra damage, and fire moves inflict half damage.\n\nIf the user is holding damp rock, this effect lasts for eight turns.\n\nthunder has 100% accuracy.  If the target has used detect or protect, thunder has a (100 - accuracy)% chance to break through the protection.\n\nsolar beam has half power.\n\nmoonlight, morning sun, and synthesis heal only 1/4 of the user's max HP.\n\nPokémon with swift swim have doubled original Speed.\n\nPokémon with forecast become water.\n\nPokémon with dry skin heal 1/8 max HP, Pokémon with hydration are cured of major status effects, and Pokémon with rain dish heal 1/16 max HP at the end of each turn.",
+        "short_effect": "Changes the weather to rain for five turns.",
+        "language_id": 9,
+        "move_effect_id": 137
+    },
+    {
+        "id": 124,
+        "effect": "Changes the weather to sunshine for five turns, during which fire moves inflict 50% extra damage, and water moves inflict half damage.\n\nIf the user is holding heat rock, this effect lasts for eight turns.\n\nPokémon cannot become frozen.\n\nthunder has 50% accuracy.\n\nsolar beam skips its charge turn.\n\nmoonlight, morning sun, and synthesis heal 2/3 of the user's max HP.\n\nPokémon with chlorophyll have doubled original Speed.\n\nPokémon with forecast become fire.\n\nPokémon with leaf guard are not affected by major status effects.\n\nPokémon with flower gift change form; every Pokémon on their side of the field have their original Attack and Special Attack increased by 50%.\n\nPokémon with dry skin lose 1/8 max HP at the end of each turn.\n\nPokémon with solar power have their original Special Attack raised by 50% but lose 1/8 their max HP at the end of each turn.",
+        "short_effect": "Changes the weather to sunny for five turns.",
+        "language_id": 9,
+        "move_effect_id": 138
+    },
+    {
+        "id": 125,
+        "effect": "Inflicts regular damage. Has a $effect_chance% chance to raise the user's Defense one stage.",
+        "short_effect": "Has a $effect_chance% chance to raise the user's Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 139
+    },
+    {
+        "id": 126,
+        "effect": "Inflicts regular damage. Has a $effect_chance% chance to raise the user's Attack one stage.",
+        "short_effect": "Has a $effect_chance% chance to raise the user's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 140
+    },
+    {
+        "id": 127,
+        "effect": "Inflicts regular damage. Has a $effect_chance% chance to raise all of the user's stats one stage.",
+        "short_effect": "Has a $effect_chance% chance to raise all of the user's stats by one stage.",
+        "language_id": 9,
+        "move_effect_id": 141
+    },
+    {
+        "id": 128,
+        "effect": "User pays half its max HP to raise its Attack to +6 stages.  If the user cannot pay the HP cost, this move will fail.",
+        "short_effect": "User pays half its max HP to max out its Attack.",
+        "language_id": 9,
+        "move_effect_id": 143
+    },
+    {
+        "id": 129,
+        "effect": "Discards the user's stat changes and copies the target's.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Discards the user's stat changes and copies the target's.",
+        "language_id": 9,
+        "move_effect_id": 144
+    },
+    {
+        "id": 130,
+        "effect": "Targets the last opposing Pokémon to hit the user with a special move this turn.  Inflicts twice the damage that move did to the user.  If there is no eligible target, this move will fail.  Type immunity applies, but other type effects are ignored.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome.",
+        "short_effect": "Inflicts twice the damage the user received from the last special hit it took.",
+        "language_id": 9,
+        "move_effect_id": 145
+    },
+    {
+        "id": 131,
+        "effect": "Inflicts regular damage.  Raises the user's Defense by one stage.  User then charges for one turn before attacking.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "Raises the user's Defense by one stage.  User charges for one turn before attacking.",
+        "language_id": 9,
+        "move_effect_id": 146
+    },
+    {
+        "id": 132,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to make each target flinch.\n\nIf the target is under the effect of bounce, fly, or sky drop, this move will hit with double power.",
+        "short_effect": "Has a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 147
+    },
+    {
+        "id": 133,
+        "effect": "Inflicts regular damage.\n\nIf the target is in the first turn of dig, this move will hit with double power.",
+        "short_effect": "Inflicts regular damage and can hit Dig users.",
+        "language_id": 9,
+        "move_effect_id": 148
+    },
+    {
+        "id": 134,
+        "effect": "Inflicts typeless regular damage at the end of the third turn, starting with this one.  This move cannot score a critical hit.  If the target switches out, its replacement will be hit instead.  Damage is calculated at the time this move is used; stat changes and switching out during the delay won't change the damage inflicted.  No move with this effect can be used against the same target again until after the end of the third turn.\n\nThis effect breaks through wonder guard.\n\nIf the target is protected by protect or detect on the turn this move is used, this move will fail.  However, the damage on the third turn will break through protection.\n\nThe damage is applied at the end of the turn, so it ignores endure and focus sash.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Hits the target two turns later.",
+        "language_id": 9,
+        "move_effect_id": 149
+    },
+    {
+        "id": 135,
+        "effect": "Inflicts regular damage.\n\nIf the target is under the effect of bounce, fly, or sky drop, this move will hit with double power.",
+        "short_effect": "Inflicts regular damage and can hit Pokémon in the air.",
+        "language_id": 9,
+        "move_effect_id": 150
+    },
+    {
+        "id": 136,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to make the target flinch.\n\nPower is doubled against Pokémon that have used minimize since entering the field.",
+        "short_effect": "Has a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 151
+    },
+    {
+        "id": 137,
+        "effect": "Inflicts regular damage.  User charges for one turn before attacking.\n\nDuring sunny day, the charge turn is skipped.\n\nDuring hail, rain dance, or sandstorm, power is halved.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "Requires a turn to charge before attacking.",
+        "language_id": 9,
+        "move_effect_id": 152
+    },
+    {
+        "id": 138,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to paralyze the target.\n\nDuring rain dance, this move has 100% accuracy.  It also has a (100 - accuracy)% chance to break through the protection of protect and detect.\n\nDuring sunny day, this move has 50% accuracy.",
+        "short_effect": "Has a $effect_chance% chance to paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 153
+    },
+    {
+        "id": 139,
+        "effect": "Does nothing.  Wild battles end immediately.",
+        "short_effect": "Immediately ends wild battles.  No effect otherwise.",
+        "language_id": 9,
+        "move_effect_id": 154
+    },
+    {
+        "id": 140,
+        "effect": "Inflicts typeless regular damage.  Every Pokémon in the user's party, excepting those that have fainted or have a major status effect, attacks the target.  Calculated stats are ignored; the base stats for the target and assorted attackers are used instead.  The random factor in the damage formula is not used.  dark Pokémon still get STAB.\n\nThis effect breaks through wonder guard.",
+        "short_effect": "Hits once for every conscious Pokémon the trainer has.",
+        "language_id": 9,
+        "move_effect_id": 155
+    },
+    {
+        "id": 141,
+        "effect": "Inflicts regular damage.  User flies high into the air for one turn, becoming immune to attack, and hits on the second turn.\n\nDuring the immune turn, gust, hurricane, sky uppercut, smack down, thunder, twister, and whirlwind still hit the user normally.  gust and twister also have double power against the user.\n\nThe damage from hail and sandstorm still applies during the immune turn.\n\nThe user may be hit during its immune turn if under the effect of lock on, mind reader, or no guard.\n\nThis move cannot be used while gravity is in effect.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User flies high into the air, dodging all attacks, and hits next turn.",
+        "language_id": 9,
+        "move_effect_id": 156
+    },
+    {
+        "id": 142,
+        "effect": "Raises user's Defense by one stage.\n\nAfter this move is used, the power of ice ball and rollout are doubled until the user leaves the field.",
+        "short_effect": "Raises user's Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 157
+    },
+    {
+        "id": 143,
+        "effect": "Inflicts regular damage.  Causes the target to flinch.  Can only be used on the user's first turn after entering the field.",
+        "short_effect": "Can only be used as the first move after the user enters battle.  Causes the target to flinch.",
+        "language_id": 9,
+        "move_effect_id": 159
+    },
+    {
+        "id": 144,
+        "effect": "Inflicts regular damage.  User is forced to use this move for 2–5 turns, selected at random.  All Pokémon on the field wake up, and none can fall to sleep until the lock-in ends.\n\nPokémon cannot use rest during this effect.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "Forced to use this move for several turns.  Pokémon cannot fall asleep in that time.",
+        "language_id": 9,
+        "move_effect_id": 160
+    },
+    {
+        "id": 145,
+        "effect": "Raises the user's Defense and Special Defense by one stage each.  Stores energy for use with spit up and swallow.  Up to three levels of energy can be stored, and all are lost if the user leaves the field.  Energy is still stored even if the stat boosts cannot be applied.\n\nIf the user uses baton pass, the stat boosts are passed as normal, but the stored energy is not.",
+        "short_effect": "Stores energy up to three times for use with Spit Up and Swallow.",
+        "language_id": 9,
+        "move_effect_id": 161
+    },
+    {
+        "id": 146,
+        "effect": "Inflicts regular damage.  Power is equal to 100 times the amount of energy stored by stockpile.  Ignores the random factor in the damage formula.  Stored energy is consumed, and the user's Defense and Special Defense are reset to what they would be if stockpile had not been used.  If the user has no energy stored, this move will fail.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Power is 100 times the amount of energy Stockpiled.",
+        "language_id": 9,
+        "move_effect_id": 162
+    },
+    {
+        "id": 147,
+        "effect": "Heals the user depending on the amount of energy stored by stockpile: 1/4 its max HP after one use, 1/2 its max HP after two uses, or fully after three uses.  Stored energy is consumed, and the user's Defense and Special Defense are reset to what they would be if stockpile had not been used.  If the user has no energy stored, this move will fail.",
+        "short_effect": "Recovers 1/4 HP after one Stockpile, 1/2 HP after two Stockpiles, or full HP after three Stockpiles.",
+        "language_id": 9,
+        "move_effect_id": 163
+    },
+    {
+        "id": 148,
+        "effect": "Changes the weather to hail for five turns, during which non-ice Pokémon are damaged for 1/16 their max HP at the end of every turn.\n\nIf the user is holding icy rock, this effect lasts for eight turns.\n\nblizzard has 100% accuracy.  If the target has used detect or protect, blizzard has a (100 - accuracy)% chance to break through the protection.\n\nmoonlight, morning sun, and synthesis heal only 1/4 of the user's max HP.\n\nPokémon with snow cloak are exempt from this effect's damage.",
+        "short_effect": "Changes the weather to a hailstorm for five turns.",
+        "language_id": 9,
+        "move_effect_id": 165
+    },
+    {
+        "id": 149,
+        "effect": "Prevents the target from attempting to use the same move twice in a row.  When the target leaves the field, this effect ends.\n\nIf the target is forced to attempt a repeated move due to choice band, choice scarf, choice specs, disable, encore, taunt, only having PP remaining for one move, or any other effect, the target will use struggle instead.  The target is then free to use the forced move next turn, as it didn't use that move this turn.",
+        "short_effect": "Prevents the target from using the same move twice in a row.",
+        "language_id": 9,
+        "move_effect_id": 166
+    },
+    {
+        "id": 150,
+        "effect": "Raises the target's Special Attack by one stage, then confuses it.",
+        "short_effect": "Raises the target's Special Attack by one stage and confuses the target.",
+        "language_id": 9,
+        "move_effect_id": 167
+    },
+    {
+        "id": 151,
+        "effect": "Burns the target.",
+        "short_effect": "Burns the target.",
+        "language_id": 9,
+        "move_effect_id": 168
+    },
+    {
+        "id": 152,
+        "effect": "Lowers the target's Attack and Special Attack by two stages.  User faints.",
+        "short_effect": "Lowers the target's Attack and Special Attack by two stages.  User faints.",
+        "language_id": 9,
+        "move_effect_id": 169
+    },
+    {
+        "id": 153,
+        "effect": "Inflicts regular damage.  If the user is burned, paralyzed, or poisoned, this move has double power.",
+        "short_effect": "Power doubles if user is burned, paralyzed, or poisoned.",
+        "language_id": 9,
+        "move_effect_id": 170
+    },
+    {
+        "id": 154,
+        "effect": "Inflicts regular damage.  If the user takes damage this turn before hitting, this move will fail.\n\nThis move cannot be copied by mirror move, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "If the user takes damage before attacking, the attack is canceled.",
+        "language_id": 9,
+        "move_effect_id": 171
+    },
+    {
+        "id": 155,
+        "effect": "Inflicts regular damage.  If the target is paralyzed, this move has double power, and the target is cured of its paralysis.",
+        "short_effect": "If the target is paralyzed, inflicts double damage and cures the paralysis.",
+        "language_id": 9,
+        "move_effect_id": 172
+    },
+    {
+        "id": 156,
+        "effect": "Until the end of this turn, any moves that opposing Pokémon target solely at the user's ally will instead target the user.  If both Pokémon on the same side of the field use this move on the same turn, the Pokémon that uses it last will become the target.\n\nThis effect takes priority over lightning rod and storm drain.\n\nIf the user's ally switches out, opposing Pokémon may still hit it with pursuit.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Redirects the target's single-target effects to the user for this turn.",
+        "language_id": 9,
+        "move_effect_id": 173
+    },
+    {
+        "id": 157,
+        "effect": "Uses another move chosen according to the terrain.\n\nTerrain                   | Selected move\n------------------------- | ------------------\nBuilding                  | tri attack\nCave                      | rock slide\nDeep water                | hydro pump\nDesert                    | earthquake\nGrass                     | seed bomb\nMountain                  | rock slide\nRoad                      | earthquake\nShallow water             | hydro pump\nSnow                      | blizzard\nTall grass                | seed bomb\nelectric terrain | thunderbolt\ngrassy terrain   | energy ball\nmisty terrain    | moonblast\n\nIn Pokémon Battle Revolution:\n\nTerrain        | Selected move\n-------------- | ------------------\nCourtyard      | tri attack\nCrystal        | rock slide\nGateway        | hydro pump\nMagma          | rock slide\nMain Street    | tri attack\nNeon           | tri attack\nStargazer      | rock slide\nSunny Park     | seed bomb\nSunset         | earthquake\nWaterfall      | seed bomb\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Uses a move which depends upon the terrain.",
+        "language_id": 9,
+        "move_effect_id": 174
+    },
+    {
+        "id": 158,
+        "effect": "Raises the user's Special Defense by one stage.  If the user uses an electric move next turn, its power will be doubled.",
+        "short_effect": "Raises the user's Special Defense by one stage.  User's Electric moves have doubled power next turn.",
+        "language_id": 9,
+        "move_effect_id": 175
+    },
+    {
+        "id": 159,
+        "effect": "Target is forced to only use damaging moves for the next 3–5 turns, selected at random.  Moves that select other moves not known in advance do not count as damaging.\n\nassist, copycat, me first, metronome, mirror move, and sleep talk do not directly inflict damage and thus may not be used.\n\nbide, counter, endeavor, metal burst, and mirror coat are allowed.",
+        "short_effect": "For the next few turns, the target can only use damaging moves.",
+        "language_id": 9,
+        "move_effect_id": 176
+    },
+    {
+        "id": 160,
+        "effect": "Boosts the power of the target's moves by 50% until the end of this turn.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome.",
+        "short_effect": "Ally's next move inflicts half more damage.",
+        "language_id": 9,
+        "move_effect_id": 177
+    },
+    {
+        "id": 161,
+        "effect": "User and target permanently swap held items.  Works even if one of the Pokémon isn't holding anything.  If either Pokémon is holding mail, this move will fail.\n\nIf either Pokémon has multitype or sticky hold, this move will fail.\n\nIf this move results in a Pokémon obtaining choice band, choice scarf, or choice specs, and that Pokémon was the latter of the pair to move this turn, then the move it used this turn becomes its chosen forced move.  This applies even if both Pokémon had a choice item before this move was used.  If the first of the two Pokémon gains a choice item, it may select whatever choice move it wishes next turn.\n\nNeither the user nor the target can recover its item with recycle.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "User and target swap items.",
+        "language_id": 9,
+        "move_effect_id": 178
+    },
+    {
+        "id": 162,
+        "effect": "User's ability is replaced with the target's until the user leaves the field.  Ignores accuracy and evasion modifiers.\n\nIf the target has flower gift, forecast, illusion, imposter, multitype, stance change, trace, wonder guard, or zen mode, this move will fail.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Copies the target's ability.",
+        "language_id": 9,
+        "move_effect_id": 179
+    },
+    {
+        "id": 163,
+        "effect": "At the end of the next turn, user will be healed for half its max HP.  If the user is switched out, its replacement will be healed instead for half of the user's max HP.  If the user faints or is forcefully switched by roar or whirlwind, this effect will not activate.",
+        "short_effect": "User will recover half its max HP at the end of the next turn.",
+        "language_id": 9,
+        "move_effect_id": 180
+    },
+    {
+        "id": 164,
+        "effect": "Uses a move from another Pokémon in the user's party, both selected at random.  Moves from fainted Pokémon can be used.  If there are no eligible Pokémon or moves, this move will fail.\n\nThis move will not select assist, chatter, circle throw, copycat, counter, covet, destiny bond, detect, dig, dive, dragon tail, endure, feint, fly focus punch, follow me, helping hand, me first, metronome, mimic, mirror coat, mirror move, phantom force protect, quick guard, roar shadow force, sketch, sleep talk, snatch, struggle, switcheroo, thief, trick, whirlwind, or wide guard.\n\nThis move cannot be copied by mirror move, nor selected by metronome or sleep talk.",
+        "short_effect": "Randomly selects and uses one of the trainer's other Pokémon's moves.",
+        "language_id": 9,
+        "move_effect_id": 181
+    },
+    {
+        "id": 165,
+        "effect": "Prevents the user from switching out.  User regains 1/16 of its max HP at the end of every turn.  If the user was immune to ground attacks, it will now take normal damage from them.\n\nroar and whirlwind will not affect the user.  The user cannot use magnet rise.\n\nThe user may still use u turn to leave the field.\n\nThis effect can be passed with baton pass.",
+        "short_effect": "Prevents the user from leaving battle.  User regains 1/16 of its max HP every turn.",
+        "language_id": 9,
+        "move_effect_id": 182
+    },
+    {
+        "id": 166,
+        "effect": "Inflicts regular damage, then lowers the user's Attack and Defense by one stage each.",
+        "short_effect": "Lowers the user's Attack and Defense by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 183
+    },
+    {
+        "id": 167,
+        "effect": "The first non-damaging move targeting the user this turn that inflicts major status effects, stat changes, or trapping effects will be reflected at its user.\n\ndefog, memento, and teeter dance are not reflected.\n\nattract, flatter, gastro acid, leech seed, swagger, worry seed, and yawn are reflected.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Reflects back the first effect move used on the user this turn.",
+        "language_id": 9,
+        "move_effect_id": 184
+    },
+    {
+        "id": 168,
+        "effect": "User recovers the last item consumed by the user or a Pokémon in its position on the field.  The item must be used again before it can be recovered by this move again.  If the user is holding an item, this move fails.\n\nItems taken or given away by covet, knock off, switcheroo, thief, or trick may not be recovered.",
+        "short_effect": "User recovers the item it last used up.",
+        "language_id": 9,
+        "move_effect_id": 185
+    },
+    {
+        "id": 169,
+        "effect": "Inflicts regular damage.  If the target damaged the user this turn and was the last to do so, this move has double power.\n\npain split does not count as damaging the user.",
+        "short_effect": "Inflicts double damage if the user takes damage before attacking this turn.",
+        "language_id": 9,
+        "move_effect_id": 186
+    },
+    {
+        "id": 170,
+        "effect": "Destroys any light screen or reflect on the target's side of the field, then inflicts regular damage.",
+        "short_effect": "Destroys Reflect and Light Screen.",
+        "language_id": 9,
+        "move_effect_id": 187
+    },
+    {
+        "id": 171,
+        "effect": "Puts the target to sleep at the end of the next turn.  Ignores accuracy and evasion modifiers.  If the target leaves the field, this effect is canceled.  If the target has a status effect when this move is used, this move will fail.\n\nIf the target is protected by safeguard when this move is used, this move will fail.\n\ninsomnia and vital spirit prevent the sleep if the target has either at the end of the next turn, but will not cause this move to fail on use.",
+        "short_effect": "Target sleeps at the end of the next turn.",
+        "language_id": 9,
+        "move_effect_id": 188
+    },
+    {
+        "id": 172,
+        "effect": "Inflicts regular damage.  Target loses its held item.\n\nNeither the user nor the target can recover its item with recycle.\n\nIf the target has multitype or sticky hold, it will take damage but not lose its item.",
+        "short_effect": "Target drops its held item.",
+        "language_id": 9,
+        "move_effect_id": 189
+    },
+    {
+        "id": 173,
+        "effect": "Inflicts exactly enough damage to lower the target's HP to equal the user's.  If the target's HP is not higher than the user's, this move has no effect.  Type immunity applies, but other type effects are ignored.  This effect counts as damage for moves that respond to damage.",
+        "short_effect": "Lowers the target's HP to equal the user's.",
+        "language_id": 9,
+        "move_effect_id": 190
+    },
+    {
+        "id": 174,
+        "effect": "Inflicts regular damage.  Power increases with the user's remaining HP and is given by `150 * HP / max HP`, to a maximum of 150 when the user has full HP.",
+        "short_effect": "Inflicts more damage when the user has more HP remaining, with a maximum of 150 power.",
+        "language_id": 9,
+        "move_effect_id": 191
+    },
+    {
+        "id": 175,
+        "effect": "User and target switch abilities.  Ignores accuracy and evasion modifiers.\n\nIf either Pokémon has multitype or wonder guard, this move will fail.",
+        "short_effect": "User and target swap abilities.",
+        "language_id": 9,
+        "move_effect_id": 192
+    },
+    {
+        "id": 176,
+        "effect": "Prevents any Pokémon on the opposing side of the field from using any move the user knows until the user leaves the field.  This effect is live; if the user obtains new moves while on the field, these moves become restricted.  If no opposing Pokémon knows any of the user's moves when this move is used, this move will fail.",
+        "short_effect": "Prevents the target from using any moves that the user also knows.",
+        "language_id": 9,
+        "move_effect_id": 193
+    },
+    {
+        "id": 177,
+        "effect": "Removes a burn, paralysis, or poison from the user.",
+        "short_effect": "Cleanses the user of a burn, paralysis, or poison.",
+        "language_id": 9,
+        "move_effect_id": 194
+    },
+    {
+        "id": 178,
+        "effect": "If the user faints before it next acts, the move that fainted it will have its PP dropped to 0.  End-of-turn damage does not trigger this effect.",
+        "short_effect": "If the user faints this turn, the PP of the move that fainted it drops to 0.",
+        "language_id": 9,
+        "move_effect_id": 195
+    },
+    {
+        "id": 179,
+        "effect": "The next time a Pokémon uses a beneficial move on itself or itself and its ally this turn, the user of this move will steal the move and use it itself.  Moves which may be stolen by this move are identified by the \"snatchable\" flag.\n\nIf two Pokémon use this move on the same turn, the faster Pokémon will steal the first beneficial move, and the slower Pokémon will then steal it again—thus, only the slowest Pokémon using this move ultimately gains a stolen move's effect.\n\nIf the user steals psych up, it will target the Pokémon that used psych up.  If the user was the original target of psych up, and the Pokémon that originally used it's affected by pressure, it will only lose 1 PP.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome.",
+        "short_effect": "Steals the target's move, if it's self-targeted.",
+        "language_id": 9,
+        "move_effect_id": 196
+    },
+    {
+        "id": 180,
+        "effect": "Inflicts regular damage.  Power increases with the target's weight in kilograms, to a maximum of 120.\n\nTarget's weight | Power\n--------------- | ----:\nUp to 10kg      |    20\nUp to 25kg      |    40\nUp to 50kg      |    60\nUp to 100kg     |    80\nUp to 200kg     |   100\nAbove 200kg     |   120\n",
+        "short_effect": "Inflicts more damage to heavier targets, with a maximum of 120 power.",
+        "language_id": 9,
+        "move_effect_id": 197
+    },
+    {
+        "id": 181,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to inflict an effect chosen according to the terrain.\n\nTerrain        | Effect\n-------------- | -------------------------------------------------------------\nBuilding       | Paralyzes target\nCave           | Makes target flinch\nDeep water     | Lowers target's Attack by one stage\nDesert         | Lowers target's accuracy by one stage\nGrass          | Puts target to sleep\nMountain       | Makes target flinch\nRoad           | Lowers target's accuracy by one stage\nShallow water  | Lowers target's Attack by one stage\nSnow           | Freezes target\nTall grass     | Puts target to sleep\n\nIn Pokémon Battle Revolution:\n\nTerrain        | Effect\n-------------- | -------------------------------------------------------------\nCourtyard      | Paralyzes target\nCrystal        | Makes target flinch\nGateway        | Lowers target's Attack by one stage\nMagma          | Makes target flinch\nMain Street    | Paralyzes target\nNeon           | Paralyzes target\nStargazer      | Makes target flinch\nSunny Park     | Puts target to sleep\nSunset         | Lowers target's accuracy by one stage\nWaterfall      | Puts target to sleep\n",
+        "short_effect": "Has a $effect_chance% chance to inflict a status effect which depends upon the terrain.",
+        "language_id": 9,
+        "move_effect_id": 198
+    },
+    {
+        "id": 182,
+        "effect": "Inflicts regular damage.  User takes 1/3 the damage it inflicts in recoil.",
+        "short_effect": "User receives 1/3 the damage inflicted in recoil.",
+        "language_id": 9,
+        "move_effect_id": 199
+    },
+    {
+        "id": 183,
+        "effect": "Confuses all targets.",
+        "short_effect": "Confuses the target.",
+        "language_id": 9,
+        "move_effect_id": 200
+    },
+    {
+        "id": 184,
+        "effect": "Inflicts regular damage.  User's critical hit rate is one level higher when using this move. Has a $effect_chance% chance to burn the target.",
+        "short_effect": "Has an increased chance for a critical hit and a $effect_chance% chance to burn the target.",
+        "language_id": 9,
+        "move_effect_id": 201
+    },
+    {
+        "id": 185,
+        "effect": "electric moves inflict half damage, regardless of target.  If the user leaves the field, this effect ends.",
+        "short_effect": "Halves all Electric-type damage.",
+        "language_id": 9,
+        "move_effect_id": 202
+    },
+    {
+        "id": 186,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to badly poison the target.",
+        "short_effect": "Has a $effect_chance% chance to badly poison the target.",
+        "language_id": 9,
+        "move_effect_id": 203
+    },
+    {
+        "id": 187,
+        "effect": "Inflicts regular damage.  If a weather move is active, this move has double power, and its type becomes the type of the weather move.  shadow sky is typeless for the purposes of this move.",
+        "short_effect": "If there be weather, this move has doubled power and the weather's type.",
+        "language_id": 9,
+        "move_effect_id": 204
+    },
+    {
+        "id": 188,
+        "effect": "Inflicts regular damage, then lowers the user's Special Attack by two stages.",
+        "short_effect": "Lowers the user's Special Attack by two stages after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 205
+    },
+    {
+        "id": 189,
+        "effect": "Lowers the target's Attack and Defense by one stage.",
+        "short_effect": "Lowers the target's Attack and Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 206
+    },
+    {
+        "id": 190,
+        "effect": "Raises the user's Defense and Special Defense by one stage.",
+        "short_effect": "Raises the user's Defense and Special Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 207
+    },
+    {
+        "id": 191,
+        "effect": "Inflicts regular damage.\n\nThis move can hit Pokémon under the effect of bounce, fly, or sky drop.",
+        "short_effect": "Inflicts regular damage and can hit Bounce and Fly users.",
+        "language_id": 9,
+        "move_effect_id": 208
+    },
+    {
+        "id": 192,
+        "effect": "Raises the user's Attack and Defense by one stage each.",
+        "short_effect": "Raises the user's Attack and Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 209
+    },
+    {
+        "id": 193,
+        "effect": "Inflicts regular damage.  User's critical hit rate is one level higher when using this move. Has a $effect_chance% chance to poison the target.",
+        "short_effect": "Has an increased chance for a critical hit and a $effect_chance% chance to poison the target.",
+        "language_id": 9,
+        "move_effect_id": 210
+    },
+    {
+        "id": 194,
+        "effect": "fire moves inflict half damage, regardless of target.  If the user leaves the field, this effect ends.",
+        "short_effect": "Halves all Fire-type damage.",
+        "language_id": 9,
+        "move_effect_id": 211
+    },
+    {
+        "id": 195,
+        "effect": "Raises the user's Special Attack and Special Defense by one stage each.",
+        "short_effect": "Raises the user's Special Attack and Special Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 212
+    },
+    {
+        "id": 196,
+        "effect": "Raises the user's Attack and Speed by one stage each.",
+        "short_effect": "Raises the user's Attack and Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 213
+    },
+    {
+        "id": 197,
+        "effect": "User's type changes according to the terrain.\n\nTerrain        | New type\n-------------- | --------------\nBuilding       | normal\nCave           | rock\nDesert         | ground\nGrass          | grass\nMountain       | rock\nOcean          | water\nPond           | water\nRoad           | ground\nSnow           | ice\nTall grass     | grass\n\nIn Pokémon Battle Revolution:\n\nTerrain        | New type\n-------------- | --------------\nCourtyard      | normal\nCrystal        | rock\nGateway        | water\nMagma          | rock\nMain Street    | normal\nNeon           | normal\nStargazer      | rock\nSunny Park     | grass\nSunset         | ground\nWaterfall      | grass\n",
+        "short_effect": "User's type changes to match the terrain.",
+        "language_id": 9,
+        "move_effect_id": 214
+    },
+    {
+        "id": 198,
+        "effect": "Heals the user for half its max HP.  If the user is flying, its flying type is ignored until the end of this turn.",
+        "short_effect": "Heals the user by half its max HP.",
+        "language_id": 9,
+        "move_effect_id": 215
+    },
+    {
+        "id": 199,
+        "effect": "For five turns (including this one), all immunities to ground moves are disabled.  For the duration of this effect, the evasion of every Pokémon on the field is lowered by two stages.  Cancels the effects of bounce, fly, and sky drop.\n\nSpecifically, flying Pokémon and those with levitate or that have used magnet rise are no longer immune to ground attacks, arena trap, spikes, or toxic spikes.\n\nbounce, fly, sky drop, high jump kick, jump kick, and splash cannot be used while this move is in effect.\n\n*Bug*: If this move is used during a double or triple battle while Pokémon are under the effect of sky drop, Sky Drop's effect is not correctly canceled on its target, and it remains high in the air indefinitely.  As Sky Drop prevents the target from acting, the only way to subsequently remove it from the field is to faint it.",
+        "short_effect": "Disables moves and immunities that involve flying or levitating for five turns.",
+        "language_id": 9,
+        "move_effect_id": 216
+    },
+    {
+        "id": 200,
+        "effect": "Resets the target's evasion to normal and prevents any further boosting until the target leaves the field.  A dark Pokémon under this effect takes normal damage from psychic moves.  This move itself ignores accuracy and evasion modifiers.",
+        "short_effect": "Forces the target to have no evasion, and allows it to be hit by Psychic moves even if it's Dark.",
+        "language_id": 9,
+        "move_effect_id": 217
+    },
+    {
+        "id": 201,
+        "effect": "Inflicts regular damage.  If the target is sleeping, this move has double power, and the target wakes up.",
+        "short_effect": "If the target is asleep, has double power and wakes it up.",
+        "language_id": 9,
+        "move_effect_id": 218
+    },
+    {
+        "id": 202,
+        "effect": "Inflicts regular damage, then lowers the user's Speed by one stage.",
+        "short_effect": "Lowers user's Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 219
+    },
+    {
+        "id": 203,
+        "effect": "Inflicts regular damage.  Power increases with the target's current Speed compared to the user, given by `1 + 25 * target Speed / user Speed`, capped at 150.",
+        "short_effect": "Power raises when the user has lower Speed, up to a maximum of 150.",
+        "language_id": 9,
+        "move_effect_id": 220
+    },
+    {
+        "id": 204,
+        "effect": "User faints.  Its replacement's HP is fully restored, and any major status effect is removed.  If the replacement Pokémon is immediately fainted by a switch-in effect, the next replacement is healed by this move instead.",
+        "short_effect": "User faints.  Its replacement has its HP fully restored and any major status effect removed.",
+        "language_id": 9,
+        "move_effect_id": 221
+    },
+    {
+        "id": 205,
+        "effect": "Inflicts regular damage.  If the target has less than half its max HP remaining, this move has double power.",
+        "short_effect": "Has double power against Pokémon that have less than half their max HP remaining.",
+        "language_id": 9,
+        "move_effect_id": 222
+    },
+    {
+        "id": 206,
+        "effect": "Inflicts regular damage.  Power and type are determined by the user's held berry.  The berry is consumed.  If the user is not holding a berry, this move will fail.",
+        "short_effect": "Power and type depend on the held berry.",
+        "language_id": 9,
+        "move_effect_id": 223
+    },
+    {
+        "id": 207,
+        "effect": "Inflicts regular damage.  Removes the effects of detect or protect from the target before hitting.\n\nThis move cannot be copied by mirror move, nor selected by assist or metronome.",
+        "short_effect": "Hits through Protect and Detect.",
+        "language_id": 9,
+        "move_effect_id": 224
+    },
+    {
+        "id": 208,
+        "effect": "Inflicts regular damage.  If the target is holding a berry, this move has double power, and the user takes the berry and uses it immediately.\n\nIf the target is holding a jaboca berry or rowap berry, the berry is still removed, but has no effect.\n\nIf this move is super effective and the target is holding a berry that can reduce this move's damage, it will do so, and will not be stolen.",
+        "short_effect": "If target has a berry, inflicts double damage and uses the berry.",
+        "language_id": 9,
+        "move_effect_id": 225
+    },
+    {
+        "id": 209,
+        "effect": "For the next three turns, all Pokémon on the user's side of the field have their original Speed doubled.  This effect remains if the user leaves the field.",
+        "short_effect": "For three turns, friendly Pokémon have doubled Speed.",
+        "language_id": 9,
+        "move_effect_id": 226
+    },
+    {
+        "id": 210,
+        "effect": "Raises one of the target's stats by two stages.  The raised stat is chosen at random from any stats that can be raised by two stages.  If no stat is eligible, this move will fail.\n\nIf the target has a substitute, this move will have no effect, even if the user is the target.\n\nThis move cannot be copied by mirror move.",
+        "short_effect": "Raises one of a friendly Pokémon's stats at random by two stages.",
+        "language_id": 9,
+        "move_effect_id": 227
+    },
+    {
+        "id": 211,
+        "effect": "Targets the last opposing Pokémon to hit the user with a damaging move this turn.  Inflicts 1.5× the damage that move did to the user.  If there is no eligible target, this move will fail.  Type immunity applies, but other type effects are ignored.",
+        "short_effect": "Strikes back at the last Pokémon to hit the user this turn with 1.5× the damage.",
+        "language_id": 9,
+        "move_effect_id": 228
+    },
+    {
+        "id": 212,
+        "effect": "Inflicts regular damage, then the user immediately switches out, and the trainer selects a replacement Pokémon from the party.  If the target faints from this attack, the user's trainer selects the new Pokémon to send out first.  If the user is the last Pokémon in its party that can battle, it will not switch out.\n\nThe user may be hit by pursuit when it switches out, if it has been targeted and pursuit has not yet been used.\n\nThis move may be used even if the user is under the effect of ingrain.  ingrain's effect will end.",
+        "short_effect": "User must switch out after attacking.",
+        "language_id": 9,
+        "move_effect_id": 229
+    },
+    {
+        "id": 213,
+        "effect": "Inflicts regular damage, then lowers the user's Defense and Special Defense by one stage each.",
+        "short_effect": "Lowers the user's Defense and Special Defense by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 230
+    },
+    {
+        "id": 214,
+        "effect": "Inflicts regular damage.  If the target uses a move or switches out this turn before this move is used, this move has double power.",
+        "short_effect": "Power is doubled if the target has already moved this turn.",
+        "language_id": 9,
+        "move_effect_id": 231
+    },
+    {
+        "id": 215,
+        "effect": "Inflicts regular damage.  If the target takes damage this turn for any reason before this move is used, this move has double power.",
+        "short_effect": "Power is doubled if the target has already received damage this turn.",
+        "language_id": 9,
+        "move_effect_id": 232
+    },
+    {
+        "id": 216,
+        "effect": "Target cannot use its held item for five turns.  If the target leaves the field, this effect ends.\n\nIf a Pokémon under this effect uses bug bite or pluck on a Pokémon holding a berry, the berry is destroyed but not used.  If a Pokémon under this effect uses fling, it will fail.\n\nThis effect is passed by baton pass.",
+        "short_effect": "Target cannot use held items.",
+        "language_id": 9,
+        "move_effect_id": 233
+    },
+    {
+        "id": 217,
+        "effect": "Inflicts regular damage.  Power and type are determined by the user's held item.  The item is consumed.  If the user is not holding an item, or its item has no set type and power, this move will fail.\n\nThis move ignores sticky hold.\n\nIf the user is under the effect of embargo, this move will fail.",
+        "short_effect": "Throws held item at the target; power depends on the item.",
+        "language_id": 9,
+        "move_effect_id": 234
+    },
+    {
+        "id": 218,
+        "effect": "If the user has a major status effect and the target does not, the user's status is transferred to the target.",
+        "short_effect": "Transfers the user's major status effect to the target.",
+        "language_id": 9,
+        "move_effect_id": 235
+    },
+    {
+        "id": 219,
+        "effect": "Inflicts regular damage.  Power is determined by the PP remaining for this move, after its PP cost is deducted.  Ignores accuracy and evasion modifiers.\n\nPP remaining | Power\n------------ | ----:\n4 or more    |    40\n3            |    50\n2            |    60\n1            |    80\n0            |   200\n\nIf this move is activated by another move, the activating move's PP is used to calculate power.",
+        "short_effect": "Power increases when this move has less PP, up to a maximum of 200.",
+        "language_id": 9,
+        "move_effect_id": 236
+    },
+    {
+        "id": 220,
+        "effect": "For the next five turns, the target may not use any moves that only restore HP, and move effects that heal the target are disabled.  Moves that steal HP may still be used, but will only inflict damage and not heal the target.",
+        "short_effect": "Prevents target from restoring its HP for five turns.",
+        "language_id": 9,
+        "move_effect_id": 237
+    },
+    {
+        "id": 221,
+        "effect": "Inflicts regular damage.  Power directly relates to the target's relative remaining HP, given by `1 + 120 * current HP / max HP`, to a maximum of 121.",
+        "short_effect": "Power increases against targets with more HP remaining, up to a maximum of 121 power.",
+        "language_id": 9,
+        "move_effect_id": 238
+    },
+    {
+        "id": 222,
+        "effect": "The user's original Attack and Defense are swapped.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "User swaps Attack and Defense.",
+        "language_id": 9,
+        "move_effect_id": 239
+    },
+    {
+        "id": 223,
+        "effect": "The target's ability is disabled as long as it remains on the field.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "Nullifies target's ability until it leaves battle.",
+        "language_id": 9,
+        "move_effect_id": 240
+    },
+    {
+        "id": 224,
+        "effect": "For five turns, opposing Pokémon cannot score critical hits.",
+        "short_effect": "Prevents the target from scoring critical hits for five turns.",
+        "language_id": 9,
+        "move_effect_id": 241
+    },
+    {
+        "id": 225,
+        "effect": "If the target has selected a damaging move this turn, the user will copy that move and use it against the target, with a 50% increase in power.\n\nIf the target moves before the user, this move will fail.\n\nThis move cannot be copied by mirror move, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "Uses the target's move against it before it attacks, with power increased by half.",
+        "language_id": 9,
+        "move_effect_id": 242
+    },
+    {
+        "id": 226,
+        "effect": "Uses the last move that was used successfully by any Pokémon, including the user.\n\nThis move cannot copy itself, nor roar nor whirlwind.\n\nThis move cannot be copied by mirror move, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "Uses the target's last used move.",
+        "language_id": 9,
+        "move_effect_id": 243
+    },
+    {
+        "id": 227,
+        "effect": "User swaps its Attack and Special Attack stat modifiers modifiers with the target.",
+        "short_effect": "User swaps Attack and Special Attack changes with the target.",
+        "language_id": 9,
+        "move_effect_id": 244
+    },
+    {
+        "id": 228,
+        "effect": "User swaps its Defense and Special Defense modifiers with the target.",
+        "short_effect": "User swaps Defense and Special Defense changes with the target.",
+        "language_id": 9,
+        "move_effect_id": 245
+    },
+    {
+        "id": 229,
+        "effect": "Inflicts regular damage.  Power starts at 60 and is increased by 20 for every stage any of the target's stats has been raised, capping at 200.  Accuracy and evasion modifiers do not increase this move's power.",
+        "short_effect": "Power increases against targets with more raised stats, up to a maximum of 200.",
+        "language_id": 9,
+        "move_effect_id": 246
+    },
+    {
+        "id": 230,
+        "effect": "Inflicts regular damage.  This move can only be used if each of the user's other moves has been used at least once since the user entered the field.  If this is the user's only move, this move will fail.",
+        "short_effect": "Can only be used after all of the user's other moves have been used.",
+        "language_id": 9,
+        "move_effect_id": 247
+    },
+    {
+        "id": 231,
+        "effect": "Changes the target's ability to insomnia.\n\nIf the target's ability is truant or multitype, this move will fail.",
+        "short_effect": "Changes the target's ability to Insomnia.",
+        "language_id": 9,
+        "move_effect_id": 248
+    },
+    {
+        "id": 232,
+        "effect": "Inflicts regular damage.  If the target has not selected a damaging move this turn, or if the target has already acted this turn, this move will fail.\n\nThis move is not affected by iron fist.",
+        "short_effect": "Only works if the target is about to use a damaging move.",
+        "language_id": 9,
+        "move_effect_id": 249
+    },
+    {
+        "id": 233,
+        "effect": "Scatters poisoned spikes around the opposing field, which poison opposing Pokémon that enter the field.  A second layer of these spikes may be laid down, in which case Pokémon will be badly poisoned instead.  Pokémon immune to either ground moves or being poisoned are immune to this effect.  Pokémon otherwise immune to ground moves are affected during gravity.\n\nIf a poison Pokémon not immune to ground moves enters a field covered with poisoned spikes, the spikes are removed.\n\nrapid spin will remove this effect from its user's side of the field.  defog will remove this effect from its target's side of the field.\n\nThis move does not trigger synchronize, unless the Pokémon with synchronize was forced to enter the field by another effect such as roar.\n\nPokémon entering the field due to baton pass are not affected by this effect.",
+        "short_effect": "Scatters poisoned spikes, poisoning opposing Pokémon that switch in.",
+        "language_id": 9,
+        "move_effect_id": 250
+    },
+    {
+        "id": 234,
+        "effect": "User swaps its stat modifiers with the target.",
+        "short_effect": "User and target swap stat changes.",
+        "language_id": 9,
+        "move_effect_id": 251
+    },
+    {
+        "id": 235,
+        "effect": "Restores 1/16 of the user's max HP at the end of each turn.  If the user leaves the field, this effect ends.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "Restores 1/16 of the user's max HP each turn.",
+        "language_id": 9,
+        "move_effect_id": 252
+    },
+    {
+        "id": 236,
+        "effect": "For five turns, the user is immune to ground moves.\n\nIf the user is under the effect of ingrain or has levitate, this move will fail.\n\nThis effect is temporarily disabled by and cannot be used during gravity.\n\nThis effect is passed on by baton pass.",
+        "short_effect": "User is immune to Ground moves and effects for five turns.",
+        "language_id": 9,
+        "move_effect_id": 253
+    },
+    {
+        "id": 237,
+        "effect": "Inflicts regular damage.  User takes 1/3 the damage it inflicts in recoil.  Has a $effect_chance% chance to burn the target.  Frozen Pokémon may use this move, in which case they will thaw.",
+        "short_effect": "User takes 1/3 the damage inflicted in recoil.  Has a $effect_chance% chance to burn the target.",
+        "language_id": 9,
+        "move_effect_id": 254
+    },
+    {
+        "id": 238,
+        "effect": "Inflicts typeless regular damage.  User takes 1/4 its max HP in recoil.  Ignores accuracy and evasion modifiers.\n\nThis move is used automatically when a Pokémon cannot use any other move legally, e.g., due to having no PP remaining or being under the effect of both encore and torment at the same time.\n\nThis move's recoil is not treated as recoil for the purposes of anything that affects recoil, such as the ability rock head.  It also is not prevented by magic guard.\n\nThis move cannot be copied by mimic, mirror move, or sketch, nor selected by assist or metronome, nor forced by encore.",
+        "short_effect": "User takes 1/4 its max HP in recoil.",
+        "language_id": 9,
+        "move_effect_id": 255
+    },
+    {
+        "id": 239,
+        "effect": "Inflicts regular damage.  User dives underwater for one turn, becoming immune to attack, and hits on the second turn.\n\nDuring the immune turn, surf, and whirlpool still hit the user normally, and their power is doubled if appropriate.\n\nThe user may be hit during its immune turn if under the effect of lock on, mind reader, or no guard.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User dives underwater, dodging all attacks, and hits next turn.",
+        "language_id": 9,
+        "move_effect_id": 256
+    },
+    {
+        "id": 240,
+        "effect": "Inflicts regular damage.  User digs underground for one turn, becoming immune to attack, and hits on the second turn.\n\nDuring the immune turn, earthquake, fissure, and magnitude still hit the user normally, and their power is doubled if appropriate.\n\nThe user may be hit during its immune turn if under the effect of lock on, mind reader, or no guard.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User digs underground, dodging all attacks, and hits next turn.",
+        "language_id": 9,
+        "move_effect_id": 257
+    },
+    {
+        "id": 241,
+        "effect": "Inflicts regular damage.\n\nIf the target is in the first turn of dive, this move will hit with double power.",
+        "short_effect": "Inflicts regular damage and can hit Dive users.",
+        "language_id": 9,
+        "move_effect_id": 258
+    },
+    {
+        "id": 242,
+        "effect": "Lowers the target's evasion by one stage.  Clears away fog.  Removes the effects of mist, light screen, reflect, safeguard, spikes, stealth rock, and toxic spikes from the target's side of the field.\n\nIf the target is protected by mist, it will prevent the evasion change, then be removed by this move.",
+        "short_effect": "Lowers the target's evasion by one stage.  Removes field effects from the enemy field.",
+        "language_id": 9,
+        "move_effect_id": 259
+    },
+    {
+        "id": 243,
+        "effect": "For five turns (including this one), slower Pokémon will act before faster Pokémon.  Move priority is not affected.  Using this move when its effect is already active will end the effect.\n\nPokémon holding full incense, lagging tail, or quick claw and Pokémon with stall ignore this effect.",
+        "short_effect": "For five turns, slower Pokémon will act before faster Pokémon.",
+        "language_id": 9,
+        "move_effect_id": 260
+    },
+    {
+        "id": 244,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to freeze the target.\n\nDuring hail, this move has 100% accuracy.  It also has a (100 - accuracy)% chance to break through the protection of protect and detect.",
+        "short_effect": "Has a $effect_chance% chance to freeze the target.",
+        "language_id": 9,
+        "move_effect_id": 261
+    },
+    {
+        "id": 245,
+        "effect": "Inflicts regular damage.  For the next 2–5 turns, the target cannot leave the field and is damaged for 1/16 its max HP at the end of each turn.  The user continues to use other moves during this time.  If the user leaves the field, this effect ends.\n\nHas a 3/8 chance each to hit 2 or 3 times, and a 1/8 chance each to hit 4 or 5 times.  Averages to 3 hits per use.\n\nIf the target is in the first turn of dive, this move will hit with double power.",
+        "short_effect": "Prevents the target from leaving battle and inflicts 1/16 its max HP in damage for 2-5 turns.",
+        "language_id": 9,
+        "move_effect_id": 262
+    },
+    {
+        "id": 246,
+        "effect": "Inflicts regular damage.  User takes 1/3 the damage it inflicts in recoil.  Has a $effect_chance% chance to paralyze the target.",
+        "short_effect": "User takes 1/3 the damage inflicted in recoil.  Has a $effect_chance% chance to paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 263
+    },
+    {
+        "id": 247,
+        "effect": "Inflicts regular damage.  User bounces high into the air for one turn, becoming immune to attack, and hits on the second turn.  Has a $effect_chance% chance to paralyze the target.\n\nDuring the immune turn, gust, hurricane, sky uppercut, smack down, thunder, and twister still hit the user normally.  gust and twister also have double power against the user.\n\nThe damage from hail and sandstorm still applies during the immune turn.\n\nThe user may be hit during its immune turn if under the effect of lock on, mind reader, or no guard.\n\nThis move cannot be used while gravity is in effect.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User bounces high into the air, dodging all attacks, and hits next turn.",
+        "language_id": 9,
+        "move_effect_id": 264
+    },
+    {
+        "id": 248,
+        "effect": "Lowers the target's Special Attack by two stages.  If the user and target are the same gender, or either is genderless, this move will fail.",
+        "short_effect": "Lowers the target's Special Attack by two stages if it's the opposite gender.",
+        "language_id": 9,
+        "move_effect_id": 266
+    },
+    {
+        "id": 249,
+        "effect": "Spreads sharp rocks around the opposing field, damaging any Pokémon that enters the field for 1/8 its max HP.  This damage is affected by the entering Pokémon's susceptibility to rock moves.\n\nrapid spin removes this effect from its user's side of the field.",
+        "short_effect": "Causes damage when opposing Pokémon switch in.",
+        "language_id": 9,
+        "move_effect_id": 267
+    },
+    {
+        "id": 250,
+        "effect": "Inflicts regular damage.  Has either a 1%, 11%, or 31% chance to confuse the target, based on the volume of the recording made for this move; louder recordings increase the chance of confusion.  If the user is not a chatot, this move will not cause confusion.\n\nThis move cannot be copied by mimic, mirror move, or sketch, nor selected by assist, metronome, or sleep talk.",
+        "short_effect": "Has a higher chance to confuse the target when the recorded sound is louder.",
+        "language_id": 9,
+        "move_effect_id": 268
+    },
+    {
+        "id": 251,
+        "effect": "Inflicts regular damage.  If the user is holding a plate or a drive, this move's type is the type corresponding to that item.\n\nNote: This effect is technically shared by both techno blast and judgment; however, Techno Blast is only affected by drives, and Judgment is only affected by plates.",
+        "short_effect": "If the user is holding a appropriate plate or drive, the damage inflicted will match it.",
+        "language_id": 9,
+        "move_effect_id": 269
+    },
+    {
+        "id": 252,
+        "effect": "Inflicts regular damage.  User takes 1/2 the damage it inflicts in recoil.",
+        "short_effect": "User receives 1/2 the damage inflicted in recoil.",
+        "language_id": 9,
+        "move_effect_id": 270
+    },
+    {
+        "id": 253,
+        "effect": "User faints.  Its replacement's HP and PP are fully restored, and any major status effect is removed.",
+        "short_effect": "User faints, and its replacement is fully healed.",
+        "language_id": 9,
+        "move_effect_id": 271
+    },
+    {
+        "id": 254,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to lower the target's Special Defense by two stages.",
+        "short_effect": "Has a $effect_chance% chance to lower the target's Special Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 272
+    },
+    {
+        "id": 255,
+        "effect": "Inflicts regular damage.  User vanishes for one turn, becoming immune to attack, and hits on the second turn.\n\nThis move ignores the effects of detect and protect.\n\nThis move cannot be selected by sleep talk.",
+        "short_effect": "User vanishes, dodging all attacks, and hits next turn.  Hits through Protect and Detect.",
+        "language_id": 9,
+        "move_effect_id": 273
+    },
+    {
+        "id": 256,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to burn the target and a separate $effect_chance% chance to make the target flinch.",
+        "short_effect": "Has a $effect_chance% chance to burn the target and a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 274
+    },
+    {
+        "id": 257,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to freeze the target and a separate $effect_chance% chance to make the target flinch.",
+        "short_effect": "Has a $effect_chance% chance to freeze the target and a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 275
+    },
+    {
+        "id": 258,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to paralyze the target and a separate $effect_chance% chance to make the target flinch.",
+        "short_effect": "Has a $effect_chance% chance to paralyze the target and a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 276
+    },
+    {
+        "id": 259,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to raise the user's Special Attack by one stage.",
+        "short_effect": "Has a $effect_chance% chance to raise the user's Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 277
+    },
+    {
+        "id": 260,
+        "effect": "Raises the user's Attack and accuracy by one stage.",
+        "short_effect": "Raises the user's Attack and accuracy by one stage.",
+        "language_id": 9,
+        "move_effect_id": 278
+    },
+    {
+        "id": 261,
+        "effect": "Moves with multiple targets will not hit friendly Pokémon for the remainder of this turn.  If the user is last to act this turn, this move will fail.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Prevents any multi-target moves from hitting friendly Pokémon this turn.",
+        "language_id": 9,
+        "move_effect_id": 279
+    },
+    {
+        "id": 262,
+        "effect": "Averages the user's unmodified Defense with the target's unmodified Defense; the value becomes the unmodified Defense for both Pokémon. Unmodified Special Defense is averaged the same way.",
+        "short_effect": "Averages Defense and Special Defense with the target.",
+        "language_id": 9,
+        "move_effect_id": 280
+    },
+    {
+        "id": 263,
+        "effect": "Averages the user's unmodified Attack with the target's unmodified Attack; the value becomes the unmodified Attack for both Pokémon. Unmodified Special Attack is averaged the same way.\n\nThis effect applies before any other persistent changes to unmodified Attack or Special Attack, such as flower gift during sunny day.",
+        "short_effect": "Averages Attack and Special Attack with the target.",
+        "language_id": 9,
+        "move_effect_id": 281
+    },
+    {
+        "id": 264,
+        "effect": "For five turns (including this one), every Pokémon's Defense and Special Defense are swapped.",
+        "short_effect": "All Pokémon's Defense and Special Defense are swapped for 5 turns.",
+        "language_id": 9,
+        "move_effect_id": 282
+    },
+    {
+        "id": 265,
+        "effect": "Inflicts regular damage.  Damage calculation always uses the target's Defense, regardless of this move's damage class.",
+        "short_effect": "Inflicts damage based on the target's Defense, not Special Defense.",
+        "language_id": 9,
+        "move_effect_id": 283
+    },
+    {
+        "id": 266,
+        "effect": "Inflicts regular damage.  If the target is poisoned, this move has double power.",
+        "short_effect": "Inflicts double damage if the target is Poisoned.",
+        "language_id": 9,
+        "move_effect_id": 284
+    },
+    {
+        "id": 267,
+        "effect": "Raises the user's Speed by two stages.  Halves the user's weight; this effect does not stack.",
+        "short_effect": "Raises the user's Speed by two stages and halves the user's weight.",
+        "language_id": 9,
+        "move_effect_id": 285
+    },
+    {
+        "id": 268,
+        "effect": "For three turns (including this one), moves used against the target have 100% accuracy, but the target is immune to ground damage.  Accuracy of one-hit KO moves is exempt from this effect.\n\nThis effect is removed by gravity.  If Gravity is already in effect, this move will fail.",
+        "short_effect": "Moves have 100% accuracy against the target for three turns.",
+        "language_id": 9,
+        "move_effect_id": 286
+    },
+    {
+        "id": 269,
+        "effect": "For five turns (including this one), passive effects of held items are ignored, and Pokémon will not use their held items.",
+        "short_effect": "Negates held items for five turns.",
+        "language_id": 9,
+        "move_effect_id": 287
+    },
+    {
+        "id": 270,
+        "effect": "Inflicts regular damage.  Removes the target's immunity to ground-type damage.  This effect removes any existing Ground immunity due to levitate, magnet rise, or telekinesis, and causes the target's flying type to be ignored when it takes Ground damage.\n\nIf the target isn't immune to Ground damage, this move will fail.\n\nThis move can hit Pokémon under the effect of bounce, fly, or sky drop, and ends the effect of Bounce or Fly.",
+        "short_effect": "Removes any immunity to Ground damage.",
+        "language_id": 9,
+        "move_effect_id": 288
+    },
+    {
+        "id": 271,
+        "effect": "Inflicts regular damage.  Always scores a critical hit.",
+        "short_effect": "Always scores a critical hit.",
+        "language_id": 9,
+        "move_effect_id": 289
+    },
+    {
+        "id": 272,
+        "effect": "Inflicts regular damage.  If this move successfully hits the target, any Pokémon adjacent to the target are damaged for 1/16 their max HP.",
+        "short_effect": "Deals splash damage to Pokémon next to the target.",
+        "language_id": 9,
+        "move_effect_id": 290
+    },
+    {
+        "id": 273,
+        "effect": "Raises the user's Special Attack, Special Defense, and Speed by one stage each.",
+        "short_effect": "Raises the user's Special Attack, Special Defense, and Speed by one stage each.",
+        "language_id": 9,
+        "move_effect_id": 291
+    },
+    {
+        "id": 274,
+        "effect": "Inflicts regular damage.  The greater the user's weight compared to the target's, the higher power this move has, to a maximum of 120.\n\nUser's weight                    | Power\n-------------------------------- | ----:\nUp to 2× the target's weight     |    40\nUp to 3× the target's weight     |    60\nUp to 4× the target's weight     |    80\nUp to 5× the target's weight     |   100\nMore than 5× the target's weight |   120\n",
+        "short_effect": "Power is higher when the user weighs more than the target, up to a maximum of 120.",
+        "language_id": 9,
+        "move_effect_id": 292
+    },
+    {
+        "id": 275,
+        "effect": "Inflicts regular damage.  Only Pokémon that share a type with the user will take damage from this move.",
+        "short_effect": "Hits any Pokémon that shares a type with the user.",
+        "language_id": 9,
+        "move_effect_id": 293
+    },
+    {
+        "id": 276,
+        "effect": "Inflicts regular damage.  The greater the user's Speed compared to the target's, the higher power this move has, to a maximum of 150.\n\nUser's Speed                     | Power\n-------------------------------- | ----:\nUp to 2× the target's Speed      |    60\nUp to 3× the target's Speed      |    80\nUp to 4× the target's Speed      |   120\nMore than 4× the target's Speed  |   150\n",
+        "short_effect": "Power is higher when the user has greater Speed than the target, up to a maximum of 150.",
+        "language_id": 9,
+        "move_effect_id": 294
+    },
+    {
+        "id": 277,
+        "effect": "Changes the target to pure water-type until it leaves the field.  If the target has multitype, this move will fail.",
+        "short_effect": "Changes the target's type to Water.",
+        "language_id": 9,
+        "move_effect_id": 295
+    },
+    {
+        "id": 278,
+        "effect": "Inflicts regular damage.  Raises the user's Speed by one stage.",
+        "short_effect": "Inflicts regular damage.  Raises the user's Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 296
+    },
+    {
+        "id": 279,
+        "effect": "Inflicts regular damage.  Lowers the target's Special Defense by two stages.",
+        "short_effect": "Lowers the target's Special Defense by two stages.",
+        "language_id": 9,
+        "move_effect_id": 297
+    },
+    {
+        "id": 280,
+        "effect": "Inflicts regular damage.  Damage is calculated using the target's attacking stat rather than the user's.",
+        "short_effect": "Calculates damage with the target's attacking stat.",
+        "language_id": 9,
+        "move_effect_id": 298
+    },
+    {
+        "id": 281,
+        "effect": "Changes the target's ability to simple.",
+        "short_effect": "Changes the target's ability to Simple.",
+        "language_id": 9,
+        "move_effect_id": 299
+    },
+    {
+        "id": 282,
+        "effect": "Changes the target's ability to match the user's.  This effect ends when the target leaves battle.",
+        "short_effect": "Copies the user's ability onto the target.",
+        "language_id": 9,
+        "move_effect_id": 300
+    },
+    {
+        "id": 283,
+        "effect": "The target will act next this turn, regardless of Speed or move priority.\nIf the target has already acted this turn, this move will fail.",
+        "short_effect": "Makes the target act next this turn.",
+        "language_id": 9,
+        "move_effect_id": 301
+    },
+    {
+        "id": 284,
+        "effect": "Inflicts regular damage.  If round has already been used this turn, this move's power is doubled.  After this move is used, any other Pokémon using it this turn will immediately do so (in the order they would otherwise act), regardless of Speed or priority.  Pokémon using other moves will then continue to act as usual.",
+        "short_effect": "Has double power if it's used more than once per turn.",
+        "language_id": 9,
+        "move_effect_id": 302
+    },
+    {
+        "id": 285,
+        "effect": "Inflicts regular damage.  If any friendly Pokémon used this move earlier this turn or on the previous turn, that use's power is added to this move's power, to a maximum of 200.",
+        "short_effect": "Power increases by 100% for each consecutive use by any friendly Pokémon, to a maximum of 200.",
+        "language_id": 9,
+        "move_effect_id": 303
+    },
+    {
+        "id": 286,
+        "effect": "Inflicts regular damage.  Damage calculation ignores the target's stat modifiers, including evasion.",
+        "short_effect": "Ignores the target's stat modifiers.",
+        "language_id": 9,
+        "move_effect_id": 304
+    },
+    {
+        "id": 287,
+        "effect": "Inflicts regular damage.  All of the target's stat modifiers are reset to zero.",
+        "short_effect": "Removes all of the target's stat modifiers.",
+        "language_id": 9,
+        "move_effect_id": 305
+    },
+    {
+        "id": 288,
+        "effect": "Inflicts regular damage.  Power is increased by 100% its original value for every stage any of the user's stats have been raised.  Accuracy, evasion, and lowered stats do not affect this move's power.  For a Pokémon with all five stats modified to +6, this move's power is 31×.",
+        "short_effect": "Power is higher the more the user's stats have been raised, to a maximum of 31×.",
+        "language_id": 9,
+        "move_effect_id": 306
+    },
+    {
+        "id": 289,
+        "effect": "Moves with priority greater than 0 will not hit friendly Pokémon for the remainder of this turn.  If the user is last to act this turn, this move will fail.\n\nThis move cannot be selected by assist or metronome.",
+        "short_effect": "Prevents any priority moves from hitting friendly Pokémon this turn.",
+        "language_id": 9,
+        "move_effect_id": 307
+    },
+    {
+        "id": 290,
+        "effect": "User switches position on the field with the friendly Pokémon opposite it.  If the user is in the middle position in a triple battle, or there are no other friendly Pokémon, this move will fail.",
+        "short_effect": "User switches places with the friendly Pokémon opposite it.",
+        "language_id": 9,
+        "move_effect_id": 308
+    },
+    {
+        "id": 291,
+        "effect": "Raises the user's Attack, Special Attack, and Speed by two stages each.  Lowers the user's Defense and Special Defense by one stage each.",
+        "short_effect": "Raises user's Attack, Special Attack, and Speed by two stages.  Lower user's Defense and Special Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 309
+    },
+    {
+        "id": 292,
+        "effect": "Heals the target for half its max HP.",
+        "short_effect": "Heals the target for half its max HP.",
+        "language_id": 9,
+        "move_effect_id": 310
+    },
+    {
+        "id": 293,
+        "effect": "Inflicts regular damage.  If the target has a major status ailment, this move has double power.",
+        "short_effect": "Has double power if the target has a major status ailment.",
+        "language_id": 9,
+        "move_effect_id": 311
+    },
+    {
+        "id": 294,
+        "effect": "Inflicts regular damage.  User carries the target high into the air for one turn, during which no moves will hit either Pokémon and neither can act.  On the following turn, the user drops the target, inflicting damage and ending the effect.\n\nIf the target is flying-type, this move will function as normal but inflict no damage.\n\ngust, hurricane, sky uppercut, smack down, thunder, twister, and whirlwind can hit both the user and the target during this effect.  gust and twister will additionally have double power.\n\nThe damage from hail and sandstorm still applies during this effect.\n\nEither Pokémon may be hit during this effect if also under the effect of lock on, mind reader, or no guard.\n\nThis move cannot be used while gravity is in effect.\n\nThis move cannot be selected by sleep talk.\n\n*Bug*: If gravity is used during a double or triple battle while this move is in effect, this move is not correctly canceled on the target, and it remains high in the air indefinitely.  As this move prevents the target from acting, the only way to subsequently remove it from the field is to faint it.",
+        "short_effect": "Carries the target high into the air, dodging all attacks against either, and drops it next turn.",
+        "language_id": 9,
+        "move_effect_id": 312
+    },
+    {
+        "id": 295,
+        "effect": "Raises the user's Attack by one stage and its Speed by two stages.",
+        "short_effect": "Raises the user's Attack by one stage and its Speed by two stages.",
+        "language_id": 9,
+        "move_effect_id": 313
+    },
+    {
+        "id": 296,
+        "effect": "Inflicts regular damage, then switches the target out for another of its trainer's Pokémon, selected at random.\n\nIf the target is under the effect of ingrain or suction cups, or it has a substitute, or its Trainer has no more usable Pokémon, it will not be switched out.  If the target is a wild Pokémon, the battle ends instead.",
+        "short_effect": "Ends wild battles.  Forces trainers to switch Pokémon.",
+        "language_id": 9,
+        "move_effect_id": 314
+    },
+    {
+        "id": 297,
+        "effect": "Inflicts regular damage.  If the target is holding a berry, it's destroyed and cannot be used in response to this move.",
+        "short_effect": "Destroys the target's held berry.",
+        "language_id": 9,
+        "move_effect_id": 315
+    },
+    {
+        "id": 298,
+        "effect": "Forces the target to act last this turn, regardless of Speed or move priority.  If the target has already acted this turn, this move will fail.",
+        "short_effect": "Makes the target act last this turn.",
+        "language_id": 9,
+        "move_effect_id": 316
+    },
+    {
+        "id": 299,
+        "effect": "Raises the user's Attack and Special Attack by one stage each.  During sunny day, raises both stats by two stages.",
+        "short_effect": "Raises the user's Attack and Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 317
+    },
+    {
+        "id": 300,
+        "effect": "Inflicts regular damage.  If the user has no held item, this move has double power.",
+        "short_effect": "Has double power if the user has no held item.",
+        "language_id": 9,
+        "move_effect_id": 318
+    },
+    {
+        "id": 301,
+        "effect": "User's type changes to match the target's.",
+        "short_effect": "User becomes the target's type.",
+        "language_id": 9,
+        "move_effect_id": 319
+    },
+    {
+        "id": 302,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon fainted on the previous turn, this move has double power.",
+        "short_effect": "Has double power if a friendly Pokémon fainted last turn.",
+        "language_id": 9,
+        "move_effect_id": 320
+    },
+    {
+        "id": 303,
+        "effect": "Inflicts damage equal to the user's remaining HP.  User faints.",
+        "short_effect": "Inflicts damage equal to the user's remaining HP.  User faints.",
+        "language_id": 9,
+        "move_effect_id": 321
+    },
+    {
+        "id": 304,
+        "effect": "Raises the user's Special Attack by three stages.",
+        "short_effect": "Raises the user's Special Attack by three stages.",
+        "language_id": 9,
+        "move_effect_id": 322
+    },
+    {
+        "id": 305,
+        "effect": "Raises the user's Attack, Defense, and accuracy by one stage each.",
+        "short_effect": "Raises the user's Attack, Defense, and accuracy by one stage each.",
+        "language_id": 9,
+        "move_effect_id": 323
+    },
+    {
+        "id": 306,
+        "effect": "Transfers the user's held item to the target.  If the user has no held item, or the target already has a held item, this move will fail.",
+        "short_effect": "Gives the user's held item to the target.",
+        "language_id": 9,
+        "move_effect_id": 324
+    },
+    {
+        "id": 307,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon used grass pledge earlier this turn, all opposing Pokémon have halved Speed for four turns (including this one).",
+        "short_effect": "With Grass Pledge, halves opposing Pokémon's Speed for four turns.",
+        "language_id": 9,
+        "move_effect_id": 325
+    },
+    {
+        "id": 308,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon used water pledge earlier this turn, moves used by any friendly Pokémon have doubled effect chance for four turns (including this one).",
+        "short_effect": "With Water Pledge, doubles the effect chance of friendly Pokémon's moves for four turns.",
+        "language_id": 9,
+        "move_effect_id": 326
+    },
+    {
+        "id": 309,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon used fire pledge earlier this turn, all opposing Pokémon will take 1/8 their max HP in damage at the end of every turn for four turns (including this one).",
+        "short_effect": "With Fire Pledge, damages opposing Pokémon for 1/8 their max HP every turn for four turns.",
+        "language_id": 9,
+        "move_effect_id": 327
+    },
+    {
+        "id": 310,
+        "effect": "Raises the user's Attack and Special Attack by one stage each.",
+        "short_effect": "Raises the user's Attack and Special Attack by one stage each.",
+        "language_id": 9,
+        "move_effect_id": 328
+    },
+    {
+        "id": 311,
+        "effect": "Raises the user's Defense by three stages.",
+        "short_effect": "Raises the user's Defense by three stages.",
+        "language_id": 9,
+        "move_effect_id": 329
+    },
+    {
+        "id": 312,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to put the target to sleep.\nIf the user is a meloetta, it will toggle between Aria and Pirouette Forme.",
+        "short_effect": "Has a $effect_chance% chance to put the target to sleep.",
+        "language_id": 9,
+        "move_effect_id": 330
+    },
+    {
+        "id": 313,
+        "effect": "Inflicts regular damage.  Lowers the target's Speed by one stage.",
+        "short_effect": "Lowers the target's Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 331
+    },
+    {
+        "id": 314,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to paralyze the target.  User charges for one turn before attacking.",
+        "short_effect": "Requires a turn to charge before attacking.  Has a $effect_chance% chance to paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 332
+    },
+    {
+        "id": 315,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to burn the target.  User charges for one turn before attacking.",
+        "short_effect": "Requires a turn to charge before attacking.  Has a $effect_chance% chance to burn the target.",
+        "language_id": 9,
+        "move_effect_id": 333
+    },
+    {
+        "id": 316,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to confuse the target.\n\nThis move can hit Pokémon under the effect of bounce, fly, or sky drop.\n\nDuring rain dance, this move has 100% accuracy.  During sunny day, this move has 50% accuracy.",
+        "short_effect": "Has a $effect_chance% chance to confuse the target.",
+        "language_id": 9,
+        "move_effect_id": 334
+    },
+    {
+        "id": 317,
+        "effect": "Inflicts regular damage.  Lowers the user's Defense, Special Defense, and Speed by one stage each.",
+        "short_effect": "Lowers the user's Defense, Special Defense, and Speed by one stage each.",
+        "language_id": 9,
+        "move_effect_id": 335
+    },
+    {
+        "id": 318,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon used fusion bolt earlier this turn, this move has double power.",
+        "short_effect": "With Fusion Bolt, inflicts double damage.",
+        "language_id": 9,
+        "move_effect_id": 336
+    },
+    {
+        "id": 319,
+        "effect": "Inflicts regular damage.  If a friendly Pokémon used fusion flare earlier this turn, this move has double power.",
+        "short_effect": "With Fusion Flare, inflicts double damage.",
+        "language_id": 9,
+        "move_effect_id": 337
+    },
+    {
+        "id": 320,
+        "effect": "Inflicts regular damage.  For the purposes of type effectiveness, this move is both fighting- and flying-type: its final effectiveness is determined by multiplying the effectiveness of each type against each of the target's types.\n\nFor all other purposes, this move is pure Fighting-type.  If this move's type is changed, its Fighting typing is overwritten, and its secondary type remains Flying.\n\nIf the target has used minimize since entering battle, this move has double power and will never miss.",
+        "short_effect": "Deals both fighting and flying-type damage.",
+        "language_id": 9,
+        "move_effect_id": 338
+    },
+    {
+        "id": 321,
+        "effect": "Inflicts regular damage.  Can only be used if the user has eaten a berry since the beginning of the battle.\n\nAfter the user eats a berry, it may use this move any number of times until the end of the battle, even if it switches out.  Eating a held berry, eating a berry via bug bite or pluck, or being the target of a Flung berry will enable this move.  Feeding a Pokémon a berry from the bag or using natural gift will not.\n\nIf the trainer chooses this move when it cannot be used, the choice is rejected outright and the trainer must choose another move.",
+        "short_effect": "Can only be used after the user has eaten a berry.",
+        "language_id": 9,
+        "move_effect_id": 339
+    },
+    {
+        "id": 322,
+        "effect": "Raises the Attack and Special Attack of all grass Pokémon in battle.",
+        "short_effect": "Raises the Attack and Special Attack of all grass Pokémon in battle.",
+        "language_id": 9,
+        "move_effect_id": 340
+    },
+    {
+        "id": 323,
+        "effect": "Shoots a web over the opponents' side of the field, which lowers the Speed of any opposing Pokémon that enters the field by one stage.\n\nPokémon in the air, such as flying-types and those with levitate, are unaffected.  rapid spin removes Sticky Web from the user's side of the field; defog removes it from both sides.",
+        "short_effect": "Covers the opposing field, lowering opponents' Speed by one stage upon switching in.",
+        "language_id": 9,
+        "move_effect_id": 341
+    },
+    {
+        "id": 324,
+        "effect": "Inflicts regular damage.  Raises the user's Attack by two stages if it KOs the target.",
+        "short_effect": "Raises the user's Attack by two stages if it KOs the target.",
+        "language_id": 9,
+        "move_effect_id": 342
+    },
+    {
+        "id": 325,
+        "effect": "Adds ghost to the target's types.",
+        "short_effect": "Adds ghost to the target's types.",
+        "language_id": 9,
+        "move_effect_id": 343
+    },
+    {
+        "id": 326,
+        "effect": "Lowers the target's Attack and Special Attack by one stage.",
+        "short_effect": "Lowers the target's Attack and Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 344
+    },
+    {
+        "id": 327,
+        "effect": "Changes all Pokémon's normal moves to electric moves for the rest of the turn.",
+        "short_effect": "Changes all normal moves to electric moves for the rest of the turn.",
+        "language_id": 9,
+        "move_effect_id": 345
+    },
+    {
+        "id": 328,
+        "effect": "Heals the user for half the total damage dealt to all targets.",
+        "short_effect": "Heals the user for half the total damage dealt to all targets.",
+        "language_id": 9,
+        "move_effect_id": 346
+    },
+    {
+        "id": 329,
+        "effect": "Lowers all targets' Attack and Special Attack by one stage.  Makes the user switch out.",
+        "short_effect": "Lowers all targets' Attack and Special Attack by one stage.  Makes the user switch out.",
+        "language_id": 9,
+        "move_effect_id": 347
+    },
+    {
+        "id": 330,
+        "effect": "Inverts the target's stat modifiers.",
+        "short_effect": "Inverts the target's stat modifiers.",
+        "language_id": 9,
+        "move_effect_id": 348
+    },
+    {
+        "id": 331,
+        "effect": "Deals regular damage.  Drains 75% of the damage inflicted to heal the user.",
+        "short_effect": "Drains 75% of the damage inflicted to heal the user.",
+        "language_id": 9,
+        "move_effect_id": 349
+    },
+    {
+        "id": 332,
+        "effect": "Protects all friendly Pokémon from non-damaging moves for the rest of the turn.\n\nUnlike other blocking moves, this move may be used consecutively without its chance of success falling.",
+        "short_effect": "Protects all friendly Pokémon from non-damaging moves.",
+        "language_id": 9,
+        "move_effect_id": 350
+    },
+    {
+        "id": 333,
+        "effect": "Raises the Defense of all grass Pokémon in battle.",
+        "short_effect": "Raises the Defense of all grass Pokémon in battle.",
+        "language_id": 9,
+        "move_effect_id": 351
+    },
+    {
+        "id": 334,
+        "effect": "For five turns, heals all Pokémon on the ground for 1/16 their max HP each turn and strengthens their grass moves to 1.5× their power.\n\nChanges nature power to energy ball.",
+        "short_effect": "For five turns, heals all Pokémon on the ground for 1/16 max HP each turn and strengthens their grass moves to 1.5× their power.",
+        "language_id": 9,
+        "move_effect_id": 352
+    },
+    {
+        "id": 335,
+        "effect": "For five turns, protects all Pokémon on the ground from major status ailments and confusion and weakens dragon moves used against them to 0.5× their power.\n\nChanges nature power to moonblast.",
+        "short_effect": "For five turns, protects all Pokémon on the ground from major status ailments and confusion, and halves the power of incoming dragon moves.",
+        "language_id": 9,
+        "move_effect_id": 353
+    },
+    {
+        "id": 336,
+        "effect": "Changes the target's move's type to electric if it hasn't moved yet this turn.",
+        "short_effect": "Changes the target's move's type to electric if it hasn't moved yet this turn.",
+        "language_id": 9,
+        "move_effect_id": 354
+    },
+    {
+        "id": 337,
+        "effect": "Prevents all Pokémon from fleeing or switching out during the next turn.",
+        "short_effect": "Prevents all Pokémon from fleeing or switching out during the next turn.",
+        "language_id": 9,
+        "move_effect_id": 355
+    },
+    {
+        "id": 338,
+        "effect": "Blocks damaging attacks and lowers attacking Pokémon's Attack by two stages on contact.  Switches Aegislash to Shield Forme.",
+        "short_effect": "Blocks damaging attacks and lowers attacking Pokémon's Attack by two stages on contact.  Switches Aegislash to Shield Forme.",
+        "language_id": 9,
+        "move_effect_id": 356
+    },
+    {
+        "id": 339,
+        "effect": "Lowers the target's Attack by one stage.",
+        "short_effect": "Lowers the target's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 357
+    },
+    {
+        "id": 340,
+        "effect": "Lowers the target's Special Attack by one stage.",
+        "short_effect": "Lowers the target's Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 358
+    },
+    {
+        "id": 341,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to raise the user's Defense by two stages for each target hit.",
+        "short_effect": "Has a $effect_chance% chance to raise the user's Defense by two stages for each target hit.",
+        "language_id": 9,
+        "move_effect_id": 359
+    },
+    {
+        "id": 342,
+        "effect": "Inflicts regular damage.  Bypasses and removes any protection effect on the target.",
+        "short_effect": "Ignores and destroys protection effects.",
+        "language_id": 9,
+        "move_effect_id": 360
+    },
+    {
+        "id": 343,
+        "effect": "Inflicts regular damage.  Hits 2–5 times.",
+        "short_effect": "Hits 2–5 times.",
+        "language_id": 9,
+        "move_effect_id": 361
+    },
+    {
+        "id": 344,
+        "effect": "Blocks damaging attacks and damages attacking Pokémon for 1/8 their max HP.",
+        "short_effect": "Blocks damaging attacks and damages attacking Pokémon for 1/8 their max HP.",
+        "language_id": 9,
+        "move_effect_id": 362
+    },
+    {
+        "id": 345,
+        "effect": "Raises a selected ally's Special Defense by one stage.",
+        "short_effect": "Raises a selected ally's Special Defense by one stage.",
+        "language_id": 9,
+        "move_effect_id": 363
+    },
+    {
+        "id": 346,
+        "effect": "Lowers the target's Attack, Special Attack, and Speed by one stage if it is poisoned.",
+        "short_effect": "Lowers the target's Attack, Special Attack, and Speed by one stage if it is poisoned.",
+        "language_id": 9,
+        "move_effect_id": 364
+    },
+    {
+        "id": 347,
+        "effect": "Lowers the target's Attack by one stage.",
+        "short_effect": "Lowers the target's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 365
+    },
+    {
+        "id": 348,
+        "effect": "Takes one turn to charge, then raises the user's Special Attack, Special Defense, and Speed by two stages.",
+        "short_effect": "Takes one turn to charge, then raises the user's Special Attack, Special Defense, and Speed by two stages.",
+        "language_id": 9,
+        "move_effect_id": 366
+    },
+    {
+        "id": 349,
+        "effect": "Raises the Defense and Special Defense of all friendly Pokémon with plus or minus by one stage.",
+        "short_effect": "Raises the Defense and Special Defense of all friendly Pokémon with plus or minus by one stage.",
+        "language_id": 9,
+        "move_effect_id": 367
+    },
+    {
+        "id": 350,
+        "effect": "Doubles prize money.\n\nStacks with a held item.  Only works once per battle.",
+        "short_effect": "Doubles prize money.",
+        "language_id": 9,
+        "move_effect_id": 368
+    },
+    {
+        "id": 351,
+        "effect": "For five turns, prevents all Pokémon on the ground from sleeping and strengthens their electric moves to 1.5× their power.\n\nChanges nature power to thunderbolt.",
+        "short_effect": "For five turns, prevents all Pokémon on the ground from sleeping and strengthens their electric moves to 1.5× their power.",
+        "language_id": 9,
+        "move_effect_id": 369
+    },
+    {
+        "id": 352,
+        "effect": "Does nothing.",
+        "short_effect": "Does nothing.",
+        "language_id": 9,
+        "move_effect_id": 370
+    },
+    {
+        "id": 353,
+        "effect": "Does nothing.",
+        "short_effect": "Does nothing.",
+        "language_id": 9,
+        "move_effect_id": 371
+    },
+    {
+        "id": 354,
+        "effect": "Inflicts regular damage.  Has a $effect_chance% chance to paralyze the target.",
+        "short_effect": "Has a $effect_chance% chance to paralyze the target.",
+        "language_id": 9,
+        "move_effect_id": 372
+    },
+    {
+        "id": 355,
+        "effect": "Inflicts regular damage.  Grounds the target until it leaves battle.  Ignores levitation effects and the immunity of flying-type Pokémon.",
+        "short_effect": "Grounds the target, and hits even Flying-type or levitating Pokémon.",
+        "language_id": 9,
+        "move_effect_id": 373
+    },
+    {
+        "id": 356,
+        "effect": "Inflicts regular damage.  Traps the target.",
+        "short_effect": "Prevents the target from leaving battle.",
+        "language_id": 9,
+        "move_effect_id": 374
+    },
+    {
+        "id": 357,
+        "effect": "Inflicts regular damage.  Raises the user's Attack by one stage.",
+        "short_effect": "Raises the user's Attack by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 375
+    },
+    {
+        "id": 358,
+        "effect": "Adds grass to the target's types.",
+        "short_effect": "Adds grass to the target's types.",
+        "language_id": 9,
+        "move_effect_id": 376
+    },
+    {
+        "id": 359,
+        "effect": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out.",
+        "short_effect": "Protects all friendly Pokémon from damaging moves.  Only works on the first turn after the user is sent out.",
+        "language_id": 9,
+        "move_effect_id": 377
+    },
+    {
+        "id": 360,
+        "effect": "Explodes if the target uses a fire move this turn, damaging it for 1/4 its max HP and preventing the move.",
+        "short_effect": "Explodes if the target uses a fire move this turn, damaging it for 1/4 its max HP and preventing the move.",
+        "language_id": 9,
+        "move_effect_id": 378
+    },
+    {
+        "id": 361,
+        "effect": "Inflicts regular damage.",
+        "short_effect": "Inflicts regular damage.",
+        "language_id": 9,
+        "move_effect_id": 379
+    },
+    {
+        "id": 362,
+        "effect": "Inflicts regular damage.  This move is super-effective against the water type.\n\nThe target's other type will affect damage as usual.  If this move's type is changed, it remains super-effective against Water regardless of its type.",
+        "short_effect": "Super-effective against water.",
+        "language_id": 9,
+        "move_effect_id": 380
+    },
+    {
+        "id": 363,
+        "effect": "Inflicts regular damage.  Ignores accuracy and evasion.",
+        "short_effect": "Never misses.",
+        "language_id": 9,
+        "move_effect_id": 381
+    },
+    {
+        "id": 364,
+        "effect": "Heals the user for ½ its max HP.  During a sandstorm, the healing is increased to ⅔.",
+        "short_effect": "Heals the user for ½ its max HP, or ⅔ during a sandstorm.",
+        "language_id": 9,
+        "move_effect_id": 382
+    },
+    {
+        "id": 365,
+        "effect": "Inflicts regular damage. Can only be used on the user's first turn after entering the field.",
+        "short_effect": "Can only be used as the first move after the user enters battle.",
+        "language_id": 9,
+        "move_effect_id": 383
+    },
+    {
+        "id": 366,
+        "effect": "Grants the user protection for the rest of the turn.  If a Pokémon attempts to use a move that makes contact with the user, that Pokémon will be poisoned.  This move's chance of success halves every time it's used consecutively with any other protection move.",
+        "short_effect": "Grants the user protection for the rest of the turn and poisons any Pokémon that tries to use a contact move on it.",
+        "language_id": 9,
+        "move_effect_id": 384
+    },
+    {
+        "id": 367,
+        "effect": "Inflicts regular damage.  Traps the target.",
+        "short_effect": "Traps the target.",
+        "language_id": 9,
+        "move_effect_id": 385
+    },
+    {
+        "id": 368,
+        "effect": "Inflicts regular damage.  If the target has a burn and takes damage from this move, its burn is healed.",
+        "short_effect": "Cures the target of burns.",
+        "language_id": 9,
+        "move_effect_id": 386
+    },
+    {
+        "id": 369,
+        "effect": "Heals the target for ½ its max HP.  If grassy terrain is in effect, heals for ⅔ instead.",
+        "short_effect": "Heals the target for ½ its max HP, or ⅔ on Grassy Terrain.",
+        "language_id": 9,
+        "move_effect_id": 387
+    },
+    {
+        "id": 370,
+        "effect": "Lowers the target's Attack by one stage.  Heals the user by the target's current Attack, including modifiers, but not including this move's Attack-lowering effect.\n\nIf the target's Attack is already at -6, this move will fail.  In any other situation that would prevent a stat modification, the healing will still succeed.",
+        "short_effect": "Heals the user by the target's current Attack stat and lowers the target's Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 388
+    },
+    {
+        "id": 371,
+        "effect": "For the duration of the turn, if the target is also a valid target for a move used by one of its opponents, that move will target it instead.",
+        "short_effect": "Forces the target's opponents to aim at the target for the rest of the turn.",
+        "language_id": 9,
+        "move_effect_id": 389
+    },
+    {
+        "id": 372,
+        "effect": "Poisons the target and lowers its Speed by one stage.",
+        "short_effect": "Poisons the target and lowers its Speed by one stage.",
+        "language_id": 9,
+        "move_effect_id": 390
+    },
+    {
+        "id": 373,
+        "effect": "The user's next move will result in a critical hit.",
+        "short_effect": "Guarantees a critical hit with the user's next move.",
+        "language_id": 9,
+        "move_effect_id": 391
+    },
+    {
+        "id": 374,
+        "effect": "Raises the Attack and Special Attack of all friendly Pokémon with plus or minus by one stage.",
+        "short_effect": "Raises the Attack and Special Attack of all friendly Pokémon with plus or minus by one stage.",
+        "language_id": 9,
+        "move_effect_id": 392
+    },
+    {
+        "id": 375,
+        "effect": "Inflicts regular damage.  Silences the target for two turns, preventing it from using any sound-based moves.",
+        "short_effect": "Prevents the target from using sound-based moves for two turns.",
+        "language_id": 9,
+        "move_effect_id": 393
+    },
+    {
+        "id": 376,
+        "effect": "If the target is an opponent, inflicts regular damage.  If the target is an ally, heals the target for 50% of its max HP.",
+        "short_effect": "Damages opponents, but heals allies for 50% of their max HP.",
+        "language_id": 9,
+        "move_effect_id": 394
+    },
+    {
+        "id": 377,
+        "effect": "Changes the terrain to Psychic Terrain for 5 turns.  Overrides electric terrain, grassy terrain, and misty terrain.\n\nAll Pokémon on the ground are immune to moves with priority greater than 0.  (Moves that target the field rather than individual Pokémon, such as spikes, are not affected.)  Additionally, when a Pokémon on the ground uses a psychic-type move, that move's power is increased to 1.5×.\n\nIf a Pokémon is holding a Terrain Extender when creating Psychic Terrain (by any means), the effect lasts for 8 turns instead of 5.",
+        "short_effect": "Protects Pokémon on the ground from priority moves and increases the power of their  Psychic moves by 50%.",
+        "language_id": 9,
+        "move_effect_id": 395
+    },
+    {
+        "id": 378,
+        "effect": "Inflicts regular damage.  Lowers the target's Attack by one stage.",
+        "short_effect": "Lowers the target's Attack by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 396
+    },
+    {
+        "id": 379,
+        "effect": "Inflicts regular damage.  Lowers the target's Defense by one stage.",
+        "short_effect": "Lowers the target's Defense by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 397
+    },
+    {
+        "id": 380,
+        "effect": "Inflicts regular damage.  Removes the user's fire type after damage calculation.  If the user is not fire-type, this move will fail.",
+        "short_effect": "Removes the user's fire type after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 398
+    },
+    {
+        "id": 381,
+        "effect": "Exchanges the original Speed stats of the user and target.",
+        "short_effect": "Exchanges the user's Speed with the target's.",
+        "language_id": 9,
+        "move_effect_id": 399
+    },
+    {
+        "id": 382,
+        "effect": "Cures the target of its major status ailment and heals the user for 50% of its max HP.  If the target has no major status ailment, this move will fail.",
+        "short_effect": "Cures the target of a major status ailment and heals the user for 50% of its max HP.",
+        "language_id": 9,
+        "move_effect_id": 400
+    },
+    {
+        "id": 383,
+        "effect": "Inflicts regular damage.  This move's type matches the user's first type, if any; otherwise, it's typeless.",
+        "short_effect": "Has the same type as the user.",
+        "language_id": 9,
+        "move_effect_id": 401
+    },
+    {
+        "id": 384,
+        "effect": "Inflicts regular damage.  If the target has already moved this turn, its ability is nullified.",
+        "short_effect": "Nullifies the target's ability if it moves earlier.",
+        "language_id": 9,
+        "move_effect_id": 402
+    },
+    {
+        "id": 385,
+        "effect": "The target immediately uses its most recently-used move.  This is independent of the target's normal action for the turn (i.e., it may end up moving twice), but otherwise functions as usual, including deduction of PP.  This effect works for disabled moves and ignores torment.",
+        "short_effect": "Forces the target to repeat its last used move.",
+        "language_id": 9,
+        "move_effect_id": 403
+    },
+    {
+        "id": 386,
+        "effect": "Begins charging at the start of the turn, then attacks as normal.  Any Pokémon that makes contact with the user while charging is burned.  The charging is not affected by accuracy, sleep, paralysis, or any other effect that would interfere with a move.",
+        "short_effect": "Inflicts a burn on any Pokémon that makes contact before the attack.",
+        "language_id": 9,
+        "move_effect_id": 404
+    },
+    {
+        "id": 387,
+        "effect": "Inflicts regular damage.  Lowers the user's Defense by one stage.",
+        "short_effect": "Lowers the user's Defense by one stage after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 405
+    },
+    {
+        "id": 388,
+        "effect": "Inflicts regular damage.",
+        "short_effect": "Inflicts regular damage with no additional effect.",
+        "language_id": 9,
+        "move_effect_id": 406
+    },
+    {
+        "id": 389,
+        "effect": "Places the Aurora Veil effect on the user's side of the field for the next 5 turns.  If the weather is not hail, or the weather is disabled by the effects of cloud nine or air lock, this move will fail.\n\nAny regular damage dealt to an affected Pokémon is reduced by ½.  (If there are multiple Pokémon on the affected field, the reduction is ⅓.)",
+        "short_effect": "Reduces damage five turns, but must be used during hail.",
+        "language_id": 9,
+        "move_effect_id": 407
+    },
+    {
+        "id": 390,
+        "effect": "Inflicts regular damage.  If the user was not yet hit by an opponent's physical move this turn, this move will fail.",
+        "short_effect": "Only inflicts damage if the user was hit by a physical move this turn.",
+        "language_id": 9,
+        "move_effect_id": 408
+    },
+    {
+        "id": 391,
+        "effect": "Inflicts regular damage.  Power is doubled if the user's last move failed for any reason (i.e., produced the message \"But it failed!\") or was ineffective due to types.",
+        "short_effect": "Has double power if the user's last move failed.",
+        "language_id": 9,
+        "move_effect_id": 409
+    },
+    {
+        "id": 392,
+        "effect": "Steals the target's stat increases, then inflicts regular damage.  Will not steal stat increases that would put any of the user's stats at more than +6; any excess is left on the target.  Stolen increases are affected by abilities as normal.",
+        "short_effect": "Steals the target's stat increases, then inflicts damage.",
+        "language_id": 9,
+        "move_effect_id": 410
+    },
+    {
+        "id": 393,
+        "effect": "Inflicts regular damage.  Other Pokémon's abilities cannot activate in response to this move.  In particular, it hits through disguise",
+        "short_effect": "Cannot be disrupted by abilities.",
+        "language_id": 9,
+        "move_effect_id": 411
+    },
+    {
+        "id": 394,
+        "effect": "Lowers the target's Attack and Special Attack by one stage each.",
+        "short_effect": "Lowers the target's Attack and Special Attack by one stage.",
+        "language_id": 9,
+        "move_effect_id": 412
+    },
+    {
+        "id": 395,
+        "effect": "Inflicts direct damage equal to ¾ of the target's remaining HP.",
+        "short_effect": "Damages the target for 75% of its remaining HP.",
+        "language_id": 9,
+        "move_effect_id": 413
+    },
+    {
+        "id": 396,
+        "effect": "Raises the user's Attack, Defense, Special Attack, Special Defense, and Speed by two stages each.",
+        "short_effect": "Raises all of the user's stats by two stages.",
+        "language_id": 9,
+        "move_effect_id": 414
+    },
+    {
+        "id": 397,
+        "effect": "Inflicts regular damage, then (if successful) changes the terrain to psychic terrain.",
+        "short_effect": "Changes the terrain to Psychic Terrain after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 415
+    },
+    {
+        "id": 398,
+        "effect": "Inflicts damage using either Attack or Special Attack stat, whichever is higher. Determining which stat is used takes into account stat changes but not held items or abilities.",
+        "short_effect": "Inflicts damage using either Attack or Special Attack stat, whichever is higher.",
+        "language_id": 9,
+        "move_effect_id": 416
+    },
+    {
+        "id": 399,
+        "effect": "After inflicting damage, all Normal-type moves become Electric-type for the remainder of the turn, including status moves. This effect is applied after move type-changing abilities, such as Pixilate and Normalize.",
+        "short_effect": "After inflicting damage, causes all Normal-type moves to become Electric-type for the remainder of the turn.",
+        "language_id": 9,
+        "move_effect_id": 417
+    },
+    {
+        "id": 400,
+        "effect": "Inflicts damage and removes any terrain present on the battlefield.",
+        "short_effect": "Inflicts damage and removes any terrain present on the battlefield.",
+        "language_id": 9,
+        "move_effect_id": 418
+    },
+    {
+        "id": 401,
+        "effect": "Inflicts sound-based damage to all opposing Pokémon and increases the user's Attack, Defense, Special Attack, Special Defense, and Speed by one stage each. The user's stats are not raised if the move fails to damage any opposing Pokémon.",
+        "short_effect": "Inflicts damage to all opposing Pokémon and increases the user's Attack, Defense, Special Attack, Special Defense, and Speed by one stage each.",
+        "language_id": 9,
+        "move_effect_id": 419
+    },
+    {
+        "id": 402,
+        "effect": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up. The user still takes damage if the move is blocked by Protect or Substitute, misses, or if the target has Flash Fire.",
+        "short_effect": "Inflicts damage, and the user takes damage equal to half of its max HP, rounded up.",
+        "language_id": 9,
+        "move_effect_id": 420
+    },
+    {
+        "id": 403,
+        "effect": "Inflicts regular damage, then (if successful) sets light screen on the user's side of the field.",
+        "short_effect": "Sets Light Screen on the user's side of the field after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 421
+    },
+    {
+        "id": 404,
+        "effect": "Inflicts regular damage, then (if successful) sets reflect on the user's side of the field.",
+        "short_effect": "Sets Reflect on the user's side of the field after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 422
+    },
+    {
+        "id": 405,
+        "effect": "Inflicts regular damage, then (if successful) sets leech seed on the target.",
+        "short_effect": "Seeds the target after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 423
+    },
+    {
+        "id": 406,
+        "effect": "Inflicts regular damage, then (if successful) removes major status effects from every Pokémon in the user's party.",
+        "short_effect": "Cures the entire party of major status effects after inflicting damage.",
+        "language_id": 9,
+        "move_effect_id": 424
+    },
+    {
+        "id": 407,
+        "effect": "Inflicts regular damage.  Hits twice in one turn, with a $effect_chance% chance to make the target flinch.",
+        "short_effect": "Hits twice in one turn, with a $effect_chance% chance to make the target flinch.",
+        "language_id": 9,
+        "move_effect_id": 425
+    },
+    {
+        "id": 408,
+        "effect": "Inflicts regular damage two to five times in a row, raising the user's Speed and lowering the user's Defense by one stage each upon last hit.",
+        "short_effect": "Boosts the user's Speed and lowers their Defense by one stage after inflicting damage two to five times in a row.",
+        "language_id": 9,
+        "move_effect_id": 443
+    },
+    {
+        "id": 409,
+        "effect": "Inflicts regular damage.  User's critical hit rate is one level higher when using this move while in hyper mode.",
+        "short_effect": "Has an increased chance for a critical hit in Hyper Mode.",
+        "language_id": 9,
+        "move_effect_id": 10001
+    },
+    {
+        "id": 410,
+        "effect": "Inflicts regular damage.  User takes 1/2 of its current HP in recoil.",
+        "short_effect": "User receives 1/2 its HP in recoil.",
+        "language_id": 9,
+        "move_effect_id": 10002
+    },
+    {
+        "id": 411,
+        "effect": "Halves HP of all Pokémon on the field.  User loses its next turn to \"recharge\", and cannot attack or switch out during that turn.",
+        "short_effect": "Halves HP of all Pokémon on the field.  Must recharge",
+        "language_id": 9,
+        "move_effect_id": 10003
+    },
+    {
+        "id": 412,
+        "effect": "Lowers the target's evasion by two stages.",
+        "short_effect": "Lowers the target's evasion by two stages.",
+        "language_id": 9,
+        "move_effect_id": 10004
+    },
+    {
+        "id": 413,
+        "effect": "Removes the effects of light screen, reflect, and safeguard.",
+        "short_effect": "Removes Light Screen, Reflect, and Safeguard.",
+        "language_id": 9,
+        "move_effect_id": 10005
+    },
+    {
+        "id": 414,
+        "effect": "Changes the weather to Shadow Sky for five turns.  Pokémon other than shadow Pokémon take 1/16 their max HP at the end of every turn.  This move is typeless for the purposes of weather ball.",
+        "short_effect": "Changes the weather to Shadow Sky for five turns.",
+        "language_id": 9,
+        "move_effect_id": 10006
+    }
+]

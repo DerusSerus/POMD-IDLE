@@ -1,0 +1,134 @@
+[
+    {
+        "id": 1,
+        "flavor_text": "Enables the user to perform first in the next turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 1
+    },
+    {
+        "id": 2,
+        "flavor_text": "Enables the user to perform last in the next turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 2
+    },
+    {
+        "id": 3,
+        "flavor_text": "Earn +2 if the Judge's Voltage goes up.",
+        "language_id": 9,
+        "super_contest_effect_id": 4
+    },
+    {
+        "id": 4,
+        "flavor_text": "A basic performance using a move known by the Pokémon.",
+        "language_id": 9,
+        "super_contest_effect_id": 5
+    },
+    {
+        "id": 5,
+        "flavor_text": "Earn +3 if no other Pokémon has chosen the same Judge.",
+        "language_id": 9,
+        "super_contest_effect_id": 6
+    },
+    {
+        "id": 6,
+        "flavor_text": "Allows performance of the same move twice in a row.",
+        "language_id": 9,
+        "super_contest_effect_id": 7
+    },
+    {
+        "id": 7,
+        "flavor_text": "Increased Voltage is added to the performance score.",
+        "language_id": 9,
+        "super_contest_effect_id": 8
+    },
+    {
+        "id": 8,
+        "flavor_text": "Earn +15 if all the Pokémon choose the same Judge.",
+        "language_id": 9,
+        "super_contest_effect_id": 9
+    },
+    {
+        "id": 9,
+        "flavor_text": "Lowers the Voltage of all Judges by one each.",
+        "language_id": 9,
+        "super_contest_effect_id": 10
+    },
+    {
+        "id": 10,
+        "flavor_text": "Earn double the score in the next turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 11
+    },
+    {
+        "id": 11,
+        "flavor_text": "Steals the Voltage of the Pokémon that just went.",
+        "language_id": 9,
+        "super_contest_effect_id": 12
+    },
+    {
+        "id": 12,
+        "flavor_text": "Prevents the Voltage from going up in the same turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 13
+    },
+    {
+        "id": 13,
+        "flavor_text": "Makes the order of contestants random in the next turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 14
+    },
+    {
+        "id": 14,
+        "flavor_text": "Earns double the score on the final performance.",
+        "language_id": 9,
+        "super_contest_effect_id": 15
+    },
+    {
+        "id": 15,
+        "flavor_text": "Raises the score if the Voltage is low.",
+        "language_id": 9,
+        "super_contest_effect_id": 16
+    },
+    {
+        "id": 16,
+        "flavor_text": "Earn +2 if the Pokémon performs first in the turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 17
+    },
+    {
+        "id": 17,
+        "flavor_text": "Earn +2 if the Pokémon performs last in the turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 18
+    },
+    {
+        "id": 18,
+        "flavor_text": "Prevents the Voltage from going down in the same turn.",
+        "language_id": 9,
+        "super_contest_effect_id": 19
+    },
+    {
+        "id": 19,
+        "flavor_text": "Earn +3 if two Pokémon raise the Voltage in a row.",
+        "language_id": 9,
+        "super_contest_effect_id": 20
+    },
+    {
+        "id": 20,
+        "flavor_text": "Earn a higher score the later the Pokémon performs.",
+        "language_id": 9,
+        "super_contest_effect_id": 21
+    },
+    {
+        "id": 21,
+        "flavor_text": "Earn +3 if the Pokémon that just went hit max Voltage.",
+        "language_id": 9,
+        "super_contest_effect_id": 22
+    },
+    {
+        "id": 22,
+        "flavor_text": "Earn +3 if the Pokémon gets the lowest score.",
+        "language_id": 9,
+        "super_contest_effect_id": 23
+    }
+]

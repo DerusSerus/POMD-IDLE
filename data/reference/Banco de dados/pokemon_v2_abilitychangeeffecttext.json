@@ -1,0 +1,626 @@
+[
+    {
+        "id": 1,
+        "effect": "Hat im Kampf keinen Effekt.",
+        "ability_change_id": 1,
+        "language_id": 6
+    },
+    {
+        "id": 2,
+        "effect": "Has no effect in battle.",
+        "ability_change_id": 1,
+        "language_id": 9
+    },
+    {
+        "id": 3,
+        "effect": "Verhindert keine regulären K.O. bei vollen hp.",
+        "ability_change_id": 2,
+        "language_id": 6
+    },
+    {
+        "id": 4,
+        "effect": "Does not prevent regular KOs from full HP.",
+        "ability_change_id": 2,
+        "language_id": 9
+    },
+    {
+        "id": 5,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 3,
+        "language_id": 6
+    },
+    {
+        "id": 6,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 3,
+        "language_id": 9
+    },
+    {
+        "id": 7,
+        "effect": "electric-Attacken die keinen Schaden anrichten, wie thunder wave, werden nicht absorbiert.",
+        "ability_change_id": 4,
+        "language_id": 6
+    },
+    {
+        "id": 8,
+        "effect": "Does not absorb non-damaging electric moves, i.e. thunder wave.",
+        "ability_change_id": 4,
+        "language_id": 9
+    },
+    {
+        "id": 9,
+        "effect": "Löst bei Attacken die mehrmals Treffen bei jedem Treffer aus.",
+        "ability_change_id": 5,
+        "language_id": 6
+    },
+    {
+        "id": 10,
+        "effect": "Triggers on every hit of multiple-hit moves.",
+        "ability_change_id": 5,
+        "language_id": 9
+    },
+    {
+        "id": 11,
+        "effect": "will o wisp triggert die Fähigkeit nicht bei Pokémon die immun gegen burn sind.",
+        "ability_change_id": 6,
+        "language_id": 6
+    },
+    {
+        "id": 12,
+        "effect": "will o wisp does not trigger this ability for Pokémon immune to burns.",
+        "ability_change_id": 6,
+        "language_id": 9
+    },
+    {
+        "id": 13,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 7,
+        "language_id": 6
+    },
+    {
+        "id": 14,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 7,
+        "language_id": 9
+    },
+    {
+        "id": 15,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 8,
+        "language_id": 6
+    },
+    {
+        "id": 16,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 8,
+        "language_id": 9
+    },
+    {
+        "id": 17,
+        "effect": "Hat keinen Effekt, wenn die Fähigkeit nach Kampfbeginn erlangt wurde.",
+        "ability_change_id": 9,
+        "language_id": 6
+    },
+    {
+        "id": 18,
+        "effect": "Does not take effect if acquired after entering battle.",
+        "ability_change_id": 9,
+        "language_id": 9
+    },
+    {
+        "id": 19,
+        "effect": "Betrifft andere Pokémon mit dieser Fähigkeit.",
+        "ability_change_id": 10,
+        "language_id": 6
+    },
+    {
+        "id": 20,
+        "effect": "Affects other Pokémon with this ability.",
+        "ability_change_id": 10,
+        "language_id": 9
+    },
+    {
+        "id": 21,
+        "effect": "Verursacht nur 1/16 der maximalen hp des Angreifers Schaden.",
+        "ability_change_id": 11,
+        "language_id": 6
+    },
+    {
+        "id": 22,
+        "effect": "Inflicts only 1/16 of the attacker's maximum HP in damage.",
+        "ability_change_id": 11,
+        "language_id": 9
+    },
+    {
+        "id": 23,
+        "effect": "fire fang und Attacken die typenlosen Schaden verursachen, ignorieren diese Fähigkeit unabhängig von ihrem Typ.",
+        "ability_change_id": 12,
+        "language_id": 6
+    },
+    {
+        "id": 24,
+        "effect": "fire fang and moves that inflict typeless damage ignore this ability regardless of type.",
+        "ability_change_id": 12,
+        "language_id": 9
+    },
+    {
+        "id": 25,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 13,
+        "language_id": 6
+    },
+    {
+        "id": 26,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 13,
+        "language_id": 9
+    },
+    {
+        "id": 27,
+        "effect": "Kann das Wesen von Pokémon mit denen in der Spielwelt interagiert wird nicht verändern.",
+        "ability_change_id": 14,
+        "language_id": 6
+    },
+    {
+        "id": 28,
+        "effect": "Cannot influence the natures of Pokémon encountered by interacting with them on the overworld.",
+        "ability_change_id": 14,
+        "language_id": 9
+    },
+    {
+        "id": 29,
+        "effect": "Gibt schwere poison als normale poison zurück.",
+        "ability_change_id": 15,
+        "language_id": 6
+    },
+    {
+        "id": 30,
+        "effect": "Passes back bad poison as regular poison.",
+        "ability_change_id": 15,
+        "language_id": 9
+    },
+    {
+        "id": 31,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 16,
+        "language_id": 6
+    },
+    {
+        "id": 32,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 16,
+        "language_id": 9
+    },
+    {
+        "id": 33,
+        "effect": "Betrifft keine electric-Attacken die keinen Schaden anrichten, wie thunder wave. Erhöht die Anzahl an Trainer-Anrufen wenn irgendein Pokémon im Team diese Fähigkeit hat.",
+        "ability_change_id": 17,
+        "language_id": 6
+    },
+    {
+        "id": 34,
+        "effect": "Does not affect non-damaging electric moves, i.e. thunder wave.  Increases the frequency of Match Call calls on the overworld if any party Pokémon has this ability.",
+        "ability_change_id": 17,
+        "language_id": 9
+    },
+    {
+        "id": 35,
+        "effect": "Leitet electric-Attacken um, ohne ihre Effekte zu deaktivieren oder einen special attack Bonus zu gewähren. Leitet hidden power nicht um.",
+        "ability_change_id": 18,
+        "language_id": 6
+    },
+    {
+        "id": 36,
+        "effect": "Redirects electric moves without negating them or granting any Special Attack boost.  Does not redirect hidden power.",
+        "ability_change_id": 18,
+        "language_id": 9
+    },
+    {
+        "id": 37,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 19,
+        "language_id": 6
+    },
+    {
+        "id": 38,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 19,
+        "language_id": 9
+    },
+    {
+        "id": 39,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 20,
+        "language_id": 6
+    },
+    {
+        "id": 40,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 20,
+        "language_id": 9
+    },
+    {
+        "id": 41,
+        "effect": "Hindert heal bell daran, das Pokémon zu heilen, auch außerhalb vom Kampf.",
+        "ability_change_id": 21,
+        "language_id": 6
+    },
+    {
+        "id": 42,
+        "effect": "Prevents heal bell from curing the Pokémon, whether or not it is in battle.",
+        "ability_change_id": 21,
+        "language_id": 9
+    },
+    {
+        "id": 43,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 22,
+        "language_id": 6
+    },
+    {
+        "id": 44,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 22,
+        "language_id": 9
+    },
+    {
+        "id": 45,
+        "effect": "Betrifft keine Attacken von Teammitgliedern die alle anderen Pokémon als Ziel haben. Diese Fähigkeit wird im Kampf nicht angekündigt.",
+        "ability_change_id": 23,
+        "language_id": 6
+    },
+    {
+        "id": 46,
+        "effect": "Does not affect friendly Pokémon's moves that target all other Pokémon.  This ability's presence is not announced upon entering battle.",
+        "ability_change_id": 23,
+        "language_id": 9
+    },
+    {
+        "id": 47,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 24,
+        "language_id": 6
+    },
+    {
+        "id": 48,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 24,
+        "language_id": 9
+    },
+    {
+        "id": 49,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 25,
+        "language_id": 6
+    },
+    {
+        "id": 50,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 25,
+        "language_id": 9
+    },
+    {
+        "id": 51,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 26,
+        "language_id": 6
+    },
+    {
+        "id": 52,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 26,
+        "language_id": 9
+    },
+    {
+        "id": 53,
+        "effect": "Verdoppelt den Radius in dem cut Gras entfernt, wenn irgendein Pokémon im Team diese Fähigkeit hat.",
+        "ability_change_id": 27,
+        "language_id": 6
+    },
+    {
+        "id": 54,
+        "effect": "Doubles cut's grass-cutting radius on the overworld if any party Pokémon has this ability.",
+        "ability_change_id": 27,
+        "language_id": 9
+    },
+    {
+        "id": 55,
+        "effect": "Hat im Kampf keinen Effekt.",
+        "ability_change_id": 28,
+        "language_id": 6
+    },
+    {
+        "id": 56,
+        "effect": "Has no effect in battle.",
+        "ability_change_id": 28,
+        "language_id": 9
+    },
+    {
+        "id": 57,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 29,
+        "language_id": 6
+    },
+    {
+        "id": 58,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 29,
+        "language_id": 9
+    },
+    {
+        "id": 59,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 30,
+        "language_id": 6
+    },
+    {
+        "id": 60,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 30,
+        "language_id": 9
+    },
+    {
+        "id": 61,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 31,
+        "language_id": 6
+    },
+    {
+        "id": 62,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 31,
+        "language_id": 9
+    },
+    {
+        "id": 63,
+        "effect": "Hat keinen Effekt während das Pokémon schläft.",
+        "ability_change_id": 32,
+        "language_id": 6
+    },
+    {
+        "id": 64,
+        "effect": "Does not take effect during sleep.",
+        "ability_change_id": 32,
+        "language_id": 9
+    },
+    {
+        "id": 65,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 33,
+        "language_id": 6
+    },
+    {
+        "id": 66,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 33,
+        "language_id": 9
+    },
+    {
+        "id": 67,
+        "effect": "Erhöht die Anzahl an Rufen die man außerhalb vom Kampf hört, wenn irgendein Pokémon im Team diese Fähigkeit hat.",
+        "ability_change_id": 34,
+        "language_id": 6
+    },
+    {
+        "id": 68,
+        "effect": "Increases the frequency of cries heard on the overworld if any party Pokémon has this ability.",
+        "ability_change_id": 34,
+        "language_id": 9
+    },
+    {
+        "id": 69,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 35,
+        "language_id": 6
+    },
+    {
+        "id": 70,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 35,
+        "language_id": 9
+    },
+    {
+        "id": 71,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 36,
+        "language_id": 6
+    },
+    {
+        "id": 72,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 36,
+        "language_id": 9
+    },
+    {
+        "id": 73,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 37,
+        "language_id": 6
+    },
+    {
+        "id": 74,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 37,
+        "language_id": 9
+    },
+    {
+        "id": 75,
+        "effect": "poison schadet dem Pokémon außerhalb vom Kampf.",
+        "ability_change_id": 38,
+        "language_id": 6
+    },
+    {
+        "id": 76,
+        "effect": "Poison still damages the Pokémon outside of battle.",
+        "ability_change_id": 38,
+        "language_id": 9
+    },
+    {
+        "id": 77,
+        "effect": "paralysis hindert das Pokémon nicht daran sich zu bewegen, aber der speed Malus bleibt. poison schadet dem Pokémon außerhalb vom Kampf.",
+        "ability_change_id": 39,
+        "language_id": 6
+    },
+    {
+        "id": 78,
+        "effect": "Paralysis cannot prevent the Pokémon from moving, though the Speed cut is unaffected.  Poison still damages the Pokémon outside of battle.",
+        "ability_change_id": 39,
+        "language_id": 9
+    },
+    {
+        "id": 79,
+        "effect": "Wegen eines Glitches haben Attacken die von dieser Fähigkeit beeinflusst sind eine (100 - Genauigkeit)% Chance durch den detect oder protect zu treffen.",
+        "ability_change_id": 40,
+        "language_id": 6
+    },
+    {
+        "id": 80,
+        "effect": "Due to a glitch, moves affected by this ability have a (100 - accuracy)% chance to hit through detect or protect.",
+        "ability_change_id": 40,
+        "language_id": 9
+    },
+    {
+        "id": 81,
+        "effect": "rest funktioniert normal bei starkem Sonnenlicht.",
+        "ability_change_id": 41,
+        "language_id": 6
+    },
+    {
+        "id": 82,
+        "effect": "rest works as usual during strong sunlight.",
+        "ability_change_id": 41,
+        "language_id": 9
+    },
+    {
+        "id": 83,
+        "effect": "fling kann normal benutzt werden.",
+        "ability_change_id": 42,
+        "language_id": 6
+    },
+    {
+        "id": 84,
+        "effect": "fling can be used as usual.",
+        "ability_change_id": 42,
+        "language_id": 9
+    },
+    {
+        "id": 85,
+        "effect": "Leitet water-Attacken um ohne den special attack Bonus zu gewähren. Leitet hidden power nicht um.",
+        "ability_change_id": 43,
+        "language_id": 6
+    },
+    {
+        "id": 86,
+        "effect": "Redirects water moves without negating them or granting any Special Attack boost.  Does not redirect hidden power.",
+        "ability_change_id": 43,
+        "language_id": 9
+    },
+    {
+        "id": 87,
+        "effect": "Kann flower gift und wonder guard kopieren.",
+        "ability_change_id": 44,
+        "language_id": 6
+    },
+    {
+        "id": 88,
+        "effect": "Can copy flower gift and wonder guard.",
+        "ability_change_id": 44,
+        "language_id": 9
+    },
+    {
+        "id": 89,
+        "effect": "Kann forecast und trace kopieren.",
+        "ability_change_id": 45,
+        "language_id": 6
+    },
+    {
+        "id": 90,
+        "effect": "Can copy forecast and trace.",
+        "ability_change_id": 45,
+        "language_id": 9
+    },
+    {
+        "id": 91,
+        "effect": "Funktioniert nur wenn es mit minus kombiniert wird.",
+        "ability_change_id": 46,
+        "language_id": 6
+    },
+    {
+        "id": 92,
+        "effect": "Powers up only when paired with minus.",
+        "ability_change_id": 46,
+        "language_id": 9
+    },
+    {
+        "id": 93,
+        "effect": "Funktioniert nur wenn es mit plus kombiniert wird.",
+        "ability_change_id": 47,
+        "language_id": 6
+    },
+    {
+        "id": 94,
+        "effect": "Powers up only when paired with plus.",
+        "ability_change_id": 47,
+        "language_id": 9
+    },
+    {
+        "id": 95,
+        "effect": "Die Chance, dass der Effekt eintritt, beträgt 30%.",
+        "ability_change_id": 48,
+        "language_id": 6
+    },
+    {
+        "id": 96,
+        "effect": "Chance of taking effect is 30%.",
+        "ability_change_id": 48,
+        "language_id": 9
+    },
+    {
+        "id": 97,
+        "effect": "triple kick wird nicht beeinflusst.",
+        "ability_change_id": 49,
+        "language_id": 6
+    },
+    {
+        "id": 98,
+        "effect": "triple kick is unaffected.",
+        "ability_change_id": 49,
+        "language_id": 9
+    },
+    {
+        "id": 99,
+        "effect": "struggle wird nicht beeinflusst. helping hand und defense curl werden nicht beachtet.",
+        "ability_change_id": 50,
+        "language_id": 6
+    },
+    {
+        "id": 100,
+        "effect": "struggle is unaffected.  helping hand and defense curl are not taken into account.",
+        "ability_change_id": 50,
+        "language_id": 9
+    },
+    {
+        "id": 101,
+        "effect": "Hat außerhalb vom Kampf keinen Effekt.",
+        "ability_change_id": 51,
+        "language_id": 6
+    },
+    {
+        "id": 102,
+        "effect": "Has no overworld effect.",
+        "ability_change_id": 51,
+        "language_id": 9
+    },
+    {
+        "id": 103,
+        "effect": "Die Chance, dass der Effekt eintritt, beträgt 33%.",
+        "ability_change_id": 52,
+        "language_id": 6
+    },
+    {
+        "id": 104,
+        "effect": "Chance of taking effect is 33%.",
+        "ability_change_id": 52,
+        "language_id": 9
+    }
+]

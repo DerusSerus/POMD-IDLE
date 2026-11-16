@@ -1,0 +1,888 @@
+﻿// --- SISTEMA DE CONTROLES MANUAL E AUTOMÁTICO (AUTO-MIRA INSTANTÂNEA AO SHIFT) ---
+class GerenciadorControles {
+ constructor() {
+ this.teclasPressionadas = {};
+ // Captura teclas mesmo quando o foco ficou em um bot?o do painel.
+ document.addEventListener("keydown", (e) => this.capturarTeclado(e), true);
+ document.addEventListener("keyup", (e) => this.soltarTeclado(e), true);
+
+ // "Andar livremente" (inspira??o PMDO Run Mode): mant?m passos autom?ticos na dire??o
+ // enquanto seguro, cancelando ao surgir nova amea?a/inimigo percebido, bloqueio ou input do jogador.
+ this.corridaLivreAtiva = false;
+ this.corridaDirecao = { dx: 0, dy: 0 };
+ this.corridaInimigosConhecidos = new Set();
+ this._corridaUltimoTick = 0;
+
+ this.iniciarLoopMovimentoContinuo();
+ }
+
+ capturarTeclado(e) {
+  if (window.heroiHP <= 0 || !window.player) return;
+
+  // Foco em campo de texto editável (campo de busca do DevToolkit etc.): deixar digitar normalmente
+  const alvo = (e && e.target) || null;
+  if (alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.isContentEditable)) {
+   const tipoAlvo = String(alvo.type || 'text').toLowerCase();
+   const editavel = (alvo.tagName === 'TEXTAREA' || alvo.isContentEditable)
+    || tipoAlvo === 'text' || tipoAlvo === 'search' || tipoAlvo === ''
+    || tipoAlvo === 'email' || tipoAlvo === 'tel' || tipoAlvo === 'url'
+    || tipoAlvo === 'password' || tipoAlvo === 'number';
+   if (editavel) return; // não captura — o campo trata o input como parte do texto
+  }
+
+ let chave = e.key.toLowerCase();
+ const movimentosPorCodigo = {
+ ArrowUp: [0, -1], KeyW: [0, -1],
+ ArrowDown: [0, 1], KeyS: [0, 1],
+ ArrowLeft: [-1, 0], KeyA: [-1, 0],
+ ArrowRight: [1, 0], KeyD: [1, 0]
+ };
+ const movimento = movimentosPorCodigo[e.code] || ({
+ arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1],
+ arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0]
+ })[chave];
+ const teclaMovimento = Boolean(movimento);
+
+ // =========================================================================
+ // MENU GROUND (contextual) — prioridade MÁXIMA sobre todas as teclas:
+ // W/S ou ↑/↓ navegam · ENTER/F confirma · ESC fecha · todo o resto é consumido
+ // =========================================================================
+ if (window.menuGroundAberto && window.menuGround) {
+ e.preventDefault();
+ if (chave === 'w' || e.code === 'KeyW' || e.code === 'ArrowUp') window.menuGround.moverCursor(0, -1);
+ else if (chave === 's' || e.code === 'KeyS' || e.code === 'ArrowDown') window.menuGround.moverCursor(0, 1);
+ else if (e.key === 'Enter' || e.code === 'Enter' || chave === 'f' || e.code === 'KeyF') window.menuGround.confirmar();
+ else if (chave === 'escape' || e.code === 'Escape') window.menuGround.fechar();
+ return;
+ }
+
+ if (teclaMovimento) e.preventDefault();
+ // === Charge gate: durante carga, só ESPACO passa o turno (ou abre menus) ===
+ const ehChargeAtual = (typeof window !== 'undefined' && window.statusEngine
+  && typeof window.statusEngine.ehCharge === 'function')
+  ? window.statusEngine.ehCharge(window.player) : false;
+ if (ehChargeAtual) {
+  // Menus continuam liberados (Q, I, Escape, R, E)
+  const ehMenu = (chave === 'q' || e.code === 'KeyQ' || e.code === 'KeyR' || e.key === 'Escape'
+   || chave === 'i' || e.code === 'KeyI' || chave === 'e' || e.code === 'KeyE');
+  if (e.key === ' ' || e.code === 'Space') {
+   e.preventDefault();
+   if (e.repeat) return;
+   window.hud.enviarMensagemLog(` <b>${window.player.nome}</b> está carregando...`);
+   window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+   return;
+  }
+  if (ehMenu) {
+   // segue para o fluxo normal
+  } else {
+   e.preventDefault && e.preventDefault();
+   window.hud.enviarMensagemLog(` <b>${window.player.nome}</b> está carregando...`);
+   return;
+  }
+ }
+
+ // =========================================================================
+ // ALT + WASD: roda de skills — em vez de andar, as teclas selecionam a habilidade 1-4
+ // (mesma lógica do PMDO — segura o botão S e seleciona a skill com a direção)
+ // =========================================================================
+ const altAtivo = !!(e && e.altKey) || this._altSegure === true;
+ if (e.key === 'Alt' || e.code === 'AltLeft' || e.code === 'AltRight') {
+ if (!this._altSegure) {
+ this._altSegure = true;
+ if (window.skillWheel) window.skillWheel.mostrar();
+ }
+ if (e.preventDefault) e.preventDefault();
+ return;
+ }
+ if (altAtivo) {
+ // WASD / setas enquanto Alt está pressionado **USAM** a skill do slot 1-4 na hora
+ // (canônico PMDO: não existe seleção persistente de skill — a tecla é a skill)
+ const mapaAlt = { 'w':'w','a':'a','s':'s','d':'d','arrowup':'w','arrowleft':'a','arrowdown':'s','arrowright':'d' };
+ const dir = mapaAlt[chave];
+ if (dir) {
+ e.preventDefault();
+ const slot = { w: 0, a: 1, s: 2, d: 3 }[dir];
+ const idSlot = (window.player && typeof window.player.obterSkillDoSlot === 'function')
+ ? window.player.obterSkillDoSlot(slot)
+ : 0;
+ this.executarAtaqueBasicoDirecional(idSlot);
+ return;
+ }
+ // Outras teclas Alt+deixam passar (não consome)
+ }
+
+ // =========================================================================
+ // HUD DE LEVEL UP — painel central de ganhos de status; qualquer tecla fecha;
+ // enquanto aberto, TODA a entrada do jogo é bloqueada (mesmo tratamento da bolsa)
+ // =========================================================================
+ if (window.levelUpAberto && window.hudLevelUp) {
+ e.preventDefault();
+ window.hudLevelUp.fechar();
+ return;
+ }
+
+ // =========================================================================
+ // MENU DE SKILLS (HABILIDADES) — hotkey Q abre/fecha; ESC fecha;
+ // ←/→ trocam o painel; ↑/↓ movem o cursor; ENTER confirma (EQUIPAR/ATIVAR);
+ // R remove a skill do slot equipado; L alterna o idioma; TODO o resto da
+ // entrada é bloqueado enquanto aberto (como no RogueEssence)
+ // =========================================================================
+ if (window.menuHabilidadesAberto && window.menuHabilidades) {
+ if (chave === "q" || e.code === "KeyQ" || e.key === "Escape") {
+ e.preventDefault();
+ window.menuHabilidades.alternar();
+ return;
+ }
+ if (chave === "l" || e.code === "KeyL") {
+ e.preventDefault();
+ if (typeof window.menuHabilidades.alternarIdiomaItens === "function") {
+ window.menuHabilidades.alternarIdiomaItens();
+ }
+ return;
+ }
+ if (teclaMovimento) {
+ e.preventDefault();
+ window.menuHabilidades.moverCursor(movimento[0], movimento[1]);
+ return;
+ }
+ if (e.key === "Enter" || e.code === "Enter" || chave === "f" || e.code === "KeyF") {
+ e.preventDefault();
+ window.menuHabilidades.confirmar();
+ return;
+ }
+ if (chave === "r" || e.code === "KeyR") {
+ e.preventDefault();
+ window.menuHabilidades.remover();
+ return;
+ }
+ // Bloqueia qualquer outra ação enquanto o menu de skills está aberto
+ e.preventDefault();
+ return;
+ }
+ if (chave === "q" || e.code === "KeyQ") {
+ e.preventDefault();
+ if (window.menuHabilidades) window.menuHabilidades.alternar();
+ return;
+ }
+
+ // (As teclas 1-4 para "selecionar a skill ativa" foram removidas — não são canônicas no PMDO.
+ // Canônico: F = Attack básico sempre; ALT + WASD dispara a skill do slot na hora.)
+
+ // =========================================================================
+ // MENU DE ITENS (BOLSA) — hotkey I abre/fecha; ESC fecha;
+ // setas movem o cursor; com o menu aberto TODO o resto da entrada é bloqueado
+ // =========================================================================
+ if (window.menuBolsaAberto && window.menuBolsa) {
+ if (chave === "i" || e.code === "KeyI" || e.key === "Escape") {
+ e.preventDefault();
+ window.menuBolsa.alternar();
+ return;
+ }
+ if (chave === "l" || e.code === "KeyL") {
+ e.preventDefault();
+ if (typeof window.menuBolsa.alternarIdiomaItens === "function") {
+ window.menuBolsa.alternarIdiomaItens();
+ }
+ return;
+ }
+ // F ou ENTER usa o item selecionado (item 4 do ROADMAP: consumíveis básicos)
+ if (e.key === "Enter" || e.code === "Enter" || chave === "f" || e.code === "KeyF") {
+ e.preventDefault();
+ if (window.itensChaoManager && typeof window.itensChaoManager.usarItemSelecionado === "function") {
+ window.itensChaoManager.usarItemSelecionado();
+ }
+ return;
+ }
+ if (teclaMovimento) {
+ e.preventDefault();
+ window.menuBolsa.moverCursor(movimento[0], movimento[1]);
+ return;
+ }
+ // Bloqueia qualquer outra ação (ataque, espera, escada...) enquanto o menu estiver aberto
+ e.preventDefault();
+ return;
+ }
+ if (chave === "i" || e.code === "KeyI") {
+ e.preventDefault();
+ if (window.menuBolsa) window.menuBolsa.alternar();
+ return;
+ }
+
+ // =========================================================================
+ // PROMPT DA ESCADA (AskLeaderEvent do stairs_go_down.json):
+ // F desce para o próximo andar; qualquer movimento cancela
+ // (a escada continua no SQM — o líder pode voltar quando quiser)
+ // =========================================================================
+ if (window.promptEscadaAtivo) {
+ if (chave === 'f' || e.code === 'KeyF') {
+ e.preventDefault();
+ window.promptEscadaAtivo = false;
+ if (typeof window.descerAndar === "function") window.descerAndar();
+ return;
+ }
+ if (teclaMovimento) {
+ window.promptEscadaAtivo = false;
+ window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> decidiu continuar explorando este andar...`);
+ // O passo segue normalmente pelo fluxo de movimento abaixo
+ }
+ }
+
+ // Uma tecla mantida pressionada não deve enfileirar passos extras durante os turnos inimigos.
+ // Tecla de movimento mantida ativa para suporte a caminhada contínua canônica do PMD
+ 
+ // =========================================================================
+ // NÚCLEO AUTO-MIRA INTELIGENTE: DISPARADO AO PRESSIONAR O SHIFT
+ // Toques repetidos ciclam para o próximo inimigo mais próximo (Cycle Target PMDO)
+ // =========================================================================
+ if (e.key === "Shift") {
+ this.cancelarCorridaLivre('mira');
+ if (e.repeat) return; // Evita loop contínuo caso o jogador segure o Shift
+ const atorLider = window.player;
+ if (atorLider) {
+ atorLider.segurandoMira = true;
+ }
+ this.ciclarAlvoMaisProximo();
+ this.teclasPressionadas[e.key] = true;
+ return;
+ }
+
+ this.teclasPressionadas[e.key] = true;
+ this.teclasPressionadas[chave] = true;
+
+ if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER" || !this.validarProntoParaAgir()) return;
+
+ // F = ataque direcional (mantido — atalho canônico do PMDO para atacar na direção de olhar)
+ if (chave === "f" || e.code === "KeyF") {
+ e.preventDefault();
+ this.executarAtaqueBasicoDirecional();
+ return;
+ }
+
+ if (e.key === " " || e.code === "Space") {
+ e.preventDefault();
+ window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> passou o turno esperando...`);
+ window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+ return;
+ }
+
+ let dx = movimento ? movimento[0] : 0;
+ let dy = movimento ? movimento[1] : 0;
+ let intencaoMover = Boolean(movimento);
+
+ if (intencaoMover) {
+ if (e.repeat) return;
+ if (window.player.segurandoMira) {
+ // Rotação manual por setas com a mira armada: imediata no Idle,
+ // mas respeita a fila canônica (a animação atual termina antes de virar).
+ // Segura DUAS teclas (ex.: W+D) e vira na DIAGONAL (olhar 8-direcional canônico).
+ const combinado = this.obterDirecaoPressionada();
+ const cdx = combinado.ativo ? combinado.dx : dx;
+ const cdy = combinado.ativo ? combinado.dy : dy;
+ // Virar com a mira armada passa a marca para quem estiver no novo lado; sem ninguém na reta, desarma
+ this.retravarAlvoNaDirecao(cdx, cdy);
+ window.player.solicitarVirada(cdx, cdy);
+ } else {
+ this.iniciarCorridaLivre(dx, dy);
+ this.executarRodadaJogo(dx, dy);
+ }
+ }
+ }
+
+ soltarTeclado(e) {
+ let chave = e.key.toLowerCase();
+ delete this.teclasPressionadas[e.key];
+ delete this.teclasPressionadas[chave];
+
+ if (this.corridaLivreAtiva) {
+  const dir = this.obterDirecaoPressionada();
+  if (!dir.ativo || dir.dx !== this.corridaDirecao.dx || dir.dy !== this.corridaDirecao.dy) {
+   this.cancelarCorridaLivre('soltou_direcao');
+  }
+ }
+
+ // Soltar Alt fecha a roda de skills
+ if (e.key === 'Alt' || e.code === 'AltLeft' || e.code === 'AltRight') {
+ this._altSegure = false;
+ if (window.skillWheel) window.skillWheel.esconder();
+ }
+
+ if (e.key === "Shift") {
+ const atorLider = window.player;
+ if (atorLider) {
+ atorLider.segurandoMira = false;
+ }
+ // Desarmar a mira: zera a referência do alvo travado — o retículo vermelho some da tela.
+ // O índice do ciclo é preservado de propósito: desarmar e rearmar a mira faz o personagem
+ // virar para OUTRO inimigo elegível (o próximo da lista), não para o mesmo.
+ window.alvoMiraAtual = null;
+ }
+ }
+
+ // Verifica se o deslocamento (dx, dy) está alinhado com a direção (dirX, dirY): 8 vias
+ static _naDirecao(dx, dy, dirX, dirY) {
+  if (dirX === 0) return dx === 0 && Math.sign(dy) === dirY;
+  if (dirY === 0) return dy === 0 && Math.sign(dx) === dirX;
+  return Math.sign(dx) === dirX && Math.sign(dy) === dirY && Math.abs(dx) === Math.abs(dy);
+ }
+
+ // ELEGÍVEIS À MIRA. Regra canônica de bloqueio de reta:
+ // entre todos os inimigos alinhados a 8 vias com o líder (mesma linha, coluna ou
+ // diagonal perfeita), com caminho livre (isChao) e até 6 SQMs, APENAS O PRIMEIRO de
+ // cada reta (o mais próximo naquela direção) é elegível — inimigos atrás de outro
+ // inimigo na mesma reta NÃO podem ser marcados. Ordenados por distância pura.
+ _elegiveisMira() {
+  const atorLider = window.player;
+  if (!atorLider || !window.listaInimigos) return [];
+  const ALCANCE_MAXIMO_MIRA = 6;
+  const l = atorLider.gridX, t0 = atorLider.gridY;
+  const alinhados = window.listaInimigos.filter(e => {
+  if (!e || e.estaMorrendo) return false;
+  const dx = e.gridX - l;
+  const dy = e.gridY - t0;
+  const distancia = Math.hypot(dx, dy);
+  if (distancia > ALCANCE_MAXIMO_MIRA) return false;
+  // Alinhamento 8 vias (mesma linha, coluna ou diagonal perfeita)
+  const alinhadoEmReta = (dx === 0) || (dy === 0) || (Math.abs(dx) === Math.abs(dy));
+  if (!alinhadoEmReta) return false;
+  // Caminho livre na reta: nenhum obstáculo entre o líder e o alvo
+  const passoX = Math.sign(dx);
+  const passoY = Math.sign(dy);
+  const totalPassos = Math.max(Math.abs(dx), Math.abs(dy));
+  for (let i = 1; i < totalPassos; i++) {
+   if (!window.dungeon?.isChao(l + (passoX * i), t0 + (passoY * i))) return false;
+  }
+  return true;
+  });
+  // Bloqueio de reta: mantém só o mais próximo de cada uma das 8 direções
+  const primeiroPorDirecao = new Map();
+  for (const e of alinhados) {
+  const chave = Math.sign(e.gridX - l) + ',' + Math.sign(e.gridY - t0);
+  const atual = primeiroPorDirecao.get(chave);
+  if (!atual || Math.hypot(e.gridX - l, e.gridY - t0) < Math.hypot(atual.gridX - l, atual.gridY - t0)) {
+   primeiroPorDirecao.set(chave, e);
+  }
+  }
+  return [...primeiroPorDirecao.values()].sort((a, b) =>
+   Math.hypot(a.gridX - l, a.gridY - t0) - Math.hypot(b.gridX - l, b.gridY - t0));
+ }
+
+ // Virar com a mira armada: passa o retículo para o inimigo alinhado na nova direção
+ // (mais próximo, reta livre, até 6 SQMs). Sem ninguém na reta, desarma a mira.
+ retravarAlvoNaDirecao(dirX, dirY) {
+  const atorLider = window.player;
+  if (!atorLider) { window.alvoMiraAtual = null; this.indiceAlvoMira = null; return; }
+  const todos = this._elegiveisMira();
+  const l = atorLider.gridX, t0 = atorLider.gridY;
+  const alvo = todos.find(e => GerenciadorControles._naDirecao(e.gridX - l, e.gridY - t0, dirX, dirY));
+  if (alvo) {
+  this.indiceAlvoMira = todos.indexOf(alvo);
+  window.alvoMiraAtual = alvo;
+  } else {
+  this.indiceAlvoMira = null;
+  window.alvoMiraAtual = null;
+  }
+ }
+ // =========================================================================
+ // ALGORITMO TÁTICO PMDO: CICLA ENTRE OS INIMIGOS MAIS PRÓXIMOS (CYCLE TARGET)
+ // Ao apertar Shift repetidamente, foca o próximo alvo; se não houver outro, mantém o mesmo.
+ // ALCANCE MÁXIMO DE 6 SQMs: o líder só trava a mira em inimigos próximos (como no PMDO).
+ // =========================================================================
+ ciclarAlvoMaisProximo() {
+  const atorLider = window.player;
+  if (!atorLider || !window.listaInimigos || window.listaInimigos.length === 0) return;
+
+  // Candidatos elegíveis: apenas o PRIMEIRO de cada reta (8 vias) com o líder,
+  // ordenados por distância — dois inimigos na mesma reta: só o mais próximo é marcável.
+  const ALCANCE_MAXIMO_MIRA = 6;
+  const inimigosVivos = this._elegiveisMira();
+
+  if (inimigosVivos.length === 0) {
+  // Nenhum inimigo dentro do alcance: a mira arma sem travar em nenhum alvo
+  this.indiceAlvoMira = null;
+  window.alvoMiraAtual = null;
+  if (window.DevSandbox) {
+  window.DevSandbox.enviarMensagemDevLog(` [AUTO-MIRA PMDO] Nenhum alvo em linha reta (livre de paredes) dentro do alcance de ${ALCANCE_MAXIMO_MIRA} SQMs.`);
+  }
+  return;
+  }
+ if (this.indiceAlvoMira === undefined || this.indiceAlvoMira === null) {
+ this.indiceAlvoMira = 0;
+ } else {
+ this.indiceAlvoMira = (this.indiceAlvoMira + 1) % inimigosVivos.length;
+ }
+
+ const inimigoAlvo = inimigosVivos[this.indiceAlvoMira];
+ if (inimigoAlvo) {
+ // Guarda o alvo focado (referência unificada para a mira e a futura barra de HP)
+ window.alvoMiraAtual = inimigoAlvo;
+ const deltaX = inimigoAlvo.gridX - atorLider.gridX;
+ const deltaY = inimigoAlvo.gridY - atorLider.gridY;
+
+ // Determina a direção de 8 vias com alta precisão angular (setores de 45 graus)
+ const angulo = (Math.atan2(deltaY, deltaX) * 180 / Math.PI + 360) % 360;
+ let dirX = 0;
+ let dirY = 0;
+
+ if (angulo >= 337.5 || angulo < 22.5) {
+ dirX = 1; dirY = 0; // Direita (Leste)
+ } else if (angulo >= 22.5 && angulo < 67.5) {
+ dirX = 1; dirY = 1; // Sudeste
+ } else if (angulo >= 67.5 && angulo < 112.5) {
+ dirX = 0; dirY = 1; // Baixo (Sul)
+ } else if (angulo >= 112.5 && angulo < 157.5) {
+ dirX = -1; dirY = 1; // Sudoeste
+ } else if (angulo >= 157.5 && angulo < 202.5) {
+ dirX = -1; dirY = 0; // Esquerda (Oeste)
+ } else if (angulo >= 202.5 && angulo < 247.5) {
+ dirX = -1; dirY = -1; // Noroeste
+ } else if (angulo >= 247.5 && angulo < 292.5) {
+ dirX = 0; dirY = -1; // Cima (Norte)
+ } else {
+ dirX = 1; dirY = -1; // Nordeste
+ }
+
+ // VIRADA ENFILEIRADA CANÔNICA: a animação atual (Attack/Hurt) ou o passo
+ // físico (Walk) termina ANTES de o Pokémon virar para onde a mira aponta
+ atorLider.solicitarVirada(dirX, dirY);
+
+ if (window.DevSandbox) {
+ window.DevSandbox.enviarMensagemDevLog(` [AUTO-MIRA PMDO] Foco (#${this.indiceAlvoMira + 1}/${inimigosVivos.length}): ${inimigoAlvo.nome.toUpperCase()} (Dist: ${Math.hypot(deltaX, deltaY).toFixed(1)}/${ALCANCE_MAXIMO_MIRA} SQMs)`);
+ }
+ }
+ }
+
+ travarOlharNoInimigoMaisProximo() {
+ this.ciclarAlvoMaisProximo();
+ }
+
+ // Sorteia o id de uma skill aleatória (Released, com category != 3, range >= 1) do dump.
+ // Usado pelo modo METRONOME para testar o SFX/VFX de todos os golpes.
+ _sortearIdMetronome() {
+ const tabela = (typeof window !== "undefined" && window.SKILLS_AUTO) ? window.SKILLS_AUTO : null;
+ if (!tabela) return null;
+ const candidatos = [];
+ for (const k of Object.keys(tabela)) {
+ const s = tabela[k];
+ if (!s || !s.isReleased) continue;
+ const cat = Number(s.category);
+ const rangev = Number(s.range || 0);
+ if (cat === 3) continue; // Skip status-moves (não causam dano)
+ if (rangev < 1) continue;
+ candidatos.push(Number(k));
+ }
+ if (!candidatos.length) return null;
+ return candidatos[Math.floor(Math.random() * candidatos.length)];
+ }
+
+ // F dispara SEMPRE o ataque básico Attack (id 0) — canônico PMDO.
+ // ALT + WASD dispara a skill do slot 1-4 chamando esta mesma função com o id do slot.
+ // Passar idSkill = 0 é idêntico ao comportamento canônico do F.
+ executarAtaqueBasicoDirecional(idSkill = 0) {
+ if (window.heroiHP <= 0 || !window.player) return;
+ if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER") return;
+ if (!this.validarProntoParaAgir()) return;
+
+ // PMDO BeforeActions: Sleep/Freeze/Paralyze bloqueiam a ação — o turno passa ao inimigo (digamos que o líder dorme)
+ if (window.statusEngine && typeof window.statusEngine.podeAgir === "function") {
+  const idDolma = Number(idSkill) || 0;
+  const ctxPokeAqui = (window.CONTEXT_STATES && (window.CONTEXT_STATES[idDolma] || window.CONTEXT_STATES[String(idDolma)])) || null;
+  const bloqueio = window.statusEngine.podeAgir(window.player, { silencioso: false,
+    ignoraSleep: !!(ctxPokeAqui && ctxPokeAqui.sleepAttack),
+    ignoraFreeze: !!(ctxPokeAqui && ctxPokeAqui.cureAttack) });
+  if (!bloqueio.pode) {
+  window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
+  return;
+  }
+  }
+
+ // Direção do olhar (vetor 8 vias) — mesmo que o DevTool; consistente com `vetorDoOlhar` em attackArea.js
+ const dirOlhar = (window.vetorDoOlhar || (() => ({ dx: 0, dy: 1 })))(window.player.linha);
+ const dx = dirOlhar.dx, dy = dirOlhar.dy;
+ const alvoX = window.player.gridX + dx;
+ const alvoY = window.player.gridY + dy;
+ const inimigoAlvo = (typeof window.alvoNaVisaoDoOlhar === "function")
+ ? window.alvoNaVisaoDoOlhar(window.player) // mesmo checador do DevTool — inimigo à frente na reta
+ : window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === alvoX && e.gridY === alvoY);
+
+ if (inimigoAlvo) {
+ // Modo METRONOME: líder executa uma skill aleatória (testee pode ouvir o SFX de cada uma).
+ if (window.useMetronome && window.skillLogicEngine && typeof window.skillLogicEngine.calcularEExecutarAtaque === 'function') {
+ const idAleatorio = this._sortearIdMetronome();
+ if (idAleatorio != null) {
+ // Sem matchup por tipo no caminho Metronome: hit sempre neutro
+ window.ultimoMultiplicadorCombate = 1.0;
+ window.ultimoCriticoCombate = false;
+ window.skillLogicEngine.calcularEExecutarAtaque(idAleatorio, window.player, inimigoAlvo);
+ window.turnos.registrarAcaoJogador(true);
+ return;
+ }
+ }
+
+ // Skill disparada (F = Attack id 0; ALT + WASD = skill do slot) — dano = Poder Base + escala de nível
+ if (window.skillDataBank) {
+ const idDisparo = Number(idSkill) || 0;
+ const ficha = window.skillDataBank.obterFichaTecnica(idDisparo) || window.skillDataBank.obterFichaTecnica(0);
+ const tipoAtaquePt = (typeof window.elementoSkillParaPt === "function") ? window.elementoSkillParaPt(ficha.element) : "NORMAL";
+ window.pacoteLuta = {
+ nivelAtacante: window.player.nivel || 1,
+ nivelDefensor: inimigoAlvo.nivel || 1,
+ poderMagia: idDisparo === 0 ? 0 : (Number(ficha.basePower) || 0),
+ tipoAtaque: tipoAtaquePt,
+ categoriaAtaque: Number(ficha.category) || 1,
+ queimado: window.player && window.player.statusAtual === "burn",
+ tipo1Alvo: inimigoAlvo.tipoElemental || "NORMAL",
+ tipo2Alvo: inimigoAlvo.tipoElemental2 || "NENHUM",
+ atkFisicoUsuario: window.player.atkFisicoUsuario,
+ atkMagicoUsuario: window.player.atkMagicoUsuario,
+ defFisicaAlvo: Number.isFinite(inimigoAlvo.defFisicaAlvo) ? inimigoAlvo.defFisicaAlvo : 14,
+ defMagicaAlvo: Number.isFinite(inimigoAlvo.defMagicaAlvo) ? inimigoAlvo.defMagicaAlvo : 14,
+ tiposAtacante: Array.isArray(window.player.tiposElementais) ? window.player.tiposElementais : []
+ };
+ const resultadoPlano = window.combate.calcularDanoFinal(window.pacoteLuta);
+ // Guarda o multiplicador para o som de hit ser tocado na hora certa
+ window.ultimoMultiplicadorCombate = resultadoPlano.multiplicador;
+
+ const executou = window.skillLogicEngine.calcularEExecutarAtaque(idDisparo, window.player, inimigoAlvo);
+ if (!executou) {
+ // Fora de alcance ou sem PP: o turno NÃO é consumido — o jogador pode agir/recuar
+ return;
+ }
+ window.turnos.registrarAcaoJogador(true);
+ } else {
+ // Fallback legado (não deveria acontecer após o Player novo): ataque básico
+ window.pacoteLuta = {
+ nivelAtacante: window.player.nivel || 1,
+ nivelDefensor: inimigoAlvo.nivel || 1,
+ poderMagia: 0,
+ tipoAtaque: "NORMAL",
+ tipo1Alvo: inimigoAlvo.tipoElemental || "NORMAL",
+ tipo2Alvo: inimigoAlvo.tipoElemental2 || "NENHUM",
+ atkFisicoUsuario: window.player.atkFisicoUsuario,
+ atkMagicoUsuario: window.player.atkMagicoUsuario,
+ defFisicaAlvo: Number.isFinite(inimigoAlvo.defFisicaAlvo) ? inimigoAlvo.defFisicaAlvo : 14,
+ defMagicaAlvo: Number.isFinite(inimigoAlvo.defMagicaAlvo) ? inimigoAlvo.defMagicaAlvo : 14,
+ tiposAtacante: Array.isArray(window.player.tiposElementais) ? window.player.tiposElementais : []
+ };
+
+ let resultado = window.combate.calcularDanoFinal(window.pacoteLuta);
+ window.ultimoMultiplicadorCombate = resultado.multiplicador;
+ const fichaAtaqueBasico = window.skillDataBank?.obterFichaTecnica(0);
+ window.player.dispararAtaque(inimigoAlvo, resultado.valorDano, fichaAtaqueBasico?.animFrameType ?? 5);
+
+ window.turnos.registrarAcaoJogador(true);
+ }
+ } else {
+ // Sem alvo na direção: dispara a VFX/animação da skill mesmo assim (SFX, pose, imagem).
+ // Nenhum dano é causado, mas o turno é consumido (como no PMDO, atacar o ar passa o turno).
+ const idDisparoSemAlvo = Number(idSkill) || 0;
+ if (window.skillDataBank) {
+ const ficha = window.skillDataBank.obterFichaTecnica(idDisparoSemAlvo) || window.skillDataBank.obterFichaTecnica(0);
+ window.player.alvoParaDarDano = null;
+ // Toca VFX do golpe completo (preActions + stream + explosion + hitFx) apontando para o ar.
+ const executouSemAlvo = window.skillLogicEngine.calcularEExecutarAtaque(idDisparoSemAlvo, window.player, null);
+ if (!executouSemAlvo) {
+ // Sem PP/bloqueado: o turno NÃO é consumido (igual ao ramo com alvo)
+ return;
+ }
+ window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> atacou o vento com <b>${(ficha?.nome || 'Attack').toUpperCase()}</b>...`);
+ window.turnos.registrarAcaoJogador(true);
+ return;
+ }
+ // Fallback legado, caso não haja skillDataBank
+ window.player.dispararAtaque(null, 0);
+ window.player.alvoParaDarDano = null;
+ window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> atacou o vento...`);
+ window.turnos.registrarAcaoJogador(true);
+ }
+ }
+
+
+ _obterInimigosReveladosCorrida(raio = 8) {
+  const p = window.player;
+  const set = new Set();
+  if (!p || !Array.isArray(window.listaInimigos)) return set;
+  for (const e of window.listaInimigos) {
+   if (!e || e.estaMorrendo) continue;
+   const d = Math.max(Math.abs(p.gridX - e.gridX), Math.abs(p.gridY - e.gridY));
+   if (d <= raio) set.add(e);
+  }
+  return set;
+ }
+
+ iniciarCorridaLivre(dx, dy) {
+  if (!dx && !dy) return;
+  if (window.player && window.player.segurandoMira) return;
+  if (window.menuBolsaAberto || window.menuHabilidadesAberto || window.menuGroundAberto || window.levelUpAberto || window.promptEscadaAtivo) return;
+  const p = window.player;
+  if (!p) return;
+  let menor = Infinity;
+  if (Array.isArray(window.listaInimigos)) {
+   for (const e of window.listaInimigos) {
+    if (!e || e.estaMorrendo) continue;
+    const d = Math.max(Math.abs(p.gridX - e.gridX), Math.abs(p.gridY - e.gridY));
+    if (d < menor) menor = d;
+   }
+  }
+  if (menor <= 2) return;
+  this.corridaLivreAtiva = true;
+  this.corridaDirecao = { dx, dy };
+  this.corridaInimigosConhecidos = this._obterInimigosReveladosCorrida(8);
+ }
+
+ cancelarCorridaLivre(motivo) {
+  if (!this.corridaLivreAtiva) return;
+  this.corridaLivreAtiva = false;
+  this.corridaDirecao = { dx: 0, dy: 0 };
+  this.corridaInimigosConhecidos = new Set();
+  if (motivo && window.DevSandbox && typeof window.DevSandbox.enviarMensagemDevLog === 'function') {
+   window.DevSandbox.enviarMensagemDevLog(`[CORRIDA LIVRE] cancelada: ${motivo}`);
+  }
+ }
+
+ _motivoCancelarCorridaLivre(dx, dy) {
+  const p = window.player;
+  if (!p || window.heroiHP <= 0) return 'estado';
+  if (window.menuBolsaAberto || window.menuHabilidadesAberto || window.menuGroundAberto || window.levelUpAberto) return 'menu';
+  if (window.promptEscadaAtivo) return 'prompt';
+  if (p.segurandoMira) return 'mira';
+  if (window.modoAutomatico) return 'auto';
+  if (window.statusEngine && typeof window.statusEngine.podeAgir === 'function' && !window.statusEngine.podeAgir(p, { silencioso: true }).pode) return 'status';
+  if (p.contaVinculo || p.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(p))) return 'imobilizado';
+
+  const atuais = this._obterInimigosReveladosCorrida(8);
+  for (const e of atuais) {
+   if (!this.corridaInimigosConhecidos.has(e)) return 'novo_inimigo';
+   const d = Math.max(Math.abs(p.gridX - e.gridX), Math.abs(p.gridY - e.gridY));
+   if (d <= 2) return 'ameaca_proxima';
+  }
+  this.corridaInimigosConhecidos = atuais;
+  for (const e of atuais) {
+   const d = Math.max(Math.abs(p.gridX - e.gridX), Math.abs(p.gridY - e.gridY));
+   if (d <= 2) return 'ameaca_proxima';
+  }
+
+  const nx = p.gridX + dx, ny = p.gridY + dy;
+  if (!window.dungeon?.verificarChaoCaminhavel(nx, ny, p)) return 'bloqueio';
+  const inimigoNoBloco = Array.isArray(window.listaInimigos) && window.listaInimigos.find(enemy => enemy && !enemy.estaMorrendo && enemy.gridX === nx && enemy.gridY === ny);
+  if (inimigoNoBloco) return 'inimigo_frente';
+  return null;
+ }
+
+ tentarPassoCorridaLivre() {
+  if (!this.corridaLivreAtiva) return false;
+  const dir = this.obterDirecaoPressionada();
+  if (!dir.ativo || dir.dx !== this.corridaDirecao.dx || dir.dy !== this.corridaDirecao.dy) {
+   this.cancelarCorridaLivre('direcao');
+   return false;
+  }
+  if (!window.turnos || window.turnos.estadoAtual !== 'AGUARDANDO_PLAYER') return false;
+  if (!this.validarProntoParaAgir()) return false;
+  const motivo = this._motivoCancelarCorridaLivre(dir.dx, dir.dy);
+  if (motivo) { this.cancelarCorridaLivre(motivo); return false; }
+  this.executarRodadaJogo(dir.dx, dir.dy);
+  return true;
+ }
+
+ processarLoopAutomatico() {
+ if (!window.modoAutomatico || window.heroiHP <= 0) return;
+
+ // Com o painel de nível aberto, o modo automático aguarda (como no PMDO, com o menu aberto o turno não avança sozinho)
+ if (window.levelUpAberto) {
+ setTimeout(() => this.processarLoopAutomatico(), 120);
+ return;
+ }
+
+ // Com o menu de itens aberto, o modo automático aguarda (como no PMDO, com o menu aberto o turno não avança sozinho)
+ if (window.menuBolsaAberto) {
+ setTimeout(() => this.processarLoopAutomatico(), 120);
+ return;
+ }
+
+ // Com o menu de skills aberto, o modo automático aguarda (idem)
+ if (window.menuHabilidadesAberto) {
+ setTimeout(() => this.processarLoopAutomatico(), 120);
+ return;
+ }
+
+ // Menu Ground na escada: o modo automático confirma "Proceed" sozinho
+ // (continua o loop de descida infinita do Modo IDLE — como no PMDO auto-explorer)
+ if (window.menuGroundAberto && window.menuGround && window.menuGround.contexto === 'escada'
+ && typeof window.menuGround.confirmar === 'function') {
+ window.menuGround.confirmar();
+ setTimeout(() => this.processarLoopAutomatico(), 40);
+ return;
+ }
+
+ // Menu Ground de item cheio (bolsa cheia): o modo automático aguarda — a escolha é do jogador
+ if (window.menuGroundAberto) {
+ setTimeout(() => this.processarLoopAutomatico(), 120);
+ return;
+ }
+
+ // MODO IDLE: com o prompt da escada aberto (legado), o líder desce sozinho
+ // (loop fundamental de PMD: descer andares infinitos sem supervisão)
+ if (window.promptEscadaAtivo && typeof window.descerAndar === "function") {
+ window.promptEscadaAtivo = false;
+ window.descerAndar();
+ setTimeout(() => this.processarLoopAutomatico(), 40);
+ return;
+ }
+
+ if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER") {
+ setTimeout(() => this.processarLoopAutomatico(), 40);
+ return;
+ }
+ if (!this.validarProntoParaAgir()) {
+ setTimeout(() => this.processarLoopAutomatico(), 30);
+ return;
+ }
+
+ const inimigoAlvo = window.listaInimigos
+ .filter(enemy => !enemy.estaMorrendo)
+ .sort((a, b) => Math.max(Math.abs(window.player.gridX-a.gridX), Math.abs(window.player.gridY-a.gridY)) - Math.max(Math.abs(window.player.gridX-b.gridX), Math.abs(window.player.gridY-b.gridY)))[0];
+
+ if (inimigoAlvo) {
+ const dx = Math.sign(inimigoAlvo.gridX-window.player.gridX);
+ const dy = Math.sign(inimigoAlvo.gridY-window.player.gridY);
+ const distancia = Math.max(Math.abs(inimigoAlvo.gridX-window.player.gridX), Math.abs(inimigoAlvo.gridY-window.player.gridY));
+ if (distancia === 1) {
+ window.player.atualizarDirecaoOlhar(dx, dy);
+ this.executarAtaqueBasicoDirecional();
+ } else if (distancia > 1) {
+ let passo = null;
+ if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dx, window.player.gridY + dy)) {
+ passo = { dx: dx, dy: dy };
+ } else if (window.aiLider && typeof window.aiLider.calcularProximoPasso === "function") {
+ passo = window.aiLider.calcularProximoPasso(window.player, inimigoAlvo);
+ }
+ if (passo) {
+ this.executarRodadaJogo(passo.dx, passo.dy);
+ } else {
+ window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+ }
+ } else {
+ window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+ }
+ } else {
+ window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+ }
+ const delayAuto = (window.turnos && typeof window.turnos.estaEmCombate === "function" && window.turnos.estaEmCombate()) ? 100 : 35;
+ if (window.modoAutomatico) setTimeout(() => this.processarLoopAutomatico(), delayAuto);
+ }
+
+ executarRodadaJogo(dx, dy) {
+ // Sleep/Freeze/Paralyze bloqueiam a ação — o líder simplesmente não se move
+ // (o turno só passa ao inimigo quando o jogador confirma um Wait ou ataca de verdade)
+ if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && window.player) {
+ const bloqueio = window.statusEngine.podeAgir(window.player, { silencioso: true });
+ if (!bloqueio.pode) {
+ return;
+ }
+ }
+
+ if (dx !== 0 && dy !== 0) {
+ // Movimento diagonal (duas direções simultâneas): andar na diagonal e virar o olhar para ela (8 vias).
+ window.player.atualizarDirecaoOlhar(dx, dy);
+ }
+
+ let proximoX = window.player.gridX + dx;
+ let proximoY = window.player.gridY + dy;
+
+ let inimigoNoBloco = window.listaInimigos.find(enemy => enemy.gridX === proximoX && enemy.gridY === proximoY && !enemy.estaMorrendo);
+
+ if (dx !== 0 || dy !== 0) {
+ window.player.atualizarDirecaoOlhar(dx, dy);
+
+ if (inimigoNoBloco) {
+ this.executarAtaqueBasicoDirecional();
+ return;
+ } else if (window.player.contaVinculo || window.player.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(window.player))) {
+  // Imobilizado (Bind/Wrap/Clamp/Salt Cure/Bide charge): nao pode andar
+  if (!window.player._presoMsgUntil || Date.now() > window.player._presoMsgUntil) {
+   window.hud?.enviarMensagemLog(`<b>${window.player.nome}</b> esta preso!`);
+   window.player._presoMsgUntil = Date.now() + 1500;
+  }
+ } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
+ window.player.definirDestinoGrid(proximoX, proximoY);
+ window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
+ }
+ }
+ }
+
+ validarProntoParaAgir() {
+ if (!window.player || window.player.estaAndando) return false;
+ let pikaAlvoX = window.player.gridX * 24;
+ let pikaAlvoY = window.player.gridY * 24;
+ if (Math.abs(window.player.pixelX - pikaAlvoX) > 0.5 || Math.abs(window.player.pixelY - pikaAlvoY) > 0.5) return false;
+ if (window.player.travadoNoAtaque || window.player.travadoNoDano) return false;
+ return true;
+ }
+
+ obterDirecaoPressionada() {
+ let dx = 0;
+ let dy = 0;
+ if (this.teclasPressionadas["arrowup"] || this.teclasPressionadas["w"] || this.teclasPressionadas["keyw"]) dy -= 1;
+ if (this.teclasPressionadas["arrowdown"] || this.teclasPressionadas["s"] || this.teclasPressionadas["keys"]) dy += 1;
+ if (this.teclasPressionadas["arrowleft"] || this.teclasPressionadas["a"] || this.teclasPressionadas["keya"]) dx -= 1;
+ if (this.teclasPressionadas["arrowright"] || this.teclasPressionadas["d"] || this.teclasPressionadas["keyd"]) dx += 1;
+ return { dx, dy, ativo: (dx !== 0 || dy !== 0) };
+ }
+
+ iniciarLoopMovimentoContinuo() {
+ let atrasoCadencia = 0;
+ const loop = () => {
+ if (!window.modoAutomatico && window.jogoIniciado && window.player && window.heroiHP > 0) {
+ if (!window.levelUpAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !window.player.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
+ const dir = this.obterDirecaoPressionada();
+ // Sleep/Freeze/Paralyze: o l?der n?o se mexe nem parado, nem segurando
+ if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && !window.statusEngine.podeAgir(window.player, { silencioso: true }).pode) {
+ this.cancelarCorridaLivre('status');
+ atrasoCadencia = 0;
+ requestAnimationFrame(loop);
+ return;
+ }
+
+ if (this.corridaLivreAtiva) {
+  if (!dir.ativo) { this.cancelarCorridaLivre('sem_direcao'); }
+  else {
+   this.tentarPassoCorridaLivre();
+   requestAnimationFrame(loop);
+   return;
+  }
+ }
+
+ if (dir.ativo) {
+ if (atrasoCadencia > 0) {
+ atrasoCadencia--;
+ } else {
+ const proximoX = window.player.gridX + dir.dx;
+ const proximoY = window.player.gridY + dir.dy;
+ const inimigoNoBloco = window.listaInimigos.find(enemy => enemy.gridX === proximoX && enemy.gridY === proximoY && !enemy.estaMorrendo);
+ if (dir.dx !== 0 && dir.dy !== 0) {
+ // Diagonal: o líder anda e vira o olhar na diagonal
+ window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
+ if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dir.dx, window.player.gridY + dir.dy)) {
+ this.iniciarCorridaLivre(dir.dx, dir.dy);
+ this.executarRodadaJogo(dir.dx, dir.dy);
+ }
+ atrasoCadencia = 2;
+ } else if (inimigoNoBloco) {
+ window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
+ } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
+ this.iniciarCorridaLivre(dir.dx, dir.dy);
+ this.executarRodadaJogo(dir.dx, dir.dy);
+ atrasoCadencia = 2; // Micropausa orgânica de 2 frames (~33ms) para cadência fluida de passos
+ }
+ }
+ } else {
+ atrasoCadencia = 0;
+ }
+ }
+ }
+ requestAnimationFrame(loop);
+ };
+ requestAnimationFrame(loop);
+ }
+}
+
+window.GerenciadorControles = GerenciadorControles;

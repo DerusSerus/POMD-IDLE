@@ -1,0 +1,1196 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "type_id": 1,
+        "name": "ノーマル"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "type_id": 1,
+        "name": "노말"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "type_id": 1,
+        "name": "一般"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "type_id": 1,
+        "name": "Normal"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "type_id": 1,
+        "name": "Normal"
+    },
+    {
+        "id": 6,
+        "language_id": 7,
+        "type_id": 1,
+        "name": "Normal"
+    },
+    {
+        "id": 7,
+        "language_id": 8,
+        "type_id": 1,
+        "name": "Normale"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "type_id": 1,
+        "name": "Normal"
+    },
+    {
+        "id": 9,
+        "language_id": 11,
+        "type_id": 1,
+        "name": "ノーマル"
+    },
+    {
+        "id": 10,
+        "language_id": 12,
+        "type_id": 1,
+        "name": "一般"
+    },
+    {
+        "id": 11,
+        "language_id": 1,
+        "type_id": 2,
+        "name": "かくとう"
+    },
+    {
+        "id": 12,
+        "language_id": 3,
+        "type_id": 2,
+        "name": "격투"
+    },
+    {
+        "id": 13,
+        "language_id": 4,
+        "type_id": 2,
+        "name": "格鬥"
+    },
+    {
+        "id": 14,
+        "language_id": 5,
+        "type_id": 2,
+        "name": "Combat"
+    },
+    {
+        "id": 15,
+        "language_id": 6,
+        "type_id": 2,
+        "name": "Kampf"
+    },
+    {
+        "id": 16,
+        "language_id": 7,
+        "type_id": 2,
+        "name": "Lucha"
+    },
+    {
+        "id": 17,
+        "language_id": 8,
+        "type_id": 2,
+        "name": "Lotta"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "type_id": 2,
+        "name": "Fighting"
+    },
+    {
+        "id": 19,
+        "language_id": 11,
+        "type_id": 2,
+        "name": "かくとう"
+    },
+    {
+        "id": 20,
+        "language_id": 12,
+        "type_id": 2,
+        "name": "格斗"
+    },
+    {
+        "id": 21,
+        "language_id": 1,
+        "type_id": 3,
+        "name": "ひこう"
+    },
+    {
+        "id": 22,
+        "language_id": 3,
+        "type_id": 3,
+        "name": "비행"
+    },
+    {
+        "id": 23,
+        "language_id": 4,
+        "type_id": 3,
+        "name": "飛行"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "type_id": 3,
+        "name": "Vol"
+    },
+    {
+        "id": 25,
+        "language_id": 6,
+        "type_id": 3,
+        "name": "Flug"
+    },
+    {
+        "id": 26,
+        "language_id": 7,
+        "type_id": 3,
+        "name": "Volador"
+    },
+    {
+        "id": 27,
+        "language_id": 8,
+        "type_id": 3,
+        "name": "Volante"
+    },
+    {
+        "id": 28,
+        "language_id": 9,
+        "type_id": 3,
+        "name": "Flying"
+    },
+    {
+        "id": 29,
+        "language_id": 11,
+        "type_id": 3,
+        "name": "ひこう"
+    },
+    {
+        "id": 30,
+        "language_id": 12,
+        "type_id": 3,
+        "name": "飞行"
+    },
+    {
+        "id": 31,
+        "language_id": 1,
+        "type_id": 4,
+        "name": "どく"
+    },
+    {
+        "id": 32,
+        "language_id": 3,
+        "type_id": 4,
+        "name": "독"
+    },
+    {
+        "id": 33,
+        "language_id": 4,
+        "type_id": 4,
+        "name": "毒"
+    },
+    {
+        "id": 34,
+        "language_id": 5,
+        "type_id": 4,
+        "name": "Poison"
+    },
+    {
+        "id": 35,
+        "language_id": 6,
+        "type_id": 4,
+        "name": "Gift"
+    },
+    {
+        "id": 36,
+        "language_id": 7,
+        "type_id": 4,
+        "name": "Veneno"
+    },
+    {
+        "id": 37,
+        "language_id": 8,
+        "type_id": 4,
+        "name": "Veleno"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "type_id": 4,
+        "name": "Poison"
+    },
+    {
+        "id": 39,
+        "language_id": 11,
+        "type_id": 4,
+        "name": "どく"
+    },
+    {
+        "id": 40,
+        "language_id": 12,
+        "type_id": 4,
+        "name": "毒"
+    },
+    {
+        "id": 41,
+        "language_id": 1,
+        "type_id": 5,
+        "name": "じめん"
+    },
+    {
+        "id": 42,
+        "language_id": 3,
+        "type_id": 5,
+        "name": "땅"
+    },
+    {
+        "id": 43,
+        "language_id": 4,
+        "type_id": 5,
+        "name": "地面"
+    },
+    {
+        "id": 44,
+        "language_id": 5,
+        "type_id": 5,
+        "name": "Sol"
+    },
+    {
+        "id": 45,
+        "language_id": 6,
+        "type_id": 5,
+        "name": "Boden"
+    },
+    {
+        "id": 46,
+        "language_id": 7,
+        "type_id": 5,
+        "name": "Tierra"
+    },
+    {
+        "id": 47,
+        "language_id": 8,
+        "type_id": 5,
+        "name": "Terra"
+    },
+    {
+        "id": 48,
+        "language_id": 9,
+        "type_id": 5,
+        "name": "Ground"
+    },
+    {
+        "id": 49,
+        "language_id": 11,
+        "type_id": 5,
+        "name": "じめん"
+    },
+    {
+        "id": 50,
+        "language_id": 12,
+        "type_id": 5,
+        "name": "地面"
+    },
+    {
+        "id": 51,
+        "language_id": 1,
+        "type_id": 6,
+        "name": "いわ"
+    },
+    {
+        "id": 52,
+        "language_id": 3,
+        "type_id": 6,
+        "name": "바위"
+    },
+    {
+        "id": 53,
+        "language_id": 4,
+        "type_id": 6,
+        "name": "岩石"
+    },
+    {
+        "id": 54,
+        "language_id": 5,
+        "type_id": 6,
+        "name": "Roche"
+    },
+    {
+        "id": 55,
+        "language_id": 6,
+        "type_id": 6,
+        "name": "Gestein"
+    },
+    {
+        "id": 56,
+        "language_id": 7,
+        "type_id": 6,
+        "name": "Roca"
+    },
+    {
+        "id": 57,
+        "language_id": 8,
+        "type_id": 6,
+        "name": "Roccia"
+    },
+    {
+        "id": 58,
+        "language_id": 9,
+        "type_id": 6,
+        "name": "Rock"
+    },
+    {
+        "id": 59,
+        "language_id": 11,
+        "type_id": 6,
+        "name": "いわ"
+    },
+    {
+        "id": 60,
+        "language_id": 12,
+        "type_id": 6,
+        "name": "岩石"
+    },
+    {
+        "id": 61,
+        "language_id": 1,
+        "type_id": 7,
+        "name": "むし"
+    },
+    {
+        "id": 62,
+        "language_id": 3,
+        "type_id": 7,
+        "name": "벌레"
+    },
+    {
+        "id": 63,
+        "language_id": 4,
+        "type_id": 7,
+        "name": "蟲"
+    },
+    {
+        "id": 64,
+        "language_id": 5,
+        "type_id": 7,
+        "name": "Insecte"
+    },
+    {
+        "id": 65,
+        "language_id": 6,
+        "type_id": 7,
+        "name": "Käfer"
+    },
+    {
+        "id": 66,
+        "language_id": 7,
+        "type_id": 7,
+        "name": "Bicho"
+    },
+    {
+        "id": 67,
+        "language_id": 8,
+        "type_id": 7,
+        "name": "Coleottero"
+    },
+    {
+        "id": 68,
+        "language_id": 9,
+        "type_id": 7,
+        "name": "Bug"
+    },
+    {
+        "id": 69,
+        "language_id": 11,
+        "type_id": 7,
+        "name": "むし"
+    },
+    {
+        "id": 70,
+        "language_id": 12,
+        "type_id": 7,
+        "name": "虫"
+    },
+    {
+        "id": 71,
+        "language_id": 1,
+        "type_id": 8,
+        "name": "ゴースト"
+    },
+    {
+        "id": 72,
+        "language_id": 3,
+        "type_id": 8,
+        "name": "고스트"
+    },
+    {
+        "id": 73,
+        "language_id": 4,
+        "type_id": 8,
+        "name": "幽靈"
+    },
+    {
+        "id": 74,
+        "language_id": 5,
+        "type_id": 8,
+        "name": "Spectre"
+    },
+    {
+        "id": 75,
+        "language_id": 6,
+        "type_id": 8,
+        "name": "Geist"
+    },
+    {
+        "id": 76,
+        "language_id": 7,
+        "type_id": 8,
+        "name": "Fantasma"
+    },
+    {
+        "id": 77,
+        "language_id": 8,
+        "type_id": 8,
+        "name": "Spettro"
+    },
+    {
+        "id": 78,
+        "language_id": 9,
+        "type_id": 8,
+        "name": "Ghost"
+    },
+    {
+        "id": 79,
+        "language_id": 11,
+        "type_id": 8,
+        "name": "ゴースト"
+    },
+    {
+        "id": 80,
+        "language_id": 12,
+        "type_id": 8,
+        "name": "幽灵"
+    },
+    {
+        "id": 81,
+        "language_id": 1,
+        "type_id": 9,
+        "name": "はがね"
+    },
+    {
+        "id": 82,
+        "language_id": 3,
+        "type_id": 9,
+        "name": "강철"
+    },
+    {
+        "id": 83,
+        "language_id": 4,
+        "type_id": 9,
+        "name": "鋼"
+    },
+    {
+        "id": 84,
+        "language_id": 5,
+        "type_id": 9,
+        "name": "Acier"
+    },
+    {
+        "id": 85,
+        "language_id": 6,
+        "type_id": 9,
+        "name": "Stahl"
+    },
+    {
+        "id": 86,
+        "language_id": 7,
+        "type_id": 9,
+        "name": "Acero"
+    },
+    {
+        "id": 87,
+        "language_id": 8,
+        "type_id": 9,
+        "name": "Acciaio"
+    },
+    {
+        "id": 88,
+        "language_id": 9,
+        "type_id": 9,
+        "name": "Steel"
+    },
+    {
+        "id": 89,
+        "language_id": 11,
+        "type_id": 9,
+        "name": "はがね"
+    },
+    {
+        "id": 90,
+        "language_id": 12,
+        "type_id": 9,
+        "name": "钢"
+    },
+    {
+        "id": 91,
+        "language_id": 1,
+        "type_id": 10,
+        "name": "ほのお"
+    },
+    {
+        "id": 92,
+        "language_id": 3,
+        "type_id": 10,
+        "name": "불꽃"
+    },
+    {
+        "id": 93,
+        "language_id": 4,
+        "type_id": 10,
+        "name": "火"
+    },
+    {
+        "id": 94,
+        "language_id": 5,
+        "type_id": 10,
+        "name": "Feu"
+    },
+    {
+        "id": 95,
+        "language_id": 6,
+        "type_id": 10,
+        "name": "Feuer"
+    },
+    {
+        "id": 96,
+        "language_id": 7,
+        "type_id": 10,
+        "name": "Fuego"
+    },
+    {
+        "id": 97,
+        "language_id": 8,
+        "type_id": 10,
+        "name": "Fuoco"
+    },
+    {
+        "id": 98,
+        "language_id": 9,
+        "type_id": 10,
+        "name": "Fire"
+    },
+    {
+        "id": 99,
+        "language_id": 11,
+        "type_id": 10,
+        "name": "ほのお"
+    },
+    {
+        "id": 100,
+        "language_id": 12,
+        "type_id": 10,
+        "name": "火"
+    },
+    {
+        "id": 101,
+        "language_id": 1,
+        "type_id": 11,
+        "name": "みず"
+    },
+    {
+        "id": 102,
+        "language_id": 3,
+        "type_id": 11,
+        "name": "물"
+    },
+    {
+        "id": 103,
+        "language_id": 4,
+        "type_id": 11,
+        "name": "水"
+    },
+    {
+        "id": 104,
+        "language_id": 5,
+        "type_id": 11,
+        "name": "Eau"
+    },
+    {
+        "id": 105,
+        "language_id": 6,
+        "type_id": 11,
+        "name": "Wasser"
+    },
+    {
+        "id": 106,
+        "language_id": 7,
+        "type_id": 11,
+        "name": "Agua"
+    },
+    {
+        "id": 107,
+        "language_id": 8,
+        "type_id": 11,
+        "name": "Acqua"
+    },
+    {
+        "id": 108,
+        "language_id": 9,
+        "type_id": 11,
+        "name": "Water"
+    },
+    {
+        "id": 109,
+        "language_id": 11,
+        "type_id": 11,
+        "name": "みず"
+    },
+    {
+        "id": 110,
+        "language_id": 12,
+        "type_id": 11,
+        "name": "水"
+    },
+    {
+        "id": 111,
+        "language_id": 1,
+        "type_id": 12,
+        "name": "くさ"
+    },
+    {
+        "id": 112,
+        "language_id": 3,
+        "type_id": 12,
+        "name": "풀"
+    },
+    {
+        "id": 113,
+        "language_id": 4,
+        "type_id": 12,
+        "name": "草"
+    },
+    {
+        "id": 114,
+        "language_id": 5,
+        "type_id": 12,
+        "name": "Plante"
+    },
+    {
+        "id": 115,
+        "language_id": 6,
+        "type_id": 12,
+        "name": "Pflanze"
+    },
+    {
+        "id": 116,
+        "language_id": 7,
+        "type_id": 12,
+        "name": "Planta"
+    },
+    {
+        "id": 117,
+        "language_id": 8,
+        "type_id": 12,
+        "name": "Erba"
+    },
+    {
+        "id": 118,
+        "language_id": 9,
+        "type_id": 12,
+        "name": "Grass"
+    },
+    {
+        "id": 119,
+        "language_id": 11,
+        "type_id": 12,
+        "name": "くさ"
+    },
+    {
+        "id": 120,
+        "language_id": 12,
+        "type_id": 12,
+        "name": "草"
+    },
+    {
+        "id": 121,
+        "language_id": 1,
+        "type_id": 13,
+        "name": "でんき"
+    },
+    {
+        "id": 122,
+        "language_id": 3,
+        "type_id": 13,
+        "name": "전기"
+    },
+    {
+        "id": 123,
+        "language_id": 4,
+        "type_id": 13,
+        "name": "電"
+    },
+    {
+        "id": 124,
+        "language_id": 5,
+        "type_id": 13,
+        "name": "Électrik"
+    },
+    {
+        "id": 125,
+        "language_id": 6,
+        "type_id": 13,
+        "name": "Elektro"
+    },
+    {
+        "id": 126,
+        "language_id": 7,
+        "type_id": 13,
+        "name": "Eléctrico"
+    },
+    {
+        "id": 127,
+        "language_id": 8,
+        "type_id": 13,
+        "name": "Elettro"
+    },
+    {
+        "id": 128,
+        "language_id": 9,
+        "type_id": 13,
+        "name": "Electric"
+    },
+    {
+        "id": 129,
+        "language_id": 11,
+        "type_id": 13,
+        "name": "でんき"
+    },
+    {
+        "id": 130,
+        "language_id": 12,
+        "type_id": 13,
+        "name": "电"
+    },
+    {
+        "id": 131,
+        "language_id": 1,
+        "type_id": 14,
+        "name": "エスパー"
+    },
+    {
+        "id": 132,
+        "language_id": 3,
+        "type_id": 14,
+        "name": "에스퍼"
+    },
+    {
+        "id": 133,
+        "language_id": 4,
+        "type_id": 14,
+        "name": "超能力"
+    },
+    {
+        "id": 134,
+        "language_id": 5,
+        "type_id": 14,
+        "name": "Psy"
+    },
+    {
+        "id": 135,
+        "language_id": 6,
+        "type_id": 14,
+        "name": "Psycho"
+    },
+    {
+        "id": 136,
+        "language_id": 7,
+        "type_id": 14,
+        "name": "Psíquico"
+    },
+    {
+        "id": 137,
+        "language_id": 8,
+        "type_id": 14,
+        "name": "Psico"
+    },
+    {
+        "id": 138,
+        "language_id": 9,
+        "type_id": 14,
+        "name": "Psychic"
+    },
+    {
+        "id": 139,
+        "language_id": 11,
+        "type_id": 14,
+        "name": "エスパー"
+    },
+    {
+        "id": 140,
+        "language_id": 12,
+        "type_id": 14,
+        "name": "超能力"
+    },
+    {
+        "id": 141,
+        "language_id": 1,
+        "type_id": 15,
+        "name": "こおり"
+    },
+    {
+        "id": 142,
+        "language_id": 3,
+        "type_id": 15,
+        "name": "얼음"
+    },
+    {
+        "id": 143,
+        "language_id": 4,
+        "type_id": 15,
+        "name": "冰"
+    },
+    {
+        "id": 144,
+        "language_id": 5,
+        "type_id": 15,
+        "name": "Glace"
+    },
+    {
+        "id": 145,
+        "language_id": 6,
+        "type_id": 15,
+        "name": "Eis"
+    },
+    {
+        "id": 146,
+        "language_id": 7,
+        "type_id": 15,
+        "name": "Hielo"
+    },
+    {
+        "id": 147,
+        "language_id": 8,
+        "type_id": 15,
+        "name": "Ghiaccio"
+    },
+    {
+        "id": 148,
+        "language_id": 9,
+        "type_id": 15,
+        "name": "Ice"
+    },
+    {
+        "id": 149,
+        "language_id": 11,
+        "type_id": 15,
+        "name": "こおり"
+    },
+    {
+        "id": 150,
+        "language_id": 12,
+        "type_id": 15,
+        "name": "冰"
+    },
+    {
+        "id": 151,
+        "language_id": 1,
+        "type_id": 16,
+        "name": "ドラゴン"
+    },
+    {
+        "id": 152,
+        "language_id": 3,
+        "type_id": 16,
+        "name": "드래곤"
+    },
+    {
+        "id": 153,
+        "language_id": 4,
+        "type_id": 16,
+        "name": "龍"
+    },
+    {
+        "id": 154,
+        "language_id": 5,
+        "type_id": 16,
+        "name": "Dragon"
+    },
+    {
+        "id": 155,
+        "language_id": 6,
+        "type_id": 16,
+        "name": "Drache"
+    },
+    {
+        "id": 156,
+        "language_id": 7,
+        "type_id": 16,
+        "name": "Dragón"
+    },
+    {
+        "id": 157,
+        "language_id": 8,
+        "type_id": 16,
+        "name": "Drago"
+    },
+    {
+        "id": 158,
+        "language_id": 9,
+        "type_id": 16,
+        "name": "Dragon"
+    },
+    {
+        "id": 159,
+        "language_id": 11,
+        "type_id": 16,
+        "name": "ドラゴン"
+    },
+    {
+        "id": 160,
+        "language_id": 12,
+        "type_id": 16,
+        "name": "龙"
+    },
+    {
+        "id": 161,
+        "language_id": 1,
+        "type_id": 17,
+        "name": "あく"
+    },
+    {
+        "id": 162,
+        "language_id": 3,
+        "type_id": 17,
+        "name": "악"
+    },
+    {
+        "id": 163,
+        "language_id": 4,
+        "type_id": 17,
+        "name": "惡"
+    },
+    {
+        "id": 164,
+        "language_id": 5,
+        "type_id": 17,
+        "name": "Ténèbres"
+    },
+    {
+        "id": 165,
+        "language_id": 6,
+        "type_id": 17,
+        "name": "Unlicht"
+    },
+    {
+        "id": 166,
+        "language_id": 7,
+        "type_id": 17,
+        "name": "Siniestro"
+    },
+    {
+        "id": 167,
+        "language_id": 8,
+        "type_id": 17,
+        "name": "Buio"
+    },
+    {
+        "id": 168,
+        "language_id": 9,
+        "type_id": 17,
+        "name": "Dark"
+    },
+    {
+        "id": 169,
+        "language_id": 11,
+        "type_id": 17,
+        "name": "あく"
+    },
+    {
+        "id": 170,
+        "language_id": 12,
+        "type_id": 17,
+        "name": "恶"
+    },
+    {
+        "id": 171,
+        "language_id": 1,
+        "type_id": 18,
+        "name": "フェアリー"
+    },
+    {
+        "id": 172,
+        "language_id": 3,
+        "type_id": 18,
+        "name": "페어리"
+    },
+    {
+        "id": 173,
+        "language_id": 4,
+        "type_id": 18,
+        "name": "妖精"
+    },
+    {
+        "id": 174,
+        "language_id": 5,
+        "type_id": 18,
+        "name": "Fée"
+    },
+    {
+        "id": 175,
+        "language_id": 6,
+        "type_id": 18,
+        "name": "Fee"
+    },
+    {
+        "id": 176,
+        "language_id": 7,
+        "type_id": 18,
+        "name": "Hada"
+    },
+    {
+        "id": 177,
+        "language_id": 8,
+        "type_id": 18,
+        "name": "Folletto"
+    },
+    {
+        "id": 178,
+        "language_id": 9,
+        "type_id": 18,
+        "name": "Fairy"
+    },
+    {
+        "id": 179,
+        "language_id": 11,
+        "type_id": 18,
+        "name": "フェアリー"
+    },
+    {
+        "id": 180,
+        "language_id": 12,
+        "type_id": 18,
+        "name": "妖精"
+    },
+    {
+        "id": 181,
+        "language_id": 1,
+        "type_id": 10001,
+        "name": "？？？"
+    },
+    {
+        "id": 182,
+        "language_id": 3,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 183,
+        "language_id": 4,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 184,
+        "language_id": 5,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 185,
+        "language_id": 6,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 186,
+        "language_id": 7,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 187,
+        "language_id": 8,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 188,
+        "language_id": 9,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 189,
+        "language_id": 11,
+        "type_id": 10001,
+        "name": "？？？"
+    },
+    {
+        "id": 190,
+        "language_id": 12,
+        "type_id": 10001,
+        "name": "???"
+    },
+    {
+        "id": 191,
+        "language_id": 1,
+        "type_id": 10002,
+        "name": "ダーク"
+    },
+    {
+        "id": 192,
+        "language_id": 3,
+        "type_id": 10002,
+        "name": "다크"
+    },
+    {
+        "id": 193,
+        "language_id": 4,
+        "type_id": 10002,
+        "name": "暗"
+    },
+    {
+        "id": 194,
+        "language_id": 5,
+        "type_id": 10002,
+        "name": "Obscur"
+    },
+    {
+        "id": 195,
+        "language_id": 6,
+        "type_id": 10002,
+        "name": "Crypto"
+    },
+    {
+        "id": 196,
+        "language_id": 8,
+        "type_id": 10002,
+        "name": "Ombra"
+    },
+    {
+        "id": 197,
+        "language_id": 9,
+        "type_id": 10002,
+        "name": "Shadow"
+    },
+    {
+        "id": 198,
+        "language_id": 11,
+        "type_id": 10002,
+        "name": "ダーク"
+    },
+    {
+        "id": 199,
+        "language_id": 12,
+        "type_id": 10002,
+        "name": "暗"
+    }
+]

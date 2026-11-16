@@ -1,0 +1,182 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "pokeathlon_stat_id": 1,
+        "name": "スピード"
+    },
+    {
+        "id": 2,
+        "language_id": 4,
+        "pokeathlon_stat_id": 1,
+        "name": "速度"
+    },
+    {
+        "id": 3,
+        "language_id": 5,
+        "pokeathlon_stat_id": 1,
+        "name": "Vitesse"
+    },
+    {
+        "id": 4,
+        "language_id": 7,
+        "pokeathlon_stat_id": 1,
+        "name": "Velocidad"
+    },
+    {
+        "id": 5,
+        "language_id": 9,
+        "pokeathlon_stat_id": 1,
+        "name": "Speed"
+    },
+    {
+        "id": 6,
+        "language_id": 12,
+        "pokeathlon_stat_id": 1,
+        "name": "速度"
+    },
+    {
+        "id": 7,
+        "language_id": 1,
+        "pokeathlon_stat_id": 2,
+        "name": "パワー"
+    },
+    {
+        "id": 8,
+        "language_id": 4,
+        "pokeathlon_stat_id": 2,
+        "name": "力量"
+    },
+    {
+        "id": 9,
+        "language_id": 5,
+        "pokeathlon_stat_id": 2,
+        "name": "Force"
+    },
+    {
+        "id": 10,
+        "language_id": 7,
+        "pokeathlon_stat_id": 2,
+        "name": "Fuerza"
+    },
+    {
+        "id": 11,
+        "language_id": 9,
+        "pokeathlon_stat_id": 2,
+        "name": "Power"
+    },
+    {
+        "id": 12,
+        "language_id": 12,
+        "pokeathlon_stat_id": 2,
+        "name": "力量"
+    },
+    {
+        "id": 13,
+        "language_id": 1,
+        "pokeathlon_stat_id": 3,
+        "name": "テクニック"
+    },
+    {
+        "id": 14,
+        "language_id": 4,
+        "pokeathlon_stat_id": 3,
+        "name": "技巧"
+    },
+    {
+        "id": 15,
+        "language_id": 5,
+        "pokeathlon_stat_id": 3,
+        "name": "Habileté"
+    },
+    {
+        "id": 16,
+        "language_id": 7,
+        "pokeathlon_stat_id": 3,
+        "name": "Habilidad"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "pokeathlon_stat_id": 3,
+        "name": "Skill"
+    },
+    {
+        "id": 18,
+        "language_id": 12,
+        "pokeathlon_stat_id": 3,
+        "name": "技巧"
+    },
+    {
+        "id": 19,
+        "language_id": 1,
+        "pokeathlon_stat_id": 4,
+        "name": "スタミナ"
+    },
+    {
+        "id": 20,
+        "language_id": 4,
+        "pokeathlon_stat_id": 4,
+        "name": "耐力"
+    },
+    {
+        "id": 21,
+        "language_id": 5,
+        "pokeathlon_stat_id": 4,
+        "name": "Endurance"
+    },
+    {
+        "id": 22,
+        "language_id": 7,
+        "pokeathlon_stat_id": 4,
+        "name": "Firmeza"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "pokeathlon_stat_id": 4,
+        "name": "Stamina"
+    },
+    {
+        "id": 24,
+        "language_id": 12,
+        "pokeathlon_stat_id": 4,
+        "name": "耐力"
+    },
+    {
+        "id": 25,
+        "language_id": 1,
+        "pokeathlon_stat_id": 5,
+        "name": "ジャンプ"
+    },
+    {
+        "id": 26,
+        "language_id": 4,
+        "pokeathlon_stat_id": 5,
+        "name": "跳躍"
+    },
+    {
+        "id": 27,
+        "language_id": 5,
+        "pokeathlon_stat_id": 5,
+        "name": "Saut"
+    },
+    {
+        "id": 28,
+        "language_id": 7,
+        "pokeathlon_stat_id": 5,
+        "name": "Salto"
+    },
+    {
+        "id": 29,
+        "language_id": 9,
+        "pokeathlon_stat_id": 5,
+        "name": "Jump"
+    },
+    {
+        "id": 30,
+        "language_id": 12,
+        "pokeathlon_stat_id": 5,
+        "name": "跳跃"
+    }
+]

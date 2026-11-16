@@ -1,0 +1,434 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "stat_id": 1,
+        "name": "HP"
+    },
+    {
+        "id": 2,
+        "language_id": 3,
+        "stat_id": 1,
+        "name": "HP"
+    },
+    {
+        "id": 3,
+        "language_id": 4,
+        "stat_id": 1,
+        "name": "HP"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "stat_id": 1,
+        "name": "PV"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "stat_id": 1,
+        "name": "KP"
+    },
+    {
+        "id": 6,
+        "language_id": 7,
+        "stat_id": 1,
+        "name": "PS"
+    },
+    {
+        "id": 7,
+        "language_id": 8,
+        "stat_id": 1,
+        "name": "PS"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "stat_id": 1,
+        "name": "HP"
+    },
+    {
+        "id": 9,
+        "language_id": 12,
+        "stat_id": 1,
+        "name": "HP"
+    },
+    {
+        "id": 10,
+        "language_id": 1,
+        "stat_id": 2,
+        "name": "こうげき"
+    },
+    {
+        "id": 11,
+        "language_id": 3,
+        "stat_id": 2,
+        "name": "공격"
+    },
+    {
+        "id": 12,
+        "language_id": 4,
+        "stat_id": 2,
+        "name": "攻擊"
+    },
+    {
+        "id": 13,
+        "language_id": 5,
+        "stat_id": 2,
+        "name": "Attaque"
+    },
+    {
+        "id": 14,
+        "language_id": 6,
+        "stat_id": 2,
+        "name": "Angriff"
+    },
+    {
+        "id": 15,
+        "language_id": 7,
+        "stat_id": 2,
+        "name": "Ataque"
+    },
+    {
+        "id": 16,
+        "language_id": 8,
+        "stat_id": 2,
+        "name": "Attacco"
+    },
+    {
+        "id": 17,
+        "language_id": 9,
+        "stat_id": 2,
+        "name": "Attack"
+    },
+    {
+        "id": 18,
+        "language_id": 12,
+        "stat_id": 2,
+        "name": "攻击"
+    },
+    {
+        "id": 19,
+        "language_id": 1,
+        "stat_id": 3,
+        "name": "ぼうぎょ"
+    },
+    {
+        "id": 20,
+        "language_id": 3,
+        "stat_id": 3,
+        "name": "방어"
+    },
+    {
+        "id": 21,
+        "language_id": 4,
+        "stat_id": 3,
+        "name": "防禦"
+    },
+    {
+        "id": 22,
+        "language_id": 5,
+        "stat_id": 3,
+        "name": "Défense"
+    },
+    {
+        "id": 23,
+        "language_id": 6,
+        "stat_id": 3,
+        "name": "Verteidigung"
+    },
+    {
+        "id": 24,
+        "language_id": 7,
+        "stat_id": 3,
+        "name": "Defensa"
+    },
+    {
+        "id": 25,
+        "language_id": 8,
+        "stat_id": 3,
+        "name": "Difesa"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "stat_id": 3,
+        "name": "Defense"
+    },
+    {
+        "id": 27,
+        "language_id": 12,
+        "stat_id": 3,
+        "name": "防御"
+    },
+    {
+        "id": 28,
+        "language_id": 1,
+        "stat_id": 4,
+        "name": "とくこう"
+    },
+    {
+        "id": 29,
+        "language_id": 3,
+        "stat_id": 4,
+        "name": "특수공격"
+    },
+    {
+        "id": 30,
+        "language_id": 4,
+        "stat_id": 4,
+        "name": "特攻"
+    },
+    {
+        "id": 31,
+        "language_id": 5,
+        "stat_id": 4,
+        "name": "Attaque Spéciale"
+    },
+    {
+        "id": 32,
+        "language_id": 6,
+        "stat_id": 4,
+        "name": "Spezialangriff"
+    },
+    {
+        "id": 33,
+        "language_id": 7,
+        "stat_id": 4,
+        "name": "Ataque Especial"
+    },
+    {
+        "id": 34,
+        "language_id": 8,
+        "stat_id": 4,
+        "name": "Attacco Speciale"
+    },
+    {
+        "id": 35,
+        "language_id": 9,
+        "stat_id": 4,
+        "name": "Special Attack"
+    },
+    {
+        "id": 36,
+        "language_id": 12,
+        "stat_id": 4,
+        "name": "特攻"
+    },
+    {
+        "id": 37,
+        "language_id": 1,
+        "stat_id": 5,
+        "name": "とくぼう"
+    },
+    {
+        "id": 38,
+        "language_id": 3,
+        "stat_id": 5,
+        "name": "특수방어"
+    },
+    {
+        "id": 39,
+        "language_id": 4,
+        "stat_id": 5,
+        "name": "特防"
+    },
+    {
+        "id": 40,
+        "language_id": 5,
+        "stat_id": 5,
+        "name": "Défense Spéciale"
+    },
+    {
+        "id": 41,
+        "language_id": 6,
+        "stat_id": 5,
+        "name": "Spezialverteidigung"
+    },
+    {
+        "id": 42,
+        "language_id": 7,
+        "stat_id": 5,
+        "name": "Defensa Especial"
+    },
+    {
+        "id": 43,
+        "language_id": 8,
+        "stat_id": 5,
+        "name": "Difesa Speciale"
+    },
+    {
+        "id": 44,
+        "language_id": 9,
+        "stat_id": 5,
+        "name": "Special Defense"
+    },
+    {
+        "id": 45,
+        "language_id": 12,
+        "stat_id": 5,
+        "name": "特防"
+    },
+    {
+        "id": 46,
+        "language_id": 1,
+        "stat_id": 6,
+        "name": "すばやさ"
+    },
+    {
+        "id": 47,
+        "language_id": 3,
+        "stat_id": 6,
+        "name": "스피드"
+    },
+    {
+        "id": 48,
+        "language_id": 4,
+        "stat_id": 6,
+        "name": "速度"
+    },
+    {
+        "id": 49,
+        "language_id": 5,
+        "stat_id": 6,
+        "name": "Vitesse"
+    },
+    {
+        "id": 50,
+        "language_id": 6,
+        "stat_id": 6,
+        "name": "Initiative"
+    },
+    {
+        "id": 51,
+        "language_id": 7,
+        "stat_id": 6,
+        "name": "Velocidad"
+    },
+    {
+        "id": 52,
+        "language_id": 8,
+        "stat_id": 6,
+        "name": "Velocità"
+    },
+    {
+        "id": 53,
+        "language_id": 9,
+        "stat_id": 6,
+        "name": "Speed"
+    },
+    {
+        "id": 54,
+        "language_id": 12,
+        "stat_id": 6,
+        "name": "速度"
+    },
+    {
+        "id": 55,
+        "language_id": 1,
+        "stat_id": 7,
+        "name": "めいちゅう"
+    },
+    {
+        "id": 56,
+        "language_id": 3,
+        "stat_id": 7,
+        "name": "명중률"
+    },
+    {
+        "id": 57,
+        "language_id": 4,
+        "stat_id": 7,
+        "name": "命中"
+    },
+    {
+        "id": 58,
+        "language_id": 5,
+        "stat_id": 7,
+        "name": "Précision"
+    },
+    {
+        "id": 59,
+        "language_id": 6,
+        "stat_id": 7,
+        "name": "Genauigkeit"
+    },
+    {
+        "id": 60,
+        "language_id": 7,
+        "stat_id": 7,
+        "name": "Precisión"
+    },
+    {
+        "id": 61,
+        "language_id": 8,
+        "stat_id": 7,
+        "name": "precisione"
+    },
+    {
+        "id": 62,
+        "language_id": 9,
+        "stat_id": 7,
+        "name": "accuracy"
+    },
+    {
+        "id": 63,
+        "language_id": 12,
+        "stat_id": 7,
+        "name": "命中"
+    },
+    {
+        "id": 64,
+        "language_id": 1,
+        "stat_id": 8,
+        "name": "かいひ"
+    },
+    {
+        "id": 65,
+        "language_id": 3,
+        "stat_id": 8,
+        "name": "회피율"
+    },
+    {
+        "id": 66,
+        "language_id": 4,
+        "stat_id": 8,
+        "name": "閃避"
+    },
+    {
+        "id": 67,
+        "language_id": 5,
+        "stat_id": 8,
+        "name": "Esquive"
+    },
+    {
+        "id": 68,
+        "language_id": 6,
+        "stat_id": 8,
+        "name": "Fluchtwert"
+    },
+    {
+        "id": 69,
+        "language_id": 7,
+        "stat_id": 8,
+        "name": "Evasión"
+    },
+    {
+        "id": 70,
+        "language_id": 8,
+        "stat_id": 8,
+        "name": "elusione"
+    },
+    {
+        "id": 71,
+        "language_id": 9,
+        "stat_id": 8,
+        "name": "evasion"
+    },
+    {
+        "id": 72,
+        "language_id": 12,
+        "stat_id": 8,
+        "name": "闪避"
+    }
+]

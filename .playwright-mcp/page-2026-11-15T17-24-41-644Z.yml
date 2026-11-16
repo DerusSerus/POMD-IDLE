@@ -1,0 +1,275 @@
+- generic [ref=f24e1]:
+  - heading "PMD - Explorers Engine" [level=1] [ref=f24e2]
+  - generic [ref=f24e3]:
+    - generic [ref=f24e120]:
+      - generic [ref=f24e121]: BULBASAUR
+      - generic [ref=f24e122]:
+        - generic [ref=f24e123]:
+          - generic [ref=f24e124]: Lv. 5
+          - generic [ref=f24e125]:
+            - text: HP
+            - generic [ref=f24e126]: 18/18
+        - generic "HP" [ref=f24e127]
+        - generic "EXP" [ref=f24e129]
+        - generic [ref=f24e130]:
+          - generic [ref=f24e131]: EXP
+          - generic [ref=f24e132]: 0/44
+    - generic [ref=f24e15]:
+      - generic [ref=f24e16]: "OURO RECOLHIDO: 0"
+      - generic [ref=f24e17]:
+        - text: AGUARDANDO ESCOLHA DO SEU PARCEIRO POK?MON...
+        - generic [ref=f24e133]: "Bulbasaur conhece: Investida, Rosnadura"
+        - generic [ref=f24e134]: BULBASAUR entrou na masmorra!
+        - generic [ref=f24e135]: "? TEMA DO ANDAR B1F: SECRET GARDEN (tema 1/28)"
+        - generic [ref=f24e136]: 4 itens no chÃ£o deste andar!
+        - generic [ref=f24e255]: Bulbasaur passou o turno esperando...
+        - generic [ref=f24e256]:
+          - text: Bulbasaur foi
+          - generic [ref=f24e257]: RECARREGANDO
+          - text: "!"
+        - generic [ref=f24e258]: Bulbasaur está carregando...
+        - generic [ref=f24e259]: Bulbasaur está carregando...
+        - generic [ref=f24e260]: Bulbasaur está carregando...
+        - generic [ref=f24e297]: Bulbasaur n�o est� mais recarregando.
+        - generic [ref=f24e298]: BULBASAUR usou SOLAR BEAM!
+        - generic [ref=f24e299]: BULBASAUR usou SUNNY DAY!
+        - generic [ref=f24e300]:
+          - generic [ref=f24e301]: ENSOLARADO
+          - text: surgiu no andar!
+      - generic [ref=f24e18]: "WASD: MOVER 2 TECLAS JUNTAS: VIRAR DIAGONAL F: ATACAR / GROUND (desce / confirma) ALT + WASD: USAR SKILL 1-4 ESPA?O: ESPERAR I: BOLSA Q: SKILLS"
+      - 'button "Modo Autom?tico: DESLIGADO" [ref=f24e19] [cursor=pointer]'
+    - generic [ref=f24e23]:
+      - heading "DEV TOOLKIT PANEL" [level=3] [ref=f24e24]: DEV TOOLKITPANEL
+      - generic [ref=f24e25]: Invoca??es
+      - button "+1 MOB" [ref=f24e26] [cursor=pointer]
+      - button "SPAWN DUMMY (INIMIGO)" [ref=f24e27] [cursor=pointer]
+      - button "SPAWN DUMMY (ALIADO)" [ref=f24e28] [cursor=pointer]
+      - button "ITEM ALEAT?RIO" [ref=f24e29] [cursor=pointer]
+      - button "TESTAR VFX" [ref=f24e30] [cursor=pointer]
+      - generic [ref=f24e31]: Skill (selecion?vel)
+      - generic [ref=f24e32]:
+        - textbox "Buscar skill..." [ref=f24e33]: Razor
+        - generic [ref=f24e137]:
+          - button "#75 Razor Leaf (grass)" [ref=f24e302] [cursor=pointer]
+          - button "#534 Razor Shell (water)" [ref=f24e303] [cursor=pointer]
+          - button "#13 Razor Wind (normal)" [ref=f24e304] [cursor=pointer]
+      - button "USAR SKILL" [active] [ref=f24e34] [cursor=pointer]
+      - button "REPOSI??O" [ref=f24e35] [cursor=pointer]
+      - generic [ref=f24e36]: Espa?o Debug
+      - button "+100 OURO" [ref=f24e37]
+      - button "CURAR HP" [ref=f24e38] [cursor=pointer]
+      - button "+50 EXP" [ref=f24e39] [cursor=pointer]
+      - button "VENENO" [ref=f24e40] [cursor=pointer]
+      - button "? VENENO GRAVE" [ref=f24e41] [cursor=pointer]
+      - button "QUEIMADURA" [ref=f24e42] [cursor=pointer]
+      - button "PARALISIA" [ref=f24e43] [cursor=pointer]
+      - button "SONO" [ref=f24e44] [cursor=pointer]
+      - button "? CONGELO" [ref=f24e45] [cursor=pointer]
+      - button "CURAR STATUS" [ref=f24e46] [cursor=pointer]
+      - generic [ref=f24e47]: Menu Debug
+      - 'button "BORDA: VERDE CL?SSICO" [ref=f24e48] [cursor=pointer]'
+      - generic [ref=f24e49]: Audio Debug
+      - button "TESTAR SOM" [ref=f24e50] [cursor=pointer]
+      - generic [ref=f24e51]: Clima
+      - 'button "CLIMA: CHUVA" [ref=f24e52] [cursor=pointer]'
+      - 'button "CLIMA: SOL" [ref=f24e53] [cursor=pointer]'
+      - 'button "CLIMA: GRANIZO" [ref=f24e54] [cursor=pointer]'
+      - 'button "CLIMA: NEVE" [ref=f24e55] [cursor=pointer]'
+      - button "LIMPAR CLIMA" [ref=f24e56] [cursor=pointer]
+      - generic [ref=f24e57]: Console Dev
+      - generic [ref=f24e58]:
+        - text: "? SISTEMA SANDBOX ONLINE..."
+        - generic [ref=f24e59]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e60]: "[R2 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e61]: "[R2 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e62]: "[R3 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e63]: "[R3 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e64]: "[R4 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e65]: "[R4 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e66]: "[R5 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e67]: "[R5 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e68]: "[R6 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e69]: "[R6 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e70]: "[R7 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e71]: "[R7 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e72]: "[R8 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e73]: "[R8 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e74]: "[R9 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e75]: "[R9 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e76]: "[R10 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e77]: "[R10 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e78]: "[R11 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e79]: "[R11 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e80]: "[R12 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e81]: "[R12 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e82]: "[R13 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e83]: "[R13 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e84]: "[R14 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e85]: "[R14 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e86]: "[R15 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e87]: "[R15 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e88]: "[R16 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e89]: "[R16 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e90]: "[R17 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e91]: "[R17 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e92]: "[R18 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e93]: "[R18 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e94]: "[R19 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e95]: "[R19 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e96]: "[R20 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e97]: "[R20 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e98]: "[R21 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e99]: "[R21 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e100]: "[R22 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e101]: "[R22 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e102]: "[R23 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e103]: "[R23 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e104]: "[R24 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e105]: "[R24 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e106]: "[R25 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e107]: "[R25 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e108]: "[R26 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e109]: "[R26 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e110]: "[R27 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e111]: "[R27 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e112]: "[R28 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e113]: "[R28 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e114]: "[R29 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f24e115]: "[R29 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e116]: "Buscar skill: 643 registradas. Digite qualquer parte do nome."
+        - generic [ref=f24e178]: "REPOSI??O B1F (secret_garden): cota m?x 10 mobs vivos, 1 a cada 85 rodadas"
+        - generic [ref=f24e179]: "INICIAL B1F (secret_garden): 5 mobs ? 5? (pool 5-7, clump 30)"
+        - generic [ref=f24e180]: "SPAWN: CATERPIE NO GRID [21, 25]"
+        - generic [ref=f24e181]: "SPAWN: CATERPIE NO GRID [30, 25]"
+        - generic [ref=f24e182]: "SPAWN: CATERPIE NO GRID [29, 16]"
+        - generic [ref=f24e183]: "SPAWN: CATERPIE NO GRID [20, 25]"
+        - generic [ref=f24e184]: "SPAWN: CATERPIE NO GRID [4, 26]"
+        - generic [ref=f24e185]: "[R29 T2 F2 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e186]: "[R30 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e187]: "[R30 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e188]: "[R30 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e189]: "[R30 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e190]: "[R30 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e191]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e192]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e193]: "[R30 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e194]: "[R30 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e195]: "[R30 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e196]: "[R30 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e197]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e198]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e199]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e200]: "[R30 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e201]: "[R31 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e202]: "[R31 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e203]: "[R31 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e204]: "[R31 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e207]: "[R31 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e208]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e209]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e210]: "[R31 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e211]: "[R31 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e212]: "[R31 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e213]: "[R31 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e214]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e215]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e216]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e217]: "[R31 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e218]: "[R32 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e219]: "[R32 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e220]: "[R32 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e221]: "[R32 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e222]: "[R32 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e223]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e224]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e225]: "[R32 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e226]: "[R32 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e227]: "[R32 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e228]: "[R32 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e229]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e230]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e231]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e232]: "[R32 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e233]: "[R33 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e234]: "[R33 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e235]: "[R33 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e236]: "[R33 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e237]: "[R33 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e238]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e239]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e240]: "[R33 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e241]: "[R33 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e242]: "[R33 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e243]: "[R33 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e244]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e245]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e246]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e247]: "[R33 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e248]: "[R34 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e249]: "[R34 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e250]: "[R34 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e251]: "[R34 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e252]: "[R34 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (movimento)"
+        - generic [ref=f24e263]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e264]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e265]: "[R34 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e266]: "[R34 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e267]: "[R34 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e268]: "[R34 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e269]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e270]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e271]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e272]: "[R34 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e273]: "[R35 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e274]: "[R35 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e275]: "[R35 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e276]: "[R35 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e277]: "[R35 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (espera)"
+        - generic [ref=f24e278]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e279]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e280]: "[R35 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e281]: "[R35 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e282]: "[R35 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e283]: "[R35 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e284]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e285]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e286]: "Skill selecionada: #76 Solar Beam. Clique em USAR SKILL."
+        - generic [ref=f24e287]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e288]: "[R35 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e289]: "[R36 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e290]: "[R36 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e291]: "[R36 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e292]: "[R36 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e293]: "SKILL: SOLAR BEAM (VFX+SFX) disparada sem alvo."
+        - generic [ref=f24e294]: "[R36 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur (espera)"
+        - generic [ref=f24e295]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e296]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e305]: "[R36 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e306]: "[R36 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e307]: "[R36 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e308]: "[R36 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e309]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e310]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e311]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e312]: "[R36 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e313]: "[R37 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e314]: "[R37 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e315]: "[R37 T0 F0 I0] EXECUTANDO_PLAYERBulbasaur"
+        - generic [ref=f24e316]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e317]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e318]: "[R37 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e319]: "[R37 T0 F2 I1] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e320]: "[R37 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e321]: "[R37 T0 F2 I2] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e322]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e323]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e324]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e325]: "[R37 T0 F2 I0] EXECUTANDO_INIMIGOSCaterpie agindo"
+        - generic [ref=f24e326]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e327]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERA??o do jogador liberada"
+        - generic [ref=f24e328]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e329]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e330]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e331]: "[R38 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f24e332]: "Skill selecionada: #241 Sunny Day. Clique em USAR SKILL."
+        - generic [ref=f24e333]: "SKILL: SUNNY DAY (VFX+SFX) disparada sem alvo."

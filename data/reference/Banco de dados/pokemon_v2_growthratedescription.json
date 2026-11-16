@@ -1,0 +1,110 @@
+[
+    {
+        "id": 1,
+        "growth_rate_id": 1,
+        "language_id": 5,
+        "description": "lente"
+    },
+    {
+        "id": 2,
+        "growth_rate_id": 1,
+        "language_id": 6,
+        "description": "langsam"
+    },
+    {
+        "id": 3,
+        "growth_rate_id": 1,
+        "language_id": 9,
+        "description": "slow"
+    },
+    {
+        "id": 4,
+        "growth_rate_id": 2,
+        "language_id": 5,
+        "description": "moyenne"
+    },
+    {
+        "id": 5,
+        "growth_rate_id": 2,
+        "language_id": 6,
+        "description": "mittel"
+    },
+    {
+        "id": 6,
+        "growth_rate_id": 2,
+        "language_id": 9,
+        "description": "medium"
+    },
+    {
+        "id": 7,
+        "growth_rate_id": 3,
+        "language_id": 5,
+        "description": "rapide"
+    },
+    {
+        "id": 8,
+        "growth_rate_id": 3,
+        "language_id": 6,
+        "description": "schnell"
+    },
+    {
+        "id": 9,
+        "growth_rate_id": 3,
+        "language_id": 9,
+        "description": "fast"
+    },
+    {
+        "id": 10,
+        "growth_rate_id": 4,
+        "language_id": 5,
+        "description": "parabolique"
+    },
+    {
+        "id": 11,
+        "growth_rate_id": 4,
+        "language_id": 6,
+        "description": "mittel langsam"
+    },
+    {
+        "id": 12,
+        "growth_rate_id": 4,
+        "language_id": 9,
+        "description": "medium slow"
+    },
+    {
+        "id": 13,
+        "growth_rate_id": 5,
+        "language_id": 5,
+        "description": "erratique"
+    },
+    {
+        "id": 14,
+        "growth_rate_id": 5,
+        "language_id": 6,
+        "description": "langsam, dann sehr schnell"
+    },
+    {
+        "id": 15,
+        "growth_rate_id": 5,
+        "language_id": 9,
+        "description": "erratic"
+    },
+    {
+        "id": 16,
+        "growth_rate_id": 6,
+        "language_id": 5,
+        "description": "fluctuante"
+    },
+    {
+        "id": 17,
+        "growth_rate_id": 6,
+        "language_id": 6,
+        "description": "schnell, dann sehr langsam"
+    },
+    {
+        "id": 18,
+        "growth_rate_id": 6,
+        "language_id": 9,
+        "description": "fluctuating"
+    }
+]

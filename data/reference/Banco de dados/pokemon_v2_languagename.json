@@ -1,0 +1,356 @@
+[
+    {
+        "id": 1,
+        "language_id": 1,
+        "local_language_id": 1,
+        "name": "日本語"
+    },
+    {
+        "id": 2,
+        "language_id": 1,
+        "local_language_id": 3,
+        "name": "일본어"
+    },
+    {
+        "id": 3,
+        "language_id": 1,
+        "local_language_id": 5,
+        "name": "Japonais"
+    },
+    {
+        "id": 4,
+        "language_id": 1,
+        "local_language_id": 6,
+        "name": "Japanisch"
+    },
+    {
+        "id": 5,
+        "language_id": 1,
+        "local_language_id": 7,
+        "name": "Japonés"
+    },
+    {
+        "id": 6,
+        "language_id": 1,
+        "local_language_id": 9,
+        "name": "Japanese"
+    },
+    {
+        "id": 7,
+        "language_id": 2,
+        "local_language_id": 1,
+        "name": "正式ローマジ"
+    },
+    {
+        "id": 8,
+        "language_id": 2,
+        "local_language_id": 3,
+        "name": "정식 로마자"
+    },
+    {
+        "id": 9,
+        "language_id": 2,
+        "local_language_id": 5,
+        "name": "Romaji"
+    },
+    {
+        "id": 10,
+        "language_id": 2,
+        "local_language_id": 6,
+        "name": "Rōmaji"
+    },
+    {
+        "id": 11,
+        "language_id": 2,
+        "local_language_id": 9,
+        "name": "Official roomaji"
+    },
+    {
+        "id": 12,
+        "language_id": 3,
+        "local_language_id": 1,
+        "name": "韓国語"
+    },
+    {
+        "id": 13,
+        "language_id": 3,
+        "local_language_id": 3,
+        "name": "한국어"
+    },
+    {
+        "id": 14,
+        "language_id": 3,
+        "local_language_id": 5,
+        "name": "Coréen"
+    },
+    {
+        "id": 15,
+        "language_id": 3,
+        "local_language_id": 6,
+        "name": "Koreanisch"
+    },
+    {
+        "id": 16,
+        "language_id": 3,
+        "local_language_id": 7,
+        "name": "Coreano"
+    },
+    {
+        "id": 17,
+        "language_id": 3,
+        "local_language_id": 9,
+        "name": "Korean"
+    },
+    {
+        "id": 18,
+        "language_id": 4,
+        "local_language_id": 1,
+        "name": "中国語"
+    },
+    {
+        "id": 19,
+        "language_id": 4,
+        "local_language_id": 3,
+        "name": "중국어"
+    },
+    {
+        "id": 20,
+        "language_id": 4,
+        "local_language_id": 5,
+        "name": "Chinois"
+    },
+    {
+        "id": 21,
+        "language_id": 4,
+        "local_language_id": 6,
+        "name": "Chinesisch"
+    },
+    {
+        "id": 22,
+        "language_id": 4,
+        "local_language_id": 7,
+        "name": "Chino"
+    },
+    {
+        "id": 23,
+        "language_id": 4,
+        "local_language_id": 9,
+        "name": "Chinese"
+    },
+    {
+        "id": 24,
+        "language_id": 5,
+        "local_language_id": 1,
+        "name": "フランス語"
+    },
+    {
+        "id": 25,
+        "language_id": 5,
+        "local_language_id": 3,
+        "name": "프랑스어"
+    },
+    {
+        "id": 26,
+        "language_id": 5,
+        "local_language_id": 5,
+        "name": "Français"
+    },
+    {
+        "id": 27,
+        "language_id": 5,
+        "local_language_id": 6,
+        "name": "Französisch"
+    },
+    {
+        "id": 28,
+        "language_id": 5,
+        "local_language_id": 7,
+        "name": "Francés"
+    },
+    {
+        "id": 29,
+        "language_id": 5,
+        "local_language_id": 9,
+        "name": "French"
+    },
+    {
+        "id": 30,
+        "language_id": 6,
+        "local_language_id": 1,
+        "name": "ドイツ語"
+    },
+    {
+        "id": 31,
+        "language_id": 6,
+        "local_language_id": 3,
+        "name": "도이치어"
+    },
+    {
+        "id": 32,
+        "language_id": 6,
+        "local_language_id": 5,
+        "name": "Allemand"
+    },
+    {
+        "id": 33,
+        "language_id": 6,
+        "local_language_id": 6,
+        "name": "Deutsch"
+    },
+    {
+        "id": 34,
+        "language_id": 6,
+        "local_language_id": 7,
+        "name": "Alemán"
+    },
+    {
+        "id": 35,
+        "language_id": 6,
+        "local_language_id": 9,
+        "name": "German"
+    },
+    {
+        "id": 36,
+        "language_id": 7,
+        "local_language_id": 1,
+        "name": "西語"
+    },
+    {
+        "id": 37,
+        "language_id": 7,
+        "local_language_id": 3,
+        "name": "스페인어"
+    },
+    {
+        "id": 38,
+        "language_id": 7,
+        "local_language_id": 5,
+        "name": "Espagnol"
+    },
+    {
+        "id": 39,
+        "language_id": 7,
+        "local_language_id": 6,
+        "name": "Spanisch"
+    },
+    {
+        "id": 40,
+        "language_id": 7,
+        "local_language_id": 7,
+        "name": "Español"
+    },
+    {
+        "id": 41,
+        "language_id": 7,
+        "local_language_id": 9,
+        "name": "Spanish"
+    },
+    {
+        "id": 42,
+        "language_id": 8,
+        "local_language_id": 1,
+        "name": "伊語"
+    },
+    {
+        "id": 43,
+        "language_id": 8,
+        "local_language_id": 3,
+        "name": "이탈리아어"
+    },
+    {
+        "id": 44,
+        "language_id": 8,
+        "local_language_id": 5,
+        "name": "Italien"
+    },
+    {
+        "id": 45,
+        "language_id": 8,
+        "local_language_id": 6,
+        "name": "Italienisch"
+    },
+    {
+        "id": 46,
+        "language_id": 8,
+        "local_language_id": 7,
+        "name": "Italiano"
+    },
+    {
+        "id": 47,
+        "language_id": 8,
+        "local_language_id": 9,
+        "name": "Italian"
+    },
+    {
+        "id": 48,
+        "language_id": 9,
+        "local_language_id": 1,
+        "name": "英語"
+    },
+    {
+        "id": 49,
+        "language_id": 9,
+        "local_language_id": 3,
+        "name": "영어"
+    },
+    {
+        "id": 50,
+        "language_id": 9,
+        "local_language_id": 5,
+        "name": "Anglais"
+    },
+    {
+        "id": 51,
+        "language_id": 9,
+        "local_language_id": 6,
+        "name": "Englisch"
+    },
+    {
+        "id": 52,
+        "language_id": 9,
+        "local_language_id": 7,
+        "name": "Inglés"
+    },
+    {
+        "id": 53,
+        "language_id": 9,
+        "local_language_id": 9,
+        "name": "English"
+    },
+    {
+        "id": 54,
+        "language_id": 10,
+        "local_language_id": 1,
+        "name": "チェコ語"
+    },
+    {
+        "id": 55,
+        "language_id": 10,
+        "local_language_id": 3,
+        "name": "체코어"
+    },
+    {
+        "id": 56,
+        "language_id": 10,
+        "local_language_id": 5,
+        "name": "Tchèque"
+    },
+    {
+        "id": 57,
+        "language_id": 10,
+        "local_language_id": 6,
+        "name": "Tschechisch"
+    },
+    {
+        "id": 58,
+        "language_id": 10,
+        "local_language_id": 7,
+        "name": "Checo"
+    },
+    {
+        "id": 59,
+        "language_id": 10,
+        "local_language_id": 9,
+        "name": "Czech"
+    }
+]

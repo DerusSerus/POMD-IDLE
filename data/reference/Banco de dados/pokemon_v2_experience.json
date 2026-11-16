@@ -1,0 +1,3602 @@
+[
+    {
+        "id": 1,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 2,
+        "level": 2,
+        "experience": 10,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 3,
+        "level": 3,
+        "experience": 33,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 4,
+        "level": 4,
+        "experience": 80,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 5,
+        "level": 5,
+        "experience": 156,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 6,
+        "level": 6,
+        "experience": 270,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 7,
+        "level": 7,
+        "experience": 428,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 8,
+        "level": 8,
+        "experience": 640,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 9,
+        "level": 9,
+        "experience": 911,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 10,
+        "level": 10,
+        "experience": 1250,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 11,
+        "level": 11,
+        "experience": 1663,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 12,
+        "level": 12,
+        "experience": 2160,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 13,
+        "level": 13,
+        "experience": 2746,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 14,
+        "level": 14,
+        "experience": 3430,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 15,
+        "level": 15,
+        "experience": 4218,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 16,
+        "level": 16,
+        "experience": 5120,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 17,
+        "level": 17,
+        "experience": 6141,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 18,
+        "level": 18,
+        "experience": 7290,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 19,
+        "level": 19,
+        "experience": 8573,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 20,
+        "level": 20,
+        "experience": 10000,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 21,
+        "level": 21,
+        "experience": 11576,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 22,
+        "level": 22,
+        "experience": 13310,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 23,
+        "level": 23,
+        "experience": 15208,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 24,
+        "level": 24,
+        "experience": 17280,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 25,
+        "level": 25,
+        "experience": 19531,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 26,
+        "level": 26,
+        "experience": 21970,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 27,
+        "level": 27,
+        "experience": 24603,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 28,
+        "level": 28,
+        "experience": 27440,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 29,
+        "level": 29,
+        "experience": 30486,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 30,
+        "level": 30,
+        "experience": 33750,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 31,
+        "level": 31,
+        "experience": 37238,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 32,
+        "level": 32,
+        "experience": 40960,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 33,
+        "level": 33,
+        "experience": 44921,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 34,
+        "level": 34,
+        "experience": 49130,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 35,
+        "level": 35,
+        "experience": 53593,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 36,
+        "level": 36,
+        "experience": 58320,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 37,
+        "level": 37,
+        "experience": 63316,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 38,
+        "level": 38,
+        "experience": 68590,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 39,
+        "level": 39,
+        "experience": 74148,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 40,
+        "level": 40,
+        "experience": 80000,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 41,
+        "level": 41,
+        "experience": 86151,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 42,
+        "level": 42,
+        "experience": 92610,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 43,
+        "level": 43,
+        "experience": 99383,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 44,
+        "level": 44,
+        "experience": 106480,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 45,
+        "level": 45,
+        "experience": 113906,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 46,
+        "level": 46,
+        "experience": 121670,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 47,
+        "level": 47,
+        "experience": 129778,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 48,
+        "level": 48,
+        "experience": 138240,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 49,
+        "level": 49,
+        "experience": 147061,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 50,
+        "level": 50,
+        "experience": 156250,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 51,
+        "level": 51,
+        "experience": 165813,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 52,
+        "level": 52,
+        "experience": 175760,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 53,
+        "level": 53,
+        "experience": 186096,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 54,
+        "level": 54,
+        "experience": 196830,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 55,
+        "level": 55,
+        "experience": 207968,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 56,
+        "level": 56,
+        "experience": 219520,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 57,
+        "level": 57,
+        "experience": 231491,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 58,
+        "level": 58,
+        "experience": 243890,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 59,
+        "level": 59,
+        "experience": 256723,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 60,
+        "level": 60,
+        "experience": 270000,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 61,
+        "level": 61,
+        "experience": 283726,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 62,
+        "level": 62,
+        "experience": 297910,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 63,
+        "level": 63,
+        "experience": 312558,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 64,
+        "level": 64,
+        "experience": 327680,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 65,
+        "level": 65,
+        "experience": 343281,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 66,
+        "level": 66,
+        "experience": 359370,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 67,
+        "level": 67,
+        "experience": 375953,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 68,
+        "level": 68,
+        "experience": 393040,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 69,
+        "level": 69,
+        "experience": 410636,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 70,
+        "level": 70,
+        "experience": 428750,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 71,
+        "level": 71,
+        "experience": 447388,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 72,
+        "level": 72,
+        "experience": 466560,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 73,
+        "level": 73,
+        "experience": 486271,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 74,
+        "level": 74,
+        "experience": 506530,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 75,
+        "level": 75,
+        "experience": 527343,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 76,
+        "level": 76,
+        "experience": 548720,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 77,
+        "level": 77,
+        "experience": 570666,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 78,
+        "level": 78,
+        "experience": 593190,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 79,
+        "level": 79,
+        "experience": 616298,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 80,
+        "level": 80,
+        "experience": 640000,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 81,
+        "level": 81,
+        "experience": 664301,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 82,
+        "level": 82,
+        "experience": 689210,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 83,
+        "level": 83,
+        "experience": 714733,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 84,
+        "level": 84,
+        "experience": 740880,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 85,
+        "level": 85,
+        "experience": 767656,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 86,
+        "level": 86,
+        "experience": 795070,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 87,
+        "level": 87,
+        "experience": 823128,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 88,
+        "level": 88,
+        "experience": 851840,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 89,
+        "level": 89,
+        "experience": 881211,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 90,
+        "level": 90,
+        "experience": 911250,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 91,
+        "level": 91,
+        "experience": 941963,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 92,
+        "level": 92,
+        "experience": 973360,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 93,
+        "level": 93,
+        "experience": 1005446,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 94,
+        "level": 94,
+        "experience": 1038230,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 95,
+        "level": 95,
+        "experience": 1071718,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 96,
+        "level": 96,
+        "experience": 1105920,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 97,
+        "level": 97,
+        "experience": 1140841,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 98,
+        "level": 98,
+        "experience": 1176490,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 99,
+        "level": 99,
+        "experience": 1212873,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 100,
+        "level": 100,
+        "experience": 1250000,
+        "growth_rate_id": 1
+    },
+    {
+        "id": 101,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 102,
+        "level": 2,
+        "experience": 8,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 103,
+        "level": 3,
+        "experience": 27,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 104,
+        "level": 4,
+        "experience": 64,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 105,
+        "level": 5,
+        "experience": 125,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 106,
+        "level": 6,
+        "experience": 216,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 107,
+        "level": 7,
+        "experience": 343,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 108,
+        "level": 8,
+        "experience": 512,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 109,
+        "level": 9,
+        "experience": 729,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 110,
+        "level": 10,
+        "experience": 1000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 111,
+        "level": 11,
+        "experience": 1331,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 112,
+        "level": 12,
+        "experience": 1728,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 113,
+        "level": 13,
+        "experience": 2197,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 114,
+        "level": 14,
+        "experience": 2744,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 115,
+        "level": 15,
+        "experience": 3375,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 116,
+        "level": 16,
+        "experience": 4096,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 117,
+        "level": 17,
+        "experience": 4913,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 118,
+        "level": 18,
+        "experience": 5832,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 119,
+        "level": 19,
+        "experience": 6859,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 120,
+        "level": 20,
+        "experience": 8000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 121,
+        "level": 21,
+        "experience": 9261,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 122,
+        "level": 22,
+        "experience": 10648,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 123,
+        "level": 23,
+        "experience": 12167,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 124,
+        "level": 24,
+        "experience": 13824,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 125,
+        "level": 25,
+        "experience": 15625,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 126,
+        "level": 26,
+        "experience": 17576,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 127,
+        "level": 27,
+        "experience": 19683,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 128,
+        "level": 28,
+        "experience": 21952,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 129,
+        "level": 29,
+        "experience": 24389,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 130,
+        "level": 30,
+        "experience": 27000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 131,
+        "level": 31,
+        "experience": 29791,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 132,
+        "level": 32,
+        "experience": 32768,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 133,
+        "level": 33,
+        "experience": 35937,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 134,
+        "level": 34,
+        "experience": 39304,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 135,
+        "level": 35,
+        "experience": 42875,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 136,
+        "level": 36,
+        "experience": 46656,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 137,
+        "level": 37,
+        "experience": 50653,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 138,
+        "level": 38,
+        "experience": 54872,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 139,
+        "level": 39,
+        "experience": 59319,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 140,
+        "level": 40,
+        "experience": 64000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 141,
+        "level": 41,
+        "experience": 68921,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 142,
+        "level": 42,
+        "experience": 74088,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 143,
+        "level": 43,
+        "experience": 79507,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 144,
+        "level": 44,
+        "experience": 85184,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 145,
+        "level": 45,
+        "experience": 91125,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 146,
+        "level": 46,
+        "experience": 97336,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 147,
+        "level": 47,
+        "experience": 103823,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 148,
+        "level": 48,
+        "experience": 110592,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 149,
+        "level": 49,
+        "experience": 117649,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 150,
+        "level": 50,
+        "experience": 125000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 151,
+        "level": 51,
+        "experience": 132651,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 152,
+        "level": 52,
+        "experience": 140608,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 153,
+        "level": 53,
+        "experience": 148877,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 154,
+        "level": 54,
+        "experience": 157464,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 155,
+        "level": 55,
+        "experience": 166375,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 156,
+        "level": 56,
+        "experience": 175616,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 157,
+        "level": 57,
+        "experience": 185193,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 158,
+        "level": 58,
+        "experience": 195112,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 159,
+        "level": 59,
+        "experience": 205379,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 160,
+        "level": 60,
+        "experience": 216000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 161,
+        "level": 61,
+        "experience": 226981,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 162,
+        "level": 62,
+        "experience": 238328,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 163,
+        "level": 63,
+        "experience": 250047,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 164,
+        "level": 64,
+        "experience": 262144,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 165,
+        "level": 65,
+        "experience": 274625,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 166,
+        "level": 66,
+        "experience": 287496,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 167,
+        "level": 67,
+        "experience": 300763,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 168,
+        "level": 68,
+        "experience": 314432,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 169,
+        "level": 69,
+        "experience": 328509,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 170,
+        "level": 70,
+        "experience": 343000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 171,
+        "level": 71,
+        "experience": 357911,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 172,
+        "level": 72,
+        "experience": 373248,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 173,
+        "level": 73,
+        "experience": 389017,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 174,
+        "level": 74,
+        "experience": 405224,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 175,
+        "level": 75,
+        "experience": 421875,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 176,
+        "level": 76,
+        "experience": 438976,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 177,
+        "level": 77,
+        "experience": 456533,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 178,
+        "level": 78,
+        "experience": 474552,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 179,
+        "level": 79,
+        "experience": 493039,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 180,
+        "level": 80,
+        "experience": 512000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 181,
+        "level": 81,
+        "experience": 531441,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 182,
+        "level": 82,
+        "experience": 551368,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 183,
+        "level": 83,
+        "experience": 571787,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 184,
+        "level": 84,
+        "experience": 592704,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 185,
+        "level": 85,
+        "experience": 614125,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 186,
+        "level": 86,
+        "experience": 636056,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 187,
+        "level": 87,
+        "experience": 658503,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 188,
+        "level": 88,
+        "experience": 681472,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 189,
+        "level": 89,
+        "experience": 704969,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 190,
+        "level": 90,
+        "experience": 729000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 191,
+        "level": 91,
+        "experience": 753571,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 192,
+        "level": 92,
+        "experience": 778688,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 193,
+        "level": 93,
+        "experience": 804357,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 194,
+        "level": 94,
+        "experience": 830584,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 195,
+        "level": 95,
+        "experience": 857375,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 196,
+        "level": 96,
+        "experience": 884736,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 197,
+        "level": 97,
+        "experience": 912673,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 198,
+        "level": 98,
+        "experience": 941192,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 199,
+        "level": 99,
+        "experience": 970299,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 200,
+        "level": 100,
+        "experience": 1000000,
+        "growth_rate_id": 2
+    },
+    {
+        "id": 201,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 202,
+        "level": 2,
+        "experience": 6,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 203,
+        "level": 3,
+        "experience": 21,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 204,
+        "level": 4,
+        "experience": 51,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 205,
+        "level": 5,
+        "experience": 100,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 206,
+        "level": 6,
+        "experience": 172,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 207,
+        "level": 7,
+        "experience": 274,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 208,
+        "level": 8,
+        "experience": 409,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 209,
+        "level": 9,
+        "experience": 583,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 210,
+        "level": 10,
+        "experience": 800,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 211,
+        "level": 11,
+        "experience": 1064,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 212,
+        "level": 12,
+        "experience": 1382,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 213,
+        "level": 13,
+        "experience": 1757,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 214,
+        "level": 14,
+        "experience": 2195,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 215,
+        "level": 15,
+        "experience": 2700,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 216,
+        "level": 16,
+        "experience": 3276,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 217,
+        "level": 17,
+        "experience": 3930,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 218,
+        "level": 18,
+        "experience": 4665,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 219,
+        "level": 19,
+        "experience": 5487,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 220,
+        "level": 20,
+        "experience": 6400,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 221,
+        "level": 21,
+        "experience": 7408,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 222,
+        "level": 22,
+        "experience": 8518,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 223,
+        "level": 23,
+        "experience": 9733,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 224,
+        "level": 24,
+        "experience": 11059,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 225,
+        "level": 25,
+        "experience": 12500,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 226,
+        "level": 26,
+        "experience": 14060,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 227,
+        "level": 27,
+        "experience": 15746,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 228,
+        "level": 28,
+        "experience": 17561,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 229,
+        "level": 29,
+        "experience": 19511,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 230,
+        "level": 30,
+        "experience": 21600,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 231,
+        "level": 31,
+        "experience": 23832,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 232,
+        "level": 32,
+        "experience": 26214,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 233,
+        "level": 33,
+        "experience": 28749,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 234,
+        "level": 34,
+        "experience": 31443,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 235,
+        "level": 35,
+        "experience": 34300,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 236,
+        "level": 36,
+        "experience": 37324,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 237,
+        "level": 37,
+        "experience": 40522,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 238,
+        "level": 38,
+        "experience": 43897,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 239,
+        "level": 39,
+        "experience": 47455,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 240,
+        "level": 40,
+        "experience": 51200,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 241,
+        "level": 41,
+        "experience": 55136,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 242,
+        "level": 42,
+        "experience": 59270,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 243,
+        "level": 43,
+        "experience": 63605,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 244,
+        "level": 44,
+        "experience": 68147,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 245,
+        "level": 45,
+        "experience": 72900,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 246,
+        "level": 46,
+        "experience": 77868,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 247,
+        "level": 47,
+        "experience": 83058,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 248,
+        "level": 48,
+        "experience": 88473,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 249,
+        "level": 49,
+        "experience": 94119,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 250,
+        "level": 50,
+        "experience": 100000,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 251,
+        "level": 51,
+        "experience": 106120,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 252,
+        "level": 52,
+        "experience": 112486,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 253,
+        "level": 53,
+        "experience": 119101,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 254,
+        "level": 54,
+        "experience": 125971,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 255,
+        "level": 55,
+        "experience": 133100,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 256,
+        "level": 56,
+        "experience": 140492,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 257,
+        "level": 57,
+        "experience": 148154,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 258,
+        "level": 58,
+        "experience": 156089,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 259,
+        "level": 59,
+        "experience": 164303,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 260,
+        "level": 60,
+        "experience": 172800,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 261,
+        "level": 61,
+        "experience": 181584,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 262,
+        "level": 62,
+        "experience": 190662,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 263,
+        "level": 63,
+        "experience": 200037,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 264,
+        "level": 64,
+        "experience": 209715,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 265,
+        "level": 65,
+        "experience": 219700,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 266,
+        "level": 66,
+        "experience": 229996,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 267,
+        "level": 67,
+        "experience": 240610,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 268,
+        "level": 68,
+        "experience": 251545,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 269,
+        "level": 69,
+        "experience": 262807,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 270,
+        "level": 70,
+        "experience": 274400,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 271,
+        "level": 71,
+        "experience": 286328,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 272,
+        "level": 72,
+        "experience": 298598,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 273,
+        "level": 73,
+        "experience": 311213,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 274,
+        "level": 74,
+        "experience": 324179,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 275,
+        "level": 75,
+        "experience": 337500,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 276,
+        "level": 76,
+        "experience": 351180,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 277,
+        "level": 77,
+        "experience": 365226,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 278,
+        "level": 78,
+        "experience": 379641,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 279,
+        "level": 79,
+        "experience": 394431,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 280,
+        "level": 80,
+        "experience": 409600,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 281,
+        "level": 81,
+        "experience": 425152,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 282,
+        "level": 82,
+        "experience": 441094,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 283,
+        "level": 83,
+        "experience": 457429,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 284,
+        "level": 84,
+        "experience": 474163,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 285,
+        "level": 85,
+        "experience": 491300,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 286,
+        "level": 86,
+        "experience": 508844,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 287,
+        "level": 87,
+        "experience": 526802,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 288,
+        "level": 88,
+        "experience": 545177,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 289,
+        "level": 89,
+        "experience": 563975,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 290,
+        "level": 90,
+        "experience": 583200,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 291,
+        "level": 91,
+        "experience": 602856,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 292,
+        "level": 92,
+        "experience": 622950,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 293,
+        "level": 93,
+        "experience": 643485,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 294,
+        "level": 94,
+        "experience": 664467,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 295,
+        "level": 95,
+        "experience": 685900,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 296,
+        "level": 96,
+        "experience": 707788,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 297,
+        "level": 97,
+        "experience": 730138,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 298,
+        "level": 98,
+        "experience": 752953,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 299,
+        "level": 99,
+        "experience": 776239,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 300,
+        "level": 100,
+        "experience": 800000,
+        "growth_rate_id": 3
+    },
+    {
+        "id": 301,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 302,
+        "level": 2,
+        "experience": 9,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 303,
+        "level": 3,
+        "experience": 57,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 304,
+        "level": 4,
+        "experience": 96,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 305,
+        "level": 5,
+        "experience": 135,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 306,
+        "level": 6,
+        "experience": 179,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 307,
+        "level": 7,
+        "experience": 236,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 308,
+        "level": 8,
+        "experience": 314,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 309,
+        "level": 9,
+        "experience": 419,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 310,
+        "level": 10,
+        "experience": 560,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 311,
+        "level": 11,
+        "experience": 742,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 312,
+        "level": 12,
+        "experience": 973,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 313,
+        "level": 13,
+        "experience": 1261,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 314,
+        "level": 14,
+        "experience": 1612,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 315,
+        "level": 15,
+        "experience": 2035,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 316,
+        "level": 16,
+        "experience": 2535,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 317,
+        "level": 17,
+        "experience": 3120,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 318,
+        "level": 18,
+        "experience": 3798,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 319,
+        "level": 19,
+        "experience": 4575,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 320,
+        "level": 20,
+        "experience": 5460,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 321,
+        "level": 21,
+        "experience": 6458,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 322,
+        "level": 22,
+        "experience": 7577,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 323,
+        "level": 23,
+        "experience": 8825,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 324,
+        "level": 24,
+        "experience": 10208,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 325,
+        "level": 25,
+        "experience": 11735,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 326,
+        "level": 26,
+        "experience": 13411,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 327,
+        "level": 27,
+        "experience": 15244,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 328,
+        "level": 28,
+        "experience": 17242,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 329,
+        "level": 29,
+        "experience": 19411,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 330,
+        "level": 30,
+        "experience": 21760,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 331,
+        "level": 31,
+        "experience": 24294,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 332,
+        "level": 32,
+        "experience": 27021,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 333,
+        "level": 33,
+        "experience": 29949,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 334,
+        "level": 34,
+        "experience": 33084,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 335,
+        "level": 35,
+        "experience": 36435,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 336,
+        "level": 36,
+        "experience": 40007,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 337,
+        "level": 37,
+        "experience": 43808,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 338,
+        "level": 38,
+        "experience": 47846,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 339,
+        "level": 39,
+        "experience": 52127,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 340,
+        "level": 40,
+        "experience": 56660,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 341,
+        "level": 41,
+        "experience": 61450,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 342,
+        "level": 42,
+        "experience": 66505,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 343,
+        "level": 43,
+        "experience": 71833,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 344,
+        "level": 44,
+        "experience": 77440,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 345,
+        "level": 45,
+        "experience": 83335,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 346,
+        "level": 46,
+        "experience": 89523,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 347,
+        "level": 47,
+        "experience": 96012,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 348,
+        "level": 48,
+        "experience": 102810,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 349,
+        "level": 49,
+        "experience": 109923,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 350,
+        "level": 50,
+        "experience": 117360,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 351,
+        "level": 51,
+        "experience": 125126,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 352,
+        "level": 52,
+        "experience": 133229,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 353,
+        "level": 53,
+        "experience": 141677,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 354,
+        "level": 54,
+        "experience": 150476,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 355,
+        "level": 55,
+        "experience": 159635,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 356,
+        "level": 56,
+        "experience": 169159,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 357,
+        "level": 57,
+        "experience": 179056,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 358,
+        "level": 58,
+        "experience": 189334,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 359,
+        "level": 59,
+        "experience": 199999,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 360,
+        "level": 60,
+        "experience": 211060,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 361,
+        "level": 61,
+        "experience": 222522,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 362,
+        "level": 62,
+        "experience": 234393,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 363,
+        "level": 63,
+        "experience": 246681,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 364,
+        "level": 64,
+        "experience": 259392,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 365,
+        "level": 65,
+        "experience": 272535,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 366,
+        "level": 66,
+        "experience": 286115,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 367,
+        "level": 67,
+        "experience": 300140,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 368,
+        "level": 68,
+        "experience": 314618,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 369,
+        "level": 69,
+        "experience": 329555,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 370,
+        "level": 70,
+        "experience": 344960,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 371,
+        "level": 71,
+        "experience": 360838,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 372,
+        "level": 72,
+        "experience": 377197,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 373,
+        "level": 73,
+        "experience": 394045,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 374,
+        "level": 74,
+        "experience": 411388,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 375,
+        "level": 75,
+        "experience": 429235,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 376,
+        "level": 76,
+        "experience": 447591,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 377,
+        "level": 77,
+        "experience": 466464,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 378,
+        "level": 78,
+        "experience": 485862,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 379,
+        "level": 79,
+        "experience": 505791,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 380,
+        "level": 80,
+        "experience": 526260,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 381,
+        "level": 81,
+        "experience": 547274,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 382,
+        "level": 82,
+        "experience": 568841,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 383,
+        "level": 83,
+        "experience": 590969,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 384,
+        "level": 84,
+        "experience": 613664,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 385,
+        "level": 85,
+        "experience": 636935,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 386,
+        "level": 86,
+        "experience": 660787,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 387,
+        "level": 87,
+        "experience": 685228,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 388,
+        "level": 88,
+        "experience": 710266,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 389,
+        "level": 89,
+        "experience": 735907,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 390,
+        "level": 90,
+        "experience": 762160,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 391,
+        "level": 91,
+        "experience": 789030,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 392,
+        "level": 92,
+        "experience": 816525,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 393,
+        "level": 93,
+        "experience": 844653,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 394,
+        "level": 94,
+        "experience": 873420,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 395,
+        "level": 95,
+        "experience": 902835,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 396,
+        "level": 96,
+        "experience": 932903,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 397,
+        "level": 97,
+        "experience": 963632,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 398,
+        "level": 98,
+        "experience": 995030,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 399,
+        "level": 99,
+        "experience": 1027103,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 400,
+        "level": 100,
+        "experience": 1059860,
+        "growth_rate_id": 4
+    },
+    {
+        "id": 401,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 402,
+        "level": 2,
+        "experience": 15,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 403,
+        "level": 3,
+        "experience": 52,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 404,
+        "level": 4,
+        "experience": 122,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 405,
+        "level": 5,
+        "experience": 237,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 406,
+        "level": 6,
+        "experience": 406,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 407,
+        "level": 7,
+        "experience": 637,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 408,
+        "level": 8,
+        "experience": 942,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 409,
+        "level": 9,
+        "experience": 1326,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 410,
+        "level": 10,
+        "experience": 1800,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 411,
+        "level": 11,
+        "experience": 2369,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 412,
+        "level": 12,
+        "experience": 3041,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 413,
+        "level": 13,
+        "experience": 3822,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 414,
+        "level": 14,
+        "experience": 4719,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 415,
+        "level": 15,
+        "experience": 5737,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 416,
+        "level": 16,
+        "experience": 6881,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 417,
+        "level": 17,
+        "experience": 8155,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 418,
+        "level": 18,
+        "experience": 9564,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 419,
+        "level": 19,
+        "experience": 11111,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 420,
+        "level": 20,
+        "experience": 12800,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 421,
+        "level": 21,
+        "experience": 14632,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 422,
+        "level": 22,
+        "experience": 16610,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 423,
+        "level": 23,
+        "experience": 18737,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 424,
+        "level": 24,
+        "experience": 21012,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 425,
+        "level": 25,
+        "experience": 23437,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 426,
+        "level": 26,
+        "experience": 26012,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 427,
+        "level": 27,
+        "experience": 28737,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 428,
+        "level": 28,
+        "experience": 31610,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 429,
+        "level": 29,
+        "experience": 34632,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 430,
+        "level": 30,
+        "experience": 37800,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 431,
+        "level": 31,
+        "experience": 41111,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 432,
+        "level": 32,
+        "experience": 44564,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 433,
+        "level": 33,
+        "experience": 48155,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 434,
+        "level": 34,
+        "experience": 51881,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 435,
+        "level": 35,
+        "experience": 55737,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 436,
+        "level": 36,
+        "experience": 59719,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 437,
+        "level": 37,
+        "experience": 63822,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 438,
+        "level": 38,
+        "experience": 68041,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 439,
+        "level": 39,
+        "experience": 72369,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 440,
+        "level": 40,
+        "experience": 76800,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 441,
+        "level": 41,
+        "experience": 81326,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 442,
+        "level": 42,
+        "experience": 85942,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 443,
+        "level": 43,
+        "experience": 90637,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 444,
+        "level": 44,
+        "experience": 95406,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 445,
+        "level": 45,
+        "experience": 100237,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 446,
+        "level": 46,
+        "experience": 105122,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 447,
+        "level": 47,
+        "experience": 110052,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 448,
+        "level": 48,
+        "experience": 115015,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 449,
+        "level": 49,
+        "experience": 120001,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 450,
+        "level": 50,
+        "experience": 125000,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 451,
+        "level": 51,
+        "experience": 131324,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 452,
+        "level": 52,
+        "experience": 137795,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 453,
+        "level": 53,
+        "experience": 144410,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 454,
+        "level": 54,
+        "experience": 151165,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 455,
+        "level": 55,
+        "experience": 158056,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 456,
+        "level": 56,
+        "experience": 165079,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 457,
+        "level": 57,
+        "experience": 172229,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 458,
+        "level": 58,
+        "experience": 179503,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 459,
+        "level": 59,
+        "experience": 186894,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 460,
+        "level": 60,
+        "experience": 194400,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 461,
+        "level": 61,
+        "experience": 202013,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 462,
+        "level": 62,
+        "experience": 209728,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 463,
+        "level": 63,
+        "experience": 217540,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 464,
+        "level": 64,
+        "experience": 225443,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 465,
+        "level": 65,
+        "experience": 233431,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 466,
+        "level": 66,
+        "experience": 241496,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 467,
+        "level": 67,
+        "experience": 249633,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 468,
+        "level": 68,
+        "experience": 257834,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 469,
+        "level": 69,
+        "experience": 267406,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 470,
+        "level": 70,
+        "experience": 276458,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 471,
+        "level": 71,
+        "experience": 286328,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 472,
+        "level": 72,
+        "experience": 296358,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 473,
+        "level": 73,
+        "experience": 305767,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 474,
+        "level": 74,
+        "experience": 316074,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 475,
+        "level": 75,
+        "experience": 326531,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 476,
+        "level": 76,
+        "experience": 336255,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 477,
+        "level": 77,
+        "experience": 346965,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 478,
+        "level": 78,
+        "experience": 357812,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 479,
+        "level": 79,
+        "experience": 367807,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 480,
+        "level": 80,
+        "experience": 378880,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 481,
+        "level": 81,
+        "experience": 390077,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 482,
+        "level": 82,
+        "experience": 400293,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 483,
+        "level": 83,
+        "experience": 411686,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 484,
+        "level": 84,
+        "experience": 423190,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 485,
+        "level": 85,
+        "experience": 433572,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 486,
+        "level": 86,
+        "experience": 445239,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 487,
+        "level": 87,
+        "experience": 457001,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 488,
+        "level": 88,
+        "experience": 467489,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 489,
+        "level": 89,
+        "experience": 479378,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 490,
+        "level": 90,
+        "experience": 491346,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 491,
+        "level": 91,
+        "experience": 501878,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 492,
+        "level": 92,
+        "experience": 513934,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 493,
+        "level": 93,
+        "experience": 526049,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 494,
+        "level": 94,
+        "experience": 536557,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 495,
+        "level": 95,
+        "experience": 548720,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 496,
+        "level": 96,
+        "experience": 560922,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 497,
+        "level": 97,
+        "experience": 571333,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 498,
+        "level": 98,
+        "experience": 583539,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 499,
+        "level": 99,
+        "experience": 591882,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 500,
+        "level": 100,
+        "experience": 600000,
+        "growth_rate_id": 5
+    },
+    {
+        "id": 501,
+        "level": 1,
+        "experience": 0,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 502,
+        "level": 2,
+        "experience": 4,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 503,
+        "level": 3,
+        "experience": 13,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 504,
+        "level": 4,
+        "experience": 32,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 505,
+        "level": 5,
+        "experience": 65,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 506,
+        "level": 6,
+        "experience": 112,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 507,
+        "level": 7,
+        "experience": 178,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 508,
+        "level": 8,
+        "experience": 276,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 509,
+        "level": 9,
+        "experience": 393,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 510,
+        "level": 10,
+        "experience": 540,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 511,
+        "level": 11,
+        "experience": 745,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 512,
+        "level": 12,
+        "experience": 967,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 513,
+        "level": 13,
+        "experience": 1230,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 514,
+        "level": 14,
+        "experience": 1591,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 515,
+        "level": 15,
+        "experience": 1957,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 516,
+        "level": 16,
+        "experience": 2457,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 517,
+        "level": 17,
+        "experience": 3046,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 518,
+        "level": 18,
+        "experience": 3732,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 519,
+        "level": 19,
+        "experience": 4526,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 520,
+        "level": 20,
+        "experience": 5440,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 521,
+        "level": 21,
+        "experience": 6482,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 522,
+        "level": 22,
+        "experience": 7666,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 523,
+        "level": 23,
+        "experience": 9003,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 524,
+        "level": 24,
+        "experience": 10506,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 525,
+        "level": 25,
+        "experience": 12187,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 526,
+        "level": 26,
+        "experience": 14060,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 527,
+        "level": 27,
+        "experience": 16140,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 528,
+        "level": 28,
+        "experience": 18439,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 529,
+        "level": 29,
+        "experience": 20974,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 530,
+        "level": 30,
+        "experience": 23760,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 531,
+        "level": 31,
+        "experience": 26811,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 532,
+        "level": 32,
+        "experience": 30146,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 533,
+        "level": 33,
+        "experience": 33780,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 534,
+        "level": 34,
+        "experience": 37731,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 535,
+        "level": 35,
+        "experience": 42017,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 536,
+        "level": 36,
+        "experience": 46656,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 537,
+        "level": 37,
+        "experience": 50653,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 538,
+        "level": 38,
+        "experience": 55969,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 539,
+        "level": 39,
+        "experience": 60505,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 540,
+        "level": 40,
+        "experience": 66560,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 541,
+        "level": 41,
+        "experience": 71677,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 542,
+        "level": 42,
+        "experience": 78533,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 543,
+        "level": 43,
+        "experience": 84277,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 544,
+        "level": 44,
+        "experience": 91998,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 545,
+        "level": 45,
+        "experience": 98415,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 546,
+        "level": 46,
+        "experience": 107069,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 547,
+        "level": 47,
+        "experience": 114205,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 548,
+        "level": 48,
+        "experience": 123863,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 549,
+        "level": 49,
+        "experience": 131766,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 550,
+        "level": 50,
+        "experience": 142500,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 551,
+        "level": 51,
+        "experience": 151222,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 552,
+        "level": 52,
+        "experience": 163105,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 553,
+        "level": 53,
+        "experience": 172697,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 554,
+        "level": 54,
+        "experience": 185807,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 555,
+        "level": 55,
+        "experience": 196322,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 556,
+        "level": 56,
+        "experience": 210739,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 557,
+        "level": 57,
+        "experience": 222231,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 558,
+        "level": 58,
+        "experience": 238036,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 559,
+        "level": 59,
+        "experience": 250562,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 560,
+        "level": 60,
+        "experience": 267840,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 561,
+        "level": 61,
+        "experience": 281456,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 562,
+        "level": 62,
+        "experience": 300293,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 563,
+        "level": 63,
+        "experience": 315059,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 564,
+        "level": 64,
+        "experience": 335544,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 565,
+        "level": 65,
+        "experience": 351520,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 566,
+        "level": 66,
+        "experience": 373744,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 567,
+        "level": 67,
+        "experience": 390991,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 568,
+        "level": 68,
+        "experience": 415050,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 569,
+        "level": 69,
+        "experience": 433631,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 570,
+        "level": 70,
+        "experience": 459620,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 571,
+        "level": 71,
+        "experience": 479600,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 572,
+        "level": 72,
+        "experience": 507617,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 573,
+        "level": 73,
+        "experience": 529063,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 574,
+        "level": 74,
+        "experience": 559209,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 575,
+        "level": 75,
+        "experience": 582187,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 576,
+        "level": 76,
+        "experience": 614566,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 577,
+        "level": 77,
+        "experience": 639146,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 578,
+        "level": 78,
+        "experience": 673863,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 579,
+        "level": 79,
+        "experience": 700115,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 580,
+        "level": 80,
+        "experience": 737280,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 581,
+        "level": 81,
+        "experience": 765275,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 582,
+        "level": 82,
+        "experience": 804997,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 583,
+        "level": 83,
+        "experience": 834809,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 584,
+        "level": 84,
+        "experience": 877201,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 585,
+        "level": 85,
+        "experience": 908905,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 586,
+        "level": 86,
+        "experience": 954084,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 587,
+        "level": 87,
+        "experience": 987754,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 588,
+        "level": 88,
+        "experience": 1035837,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 589,
+        "level": 89,
+        "experience": 1071552,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 590,
+        "level": 90,
+        "experience": 1122660,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 591,
+        "level": 91,
+        "experience": 1160499,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 592,
+        "level": 92,
+        "experience": 1214753,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 593,
+        "level": 93,
+        "experience": 1254796,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 594,
+        "level": 94,
+        "experience": 1312322,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 595,
+        "level": 95,
+        "experience": 1354652,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 596,
+        "level": 96,
+        "experience": 1415577,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 597,
+        "level": 97,
+        "experience": 1460276,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 598,
+        "level": 98,
+        "experience": 1524731,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 599,
+        "level": 99,
+        "experience": 1571884,
+        "growth_rate_id": 6
+    },
+    {
+        "id": 600,
+        "level": 100,
+        "experience": 1640000,
+        "growth_rate_id": 6
+    }
+]

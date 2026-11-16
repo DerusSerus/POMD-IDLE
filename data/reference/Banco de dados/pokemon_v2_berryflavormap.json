@@ -1,0 +1,1922 @@
+[
+    {
+        "id": 1,
+        "potency": 10,
+        "berry_id": 1,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 2,
+        "potency": 0,
+        "berry_id": 1,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 3,
+        "potency": 0,
+        "berry_id": 1,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 4,
+        "potency": 0,
+        "berry_id": 1,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 5,
+        "potency": 0,
+        "berry_id": 1,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 6,
+        "potency": 0,
+        "berry_id": 2,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 7,
+        "potency": 10,
+        "berry_id": 2,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 8,
+        "potency": 0,
+        "berry_id": 2,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 9,
+        "potency": 0,
+        "berry_id": 2,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 10,
+        "potency": 0,
+        "berry_id": 2,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 11,
+        "potency": 0,
+        "berry_id": 3,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 12,
+        "potency": 0,
+        "berry_id": 3,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 13,
+        "potency": 10,
+        "berry_id": 3,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 14,
+        "potency": 0,
+        "berry_id": 3,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 15,
+        "potency": 0,
+        "berry_id": 3,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 16,
+        "potency": 0,
+        "berry_id": 4,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 17,
+        "potency": 0,
+        "berry_id": 4,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 18,
+        "potency": 0,
+        "berry_id": 4,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 19,
+        "potency": 10,
+        "berry_id": 4,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 20,
+        "potency": 0,
+        "berry_id": 4,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 21,
+        "potency": 0,
+        "berry_id": 5,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 22,
+        "potency": 0,
+        "berry_id": 5,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 23,
+        "potency": 0,
+        "berry_id": 5,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 24,
+        "potency": 0,
+        "berry_id": 5,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 25,
+        "potency": 10,
+        "berry_id": 5,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 26,
+        "potency": 10,
+        "berry_id": 6,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 27,
+        "potency": 0,
+        "berry_id": 6,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 28,
+        "potency": 10,
+        "berry_id": 6,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 29,
+        "potency": 10,
+        "berry_id": 6,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 30,
+        "potency": 10,
+        "berry_id": 6,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 31,
+        "potency": 10,
+        "berry_id": 7,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 32,
+        "potency": 10,
+        "berry_id": 7,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 33,
+        "potency": 0,
+        "berry_id": 7,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 34,
+        "potency": 10,
+        "berry_id": 7,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 35,
+        "potency": 10,
+        "berry_id": 7,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 36,
+        "potency": 10,
+        "berry_id": 8,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 37,
+        "potency": 10,
+        "berry_id": 8,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 38,
+        "potency": 10,
+        "berry_id": 8,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 39,
+        "potency": 0,
+        "berry_id": 8,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 40,
+        "potency": 10,
+        "berry_id": 8,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 41,
+        "potency": 10,
+        "berry_id": 9,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 42,
+        "potency": 10,
+        "berry_id": 9,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 43,
+        "potency": 10,
+        "berry_id": 9,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 44,
+        "potency": 10,
+        "berry_id": 9,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 45,
+        "potency": 0,
+        "berry_id": 9,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 46,
+        "potency": 0,
+        "berry_id": 10,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 47,
+        "potency": 10,
+        "berry_id": 10,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 48,
+        "potency": 10,
+        "berry_id": 10,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 49,
+        "potency": 10,
+        "berry_id": 10,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 50,
+        "potency": 10,
+        "berry_id": 10,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 51,
+        "potency": 15,
+        "berry_id": 11,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 52,
+        "potency": 0,
+        "berry_id": 11,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 53,
+        "potency": 0,
+        "berry_id": 11,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 54,
+        "potency": 0,
+        "berry_id": 11,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 55,
+        "potency": 0,
+        "berry_id": 11,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 56,
+        "potency": 0,
+        "berry_id": 12,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 57,
+        "potency": 15,
+        "berry_id": 12,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 58,
+        "potency": 0,
+        "berry_id": 12,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 59,
+        "potency": 0,
+        "berry_id": 12,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 60,
+        "potency": 0,
+        "berry_id": 12,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 61,
+        "potency": 0,
+        "berry_id": 13,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 62,
+        "potency": 0,
+        "berry_id": 13,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 63,
+        "potency": 15,
+        "berry_id": 13,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 64,
+        "potency": 0,
+        "berry_id": 13,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 65,
+        "potency": 0,
+        "berry_id": 13,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 66,
+        "potency": 0,
+        "berry_id": 14,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 67,
+        "potency": 0,
+        "berry_id": 14,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 68,
+        "potency": 0,
+        "berry_id": 14,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 69,
+        "potency": 15,
+        "berry_id": 14,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 70,
+        "potency": 0,
+        "berry_id": 14,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 71,
+        "potency": 0,
+        "berry_id": 15,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 72,
+        "potency": 0,
+        "berry_id": 15,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 73,
+        "potency": 0,
+        "berry_id": 15,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 74,
+        "potency": 0,
+        "berry_id": 15,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 75,
+        "potency": 15,
+        "berry_id": 15,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 76,
+        "potency": 10,
+        "berry_id": 16,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 77,
+        "potency": 10,
+        "berry_id": 16,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 78,
+        "potency": 0,
+        "berry_id": 16,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 79,
+        "potency": 0,
+        "berry_id": 16,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 80,
+        "potency": 0,
+        "berry_id": 16,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 81,
+        "potency": 0,
+        "berry_id": 17,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 82,
+        "potency": 10,
+        "berry_id": 17,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 83,
+        "potency": 10,
+        "berry_id": 17,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 84,
+        "potency": 0,
+        "berry_id": 17,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 85,
+        "potency": 0,
+        "berry_id": 17,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 86,
+        "potency": 0,
+        "berry_id": 18,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 87,
+        "potency": 0,
+        "berry_id": 18,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 88,
+        "potency": 10,
+        "berry_id": 18,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 89,
+        "potency": 10,
+        "berry_id": 18,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 90,
+        "potency": 0,
+        "berry_id": 18,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 91,
+        "potency": 0,
+        "berry_id": 19,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 92,
+        "potency": 0,
+        "berry_id": 19,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 93,
+        "potency": 0,
+        "berry_id": 19,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 94,
+        "potency": 10,
+        "berry_id": 19,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 95,
+        "potency": 10,
+        "berry_id": 19,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 96,
+        "potency": 10,
+        "berry_id": 20,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 97,
+        "potency": 0,
+        "berry_id": 20,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 98,
+        "potency": 0,
+        "berry_id": 20,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 99,
+        "potency": 0,
+        "berry_id": 20,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 100,
+        "potency": 10,
+        "berry_id": 20,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 101,
+        "potency": 10,
+        "berry_id": 21,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 102,
+        "potency": 0,
+        "berry_id": 21,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 103,
+        "potency": 10,
+        "berry_id": 21,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 104,
+        "potency": 10,
+        "berry_id": 21,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 105,
+        "potency": 0,
+        "berry_id": 21,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 106,
+        "potency": 0,
+        "berry_id": 22,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 107,
+        "potency": 10,
+        "berry_id": 22,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 108,
+        "potency": 0,
+        "berry_id": 22,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 109,
+        "potency": 10,
+        "berry_id": 22,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 110,
+        "potency": 10,
+        "berry_id": 22,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 111,
+        "potency": 10,
+        "berry_id": 23,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 112,
+        "potency": 0,
+        "berry_id": 23,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 113,
+        "potency": 10,
+        "berry_id": 23,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 114,
+        "potency": 0,
+        "berry_id": 23,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 115,
+        "potency": 10,
+        "berry_id": 23,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 116,
+        "potency": 10,
+        "berry_id": 24,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 117,
+        "potency": 10,
+        "berry_id": 24,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 118,
+        "potency": 0,
+        "berry_id": 24,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 119,
+        "potency": 10,
+        "berry_id": 24,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 120,
+        "potency": 0,
+        "berry_id": 24,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 121,
+        "potency": 0,
+        "berry_id": 25,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 122,
+        "potency": 10,
+        "berry_id": 25,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 123,
+        "potency": 10,
+        "berry_id": 25,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 124,
+        "potency": 0,
+        "berry_id": 25,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 125,
+        "potency": 10,
+        "berry_id": 25,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 126,
+        "potency": 20,
+        "berry_id": 26,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 127,
+        "potency": 10,
+        "berry_id": 26,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 128,
+        "potency": 0,
+        "berry_id": 26,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 129,
+        "potency": 0,
+        "berry_id": 26,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 130,
+        "potency": 0,
+        "berry_id": 26,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 131,
+        "potency": 0,
+        "berry_id": 27,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 132,
+        "potency": 20,
+        "berry_id": 27,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 133,
+        "potency": 10,
+        "berry_id": 27,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 134,
+        "potency": 0,
+        "berry_id": 27,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 135,
+        "potency": 0,
+        "berry_id": 27,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 136,
+        "potency": 0,
+        "berry_id": 28,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 137,
+        "potency": 0,
+        "berry_id": 28,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 138,
+        "potency": 20,
+        "berry_id": 28,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 139,
+        "potency": 10,
+        "berry_id": 28,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 140,
+        "potency": 0,
+        "berry_id": 28,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 141,
+        "potency": 0,
+        "berry_id": 29,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 142,
+        "potency": 0,
+        "berry_id": 29,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 143,
+        "potency": 0,
+        "berry_id": 29,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 144,
+        "potency": 20,
+        "berry_id": 29,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 145,
+        "potency": 10,
+        "berry_id": 29,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 146,
+        "potency": 10,
+        "berry_id": 30,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 147,
+        "potency": 0,
+        "berry_id": 30,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 148,
+        "potency": 0,
+        "berry_id": 30,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 149,
+        "potency": 0,
+        "berry_id": 30,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 150,
+        "potency": 20,
+        "berry_id": 30,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 151,
+        "potency": 30,
+        "berry_id": 31,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 152,
+        "potency": 10,
+        "berry_id": 31,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 153,
+        "potency": 0,
+        "berry_id": 31,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 154,
+        "potency": 0,
+        "berry_id": 31,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 155,
+        "potency": 0,
+        "berry_id": 31,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 156,
+        "potency": 0,
+        "berry_id": 32,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 157,
+        "potency": 30,
+        "berry_id": 32,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 158,
+        "potency": 10,
+        "berry_id": 32,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 159,
+        "potency": 0,
+        "berry_id": 32,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 160,
+        "potency": 0,
+        "berry_id": 32,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 161,
+        "potency": 0,
+        "berry_id": 33,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 162,
+        "potency": 0,
+        "berry_id": 33,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 163,
+        "potency": 30,
+        "berry_id": 33,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 164,
+        "potency": 10,
+        "berry_id": 33,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 165,
+        "potency": 0,
+        "berry_id": 33,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 166,
+        "potency": 0,
+        "berry_id": 34,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 167,
+        "potency": 0,
+        "berry_id": 34,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 168,
+        "potency": 0,
+        "berry_id": 34,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 169,
+        "potency": 30,
+        "berry_id": 34,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 170,
+        "potency": 10,
+        "berry_id": 34,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 171,
+        "potency": 10,
+        "berry_id": 35,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 172,
+        "potency": 0,
+        "berry_id": 35,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 173,
+        "potency": 0,
+        "berry_id": 35,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 174,
+        "potency": 0,
+        "berry_id": 35,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 175,
+        "potency": 30,
+        "berry_id": 35,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 176,
+        "potency": 15,
+        "berry_id": 36,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 177,
+        "potency": 0,
+        "berry_id": 36,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 178,
+        "potency": 10,
+        "berry_id": 36,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 179,
+        "potency": 0,
+        "berry_id": 36,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 180,
+        "potency": 0,
+        "berry_id": 36,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 181,
+        "potency": 0,
+        "berry_id": 37,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 182,
+        "potency": 15,
+        "berry_id": 37,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 183,
+        "potency": 0,
+        "berry_id": 37,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 184,
+        "potency": 10,
+        "berry_id": 37,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 185,
+        "potency": 0,
+        "berry_id": 37,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 186,
+        "potency": 0,
+        "berry_id": 38,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 187,
+        "potency": 0,
+        "berry_id": 38,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 188,
+        "potency": 15,
+        "berry_id": 38,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 189,
+        "potency": 0,
+        "berry_id": 38,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 190,
+        "potency": 10,
+        "berry_id": 38,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 191,
+        "potency": 10,
+        "berry_id": 39,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 192,
+        "potency": 0,
+        "berry_id": 39,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 193,
+        "potency": 0,
+        "berry_id": 39,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 194,
+        "potency": 15,
+        "berry_id": 39,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 195,
+        "potency": 0,
+        "berry_id": 39,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 196,
+        "potency": 0,
+        "berry_id": 40,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 197,
+        "potency": 10,
+        "berry_id": 40,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 198,
+        "potency": 0,
+        "berry_id": 40,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 199,
+        "potency": 0,
+        "berry_id": 40,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 200,
+        "potency": 15,
+        "berry_id": 40,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 201,
+        "potency": 15,
+        "berry_id": 41,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 202,
+        "potency": 0,
+        "berry_id": 41,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 203,
+        "potency": 0,
+        "berry_id": 41,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 204,
+        "potency": 10,
+        "berry_id": 41,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 205,
+        "potency": 0,
+        "berry_id": 41,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 206,
+        "potency": 0,
+        "berry_id": 42,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 207,
+        "potency": 15,
+        "berry_id": 42,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 208,
+        "potency": 0,
+        "berry_id": 42,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 209,
+        "potency": 0,
+        "berry_id": 42,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 210,
+        "potency": 10,
+        "berry_id": 42,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 211,
+        "potency": 10,
+        "berry_id": 43,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 212,
+        "potency": 0,
+        "berry_id": 43,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 213,
+        "potency": 15,
+        "berry_id": 43,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 214,
+        "potency": 0,
+        "berry_id": 43,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 215,
+        "potency": 0,
+        "berry_id": 43,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 216,
+        "potency": 0,
+        "berry_id": 44,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 217,
+        "potency": 10,
+        "berry_id": 44,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 218,
+        "potency": 0,
+        "berry_id": 44,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 219,
+        "potency": 15,
+        "berry_id": 44,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 220,
+        "potency": 0,
+        "berry_id": 44,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 221,
+        "potency": 0,
+        "berry_id": 45,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 222,
+        "potency": 0,
+        "berry_id": 45,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 223,
+        "potency": 10,
+        "berry_id": 45,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 224,
+        "potency": 0,
+        "berry_id": 45,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 225,
+        "potency": 15,
+        "berry_id": 45,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 226,
+        "potency": 20,
+        "berry_id": 46,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 227,
+        "potency": 0,
+        "berry_id": 46,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 228,
+        "potency": 0,
+        "berry_id": 46,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 229,
+        "potency": 0,
+        "berry_id": 46,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 230,
+        "potency": 10,
+        "berry_id": 46,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 231,
+        "potency": 10,
+        "berry_id": 47,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 232,
+        "potency": 20,
+        "berry_id": 47,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 233,
+        "potency": 0,
+        "berry_id": 47,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 234,
+        "potency": 0,
+        "berry_id": 47,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 235,
+        "potency": 0,
+        "berry_id": 47,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 236,
+        "potency": 0,
+        "berry_id": 48,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 237,
+        "potency": 10,
+        "berry_id": 48,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 238,
+        "potency": 20,
+        "berry_id": 48,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 239,
+        "potency": 0,
+        "berry_id": 48,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 240,
+        "potency": 0,
+        "berry_id": 48,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 241,
+        "potency": 0,
+        "berry_id": 49,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 242,
+        "potency": 0,
+        "berry_id": 49,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 243,
+        "potency": 10,
+        "berry_id": 49,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 244,
+        "potency": 20,
+        "berry_id": 49,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 245,
+        "potency": 0,
+        "berry_id": 49,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 246,
+        "potency": 0,
+        "berry_id": 50,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 247,
+        "potency": 0,
+        "berry_id": 50,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 248,
+        "potency": 0,
+        "berry_id": 50,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 249,
+        "potency": 10,
+        "berry_id": 50,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 250,
+        "potency": 20,
+        "berry_id": 50,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 251,
+        "potency": 25,
+        "berry_id": 51,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 252,
+        "potency": 10,
+        "berry_id": 51,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 253,
+        "potency": 0,
+        "berry_id": 51,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 254,
+        "potency": 0,
+        "berry_id": 51,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 255,
+        "potency": 0,
+        "berry_id": 51,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 256,
+        "potency": 0,
+        "berry_id": 52,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 257,
+        "potency": 25,
+        "berry_id": 52,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 258,
+        "potency": 10,
+        "berry_id": 52,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 259,
+        "potency": 0,
+        "berry_id": 52,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 260,
+        "potency": 0,
+        "berry_id": 52,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 261,
+        "potency": 30,
+        "berry_id": 53,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 262,
+        "potency": 10,
+        "berry_id": 53,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 263,
+        "potency": 30,
+        "berry_id": 53,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 264,
+        "potency": 0,
+        "berry_id": 53,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 265,
+        "potency": 0,
+        "berry_id": 53,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 266,
+        "potency": 0,
+        "berry_id": 54,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 267,
+        "potency": 30,
+        "berry_id": 54,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 268,
+        "potency": 10,
+        "berry_id": 54,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 269,
+        "potency": 30,
+        "berry_id": 54,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 270,
+        "potency": 0,
+        "berry_id": 54,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 271,
+        "potency": 0,
+        "berry_id": 55,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 272,
+        "potency": 0,
+        "berry_id": 55,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 273,
+        "potency": 30,
+        "berry_id": 55,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 274,
+        "potency": 10,
+        "berry_id": 55,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 275,
+        "potency": 30,
+        "berry_id": 55,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 276,
+        "potency": 30,
+        "berry_id": 56,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 277,
+        "potency": 0,
+        "berry_id": 56,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 278,
+        "potency": 0,
+        "berry_id": 56,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 279,
+        "potency": 30,
+        "berry_id": 56,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 280,
+        "potency": 10,
+        "berry_id": 56,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 281,
+        "potency": 10,
+        "berry_id": 57,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 282,
+        "potency": 30,
+        "berry_id": 57,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 283,
+        "potency": 0,
+        "berry_id": 57,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 284,
+        "potency": 0,
+        "berry_id": 57,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 285,
+        "potency": 30,
+        "berry_id": 57,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 286,
+        "potency": 30,
+        "berry_id": 58,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 287,
+        "potency": 10,
+        "berry_id": 58,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 288,
+        "potency": 30,
+        "berry_id": 58,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 289,
+        "potency": 10,
+        "berry_id": 58,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 290,
+        "potency": 30,
+        "berry_id": 58,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 291,
+        "potency": 30,
+        "berry_id": 59,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 292,
+        "potency": 10,
+        "berry_id": 59,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 293,
+        "potency": 30,
+        "berry_id": 59,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 294,
+        "potency": 10,
+        "berry_id": 59,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 295,
+        "potency": 30,
+        "berry_id": 59,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 296,
+        "potency": 40,
+        "berry_id": 60,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 297,
+        "potency": 10,
+        "berry_id": 60,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 298,
+        "potency": 0,
+        "berry_id": 60,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 299,
+        "potency": 0,
+        "berry_id": 60,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 300,
+        "potency": 0,
+        "berry_id": 60,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 301,
+        "potency": 0,
+        "berry_id": 61,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 302,
+        "potency": 40,
+        "berry_id": 61,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 303,
+        "potency": 10,
+        "berry_id": 61,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 304,
+        "potency": 0,
+        "berry_id": 61,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 305,
+        "potency": 0,
+        "berry_id": 61,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 306,
+        "potency": 0,
+        "berry_id": 62,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 307,
+        "potency": 0,
+        "berry_id": 62,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 308,
+        "potency": 40,
+        "berry_id": 62,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 309,
+        "potency": 10,
+        "berry_id": 62,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 310,
+        "potency": 0,
+        "berry_id": 62,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 311,
+        "potency": 0,
+        "berry_id": 63,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 312,
+        "potency": 0,
+        "berry_id": 63,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 313,
+        "potency": 0,
+        "berry_id": 63,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 314,
+        "potency": 40,
+        "berry_id": 63,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 315,
+        "potency": 10,
+        "berry_id": 63,
+        "berry_flavor_id": 5
+    },
+    {
+        "id": 316,
+        "potency": 10,
+        "berry_id": 64,
+        "berry_flavor_id": 1
+    },
+    {
+        "id": 317,
+        "potency": 0,
+        "berry_id": 64,
+        "berry_flavor_id": 2
+    },
+    {
+        "id": 318,
+        "potency": 0,
+        "berry_id": 64,
+        "berry_flavor_id": 3
+    },
+    {
+        "id": 319,
+        "potency": 0,
+        "berry_id": 64,
+        "berry_flavor_id": 4
+    },
+    {
+        "id": 320,
+        "potency": 40,
+        "berry_id": 64,
+        "berry_flavor_id": 5
+    }
+]

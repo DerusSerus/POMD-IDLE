@@ -1,0 +1,97 @@
+- generic [ref=f86e1]:
+  - heading "PMD - Explorers Engine" [level=1] [ref=f86e2]
+  - generic [ref=f86e3]:
+    - generic [ref=f86e65]:
+      - generic [ref=f86e66]: BULBASAUR
+      - generic [ref=f86e67]:
+        - generic [ref=f86e68]:
+          - generic [ref=f86e69]: Lv. 5
+          - generic [ref=f86e70]:
+            - text: HP
+            - generic [ref=f86e71]: 18/18
+        - generic "HP" [ref=f86e72]
+        - generic "EXP" [ref=f86e74]
+        - generic [ref=f86e75]:
+          - generic [ref=f86e76]: EXP
+          - generic [ref=f86e77]: 0/44
+    - generic [ref=f86e15]:
+      - generic [ref=f86e16]: "OURO RECOLHIDO: 0"
+      - generic [ref=f86e17]:
+        - text: AGUARDANDO ESCOLHA DO SEU PARCEIRO POK?MON...
+        - generic [ref=f86e78]: "CLIMA: NEVE!"
+        - generic [ref=f86e79]: "Bulbasaur conhece: Investida, Rosnadura"
+        - generic [ref=f86e80]: BULBASAUR entrou na masmorra!
+        - generic [ref=f86e81]: "? TEMA DO ANDAR B1F: SECRET GARDEN (tema 1/28)"
+        - generic [ref=f86e82]: 4 itens no chÃ£o deste andar!
+        - generic [ref=f86e97]: BULBASAUR usou STOCKPILE!
+        - generic [ref=f86e98]: Bulbasaur acumulou energia! (1/3)
+        - generic [ref=f86e99]: Bulbasaur sofreu 2 de dano (envenenado).
+        - generic [ref=f86e100]: Bulbasaur recebeu 2 de dano.
+        - generic [ref=f86e102]: BULBASAUR usou STOCKPILE!
+        - generic [ref=f86e104]: Bulbasaur acumulou energia! (2/3)
+        - generic [ref=f86e105]: Bulbasaur sofreu 2 de dano (envenenado).
+        - generic [ref=f86e106]: Bulbasaur recebeu 2 de dano.
+        - generic [ref=f86e107]: BULBASAUR usou STOCKPILE!
+        - generic [ref=f86e109]: Bulbasaur acumulou energia! (3/3)
+        - generic [ref=f86e110]: Bulbasaur sofreu 2 de dano (envenenado).
+        - generic [ref=f86e111]: Bulbasaur recebeu 2 de dano.
+        - generic [ref=f86e112]: BULBASAUR usou SWALLOW!
+        - generic [ref=f86e113]: Bulbasaur n�o est� mais envenenado.
+        - generic [ref=f86e114]: Bulbasaur absorveu toda a energia!
+      - generic [ref=f86e18]: "WASD: MOVER 2 TECLAS JUNTAS: VIRAR DIAGONAL F: ATACAR / GROUND (desce / confirma) ALT + WASD: USAR SKILL 1-4 ESPA?O: ESPERAR I: BOLSA Q: SKILLS"
+      - 'button "Modo Autom?tico: DESLIGADO" [ref=f86e19] [cursor=pointer]'
+    - generic [ref=f86e23]:
+      - heading "DEV TOOLKIT PANEL" [level=3] [ref=f86e24]: DEV TOOLKITPANEL
+      - generic [ref=f86e25]: Invoca??es
+      - button "+1 MOB" [ref=f86e26] [cursor=pointer]
+      - button "SPAWN DUMMY (INIMIGO)" [ref=f86e27] [cursor=pointer]
+      - button "SPAWN DUMMY (ALIADO)" [ref=f86e28] [cursor=pointer]
+      - button "ITEM ALEAT?RIO" [ref=f86e29] [cursor=pointer]
+      - button "TESTAR VFX" [ref=f86e30] [cursor=pointer]
+      - generic [ref=f86e31]: Skill (selecion?vel)
+      - textbox "Buscar skill..." [ref=f86e33]
+      - button "USAR SKILL" [active] [ref=f86e34] [cursor=pointer]
+      - button "REPOSI??O" [ref=f86e35] [cursor=pointer]
+      - generic [ref=f86e36]: Espa?o Debug
+      - button "+100 OURO" [ref=f86e37]
+      - button "CURAR HP" [ref=f86e38] [cursor=pointer]
+      - button "+50 EXP" [ref=f86e39] [cursor=pointer]
+      - button "VENENO" [ref=f86e40] [cursor=pointer]
+      - button "? VENENO GRAVE" [ref=f86e41] [cursor=pointer]
+      - button "QUEIMADURA" [ref=f86e42] [cursor=pointer]
+      - button "PARALISIA" [ref=f86e43] [cursor=pointer]
+      - button "SONO" [ref=f86e44] [cursor=pointer]
+      - button "? CONGELO" [ref=f86e45] [cursor=pointer]
+      - button "CURAR STATUS" [ref=f86e46] [cursor=pointer]
+      - generic [ref=f86e47]: Menu Debug
+      - 'button "BORDA: VERDE CL?SSICO" [ref=f86e48] [cursor=pointer]'
+      - generic [ref=f86e49]: Audio Debug
+      - button "TESTAR SOM" [ref=f86e50] [cursor=pointer]
+      - generic [ref=f86e51]: Clima
+      - 'button "CLIMA: CHUVA" [ref=f86e52] [cursor=pointer]'
+      - 'button "CLIMA: SOL" [ref=f86e53] [cursor=pointer]'
+      - 'button "CLIMA: GRANIZO" [ref=f86e54] [cursor=pointer]'
+      - 'button "CLIMA: NEVE" [ref=f86e55] [cursor=pointer]'
+      - button "LIMPAR CLIMA" [ref=f86e56] [cursor=pointer]
+      - generic [ref=f86e57]: Console Dev
+      - generic [ref=f86e58]:
+        - text: "? SISTEMA SANDBOX ONLINE..."
+        - generic [ref=f86e59]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERSem ator eleg?vel"
+        - generic [ref=f86e60]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERAguardando in?cio do jogo"
+        - generic [ref=f86e61]: "Buscar skill: 643 registradas. Digite qualquer parte do nome."
+        - generic [ref=f86e83]: "REPOSI??O B1F (secret_garden): cota m?x 10 mobs vivos, 1 a cada 85 rodadas"
+        - generic [ref=f86e84]: "INICIAL B1F (secret_garden): 7 mobs ? 7? (pool 5-7, clump 30)"
+        - generic [ref=f86e85]: "SPAWN: CATERPIE NO GRID [20, 13]"
+        - generic [ref=f86e86]: "SPAWN: CATERPIE NO GRID [5, 25]"
+        - generic [ref=f86e87]: "SPAWN: CATERPIE NO GRID [20, 26]"
+        - generic [ref=f86e88]: "SPAWN: CATERPIE NO GRID [7, 17]"
+        - generic [ref=f86e89]: "SPAWN: CATERPIE NO GRID [20, 24]"
+        - generic [ref=f86e90]: "SPAWN: CATERPIE NO GRID [19, 14]"
+        - generic [ref=f86e91]: "SPAWN: CATERPIE NO GRID [7, 25]"
+        - generic [ref=f86e92]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f86e93]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f86e94]: "[R1 T0 F0 I0] AGUARDANDO_PLAYERBulbasaur pronto"
+        - generic [ref=f86e101]: "SKILL: STOCKPILE (VFX+SFX) disparada sem alvo."
+        - generic [ref=f86e103]: "SKILL: STOCKPILE (VFX+SFX) disparada sem alvo."
+        - generic [ref=f86e108]: "SKILL: STOCKPILE (VFX+SFX) disparada sem alvo."
+        - generic [ref=f86e115]: "SKILL: SWALLOW (VFX+SFX) disparada sem alvo."

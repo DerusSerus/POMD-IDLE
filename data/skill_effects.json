@@ -1,0 +1,4253 @@
+{
+  "7": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "8": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "9": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "11": [
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "12": [
+    {
+      "k": "ohko",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "14": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "18": [
+    {
+      "k": "knockback",
+      "distance": 8,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "20": [
+    {
+      "k": "bind",
+      "statusId": "bind",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "23": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "27": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "28": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "29": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "32": [
+    {
+      "k": "ohko",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "34": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "35": [
+    {
+      "k": "bind",
+      "statusId": "wrap",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "36": [
+    {
+      "k": "recoil",
+      "fraction": 6,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "37": [
+    {
+      "k": "status",
+      "status": "thrash",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "38": [
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "39": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "40": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "41": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "43": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "44": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "45": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "46": [
+    {
+      "k": "knockback",
+      "distance": 8,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "47": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "48": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "49": [
+    {
+      "k": "maxhp_damage",
+      "hpFraction": 4,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "51": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "52": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "53": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "54": [
+    {
+      "k": "status",
+      "status": "mist",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "58": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "59": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "60": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "61": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "62": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "66": [
+    {
+      "k": "recoil",
+      "fraction": 6,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "68": [
+    {
+      "k": "status",
+      "status": "counter",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "69": [
+    {
+      "k": "knockback",
+      "distance": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "70": [
+    {
+      "k": "knockback",
+      "distance": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "71": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "72": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "73": [
+    {
+      "k": "status",
+      "status": "leech_seed",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "74": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target",
+      "sunnyBonus": true
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target",
+      "sunnyBonus": true
+    }
+  ],
+  "77": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "78": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "79": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "80": [
+    {
+      "k": "status",
+      "status": "petal_dance",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "81": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "82": [
+    {
+      "k": "user_hp_damage",
+      "reverse": true,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "83": [
+    {
+      "k": "status",
+      "status": "fire_spin",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "84": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "85": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "86": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "87": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "90": [
+    {
+      "k": "ohko",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "92": [
+    {
+      "k": "status",
+      "status": "poison_toxic",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "93": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "94": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "95": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "96": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "97": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "99": [
+    {
+      "k": "status",
+      "status": "enraged",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "103": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "104": [
+    {
+      "k": "stage",
+      "stat": "eva",
+      "status": "mod_evasion",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "105": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "106": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "107": [
+    {
+      "k": "stage",
+      "stat": "eva",
+      "status": "mod_evasion",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "minimized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "108": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "109": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "110": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "111": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "defense_curl",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "112": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "113": [
+    {
+      "k": "status",
+      "status": "light_screen",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "114": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "115": [
+    {
+      "k": "status",
+      "status": "reflect",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "116": [
+    {
+      "k": "status",
+      "status": "focus_energy",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "122": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "123": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "124": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "125": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "126": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "127": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "128": [
+    {
+      "k": "bind",
+      "statusId": "clamp",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "132": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "133": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "134": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "135": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "137": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "138": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "139": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "141": [
+    {
+      "k": "drain",
+      "drainFraction": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "142": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "143": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "145": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "146": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "147": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "148": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "150": [
+    {
+      "k": "hop",
+      "distance": 2,
+      "reverse": false,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "151": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "157": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "158": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "159": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "160": [
+    {
+      "k": "status",
+      "status": "conversion",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "161": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 75,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 75,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 75,
+      "who": "target"
+    }
+  ],
+  "164": [
+    {
+      "k": "status",
+      "status": "decoy",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "169": [
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "170": [
+    {
+      "k": "status",
+      "status": "sure_shot",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "171": [
+    {
+      "k": "status",
+      "status": "nightmare",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "172": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "173": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 70,
+      "who": "target"
+    }
+  ],
+  "174": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "176": [
+    {
+      "k": "status",
+      "status": "conversion_2",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "178": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "181": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "182": [
+    {
+      "k": "status",
+      "status": "protect",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "184": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "186": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "187": [
+    {
+      "k": "maxhp_damage",
+      "hpFraction": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 12,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "188": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "189": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "190": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 70,
+      "who": "target"
+    }
+  ],
+  "192": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "193": [
+    {
+      "k": "status",
+      "status": "exposed",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "194": [
+    {
+      "k": "status",
+      "status": "destiny_bond",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "195": [
+    {
+      "k": "status",
+      "status": "perish_song",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "196": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "197": [
+    {
+      "k": "status",
+      "status": "detect",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "199": [
+    {
+      "k": "status",
+      "status": "sure_shot",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "200": [
+    {
+      "k": "status",
+      "status": "outrage",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "201": [
+    {
+      "k": "mapstatus",
+      "statusId": "sandstorm",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "202": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "203": [
+    {
+      "k": "status",
+      "status": "endure",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "204": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "207": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "208": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "209": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "211": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    }
+  ],
+  "212": [
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "213": [
+    {
+      "k": "status",
+      "status": "in_love",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "215": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "219": [
+    {
+      "k": "status",
+      "status": "safeguard",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "221": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "223": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "225": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "227": [
+    {
+      "k": "status",
+      "status": "encore",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "228": [
+    {
+      "k": "status",
+      "status": "chasing",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "229": [
+    {
+      "k": "status",
+      "status": "wrap",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "bind",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "fire_spin",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "whirlpool",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "sand_tomb",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "leech_seed",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "clamp",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "infestation",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "magma_storm",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "230": [
+    {
+      "k": "stage",
+      "stat": "eva",
+      "status": "mod_evasion",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "231": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "232": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 35,
+      "who": "user"
+    }
+  ],
+  "233": [
+    {
+      "k": "knockback",
+      "distance": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "234": [
+    {
+      "k": "weather_heal",
+      "weather": "sunny",
+      "hpDiv": 4,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "235": [
+    {
+      "k": "weather_heal",
+      "weather": "sunny",
+      "hpDiv": 6,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "236": [
+    {
+      "k": "weather_heal",
+      "weather": "sunny",
+      "hpDiv": 3,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "239": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "240": [
+    {
+      "k": "mapstatus",
+      "statusId": "rain",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "241": [
+    {
+      "k": "mapstatus",
+      "statusId": "sunny",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "242": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "243": [
+    {
+      "k": "status",
+      "status": "mirror_coat",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "246": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    }
+  ],
+  "247": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "249": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "250": [
+    {
+      "k": "status",
+      "status": "whirlpool",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "252": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "253": [
+    {
+      "k": "status",
+      "status": "sleepless",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "255": [
+    {
+      "k": "status",
+      "status": "stockpile",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "258": [
+    {
+      "k": "mapstatus",
+      "statusId": "hail",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "259": [
+    {
+      "k": "status",
+      "status": "torment",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "260": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "261": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "262": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "hp_to_1",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "265": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "266": [
+    {
+      "k": "status",
+      "status": "follow_me",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "268": [
+    {
+      "k": "status",
+      "status": "charge",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "269": [
+    {
+      "k": "status",
+      "status": "taunted",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "270": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "275": [
+    {
+      "k": "status",
+      "status": "ingrain",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "276": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "277": [
+    {
+      "k": "status",
+      "status": "magic_coat",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "281": [
+    {
+      "k": "status",
+      "status": "yawning",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "287": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "288": [
+    {
+      "k": "status",
+      "status": "grudge",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "289": [
+    {
+      "k": "status",
+      "status": "snatch",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "290": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "eva",
+      "status": "mod_evasion",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "poison_toxic",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "294": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 3,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "295": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "296": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "297": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "298": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "299": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "302": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 70,
+      "who": "target"
+    }
+  ],
+  "303": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "305": [
+    {
+      "k": "status",
+      "status": "poison_toxic",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "306": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "307": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "308": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "309": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    }
+  ],
+  "310": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "312": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "313": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "315": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "316": [
+    {
+      "k": "status",
+      "status": "exposed",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "317": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "318": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    }
+  ],
+  "319": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "320": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "321": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "322": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "324": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "326": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "328": [
+    {
+      "k": "status",
+      "status": "sand_tomb",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "329": [
+    {
+      "k": "ohko",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "330": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "334": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "335": [
+    {
+      "k": "status",
+      "status": "chasing",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "336": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "338": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "339": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "340": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "341": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "342": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "344": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 25,
+      "who": "target"
+    },
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "347": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "349": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "352": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "354": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "355": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "roosting",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "356": [
+    {
+      "k": "mapstatus",
+      "statusId": "gravity",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "357": [
+    {
+      "k": "status",
+      "status": "miracle_eye",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "358": [
+    {
+      "k": "status",
+      "status": "sleepless",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "359": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "361": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "hp_to_1",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "366": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "368": [
+    {
+      "k": "status",
+      "status": "metal_burst",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "369": [
+    {
+      "k": "hop",
+      "distance": 3,
+      "reverse": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "370": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "373": [
+    {
+      "k": "status",
+      "status": "embargo",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "374": [
+    {
+      "k": "knockback",
+      "distance": 6,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "maxhp_damage",
+      "hpFraction": 8,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "377": [
+    {
+      "k": "status",
+      "status": "heal_block",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "381": [
+    {
+      "k": "status",
+      "status": "lucky_chant",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "392": [
+    {
+      "k": "status",
+      "status": "aqua_ring",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "393": [
+    {
+      "k": "status",
+      "status": "magnet_rise",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "394": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 25,
+      "who": "target"
+    },
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "395": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "397": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "398": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "399": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "403": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "405": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "407": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "409": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "411": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "412": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "413": [
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "414": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "417": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "422": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "423": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "424": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "426": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "428": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "429": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "430": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "431": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "432": [
+    {
+      "k": "status",
+      "status": "reflect",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "light_screen",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "mist",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "mapstatus",
+      "statusId": "clear",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "433": [
+    {
+      "k": "mapstatus",
+      "statusId": "trick_room",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "434": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "435": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "436": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "437": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "439": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "440": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "442": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "445": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "448": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "451": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 65,
+      "who": "user"
+    }
+  ],
+  "452": [
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "455": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "456": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "457": [
+    {
+      "k": "recoil",
+      "fraction": 4,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "459": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "461": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "hp_to_1",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "463": [
+    {
+      "k": "status",
+      "status": "magma_storm",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "464": [
+    {
+      "k": "status",
+      "status": "sleep",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "465": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -2,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "466": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 25,
+      "who": "user"
+    }
+  ],
+  "468": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "469": [
+    {
+      "k": "status",
+      "status": "wide_guard",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "472": [
+    {
+      "k": "mapstatus",
+      "statusId": "wonder_room",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "475": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "476": [
+    {
+      "k": "status",
+      "status": "rage_powder",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "477": [
+    {
+      "k": "status",
+      "status": "telekinesis",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "478": [
+    {
+      "k": "mapstatus",
+      "statusId": "magic_room",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "479": [
+    {
+      "k": "status",
+      "status": "flying",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "bouncing",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "telekinesis",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "magnet_rise",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "482": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "483": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "488": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "489": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "490": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "491": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "495": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 6,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "499": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "501": [
+    {
+      "k": "status",
+      "status": "quick_guard",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "503": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "504": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "505": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "508": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "509": [
+    {
+      "k": "knockback",
+      "distance": 4,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "511": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "515": [
+    {
+      "k": "user_hp_damage",
+      "reverse": false,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "hp_to_1",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "517": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "521": [
+    {
+      "k": "hop",
+      "distance": 3,
+      "reverse": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "522": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "523": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "525": [
+    {
+      "k": "knockback",
+      "distance": 4,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "526": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "527": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "528": [
+    {
+      "k": "recoil",
+      "fraction": 6,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "531": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "532": [
+    {
+      "k": "drain",
+      "drainFraction": 2,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "534": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 70,
+      "who": "target"
+    }
+  ],
+  "536": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "537": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "538": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 3,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "539": [
+    {
+      "k": "stage",
+      "stat": "acc",
+      "status": "mod_accuracy",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "542": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "549": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "552": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    }
+  ],
+  "555": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "556": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "562": [
+    {
+      "k": "status",
+      "status": "belch",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "565": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 3,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "568": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "569": [
+    {
+      "k": "status",
+      "status": "electrified",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "575": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "577": [
+    {
+      "k": "drain",
+      "drainFraction": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "578": [
+    {
+      "k": "status",
+      "status": "crafty_shield",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "579": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "580": [
+    {
+      "k": "mapstatus",
+      "statusId": "grassy_terrain",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "581": [
+    {
+      "k": "mapstatus",
+      "statusId": "misty_terrain",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "583": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 50,
+      "who": "target"
+    }
+  ],
+  "585": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "587": [
+    {
+      "k": "status",
+      "status": "fairy_lock",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "588": [
+    {
+      "k": "status",
+      "status": "kings_shield",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "589": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "590": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "591": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 50,
+      "who": "user"
+    }
+  ],
+  "595": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "597": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "598": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "599": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "600": [
+    {
+      "k": "status",
+      "status": "powder",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "602": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "604": [
+    {
+      "k": "mapstatus",
+      "statusId": "electric_terrain",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "608": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "609": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "611": [
+    {
+      "k": "status",
+      "status": "infestation",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "612": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "617": [
+    {
+      "k": "recoil",
+      "fraction": 3,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "662": [
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "664": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "666": [
+    {
+      "k": "weather_heal",
+      "weather": "grassy_terrain",
+      "hpDiv": 3,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "677": [
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "678": [
+    {
+      "k": "mapstatus",
+      "statusId": "psychic_terrain",
+      "counter": 5,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "679": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "691": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "694": [
+    {
+      "k": "status",
+      "status": "light_screen",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "reflect",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "708": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 25,
+      "who": "target"
+    }
+  ],
+  "711": [
+    {
+      "k": "status",
+      "status": "paused",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "715": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "716": [
+    {
+      "k": "status",
+      "status": "flinch",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "734": [
+    {
+      "k": "status",
+      "status": "paralyze",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "736": [
+    {
+      "k": "status",
+      "status": "light_screen",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "739": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "740": [
+    {
+      "k": "heal_status",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "777": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": 2,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "787": [
+    {
+      "k": "stage",
+      "stat": "spDef",
+      "status": "mod_special_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "788": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "791": [
+    {
+      "k": "heal",
+      "num": 1,
+      "den": 4,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "806": [
+    {
+      "k": "stage",
+      "stat": "spAtk",
+      "status": "mod_special_attack",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "812": [
+    {
+      "k": "hop",
+      "distance": 3,
+      "reverse": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "828": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "834": [
+    {
+      "k": "recoil",
+      "fraction": 5,
+      "maxHP": true,
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "837": [
+    {
+      "k": "stage",
+      "stat": "atk",
+      "status": "mod_attack",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "839": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "841": [
+    {
+      "k": "status",
+      "status": "freeze",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "842": [
+    {
+      "k": "stage",
+      "stat": "def",
+      "status": "mod_defense",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "stage",
+      "stat": "eva",
+      "status": "mod_evasion",
+      "delta": 1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "844": [
+    {
+      "k": "status",
+      "status": "burn",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "853": [
+    {
+      "k": "status",
+      "status": "confuse",
+      "chance": 35,
+      "who": "target"
+    }
+  ],
+  "864": [
+    {
+      "k": "bind",
+      "statusId": "salt_cure",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "866": [
+    {
+      "k": "status",
+      "status": "poison",
+      "chance": 100,
+      "who": "target"
+    },
+    {
+      "k": "status",
+      "status": "wrap",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "bind",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "fire_spin",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "whirlpool",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "sand_tomb",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "immobilized",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "leech_seed",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "clamp",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "infestation",
+      "chance": 100,
+      "who": "user"
+    },
+    {
+      "k": "status",
+      "status": "magma_storm",
+      "chance": 100,
+      "who": "user"
+    }
+  ],
+  "884": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": -1,
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "885": [
+    {
+      "k": "stage",
+      "stat": "spd",
+      "status": "mod_speed",
+      "delta": 1,
+      "chance": 100,
+      "who": "user"
+    }
+  ]
+}

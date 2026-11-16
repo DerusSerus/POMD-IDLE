@@ -1,0 +1,1050 @@
+{
+  "total": 643,
+  "porCamada": {
+    "preActions": 246,
+    "stream": 112,
+    "hitFx": 167,
+    "breakoutFx": 0,
+    "explosion": 29,
+    "tileFx": 79,
+    "areaFx": 62,
+    "beamFx": 8
+  },
+  "semVfxNenhum": [
+    {
+      "id": 4,
+      "nome": "Comet Punch",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 5,
+      "nome": "Mega Punch",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 12,
+      "nome": "Guillotine",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 15,
+      "nome": "Cut",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 16,
+      "nome": "Gust",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 19,
+      "nome": "Fly",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 20,
+      "nome": "Bind",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 22,
+      "nome": "Vine Whip",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 23,
+      "nome": "Stomp",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 24,
+      "nome": "Double Kick",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 27,
+      "nome": "Rolling Kick",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 29,
+      "nome": "Headbutt",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 30,
+      "nome": "Horn Attack",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 31,
+      "nome": "Fury Attack",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 32,
+      "nome": "Horn Drill",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 33,
+      "nome": "Tackle",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 35,
+      "nome": "Wrap",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 36,
+      "nome": "Take Down",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 41,
+      "nome": "Twineedle",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 44,
+      "nome": "Bite",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 45,
+      "nome": "Growl",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 46,
+      "nome": "Roar",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 63,
+      "nome": "Hyper Beam",
+      "hb": "WaveMotionAction",
+      "category": 2
+    },
+    {
+      "id": 65,
+      "nome": "Drill Peck",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 69,
+      "nome": "Seismic Toss",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 71,
+      "nome": "Absorb",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 72,
+      "nome": "Mega Drain",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 76,
+      "nome": "Solar Beam",
+      "hb": "WaveMotionAction",
+      "category": 2
+    },
+    {
+      "id": 83,
+      "nome": "Fire Spin",
+      "hb": "OffsetAction",
+      "category": 2
+    },
+    {
+      "id": 88,
+      "nome": "Rock Throw",
+      "hb": "ThrowAction",
+      "category": 1
+    },
+    {
+      "id": 92,
+      "nome": "Toxic",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 102,
+      "nome": "Mimic",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 110,
+      "nome": "Withdraw",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 111,
+      "nome": "Defense Curl",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 112,
+      "nome": "Barrier",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 113,
+      "nome": "Light Screen",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 114,
+      "nome": "Haze",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 115,
+      "nome": "Reflect",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 117,
+      "nome": "Bide",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 122,
+      "nome": "Lick",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 128,
+      "nome": "Clamp",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 130,
+      "nome": "Skull Bash",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 132,
+      "nome": "Constrict",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 143,
+      "nome": "Sky Attack",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 146,
+      "nome": "Dizzy Punch",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 154,
+      "nome": "Fury Swipes",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 156,
+      "nome": "Rest",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 157,
+      "nome": "Rock Slide",
+      "hb": "OffsetAction",
+      "category": 1
+    },
+    {
+      "id": 158,
+      "nome": "Hyper Fang",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 160,
+      "nome": "Conversion",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 162,
+      "nome": "Super Fang",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 163,
+      "nome": "Slash",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 165,
+      "nome": "Struggle",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 166,
+      "nome": "Sketch",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 170,
+      "nome": "Mind Reader",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 176,
+      "nome": "Conversion 2",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 181,
+      "nome": "Powder Snow",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 182,
+      "nome": "Protect",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 183,
+      "nome": "Mach Punch",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 186,
+      "nome": "Sweet Kiss",
+      "hb": "AttackAction",
+      "category": 3
+    },
+    {
+      "id": 197,
+      "nome": "Detect",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 204,
+      "nome": "Charm",
+      "hb": "AttackAction",
+      "category": 3
+    },
+    {
+      "id": 206,
+      "nome": "False Swipe",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 210,
+      "nome": "Fury Cutter",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 214,
+      "nome": "Sleep Talk",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 217,
+      "nome": "Present",
+      "hb": "ThrowAction",
+      "category": 1
+    },
+    {
+      "id": 219,
+      "nome": "Safeguard",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 222,
+      "nome": "Magnitude",
+      "hb": "AreaAction",
+      "category": 1
+    },
+    {
+      "id": 229,
+      "nome": "Rapid Spin",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 238,
+      "nome": "Cross Chop",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 243,
+      "nome": "Mirror Coat",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 244,
+      "nome": "Psych Up",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 245,
+      "nome": "Extreme Speed",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 254,
+      "nome": "Stockpile",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 255,
+      "nome": "Spit Up",
+      "hb": "AttackAction",
+      "category": 2
+    },
+    {
+      "id": 256,
+      "nome": "Swallow",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 266,
+      "nome": "Follow Me",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 268,
+      "nome": "Charge",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 270,
+      "nome": "Helping Hand",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 277,
+      "nome": "Magic Coat",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 282,
+      "nome": "Knock Off",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 292,
+      "nome": "Arm Thrust",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 295,
+      "nome": "Luster Purge",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 306,
+      "nome": "Crush Claw",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 311,
+      "nome": "Weather Ball",
+      "hb": "ThrowAction",
+      "category": 2
+    },
+    {
+      "id": 317,
+      "nome": "Rock Tomb",
+      "hb": "OffsetAction",
+      "category": 1
+    },
+    {
+      "id": 318,
+      "nome": "Silver Wind",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 321,
+      "nome": "Tickle",
+      "hb": "AttackAction",
+      "category": 3
+    },
+    {
+      "id": 332,
+      "nome": "Aerial Ace",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 336,
+      "nome": "Howl",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 340,
+      "nome": "Bounce",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 356,
+      "nome": "Gravity",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 358,
+      "nome": "Wake-Up Slap",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 370,
+      "nome": "Close Combat",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 371,
+      "nome": "Payback",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 372,
+      "nome": "Assurance",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 373,
+      "nome": "Embargo",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 378,
+      "nome": "Wring Out",
+      "hb": "AttackAction",
+      "category": 2
+    },
+    {
+      "id": 386,
+      "nome": "Punishment",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 389,
+      "nome": "Sucker Punch",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 392,
+      "nome": "Aqua Ring",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 395,
+      "nome": "Force Palm",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 398,
+      "nome": "Poison Jab",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 404,
+      "nome": "X-Scissor",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 414,
+      "nome": "Earth Power",
+      "hb": "WaveMotionAction",
+      "category": 2
+    },
+    {
+      "id": 419,
+      "nome": "Avalanche",
+      "hb": "OffsetAction",
+      "category": 1
+    },
+    {
+      "id": 421,
+      "nome": "Shadow Claw",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 422,
+      "nome": "Thunder Fang",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 423,
+      "nome": "Ice Fang",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 424,
+      "nome": "Fire Fang",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 440,
+      "nome": "Cross Poison",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 442,
+      "nome": "Iron Head",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 447,
+      "nome": "Grass Knot",
+      "hb": "OffsetAction",
+      "category": 2
+    },
+    {
+      "id": 459,
+      "nome": "Roar of Time",
+      "hb": "WaveMotionAction",
+      "category": 2
+    },
+    {
+      "id": 460,
+      "nome": "Spacial Rend",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 465,
+      "nome": "Seed Flare",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 466,
+      "nome": "Ominous Wind",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 467,
+      "nome": "Shadow Force",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 469,
+      "nome": "Wide Guard",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 470,
+      "nome": "Guard Split",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 471,
+      "nome": "Power Split",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 474,
+      "nome": "Venoshock",
+      "hb": "OffsetAction",
+      "category": 2
+    },
+    {
+      "id": 475,
+      "nome": "Autotomize",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 480,
+      "nome": "Storm Throw",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 490,
+      "nome": "Low Sweep",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 495,
+      "nome": "After You",
+      "hb": "AttackAction",
+      "category": 3
+    },
+    {
+      "id": 501,
+      "nome": "Quick Guard",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 502,
+      "nome": "Ally Switch",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 508,
+      "nome": "Shift Gear",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 509,
+      "nome": "Circle Throw",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 513,
+      "nome": "Reflect Type",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 514,
+      "nome": "Retaliate",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 515,
+      "nome": "Final Gambit",
+      "hb": "DashAction",
+      "category": 2
+    },
+    {
+      "id": 520,
+      "nome": "Grass Pledge",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 523,
+      "nome": "Bulldoze",
+      "hb": "AreaAction",
+      "category": 1
+    },
+    {
+      "id": 525,
+      "nome": "Dragon Tail",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 529,
+      "nome": "Drill Run",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 530,
+      "nome": "Dual Chop",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 531,
+      "nome": "Heart Stamp",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 532,
+      "nome": "Horn Leech",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 534,
+      "nome": "Razor Shell",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 536,
+      "nome": "Leaf Tornado",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 537,
+      "nome": "Steamroller",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 538,
+      "nome": "Cotton Guard",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 540,
+      "nome": "Psystrike",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 548,
+      "nome": "Secret Sword",
+      "hb": "AttackAction",
+      "category": 2
+    },
+    {
+      "id": 549,
+      "nome": "Glaciate",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 552,
+      "nome": "Fiery Dance",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 565,
+      "nome": "Fell Stinger",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 568,
+      "nome": "Noble Roar",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 571,
+      "nome": "Forest's Curse",
+      "hb": "WaveMotionAction",
+      "category": 3
+    },
+    {
+      "id": 575,
+      "nome": "Parting Shot",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 578,
+      "nome": "Crafty Shield",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 587,
+      "nome": "Fairy Lock",
+      "hb": "AreaAction",
+      "category": 3
+    },
+    {
+      "id": 588,
+      "nome": "King's Shield",
+      "hb": "SelfAction",
+      "category": 3
+    },
+    {
+      "id": 589,
+      "nome": "Play Nice",
+      "hb": "ThrowAction",
+      "category": 3
+    },
+    {
+      "id": 591,
+      "nome": "Diamond Storm",
+      "hb": "AreaAction",
+      "category": 1
+    },
+    {
+      "id": 610,
+      "nome": "Hold Back",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 611,
+      "nome": "Infestation",
+      "hb": "AttackAction",
+      "category": 2
+    },
+    {
+      "id": 612,
+      "nome": "Power-Up Punch",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 679,
+      "nome": "Lunge",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 693,
+      "nome": "Brutal Swing",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 734,
+      "nome": "Buzzy Buzz",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 739,
+      "nome": "Freezy Frost",
+      "hb": "AreaAction",
+      "category": 2
+    },
+    {
+      "id": 788,
+      "nome": "Grav Apple",
+      "hb": "ThrowAction",
+      "category": 1
+    },
+    {
+      "id": 812,
+      "nome": "Flip Turn",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 830,
+      "nome": "Stone Axe",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 841,
+      "nome": "Bitter Malice",
+      "hb": "OffsetAction",
+      "category": 2
+    },
+    {
+      "id": 860,
+      "nome": "Population Bomb",
+      "hb": "DashAction",
+      "category": 1
+    },
+    {
+      "id": 866,
+      "nome": "Mortal Spin",
+      "hb": "AttackAction",
+      "category": 1
+    },
+    {
+      "id": 887,
+      "nome": "Hyper Drill",
+      "hb": "DashAction",
+      "category": 1
+    }
+  ],
+  "referenciasPorAnim": {},
+  "assetsExistem": 275,
+  "assetsFaltam": 0,
+  "skillsComAoMenosUmAnimQueExiste": 379,
+  "skillsSemAnimExistente": 264,
+  "semNenhumVfxImplementado": 0,
+  "faltamAnims": [],
+  "animsReferenciados": 275,
+  "animsUnicosExistentes": 275
+}

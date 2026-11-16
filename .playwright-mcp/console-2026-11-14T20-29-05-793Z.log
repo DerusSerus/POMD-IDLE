@@ -1,0 +1,37 @@
+[      37ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_throw_arco:224
+[      37ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[      38ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261114_charge_desce:119
+[      39ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[      39ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[      39ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261114_healfx:26
+[      40ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261114_charge_desce3:4
+[      84ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[   28324ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=charge_desce3_check:374
+[   28336ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_charge_desce:175
+[   28336ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_charge_desce:175
+[   65787ms] TypeError: Cannot read properties of null (reading 'chargeStatus')
+    at SkillLogicEngine.calcularEExecutarAtaque (http://localhost:8001/src/combat/SkillLogic.js?v=20261114_charge_desce3:545:22)
+    at GerenciadorControles.executarAtaqueBasicoDirecional (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:526:50)
+    at GerenciadorControles.capturarTeclado (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:214:7)
+    at HTMLDocument.<anonymous> (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:6:51)
+[   67003ms] TypeError: Cannot read properties of null (reading 'chargeStatus')
+    at SkillLogicEngine.calcularEExecutarAtaque (http://localhost:8001/src/combat/SkillLogic.js?v=20261114_charge_desce3:545:22)
+    at GerenciadorControles.executarAtaqueBasicoDirecional (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:526:50)
+    at GerenciadorControles.capturarTeclado (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:214:7)
+    at HTMLDocument.<anonymous> (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:6:51)
+[   69012ms] TypeError: Cannot read properties of null (reading 'chargeStatus')
+    at SkillLogicEngine.calcularEExecutarAtaque (http://localhost:8001/src/combat/SkillLogic.js?v=20261114_charge_desce3:545:22)
+    at GerenciadorControles.executarAtaqueBasicoDirecional (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:526:50)
+    at GerenciadorControles.capturarTeclado (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:214:7)
+    at HTMLDocument.<anonymous> (http://localhost:8001/src/input/controles.js?v=20261113_mira_bloqueio:6:51)
+[  112828ms] [LOG]  [HITBOX] Motor de hitboxes canônicas inicializado. @ http://localhost:8001/src/combat/attackArea.js?v=20261113_throw_arco:224
+[  112828ms] [LOG]  [MAPSTATUS] Motor de clima/terreno inicializado. @ http://localhost:8001/src/world/mapStatus.js?v=20261112_mapstatus:31
+[  112828ms] [LOG]  [STATUS] Motor de status canônico PMDO inicializado (6 básicos). @ http://localhost:8001/src/combat/statusEngine.js?v=20261114_charge_desce:119
+[  112828ms] [LOG]  [STAT STAGES] Motor de estágios canônico PMDO inicializado (±6 / spd ±3). @ http://localhost:8001/src/combat/statStages.js?v=20261112_roda_icones:29
+[  112828ms] [LOG]  [SKILL FX] Motor de efeitos de skill inicializado (status/estágios/cura/dreno/clima). @ http://localhost:8001/src/combat/skillEffects.js?v=20261112_afetados_retorno:24
+[  112828ms] [LOG]  [REGEN] Motor de regeneração canônico PMDO inicializado (1/16 HP/turno fora de combate com barriga cheia). @ http://localhost:8001/src/combat/regen.js?v=20261114_healfx:26
+[  112828ms] [LOG]  [SKILL LOGIC] Motor matemático de combate inicializado com sucesso. @ http://localhost:8001/src/combat/SkillLogic.js?v=20261114_charge_desce3:4
+[  112855ms] [LOG] ️ [DEV TOOLKIT] Painel de ferramentas sandbox sincronizado com o jogo.html. @ http://localhost:8001/src/debug/dev.js?v=20261113_def0:4
+[  113510ms] [INFO] [AnimData] Bulbasaur: lido exclusivamente de Bulbasaur/AnimData.xml @ http://localhost:8001/jogo.html?v=charge_desce3_check:374
+[  113521ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_charge_desce:175
+[  113521ms] [LOG]  [IA PMD] Motor Tático PMDO (Plans + Flanking BFS + 8 Direções) carregado. @ http://localhost:8001/src/entities/pokemonai.js?v=20261114_charge_desce:175

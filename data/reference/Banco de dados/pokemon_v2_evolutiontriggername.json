@@ -1,0 +1,110 @@
+[
+    {
+        "id": 1,
+        "evolution_trigger_id": 1,
+        "language_id": 5,
+        "name": "Montée de niveau"
+    },
+    {
+        "id": 2,
+        "evolution_trigger_id": 1,
+        "language_id": 6,
+        "name": "Levelaufstieg"
+    },
+    {
+        "id": 3,
+        "evolution_trigger_id": 1,
+        "language_id": 9,
+        "name": "Level up"
+    },
+    {
+        "id": 4,
+        "evolution_trigger_id": 2,
+        "language_id": 5,
+        "name": "Échange"
+    },
+    {
+        "id": 5,
+        "evolution_trigger_id": 2,
+        "language_id": 6,
+        "name": "Tausch"
+    },
+    {
+        "id": 6,
+        "evolution_trigger_id": 2,
+        "language_id": 9,
+        "name": "Trade"
+    },
+    {
+        "id": 7,
+        "evolution_trigger_id": 3,
+        "language_id": 5,
+        "name": "Utilisation d'un objet"
+    },
+    {
+        "id": 8,
+        "evolution_trigger_id": 3,
+        "language_id": 6,
+        "name": "Gegenstand nutzen"
+    },
+    {
+        "id": 9,
+        "evolution_trigger_id": 3,
+        "language_id": 9,
+        "name": "Use item"
+    },
+    {
+        "id": 10,
+        "evolution_trigger_id": 4,
+        "language_id": 5,
+        "name": "Place dans l'équipe et une Poké Ball"
+    },
+    {
+        "id": 11,
+        "evolution_trigger_id": 4,
+        "language_id": 6,
+        "name": "Platz im Team und ein Pokéball"
+    },
+    {
+        "id": 12,
+        "evolution_trigger_id": 4,
+        "language_id": 9,
+        "name": "Shed"
+    },
+    {
+        "id": 13,
+        "evolution_trigger_id": 5,
+        "language_id": 9,
+        "name": "Spin"
+    },
+    {
+        "id": 14,
+        "evolution_trigger_id": 6,
+        "language_id": 9,
+        "name": "Train in the Tower of Darkness"
+    },
+    {
+        "id": 15,
+        "evolution_trigger_id": 7,
+        "language_id": 9,
+        "name": "Train in the Tower of Waters"
+    },
+    {
+        "id": 16,
+        "evolution_trigger_id": 8,
+        "language_id": 9,
+        "name": "Land three critical hits in a battle"
+    },
+    {
+        "id": 17,
+        "evolution_trigger_id": 9,
+        "language_id": 9,
+        "name": "Go somewhere after taking damage"
+    },
+    {
+        "id": 18,
+        "evolution_trigger_id": 10,
+        "language_id": 9,
+        "name": "Other"
+    }
+]

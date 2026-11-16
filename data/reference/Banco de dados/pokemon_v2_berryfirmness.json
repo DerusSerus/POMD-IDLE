@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "name": "very-soft"
+    },
+    {
+        "id": 2,
+        "name": "soft"
+    },
+    {
+        "id": 3,
+        "name": "hard"
+    },
+    {
+        "id": 4,
+        "name": "very-hard"
+    },
+    {
+        "id": 5,
+        "name": "super-hard"
+    }
+]

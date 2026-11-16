@@ -1,0 +1,248 @@
+[
+    {
+        "id": 1,
+        "language_id": 6,
+        "move_attribute_id": 1,
+        "name": "Kontakt"
+    },
+    {
+        "id": 2,
+        "language_id": 9,
+        "move_attribute_id": 1,
+        "name": "Makes contact"
+    },
+    {
+        "id": 3,
+        "language_id": 6,
+        "move_attribute_id": 2,
+        "name": "Hat eine Aufladerunde"
+    },
+    {
+        "id": 4,
+        "language_id": 9,
+        "move_attribute_id": 2,
+        "name": "Has a charging turn"
+    },
+    {
+        "id": 5,
+        "language_id": 6,
+        "move_attribute_id": 3,
+        "name": "Muss aufladen"
+    },
+    {
+        "id": 6,
+        "language_id": 9,
+        "move_attribute_id": 3,
+        "name": "Must recharge"
+    },
+    {
+        "id": 7,
+        "language_id": 6,
+        "move_attribute_id": 4,
+        "name": "Blockiert von Scanner and Schutzschild"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "move_attribute_id": 4,
+        "name": "Blocked by Detect and Protect"
+    },
+    {
+        "id": 9,
+        "language_id": 6,
+        "move_attribute_id": 5,
+        "name": "Reflektierbar"
+    },
+    {
+        "id": 10,
+        "language_id": 9,
+        "move_attribute_id": 5,
+        "name": "Reflectable"
+    },
+    {
+        "id": 11,
+        "language_id": 6,
+        "move_attribute_id": 6,
+        "name": "Übernehmbar"
+    },
+    {
+        "id": 12,
+        "language_id": 9,
+        "move_attribute_id": 6,
+        "name": "Snatchable"
+    },
+    {
+        "id": 13,
+        "language_id": 6,
+        "move_attribute_id": 7,
+        "name": "Kopierbar von Spiegeltrick"
+    },
+    {
+        "id": 14,
+        "language_id": 9,
+        "move_attribute_id": 7,
+        "name": "Copied by Mirror Move"
+    },
+    {
+        "id": 15,
+        "language_id": 6,
+        "move_attribute_id": 8,
+        "name": "Hieb basierend"
+    },
+    {
+        "id": 16,
+        "language_id": 9,
+        "move_attribute_id": 8,
+        "name": "Punch-based"
+    },
+    {
+        "id": 17,
+        "language_id": 6,
+        "move_attribute_id": 9,
+        "name": "Sound basierend"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "move_attribute_id": 9,
+        "name": "Sound-based"
+    },
+    {
+        "id": 19,
+        "language_id": 6,
+        "move_attribute_id": 10,
+        "name": "Nicht nutzbar bei hoher Erdanziehung"
+    },
+    {
+        "id": 20,
+        "language_id": 9,
+        "move_attribute_id": 10,
+        "name": "Unusable during Gravity"
+    },
+    {
+        "id": 21,
+        "language_id": 6,
+        "move_attribute_id": 11,
+        "name": "Enteist bei benutzung"
+    },
+    {
+        "id": 22,
+        "language_id": 9,
+        "move_attribute_id": 11,
+        "name": "Defrosts when used"
+    },
+    {
+        "id": 23,
+        "language_id": 6,
+        "move_attribute_id": 12,
+        "name": "Trifft gegenüber liegende Seite in 3er Kämpfen"
+    },
+    {
+        "id": 24,
+        "language_id": 9,
+        "move_attribute_id": 12,
+        "name": "Targets opposite side in triples"
+    },
+    {
+        "id": 25,
+        "language_id": 6,
+        "move_attribute_id": 13,
+        "name": "Heilt"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "move_attribute_id": 13,
+        "name": "Heals"
+    },
+    {
+        "id": 27,
+        "language_id": 6,
+        "move_attribute_id": 14,
+        "name": "Ignoriert Delegator"
+    },
+    {
+        "id": 28,
+        "language_id": 9,
+        "move_attribute_id": 14,
+        "name": "Ignores Substitute"
+    },
+    {
+        "id": 29,
+        "language_id": 6,
+        "move_attribute_id": 15,
+        "name": "Pulver basierend"
+    },
+    {
+        "id": 30,
+        "language_id": 9,
+        "move_attribute_id": 15,
+        "name": "Powder-based"
+    },
+    {
+        "id": 31,
+        "language_id": 6,
+        "move_attribute_id": 16,
+        "name": "Kiefer basierend"
+    },
+    {
+        "id": 32,
+        "language_id": 9,
+        "move_attribute_id": 16,
+        "name": "Jaw-based"
+    },
+    {
+        "id": 33,
+        "language_id": 6,
+        "move_attribute_id": 17,
+        "name": "Megawumme basierend"
+    },
+    {
+        "id": 34,
+        "language_id": 9,
+        "move_attribute_id": 17,
+        "name": "Pulse-based"
+    },
+    {
+        "id": 35,
+        "language_id": 6,
+        "move_attribute_id": 18,
+        "name": "Ballistik basierend"
+    },
+    {
+        "id": 36,
+        "language_id": 9,
+        "move_attribute_id": 18,
+        "name": "Ballistics-based"
+    },
+    {
+        "id": 37,
+        "language_id": 6,
+        "move_attribute_id": 19,
+        "name": "Psychische Effekte"
+    },
+    {
+        "id": 38,
+        "language_id": 9,
+        "move_attribute_id": 19,
+        "name": "Mental effects"
+    },
+    {
+        "id": 39,
+        "language_id": 6,
+        "move_attribute_id": 20,
+        "name": "Nicht Nutzbar in Himmelskämpfen"
+    },
+    {
+        "id": 40,
+        "language_id": 9,
+        "move_attribute_id": 20,
+        "name": "Unusable during Sky Battles"
+    },
+    {
+        "id": 41,
+        "language_id": 9,
+        "move_attribute_id": 21,
+        "name": "Dance"
+    }
+]

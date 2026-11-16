@@ -1,0 +1,243 @@
+{
+  "audit_vfx_by_category.js": {
+    "mtime": 1794511238.029055,
+    "seen": 1794533953.8381872,
+    "ast_hash": "afbbe63bec1e9035fcc5364724b19b74",
+    "semantic_hash": "afbbe63bec1e9035fcc5364724b19b74"
+  },
+  "audit_vfx_coverage.js": {
+    "mtime": 1794511214.9928,
+    "seen": 1794533953.8384497,
+    "ast_hash": "63f63dbe9c707873fd5ea09e549322b6",
+    "semantic_hash": "63f63dbe9c707873fd5ea09e549322b6"
+  },
+  "audit_visual.js": {
+    "mtime": 1794511530.339934,
+    "seen": 1794533953.8386543,
+    "ast_hash": "f6e18868f34b90573c25ef3080d824dc",
+    "semantic_hash": "f6e18868f34b90573c25ef3080d824dc"
+  },
+  "check_bytes.cjs": {
+    "mtime": 1794460431.0250876,
+    "seen": 1794533953.8388772,
+    "ast_hash": "fd7d597556c6cb183af8a2009f974674",
+    "semantic_hash": "fd7d597556c6cb183af8a2009f974674"
+  },
+  "debug_tiles.js": {
+    "mtime": 1794258716.0220258,
+    "seen": 1794533953.839067,
+    "ast_hash": "7f3922d2b3b9bf697ac661cf60377e2a",
+    "semantic_hash": "7f3922d2b3b9bf697ac661cf60377e2a"
+  },
+  "diagnostico_quinas.js": {
+    "mtime": 1794361365.0407333,
+    "seen": 1794533953.8392544,
+    "ast_hash": "4e7da3904a9ac018e48fa5c83b5ef937",
+    "semantic_hash": "4e7da3904a9ac018e48fa5c83b5ef937"
+  },
+  "download_gen1_sprites.py": {
+    "mtime": 1793746698.6432586,
+    "seen": 1794533953.8394423,
+    "ast_hash": "ece7b60a0c68febe03223fc09907d483",
+    "semantic_hash": "ece7b60a0c68febe03223fc09907d483"
+  },
+  "export_area_fx.js": {
+    "mtime": 1794500363.1772666,
+    "seen": 1794533953.8396277,
+    "ast_hash": "b47bf3ac9630c940b31563efda877fbd",
+    "semantic_hash": "b47bf3ac9630c940b31563efda877fbd"
+  },
+  "export_beam_fx.js": {
+    "mtime": 1794506416.9730399,
+    "seen": 1794533953.8398147,
+    "ast_hash": "8c9b171ad86013b48a8b0475fae4ffa4",
+    "semantic_hash": "8c9b171ad86013b48a8b0475fae4ffa4"
+  },
+  "export_emitter_fx.js": {
+    "mtime": 1794511985.3884063,
+    "seen": 1794533953.8400037,
+    "ast_hash": "9364850a95e0ebb7a66d17225e86c2f3",
+    "semantic_hash": "9364850a95e0ebb7a66d17225e86c2f3"
+  },
+  "export_growth_tables.js": {
+    "mtime": 1794460268.3373065,
+    "seen": 1794533953.8401873,
+    "ast_hash": "86c67b78ebc8ebf745b1dd064d9e5f4e",
+    "semantic_hash": "86c67b78ebc8ebf745b1dd064d9e5f4e"
+  },
+  "export_learnsets.js": {
+    "mtime": 1794459958.8956873,
+    "seen": 1794533953.840376,
+    "ast_hash": "4fa0e7bf4666e7a5a8e3482c59b043cb",
+    "semantic_hash": "4fa0e7bf4666e7a5a8e3482c59b043cb"
+  },
+  "export_monster_data.cjs": {
+    "mtime": 1794459952.6749027,
+    "seen": 1794533953.8405643,
+    "ast_hash": "a8ac76dd3f118a3d866d526b8e5c762b",
+    "semantic_hash": "a8ac76dd3f118a3d866d526b8e5c762b"
+  },
+  "export_monster_stats.js": {
+    "mtime": 1794460211.781072,
+    "seen": 1794533953.8408167,
+    "ast_hash": "ed168ca098451111eccc20eabb2b7d92",
+    "semantic_hash": "ed168ca098451111eccc20eabb2b7d92"
+  },
+  "export_skill_effects.js": {
+    "mtime": 1794501129.1354654,
+    "seen": 1794533953.8410106,
+    "ast_hash": "3bbb9f01baa0b2ebab0dae61178fc349",
+    "semantic_hash": "3bbb9f01baa0b2ebab0dae61178fc349"
+  },
+  "export_skill_fx.js": {
+    "mtime": 1794437495.0924687,
+    "seen": 1794533953.8412068,
+    "ast_hash": "5870dacc4a0763bfc002c75278c362e1",
+    "semantic_hash": "5870dacc4a0763bfc002c75278c362e1"
+  },
+  "export_skill_statuses.js": {
+    "mtime": 1794454396.9328732,
+    "seen": 1794533953.8414028,
+    "ast_hash": "d7a0133fd91b8fea629a4cb35651c34c",
+    "semantic_hash": "d7a0133fd91b8fea629a4cb35651c34c"
+  },
+  "extract_fx_assets.cjs": {
+    "mtime": 1794505600.8752258,
+    "seen": 1794533953.8416023,
+    "ast_hash": "491b10d3f05459063e6058c2d4263144",
+    "semantic_hash": "491b10d3f05459063e6058c2d4263144"
+  },
+  "extrair_stage_icons.js": {
+    "mtime": 1794498126.2764502,
+    "seen": 1794533953.8417876,
+    "ast_hash": "da0325a42f6dbb3606cd326e1c1b0219",
+    "semantic_hash": "da0325a42f6dbb3606cd326e1c1b0219"
+  },
+  "extrair_status_icons.js": {
+    "mtime": 1794456906.6988537,
+    "seen": 1794533953.8419764,
+    "ast_hash": "6fb8ace770d284f59c970bed6c9967c4",
+    "semantic_hash": "6fb8ace770d284f59c970bed6c9967c4"
+  },
+  "gerarItensPmdo.js": {
+    "mtime": 1794453996.2015638,
+    "seen": 1794533953.8421628,
+    "ast_hash": "6f8a87b9b6bcaa4509cb7e78be23750b",
+    "semantic_hash": "6f8a87b9b6bcaa4509cb7e78be23750b"
+  },
+  "gerar_temas.py": {
+    "mtime": 1794360979.4798803,
+    "seen": 1794533953.8423529,
+    "ast_hash": "c8cf436c379b608b65b2e85993f52ebb",
+    "semantic_hash": "c8cf436c379b608b65b2e85993f52ebb"
+  },
+  "import_spritecollab.py": {
+    "mtime": 1793747266.5616298,
+    "seen": 1794533953.8425426,
+    "ast_hash": "7e9709543ae3c4a1eb6ac214f04a881b",
+    "semantic_hash": "7e9709543ae3c4a1eb6ac214f04a881b"
+  },
+  "local_llm.py": {
+    "mtime": 1793757591.329071,
+    "seen": 1794533953.842726,
+    "ast_hash": "8b2ad54e170090f9cb3d674ae17d5282",
+    "semantic_hash": "8b2ad54e170090f9cb3d674ae17d5282"
+  },
+  "ref_renoise.py": {
+    "mtime": 1794359598.3622003,
+    "seen": 1794533953.8429098,
+    "ast_hash": "5635c2e350b2635db34b336729819a8a",
+    "semantic_hash": "5635c2e350b2635db34b336729819a8a"
+  },
+  "render_visual_report.js": {
+    "mtime": 1794532814.7049136,
+    "seen": 1794533953.8431203,
+    "ast_hash": "a46ddca87592bb87308ec18ae81856c3",
+    "semantic_hash": "a46ddca87592bb87308ec18ae81856c3"
+  },
+  "repair_mojibake.cjs": {
+    "mtime": 1794460447.7407515,
+    "seen": 1794533953.8433049,
+    "ast_hash": "e6b97b907e62215305247e078017fc28",
+    "semantic_hash": "e6b97b907e62215305247e078017fc28"
+  },
+  "scan_mojibake.cjs": {
+    "mtime": 1794460356.2104776,
+    "seen": 1794533953.843492,
+    "ast_hash": "50631671a0abe2f5e93b91b73b996a30",
+    "semantic_hash": "50631671a0abe2f5e93b91b73b996a30"
+  },
+  "statusico/manifest.json": {
+    "mtime": 1794456845.402391,
+    "seen": 1794533953.8436897,
+    "ast_hash": "89810f6037489353e323f5e9519afd20",
+    "semantic_hash": "89810f6037489353e323f5e9519afd20"
+  },
+  "test_hitbox_headless.cjs": {
+    "mtime": 1794498176.4599133,
+    "seen": 1794533953.8439484,
+    "ast_hash": "82acd967024c89266b68487a98318126",
+    "semantic_hash": "82acd967024c89266b68487a98318126"
+  },
+  "test_itens_headless.cjs": {
+    "mtime": 1794460449.1900039,
+    "seen": 1794533953.8441422,
+    "ast_hash": "26cf08a7c3b997cc466f4b01cfa8da5b",
+    "semantic_hash": "26cf08a7c3b997cc466f4b01cfa8da5b"
+  },
+  "test_map_gen.js": {
+    "mtime": 1794532814.7062662,
+    "seen": 1794533953.844329,
+    "ast_hash": "ad2d299fb19559230d8bccc6e8da272c",
+    "semantic_hash": "ad2d299fb19559230d8bccc6e8da272c"
+  },
+  "test_regen_headless.cjs": {
+    "mtime": 1794460414.221926,
+    "seen": 1794533953.844513,
+    "ast_hash": "91d05231d895ee1b036db01e8b0415a0",
+    "semantic_hash": "91d05231d895ee1b036db01e8b0415a0"
+  },
+  "test_skills_headless.cjs": {
+    "mtime": 1794515488.6001804,
+    "seen": 1794533953.8447096,
+    "ast_hash": "680705965702dadd1a1f654e2231820f",
+    "semantic_hash": "680705965702dadd1a1f654e2231820f"
+  },
+  "test_species_headless.cjs": {
+    "mtime": 1794460399.3202443,
+    "seen": 1794533953.8449378,
+    "ast_hash": "cc1eb3585cfca37b0249cc20c39cfca0",
+    "semantic_hash": "cc1eb3585cfca37b0249cc20c39cfca0"
+  },
+  "test_status_headless.cjs": {
+    "mtime": 1794460325.8371613,
+    "seen": 1794533953.8451235,
+    "ast_hash": "9124ede5b864941aec2c4cc874da07b3",
+    "semantic_hash": "9124ede5b864941aec2c4cc874da07b3"
+  },
+  "test_temas.js": {
+    "mtime": 1794532814.7062662,
+    "seen": 1794533953.845404,
+    "ast_hash": "130cba756f19f1ca4dce06ca17c8a54e",
+    "semantic_hash": "130cba756f19f1ca4dce06ca17c8a54e"
+  },
+  "test_vfx.js": {
+    "mtime": 1794437538.3946948,
+    "seen": 1794533953.8456218,
+    "ast_hash": "6bf7c604cb369c6e397bda8773941601",
+    "semantic_hash": "6bf7c604cb369c6e397bda8773941601"
+  },
+  "traducoes_itens_pt.json": {
+    "mtime": 1794532814.7102015,
+    "seen": 1794533953.8458245,
+    "ast_hash": "8423859916313f6e22a347f04062e2cb",
+    "semantic_hash": "8423859916313f6e22a347f04062e2cb",
+    "ast_empty": true
+  },
+  "valida_runtime.js": {
+    "mtime": 1794532814.7102015,
+    "seen": 1794533953.8458285,
+    "ast_hash": "ff43206db3061ef7344cfd0d570b994a",
+    "semantic_hash": "ff43206db3061ef7344cfd0d570b994a"
+  }
+}

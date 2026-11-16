@@ -1,0 +1,198 @@
+[
+    {
+        "id": 1,
+        "awesome_name": "Pomacé",
+        "language_id": 5,
+        "pokemon_shape_id": 1,
+        "name": "Balle"
+    },
+    {
+        "id": 2,
+        "awesome_name": "Pomaceous",
+        "language_id": 9,
+        "pokemon_shape_id": 1,
+        "name": "Ball"
+    },
+    {
+        "id": 3,
+        "awesome_name": "Caudal",
+        "language_id": 5,
+        "pokemon_shape_id": 2,
+        "name": "Sinueux"
+    },
+    {
+        "id": 4,
+        "awesome_name": "Caudal",
+        "language_id": 9,
+        "pokemon_shape_id": 2,
+        "name": "Squiggle"
+    },
+    {
+        "id": 5,
+        "awesome_name": "Ichtyque",
+        "language_id": 5,
+        "pokemon_shape_id": 3,
+        "name": "Poisson"
+    },
+    {
+        "id": 6,
+        "awesome_name": "Ichthyic",
+        "language_id": 9,
+        "pokemon_shape_id": 3,
+        "name": "Fish"
+    },
+    {
+        "id": 7,
+        "awesome_name": "Brachial",
+        "language_id": 5,
+        "pokemon_shape_id": 4,
+        "name": "Bras"
+    },
+    {
+        "id": 8,
+        "awesome_name": "Brachial",
+        "language_id": 9,
+        "pokemon_shape_id": 4,
+        "name": "Arms"
+    },
+    {
+        "id": 9,
+        "awesome_name": "Alvin",
+        "language_id": 5,
+        "pokemon_shape_id": 5,
+        "name": "Goutte"
+    },
+    {
+        "id": 10,
+        "awesome_name": "Alvine",
+        "language_id": 9,
+        "pokemon_shape_id": 5,
+        "name": "Blob"
+    },
+    {
+        "id": 11,
+        "awesome_name": "Sciurine",
+        "language_id": 5,
+        "pokemon_shape_id": 6,
+        "name": "Droit"
+    },
+    {
+        "id": 12,
+        "awesome_name": "Sciurine",
+        "language_id": 9,
+        "pokemon_shape_id": 6,
+        "name": "Upright"
+    },
+    {
+        "id": 13,
+        "awesome_name": "Crural",
+        "language_id": 5,
+        "pokemon_shape_id": 7,
+        "name": "Jambes"
+    },
+    {
+        "id": 14,
+        "awesome_name": "Crural",
+        "language_id": 9,
+        "pokemon_shape_id": 7,
+        "name": "Legs"
+    },
+    {
+        "id": 15,
+        "awesome_name": "Mensal",
+        "language_id": 5,
+        "pokemon_shape_id": 8,
+        "name": "Quadrupède"
+    },
+    {
+        "id": 16,
+        "awesome_name": "Mensal",
+        "language_id": 9,
+        "pokemon_shape_id": 8,
+        "name": "Quadruped"
+    },
+    {
+        "id": 17,
+        "awesome_name": "Alaire",
+        "language_id": 5,
+        "pokemon_shape_id": 9,
+        "name": "Ailes"
+    },
+    {
+        "id": 18,
+        "awesome_name": "Alar",
+        "language_id": 9,
+        "pokemon_shape_id": 9,
+        "name": "Wings"
+    },
+    {
+        "id": 19,
+        "awesome_name": "Ciliaire",
+        "language_id": 5,
+        "pokemon_shape_id": 10,
+        "name": "Tentacules"
+    },
+    {
+        "id": 20,
+        "awesome_name": "Cilial",
+        "language_id": 9,
+        "pokemon_shape_id": 10,
+        "name": "Tentacles"
+    },
+    {
+        "id": 21,
+        "awesome_name": "Polycéphale",
+        "language_id": 5,
+        "pokemon_shape_id": 11,
+        "name": "Têtes"
+    },
+    {
+        "id": 22,
+        "awesome_name": "Polycephalic",
+        "language_id": 9,
+        "pokemon_shape_id": 11,
+        "name": "Heads"
+    },
+    {
+        "id": 23,
+        "awesome_name": "Anthropomorphique",
+        "language_id": 5,
+        "pokemon_shape_id": 12,
+        "name": "Humanoïde"
+    },
+    {
+        "id": 24,
+        "awesome_name": "Anthropomorphic",
+        "language_id": 9,
+        "pokemon_shape_id": 12,
+        "name": "Humanoid"
+    },
+    {
+        "id": 25,
+        "awesome_name": "Lépidoptère",
+        "language_id": 5,
+        "pokemon_shape_id": 13,
+        "name": "Ailes d'insecte"
+    },
+    {
+        "id": 26,
+        "awesome_name": "Lepidopterous",
+        "language_id": 9,
+        "pokemon_shape_id": 13,
+        "name": "Bug wings"
+    },
+    {
+        "id": 27,
+        "awesome_name": "Chitineux",
+        "language_id": 5,
+        "pokemon_shape_id": 14,
+        "name": "Armure"
+    },
+    {
+        "id": 28,
+        "awesome_name": "Chitinous",
+        "language_id": 9,
+        "pokemon_shape_id": 14,
+        "name": "Armor"
+    }
+]

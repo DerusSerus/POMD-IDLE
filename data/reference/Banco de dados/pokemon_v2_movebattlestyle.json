@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "name": "attack"
+    },
+    {
+        "id": 2,
+        "name": "defense"
+    },
+    {
+        "id": 3,
+        "name": "support"
+    }
+]

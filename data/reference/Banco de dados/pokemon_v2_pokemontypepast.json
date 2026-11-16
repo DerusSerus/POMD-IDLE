@@ -1,0 +1,254 @@
+[
+    {
+        "id": 1,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 35,
+        "type_id": 1
+    },
+    {
+        "id": 2,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 36,
+        "type_id": 1
+    },
+    {
+        "id": 3,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 39,
+        "type_id": 1
+    },
+    {
+        "id": 4,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 40,
+        "type_id": 1
+    },
+    {
+        "id": 5,
+        "slot": 1,
+        "generation_id": 1,
+        "pokemon_id": 81,
+        "type_id": 13
+    },
+    {
+        "id": 6,
+        "slot": 1,
+        "generation_id": 1,
+        "pokemon_id": 82,
+        "type_id": 13
+    },
+    {
+        "id": 7,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 122,
+        "type_id": 14
+    },
+    {
+        "id": 8,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 173,
+        "type_id": 1
+    },
+    {
+        "id": 9,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 174,
+        "type_id": 1
+    },
+    {
+        "id": 10,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 175,
+        "type_id": 1
+    },
+    {
+        "id": 11,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 176,
+        "type_id": 1
+    },
+    {
+        "id": 12,
+        "slot": 2,
+        "generation_id": 5,
+        "pokemon_id": 176,
+        "type_id": 3
+    },
+    {
+        "id": 13,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 183,
+        "type_id": 11
+    },
+    {
+        "id": 14,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 184,
+        "type_id": 11
+    },
+    {
+        "id": 15,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 209,
+        "type_id": 1
+    },
+    {
+        "id": 16,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 210,
+        "type_id": 1
+    },
+    {
+        "id": 17,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 280,
+        "type_id": 14
+    },
+    {
+        "id": 18,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 281,
+        "type_id": 14
+    },
+    {
+        "id": 19,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 282,
+        "type_id": 14
+    },
+    {
+        "id": 20,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 298,
+        "type_id": 1
+    },
+    {
+        "id": 21,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 303,
+        "type_id": 9
+    },
+    {
+        "id": 22,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 439,
+        "type_id": 14
+    },
+    {
+        "id": 23,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 468,
+        "type_id": 1
+    },
+    {
+        "id": 24,
+        "slot": 2,
+        "generation_id": 5,
+        "pokemon_id": 468,
+        "type_id": 3
+    },
+    {
+        "id": 25,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 546,
+        "type_id": 12
+    },
+    {
+        "id": 26,
+        "slot": 1,
+        "generation_id": 5,
+        "pokemon_id": 547,
+        "type_id": 12
+    },
+    {
+        "id": 27,
+        "slot": 1,
+        "generation_id": 4,
+        "pokemon_id": 10008,
+        "type_id": 13
+    },
+    {
+        "id": 28,
+        "slot": 2,
+        "generation_id": 4,
+        "pokemon_id": 10008,
+        "type_id": 8
+    },
+    {
+        "id": 29,
+        "slot": 1,
+        "generation_id": 4,
+        "pokemon_id": 10009,
+        "type_id": 13
+    },
+    {
+        "id": 30,
+        "slot": 2,
+        "generation_id": 4,
+        "pokemon_id": 10009,
+        "type_id": 8
+    },
+    {
+        "id": 31,
+        "slot": 1,
+        "generation_id": 4,
+        "pokemon_id": 10010,
+        "type_id": 13
+    },
+    {
+        "id": 32,
+        "slot": 2,
+        "generation_id": 4,
+        "pokemon_id": 10010,
+        "type_id": 8
+    },
+    {
+        "id": 33,
+        "slot": 1,
+        "generation_id": 4,
+        "pokemon_id": 10011,
+        "type_id": 13
+    },
+    {
+        "id": 34,
+        "slot": 2,
+        "generation_id": 4,
+        "pokemon_id": 10011,
+        "type_id": 8
+    },
+    {
+        "id": 35,
+        "slot": 1,
+        "generation_id": 4,
+        "pokemon_id": 10012,
+        "type_id": 13
+    },
+    {
+        "id": 36,
+        "slot": 2,
+        "generation_id": 4,
+        "pokemon_id": 10012,
+        "type_id": 8
+    }
+]

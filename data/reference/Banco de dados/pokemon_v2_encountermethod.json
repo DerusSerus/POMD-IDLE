@@ -1,0 +1,157 @@
+[
+    {
+        "id": 1,
+        "order": 1,
+        "name": "walk"
+    },
+    {
+        "id": 2,
+        "order": 10,
+        "name": "old-rod"
+    },
+    {
+        "id": 3,
+        "order": 11,
+        "name": "good-rod"
+    },
+    {
+        "id": 4,
+        "order": 12,
+        "name": "super-rod"
+    },
+    {
+        "id": 5,
+        "order": 14,
+        "name": "surf"
+    },
+    {
+        "id": 6,
+        "order": 16,
+        "name": "rock-smash"
+    },
+    {
+        "id": 7,
+        "order": 17,
+        "name": "headbutt"
+    },
+    {
+        "id": 8,
+        "order": 5,
+        "name": "dark-grass"
+    },
+    {
+        "id": 9,
+        "order": 2,
+        "name": "grass-spots"
+    },
+    {
+        "id": 10,
+        "order": 3,
+        "name": "cave-spots"
+    },
+    {
+        "id": 11,
+        "order": 4,
+        "name": "bridge-spots"
+    },
+    {
+        "id": 12,
+        "order": 13,
+        "name": "super-rod-spots"
+    },
+    {
+        "id": 13,
+        "order": 15,
+        "name": "surf-spots"
+    },
+    {
+        "id": 14,
+        "order": 6,
+        "name": "yellow-flowers"
+    },
+    {
+        "id": 15,
+        "order": 7,
+        "name": "purple-flowers"
+    },
+    {
+        "id": 16,
+        "order": 8,
+        "name": "red-flowers"
+    },
+    {
+        "id": 17,
+        "order": 9,
+        "name": "rough-terrain"
+    },
+    {
+        "id": 18,
+        "order": 18,
+        "name": "gift"
+    },
+    {
+        "id": 19,
+        "order": 19,
+        "name": "gift-egg"
+    },
+    {
+        "id": 20,
+        "order": 20,
+        "name": "only-one"
+    },
+    {
+        "id": 21,
+        "order": 21,
+        "name": "pokeflute"
+    },
+    {
+        "id": 22,
+        "order": 22,
+        "name": "headbutt-low"
+    },
+    {
+        "id": 23,
+        "order": 23,
+        "name": "headbutt-normal"
+    },
+    {
+        "id": 24,
+        "order": 24,
+        "name": "headbutt-high"
+    },
+    {
+        "id": 25,
+        "order": 25,
+        "name": "squirt-bottle"
+    },
+    {
+        "id": 26,
+        "order": 26,
+        "name": "wailmer-pail"
+    },
+    {
+        "id": 27,
+        "order": 27,
+        "name": "seaweed"
+    },
+    {
+        "id": 28,
+        "order": 28,
+        "name": "roaming-grass"
+    },
+    {
+        "id": 29,
+        "order": 29,
+        "name": "roaming-water"
+    },
+    {
+        "id": 30,
+        "order": 30,
+        "name": "devon-scope"
+    },
+    {
+        "id": 31,
+        "order": 31,
+        "name": "feebas-tile-fishing"
+    }
+]

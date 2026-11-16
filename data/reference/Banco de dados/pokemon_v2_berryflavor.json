@@ -1,0 +1,27 @@
+[
+    {
+        "id": 1,
+        "contest_type_id": 1,
+        "name": "spicy"
+    },
+    {
+        "id": 2,
+        "contest_type_id": 2,
+        "name": "dry"
+    },
+    {
+        "id": 3,
+        "contest_type_id": 3,
+        "name": "sweet"
+    },
+    {
+        "id": 4,
+        "contest_type_id": 4,
+        "name": "bitter"
+    },
+    {
+        "id": 5,
+        "contest_type_id": 5,
+        "name": "sour"
+    }
+]

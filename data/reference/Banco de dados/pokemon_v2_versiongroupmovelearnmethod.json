@@ -1,0 +1,467 @@
+[
+    {
+        "id": 1,
+        "move_learn_method_id": 1,
+        "version_group_id": 1
+    },
+    {
+        "id": 2,
+        "move_learn_method_id": 4,
+        "version_group_id": 1
+    },
+    {
+        "id": 3,
+        "move_learn_method_id": 5,
+        "version_group_id": 1
+    },
+    {
+        "id": 4,
+        "move_learn_method_id": 1,
+        "version_group_id": 2
+    },
+    {
+        "id": 5,
+        "move_learn_method_id": 4,
+        "version_group_id": 2
+    },
+    {
+        "id": 6,
+        "move_learn_method_id": 5,
+        "version_group_id": 2
+    },
+    {
+        "id": 7,
+        "move_learn_method_id": 1,
+        "version_group_id": 3
+    },
+    {
+        "id": 8,
+        "move_learn_method_id": 2,
+        "version_group_id": 3
+    },
+    {
+        "id": 9,
+        "move_learn_method_id": 4,
+        "version_group_id": 3
+    },
+    {
+        "id": 10,
+        "move_learn_method_id": 1,
+        "version_group_id": 4
+    },
+    {
+        "id": 11,
+        "move_learn_method_id": 2,
+        "version_group_id": 4
+    },
+    {
+        "id": 12,
+        "move_learn_method_id": 3,
+        "version_group_id": 4
+    },
+    {
+        "id": 13,
+        "move_learn_method_id": 4,
+        "version_group_id": 4
+    },
+    {
+        "id": 14,
+        "move_learn_method_id": 1,
+        "version_group_id": 5
+    },
+    {
+        "id": 15,
+        "move_learn_method_id": 2,
+        "version_group_id": 5
+    },
+    {
+        "id": 16,
+        "move_learn_method_id": 4,
+        "version_group_id": 5
+    },
+    {
+        "id": 17,
+        "move_learn_method_id": 1,
+        "version_group_id": 6
+    },
+    {
+        "id": 18,
+        "move_learn_method_id": 2,
+        "version_group_id": 6
+    },
+    {
+        "id": 19,
+        "move_learn_method_id": 3,
+        "version_group_id": 6
+    },
+    {
+        "id": 20,
+        "move_learn_method_id": 4,
+        "version_group_id": 6
+    },
+    {
+        "id": 21,
+        "move_learn_method_id": 6,
+        "version_group_id": 6
+    },
+    {
+        "id": 22,
+        "move_learn_method_id": 1,
+        "version_group_id": 7
+    },
+    {
+        "id": 23,
+        "move_learn_method_id": 2,
+        "version_group_id": 7
+    },
+    {
+        "id": 24,
+        "move_learn_method_id": 3,
+        "version_group_id": 7
+    },
+    {
+        "id": 25,
+        "move_learn_method_id": 4,
+        "version_group_id": 7
+    },
+    {
+        "id": 26,
+        "move_learn_method_id": 1,
+        "version_group_id": 8
+    },
+    {
+        "id": 27,
+        "move_learn_method_id": 2,
+        "version_group_id": 8
+    },
+    {
+        "id": 28,
+        "move_learn_method_id": 3,
+        "version_group_id": 8
+    },
+    {
+        "id": 29,
+        "move_learn_method_id": 4,
+        "version_group_id": 8
+    },
+    {
+        "id": 30,
+        "move_learn_method_id": 6,
+        "version_group_id": 8
+    },
+    {
+        "id": 31,
+        "move_learn_method_id": 1,
+        "version_group_id": 9
+    },
+    {
+        "id": 32,
+        "move_learn_method_id": 2,
+        "version_group_id": 9
+    },
+    {
+        "id": 33,
+        "move_learn_method_id": 3,
+        "version_group_id": 9
+    },
+    {
+        "id": 34,
+        "move_learn_method_id": 4,
+        "version_group_id": 9
+    },
+    {
+        "id": 35,
+        "move_learn_method_id": 6,
+        "version_group_id": 9
+    },
+    {
+        "id": 36,
+        "move_learn_method_id": 10,
+        "version_group_id": 9
+    },
+    {
+        "id": 37,
+        "move_learn_method_id": 1,
+        "version_group_id": 10
+    },
+    {
+        "id": 38,
+        "move_learn_method_id": 2,
+        "version_group_id": 10
+    },
+    {
+        "id": 39,
+        "move_learn_method_id": 3,
+        "version_group_id": 10
+    },
+    {
+        "id": 40,
+        "move_learn_method_id": 4,
+        "version_group_id": 10
+    },
+    {
+        "id": 41,
+        "move_learn_method_id": 6,
+        "version_group_id": 10
+    },
+    {
+        "id": 42,
+        "move_learn_method_id": 10,
+        "version_group_id": 10
+    },
+    {
+        "id": 43,
+        "move_learn_method_id": 1,
+        "version_group_id": 11
+    },
+    {
+        "id": 44,
+        "move_learn_method_id": 2,
+        "version_group_id": 11
+    },
+    {
+        "id": 45,
+        "move_learn_method_id": 3,
+        "version_group_id": 11
+    },
+    {
+        "id": 46,
+        "move_learn_method_id": 4,
+        "version_group_id": 11
+    },
+    {
+        "id": 47,
+        "move_learn_method_id": 6,
+        "version_group_id": 11
+    },
+    {
+        "id": 48,
+        "move_learn_method_id": 10,
+        "version_group_id": 11
+    },
+    {
+        "id": 49,
+        "move_learn_method_id": 1,
+        "version_group_id": 12
+    },
+    {
+        "id": 50,
+        "move_learn_method_id": 4,
+        "version_group_id": 12
+    },
+    {
+        "id": 51,
+        "move_learn_method_id": 1,
+        "version_group_id": 13
+    },
+    {
+        "id": 52,
+        "move_learn_method_id": 3,
+        "version_group_id": 13
+    },
+    {
+        "id": 53,
+        "move_learn_method_id": 4,
+        "version_group_id": 13
+    },
+    {
+        "id": 54,
+        "move_learn_method_id": 1,
+        "version_group_id": 14
+    },
+    {
+        "id": 55,
+        "move_learn_method_id": 2,
+        "version_group_id": 14
+    },
+    {
+        "id": 56,
+        "move_learn_method_id": 3,
+        "version_group_id": 14
+    },
+    {
+        "id": 57,
+        "move_learn_method_id": 4,
+        "version_group_id": 14
+    },
+    {
+        "id": 58,
+        "move_learn_method_id": 6,
+        "version_group_id": 14
+    },
+    {
+        "id": 59,
+        "move_learn_method_id": 10,
+        "version_group_id": 14
+    },
+    {
+        "id": 60,
+        "move_learn_method_id": 1,
+        "version_group_id": 15
+    },
+    {
+        "id": 61,
+        "move_learn_method_id": 2,
+        "version_group_id": 15
+    },
+    {
+        "id": 62,
+        "move_learn_method_id": 3,
+        "version_group_id": 15
+    },
+    {
+        "id": 63,
+        "move_learn_method_id": 4,
+        "version_group_id": 15
+    },
+    {
+        "id": 64,
+        "move_learn_method_id": 6,
+        "version_group_id": 15
+    },
+    {
+        "id": 65,
+        "move_learn_method_id": 10,
+        "version_group_id": 15
+    },
+    {
+        "id": 66,
+        "move_learn_method_id": 1,
+        "version_group_id": 16
+    },
+    {
+        "id": 67,
+        "move_learn_method_id": 2,
+        "version_group_id": 16
+    },
+    {
+        "id": 68,
+        "move_learn_method_id": 3,
+        "version_group_id": 16
+    },
+    {
+        "id": 69,
+        "move_learn_method_id": 4,
+        "version_group_id": 16
+    },
+    {
+        "id": 70,
+        "move_learn_method_id": 6,
+        "version_group_id": 16
+    },
+    {
+        "id": 71,
+        "move_learn_method_id": 10,
+        "version_group_id": 16
+    },
+    {
+        "id": 72,
+        "move_learn_method_id": 1,
+        "version_group_id": 17
+    },
+    {
+        "id": 73,
+        "move_learn_method_id": 2,
+        "version_group_id": 17
+    },
+    {
+        "id": 74,
+        "move_learn_method_id": 3,
+        "version_group_id": 17
+    },
+    {
+        "id": 75,
+        "move_learn_method_id": 4,
+        "version_group_id": 17
+    },
+    {
+        "id": 76,
+        "move_learn_method_id": 6,
+        "version_group_id": 17
+    },
+    {
+        "id": 77,
+        "move_learn_method_id": 10,
+        "version_group_id": 17
+    },
+    {
+        "id": 78,
+        "move_learn_method_id": 11,
+        "version_group_id": 17
+    },
+    {
+        "id": 79,
+        "move_learn_method_id": 1,
+        "version_group_id": 18
+    },
+    {
+        "id": 80,
+        "move_learn_method_id": 2,
+        "version_group_id": 18
+    },
+    {
+        "id": 81,
+        "move_learn_method_id": 3,
+        "version_group_id": 18
+    },
+    {
+        "id": 82,
+        "move_learn_method_id": 4,
+        "version_group_id": 18
+    },
+    {
+        "id": 83,
+        "move_learn_method_id": 6,
+        "version_group_id": 18
+    },
+    {
+        "id": 84,
+        "move_learn_method_id": 10,
+        "version_group_id": 18
+    },
+    {
+        "id": 85,
+        "move_learn_method_id": 11,
+        "version_group_id": 18
+    },
+    {
+        "id": 86,
+        "move_learn_method_id": 1,
+        "version_group_id": 19
+    },
+    {
+        "id": 87,
+        "move_learn_method_id": 3,
+        "version_group_id": 19
+    },
+    {
+        "id": 88,
+        "move_learn_method_id": 4,
+        "version_group_id": 19
+    },
+    {
+        "id": 89,
+        "move_learn_method_id": 1,
+        "version_group_id": 20
+    },
+    {
+        "id": 90,
+        "move_learn_method_id": 2,
+        "version_group_id": 20
+    },
+    {
+        "id": 91,
+        "move_learn_method_id": 3,
+        "version_group_id": 20
+    },
+    {
+        "id": 92,
+        "move_learn_method_id": 4,
+        "version_group_id": 20
+    },
+    {
+        "id": 93,
+        "move_learn_method_id": 10,
+        "version_group_id": 20
+    }
+]

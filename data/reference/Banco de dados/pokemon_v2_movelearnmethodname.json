@@ -1,0 +1,158 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "move_learn_method_id": 1,
+        "name": "Montée de niveau"
+    },
+    {
+        "id": 2,
+        "language_id": 6,
+        "move_learn_method_id": 1,
+        "name": "Level up"
+    },
+    {
+        "id": 3,
+        "language_id": 7,
+        "move_learn_method_id": 1,
+        "name": "Nivel"
+    },
+    {
+        "id": 4,
+        "language_id": 9,
+        "move_learn_method_id": 1,
+        "name": "Level up"
+    },
+    {
+        "id": 5,
+        "language_id": 5,
+        "move_learn_method_id": 2,
+        "name": "Œuf"
+    },
+    {
+        "id": 6,
+        "language_id": 6,
+        "move_learn_method_id": 2,
+        "name": "Ei"
+    },
+    {
+        "id": 7,
+        "language_id": 7,
+        "move_learn_method_id": 2,
+        "name": "Huevo"
+    },
+    {
+        "id": 8,
+        "language_id": 9,
+        "move_learn_method_id": 2,
+        "name": "Egg"
+    },
+    {
+        "id": 9,
+        "language_id": 5,
+        "move_learn_method_id": 3,
+        "name": "Enseigné"
+    },
+    {
+        "id": 10,
+        "language_id": 6,
+        "move_learn_method_id": 3,
+        "name": "Tutor"
+    },
+    {
+        "id": 11,
+        "language_id": 7,
+        "move_learn_method_id": 3,
+        "name": "Tutor"
+    },
+    {
+        "id": 12,
+        "language_id": 9,
+        "move_learn_method_id": 3,
+        "name": "Tutor"
+    },
+    {
+        "id": 13,
+        "language_id": 5,
+        "move_learn_method_id": 4,
+        "name": "Capsule"
+    },
+    {
+        "id": 14,
+        "language_id": 6,
+        "move_learn_method_id": 4,
+        "name": "Maschine"
+    },
+    {
+        "id": 15,
+        "language_id": 7,
+        "move_learn_method_id": 4,
+        "name": "Máquina"
+    },
+    {
+        "id": 16,
+        "language_id": 9,
+        "move_learn_method_id": 4,
+        "name": "Machine"
+    },
+    {
+        "id": 17,
+        "language_id": 6,
+        "move_learn_method_id": 5,
+        "name": "Stadium: Surfendes Pikachu"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "move_learn_method_id": 5,
+        "name": "Stadium: Surfing Pikachu"
+    },
+    {
+        "id": 19,
+        "language_id": 6,
+        "move_learn_method_id": 6,
+        "name": "Volttackle Pichu"
+    },
+    {
+        "id": 20,
+        "language_id": 9,
+        "move_learn_method_id": 6,
+        "name": "Volt Tackle Pichu"
+    },
+    {
+        "id": 21,
+        "language_id": 9,
+        "move_learn_method_id": 7,
+        "name": "Colosseum: Purification"
+    },
+    {
+        "id": 22,
+        "language_id": 9,
+        "move_learn_method_id": 8,
+        "name": "XD: Shadow"
+    },
+    {
+        "id": 23,
+        "language_id": 9,
+        "move_learn_method_id": 9,
+        "name": "XD: Purification"
+    },
+    {
+        "id": 24,
+        "language_id": 6,
+        "move_learn_method_id": 10,
+        "name": "Rotom Formen"
+    },
+    {
+        "id": 25,
+        "language_id": 9,
+        "move_learn_method_id": 10,
+        "name": "Form Change"
+    },
+    {
+        "id": 26,
+        "language_id": 9,
+        "move_learn_method_id": 11,
+        "name": "Zygarde Cube"
+    }
+]

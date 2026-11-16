@@ -1,0 +1,15 @@
+## [Não Lançado] - 2026-11-14
+
+### Corrigido (2026-11-14) — Sincronização de impacto e explosão em habilidades de arremesso (ThrowAction)
+
+- **`src/effects/effectManager.js`**:
+  - `playSkillVfx`: agora aceita a opção `pularExplosao: true`. Quando ativada, a execução da explosão (som, partículas, área) não ocorre no instante do lançamento da habilidade.
+  - `_dispararExplosaoSkill`: corrigido para suportar o campo `explosion.anim` (emissor de impacto direto do projétil, como `Blast_Seed` no Egg Bomb), instanciando a partícula diretamente nas coordenadas do alvo no momento do impacto.
+  - `playSkillExplosao(idSkill, alvo, atacante)`: novo método público exposto no motor de efeitos para disparar a explosão completa no momento exato em que o objeto arremessado toca o chão ou atinge o alvo.
+- **`src/combat/SkillLogic.js`**:
+  - `_prepararArremessoPendente`: adicionado o parâmetro `dispararExplosaoNoImpacto = false`. No callback `onLanding` de `dispararArremesso`, quando habilitado, chama `window.effectManager.playSkillExplosao` logo após `atacante._aplicarDanoPendente()`.
+  - `_executarFinalDeGolpe`: quando `hitboxType === 'ThrowAction'`, define automaticamente `opcoesVfx.pularExplosao = true` e passa `dispararExplosaoNoImpacto = true` para `_prepararArremessoPendente`.
+  - Tratamento idêntico estendido para os ramos de ThrowAction sem alvo e ThrowAction de status (categoria 3).
+- **`src/entities/entidades.js`**:
+  - Em `atualizarEAnimar`: a checagem de avanço de frames do atacante (`hitFrame` e conclusão da animação) foi protegida para ignorar golpes com `hitboxType === 'ThrowAction'`. O atacante gira o corpo (pose Rotate) livremente, enquanto o dano e a explosão aguardam rigorosamente o callback `onLanding` do projétil no alvo.
+- **Cache-busting**: scripts em `jogo.html` (`SkillLogic.js`, `effectManager.js`, `entidades.js`) atualizados para `v=20261114_throw_explosao`.

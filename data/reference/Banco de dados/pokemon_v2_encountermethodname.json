@@ -1,0 +1,476 @@
+[
+    {
+        "id": 1,
+        "encounter_method_id": 1,
+        "language_id": 6,
+        "name": "Im hohen Gras oder in einer Höhle laufen"
+    },
+    {
+        "id": 2,
+        "encounter_method_id": 1,
+        "language_id": 9,
+        "name": "Walking in tall grass or a cave"
+    },
+    {
+        "id": 3,
+        "encounter_method_id": 1,
+        "language_id": 5,
+        "name": "En marchant dans les herbes hautes ou une grotte"
+    },
+    {
+        "id": 4,
+        "encounter_method_id": 2,
+        "language_id": 6,
+        "name": "Mit einer normalen Angel angeln"
+    },
+    {
+        "id": 5,
+        "encounter_method_id": 2,
+        "language_id": 9,
+        "name": "Fishing with an Old Rod"
+    },
+    {
+        "id": 6,
+        "encounter_method_id": 2,
+        "language_id": 5,
+        "name": "En pêchant avec une Canne"
+    },
+    {
+        "id": 7,
+        "encounter_method_id": 3,
+        "language_id": 6,
+        "name": "Mit einer Profiangel angeln"
+    },
+    {
+        "id": 8,
+        "encounter_method_id": 3,
+        "language_id": 9,
+        "name": "Fishing with a Good Rod"
+    },
+    {
+        "id": 9,
+        "encounter_method_id": 3,
+        "language_id": 5,
+        "name": "En pêchant avec une Super Canne"
+    },
+    {
+        "id": 10,
+        "encounter_method_id": 4,
+        "language_id": 6,
+        "name": "Mit einer Superangel angeln"
+    },
+    {
+        "id": 11,
+        "encounter_method_id": 4,
+        "language_id": 9,
+        "name": "Fishing with a Super Rod"
+    },
+    {
+        "id": 12,
+        "encounter_method_id": 4,
+        "language_id": 5,
+        "name": "En pêchant avec une Méga Canne"
+    },
+    {
+        "id": 13,
+        "encounter_method_id": 5,
+        "language_id": 6,
+        "name": "Surfen"
+    },
+    {
+        "id": 14,
+        "encounter_method_id": 5,
+        "language_id": 9,
+        "name": "Surfing"
+    },
+    {
+        "id": 15,
+        "encounter_method_id": 5,
+        "language_id": 5,
+        "name": "En surfant"
+    },
+    {
+        "id": 16,
+        "encounter_method_id": 6,
+        "language_id": 6,
+        "name": "Steine zertrümmern"
+    },
+    {
+        "id": 17,
+        "encounter_method_id": 6,
+        "language_id": 9,
+        "name": "Smashing rocks"
+    },
+    {
+        "id": 18,
+        "encounter_method_id": 6,
+        "language_id": 5,
+        "name": "En brisant des rochers"
+    },
+    {
+        "id": 19,
+        "encounter_method_id": 7,
+        "language_id": 6,
+        "name": "Bäumen Kopfnüsse geben"
+    },
+    {
+        "id": 20,
+        "encounter_method_id": 7,
+        "language_id": 9,
+        "name": "Headbutting trees"
+    },
+    {
+        "id": 21,
+        "encounter_method_id": 7,
+        "language_id": 5,
+        "name": "En utilisant Coup d’Boule sur un arbre"
+    },
+    {
+        "id": 22,
+        "encounter_method_id": 8,
+        "language_id": 6,
+        "name": "Im dunklen Gras laufen"
+    },
+    {
+        "id": 23,
+        "encounter_method_id": 8,
+        "language_id": 9,
+        "name": "Walking in dark grass"
+    },
+    {
+        "id": 24,
+        "encounter_method_id": 8,
+        "language_id": 5,
+        "name": "En marchant dans les herbes sombres"
+    },
+    {
+        "id": 25,
+        "encounter_method_id": 9,
+        "language_id": 6,
+        "name": "Im raschelndem Gras laufen"
+    },
+    {
+        "id": 26,
+        "encounter_method_id": 9,
+        "language_id": 9,
+        "name": "Walking in rustling grass"
+    },
+    {
+        "id": 27,
+        "encounter_method_id": 9,
+        "language_id": 5,
+        "name": "En marchant dans les herbes mouvantes"
+    },
+    {
+        "id": 28,
+        "encounter_method_id": 10,
+        "language_id": 6,
+        "name": "In Staubwolken laufen"
+    },
+    {
+        "id": 29,
+        "encounter_method_id": 10,
+        "language_id": 9,
+        "name": "Walking in dust clouds"
+    },
+    {
+        "id": 30,
+        "encounter_method_id": 10,
+        "language_id": 5,
+        "name": "En marchant dans un nuage de poussière"
+    },
+    {
+        "id": 31,
+        "encounter_method_id": 11,
+        "language_id": 6,
+        "name": "Im Schatten einer Brücke laufen"
+    },
+    {
+        "id": 32,
+        "encounter_method_id": 11,
+        "language_id": 9,
+        "name": "Walking in bridge shadows"
+    },
+    {
+        "id": 33,
+        "encounter_method_id": 11,
+        "language_id": 5,
+        "name": "En marchant à l’ombre d’un pont"
+    },
+    {
+        "id": 34,
+        "encounter_method_id": 12,
+        "language_id": 6,
+        "name": "An dunklen stellen angeln"
+    },
+    {
+        "id": 35,
+        "encounter_method_id": 12,
+        "language_id": 9,
+        "name": "Fishing in dark spots"
+    },
+    {
+        "id": 36,
+        "encounter_method_id": 12,
+        "language_id": 5,
+        "name": "En pêchant dans les endroits sombres"
+    },
+    {
+        "id": 37,
+        "encounter_method_id": 13,
+        "language_id": 6,
+        "name": "An dunklen stellen surfen"
+    },
+    {
+        "id": 38,
+        "encounter_method_id": 13,
+        "language_id": 9,
+        "name": "Surfing in dark spots"
+    },
+    {
+        "id": 39,
+        "encounter_method_id": 13,
+        "language_id": 5,
+        "name": "En surfant sur les endroits sombres"
+    },
+    {
+        "id": 40,
+        "encounter_method_id": 14,
+        "language_id": 6,
+        "name": "In gelben Blumenfeldern laufen"
+    },
+    {
+        "id": 41,
+        "encounter_method_id": 14,
+        "language_id": 9,
+        "name": "Walking in yellow flowers"
+    },
+    {
+        "id": 42,
+        "encounter_method_id": 14,
+        "language_id": 5,
+        "name": "En marchant dans les fleurs jaunes"
+    },
+    {
+        "id": 43,
+        "encounter_method_id": 15,
+        "language_id": 6,
+        "name": "In violetten Blumenfeldern laufen"
+    },
+    {
+        "id": 44,
+        "encounter_method_id": 15,
+        "language_id": 9,
+        "name": "Walking in purple flowers"
+    },
+    {
+        "id": 45,
+        "encounter_method_id": 15,
+        "language_id": 5,
+        "name": "En marchant dans les fleurs violettes"
+    },
+    {
+        "id": 46,
+        "encounter_method_id": 16,
+        "language_id": 6,
+        "name": "In roten Blumenfeldern laufen"
+    },
+    {
+        "id": 47,
+        "encounter_method_id": 16,
+        "language_id": 9,
+        "name": "Walking in red flowers"
+    },
+    {
+        "id": 48,
+        "encounter_method_id": 16,
+        "language_id": 5,
+        "name": "En marchant dans les fleurs rouges"
+    },
+    {
+        "id": 49,
+        "encounter_method_id": 17,
+        "language_id": 6,
+        "name": "Auf unwegsamen Gelände laufen"
+    },
+    {
+        "id": 50,
+        "encounter_method_id": 17,
+        "language_id": 9,
+        "name": "Walking on rough terrain"
+    },
+    {
+        "id": 51,
+        "encounter_method_id": 17,
+        "language_id": 5,
+        "name": "En marchant sur un terrain accidenté"
+    },
+    {
+        "id": 52,
+        "encounter_method_id": 18,
+        "language_id": 9,
+        "name": "Receive as a gift"
+    },
+    {
+        "id": 53,
+        "encounter_method_id": 18,
+        "language_id": 5,
+        "name": "Reçu en cadeau"
+    },
+    {
+        "id": 54,
+        "encounter_method_id": 19,
+        "language_id": 9,
+        "name": "Receive egg as a gift"
+    },
+    {
+        "id": 55,
+        "encounter_method_id": 19,
+        "language_id": 5,
+        "name": "Œuf reçu en cadeau"
+    },
+    {
+        "id": 56,
+        "encounter_method_id": 20,
+        "language_id": 9,
+        "name": "Static encounter, only one chance"
+    },
+    {
+        "id": 57,
+        "encounter_method_id": 20,
+        "language_id": 5,
+        "name": "Rencontre statique, chance unique"
+    },
+    {
+        "id": 58,
+        "encounter_method_id": 21,
+        "language_id": 9,
+        "name": "Playing Pokéflute"
+    },
+    {
+        "id": 59,
+        "encounter_method_id": 21,
+        "language_id": 5,
+        "name": "En jouant de la Pokéflûte"
+    },
+    {
+        "id": 60,
+        "encounter_method_id": 22,
+        "language_id": 9,
+        "name": "Headbutting a low encounter rate tree"
+    },
+    {
+        "id": 61,
+        "encounter_method_id": 22,
+        "language_id": 5,
+        "name": "En utilisant Coup d’Boule sur un arbre à taux bas"
+    },
+    {
+        "id": 62,
+        "encounter_method_id": 23,
+        "language_id": 9,
+        "name": "Headbutting a normal encounter rate tree"
+    },
+    {
+        "id": 63,
+        "encounter_method_id": 22,
+        "language_id": 5,
+        "name": "En utilisant Coup d’Boule sur un arbre à taux normal"
+    },
+    {
+        "id": 64,
+        "encounter_method_id": 24,
+        "language_id": 9,
+        "name": "Headbutting a high encounter rate tree"
+    },
+    {
+        "id": 65,
+        "encounter_method_id": 22,
+        "language_id": 5,
+        "name": "En utilisant Coup d’Boule sur un arbre à taux élevé"
+    },
+    {
+        "id": 66,
+        "encounter_method_id": 25,
+        "language_id": 9,
+        "name": "Using the Squirt Bottle on a Sudowoodo"
+    },
+    {
+        "id": 67,
+        "encounter_method_id": 25,
+        "language_id": 5,
+        "name": "En utilisant la Carapuce à O sur Simularbre"
+    },
+    {
+        "id": 68,
+        "encounter_method_id": 26,
+        "language_id": 9,
+        "name": "Using the Wailmer Pail on a Sudowoodo"
+    },
+    {
+        "id": 69,
+        "encounter_method_id": 26,
+        "language_id": 5,
+        "name": "En utilisant le Seau Wailmer / Wailmerrosoir sur Simularbre"
+    },
+    {
+        "id": 70,
+        "encounter_method_id": 27,
+        "language_id": 9,
+        "name": "Diving on seaweed"
+    },
+    {
+        "id": 71,
+        "encounter_method_id": 27,
+        "language_id": 5,
+        "name": "En plongeant dans les algues"
+    },
+    {
+        "id": 72,
+        "encounter_method_id": 28,
+        "language_id": 9,
+        "name": "On any overworld patch of grass"
+    },
+    {
+        "id": 73,
+        "encounter_method_id": 28,
+        "language_id": 5,
+        "name": "Dans les herbes"
+    },
+    {
+        "id": 74,
+        "encounter_method_id": 29,
+        "language_id": 9,
+        "name": "On any overworld water tile"
+    },
+    {
+        "id": 75,
+        "encounter_method_id": 29,
+        "language_id": 5,
+        "name": "Sur l’eau"
+    },
+    {
+        "id": 76,
+        "encounter_method_id": 30,
+        "language_id": 9,
+        "name": "Using Devon Scope"
+    },
+    {
+        "id": 77,
+        "encounter_method_id": 30,
+        "language_id": 5,
+        "name": "En utilisant le Devon Scope"
+    },
+    {
+        "id": 78,
+        "encounter_method_id": 31,
+        "language_id": 9,
+        "name": "Fishing in a Feebas Tile"
+    },
+    {
+        "id": 79,
+        "encounter_method_id": 31,
+        "language_id": 5,
+        "name": "En pêchant sur une tuile à Barpau"
+    }
+]

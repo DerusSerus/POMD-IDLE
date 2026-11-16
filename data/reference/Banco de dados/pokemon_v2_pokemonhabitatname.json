@@ -1,0 +1,164 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "pokemon_habitat_id": 1,
+        "name": "grottes"
+    },
+    {
+        "id": 2,
+        "language_id": 7,
+        "pokemon_habitat_id": 1,
+        "name": "caverna"
+    },
+    {
+        "id": 3,
+        "language_id": 9,
+        "pokemon_habitat_id": 1,
+        "name": "cave"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "pokemon_habitat_id": 2,
+        "name": "forêts"
+    },
+    {
+        "id": 5,
+        "language_id": 7,
+        "pokemon_habitat_id": 2,
+        "name": "bosque"
+    },
+    {
+        "id": 6,
+        "language_id": 9,
+        "pokemon_habitat_id": 2,
+        "name": "forest"
+    },
+    {
+        "id": 7,
+        "language_id": 5,
+        "pokemon_habitat_id": 3,
+        "name": "champs"
+    },
+    {
+        "id": 8,
+        "language_id": 7,
+        "pokemon_habitat_id": 3,
+        "name": "pradera"
+    },
+    {
+        "id": 9,
+        "language_id": 9,
+        "pokemon_habitat_id": 3,
+        "name": "grassland"
+    },
+    {
+        "id": 10,
+        "language_id": 5,
+        "pokemon_habitat_id": 4,
+        "name": "montagnes"
+    },
+    {
+        "id": 11,
+        "language_id": 7,
+        "pokemon_habitat_id": 4,
+        "name": "montaña"
+    },
+    {
+        "id": 12,
+        "language_id": 9,
+        "pokemon_habitat_id": 4,
+        "name": "mountain"
+    },
+    {
+        "id": 13,
+        "language_id": 5,
+        "pokemon_habitat_id": 5,
+        "name": "rares"
+    },
+    {
+        "id": 14,
+        "language_id": 7,
+        "pokemon_habitat_id": 5,
+        "name": "raro"
+    },
+    {
+        "id": 15,
+        "language_id": 9,
+        "pokemon_habitat_id": 5,
+        "name": "rare"
+    },
+    {
+        "id": 16,
+        "language_id": 5,
+        "pokemon_habitat_id": 6,
+        "name": "milieux hostiles"
+    },
+    {
+        "id": 17,
+        "language_id": 7,
+        "pokemon_habitat_id": 6,
+        "name": "campo"
+    },
+    {
+        "id": 18,
+        "language_id": 9,
+        "pokemon_habitat_id": 6,
+        "name": "rough terrain"
+    },
+    {
+        "id": 19,
+        "language_id": 5,
+        "pokemon_habitat_id": 7,
+        "name": "mers"
+    },
+    {
+        "id": 20,
+        "language_id": 7,
+        "pokemon_habitat_id": 7,
+        "name": "mar"
+    },
+    {
+        "id": 21,
+        "language_id": 9,
+        "pokemon_habitat_id": 7,
+        "name": "sea"
+    },
+    {
+        "id": 22,
+        "language_id": 5,
+        "pokemon_habitat_id": 8,
+        "name": "urbains"
+    },
+    {
+        "id": 23,
+        "language_id": 7,
+        "pokemon_habitat_id": 8,
+        "name": "ciudad"
+    },
+    {
+        "id": 24,
+        "language_id": 9,
+        "pokemon_habitat_id": 8,
+        "name": "urban"
+    },
+    {
+        "id": 25,
+        "language_id": 5,
+        "pokemon_habitat_id": 9,
+        "name": "marécages"
+    },
+    {
+        "id": 26,
+        "language_id": 7,
+        "pokemon_habitat_id": 9,
+        "name": "agua salada"
+    },
+    {
+        "id": 27,
+        "language_id": 9,
+        "pokemon_habitat_id": 9,
+        "name": "water's edge"
+    }
+]

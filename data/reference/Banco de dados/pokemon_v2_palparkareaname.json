@@ -1,0 +1,92 @@
+[
+    {
+        "id": 1,
+        "language_id": 5,
+        "pal_park_area_id": 1,
+        "name": "Forêt"
+    },
+    {
+        "id": 2,
+        "language_id": 7,
+        "pal_park_area_id": 1,
+        "name": "Bosque"
+    },
+    {
+        "id": 3,
+        "language_id": 9,
+        "pal_park_area_id": 1,
+        "name": "Forest"
+    },
+    {
+        "id": 4,
+        "language_id": 5,
+        "pal_park_area_id": 2,
+        "name": "Plaine"
+    },
+    {
+        "id": 5,
+        "language_id": 7,
+        "pal_park_area_id": 2,
+        "name": "Campo"
+    },
+    {
+        "id": 6,
+        "language_id": 9,
+        "pal_park_area_id": 2,
+        "name": "Field"
+    },
+    {
+        "id": 7,
+        "language_id": 5,
+        "pal_park_area_id": 3,
+        "name": "Montagne"
+    },
+    {
+        "id": 8,
+        "language_id": 7,
+        "pal_park_area_id": 3,
+        "name": "Montaña"
+    },
+    {
+        "id": 9,
+        "language_id": 9,
+        "pal_park_area_id": 3,
+        "name": "Mountain"
+    },
+    {
+        "id": 10,
+        "language_id": 5,
+        "pal_park_area_id": 4,
+        "name": "Étang"
+    },
+    {
+        "id": 11,
+        "language_id": 7,
+        "pal_park_area_id": 4,
+        "name": "Estanque"
+    },
+    {
+        "id": 12,
+        "language_id": 9,
+        "pal_park_area_id": 4,
+        "name": "Pond"
+    },
+    {
+        "id": 13,
+        "language_id": 5,
+        "pal_park_area_id": 5,
+        "name": "Mer"
+    },
+    {
+        "id": 14,
+        "language_id": 7,
+        "pal_park_area_id": 5,
+        "name": "Mar"
+    },
+    {
+        "id": 15,
+        "language_id": 9,
+        "pal_park_area_id": 5,
+        "name": "Sea"
+    }
+]
