@@ -210,6 +210,8 @@ class Personagem {
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
         this.registrarDanoRecebido(aplicado);
         this._setHP(this, this._hpAtualDe(this) - aplicado);
+        // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
+        try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
         // Número flutuante de dano sobre a cabeça (vermelho)
         try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado), '#ff5252'); } catch (_) {}
         if (this._hpAtualDe(this) <= 0) this.morrer();
@@ -474,23 +476,47 @@ class Personagem {
     }
 
     definirAnimacaoParaGolpe(actionType, opcoes = {}) {
-        // PMDO CharAnimFrameType (ActionType) -> Action name
+        // PMDO CharAnimFrameType (ActionType) -> Action name, canônico GFXParams.xml
         const at = Number(actionType);
-        let nome = 'Attack';
-        if (at === 0) nome = 'Idle';
-        else if (at === 5 || at === 8) nome = 'Attack';
-        else if (at === 6) nome = 'Charge';
-        else if (at === 7 || at === 9 || at === 10 || at === 11 || at === 12) nome = 'Strike';
-        else if (at === 17 || at === 18) nome = 'Shoot';
-        else if (at === 41) nome = 'Sleep';
-        else if (at === 33) nome = 'Hop';
-        else if (at === 38) nome = 'Swing';
-        else if (at === 39) nome = 'Rotate';
-        else if (at === 15 || at === 16) nome = 'Shake';
-        else if (at === 34 || at === 35) nome = 'Throw';
-        else if (at === 46) nome = 'Ret';
-        else if (at === 47) nome = 'Die';
-        return this._setCurrentAction(nome, opcoes);
+        const m = {
+            0: 'Idle', 1: 'Idle', 2: 'Walk', 3: 'Sleep', 4: 'Hurt',
+            5: 'Attack', 6: 'Charge', 7: 'Shoot', 8: 'Strike',
+            9: 'Chop', 10: 'Scratch', 11: 'Punch', 12: 'Slap', 13: 'Slice',
+            14: 'Scratch', 15: 'MultiStrike', 16: 'Uppercut',
+            17: 'Ricochet', 18: 'Bite', 19: 'Shake', 20: 'Jab', 21: 'Kick',
+            22: 'Lick', 23: 'Slam', 24: 'Stomp', 25: 'Appeal', 26: 'Dance',
+            27: 'Twirl', 28: 'TailWhip', 29: 'Sing', 30: 'Sound', 31: 'Rumble',
+            32: 'FlapAround', 33: 'Gas', 34: 'Shock', 35: 'Emit', 36: 'SpAttack',
+            37: 'Withdraw', 38: 'RearUp', 39: 'Swell', 40: 'Swing', 41: 'Double',
+            42: 'Rotate', 43: 'Hop', 44: 'Hover', 45: 'QuickStrike', 46: 'EventSleep',
+            47: 'Wake', 48: 'Eat', 49: 'Tumble', 50: 'Pose', 51: 'Pull',
+            52: 'Pain', 53: 'Float', 54: 'DeepBreath', 55: 'Nod', 56: 'Sit',
+            57: 'LookUp', 58: 'Sink', 59: 'Trip', 60: 'Laying', 61: 'LeapForth',
+            62: 'Head', 63: 'Cringe', 64: 'LostBalance', 65: 'TumbleBack', 66: 'HitGround',
+            67: 'Faint', 68: 'Fainted', 69: 'StandingUp', 70: 'DigIn', 71: 'DigOut',
+            72: 'Wiggle', 73: 'Yawn', 74: 'RaiseArms', 75: 'CarefulWalk', 76: 'Injured',
+            77: 'Jump', 78: 'Roar', 79: 'Wave', 80: 'Cry', 81: 'Bow'
+        };
+        let nome = m[at] || 'Attack';
+        // Fallback canônico: se a pose não existe no sprite, usa a cadeia de Fallbacks do GFXParams
+        const fallback = {
+            'Strike': 'Attack', 'Chop': 'Strike', 'Scratch': 'Strike', 'Punch': 'Strike',
+            'Slap': 'Strike', 'Slice': 'Scratch', 'MultiStrike': 'Strike', 'Uppercut': 'Punch',
+            'Ricochet': 'Attack', 'Bite': 'Attack', 'QuickStrike': 'Attack',
+            'Dance': 'Shake', 'Twirl': 'Rotate', 'TailWhip': 'Rotate', 'Sing': 'Shoot',
+            'Sound': 'Shoot', 'Rumble': 'Charge', 'FlapAround': 'Hover', 'Gas': 'Shoot',
+            'Shock': 'Emit', 'Emit': 'Shake', 'SpAttack': 'Shoot', 'Withdraw': 'Charge',
+            'RearUp': 'Charge', 'Swell': 'Charge', 'Hover': 'Charge',
+            'Appeal': 'Dance', 'Yawn': 'Sleep', 'Laying': 'Sleep', 'Faint': 'HitGround', 'Fainted': 'Faint'
+        };
+        let nomeAtual = nome;
+        let seg = 0;
+        while (nomeAtual && !this.animationSheets[nomeAtual] && fallback[nomeAtual] && seg < 8) {
+            nomeAtual = fallback[nomeAtual];
+            seg++;
+        }
+        if (!this.animationSheets[nomeAtual]) nomeAtual = this.animationSheets['Idle'] ? 'Idle' : 'Attack';
+        return this._setCurrentAction(nomeAtual, opcoes);
     }
 
     // _nomeAnimacaoParaTipoGolpe (compatibilidade)

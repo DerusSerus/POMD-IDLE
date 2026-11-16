@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Fase 5 (onda 10) foco de combate: hit pose, poses canônicas e Dig
+- **`src/entities/entidades.js`** (`Personagem.receberDano`): o alvo agora troca para a pose Hurt (`CharAnimHurt`) ao receber dano (HitCharAction canônico) e volta para Idle sozinho — inimigos mostram Hurt→Idle ao serem atingidos (antes calado, só o líder tinha essa pose via player.js).
+- **`src/entities/entidades.js`** (`definirAnimacaoParaGolpe`): mapa canônico completo GFXParams (114 ações: Attack/Strike/Shoot/Hop/DigIn/DigOut/Faint...) com cadeia de fallback (`Strike→Attack`, `Chop→Strike`, `Dance→Shake`...) respeitando os Fallbacks do GFXParams; pose de carga do Dig (43 = Hop) agora é exibida.
+- **Cache-bust**: `entidades.js` em `jogo.html` (`v=20261116_hitpose`/`v=20261116_posecanon`).
+- **Validação no navegador**: Dig (91) turno 1 → pose Hop (carga, status `digging`), turno 2 → release (Leader Idle, dummy -5 HP); Growl mantém -1 Atk no alvo; F (ataque básico) acerta; regressões do Acid/Tackle/confirmadas; sem erros de JS.
+
 ### Adicionado (2026-11-16) - Fase 5 (onda 8) dados de batalha canônicos runtime + correção AffectTarget
 - **`tools/export_battle_data.js`** (NOVO): exporta o `BattleData` canônico do dump (883 skills em `Data/Skill/*.json`) para o runtime — `data/skills_battle_data.json` (auditável) e `data/skills_battle_data_data.js` (`window.SKILLS_BATTLE_DATA`), com eventos normalizados por fase (`beforeTryActions`/`beforeActions`/`onActions`/`beforeExplosions`/`beforeHits`/`onHits`/`onHitTiles`/`afterActions`/`elementEffects`), prioridade canônica (`Key.str`, comparação hierárquica do `RogueElements.Priority`) já ordenada, `$type` normalizado (sem sufixo de assembly), `SkillStates` (incl. `BasePowerState`) e metadados (`Released`, `BaseCharges`, `Strikes`, `Element`, `Category`, `HitRate`). 840 skills possuem eventos.
 - **`src/combat/skillSchema.js`**: `battle.events` agora provêm de `SKILLS_BATTLE_DATA` quando disponível (fallback no `base.events`).
