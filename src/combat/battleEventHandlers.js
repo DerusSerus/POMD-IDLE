@@ -36,6 +36,20 @@
      return ctx && ctx.atacante ? [ctx.atacante] : [];
    }
 
+   // mod_* = estágios do PMDO (mod_attack, mod_special_defense etc.) - tratar como statStage DEmais coisas como status
+   function aplicarStackEm(entidade, statusId, ev) {
+     if (!entidade || !statusId) return false;
+     const map = (typeof window !== 'undefined' && window.MOD_PARA_STAT) ? window.MOD_PARA_STAT : null;
+     const stackInfo = map ? map[String(statusId)] : null;
+     if (stackInfo) {
+       const sse = (typeof window !== 'undefined') ? window.statStageEngine : null;
+       if (!sse || typeof sse.aplicarEstagio !== 'function') return false;
+       const delta = Number(pick(ev, ['Stack', 'Stacks', 'Delta', 'Amount', 'StatusValue'], -1));
+       try { sse.aplicarEstagio(entidade, stackInfo, Number.isFinite(delta) && delta !== 0 ? delta : -1, {}); return true; } catch (_) { return false; }
+     }
+     return aplicarStatusEm(entidade, statusId, ev);
+   }
+
    function aplicarStatusEm(entidade, statusId, ev) {
      if (!entidade || !statusId) return false;
      const se = (typeof window !== 'undefined') ? window.statusEngine : null;
@@ -157,14 +171,14 @@
      d.registrarHandler('PMDC.Dungeon.StatusStackBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStackEm(alvo, statusId, ev) || ok;
        return { ok, statusId };
      });
 
      d.registrarHandler('PMDC.Dungeon.GiveStatusBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStackEm(alvo, statusId, ev) || ok;
        return { ok, statusId };
      });
 

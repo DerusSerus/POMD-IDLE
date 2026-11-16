@@ -228,8 +228,17 @@ class HUDManager {
  const distancia = Math.hypot(inimigo.gridX - atorLider.gridX, inimigo.gridY - atorLider.gridY);
  if (distancia > ALCANCE_VISAO_MIRA) continue;
 
- const hpAtual = Math.max(0, Number(inimigo.hp) || 0);
- const hpMaximo = Math.max(1, Number(inimigo.hpMaximo) || 30);
+ // Vida do ator: nossas entidades usam hpAtual + obterVidaMaxima() (API canônica).
+ // Em inimigos/leader não existe 'hp'/'hpMaximo' legados  a barra ficava quebrada (NaN).
+ const hpAtual = Math.max(0, Number(
+ typeof inimigo.hpAtual === 'number'
+ ? inimigo.hpAtual
+ : (typeof window !== 'undefined' && inimigo === window.player && typeof window.heroiHP === 'number' ? window.heroiHP : 0)
+ )) || 0;
+ const hpMaximo = Math.max(1,
+ (typeof inimigo.obterVidaMaxima === 'function') ? inimigo.obterVidaMaxima()
+ : (Number(inimigo.vidaMaximaBase) || Number(inimigo.hpMaximo) || 45)
+ );
  const proporcao = Math.max(0, Math.min(1, hpAtual / hpMaximo));
 
  // Geometria pixel-perfect centrada no SQM do inimigo (base do sprite)

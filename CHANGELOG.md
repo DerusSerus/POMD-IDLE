@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Skills DashAction (Megahorn/Quick Attack) e mod_* do Acid
+- **`src/entities/entidades.js`** (`_atualizarMovimento`): ao terminar a investida do DashAction, o golpe agora é disparado — a `rushPendente` (idSkill/alvo/alvos) era registrada mas JAMAIS consumida: o líder se movia visualmente, mas o dano nunca era aplicado e a pose ficava parada. `_finalizarInvestida` (SkillLogic) é chamada no fim do movimento; o líder entra na pose do golpe (Walk→Attack→Idle), aplica dano e segue o turno.
+- **`src/entities/entidades.js`** (`definirAnimacaoParaGolpe`): cadeia de fallbacks estendida para todos os tipos de ataque atómicos do GFXParams (Jab/Kick/Lick/Slam/Stomp/MultiScratch/Uppercut etc.) e fallback completo do Strike→Attack / Jab→Attack; antes, poses inexistentes como `Jab` (Megahorn) caíam em Idle sem aplicar o golpe.
+- **`src/combat/battleEventHandlers.js`**: handler `StatusStackBattleEvent`/`GiveStatusBattleEvent` agora aplica `mod_*` via `statStageEngine` (MOD_PARA_STAT → spDef/atk/...). Antes, `mod_special_defense` era roteado para o `statusEngine` (que não reconhece status `mod_*`), deixando o estágio em 0; agora Acid reduz a Special Defense do alvo corretamente.
+- **Validação no navegador**: Megahorn (224) — pose Attack toca do início ao fim; Quick Attack (98) — aplica dano ao alvo; Tackle OK; Acid reduce spDef para −1; Growl OK; Dig 2-turn OK; turno intacto; sem erros de JS.
+- **Cache-bust**: `entidades.js` e `battleEventHandlers.js` em `jogo.html`.
+
 ### Corrigido (2026-11-16) - Dummy inimigo morria e ficava parado em Hurt
 - **`src/entities/entidades.js`** (`obterVidaMaxima`): respeita `vidaInfinita` (Substitute do DevTool) — retorna 999999. O DevTool definia `dummy.hp`/`hpMaximo` (campos legados não usados pelo motor) e o dummy inimigo morria após alguns golpes, permanecendo como cadáver em pose `Hurt` com `estaMorrendo=true` (ficava parado eternamente sem voltar para Idle).
 - **`src/entities/entidades.js`** (`receberDano`): com `vidaInfinita`, o dano clampa no último HP (como pedia o comentário do DevTool: "HP astronômico + clamp de 1 HP em Personagem.receberDano").

@@ -506,14 +506,22 @@ class Personagem {
         let nome = m[at] || 'Attack';
         // Fallback canônico: se a pose não existe no sprite, usa a cadeia de Fallbacks do GFXParams
         const fallback = {
+            // Strike -> Attack (em 0001: só Attack ou Strike via CopyOf cobre)
             'Strike': 'Attack', 'Chop': 'Strike', 'Scratch': 'Strike', 'Punch': 'Strike',
             'Slap': 'Strike', 'Slice': 'Scratch', 'MultiStrike': 'Strike', 'Uppercut': 'Punch',
+            'MultiScratch': 'MultiStrike',
+            // Attack direto (Jab/Kick/Lick/Slam/Stomp = Attack nos GFXParams)
             'Ricochet': 'Attack', 'Bite': 'Attack', 'QuickStrike': 'Attack',
-            'Dance': 'Shake', 'Twirl': 'Rotate', 'TailWhip': 'Rotate', 'Sing': 'Shoot',
-            'Sound': 'Shoot', 'Rumble': 'Charge', 'FlapAround': 'Hover', 'Gas': 'Shoot',
-            'Shock': 'Emit', 'Emit': 'Shake', 'SpAttack': 'Shoot', 'Withdraw': 'Charge',
-            'RearUp': 'Charge', 'Swell': 'Charge', 'Hover': 'Charge',
-            'Appeal': 'Dance', 'Yawn': 'Sleep', 'Laying': 'Sleep', 'Faint': 'HitGround', 'Fainted': 'Faint'
+            'Jab': 'Attack', 'Kick': 'Attack', 'Lick': 'Attack', 'Slam': 'Attack', 'Stomp': 'Attack',
+            // Dança / teatro (Dance vira Shake no Bulbasaur via CopyOf)
+            'Appeal': 'Dance', 'Dance': 'Shake', 'Twirl': 'Rotate', 'TailWhip': 'Rotate',
+            // Sound / entoação
+            'Sing': 'Shoot', 'Sound': 'Shoot', 'Rumble': 'Charge',
+            // Glow / emit
+            'FlapAround': 'Hover', 'Gas': 'Shoot', 'Shock': 'Emit', 'Emit': 'Shake',
+            'SpAttack': 'Shoot', 'Withdraw': 'Charge', 'RearUp': 'Charge', 'Swell': 'Charge', 'Hover': 'Charge',
+            // Patients
+            'Yawn': 'Sleep', 'Laying': 'Sleep', 'Faint': 'HitGround', 'Fainted': 'Faint'
         };
         let nomeAtual = nome;
         let seg = 0;
@@ -566,8 +574,13 @@ class Personagem {
                 this.estaAndando = false;
                 this.movendo = false;
                 this._investida = null;
-                // Vira-se para o destino
-                this.definirAnimacao('Idle', { loop: true });
+                // ATERRISSAGEM: se houver uma DashAction pendente, aplicar o golpe
+                // (pose Attack, dano, FX - canonico: a investida dispara a skill no rush)
+                if (this.rushPendente && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._finalizarInvestida === 'function') {
+                    try { window.skillLogicEngine._finalizarInvestida(this); } catch (_) {}
+                } else {
+                    this.definirAnimacao('Idle', { loop: true });
+                }
                 if (typeof window !== 'undefined' && window.rushEmCurso && Array.isArray(window.rushEmCurso)) {
                     window.rushEmCurso = window.rushEmCurso.filter(r => r.atacante !== this);
                 }
