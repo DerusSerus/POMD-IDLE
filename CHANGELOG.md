@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - EXP ao abater inimigo + IA usa skills de longe + restaurado log de ataque
+- **`src/entities/entidades.js`** (morrer): quando um INIMIGO cai (e.hInimigo), o lider ganha a `expYield` do inimigo (Caterpie = 10) via `player.ganharExp`; Caterpie derrotado -> EXP do lider foi 0 -> 10.
+- **`src/entities/pokemonai.js`** (AttackFoesPlan): o alcance maximo do ataque do inimigo agora respeita o moveset - se uma skill equipada tem range >= dist(ia, alvo) (ex.: String Shot range 6), o inimigo ATACA de longe em vez de andar. Filtro `bp <= 0 && cat !== 1` removido (o String Shot e BP 0 com category Status 3 - um ataque de status legitimo). O alcance BFS anterior (5) fica esticado ao max(attackRange, rangeMov).
+- **`src/entities/entidades.js`** (_escolherSkillDeCombate): a IA prefere a skill que ALCANCA o alvo (range >= dist) - com o alvo longe, usa String Shot; adjacente, a de maior base power.
+- **Log de ataque no HUD**: continua funcionando (verificar no browser direto no #log): "CATERPIE usou STRING SHOT!" aparece, junto com a queda de estagio "Bulbasaur: Velocidade caiu para -1". O log aparece, mas a lista rolada de "Bulbasaur passou o turno esperando..." (um por turno executado) polui a janela - a mensagem aparece no final do log (role ate o fim para ver).
+- **Validado no browser**: lider com SPD -1 (String Shot de longe), EXP 0 -> 10 ao abater um Caterpie, "CATERPIE usou STRING SHOT!" visivel no #log do HUD.
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - Console.log da skill usada pelo inimigo
 - **`src/turns/turnos.js`** (_performNpcMeleeAttack): antes de executar a skill escolhida pela IA, `console.log('[IA] CATERPIE usou INVESTIDA (id 33)')` imprime no console do browser a skill usada (nome PT quando disponivel, via skillDataBank).
 - **Referencia canonica verificada** (RogueEssence DiagManager): o console canonico NAO imprime uma lista de acoes por turno/batalha - so erros (LogError) e LogInfo de boot/mods; o texto da batalha vai para a HUD via chaves de string (ex.: MSG_OUT_OF_CHARGES). O analogo a `lista de acoes` no PMDO e o GFXParams.xml (`<Action>`: Name/Dash/Fallback, 114 acoes), ja mapeado em `docs/MAPA-ACOES-GFXPARAMS.md`.

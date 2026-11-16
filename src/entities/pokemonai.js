@@ -43,17 +43,35 @@ class AttackFoesPlan {
  this.abandonRangeOnHit = config.abandonRangeOnHit ?? true;
  }
 
+ // Alcance maximo de uma skill ofensiva no moveset (ex.: String Shot range 6)
+ static _rangeAtaqueOfensiva(ator) {
+ const equipadas = (ator && ator.equipadas ? ator.equipadas : []).filter(e => e !== null && e !== undefined).map(Number);
+ let m = 1;
+ for (const id of equipadas) {
+ const ficha = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+ ? window.skillDataBank.obterFichaTecnica(id) : null;
+ if (!ficha) continue;
+ const r = Number(ficha.range) || 1;
+ if (r > m) m = r;
+ }
+ return m;
+ }
+
  executar(ator, alvo, ai) {
  if (!alvo || !window.dungeon) return null;
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
+ // Alcance maximo do moveset (ex.: String Shot range 6) - ataca de longe
+ const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
+ const alcance = Math.max(this.attackRange, rangeMov);
+
  // Se o alvo estiver fora do alcance de caÃ§a configurado:
- if (this.attackRange > 0 && dist > this.attackRange) {
+ if (this.attackRange > 0 && dist > alcance) {
  return null;
  }
 
  // Se estiver colado (distÃ¢ncia 1): executa o engajamento corpo a corpo
- if (dist <= 1) {
+ if (dist <= alcance) {
  return {
  tipo: "ATTACK",
  alvo: alvo,

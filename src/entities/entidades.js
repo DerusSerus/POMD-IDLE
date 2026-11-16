@@ -255,6 +255,13 @@ class Personagem {
         this.estaAndando = false;
         this.alturaVoo = 0;
         this._investida = null;
+        // EXP ao abater: quando um INIMIGO cai, o líder ganha a expYield dele
+        if (this.ehInimigo === true && typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
+            const xp = Math.max(0, Number(this.expYield) || 10);
+            if (xp > 0) {
+                try { window.player.ganharExp(xp); } catch (_) {}
+            }
+        }
         // O motor de turnos/respawn/IA detecta estaMorrendo para remover do mundo
     }
 
@@ -1172,14 +1179,28 @@ class InimigoSelvagem extends Personagem {
     // Inimigos nao consomem PP (regra do projeto); Attack (0) como fallback.
     _escolherSkillDeCombate(alvo) {
         const equipadas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
+        const dist = alvo
+            ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
+            : 1;
+        // Com o alvo longe, prefira a skill que alcança o alvo (ex.: String Shot range 6);
+        // com o alvo adjacente, prefira a de maior base power
+        let candidatos = equipadas;
+        const comAlcance = equipadas.filter(id => {
+            const f = this._fichaSkill(id);
+            return f && Number(f.range) >= dist;
+        });
+        if (comAlcance.length > 0) candidatos = comAlcance;
         let melhor = null, melhorPoder = -1;
-        for (const id of equipadas) {
+        for (const id of candidatos) {
             const ficha = this._fichaSkill(id);
             if (!ficha) continue;
             const bp = Math.max(0, Number(ficha.basePower) || 0);
             if (bp > melhorPoder) { melhorPoder = bp; melhor = id; }
         }
-        if (melhor == null) return 0;
+        if (melhor == null) {
+            // Fallback: primeira equipada, ou Attack (0)
+            return equipadas.length > 0 ? equipadas[0] : 0;
+        }
         return melhor;
     }
 }
