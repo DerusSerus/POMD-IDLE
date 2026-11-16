@@ -128,6 +128,16 @@ constructor() {
  return null;
  }
 
+ // Coleta um item especifico do chao (sem id-check de quem coleta; mesmo vao de usar em NPC com FindItemPlan)
+ // Retorna o objeto coletado (ou null se nao houver nada ali)
+ coletarItemNoChao(x, y) {
+  const idx = this.itens.findIndex(it => it.x === x && it.y === y);
+  if (idx === -1) return null;
+  const item = this.itens[idx];
+  this.itens.splice(idx, 1);
+  return item;
+ }
+
  // Dropa um item num SQM especifico (ex.: NPC morto larga o item equipado).
  // O item fica no chao como qualquer outro (coletavel pelo lider pisar na casa).
  largarItemNoChao(x, y, id) {

@@ -669,6 +669,21 @@ class Personagem {
                 // Pick Up (canonico): ao pisar no tile, o lider coleta o item em cima
                 if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
                     try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
+                } else if (!this.ehLider && this.podePegarItens && !this.equipadoItem && window.itensChaoManager && typeof window.itensChaoManager.coletarItemNoChao === 'function') {
+                    // NPC com FindItemPlan equipa o item ao pisar no SQM (canonico RogueEssence Tile event)
+                    try {
+                        const item = window.itensChaoManager.coletarItemNoChao(this.gridX, this.gridY);
+                        if (item && item.id) {
+                            this.equipadoItem = String(item.id);
+                            const db = (window.ITENS_PMDO && window.ITENS_PMDO[item.id]) || null;
+                            const nomeItem = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id;
+                            console.log('[IA] ' + String(this.nome || 'inimigo').toUpperCase() + ' equipou ' + String(nomeItem).toUpperCase());
+                            if (window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+                                window.hud.enviarMensagemLog(' <b>' + String(this.nome || 'inimigo').toUpperCase() + '</b> pegou <b>' + nomeItem + '</b>!');
+                            }
+                        }
+                    } catch (_) {}
+
                 }
                  // StairsDown: ao pisar na escada, abre o menu PROCEDER / SAIR
                  if (typeof window !== 'undefined' && this === window.player) {
@@ -1166,6 +1181,8 @@ class InimigoSelvagem extends Personagem {
             ? spawnFeatures.map(String)
             : [];
         this.fullness = this.spawnFeatures.includes('MobSpawnWeak') ? 35 : null;
+        // NPC com tatica que inclui FindItemPlan (item_finder) pega/equipa o item do chao ao pisar
+        this.podePegarItens = (typeof tatica === 'string' && ['item_finder'].includes(String(tatica).toLowerCase()));
         // MobSpawnItem canonico (dump): o monstro nasce com um item sorteado,
         // pesado pela taxa "Rate" de cada entrada. Guardamos o item equipado em
         // this.equipadoItem (ID do POMD IDLE; os ids do dump coincidem). Ao morrer,

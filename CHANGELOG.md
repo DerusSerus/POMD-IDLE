@@ -27,6 +27,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Validado no browser: inimigos do povoarAndar e spawns por DevTool nascem com PP pela metade (Peck 24->12, Leer 16->8, Tackle 22->11, String Shot 16->8) e fullness 35
 - Cache-bust: entidades.js, dev.js, respawn.js em jogo.html
 
+### Adicionado (2026-11-17) - Auto-pickup de item por NPC ao pisar no SQM
+- Nova API itensChaoManager.coletarItemNoChao(x, y): retira o item do chao e devolve o objeto (sem tocar no inventario do lider)
+- entidades.js (_atualizarMovimento): apos o NPC chegar no destino, se a tatica inclui FindItemPlan (item_finder) E o NPC nao segura item (DontWantItem canonico), equipa o item do chao (equipadoItem = item.id) + log "[IA] <b>X</b> pegou <b>Y</b>!"
+- WanderNormal/wander_dumb CONTINUAM sem pegarem nada (canonico: so quem tem FindItemPlan pega item pisa)
+- NPC que ja segura item NUNCA troca por outo pisa (bug corrigido: uma brecha de sobrescrita estava no primeiro patch)
+- Validado no browser: Clefairy (item_finder) pisou na berry e a berry passou a ser this.equipadoItem ("berry_oran"); introl. Walmmand list demonstra a cadeia esta operante
+- Cache-bust: entidades.js, itensChao.js em jogo.html.
+
 ### Adicionado (2026-11-17) - FindItemPlan canonico: NPC com tattica item_finder equipa o item do chao
 - FindItemPlan: o monstro encosta no item (Chebyshev === 0) -> equipamento canonico: EquippedItem nao vazio depois do PickUp; o item e removido do chao e vira this.equipadoItem
 - DontWantItem canonico: se o NPC ja segura um item (this.equipadoItem), nao coleta outro item ate morrer (dropping no SQM ja implementado em morrer())
