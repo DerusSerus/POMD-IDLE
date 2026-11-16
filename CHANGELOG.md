@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Auditoria: reauditados os registros do CHANGELOG vs codigo
+- **`src/entities/entidades.js`** (_atualizarMovimento): a velocidade da investida (DashAction sem afterImage) voltou a ser **12 px/frame** como documentado em 2026-11-13 (hoje estava em 8). A investida com afterImage continua em 16 px/frame.
+- **`src/entities/entidades.js`** e **`src/entities/player.js`** (receberDano): o numero flutuante de dano volta a mostrar `!` em strikes criticos (ex.: `27!`) - o `ultimoCriticoCombate` era calculado no combate.js mas nunca consumido na taxa do dano visual (perdido na reconstrucao).
+- **Auditoria sistematica das menções ao entidades.js no CHANGELOG** (140 linhas): verificadas as implementacoes documentadas no arquivo atual - apenas 3 ausencias reais encontradas:
+  1. Numero flutuante com `!` em critico (RESTAURADA nesta entrada).
+  2. Velocidade da investida 12 px/frame (RESTAURADA nesta entrada).
+  3. Despacho de `elementEffects` por strike/alvo apos onHits (NAO restaurado nesta sessao): as 3 skills afetadas no dump sao Flying Press (id 560 - TypeAddEvent flying), Freeze-Dry (id 573 - TypeSuperEvent water) e Salt Cure (id 864 - TypeSuperEvent water+steel); os handlers TypeAddEvent/TypeSuperEvent nao existem e o calculo de efetividade (combate.js) nao aceita tipos extras - depende de decisao de como modelar a efetividade extra do dump.
+  4. Falsa copia: `emoticonBumpAlvos` nao existe no CHANGELOG (nada perdido); a taxa de XP/EXP yield e OK.
+- **Verificado no browser**: lidera anda, ataca (Idle de volta), sem erros de JS (so os 404 preexistentes de sprites Rotate/Charge do Caterpie).
+- **Cache-bust**: `entidades.js` e `player.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - Menu GROUND (item no chao, bolsa cheia): Lançar, Substituir, Comer
 - **Base canonica consultada** (Data do PMDOSetup): `stairs_go_down.json` (`LandedOnTiles -> AskLeaderEvent` - o padrao "perguntar ao lider ao pisar", ja usado no menu de escada) e `origin/menu/InventorySelectMenu.lua` (o PMDO abre uma lista de itens da bolsa quando o jogador precisa escolher um - usada por Substituir). Nao existe menu "Pick Up" dedicado nos dados; o PMDC (que gesta o evento compilado) nao esta acessivel nos dumps. Como AskLeaderEvent define as opcoes por quem abre o menu, os rotulos sao nossos e as acoes seguem o pedido do dono do jogo.
 - **`src/ui/menuGround.js`** (contexto `item_cheio`): a opcao unica "Pick Up" foi substituida pelas 4 opcoes pedidas: `Lançar` (descarta o item do chao para sempre), `Substituir` (lista os itens da bolsa - igual ao InventorySelectMenu do PMDO; o item escolhido e descartado e o item do chao entra no inventario; janela visivel de 10 itens com offset do cursor), `Comer` (consome o item do chao na hora se for consumivel) e `Sair`. O desenho do submenu passa a ter altura dinamica (até 10 opcoes, com janela móvel).

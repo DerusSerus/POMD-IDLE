@@ -217,7 +217,7 @@ class Personagem {
         // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
         try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
         // N�mero flutuante de dano sobre a cabe�a (vermelho)
-        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado), '#ff5252'); } catch (_) {}
+        try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado) + ((typeof window !== 'undefined' && window.ultimoCriticoCombate) ? '!' : ''), '#ff5252'); } catch (_) {}
         if (this._hpAtualDe(this) <= 0) this.morrer();
     }
 
@@ -594,7 +594,7 @@ class Personagem {
                 }
             } else {
                 // limita o passo pela distancia restante, evitando oscilar para alem do destino (clamp do PMDO: encerramento no tile)
-                const stepRaw = this._investida && this._investida.afterImage ? 16 : 8;
+                const stepRaw = this._investida && this._investida.afterImage ? 16 : 12;
                 const step = Math.min(stepRaw, dist);
                 const ux = dx / dist, uy = dy / dist;
                 this.pixelX += ux * step;
