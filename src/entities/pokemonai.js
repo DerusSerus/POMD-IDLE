@@ -28,15 +28,32 @@ const DIRECOES_PMD = [
  { x: -1, y: 1, linha: 7, nome: "Sudoeste" }
 ];
 
-// Visão para planos que dependem de "ter visto" o alvo (mesma sala da masmorra).
-// Canônico aproximado do PMDO: fora da sala/visão o monstro não percebe o alvo
-// e deixa de agir contra ele (os planos retornam null e o ExplorePlan vagueia).
+// Linha de visao (Bresenham) de mapa inteiro: paredes e tiles fora do mapa bloqueiam
+// a deteccao. Nao ha raio de visao arbitrario (wander_normal: AttackRange=0 = mapa inteiro).
+// PMDO canonico: o inimigo percebe o alvo enquanto houver linha reta livre entre eles
+// (salas privadas nao revelam o lider; corredores abertos revelam o mapa todo).
+function _temLinhaDeVisao(dungeon, x1, y1, x2, y2) {
+ const dx = Math.abs(x2 - x1);
+ const dy = Math.abs(y2 - y1);
+if (!dungeon || typeof dungeon.isChao !== 'function') return true;
+ let err = dx - dy;
+ let x = x1, y = y1;
+ let seguranca = dx + dy + 4;
+ while (seguranca-- > 0) {
+ if (x === x2 && y === y2) return true;
+ const e2 = 2 * err;
+ if (e2 > -dy) { err -= dy; x += (x1 < x2 ? 1 : -1); }
+ if (e2 < dx) { err += dx; y += (y1 < y2 ? 1 : -1); }
+ if (x === x2 && y === y2) return true; // o tile do alvo conta como visível mesmo sendo parede ara
+ if (!dungeon.isChao(x, y)) return false; // parede no meio do caminho: sem detecção
+ }
+ return true;
+}
+
+// "Viu o alvo?" - mesma decisão para detecção de todos os planos de combate.
 function _mesmaSala(ator, alvo) {
- if (!ator || !alvo || !window.dungeon || typeof window.dungeon.obterSalaEm !== 'function') return true;
- const sA = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
- const sB = window.dungeon.obterSalaEm(alvo.gridX, alvo.gridY);
- if (!sA || !sB) return true; // sem informação de sala: mantém detecção
- return sA.id === sB.id;
+ if (!ator || !alvo) return true;
+ return _temLinhaDeVisao(window.dungeon, ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 }
 
 // =========================================================================
@@ -71,14 +88,8 @@ class AttackFoesPlan {
  executar(ator, alvo, ai) {
  if (!alvo || !window.dungeon) return null;
 
- // Vision check (PMDO: inimigos vagueiam sem perseguir quando fora da sala/visao):
- // o alvo so e detectado/atingivel estando na MESMA sala; fora dela o plano retorna null
- // e o ExplorePlan (vagar) e usado.
- if (typeof window !== 'undefined' && window.dungeon && typeof window.dungeon.obterSalaEm === 'function') {
- const salaAtor = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
- const salaAlvo = window.dungeon.obterSalaEm(alvo.gridX, alvo.gridY);
- if (salaAtor && salaAlvo && salaAtor.id !== salaAlvo.id) return null;
- }
+ // Linha de visao (LoS/Bresenham): parede bloqueia a deteccao
+ if (!_mesmaSala(ator, alvo)) return null; // fora da visão (ou longe demais): vagueia
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
  // Alcance maximo do moveset (ex.: String Shot range 6)

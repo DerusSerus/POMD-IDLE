@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Inimigos NUNCA atacavam (visao por sala/restrita demais) + alcance de visao arbitrario
+- **BUG (percepcao IA)**: apos a mudanca para visao por sala, os inimigos ficavam COMPLETAMENTE cegos fora da sala do lider - inclusive ADJACENTES no corredor; e o raio de visao de 7 SQMs (decisao arbitraria) deixava os inimigos do mapa inicial (10+ SQMs) vagando para sempre. Agora: LoS/Bresenham de mapa inteiro - parede/tile fora bloqueia, corredor aberto revela; removido o raio arbitrario (wander_normal: AttackRange=0 = mapa inteiro). `_mesmaSala` / `_temLinhaDeVisao` usados por todos os planos.
+- **Validado no browser**: inimigo na mesma sala a 6 SQMs com corredor livre passa a ATACAR (antes MOVE); loop de turnos sem excecoes.
+- **Pendente**: validacao do jogador (Ctrl+F5).
+
 ### Corrigido (2026-11-16) - Escada sem nenhum gatilho + Caterpie nunca atirava de longe
 - **BUG (escada)**: nenhum codigo no projeto abria o prompt/menu da escada ao pisar nela (`promptEscadaAtivo = true` nao existia; `menuGround.abrir('escada')` nunca era chamado) - o lider pisava e nada acontecia. `src/entities/entidades.js` (aterrissagem do líder): ao aterrissar no SQM da escada (`dungeon.ehEscada`), abre o menu GROUND com PROCEDER / SAIR; se o menuGround nao existir (fallback), ativa o prompt legado F.
 - **IA Ranged**: `AttackFoesPlan` (Approach/Close) avancava ate dist 1 antes de atacar - o Caterpie NUNCA atirava de longe. Agora ataca assim que o alvo entra no alcance do MOVESET (String Shot range 6), como pede o requisito de ataque a distancia do projeto e o moveset do B1F.
