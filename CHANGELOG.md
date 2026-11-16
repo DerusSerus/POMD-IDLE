@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Animacao Idle congelando (frame sempre 2)
+- **src/entities/entidades.js** (_determinarFrame): o parametro de loop era passado como clamp (one-shot), fazendo a pose Idle/Walk/Sleep segurar eternamente o ultimo frame (coluna travada em 2). Agora o metodo aceita loop como segundo parametro e quando 	rue faz 	 % total (modula corretamente entre os frames); quando alse, cresce o tempo ate o ultimo frame (one-shot).
+- **src/entities/entidades.js** (tualizarEAnimar): removida a chamada duplicada de _avancarAnimacao (passo 3 repetindo o passo 2; a pose andava 2 frames por render).
+- **Cache-bust**: entidades.js em jogo.html (=20261116_framefix).
+
 ### Adicionado (2026-11-16) - Fase 5 (onda 10) foco de combate: hit pose, poses canônicas e Dig
 - **`src/entities/entidades.js`** (`Personagem.receberDano`): o alvo agora troca para a pose Hurt (`CharAnimHurt`) ao receber dano (HitCharAction canônico) e volta para Idle sozinho — inimigos mostram Hurt→Idle ao serem atingidos (antes calado, só o líder tinha essa pose via player.js).
 - **`src/entities/entidades.js`** (`definirAnimacaoParaGolpe`): mapa canônico completo GFXParams (114 ações: Attack/Strike/Shoot/Hop/DigIn/DigOut/Faint...) com cadeia de fallback (`Strike→Attack`, `Chop→Strike`, `Dance→Shake`...) respeitando os Fallbacks do GFXParams; pose de carga do Dig (43 = Hop) agora é exibida.

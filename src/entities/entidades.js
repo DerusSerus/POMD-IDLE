@@ -365,11 +365,11 @@ class Personagem {
         };
     }
 
-    // determineFrame canônico: TrueFrame (não-loop) ou loop infinito
-    _determinarFrame(grupo, timeTicks, clamp = true) {
+    // determineFrame canônico: TrueFrame (não-loop) vira o último frame quando passa; loop (loop=true) rola com t % total
+    _determinarFrame(grupo, timeTicks, loop = false) {
         if (!grupo || !grupo.frameEnds.length) return 0;
         const total = grupo.total || 1;
-        if (!clamp) {
+        if (loop) {
             const t = ((timeTicks % total) + total) % total;
             for (let i = 0; i < grupo.frameEnds.length; i++) {
                 if (t < grupo.frameEnds[i]) return i;
@@ -590,6 +590,29 @@ class Personagem {
         if (this.acaoAtual === 'Walk' && !this.estaAndando) {
             this.animacaoLoop = false;
         }
+    }
+
+    // VIRADA ENFILEIRADA CANONICA: o Pokemon vira apenas quando esta livre
+    // (sem andar, sem golpe/hurt/queda, sem animacao tocando).
+    solicitarVirada(dx, dy) {
+        const cdx = Math.sign(Number(dx) || 0);
+        const cdy = Math.sign(Number(dy) || 0);
+        if (cdx === 0 && cdy === 0) return false;
+        this.viradaPendente = { dx: cdx, dy: cdy };
+        this._processarViradaPendente();
+        return true;
+    }
+
+    _processarViradaPendente() {
+        if (!this.viradaPendente) return;
+        // Fila canonica: passo fisico/animacao atual termina antes de virar
+        if (this.estaAndando || this.movendo || this.travadoNoAtaque || this.alturaVoo > 0) return;
+        const a = this.currentAction;
+        if (a && !a.loop && a.actionTimeTicks < a.totalTimeTicks) return; // pose em curso
+        if (a && a.major && !this.ActionDone()) return;                    // acao em curso
+        const { dx, dy } = this.viradaPendente;
+        this.viradaPendente = null;
+        this.atualizarDirecaoOlhar(dx, dy);
     }
 
     _atualizarDescentePraAtaque() {
@@ -938,7 +961,9 @@ class Personagem {
                 if (this.acaoAtual === 'Attack' && this.animacaoConcluida) this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
             }
         }
-        this._avancarAnimacao();
+        // (Atualizacao unica da animacao ja foi feita acima: passo 2.)
+        // 3.5 Virada enfileirada (canonico: espera a animacao terminar)
+        this._processarViradaPendente();
         // 4. Fallback para finalizar pendente se a anima????o acabou
         if (this.animacaoConcluida && this.ataquePendente && !this.ataquePendente.aplicado) {
             const pend = this.ataquePendente;
