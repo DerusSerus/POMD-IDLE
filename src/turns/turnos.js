@@ -201,7 +201,6 @@ class TurnManager {
         // (perde rodadas). Se for +2 ou maior, age normalmente e ganha os
         // tiers superiores extras.
         if (speed >= -1 && speed <= 1) return true;
-        if (speed >= 2) return true;
         return (Number(ator.turnWait) || 0) <= 0;
       case TurnManager.TurnTier.TIER_1_4:
       case TurnManager.TurnTier.TIER_3_4:
@@ -561,6 +560,14 @@ class TurnManager {
 
   _performNpcMeleeAttack(inimigo, alvo) {
     if (!inimigo || !alvo || inimigo.estaMorrendo || alvo.estaMorrendo) return;
+    // Fase 7 (PLANO-INIMIGOS): inimigos usam o moveset real (learnset + base power)
+    // em vez do melee fixo de 40 de poder; cai no fallback melee se a skill falhar.
+    if (typeof inimigo._escolherSkillDeCombate === "function" && window.skillLogicEngine && typeof window.skillLogicEngine.calcularEExecutarAtaque === 'function') {
+      const idSkill = inimigo._escolherSkillDeCombate(alvo);
+      if (idSkill !== null && idSkill !== undefined && window.skillLogicEngine.calcularEExecutarAtaque(idSkill, inimigo, alvo)) {
+        return;
+      }
+    }
     let direcaoX = Math.sign(alvo.gridX - inimigo.gridX), direcaoY = Math.sign(alvo.gridY - inimigo.gridY);
     if (typeof inimigo.atualizarDirecaoOlhar === "function") inimigo.atualizarDirecaoOlhar(direcaoX, direcaoY);
     inimigo.animacaoConcluida = false; inimigo.coluna = 0; inimigo.contadorDuracaoFrame = 0;

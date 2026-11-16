@@ -151,7 +151,8 @@ function dadosInvestidaDeSkill(idSkill) {
 // Range/parede e atinge TODOS os vivos na reta.
 // - WideAngle=2 (Wide): a hitbox cobre também 1 SQM perpendicular de cada lado em
 // todas as SQMs percorridas (3 SQMs de largura).
-// - WideAngle=1 (FrontAndCorners): tratado como Front — o corte de canto diagonal
+// - WideAngle=1 (FrontAndCorners): tratado como Wide (aproximacao consciente, ver CHANGELOG 2026-11-16) -
+//   reta + diagonais laterais de cada SQM do caminho. — o corte de canto diagonal
 // fica de fora (limitação consciente, ver CHANGELOG 2026-11-13).
 // O corpo termina na SQM ANTERIOR ao bloqueador (StopAtHit) — o grid do jogo não
 // permite dois personagens ocupando a mesma SQM (a ROM friamente pode deixar o
@@ -183,11 +184,14 @@ function calcularRotaDash(atacante, alvo, ficha) {
  let parada = null;
  for (let i = 1; i <= range; i++) {
  const x = sx + dx * i, y = sy + dy * i;
- if (!isChaoMapa(x, y)) { parada = 'parede'; break; }
- // Alvos desta SQM: o personagem na reta + (se Wide) os 2 laterais
+ if (!isChaoMapa(x, y)) {
+ if (invest.stopAtWall) { parada = 'parede'; break; }
+ // StopAtWall=false (voar): atravessa a parede
+ }
+ // Alvos desta SQM: o personagem na reta + (se WideAngle >= 1) os 2 laterais
  const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
  if (personagem) addAlvo(personagem);
- if (invest.wideAngle === 2) {
+ if (invest.wideAngle >= 1) {
  for (const [ox, oy] of [[px, py], [-px, -py]]) {
  const lateral = vivos.find(e => e.gridX === x + ox && e.gridY === y + oy);
  if (lateral) addAlvo(lateral);

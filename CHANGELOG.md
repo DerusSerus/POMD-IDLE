@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Fase 7 (parcial): inimigos com moveset real + WideAngle completa e StopAtWall=false
+- **WideAngle completa (ataqueArea.js)**: a atingir as diagonais laterais de cada SQM do caminho ficou ativa para os dois valores (`wideAngle >= 1`, antes so `=== 2`) - as 28 skills com WideAngle=1 (Wing Attack, Sacred Fire, Superpower, U-Turn...) passam a cobrir as diagonais laterais tambem (aproximacao consciente registrada).
+- **StopAtWall=false (ataqueArea.js)**: o rush agora respeita o `StopAtWall=false` do dump (10 skills - Fly, Bounce, Drill Run, Shadow Sneak, Shadow Force, Rock Climb, Rototiller, Jet Punch, Hyper Drill) - o corpo/hitbox atravessa a parede e a rota continua (antes parava sempre).
+- **Inimigos com moveset (Fase 7 do plano de parametros - minimo viavel)**:
+  - **entidades.js** (InimigoSelvagem): o construtor popula `learnedSkillIds`/`equipadas`/`skillCharges` a partir do `SKILLS_LEARNSET` pelo nivel do inimigo (learnset ordenado); helpers `_chaveLearnset/_fichaSkill/_nomeSkill/_cargasMaxSkill/aprenderSkillsAteNivel` espelhando os do Player; `_escolherSkillDeCombate` escolhe a equipada de maior base power (Attack=0 como fallback).
+  - **turnos.js** (_performNpcMeleeAttack): a IA do inimigo passa a executar a skill escolhida via `skillLogicEngine.calcularEExecutarAtaque` (com o dano real do golpe e os tipos do inimigo), em vez do melee fixo de 40 de poder com tipo NORMAL. Se a skill falhar/no PP, cai no melee antigo.
+  - Inimigos nao consomem PP (regra ja existente do projeto: `_cobrarCargas` so contabiliza para `ehLider`).
+- **Verificado no browser**: Caterpies ricos nascem com [INSETO], `learnset [33(Tackle), 81(String Shot)]`, `equipadas [33, 81, null, null]` e charges 22/15; `_escolherSkillDeCombate` devolve 33; o Caterpie adjacente atacou o lider via Tackle (dano real ~10, HP 18 -> 8).
+- **Limitacoes conscientes**: a IA ainda nao pesa efetividade/status/alcance (proximo passo: pontuacao por contexto); nivel fixo 1; inimigos ainda tem HP/Atk fixos (nao usam statsElementais).
+- **Cache-bust**: `attackArea.js`, `entidades.js`, `turnos.js` em `jogo.html`.
+
+
 ### Alterado (2026-11-16) - Dano flutuante em branco + auditoria final de fidelidade
 - **`src/entities/entidades.js`** e **`src/entities/player.js`** (receberDano): o numero flutuante de dano causado passa de `#ff5252` (vermelho) para `#FFFFFF` (branco). O sufixo `!` em strikes criticos continua igual (restauracao anterior).
 - **Auditoria final de fidelidade do entidades.js vs CHANGELOG** (verificacao exaustiva nesta sessao): 31/31 checks OK (HP canônico, morte CharAnimDefeated, fila de strikes, GFXParams, movimento/investida, elementEffects, CombatAction). Todos os registros do CHANGELOG sobre entidades.js foram restaurados ou confirmados presentes (3 perdas reais encontradas: registro de agressao + elementEffects + afterImage/vultos + 12px/frame + '!' em critico - todas restauradas).

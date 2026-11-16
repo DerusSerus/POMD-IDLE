@@ -1099,6 +1099,9 @@ class InimigoSelvagem extends Personagem {
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
         this.expYield = 10;
+        this.learnedSkillIds = [];
+        this.equipadas = [null, null, null, null];
+        this.skillCharges = {};
         // Tipos elementais da especie (MONSTER_STATS: element1/element2 do dump)
         // - Ex.: Gyarados = water/flying; Venonat = bug/poison
         try {
@@ -1112,7 +1115,72 @@ class InimigoSelvagem extends Personagem {
                 if (elems.length) this.tiposElementais = elems;
             }
         } catch (_) {}
+        // Moveset canonico (learnset do PMDO + PP + equipadas), como no Player
+        this._construirLearnsetInicial();
         this.hpAtual = this.obterVidaMaxima();
+    }
+
+    _chaveLearnset() {
+        return String(this.nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    _fichaSkill(id) {
+        return (typeof window !== "undefined" && window.skillDataBank) ? window.skillDataBank.obterFichaTecnica(id) : null;
+    }
+
+    _nomeSkill(id) {
+        const f = this._fichaSkill(id);
+        return f ? (f.nomePt || f.nome || ("#" + id)) : ("#" + id);
+    }
+
+    _cargasMaxSkill(id) {
+        const f = this._fichaSkill(id);
+        return f ? (Number(f.charges) || 0) : 0;
+    }
+
+    aprenderSkillsAteNivel(nivelAlvo, opcoes = {}) {
+        const silencioso = !!opcoes.silencioso;
+        const ganhas = [];
+        const tabela = (typeof window !== "undefined" && window.SKILLS_LEARNSET) || {};
+        const lista = tabela[this._chaveLearnset()] || [];
+        for (const entrada of lista) {
+            if (Number(entrada.level) > Number(nivelAlvo)) break; // learnset ordenado
+            const id = Number(entrada.id);
+            if (this.learnedSkillIds.includes(id)) continue;
+            this.learnedSkillIds.push(id);
+            const maxima = this._cargasMaxSkill(id);
+            if (maxima > 0) this.skillCharges[id] = maxima;
+            const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
+            if (slotLivre !== -1) this.equipadas[slotLivre] = id;
+            ganhas.push({ ...entrada, id });
+            if (!silencioso && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+                window.hud.enviarMensagemLog(` <b>${this.nome}</b> aprendeu <span style="color:#8af4ff"><b>${this._nomeSkill(id).toUpperCase()}</b></span>!`);
+            }
+        }
+        return ganhas;
+    }
+
+    _construirLearnsetInicial() {
+        const ganhas = this.aprenderSkillsAteNivel(this.nivel, { silencioso: true });
+        if (ganhas.length && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+            const nomes = ganhas.map(g => this._nomeSkill(g.id)).join(", ");
+            window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
+        }
+    }
+
+    // Escolha de skill para combate (IA): equipada de maior base power.
+    // Inimigos nao consomem PP (regra do projeto); Attack (0) como fallback.
+    _escolherSkillDeCombate(alvo) {
+        const equipadas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
+        let melhor = null, melhorPoder = -1;
+        for (const id of equipadas) {
+            const ficha = this._fichaSkill(id);
+            if (!ficha) continue;
+            const bp = Math.max(0, Number(ficha.basePower) || 0);
+            if (bp > melhorPoder) { melhorPoder = bp; melhor = id; }
+        }
+        if (melhor == null) return 0;
+        return melhor;
     }
 }
 
