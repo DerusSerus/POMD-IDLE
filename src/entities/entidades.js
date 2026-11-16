@@ -744,7 +744,7 @@ class Personagem {
             // se j?? terminou, libera a trava de ataque
             if (!this.movendo && !this.estaAndando) {
                 this.travadoNoAtaque = false;
-                if (this.acaoAtual === 'Attack') this.definirAnimacao('Idle', { loop: true });
+                if (this.acaoAtual === 'Attack' && this.animacaoConcluida) this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
             }
         }
         // 3. Avan??o de frames da anima????o
