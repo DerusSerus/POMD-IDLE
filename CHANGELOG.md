@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - AIChoiceEngine: escolhas da IA canônicas (AIPlan.cs + AttackFoesPlan.cs)
+- **NOVO `src/entities/aiChoices.js`**: transpiler do sistema de decisões do PMDO (`AIPlan.cs`/`AttackFoesPlan.cs` do PMDC, fonte disponível em `third_party/PMDC`). `AttackPattern` 0/1/2/3/4 (StandardAttack/DumbAttack pesos com Attack x2/RandomAttack/StatusAttack prioriza Status/SmartAttack); `AttackRange/StatusRange/SelfStatusRange` limitam o alcance MÁXIMO (relação com o foe mais próximo) respeitando `AbandonRangeOnHit` (se já foi alvo de um ataque — `foiAlvejado` — ignora os limites); peso de acerto por move com **efetividade de tipo real** (reutiliza `window.combate.TABELA_EFETIVIDADE`); **moves de Status do moveset agora são usadas** (antes ignoradas por completo — o Oddish finalmente solta Poison Powder).
+- **`pokemonai.js`** (AttackFoesPlan): ranges `statusRange/selfStatusRange` no construtor; `CantWalk` (Charge/encarnação off) vira ataque com move produzido antes de andar; `ATTACK` carrega `skillId` (escolhida pela IA).
+- **`turnos.js`**: o turno do NPC usa `inimigo.ultimaSkillIA` quando a IA escolheu a move (fallback no sorteio `_escolherSkillDeCombate`).
+- **Validado no browser (Playwright, partida real)**: CATERPIE usou INVESTIDA; **ODDISH usou SWEET SCENT / ÁCIDO / ABSORÇÃO / GOLPE / PÓ VENENOSO** (o inimigo finalmente usa o moveset completo, status incluído); líder caiu para HP 2 sobreviver; renderização e turnos sem exceções.
+- **Limites declarados (transpilação parcial honesta)**: peso de moves de status é aproximado (100 se alcança / alvo ao alcance; o PMDC calcula stack/heal worth via OnHitsBattleEvents completo, que não transpilei); sem FOV completo (LoS Bresenham atual); sem cobertura AoE no peso; sem `WatchOrStrikeEvent` (Special watch-and-attack).
+- **Cache-bust**: `aiChoices.js` (novo), `pokemonai.js`, `turnos.js` em `jogo.html`.
+- **Pendente**: validacao do jogador (Ctrl+F5).
+
 ### Adicionado (2026-11-17) - Nivel do spawn aplicado (inimigos nascem no nivel do andar)
 - **BUG**: inimigos nasciam com `nivel = 1` fixo, ignorando o `Level Min/Max` do spawn no `data/zone_spawns.json` (B1F: Caterpie nivel 3). Sem aprender nada acima do nivel 1, inimigos nunca usam as moves de nivel 5+ (todas as moves de STATUS em Gen 1).
 - **`src/entities/entidades.js`**: `InimigoSelvagem(x, y, nome, cfg, tatica, nivel)` - nivel aplicado antes de `_construirLearnsetInicial()`.

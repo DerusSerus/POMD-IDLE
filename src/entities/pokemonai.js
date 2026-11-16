@@ -62,13 +62,19 @@ function _mesmaSala(ator, alvo) {
 
 class AttackFoesPlan {
  constructor(config = {}) {
- // AttackPattern: 1 (DumbAttack - bÃ¡sico), 2 (RandomAttack - aleatÃ³rio), 3 (SmartAttack - fraquezas)
- this.attackPattern = config.attackPattern ?? 1;
- // PositionPattern: 0 (Approach - direto), 1 (Close - aproximaÃ§Ã£o tÃ¡tica com cobertura), 2 (Avoid - projÃ©teis)
- this.positionPattern = config.positionPattern ?? 1;
- // AttackRange: raio de percepÃ§Ã£o (0 = sala inteira; 4 = dumb wander)
- this.attackRange = config.attackRange ?? 5;
- this.abandonRangeOnHit = config.abandonRangeOnHit ?? true;
+  // AttackPattern (canônico, AIPlan.cs enum AttackChoice):
+  //  0 = StandardAttack (só Attack), 1 = DumbAttack (pesos, Attack x2),
+  //  2 = RandomAttack (pesos), 3 = StatusAttack (prioriza Status), 4 = SmartAttack (melhor)
+  this.attackPattern = config.attackPattern ?? 1;
+  // PositionPattern (canônico, AIPlan.cs enum PositionChoice):
+  //  0 = Approach (move in mesmo fora de alcance), 1 = Close (fecha dentro do alcance), 2 = Avoid (mantem distancia)
+  this.positionPattern = config.positionPattern ?? 1;
+  // AttackRange/StatusRange/SelfStatusRange: alcance MAXIMO (em Dist8) para
+  // atacar/debuffar/self-buffar (relacao com o foe mais proximo; abandonado se foi alvo)
+  this.attackRange = config.attackRange ?? 0;
+  this.statusRange = config.statusRange ?? 0;
+  this.selfStatusRange = config.selfStatusRange ?? 0;
+  this.abandonRangeOnHit = config.abandonRangeOnHit ?? true;
  }
 
  // Alcance maximo de uma skill ofensiva no moveset (ex.: String Shot range 6)
@@ -92,40 +98,46 @@ class AttackFoesPlan {
  if (!_mesmaSala(ator, alvo)) return null; // fora da visão (ou longe demais): vagueia
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
- // Alcance maximo do moveset (ex.: String Shot range 6)
- const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
- const alcance = Math.max(this.attackRange, rangeMov);
+  // Alcance maximo do moveset (ex.: String Shot range 6)
+  const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
+  const alcance = Math.max(this.attackRange, rangeMov);
 
- // Se o alvo estiver fora do alcance de caça configurado:
- if (this.attackRange > 0 && dist > alcance) {
- return null;
- }
+  // Se o alvo estiver fora do alcance de caça configurado:
+  if (this.attackRange > 0 && dist > alcance) {
+   return null;
+  }
 
- // PositionPattern (canônico PMDC, AttackFoesPlan.cs):
- //  0 = Approach (investir), 1 = Close (aproximar-se), 2 = Avoid (evitar proximidade)
-  //  0/1: o inimigo so se aproxima ate entrar no alcance do MOVESET (ex.: String
-  //   Shot range 6; Tackle range 2) - nunca ate o corpo a corpo. Ao entrar no
-  //   alcance, ataca de onde estiver (requisito do projeto: ataque a distancia).
- const position = Number(this.positionPattern) || 1;
- if (position >= 2) {
-  // Avoid: ataca de longe quando pode; senão aproxima
-  if (dist <= alcance) {
+  // AbandonRangeOnHit (canônico): foi alvo de ataque -> ignora os ranges
+  const abandon = this.abandonRangeOnHit && !!ator.foiAlvejado;
+  const ranges = { attackRange: this.attackRange, statusRange: this.statusRange, selfStatusRange: this.selfStatusRange };
+  const cantWalk = !!(window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator));
+
+  // CantWalk (canônico: usa move no lugar de andar)
+  if (cantWalk && typeof window !== 'undefined' && window.AIChoiceEngine) {
+   const choice = window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon);
+   if (choice) return {
+    tipo: "ATTACK",
+    alvo: alvo,
+    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+    skillId: choice.skillId
+   };
+   return null;
+  }
+
+  // Tenta usar move (com os range limits canonicos) antes de se mover
+  const choiceAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine)
+   ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
+  if (choiceAtaque) {
    return {
     tipo: "ATTACK",
     alvo: alvo,
-    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+    skillId: choiceAtaque.skillId
    };
   }
-  } else {
-   // Approach/Close: ataca assim que o alvo entra no alcance do moveset
-   if (dist <= alcance) {
-    return {
-     tipo: "ATTACK",
-     alvo: alvo,
-     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
-    };
-   }
-   // Longe demais para qualquer skill: aproxima ate entrar no alcance
+  const position = Number(this.positionPattern) || 1;
+  if (position >= 2) {
+   // Avoid: aproxima para subir o peso de acerto (dist <= alcance ja coberto)
    const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
    if (passo) {
     return {
@@ -138,22 +150,22 @@ class AttackFoesPlan {
    }
    return null;
   }
-
- // Avoid longe demais: aproxima
- const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
- if (passo) {
-  return {
-   tipo: "MOVE",
-   x: passo.x,
-   y: passo.y,
-   dx: passo.dx,
-   dy: passo.dy
-  };
+  // Approach/Close: aproxima ate entrar no alcance do moveset e entao ataca
+  const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
+  if (passo) {
+   return {
+    tipo: "MOVE",
+    x: passo.x,
+    y: passo.y,
+    dx: passo.dx,
+    dy: passo.dy
+   };
+  }
+  return null;
  }
- return null;
-}
-}
 
+
+}
 class FollowLeaderPlan {
  constructor(config = {}) {
  this.distanciaIdeal = config.distanciaIdeal ?? 2;
@@ -355,7 +367,7 @@ class AITactic {
 
 // TÃ¡ticas predefinidas conforme PMDO (Data/AI/*.json)
 AITactic.WANDER_DUMB = new AITactic("wander_dumb", "Dumb Wander", [
- new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, statusRange: 4, selfStatusRange: 3, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -381,7 +393,7 @@ AITactic.WANDER_DUMB_ITEMLESS = AITactic.WANDER_DUMB;
 // wait_and_see.json: ataca de perto (Approach, alcance 4) quando vÃª; vagueia
 // apenas se vÃª o alvo; senÃ£o espera parado.
 AITactic.WAIT_AND_SEE = new AITactic("wait_and_see", "Wait and See", [
- new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, statusRange: 4, selfStatusRange: 3, abandonRangeOnHit: true }),
  new ExploreIfSeenPlan({ negate: false }),
  new WaitPlan()
 ]);
@@ -795,6 +807,8 @@ class PokemonAI {
  const acao = tatica.processarTurno(inimigo, alvo, this);
 
  if (acao.tipo === "ATTACK") {
+ // Skill escolhida pela IA (AttackPattern): o turno do NPC usa esta (fallback: sorteio)
+ inimigo.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
  inimigo.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
  } else if (acao.tipo === "MOVE") {
   if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo))) return; // Imobilizado/biding/charge: nao pode andar
