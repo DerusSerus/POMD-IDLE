@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Sem reta, inimigo nao atacava nem aproximava
+- BUG: a fluxuacao UNICA do Wander Normal quando o alvo nao estava em uma das 8 retas faz o inimigo nao pegar mais nada a distancia; mas tambem nunca aproximava o Caterpie ate o lider (vagueava aleatoriamente)
+- Solucao: o alinhamento (_estaAlinhado) so bloqueia o ATTACK (limita agora), mas MOVE de aproximacao (YCalcularProximoPasso para trazer o ator na coluna/linha/diagonal correta) continua funcionando sempre - o inimigo anda a cada turno ate conseguir atacar; caso fechado confirmado empiricamente: desde (16,7) -> (10,7) aproximando 1 SQM por turno
+- Validado no browser: Caterpie dist 4 (dx=4, dy=1): turnos 0,1,2 caminhou ate dist 1, atacou (HP lider caiu pra 14); nada de moep fixo a distancia
+- Cache-bust: pokemonai.js em jogo.html.
+
 ### Corrigido (2026-11-17) - NPC nao pode usar skill sem reta com o alvo
 - BUGQUE: Caterpie/inimigo usava skill em qualquer distancia e sem estar em alinhamento com a reta do alvo -- o lider tomava ataque mesmo totalmente fora da linha de visao.
 - Solucao: o AttackFoesPlan agora N so retorna ATTACK se o alvo estiver precisamente em uma das 8 retas puras ate o ator (horizontal, vertical ou diagonal de 45); fora delas, retorna null (caindo a MOVE/WAIT).

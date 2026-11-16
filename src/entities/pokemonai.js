@@ -134,9 +134,7 @@ class AttackFoesPlan {
   if (!veAlvo) return null;
 
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
-  // O alvo precisa estar em uma das 8 retas ate o ator; fora delas, a habilidade nao pega o alvo,
-  // entao o NPC NAO usa a skill agora (retorna null, caindo para os proximos planos - MOVE/WAIT).
-  if (!_estaAlinhado(ator, alvo)) return null;
+
 
   // Alcance maximo do moveset (ex.: String Shot range 6)
   const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
@@ -153,7 +151,7 @@ class AttackFoesPlan {
   const cantWalk = !!(window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator));
 
   // CantWalk (canônico: usa move no lugar de andar)
-  if (cantWalk && typeof window !== 'undefined' && window.AIChoiceEngine) {
+  if (cantWalk && typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
    const choice = window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon);
    if (choice) return {
     tipo: "ATTACK",
@@ -164,8 +162,8 @@ class AttackFoesPlan {
    return null;
   }
 
-  // Tenta usar move (com os range limits canonicos) antes de se mover
-  const choiceAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine)
+  // Tenta usar move (com os range/alinhamento canonicos) antes de se mover
+  const choiceAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo))
    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
   if (choiceAtaque) {
    return {
