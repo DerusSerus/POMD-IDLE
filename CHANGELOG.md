@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - NPC so atacava adjacente (dist<=1)
+- BUG raiz de "inimigo a 2+ SQMs nao faz nada": em turnos.js, _performNpcMeleeAttack so era chamada quando dx<=1 e dy<=1; a IA decide ATTACK em qualquer alcance, mas ninguem disparava o ataque quando o inimigo nao estava adjacente - Caterpies a dist 2+ ficavam parados e sem log de combate.
+- pokemonai.js: ultimaAcaoIA (ATTACK/MOVE/WAIT) + ultimaDirecaoIA setadas quando a IA decide ATTACK.
+- turnos.js: se a IA decidiu ATTACK, executa o ataque independentemente da distancia (a skill interna resolve o range); antes, so adjacente.
+- Validado no browser: lider 18 -> 12 HP apos ataque de Caterpie dist 2; console com ataques reais (Investida/Golpe/Estilingada); sem erros novos no console.
+- Cache-bust: turnos.js, pokemonai.js em jogo.html.
+
 ### Adicionado (2026-11-17) - IA: targetLoc (memoria do ultimo local visto)
 - src/entities/pokemonai.js: AttackFoesPlan guarda, por ator, a ultima posicao conhecida do alvo (ator._lastSeenTargetLoc) sempre que houver LoS; sem visao, o inimigo CAMINHA ate o ultimo local conhecido (em vez de vaguear) - alvo desaparece da vista e o inimigo segue; limpa a memoria ao chegar la ou se nao ha caminho.
 - Validado no browser: a memoria e atualizada a cada turno com visao (2 Caterpies do andar registraram mem: {x,y} apos 1 turno).
