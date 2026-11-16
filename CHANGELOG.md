@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Pick up ao pisar em cima do item agora funciona
+- **`src/entities/entidades.js`** (_atualizarMovimento, branch de chegada do movimento normal): `window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY)` e chamado automaticamente quando o ator termina de andar - restrito a `this === window.player` (so o lider) e apenas no movimento normal (nao na investida/DashAction - o HP/ataque nao coleta). Antes, `tentarColetarNo` existia e estava OK, mas NINGUEM a chamava: o lider pisava no item e nada acontecia.
+- **Validado no browser**: spawnado item ao lado do lider (DevTool `xcl_family_yanma_03` em [9,14]); o lider pisou no tile e o item foi coletado automaticamente (inventario `xcl_family_yanma_03 x1`, item removido do chao).
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - Lacunas da paralisia: ParalysisEvent FX e PreventItemParalysisEvent
 - **`src/combat/statusEngine.js`** (podeAgir, ramo paralyze bloqueando): quando o paralisado tenta agir, toca a `Spark` (StaticAnim Spark do dump - `assets/particle/Spark.png`) no alvo via `effectManager.playEffect('Spark')` e o SFX `DUN_Paralyzed` (`assets/sound/Battle/DUN_Paralyzed.ogg`) - canônico AfterActions `ParalysisEvent` do dump (`BeforeActions`, Anim StaticAnim "Spark" no alvo). Só dispara quando `!silencioso` (checagens internas com silencioso:true não disparam FX).
 - **`src/world/itensChao.js`** (usarItemDoInventario): gate `PreventItemParalysisEvent` (BeforeTryActions, dump paralyze.json): paralisado não usa itens; exceto os que curam status maior (`CurerState`): `berry_pecha`, `berry_lum`, `medicine_full_heal`.

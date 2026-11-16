@@ -609,6 +609,10 @@ class Personagem {
                 this.estaAndando = false;
                 this.movendo = false;
                 this.definirAnimacao('Idle', { loop: true });
+                // Pick Up (canonico): ao pisar no tile, o lider coleta o item em cima
+                if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
+                    try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
+                }
             } else {
                 const step = 3;
                 this.pixelX += Math.sign(dx) * Math.min(Math.abs(dx), step);
