@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Console.log da skill usada pelo inimigo
+- **`src/turns/turnos.js`** (_performNpcMeleeAttack): antes de executar a skill escolhida pela IA, `console.log('[IA] CATERPIE usou INVESTIDA (id 33)')` imprime no console do browser a skill usada (nome PT quando disponivel, via skillDataBank).
+- **Referencia canonica verificada** (RogueEssence DiagManager): o console canonico NAO imprime uma lista de acoes por turno/batalha - so erros (LogError) e LogInfo de boot/mods; o texto da batalha vai para a HUD via chaves de string (ex.: MSG_OUT_OF_CHARGES). O analogo a `lista de acoes` no PMDO e o GFXParams.xml (`<Action>`: Name/Dash/Fallback, 114 acoes), ja mapeado em `docs/MAPA-ACOES-GFXPARAMS.md`.
+- **Validado no browser**: apos o NPC usar a skill, o console mostra `[IA] CATERPIE usou INVESTIDA (id 33)`; lider toma o dano do golpe real. Um TypeError historico de solicitarVirada visivel no console era de sessoes antigas desta aba do Playwright - em sessao limpa nao aparece mais (a classe Personagem/equipamento carregado hoje tem solicitarVirada funcionando).
+- **Cache-bust**: `turnos.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - Fase 7 (parcial): inimigos com moveset real + WideAngle completa e StopAtWall=false
 - **WideAngle completa (ataqueArea.js)**: a atingir as diagonais laterais de cada SQM do caminho ficou ativa para os dois valores (`wideAngle >= 1`, antes so `=== 2`) - as 28 skills com WideAngle=1 (Wing Attack, Sacred Fire, Superpower, U-Turn...) passam a cobrir as diagonais laterais tambem (aproximacao consciente registrada).
 - **StopAtWall=false (ataqueArea.js)**: o rush agora respeita o `StopAtWall=false` do dump (10 skills - Fly, Bounce, Drill Run, Shadow Sneak, Shadow Force, Rock Climb, Rototiller, Jet Punch, Hyper Drill) - o corpo/hitbox atravessa a parede e a rota continua (antes parava sempre).

@@ -564,8 +564,18 @@ class TurnManager {
     // em vez do melee fixo de 40 de poder; cai no fallback melee se a skill falhar.
     if (typeof inimigo._escolherSkillDeCombate === "function" && window.skillLogicEngine && typeof window.skillLogicEngine.calcularEExecutarAtaque === 'function') {
       const idSkill = inimigo._escolherSkillDeCombate(alvo);
-      if (idSkill !== null && idSkill !== undefined && window.skillLogicEngine.calcularEExecutarAtaque(idSkill, inimigo, alvo)) {
-        return;
+      if (idSkill !== null && idSkill !== undefined) {
+        // Console.log da skill usada pelo inimigo (can"nico: LogMsg s" imprime
+        // na HUD quando a ficha esgota a carga; para depura"ao, sempre printamos)
+        const fichaIa = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+          ? window.skillDataBank.obterFichaTecnica(idSkill) : null;
+        const nomeIa = (fichaIa && (fichaIa.nomePt || fichaIa.nome))
+          || (typeof inimigo._nomeSkill === 'function' ? inimigo._nomeSkill(idSkill) : null)
+          || ('#' + idSkill);
+        console.log('[IA] ' + String(inimigo.nome || 'inimigo').toUpperCase() + ' usou ' + String(nomeIa).toUpperCase() + ' (id ' + idSkill + ')');
+        if (window.skillLogicEngine.calcularEExecutarAtaque(idSkill, inimigo, alvo)) {
+          return;
+        }
       }
     }
     let direcaoX = Math.sign(alvo.gridX - inimigo.gridX), direcaoY = Math.sign(alvo.gridY - inimigo.gridY);
