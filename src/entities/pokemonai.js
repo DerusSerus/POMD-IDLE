@@ -92,10 +92,37 @@ class AttackFoesPlan {
  }
 
  executar(ator, alvo, ai) {
- if (!alvo || !window.dungeon) return null;
+  if (!alvo || !window.dungeon) return null;
 
- // Linha de visao (LoS/Bresenham): parede bloqueia a deteccao
- if (!_mesmaSala(ator, alvo)) return null; // fora da visÃ£o (ou longe demais): vagueia
+  // Linha de visao (LoS/Bresenham): parede bloqueia a deteccao.
+  // targetLoc canonico: atualiza a memoria do ultimo local conhecido;
+  // sem visao, anda ate o ultimo local visto (nao vazia).
+  const veAlvo = _mesmaSala(ator, alvo);
+  if (veAlvo) {
+   ator._lastSeenTargetLoc = { x: alvo.gridX, y: alvo.gridY };
+  } else if (ator._lastSeenTargetLoc && ator._lastSeenTargetLoc.x === ator.gridX && ator._lastSeenTargetLoc.y === ator.gridY) {
+   // ja chegou no ultimo local visto
+   ator._lastSeenTargetLoc = null;
+  } else if (ator._lastSeenTargetLoc) {
+   // sem visao, sem chegar ainda: anda ate o ultimo local visto
+   const alvoMemoria = { gridX: ator._lastSeenTargetLoc.x, gridY: ator._lastSeenTargetLoc.y, nome: "alvo", ehLider: false, estaMorrendo: false };
+   const passoMemo = ai.calcularProximoPasso(ator, alvoMemoria, 0);
+   if (passoMemo && passoMemo.x !== undefined && (passoMemo.x !== ator.gridX || passoMemo.y !== ator.gridY)) {
+    return {
+     tipo: "MOVE",
+     x: passoMemo.x,
+     y: passoMemo.y,
+     dx: passoMemo.dx,
+     dy: passoMemo.dy
+    };
+   }
+   // sem caminho ou terminou
+   ator._lastSeenTargetLoc = null;
+  }
+
+  // Nao ve o alvo agora (ou chegou e esqueceu): retorna para o fallback (ExplorePlan)
+  if (!veAlvo) return null;
+
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
   // Alcance maximo do moveset (ex.: String Shot range 6)
@@ -137,7 +164,7 @@ class AttackFoesPlan {
   }
   const position = Number(this.positionPattern) || 1;
   if (position >= 2) {
-   // Avoid (canônico "move as far as possible within range"): se ja esta dentro
+   // Avoid (canï¿½nico "move as far as possible within range"): se ja esta dentro
    // do alcance maximo mas perto demais, recua para o tile livre mais longe possivel
    // (mantendo-se ao alcance); senao, aproxima ate entrar no alcance.
    const alcanceAvoid = Math.max(1, Number(alcance) || 1);

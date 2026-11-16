@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - IA: targetLoc (memoria do ultimo local visto)
+- src/entities/pokemonai.js: AttackFoesPlan guarda, por ator, a ultima posicao conhecida do alvo (ator._lastSeenTargetLoc) sempre que houver LoS; sem visao, o inimigo CAMINHA ate o ultimo local conhecido (em vez de vaguear) - alvo desaparece da vista e o inimigo segue; limpa a memoria ao chegar la ou se nao ha caminho.
+- Validado no browser: a memoria e atualizada a cada turno com visao (2 Caterpies do andar registraram mem: {x,y} apos 1 turno).
+- Cache-bust: pokemonai.js em jogo.html.
+
 ### Adicionado (2026-11-17) - IA: WatchOrStrike / cura / AoE / Retreat-Avoid
 - src/entities/aiChoices.js:
   - B6/B7 (WatchOrStrikeEvent / StatusNeededEvent / DistanceOnlyEvent): Snore/Sleep Talk/Fake Out/First Impression/Sucker Punch so valem com o pre-requisito ativo (ator dormindo / turno 1 / ator ja foi alvejado); peso 0 caso contrario. IDs conferidos no dump.
