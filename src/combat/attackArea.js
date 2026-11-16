@@ -255,7 +255,14 @@ class HitboxEngine {
 
  switch (tipo) {
  case HITBOX_TYPES.AREA:
- // Área ao redor do usuário (simplificação canônica comum para AreaAction)
+ // AreaAction no PMDO (dump): hitTiles=false (Absorb, Mega Drain, Lovely Kiss) => golpe
+ // apenas no alvo a frente (como ATTACK). hitTiles=true = area ao redor do usuario
+ // (Earthquake/Swift); range=1 com hitTiles=true (Gust) = golpe na frente.
+ if (!ficha.hitTiles) {
+ if (range > 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+ }
+ if (range <= 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
  return this._areaAoRedor(atacante, null, candidatos, range);
  case HITBOX_TYPES.PROJECTILE:
  return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);

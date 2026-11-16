@@ -36,7 +36,7 @@
      return ctx && ctx.atacante ? [ctx.atacante] : [];
    }
 
-   // mod_* = estágios do PMDO (mod_attack, mod_special_defense etc.) - tratar como statStage DEmais coisas como status
+   // mod_* = estï¿½gios do PMDO (mod_attack, mod_special_defense etc.) - tratar como statStage DEmais coisas como status
    function aplicarStackEm(entidade, statusId, ev) {
      if (!entidade || !statusId) return false;
      const map = (typeof window !== 'undefined' && window.MOD_PARA_STAT) ? window.MOD_PARA_STAT : null;
@@ -126,7 +126,7 @@
 
    // Handlers no-op seguros (infra ainda ausente no motor, mas o tipo precisa ser reconhecido para observabilidade)
    const NOOP_TYPES_SKIPPED = [
-     'PMDC.Dungeon.RemoveTerrainStateEvent',   // requer mapeamento de tiles/terreno rompível (adiado)
+     'PMDC.Dungeon.RemoveTerrainStateEvent',   // requer mapeamento de tiles/terreno rompï¿½vel (adiado)
      'PMDC.Dungeon.RemoveTerrainEvent',
      'PMDC.Dungeon.ChangeTerrainEvent',
      'PMDC.Dungeon.ShatterTerrainEvent',
@@ -135,12 +135,12 @@
      'PMDC.Dungeon.TriggerTrapEvent',
      'PMDC.Dungeon.CounterTrapEvent',
      'PMDC.Dungeon.RevealTrapEvent',
-     'PMDC.Dungeon.GiveMapStatusEvent',         // requer mapeamento/compreensão completa de MapStatus (adiado)
-     'PMDC.Dungeon.RemoveItemEvent',            // hold items no chão/inventário de aliados (infra adiada)
-     'PMDC.Dungeon.OHKODamageEvent',            // OHKO já resolvido pelas skills_effects_data (case ohko)
+     'PMDC.Dungeon.GiveMapStatusEvent',         // requer mapeamento/compreensï¿½o completa de MapStatus (adiado)
+     'PMDC.Dungeon.RemoveItemEvent',            // hold items no chï¿½o/inventï¿½rio de aliados (infra adiada)
+     'PMDC.Dungeon.OHKODamageEvent',            // OHKO jï¿½ resolvido pelas skills_effects_data (case ohko)
      'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
      'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
-     'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn já tratado por pendenteOcultoCharge (SkillLogic)
+     'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn jï¿½ tratado por pendenteOcultoCharge (SkillLogic)
      'PMDC.Dungeon.AddElementEvent'             // requer ElementsState com AddElement Eventy neste ponto (adiado)
    ];
    for (const tipo of NOOP_TYPES_SKIPPED) {
@@ -249,13 +249,26 @@
 
      // Dreno/Recoil/Corte de HP (aplicaÃ§Ã£o conservadora em HP do usuÃ¡rio/alvo conforme contexto)
      d.registrarHandler('PMDC.Dungeon.HPDrainEvent', function (ctx, ev) {
-       // normalmente drena do alvo para o usuÃ¡rio; aqui apenas garante que se houver valor explÃ­cito em contexto funcione
-       const alvo = alvoPrincipal(ctx, ev);
+       // CanÃ´nico HPDrainEvent (PMDO): restaura ao atacante 1/DrainFraction do dano causado
+       // (Absorb/Mega Drain/Giga Drain/Leech Life/Drain Punch/Horn Leech -> 2; Leech Life/Draining Kiss -> 1).
+       // O dano acumulado em afterActions chega em ctx.dano (preenchido pelo golpe; miss acumula 0).
        const user = ctx && ctx.atacante;
-       const qtd = Number(pick(ev, ['DrainHP', 'HP', 'Amount'], 0)) || 0;
-       let ok = false;
-       if (qtd > 0) { ok = causarDano(alvo, qtd) || ok; ok = curar(user, qtd) || ok; }
-       return { ok, qtd };
+       const dano = Number(ctx && ctx.dano) || 0;
+       const frac = Number(pick(ev, ['DrainFraction', 'Fraction', 'Divisor'], 0)) || 0;
+       const qtd = (frac > 0) ? Math.floor(dano / frac) : 0;
+       if (qtd > 0) {
+         return { ok: curar(user, qtd), qtd, fonte: 'drain' };
+       }
+       // fallback: valor explÃ­cito no evento (se existir em algum ponto do dump)
+       const explicita = Number(pick(ev, ['DrainHP', 'HP', 'Amount'], 0)) || 0;
+       if (explicita > 0) {
+         const alvo = alvoPrincipal(ctx, ev);
+         let ok = false;
+         ok = causarDano(alvo, explicita) || ok;
+         ok = curar(user, explicita) || ok;
+         return { ok, qtd: explicita, fonte: 'explicito' };
+       }
+       return { ok: false, qtd: 0 };
      });
 
      d.registrarHandler('PMDC.Dungeon.HPRecoilEvent', function (ctx, ev) {

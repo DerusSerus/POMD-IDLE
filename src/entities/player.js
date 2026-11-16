@@ -324,6 +324,14 @@ class Player extends Personagem {
  window.heroiHP = this.obterVidaMaxima();
  if (window.hud) window.hud.atualizarHPDisplay();
  }
+
+ curar(qtd) {
+ const antes = (typeof window !== "undefined" && typeof window.heroiHP === "number") ? window.heroiHP : 0;
+ super.curar(qtd);
+ // atualiza o HUD de HP e devolve o tanto realmente curado
+ if (window.hud) window.hud.atualizarHPDisplay();
+ return Math.max(0, (typeof window !== "undefined" ? window.heroiHP : antes) - antes);
+ }
 }
 
 window.Player = Player;

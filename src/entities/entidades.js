@@ -792,6 +792,8 @@ class Personagem {
         // Aplica o dano (pontua????o real)
         if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
             try { t.receberDano(danoEndure); } catch (_) {}
+            // acumula o dano realmente causado (canonico AfterBeingHits -> HPDrainEvent etc.)
+            pend._danosTotais = (Number(pend._danosTotais) || 0) + danoEndure;
         }
         if (acertou && multiStrike && alvoVivoAntesDoGolpe) {
             pend._acertos = (Number(pend._acertos) || 0) + 1;
@@ -881,7 +883,7 @@ class Personagem {
                 const _ctxAA = window.battleEventDispatcher.criarContexto({
                     atacante: this, alvo: null, alvos: Array.isArray(pend.alvos) ? pend.alvos : [], ficha: _fichaAA,
                     skillId: Number(pend.idSkill) || 0, strikes: Number(pend.strikes) || 1,
-                    dano: 0, danosPorAlvo: [], fase: 'afterActions'
+                    dano: Number(pend._danosTotais) || 0, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [], fase: 'afterActions'
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.AFTER_ACTIONS, _ctxAA);
             }

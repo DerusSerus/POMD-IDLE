@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Absorb nao causava dano nem curava
+- **`src/combat/attackArea.js`** (case HITBOX_TYPES.AREA): `AreaAction` com `hitTiles=false` (Absorb, Mega Drain, Lovely Kiss - 141 skills no dump) era resolvido como `_areaAoRedor(atacante, null, candidatos, range=1)` -> area 1x1 *em volta do usuario*, ou seja, atingia apenas o proprio atacante e o golpe passava no ar sem dano nem cura. Agora `AreaAction` com `hitTiles=false` atinge so o alvo a frente (como ATTACK); com `hitTiles=true` e range>1 mantem a area ao redor (Earthquake/Swift); com `hitTiles=true` e range<=1 e golpe na frente (Gust).
+- **`src/entities/entidades.js`** (_finalizarAtaquePendente): o contexto `afterActions` era criado com `dano: 0, danosPorAlvo: []` - o HPDrainEvent nunca tinha dano para drenar. Agora `pend._danosTotais` acumula o dano realmente aplicado por alvo em `_resolverDanoDoStrikePendente` (pos-endure, igual ao usado no onHits) e alimenta o contexto (`dano` e `danosPorAlvo`).
+- **`src/combat/battleEventHandlers.js`** (HPDrainEvent): o handler ignorava `DrainFraction` (o unico campo presente no dump - Absorb/Giga Drain/Leech Life/Drain Punch/Horn Leech = 2, Leech Life/Draining Kiss = 1) e devolvia `ok:false`. Agora `cura = floor(dano / DrainFraction)` aplicada ao atacante (canonico: restaura 1/DrainFraction do dano causado), com fallback para campos explicitos se existirem.
+- **`src/entities/player.js`** (curar): o Player nao sobrescrevia `curar(qtd)` do Personagem base - o HP do lider (`window.heroiHP`) era restaurado, mas o HUD nao era refrescado. Agora o metodo atualiza `window.hud.atualizarHPDisplay()` e devolve o tanto curado.
+- **Validado no browser**: Bulbasaur com 2 HP + Absorb (id 71) contra Substitute do DevTool - dummy perdeu 44 HP, lider foi de 2 -> 18 HP (cheio), carga 15 -> 14; sem alvo o golpe dispara no ar normalmente (nao trava).
+- **Cache-bust**: `entidades.js`, `battleEventHandlers.js`, `player.js`, `attackArea.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Morte no mapa replica CharAnimDefeated (PMDO/RogueEssence)
 - **`src/entities/entidades.js`** (_atualizarMorte): substituido o fade linear de opacidade pela regressao fiel do `CharAnimDefeated` de `RogueEssence/Dungeon/Characters/CharAnimation.cs`: pose travada no frame 0 (o FrameMethod padrao da classe e `zeroFrame`), tremor de 1px na direcao oposta a cada 10 ticks (`DivOf(10) % 2 == 0`), opacidade 128 (metade) apos 1/4 do AnimTime proprio da acao e remocao do mundo no fim (ator sai de `listaInimigos`/`listaAliados`; o lider e preservado). `AnimTime = 40` ticks. Verificado no browser: ticks avancam, opacidade 1 -> 0.502 -> 0, ator some da lista ao fim.
 - **`src/entities/entidades.js`** (morrer): cadeia de pose de morte agora prioriza `Hurt` (canonico: `CharAnimDefeated.AnimFrameType => HurtAction`), com fallback `Hurt -> Faint -> HitGround -> Idle` se a especie nao desenhar Hurt.
