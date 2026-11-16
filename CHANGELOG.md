@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Inimigos abatidos somem do campo
+- **`src/entities/entidades.js`** (_atualizarMorte, novo): `atualizarEAnimar` retornava cedo para atores mortos, entao os frames da pose de queda nunca avancavam - o cadaver ficava congelado em `Hurt` (ou na pose de fallback) para sempre, visivel no mapa. Agora a pose (Faint/HitGround/Hurt/Idle) toca ate o fim; depois o sprite esmaece gradualmente (~0.5s) e o ator e removido de `listaInimigos`/`listaAliados` (o lider `window.player` e preservado). Verificado no browser: Cadaver do Caterpie toca `Hurt`, esmaece e sai de `listaInimigos` (7 -> 6 mobs).
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Pose de ataque inimigo, morte sem sprite quebrada e dummy com HP cheio
 - **`src/turns/turnos.js`** (_performNpcMeleeAttack): o ataque inimigo passa `tipoAnimacao=5` (Attack, AttackAction do GFXParams) para `dispararAtaque(alvo, dano, 5, 0)` - antes o parametro chegava `undefined` e `_setCurrentAction` nunca disparava a pose; o inimigo batia no líder sem animacao de ataque.
 - **`src/entities/entidades.js`** (_atualizarMovimento): o passo da investida e limitado pela distancia restante (Math.min(step, dist)). Antes, o líder passava direto do tile final do DashAction (passo fixo 8/16px), sobrevoava o destino e ficava oscilando pra sempre em `Walk` - o golpe nunca era aplicado e a tela parecia travada.

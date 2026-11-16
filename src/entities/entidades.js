@@ -958,8 +958,36 @@ class Personagem {
     }
 
     // Atualiza o estado da entidade a cada tick (movimento, anima????o, ataque pendente...)
+    // Morte do ator de campo (nao-lider): avanca a pose de queda (Faint/HitGround/Hurt),
+    // depois o sprite esmaece gradualmente e some do mapa (canonico: o cadaver nao persiste).
+    _atualizarMorte() {
+        const a = this.currentAction;
+        if (a) {
+            a.actionTimeTicks += 1;
+            this.coluna = this._determinarFrame(a.grupo, a.actionTimeTicks, a.loop);
+            if (!a.loop && a.actionTimeTicks >= a.totalTimeTicks) this.animacaoConcluida = true;
+        }
+        if (!this.animacaoConcluida && a && !a.loop) {
+            return; // pose de queda ainda tocando
+        }
+        if (this._deathFadeTicks == null) this._deathFadeTicks = 0;
+        this._deathFadeTicks += 1;
+        const FADE = 30; // ~0.5s a 60fps
+        this.opacidadeVisual = Math.max(0, 1 - this._deathFadeTicks / FADE);
+        if (this.opacidadeVisual <= 0 && !this._removidoDoMundo) {
+            this._removidoDoMundo = true;
+            const LI = (typeof window !== 'undefined') ? window.listaInimigos : null;
+            const LA = (typeof window !== 'undefined') ? window.listaAliados : null;
+            let i = LI ? LI.indexOf(this) : -1; if (i >= 0) LI.splice(i, 1);
+            i = LA ? LA.indexOf(this) : -1; if (i >= 0) LA.splice(i, 1);
+        }
+    }
+
     atualizarEAnimar() {
-        if (this.estaMorrendo || this.dead) return;
+        if (this.estaMorrendo || this.dead) {
+            if (typeof window === 'undefined' || this !== window.player) this._atualizarMorte();
+            return;
+        }
         // A. Aplicar a carga oculta pendente (pendenteOcultoCharge)
         if (this.pendenteOcultoCharge && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function') {
             if (!window.statusEngine.temStatus(this, this.pendenteOcultoCharge)) {
