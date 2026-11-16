@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - IA parava de atacar; inimigos ficavam parados
+- **`src/entities/pokemonai.js`** (AttackFoesPlan): o PositionPattern era ignorado - o inimigo com moveset de alcance 6 (Caterpie - String Shot) ficava parado a distancia disparando para sempre, parecendo travado. Agora: PositionPattern 0 (Approach) / 1 (Close) -> o inimigo AVANCA em direcao ao alvo ate estar em dist 1 e so entao ataca (corpo a corpo); 2 (Avoid) -> ataca de longe quando pode. Se estiver bloqueado e o alvo for atacavel pela skill do moveset, ataca assim mesmo.
+- **Validado no browser**: todas as decisoes iniciais dos Caterpies sao MOVE (aproximacao); ao chegar ao alcance, Tackle e usado contra o lider (HP 18 -> 13 na rodada 9); console mostra [IA] CATERPIE usou INVESTIDA (id 33).
+- **Cache-bust**: `pokemonai.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - EXP ao abater inimigo + IA usa skills de longe + restaurado log de ataque
 - **`src/entities/entidades.js`** (morrer): quando um INIMIGO cai (e.hInimigo), o lider ganha a `expYield` do inimigo (Caterpie = 10) via `player.ganharExp`; Caterpie derrotado -> EXP do lider foi 0 -> 10.
 - **`src/entities/pokemonai.js`** (AttackFoesPlan): o alcance maximo do ataque do inimigo agora respeita o moveset - se uma skill equipada tem range >= dist(ia, alvo) (ex.: String Shot range 6), o inimigo ATACA de longe em vez de andar. Filtro `bp <= 0 && cat !== 1` removido (o String Shot e BP 0 com category Status 3 - um ataque de status legitimo). O alcance BFS anterior (5) fica esticado ao max(attackRange, rangeMov).

@@ -61,38 +61,71 @@ class AttackFoesPlan {
  if (!alvo || !window.dungeon) return null;
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
- // Alcance maximo do moveset (ex.: String Shot range 6) - ataca de longe
+ // Alcance maximo do moveset (ex.: String Shot range 6)
  const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
  const alcance = Math.max(this.attackRange, rangeMov);
 
- // Se o alvo estiver fora do alcance de caÃ§a configurado:
+ // Se o alvo estiver fora do alcance de caça configurado:
  if (this.attackRange > 0 && dist > alcance) {
  return null;
  }
 
- // Se estiver colado (distÃ¢ncia 1): executa o engajamento corpo a corpo
- if (dist <= alcance) {
- return {
- tipo: "ATTACK",
- alvo: alvo,
- direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
- };
+ // PositionPattern (canônico PMDC, AttackFoesPlan.cs):
+ //  0 = Approach (investir), 1 = Close (aproximar-se), 2 = Avoid (evitar proximidade)
+ //  0/1: o inimigo AVANÇA em direção ao alvo até estar no alcance para bater
+ //   (corpo a corpo, dist 1) - só então ataca. Evita o "ficar parado atirando".
+ const position = Number(this.positionPattern) || 1;
+ if (position >= 2) {
+  // Avoid: ataca de longe quando pode; senão aproxima
+  if (dist <= alcance) {
+   return {
+    tipo: "ATTACK",
+    alvo: alvo,
+    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+   };
+  }
+ } else {
+  // Approach/Close: aproxima-se até dist 1
+  if (dist > 1) {
+   const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
+   if (passo) {
+    return {
+     tipo: "MOVE",
+     x: passo.x,
+     y: passo.y,
+     dx: passo.dx,
+     dy: passo.dy
+    };
+   }
+   if (dist <= alcance) {
+    return {
+     tipo: "ATTACK",
+     alvo: alvo,
+     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+    };
+   }
+   return null;
+  }
+  return {
+   tipo: "ATTACK",
+   alvo: alvo,
+   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+  };
  }
 
- // Se estiver a mais de 1 SQM de distÃ¢ncia: calcula o prÃ³ximo passo de aproximaÃ§Ã£o tÃ¡tica
+ // Avoid longe demais: aproxima
  const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
  if (passo) {
- return {
- tipo: "MOVE",
- x: passo.x,
- y: passo.y,
- dx: passo.dx,
- dy: passo.dy
- };
+  return {
+   tipo: "MOVE",
+   x: passo.x,
+   y: passo.y,
+   dx: passo.dx,
+   dy: passo.dy
+  };
  }
-
  return null;
- }
+}
 }
 
 class FollowLeaderPlan {
@@ -167,13 +200,13 @@ class AITactic {
 
 // TÃ¡ticas predefinidas conforme PMDO (Data/AI/*.json)
 AITactic.WANDER_DUMB = new AITactic("wander_dumb", "Dumb Wander", [
- new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 5, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
 
 AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 5, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
