@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - SpriteCollab local sincronizado com o AnimData.xml (0 PNG faltante; 2604 arquivos restaurados do upstream)
+- Os 404 do console (Charge/Rotate/Strike/Punch/Kick/Hover-Anim/Shadow/Offsets) ocorriam porque a copia local do SpriteCollab estava incompleta: declarava no credits.txt/AnimData.xml poses cujos PNGs nunca foram baixados para o projeto
+- Sincronizacao a partir do upstream PMDCollab/SpriteCollab (raw), cobrindo as 151 pastas (gen 1): 2049 PNGs baixados a partir dos credits.txt locais + 555 declaracoes no AnimData.xml local que tambem faltavam (Special0, DeepBreath, Eat, Hover etc.)
+- Poses com <CopyOf> no AnimData.xml (ex.: Strike = CopyOf Attack) nao geram arquivos proprios - nao foram tocadas
+- AnimData.xml local NAO foi alterado (nenhuma pose local foi removida; apenas adicionamos arquivos)
+- Resultado: toda pose declarada no AnimData.xml local sem CopyOf agora tem seus 3 PNGs (Anim/Shadow/Offsets) em disco
+
 ### Adicionado (2026-11-17) - SpecifiedSkills do spawn PMDO aplicadas (regra canonica de moveset por spawn)
 - BUG: ao gerar o zone_spawns.json, o campo SpecifiedSkills (do dump tiny_tunnel etc.) foi descartado - o NPC nascia com o learnset de nivel (TODAS as moves de nivel X), ignorando o spawn especifico (Spearow nasce com Leer+Peck no tiny_tunnel, nao com Growl)
 - data/zone_spawns.json regenerado: 829 entradas (todas as zonas) agora trazem specifiedSkills (ex.: Spearow tiny_tunnel = [43 Leer, 64 Peck]); cada monstro nasce SO com essas skills
