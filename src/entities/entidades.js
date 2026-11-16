@@ -653,16 +653,21 @@ class Personagem {
         pend.aplicado = true;
         this.travadoNoAtaque = false;
         this.ataquePendente = null;
-        this.animacaoConcluida = true;
+        // Não marcar a pose de ataque como concluída: a transição natural de
+        // _avancarAnimacao devolve para Walk/Idle quando os frames da pose de ataque terminam.
+        const __poseDeAtaque = this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop' || this.acaoAtual === 'Swing';
+        if (!__poseDeAtaque) this.animacaoConcluida = true;
         if (Array.isArray(pend.alvos)) {
             const ate = Date.now() + 1600;
             for (const a of pend.alvos) {
                 if (a && !a.estaMorrendo) a.emoticonBumpUntil = ate;
             }
         }
-        // Libera a trava de anima????o de ataque (pose volta pra Idle)
-        if (this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop') {
-            this.definirAnimacao('Idle', { loop: true });
+        // Só devolve para Idle imediatamente se a pose de ataque já terminou;
+        // se ainda estiver tocando, _avancarAnimacao conclui a transição no fim dos frames.
+        const poseDeAtaque = this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop' || this.acaoAtual === 'Swing';
+        if (poseDeAtaque && this.animacaoConcluida) {
+            this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });
         }
     }
 

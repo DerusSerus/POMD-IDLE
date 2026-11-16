@@ -1,0 +1,58 @@
+#!/bin/sh
+# Hook de pré-commit: verificações básicas para evitar problemas comuns.
+# Não bloqueia por falta de ferramentas; apenas alerta quando possível.
+
+set -e
+
+echo "[pre-commit] Verificando arquivos staged..."
+
+# Bloqueia arquivos temporários/artefatos que não devem ser commitados
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^\.playwright-mcp/|^temp/|^tmp/|^scratch/|(^|/)temp_patch_|(^|/)temp_find_|(^|/)_tmp' || true)
+if [ -n "$blocked" ]; then
+  echo "[pre-commit] ERRO: arquivos temporários/artefatos detectados no commit:"
+  echo "$blocked"
+  echo "Remova-os do staging (git reset HEAD -- <arquivo>) ou exclua-os."
+  exit 1
+fi
+
+# Bloqueia arquivos muito grandes (>95MB) para evitar falha no push do GitHub
+# (arquivos grandes devem ir para Git LFS)
+if command -v awk >/dev/null 2>&1; then
+  large=$(git diff --cached --name-only --diff-filter=ACMR | while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    size=$(wc -c < "$f" 2>/dev/null || echo 0)
+    if [ "$size" -gt 99614720 ]; then
+      echo "$f ($size bytes)"
+    fi
+  done)
+  if [ -n "$large" ]; then
+    echo "[pre-commit] ERRO: arquivo(s) muito grande(s) para commit/push normal:"
+    echo "$large"
+    echo "Use Git LFS (git lfs track) antes de commitar arquivos grandes."
+    exit 1
+  fi
+fi
+
+# Verificação de sintaxe JS nos arquivos .js staged (se node estiver disponível)
+if command -v node >/dev/null 2>&1; then
+  jsfiles=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.js$' || true)
+  if [ -n "$jsfiles" ]; then
+    echo "[pre-commit] Checando sintaxe JS..."
+    ok=1
+    for f in $jsfiles; do
+      [ -f "$f" ] || continue
+      if ! node --check "$f" >/dev/null 2>&1; then
+        echo "[pre-commit] ERRO de sintaxe: $f"
+        node --check "$f" || true
+        ok=0
+      fi
+    done
+    if [ "$ok" -ne 1 ]; then
+      echo "[pre-commit] Corrija os erros de sintaxe antes de commitar."
+      exit 1
+    fi
+  fi
+fi
+
+echo "[pre-commit] OK."
+exit 0
