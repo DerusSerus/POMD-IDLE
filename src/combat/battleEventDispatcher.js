@@ -29,6 +29,17 @@
      FASES.ELEMENT_EFFECTS
    ]);
 
+   // RogueElements.Priority: comparação lexicográfica de ints (hierárquica)
+   function compararPrioridade(a, b) {
+     const x = Array.isArray(a) ? a : (a && Array.isArray(a.__priority) ? a.__priority : [0]);
+     const y = Array.isArray(b) ? b : (b && Array.isArray(b.__priority) ? b.__priority : [0]);
+     const n = Math.max(x.length, y.length);
+     for (let i = 0; i < n; i++) {
+       const d = (x[i] ?? 0) - (y[i] ?? 0);
+       if (d !== 0) return d;
+     }
+     return 0;
+   }
    const handlers = Object.create(null); // $type -> fn(ctx, ev, meta)
    const stats = { despachados: 0, tratados: 0, semHandler: 0, erros: 0, aninhados: 0 };
 
@@ -159,6 +170,9 @@
      const ficha = ctx.ficha;
      const eventos = obterEventosDaFase(ficha, fase);
      if (!eventos.length) return { ctx, resultados: [], vazio: true };
+     // Canonico: PriorityList e processada em ordem crescente de prioridade (menor primeiro)
+     // (CHAVE=[-1]/DamageFormulaEvent processa antes das demais; [0] padrao; [x,-1] cascateia)
+     eventos.sort((a, b) => compararPrioridade(a.__priority, b.__priority));
      const resultados = [];
      for (const ev of eventos) {
        if (ctx.cancelado) break;

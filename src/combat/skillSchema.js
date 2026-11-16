@@ -181,16 +181,29 @@
       }
     }
 
+    // Data de batalha canonico (gerado por tools/export_battle_data.js a partir do dump)
+    const battleCanon = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA && typeof window.SKILLS_BATTLE_DATA === 'object')
+      ? window.SKILLS_BATTLE_DATA[String(numId)]
+      : null;
+    const eventosCanon = battleCanon && battleCanon.data && battleCanon.data.events && typeof battleCanon.data.events === 'object'
+      ? battleCanon.data.events
+      : null;
+    const FASES_CANON = ['beforeTryActions', 'beforeActions', 'onActions', 'beforeExplosions', 'beforeHits', 'onHits', 'onHitTiles', 'afterActions', 'elementEffects'];
+    const eventosInicial = {};
+    for (const fase of FASES_CANON) {
+      eventosInicial[fase] = [];
+      const fromCanon = eventosCanon && Array.isArray(eventosCanon[fase]) ? eventosCanon[fase] : null;
+      const fromBase = (base.events && typeof base.events === 'object' && Array.isArray(base.events[fase])) ? base.events[fase] : null;
+      if (fromCanon && fromCanon.length) eventosInicial[fase] = fromCanon.slice();
+      else if (fromBase && fromBase.length) eventosInicial[fase] = fromBase.slice();
+    }
     const battle = {
       element,
       category: category.code,
       categoryName: category.name,
       hitRate,
       skillStates,
-      events: base.events && typeof base.events === 'object' ? { ...base.events } : {
-        beforeTryActions: [], beforeActions: [], onActions: [], beforeExplosions: [],
-        beforeHits: [], onHits: [], onHitTiles: [], afterActions: [], elementEffects: []
-      },
+      events: eventosInicial,
       introFX: Array.isArray(base.introFX) ? base.introFX.slice() : [],
       hitFX: base.hitFX && typeof base.hitFX === 'object' ? { ...base.hitFX } : null,
       hitCharAction: base.hitCharAction != null ? base.hitCharAction : null

@@ -21,16 +21,16 @@
      return fallback;
    }
 
+      // Canonico (PMDC/RogueEssence): AffectTarget=true -> contexto.Target (o alvo); false -> contexto.User (o atacante).
    function alvoPrincipal(ctx, ev) {
-     // Alguns eventos indicam afetar usuário; por padrão afeta alvo principal.
-     const targetUser = !!pick(ev, ['AffectTarget', 'TargetUser', 'AffectUser'], false);
-     if (targetUser) return ctx && ctx.atacante ? ctx.atacante : null;
+     const affectTarget = pick(ev, ['AffectTarget'], true);
+     if (affectTarget === false) return ctx && ctx.atacante ? ctx.atacante : null;
      return (ctx && ctx.alvo) ? ctx.alvo : (ctx && ctx.atacante ? ctx.atacante : null);
    }
 
    function alvosEvento(ctx, ev) {
-     const targetUser = !!pick(ev, ['AffectTarget', 'TargetUser', 'AffectUser'], false);
-     if (targetUser) return ctx && ctx.atacante ? [ctx.atacante] : [];
+     const affectTarget = pick(ev, ['AffectTarget'], true);
+     if (affectTarget === false) return ctx && ctx.atacante ? [ctx.atacante] : [];
      if (ctx && Array.isArray(ctx.alvos) && ctx.alvos.length) return ctx.alvos;
      if (ctx && ctx.alvo) return [ctx.alvo];
      return ctx && ctx.atacante ? [ctx.atacante] : [];
