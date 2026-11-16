@@ -173,6 +173,8 @@ class Personagem {
     // HP vivo e morte (canônico: clamp [0, MaxHP]; HP==0 -> Die)
     // ------------------------------------------------------------------------
     obterVidaMaxima() {
+        // Vida infinita: o Substitute do DevTool e o dummy de teste (auditoria de skills)
+        if (this.vidaInfinita) return 999999;
         return Math.max(1, Math.trunc(Number(this.vidaMaximaBase) || 0) + Math.trunc(Number(this.vidaMaximaExtra) || 0));
     }
 
@@ -206,6 +208,8 @@ class Personagem {
         const endure = !!(opcoes && opcoes.endure);
         let aplicado = dano;
         if (endure) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
+        // Vida infinita (Substitute do DevTool): nunca cai abaixo de 1 HP (como pedia o dev.js)
+        if (this.vidaInfinita) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
         // Biding acumula o dano recebido (canônico AfterBeingHits -> BideEvent)
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
         this.registrarDanoRecebido(aplicado);
@@ -235,6 +239,8 @@ class Personagem {
         if (this.estaMorrendo) return;
         this.estaMorrendo = true;
         this.dead = true;
+        // Pose Faint (67) - KO canonico (canônico `FaintAction`)
+        try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao('Faint', { loop: false }); } catch (_) {}
         this.travadoNoAtaque = false;
         this.ataquePendente = null;
         this.movendo = false;

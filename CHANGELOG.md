@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Dummy inimigo morria e ficava parado em Hurt
+- **`src/entities/entidades.js`** (`obterVidaMaxima`): respeita `vidaInfinita` (Substitute do DevTool) — retorna 999999. O DevTool definia `dummy.hp`/`hpMaximo` (campos legados não usados pelo motor) e o dummy inimigo morria após alguns golpes, permanecendo como cadáver em pose `Hurt` com `estaMorrendo=true` (ficava parado eternamente sem voltar para Idle).
+- **`src/entities/entidades.js`** (`receberDano`): com `vidaInfinita`, o dano clampa no último HP (como pedia o comentário do DevTool: "HP astronômico + clamp de 1 HP em Personagem.receberDano").
+- **`src/entities/entidades.js`** (`morrer()`): a pose agora troca para `Faint` (67) no lugar de ficar preso no Hurt — a sprite do cadáver cai como no PMDO (canônico).
+- **Cache-bust**: `entidades.js` em `jogo.html` (`v=20261116_vidasub`).
+
 ### Corrigido (2026-11-16) - Animacao Idle congelando (frame sempre 2)
 - **src/entities/entidades.js** (_determinarFrame): o parametro de loop era passado como clamp (one-shot), fazendo a pose Idle/Walk/Sleep segurar eternamente o ultimo frame (coluna travada em 2). Agora o metodo aceita loop como segundo parametro e quando 	rue faz 	 % total (modula corretamente entre os frames); quando alse, cresce o tempo ate o ultimo frame (one-shot).
 - **src/entities/entidades.js** (tualizarEAnimar): removida a chamada duplicada de _avancarAnimacao (passo 3 repetindo o passo 2; a pose andava 2 frames por render).
