@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Adicionado (2026-11-17) - MobSpawnWeak (PP pela metade / fullness 35) e Intrinsic por spawn aplicados
+- data/zone_spawns.json regenerado com intrinsic e spawnFeatures por equipe (829 entradas): intrinsic resolvido para 174 spawns (ex.: Purrloin nasce com unburden, Magic Guard nos Golems); spawnFeatures: 829 MobSpawnWeak, 820 MobSpawnMovesOff, 25 MobSpawnItem, 87 MobSpawnUnrecruitable, 5 MobSpawnExclFamily, 1 MobSpawnExclAny
+- PMDO canônico (MobSpawnExtra.cs, MobSpawnWeak.ApplyFeature): o monstro nasce com Fullness = 35 e PP PELA METADE de cada skill (DivUp(BaseCharges, 2)). POMD IDLE não tem sistema de fome para NPCs: fullness é guardado como referência (this.fullness = 35) e o corte de PP é aplicado em _aplicarSpawnFeatures() após aprender as skills
+- entidades.js: InimigoSelvagem aceita intrinsic e spawnFeatures (parâmetros 8 e 9); _aplicarSpawnFeatures() executa o DivUp(BaseCharges, 2) canônico
+- jogo.html (povoarAndar), respawn.js e DevSandbox.adicionar/executarCheatSpawnMob repassam intrinsic e spawnFeatures
+- POMD IDLE ainda não tem sistema de habilidades de inimigo: intrinsic é apenas armazenado (this.intrinsic) para referência/log futuro, sem efeito em combate
+- Validado no browser: inimigos do povoarAndar e spawns por DevTool nascem com PP pela metade (Peck 24->12, Leer 16->8, Tackle 22->11, String Shot 16->8) e fullness 35
+- Cache-bust: entidades.js, dev.js, respawn.js em jogo.html
+
 ### Corrigido (2026-11-17) - SpriteCollab local sincronizado com o AnimData.xml (0 PNG faltante; 2604 arquivos restaurados do upstream)
 - Os 404 do console (Charge/Rotate/Strike/Punch/Kick/Hover-Anim/Shadow/Offsets) ocorriam porque a copia local do SpriteCollab estava incompleta: declarava no credits.txt/AnimData.xml poses cujos PNGs nunca foram baixados para o projeto
 - Sincronizacao a partir do upstream PMDCollab/SpriteCollab (raw), cobrindo as 151 pastas (gen 1): 2049 PNGs baixados a partir dos credits.txt locais + 555 declaracoes no AnimData.xml local que tambem faltavam (Special0, DeepBreath, Eat, Hover etc.)

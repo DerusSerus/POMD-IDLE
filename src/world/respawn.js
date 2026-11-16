@@ -125,8 +125,10 @@ class RespawnInimigos {
  const taticaReposicao = (escolha && escolha.tatica) ? escolha.tatica : null;
  const nivelEscolha = (escolha && escolha.nivelMin) ? Math.max(1, Number(escolha.nivelMin) || 1) : null;
  const especif = (escolha && Array.isArray(escolha.specifiedSkills) && escolha.specifiedSkills.length) ? escolha.specifiedSkills.map(Number) : null;
+ const instr = (escolha && typeof escolha.intrinsic === 'string' && escolha.intrinsic.trim()) ? escolha.intrinsic.trim().toLowerCase() : null;
+ const feats = (escolha && Array.isArray(escolha.spawnFeatures) && escolha.spawnFeatures.length) ? escolha.spawnFeatures.map(String) : null;
  if (window.DevSandbox) {
- await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao, nivelEscolha, especif);
+ await window.DevSandbox.adicionar(especie, ancora.x, ancora.y, taticaReposicao, nivelEscolha, especif, instr, feats);
  }
  if (window.hud) {
  window.hud.enviarMensagemLog(

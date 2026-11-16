@@ -1115,7 +1115,7 @@ class Personagem {
  }
 
 class InimigoSelvagem extends Personagem {
-    constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills) {
+    constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills, intrinsic, spawnFeatures) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
         this.nivel = Math.max(1, Number(nivel) || 1);
@@ -1130,6 +1130,18 @@ class InimigoSelvagem extends Personagem {
         this.specifiedSkills = Array.isArray(specifiedSkills) && specifiedSkills.length
             ? specifiedSkills.map(Number).filter(n => Number.isFinite(n) && n >= 0)
             : null;
+        // Intrinsic do spawn (PMDO "Intrinsic", ex.: Purrloin do tiny_tunnel nasce com Unburden).
+        // POMD IDLE ainda nao tem sistema de habilidades de inimigo: guardamos a habilidade
+        // canonica do spawn para referencia/log futuro, sem efeito em combate.
+        this.intrinsic = (typeof intrinsic === 'string' && intrinsic.trim()) ? intrinsic.trim().toLowerCase() : null;
+        // SpawnFeatures do PMDO (MobSpawnWeak, MobSpawnMovesOff, MobSpawnItem, etc.)
+        // - MobSpawnWeak: nasce com Fullness 35 e PP PELA METADE (teto). O sistema de fome
+        //   de NPC nao existe no POMD IDLE, entao guardamos apenas fullness de referencia;
+        //   o corte de PP e aplicado por _aplicarSpawnFeatures apos aprender as skills.
+        this.spawnFeatures = Array.isArray(spawnFeatures) && spawnFeatures.length
+            ? spawnFeatures.map(String)
+            : [];
+        this.fullness = this.spawnFeatures.includes('MobSpawnWeak') ? 35 : null;
         // Marca de "foi alvo de um ataque" (PMDO: StatusIndex last_targeted_by).
         // Usada pelo WaitUntilAttackedPlan (weird_tree): sÃ³ revida apÃ³s ser atingido.
         this.foiAlvejado = false;
@@ -1154,7 +1166,21 @@ class InimigoSelvagem extends Personagem {
         } catch (_) {}
         // Moveset canonico (learnset do PMDO + PP + equipadas), como no Player
         this._construirLearnsetInicial();
+        // SpawnFeatures do dump (ex.: MobSpawnWeak corta o PP pela metade)
+        this._aplicarSpawnFeatures();
         this.hpAtual = this.obterVidaMaxima();
+    }
+
+    _aplicarSpawnFeatures() {
+        // PMDO MobSpawnWeak (MobSpawnExtra.cs): SetSkillCharges(i, DivUp(BaseCharges, 2)) para CADA skill,
+        // e Fullness = 35. POMD IDLE nao tem sistema de fome de NPC: fullness ja foi guardado no construtor.
+        if (!this.spawnFeatures.includes('MobSpawnWeak')) return;
+        for (const rawId of Object.keys(this.skillCharges || {})) {
+            const atual = Number(this.skillCharges[rawId]);
+            if (Number.isFinite(atual) && atual >= 0) {
+                this.skillCharges[rawId] = Math.ceil(atual / 2); // DivUp (teto)
+            }
+        }
     }
 
     _chaveLearnset() {
