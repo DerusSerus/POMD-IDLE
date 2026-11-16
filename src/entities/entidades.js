@@ -170,7 +170,7 @@ class Personagem {
     }
 
     // ------------------------------------------------------------------------
-    // HP vivo e morte (canônico: clamp [0, MaxHP]; HP==0 -> Die)
+    // HP vivo e morte (canï¿½nico: clamp [0, MaxHP]; HP==0 -> Die)
     // ------------------------------------------------------------------------
     obterVidaMaxima() {
         // Vida infinita: o Substitute do DevTool e o dummy de teste (auditoria de skills)
@@ -199,7 +199,7 @@ class Personagem {
         }
     }
 
-    // InflictDamage canônico: hp<0 = dano infinito; endure segura em 1 HP
+    // InflictDamage canï¿½nico: hp<0 = dano infinito; endure segura em 1 HP
     receberDano(qtd, opcoes) {
         if (this.estaMorrendo || this.dead) return;
         const danoQueVeio = Number(qtd);
@@ -210,13 +210,13 @@ class Personagem {
         if (endure) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
         // Vida infinita (Substitute do DevTool): nunca cai abaixo de 1 HP (como pedia o dev.js)
         if (this.vidaInfinita) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
-        // Biding acumula o dano recebido (canônico AfterBeingHits -> BideEvent)
+        // Biding acumula o dano recebido (canï¿½nico AfterBeingHits -> BideEvent)
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
         this.registrarDanoRecebido(aplicado);
         this._setHP(this, this._hpAtualDe(this) - aplicado);
         // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
         try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
-        // Número flutuante de dano sobre a cabeça (vermelho)
+        // Nï¿½mero flutuante de dano sobre a cabeï¿½a (vermelho)
         try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado), '#ff5252'); } catch (_) {}
         if (this._hpAtualDe(this) <= 0) this.morrer();
     }
@@ -228,7 +228,7 @@ class Personagem {
         const atual = this._hpAtualDe(this);
         if (atual >= max) return 0;
         this._setHP(this, Math.min(max, atual + q));
-        // Número flutuante de cura (verde)
+        // Nï¿½mero flutuante de cura (verde)
         try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(q), '#7dff7d'); } catch (_) {}
         return 0;
     }
@@ -239,8 +239,13 @@ class Personagem {
         if (this.estaMorrendo) return;
         this.estaMorrendo = true;
         this.dead = true;
-        // Pose Faint (67) - KO canonico (canônico `FaintAction`)
-        try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao('Faint', { loop: false }); } catch (_) {}
+        // Pose Faint (67) - KO canonico (canï¿½nico `FaintAction`)
+        // Fallback de pose (Caterpie nao desenha Faint; o renderer exibe placeholder amarelo se a pose nao existir)
+        let animMorte = 'Faint';
+        if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['HitGround']) ? 'HitGround' : animMorte;
+        if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Hurt']) ? 'Hurt' : animMorte;
+        if (!this.animationSheets || !this.animationSheets[animMorte]) animMorte = (this.animationSheets && this.animationSheets['Idle']) ? 'Idle' : animMorte;
+        try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao(animMorte, { loop: false }); } catch (_) {}
         this.travadoNoAtaque = false;
         this.ataquePendente = null;
         this.movendo = false;
@@ -251,7 +256,7 @@ class Personagem {
     }
 
     // ------------------------------------------------------------------------
-    // Posição e direção (canônico: CharLoc, Dir8)
+    // Posiï¿½ï¿½o e direï¿½ï¿½o (canï¿½nico: CharLoc, Dir8)
     // ------------------------------------------------------------------------
     atualizarDirecaoOlhar(dx, dy) {
         const adx = Math.abs(Number(dx) || 0);
@@ -282,7 +287,7 @@ class Personagem {
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
         const npc = (typeof window !== 'undefined' && typeof window.podeMoverPara === 'function') ? window.podeMoverPara : null;
         if (npc) return npc(nx, ny, this);
-        // Fallback simples: dentro da área e sem outro ator
+        // Fallback simples: dentro da ï¿½rea e sem outro ator
         if (typeof window !== 'undefined' && window.listaInimigos && Array.isArray(window.listaInimigos)) {
             const occ = window.listaInimigos.find(e => e && e !== this && !e.estaMorrendo && e.gridX === nx && e.gridY === ny);
             if (occ) return false;
@@ -332,7 +337,7 @@ class Personagem {
     }
 
     iniciarDescentePraAtaque(pico = 540, ticks = 12) {
-        // Sky Drop (turn 2): o Pokémon aparece no alto e desce rápido até o SQM
+        // Sky Drop (turn 2): o Pokï¿½mon aparece no alto e desce rï¿½pido atï¿½ o SQM
         this.alturaVoo = pico;
         this.tempoDescente = 0;
         this.tipoAtaqueDescente = ticks > 0 ? pico / ticks : pico;
@@ -371,7 +376,7 @@ class Personagem {
         };
     }
 
-    // determineFrame canônico: TrueFrame (não-loop) vira o último frame quando passa; loop (loop=true) rola com t % total
+    // determineFrame canï¿½nico: TrueFrame (nï¿½o-loop) vira o ï¿½ltimo frame quando passa; loop (loop=true) rola com t % total
     _determinarFrame(grupo, timeTicks, loop = false) {
         if (!grupo || !grupo.frameEnds.length) return 0;
         const total = grupo.total || 1;
@@ -400,8 +405,8 @@ class Personagem {
     }
 
     // ------------------------------------------------------------------------
-    // CharAction atual (canônico: sempre exatamente uma ação por vez)
-    //  - EmptyCharAction: poses soltas (Idle, Hurt, Sleep...)  não-major, sem hitbox
+    // CharAction atual (canï¿½nico: sempre exatamente uma aï¿½ï¿½o por vez)
+    //  - EmptyCharAction: poses soltas (Idle, Hurt, Sleep...)  nï¿½o-major, sem hitbox
     //  - CombatAction: ataque (hitbox liberada no ActionPassed; na fase 2)
     // ------------------------------------------------------------------------
     _poseDeStatus(actionPoco = 'Idle') {
@@ -439,7 +444,7 @@ class Personagem {
         return true;
     }
 
-    // OccupiedwithAction canônico: major e ainda não terminou e está vivo
+    // OccupiedwithAction canï¿½nico: major e ainda nï¿½o terminou e estï¿½ vivo
     OccupiedwithAction() {
         const a = this.currentAction;
         if (!a) return false;
@@ -460,21 +465,21 @@ class Personagem {
         return a.actionTimeTicks >= a.totalTimeTicks;
     }
 
-    // PickUpFrom canônico: nova ação herda o tempo restante quando substitui uma ocupada
+    // PickUpFrom canï¿½nico: nova aï¿½ï¿½o herda o tempo restante quando substitui uma ocupada
     _PickUpFrom(novaPose, opcoes = {}) {
         const novaTotal = (this._grupoDeAcao(novaPose) || { total: 8 }).total;
         this._setCurrentAction(novaPose, opcoes);
     }
 
-    // Late start / pose change vindo de fora (ex: definirAnimacao pública)
+    // Late start / pose change vindo de fora (ex: definirAnimacao pï¿½blica)
     definirAnimacao(nome, opcoes = {}) {
         const acao = String(nome || 'Idle');
-        // Sleep toma precedência (canônico SleepAction)
+        // Sleep toma precedï¿½ncia (canï¿½nico SleepAction)
         if (this.statusAtual === 'sleep' && acao === 'Idle') {
             const pode = this._poseDeStatus('Sleep');
             if (pode && pode !== 'Idle') return this.definirAnimacao(pode, opcoes);
         }
-        // Hop prioritário se estiver no processo
+        // Hop prioritï¿½rio se estiver no processo
         if (this.alturaVoo > 0 && acao === 'Idle') {
             return this._setCurrentAction('Hop', opcoes);
         }
@@ -482,7 +487,7 @@ class Personagem {
     }
 
     definirAnimacaoParaGolpe(actionType, opcoes = {}) {
-        // PMDO CharAnimFrameType (ActionType) -> Action name, canônico GFXParams.xml
+        // PMDO CharAnimFrameType (ActionType) -> Action name, canï¿½nico GFXParams.xml
         const at = Number(actionType);
         const m = {
             0: 'Idle', 1: 'Idle', 2: 'Walk', 3: 'Sleep', 4: 'Hurt',
@@ -504,18 +509,18 @@ class Personagem {
             77: 'Jump', 78: 'Roar', 79: 'Wave', 80: 'Cry', 81: 'Bow'
         };
         let nome = m[at] || 'Attack';
-        // Fallback canônico: se a pose não existe no sprite, usa a cadeia de Fallbacks do GFXParams
+        // Fallback canï¿½nico: se a pose nï¿½o existe no sprite, usa a cadeia de Fallbacks do GFXParams
         const fallback = {
-            // Strike -> Attack (em 0001: só Attack ou Strike via CopyOf cobre)
+            // Strike -> Attack (em 0001: sï¿½ Attack ou Strike via CopyOf cobre)
             'Strike': 'Attack', 'Chop': 'Strike', 'Scratch': 'Strike', 'Punch': 'Strike',
             'Slap': 'Strike', 'Slice': 'Scratch', 'MultiStrike': 'Strike', 'Uppercut': 'Punch',
             'MultiScratch': 'MultiStrike',
             // Attack direto (Jab/Kick/Lick/Slam/Stomp = Attack nos GFXParams)
             'Ricochet': 'Attack', 'Bite': 'Attack', 'QuickStrike': 'Attack',
             'Jab': 'Attack', 'Kick': 'Attack', 'Lick': 'Attack', 'Slam': 'Attack', 'Stomp': 'Attack',
-            // Dança / teatro (Dance vira Shake no Bulbasaur via CopyOf)
+            // Danï¿½a / teatro (Dance vira Shake no Bulbasaur via CopyOf)
             'Appeal': 'Dance', 'Dance': 'Shake', 'Twirl': 'Rotate', 'TailWhip': 'Rotate',
-            // Sound / entoação
+            // Sound / entoaï¿½ï¿½o
             'Sing': 'Shoot', 'Sound': 'Shoot', 'Rumble': 'Charge',
             // Glow / emit
             'FlapAround': 'Hover', 'Gas': 'Shoot', 'Shock': 'Emit', 'Emit': 'Shake',
@@ -539,7 +544,7 @@ class Personagem {
         return m[pose] || pose;
     }
 
-    // WantsToEnd + fim de ação: volta para CharAnimIdle (canônico)
+    // WantsToEnd + fim de aï¿½ï¿½o: volta para CharAnimIdle (canï¿½nico)
     _avancarAnimacao() {
         const a = this.currentAction;
         if (!a) return;
@@ -548,7 +553,7 @@ class Personagem {
         this.coluna = this._determinarFrame(a.grupo, a.actionTimeTicks, a.loop);
         // Loop: nunca termina
         if (a.loop) { this.animacaoConcluida = false; return; }
-        // Todos os frames tocados? -> volta para Idle (canônico WantsToEnd)
+        // Todos os frames tocados? -> volta para Idle (canï¿½nico WantsToEnd)
         if (a.actionTimeTicks >= a.totalTimeTicks) {
             this.animacaoConcluida = true;
             const estaPendente = this.ataquePendente && !this.ataquePendente.aplicado;
@@ -585,7 +590,9 @@ class Personagem {
                     window.rushEmCurso = window.rushEmCurso.filter(r => r.atacante !== this);
                 }
             } else {
-                const step = this._investida && this._investida.afterImage ? 16 : 8;
+                // limita o passo pela distancia restante, evitando oscilar para alem do destino (clamp do PMDO: encerramento no tile)
+                const stepRaw = this._investida && this._investida.afterImage ? 16 : 8;
+                const step = Math.min(stepRaw, dist);
                 const ux = dx / dist, uy = dy / dist;
                 this.pixelX += ux * step;
                 this.pixelY += uy * step;
@@ -605,7 +612,7 @@ class Personagem {
                 this.pixelY += Math.sign(dy) * Math.min(Math.abs(dy), step);
             }
         }
-        // Walk loop: termina quando chegou (já tratado acima); Walk manual: parar quando pausa
+        // Walk loop: termina quando chegou (jï¿½ tratado acima); Walk manual: parar quando pausa
         if (this.acaoAtual === 'Walk' && !this.estaAndando) {
             this.animacaoLoop = false;
         }
@@ -883,7 +890,7 @@ class Personagem {
         pend.aplicado = true;
         this.travadoNoAtaque = false;
         this.ataquePendente = null;
-        // Não marcar a pose de ataque como concluída: a transição natural de
+        // Nï¿½o marcar a pose de ataque como concluï¿½da: a transiï¿½ï¿½o natural de
         // _avancarAnimacao devolve para Walk/Idle quando os frames da pose de ataque terminam.
         const __poseDeAtaque = this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop' || this.acaoAtual === 'Swing';
         if (!__poseDeAtaque) this.animacaoConcluida = true;
@@ -893,8 +900,8 @@ class Personagem {
                 if (a && !a.estaMorrendo) a.emoticonBumpUntil = ate;
             }
         }
-        // Só devolve para Idle imediatamente se a pose de ataque já terminou;
-        // se ainda estiver tocando, _avancarAnimacao conclui a transição no fim dos frames.
+        // Sï¿½ devolve para Idle imediatamente se a pose de ataque jï¿½ terminou;
+        // se ainda estiver tocando, _avancarAnimacao conclui a transiï¿½ï¿½o no fim dos frames.
         const poseDeAtaque = this.acaoAtual === 'Attack' || this.acaoAtual === 'Shoot' || this.acaoAtual === 'Strike' || this.acaoAtual === 'Rotate' || this.acaoAtual === 'Charge' || this.acaoAtual === 'Hop' || this.acaoAtual === 'Swing';
         if (poseDeAtaque && this.animacaoConcluida) {
             this.definirAnimacao(this.estaAndando || this.movendo ? 'Walk' : 'Idle', { loop: true });

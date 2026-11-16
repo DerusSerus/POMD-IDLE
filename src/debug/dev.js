@@ -194,6 +194,8 @@ class DeveloperSandbox {
  dummy.dummyRestoreInfinito = true;
  dummy.ppInfinito = true;
  dummy.vidaInfinita = true;
+ // Inicializa HP astronomico no momento da zvaga; antes, o constructor calculava vidaMaximaBase+Extra (=20), ignorando o vidaInfinita
+ dummy.hpAtual = dummy.obterVidaMaxima();
  dummy.tatica = AITactic.WAIT_ONLY;
  dummy.nome = 'SUBSTITUTE';
  if (faccao === 'aliado' || faccao === 'ALIADO') {

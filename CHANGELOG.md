@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - Pose de ataque inimigo, morte sem sprite quebrada e dummy com HP cheio
+- **`src/turns/turnos.js`** (_performNpcMeleeAttack): o ataque inimigo passa `tipoAnimacao=5` (Attack, AttackAction do GFXParams) para `dispararAtaque(alvo, dano, 5, 0)` - antes o parametro chegava `undefined` e `_setCurrentAction` nunca disparava a pose; o inimigo batia no líder sem animacao de ataque.
+- **`src/entities/entidades.js`** (_atualizarMovimento): o passo da investida e limitado pela distancia restante (Math.min(step, dist)). Antes, o líder passava direto do tile final do DashAction (passo fixo 8/16px), sobrevoava o destino e ficava oscilando pra sempre em `Walk` - o golpe nunca era aplicado e a tela parecia travada.
+- **`src/entities/entidades.js`** (morrer): a pose de morte agora cai em cadeia Faint -> HitGround -> Hurt -> Idle quando a sprite nao desenha Faint (ex.: Caterpie 0010), evitando o placeholder amarelo do renderer (sheet invalida). Verificado no browser: o cadáver do Caterpie fica em `Hurt` com sheet válida.
+- **`src/debug/dev.js`** (SPAWN DUMMY): o dummy define `hpAtual = obterVidaMaxima()` APOS marcar `vidaInfinita` - antes o constructor inicializava `hpAtual = 20` ignorando a flag (dummy do DevTool nascia com HP quase vazio). Verificado no browser: dummy nasce com 999999 HP.
+- **Cache-bust**: `turnos.js`, `entidades.js` e `dev.js` em `jogo.html`.
+
+
 ### Adicionado (2026-11-16) - Earthquake treme a tela (ScreenMovement no ActionFX)
 - **`tools/export_emitter_fx.js`**: o exportador passa a incluir `screenMovement` (MinShake/MaxShake/MaxShakeTime) dentro de `actionFx` do dump — antes o campo era ignorado (visto só no nível da explosão).
 - **`data/skills_emitter_fx.json` / `_data.js`**: regenerados — `Earthquake (89)` e demais skills com `ScreenMovement` no ActionFX passam a expor `actionFx.screenMovement = { minShake, maxShake, maxShakeTime }` (Earthquake: maxShake 12, maxShakeTime 30 a 60fps).

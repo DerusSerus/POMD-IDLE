@@ -581,7 +581,8 @@ class TurnManager {
       danoInimigo = Math.max(1, multInimigo.valorDano);
       window.ultimoMultiplicadorCombate = multInimigo.multiplicador;
     }
-    if (typeof inimigo.dispararAtaque === "function") inimigo.dispararAtaque(alvo, danoInimigo);
+    // tipoAnimacao=5 (Attack/AttackAction): sem o parametro, o inimigo nunca tocava a pose de ataque (dispararAtaque exige tipoAnimacao!=null)
+ if (typeof inimigo.dispararAtaque === "function") inimigo.dispararAtaque(alvo, danoInimigo, 5, 0);
     if (inimigo && inimigo.tipoElemental === "VENENOSO" && Math.random() < 0.3) {
       if (window.statusEngine) window.statusEngine.aplicarStatus(alvo, "poison", { silencioso: alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic" });
       else if (alvo && typeof alvo.aplicarStatus === "function") alvo.aplicarStatus("poison");
