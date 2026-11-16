@@ -875,28 +875,9 @@ class SkillLogicEngine {
             }
             if (alvos3.length === 0) {
                  atacante.alvoParaDarDano = null;
-                 let animacaoIniciada = false;
-                 if (typeof atacante.definirAnimacaoParaGolpe === "function") {
-                     animacaoIniciada = this._definirAnimacaoDeGolpe(atacante, dadosGolpe);
-                 }
-                 atacante.travadoNoAtaque = Boolean(animacaoIniciada);
-                 atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
-                 atacante.action.alvo = null;
-                 atacante.action.alvos = [];
-                 atacante.action.dano = 0;
-                 atacante.action.danosPorAlvo = [];
-                 atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
-                 if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
-                 const arremessoSemAlvo = String(dadosGolpe.hitboxType) === 'ThrowAction';
-                 if (arremessoSemAlvo) {
-                     this._prepararArremessoPendente(idSkill, atacante, null, dadosGolpe, atacante.action, true);
-                 }
-                 const opcoesSemAlvo = { pularExplosao: true };
-                 if (arremessoSemAlvo) opcoesSemAlvo.pularStream = true;
-                 if (window.effectManager && typeof window.effectManager.playSkillVfx === "function") {
-                     window.effectManager.playSkillVfx(idSkill, atacante, null, opcoesSemAlvo);
-                 }
-                 return true;
+                 // SEM ALVO ALCANCADO: nao executa ataque, devolve false para
+                 // o caller (a IA pode optar por outra acao em vez de ficar presa)
+                 return false;
              }
              atacante.alvoParaDarDano = alvo || alvos3[0];
              let animacaoIniciada = false;

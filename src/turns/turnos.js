@@ -586,9 +586,13 @@ class TurnManager {
           || (typeof inimigo._nomeSkill === 'function' ? inimigo._nomeSkill(idSkill) : null)
           || ('#' + idSkill);
         console.log('[IA] ' + String(inimigo.nome || 'inimigo').toUpperCase() + ' usou ' + String(nomeIa).toUpperCase() + ' (id ' + idSkill + ')');
-        if (window.skillLogicEngine.calcularEExecutarAtaque(idSkill, inimigo, alvo)) {
-          return;
-        }
+        const ret = window.skillLogicEngine.calcularEExecutarAtaque(idSkill, inimigo, alvo);
+        if (ret) return;
+        // Skill nao pode atingir o alvo (range/reta/alcance): NAO cair no
+        // fallback melee (acertaria o lider mesmo fora da reta) - desistir
+        inimigo.ultimaAcaoIA = null;
+        inimigo.ultimaSkillIA = null;
+        return;
       }
     }
     let direcaoX = Math.sign(alvo.gridX - inimigo.gridX), direcaoY = Math.sign(alvo.gridY - inimigo.gridY);
