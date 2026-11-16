@@ -230,7 +230,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -280,7 +285,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -351,7 +361,12 @@
       "sound": "DUN_Ice_Shard",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -386,7 +401,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -468,7 +488,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -584,7 +609,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -666,7 +696,12 @@
       "sound": "DUN_Scratch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -719,7 +754,12 @@
       "sound": "DUN_Pound",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -786,7 +826,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -857,7 +902,12 @@
       "sound": "DUN_Tailwind_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -940,7 +990,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -999,7 +1054,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1052,7 +1112,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1087,7 +1152,12 @@
       "sound": "DUN_Wing_Attack_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1176,7 +1246,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1229,7 +1304,12 @@
       "sound": "DUN_Fly",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1303,7 +1383,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1421,7 +1506,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1509,7 +1599,12 @@
             "y": 0
           }
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1555,7 +1650,12 @@
       "sound": "DUN_Double_Kick",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1605,7 +1705,12 @@
       "sound": "DUN_Shadow_Force",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1686,7 +1791,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1742,7 +1852,12 @@
       "sound": "DUN_Rock_Climb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1809,7 +1924,12 @@
       "sound": "_UNK_DUN_Sneeze",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1844,7 +1964,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1890,7 +2015,12 @@
       "sound": "DUN_Fury_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1925,7 +2055,12 @@
       "sound": "DUN_Fury_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1960,7 +2095,12 @@
       "sound": "DUN_Fire_Blast",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -1995,7 +2135,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2030,7 +2175,12 @@
       "sound": "_UNK_DUN_Whip",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2079,7 +2229,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2143,7 +2298,12 @@
       "sound": "DUN_Hammer_Arm",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2232,7 +2392,12 @@
       "sound": "DUN_Close_Combat",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2321,7 +2486,12 @@
       "sound": "DUN_Throw_Spike",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2388,7 +2558,12 @@
       "sound": "DUN_Fury_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2434,7 +2609,12 @@
       "sound": "_UNK_DUN_Rustle_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2523,7 +2703,12 @@
       "sound": "DUN_Bite",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2602,7 +2787,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2655,7 +2845,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2690,7 +2885,12 @@
       "sound": "DUN_Sing",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2725,7 +2925,12 @@
       "sound": "DUN_Leech_Seed_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -2781,7 +2986,12 @@
       "sound": "DUN_Swift",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -2882,7 +3092,12 @@
       "sound": "DUN_Toxic",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -2961,7 +3176,12 @@
       "sound": "DUN_Ember",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3028,7 +3248,12 @@
       "sound": "DUN_Flamethrower_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3107,7 +3332,12 @@
       "sound": "DUN_Pokemon_Trap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3163,7 +3393,12 @@
       "sound": "DUN_Water_Gun_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3231,7 +3466,12 @@
       "sound": "DUN_Hydro_Pump",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3299,7 +3539,12 @@
       "sound": "DUN_Surf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3370,7 +3615,12 @@
       "sound": "DUN_Ice_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3513,7 +3763,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3614,7 +3869,12 @@
       "sound": "DUN_Psybeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3672,7 +3932,12 @@
       "sound": "DUN_BubbleBeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -3751,7 +4016,12 @@
       "sound": "DUN_Aurora_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3849,7 +4119,12 @@
       "sound": "DUN_Protect",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -3920,7 +4195,12 @@
       "sound": "DUN_Fury_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4012,7 +4292,12 @@
       "sound": "DUN_Dragon_Rush",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4221,7 +4506,12 @@
       "sound": "DUN_Absorb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4279,7 +4569,12 @@
       "sound": "DUN_Focus_Blast",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4337,7 +4632,12 @@
       "sound": "DUN_Leech_Seed",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4447,7 +4747,12 @@
       "sound": "DUN_Razor_Leaf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4503,7 +4808,12 @@
       "sound": "DUN_Protect",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4568,7 +4878,12 @@
       "sound": "DUN_Stun_Spore",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4624,7 +4939,12 @@
       "sound": "DUN_Stun_Spore",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4680,7 +5000,12 @@
       "sound": "DUN_Stun_Spore",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4801,7 +5126,12 @@
       "sound": "DUN_String_Shot",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -4869,7 +5199,12 @@
       "sound": "DUN_Sacred_Fire",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -4943,7 +5278,12 @@
       "sound": "DUN_Fire_Spin",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -5088,7 +5428,12 @@
       "sound": "DUN_Shock_Wave",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -5158,7 +5503,12 @@
       "sound": "DUN_Zap_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -5226,7 +5576,12 @@
       "sound": "DUN_Shock_Wave",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -5311,7 +5666,12 @@
       "sound": "DUN_Rock_Throw",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -5367,7 +5727,12 @@
       "sound": "DUN_Trapbust_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 12,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -5423,7 +5788,12 @@
       "sound": "EVT_CH20_Tower_Cracks",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -5557,7 +5927,12 @@
       "sound": "DUN_Toxic",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -5621,7 +5996,12 @@
       "sound": "DUN_Confusion",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -5691,7 +6071,12 @@
       "sound": "DUN_Move_Start",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -5773,7 +6158,12 @@
       "sound": "DUN_Psybeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -6134,7 +6524,12 @@
       "sound": "DUN_Night_Shade_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6214,7 +6609,12 @@
       "sound": "DUN_Screech",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6453,7 +6853,12 @@
       "sound": "DUN_Smokescreen",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -6521,7 +6926,12 @@
       "sound": "DUN_Move_Start",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6577,7 +6987,12 @@
       "sound": "DUN_Clamp",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6650,7 +7065,12 @@
       "sound": "DUN_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6724,7 +7144,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6777,7 +7202,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6842,7 +7272,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6916,7 +7351,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -6987,7 +7427,12 @@
       "sound": "DUN_Gravity",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7157,7 +7602,12 @@
       "sound": "DUN_Self-Destruct",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7226,7 +7676,12 @@
       "sound": "DUN_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7295,7 +7750,12 @@
       "sound": "DUN_Absorb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7356,7 +7816,12 @@
       "sound": "DUN_Mist",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7423,7 +7888,12 @@
       "sound": "DUN_BubbleBeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7552,7 +8022,12 @@
       "sound": "DUN_Fire_Blast_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7637,7 +8112,12 @@
       "sound": "DUN_Waterfall",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7719,7 +8199,12 @@
       "sound": "DUN_Clamp",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7769,7 +8254,12 @@
       "sound": "DUN_Swift",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7859,7 +8349,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7945,7 +8440,12 @@
       "sound": "DUN_Throw_Spike",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -7980,7 +8480,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8127,7 +8632,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -8198,7 +8708,12 @@
       "sound": "_UNK_EVT_069",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8267,7 +8782,12 @@
       "sound": "_UNK_DUN_Whip",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8505,7 +9025,12 @@
       "sound": "DUN_Night_Shade",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -8573,7 +9098,12 @@
       "sound": "DUN_Throw_Arc",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -8614,7 +9144,12 @@
       "sound": "DUN_Revenge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8691,7 +9226,12 @@
       "sound": "DUN_Lovely_Kiss",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8747,7 +9287,12 @@
       "sound": "DUN_Sky_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8862,7 +9407,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -8903,7 +9453,12 @@
       "sound": "DUN_Bubble",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -8952,7 +9507,12 @@
       "sound": "DUN_Dizzy_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9034,7 +9594,12 @@
       "sound": "DUN_Spore",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9120,7 +9685,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9173,7 +9743,12 @@
       "sound": "DUN_Psybeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -9424,7 +9999,12 @@
       "sound": "DUN_Explosion",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9497,7 +10077,12 @@
       "sound": "DUN_Fury_Swipes",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9547,7 +10132,12 @@
       "sound": "DUN_Throw_Arc",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -9609,7 +10199,12 @@
       "sound": "DUN_Radar_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9644,7 +10239,12 @@
       "sound": "DUN_Rock_Slide",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9719,7 +10319,12 @@
       "sound": "DUN_Revenge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9852,7 +10457,12 @@
       "sound": "DUN_Conversion",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -9959,7 +10569,12 @@
       "sound": "DUN_Blowback_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10038,7 +10653,12 @@
       "sound": "DUN_Revenge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10127,7 +10747,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10219,7 +10844,12 @@
       "sound": "DUN_Overheat",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10387,7 +11017,12 @@
       "sound": "DUN_Thief",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10497,7 +11132,12 @@
       "sound": "DUN_Mind_Reader",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10553,7 +11193,12 @@
       "sound": "DUN_Nightmare",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10588,7 +11233,12 @@
       "sound": "DUN_Flame_Wheel",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -10661,7 +11311,12 @@
       "sound": "DUN_Snore",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10841,7 +11496,12 @@
       "sound": "DUN_Conversion2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10948,7 +11608,12 @@
       "sound": "DUN_Dragon_Rush",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -10983,7 +11648,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11183,7 +11853,12 @@
       "sound": "DUN_Night_Shade_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11269,7 +11944,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11333,7 +12013,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11368,7 +12053,12 @@
       "sound": "DUN_Rage",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11553,7 +12243,12 @@
       "sound": "DUN_Sweet_Kiss",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11678,7 +12373,12 @@
       "sound": "DUN_Throw_Arc",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -11746,7 +12446,12 @@
       "sound": "DUN_Mud_Sport",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -11804,7 +12509,12 @@
       "sound": "DUN_Octazooka",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11884,7 +12594,12 @@
       "sound": "DUN_Chestnut_Trap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -11919,7 +12634,12 @@
       "sound": "DUN_Flash_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12061,7 +12781,12 @@
       "sound": "DUN_Destiny_Bond",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -12179,7 +12904,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12232,7 +12962,12 @@
       "sound": "DUN_Icy_Wind",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12299,7 +13034,12 @@
       "sound": "DUN_Mind_Reader",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12355,7 +13095,12 @@
       "sound": "DUN_Cut",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -12441,7 +13186,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12639,7 +13389,12 @@
       "sound": "DUN_Rest",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12697,7 +13452,12 @@
       "sound": "DUN_Focus_Energy",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -12795,7 +13555,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12830,7 +13595,12 @@
       "sound": "_UNK_DUN_Heave_Up",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -12904,7 +13674,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13145,7 +13920,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13195,7 +13975,12 @@
       "sound": "DUN_Wing_Attack_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -13365,7 +14150,12 @@
       "sound": "DUN_Charm",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13421,7 +14211,12 @@
       "sound": "DUN_Move_Start",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13606,7 +14401,12 @@
       "sound": "DUN_Pound",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13641,7 +14441,12 @@
       "sound": "DUN_Arm_Thrust",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -13735,7 +14540,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -13770,7 +14580,12 @@
       "sound": "DUN_Mega_Drain_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -13878,7 +14693,12 @@
       "sound": "DUN_Flamethrower_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -13969,7 +14789,12 @@
       "sound": "DUN_Flame_Wheel",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14004,7 +14829,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14099,7 +14929,12 @@
       "sound": "DUN_Punishment",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14172,7 +15007,12 @@
       "sound": "DUN_Flamethrower",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -14269,7 +15109,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14512,7 +15357,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14547,7 +15397,12 @@
       "sound": "DUN_Sweet_Scent",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -14668,7 +15523,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -14760,7 +15620,12 @@
       "sound": "DUN_Sunny_Day",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -15012,7 +15877,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -15100,7 +15970,12 @@
       "sound": "DUN_Cross_Chop",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15150,7 +16025,12 @@
       "sound": "DUN_Twister",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15322,7 +16202,12 @@
       "sound": "DUN_Bite",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15386,7 +16271,12 @@
       "sound": "DUN_Light_Screen",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15460,7 +16350,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15513,7 +16408,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15548,7 +16448,12 @@
       "sound": "DUN_Superpower",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15612,7 +16517,12 @@
       "sound": "DUN_Shadow_Ball",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15783,7 +16693,12 @@
       "sound": "DUN_Whirlpool",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -15887,7 +16802,12 @@
       "sound": "DUN_Harden",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -16003,7 +16923,12 @@
       "sound": "DUN_Uproar",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -16126,7 +17051,12 @@
           "endDistance": 2,
           "startVariance": 2
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -16276,7 +17206,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -16461,7 +17396,12 @@
       "sound": "DUN_Kinesis",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -16534,7 +17474,12 @@
       "sound": "DUN_Fire_Spin",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -16662,7 +17607,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -16833,7 +17783,12 @@
       "sound": "DUN_Smelling_Salt",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -16907,7 +17862,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17011,7 +17971,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17139,7 +18104,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17262,7 +18232,12 @@
       "sound": "DUN_Throw_Start",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17553,7 +18528,12 @@
       "sound": "DUN_Rock_Climb_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -17634,7 +18614,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17687,7 +18672,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -17746,7 +18736,12 @@
       "sound": "DUN_Thief",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -17957,7 +18952,12 @@
       "sound": "DUN_Arm_Thrust",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -18078,7 +19078,17 @@
     "sfx": null,
     "lagBehind": 0,
     "speed": 5,
-    "actionFx": null,
+    "actionFx": {
+      "sound": null,
+      "delay": 0,
+      "absoluteDelay": false,
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
+    },
     "preActions": [
       {
         "delay": 0,
@@ -18653,7 +19663,12 @@
       "sound": "DUN_Arm_Thrust",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -18814,7 +19829,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -19024,7 +20044,12 @@
       "sound": "DUN_Feather_Dance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19095,7 +20120,12 @@
       "sound": "DUN_Double_Kick",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19162,7 +20192,12 @@
       "sound": "DUN_Mud_Sport",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19197,7 +20232,12 @@
       "sound": "DUN_Ice_Ball_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -19317,7 +20357,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19417,7 +20462,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -19458,7 +20508,12 @@
       "sound": "DUN_Hyper_Voice",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19511,7 +20566,12 @@
       "sound": "DUN_Bite",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19593,7 +20653,12 @@
       "sound": "DUN_Thunder_Fang",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19654,7 +20719,12 @@
       "sound": "DUN_Blast_Burn",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 2,
+        "maxShake": 4,
+        "maxShakeTime": 10
+      }
     },
     "preActions": [
       {
@@ -19752,7 +20822,12 @@
       "sound": "DUN_Dragon_Dance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19821,7 +20896,12 @@
       "sound": "DUN_Meteor_Mash",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19963,7 +21043,12 @@
       "sound": "DUN_Weather_Ball",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -19998,7 +21083,12 @@
       "sound": "DUN_Aromatherapy_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -20123,7 +21213,12 @@
       "sound": "DUN_Mist",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -20191,7 +21286,12 @@
       "sound": "DUN_Overheat_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20265,7 +21365,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -20327,7 +21432,12 @@
       "sound": "DUN_Giga_Impact",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20432,7 +21542,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20467,7 +21582,12 @@
       "sound": "DUN_Metal_Sound",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20502,7 +21622,12 @@
       "sound": "DUN_Grass_Whistle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20537,7 +21662,12 @@
       "sound": "DUN_Tickle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -20590,7 +21720,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -20684,7 +21819,12 @@
       "sound": "DUN_Water_Spout_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -20761,7 +21901,12 @@
       "sound": "DUN_Copycat",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -20819,7 +21964,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -21128,7 +22278,12 @@
       "sound": "_UNK_EVT_036",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -21184,7 +22339,12 @@
       "sound": "DUN_Surf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -21245,7 +22405,12 @@
       "sound": "DUN_Bullet_Seed",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -21313,7 +22478,12 @@
       "sound": "DUN_Guillotine",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -21369,7 +22539,12 @@
       "sound": "DUN_Icicle_Spear",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -21612,7 +22787,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -21647,7 +22827,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -21738,7 +22923,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 2,
+        "maxShake": 4,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [
       {
@@ -21882,7 +23072,12 @@
       "sound": "DUN_Tackle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -21946,7 +23141,12 @@
       "sound": "DUN_Aqua_Tail",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -22171,7 +23371,12 @@
       "sound": "DUN_Charge_Beam_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -22262,7 +23467,12 @@
       "sound": "DUN_Magical_Leaf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -22318,7 +23528,12 @@
       "sound": "DUN_Water_Sport",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -22571,7 +23786,12 @@
       "sound": "_UNK_DUN_Break",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -22606,7 +23826,12 @@
       "sound": "DUN_Shock_Wave",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -22677,7 +23902,12 @@
       "sound": "_UNK_DUN_Water_Echo_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -22876,7 +24106,12 @@
       "sound": "DUN_Blowback_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23084,7 +24319,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -23137,7 +24377,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23217,7 +24462,12 @@
       "sound": "DUN_Wake_Up_Slap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -23299,7 +24549,12 @@
             "y": 0
           }
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23485,7 +24740,12 @@
             "y": 0
           }
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23627,7 +24887,12 @@
       "sound": "DUN_Brine",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23755,7 +25020,12 @@
       "sound": "DUN_Feint_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -23892,7 +25162,12 @@
       "sound": "DUN_Tailwind_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -23942,7 +25217,12 @@
       "sound": "DUN_SpDef_Up",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24049,7 +25329,12 @@
       "sound": "DUN_U-Turn",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -24129,7 +25414,12 @@
       "sound": "DUN_Close_Combat",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24179,7 +25469,12 @@
       "sound": "DUN_Payback_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24235,7 +25530,12 @@
       "sound": "DUN_Assurance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24285,7 +25585,12 @@
       "sound": "DUN_Embargo",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24487,7 +25792,12 @@
       "sound": "DUN_Blowback_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24543,7 +25853,12 @@
       "sound": "DUN_Heal_Block",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24578,7 +25893,12 @@
       "sound": "DUN_Wring_Out",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24679,7 +25999,12 @@
       "sound": "DUN_BubbleBeam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -24944,7 +26269,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -25257,7 +26587,12 @@
       "sound": "DUN_Thief",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25430,7 +26765,12 @@
       "sound": "DUN_Bullet_Seed",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25486,7 +26826,12 @@
       "sound": "DUN_Sucker_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25542,7 +26887,12 @@
       "sound": "_UNK_DUN_Rustle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25595,7 +26945,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25669,7 +27024,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25739,7 +27099,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -25792,7 +27157,12 @@
       "sound": "DUN_Flare_Blitz_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -25917,7 +27287,12 @@
       "sound": "DUN_Force_Palm",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26002,7 +27377,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26088,7 +27468,12 @@
       "sound": "DUN_Poison_Jab",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26190,7 +27575,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26254,7 +27644,12 @@
       "sound": "DUN_Night_Slash",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26325,7 +27720,12 @@
       "sound": "DUN_Aqua_Tail_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -26399,7 +27799,12 @@
       "sound": "DUN_Worry_Seed",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26468,7 +27873,12 @@
       "sound": "DUN_Punishment",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26567,7 +27977,12 @@
       "sound": "DUN_X-Scissor",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26635,7 +28050,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26699,7 +28119,12 @@
       "sound": "DUN_Dragon_Pulse",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -26865,7 +28290,12 @@
       "sound": "DUN_Power_Gem_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -26963,7 +28393,12 @@
       "sound": "DUN_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27040,7 +28475,12 @@
       "sound": "_UNK_DUN_Echo_Hit",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27114,7 +28554,12 @@
       "sound": "DUN_Focus_Blast_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27194,7 +28639,12 @@
       "sound": "DUN_Energy_Ball",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27318,7 +28768,12 @@
       "sound": "DUN_Earth_Power",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27493,7 +28948,12 @@
       "sound": "DUN_Giga_Impact",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27690,7 +29150,12 @@
       "sound": "DUN_Rock_Slide",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27754,7 +29219,12 @@
       "sound": "DUN_Ice_Shard",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27810,7 +29280,12 @@
       "sound": "DUN_Knock_Off",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27860,7 +29335,12 @@
       "sound": "DUN_Thunder_Fang",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -27948,7 +29428,12 @@
       "sound": "DUN_Ice_Fang",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -28036,7 +29521,12 @@
       "sound": "_UNK_DUN_Splash",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -28124,7 +29614,12 @@
       "sound": "DUN_Shadow_Sneak",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -28198,7 +29693,12 @@
       "sound": "DUN_Throw_Arc",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -28367,7 +29867,12 @@
       "sound": "DUN_Zen_Headbutt_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -28595,7 +30100,12 @@
       "sound": "DUN_Flash_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -28662,7 +30172,12 @@
       "sound": "DUN_Rock_Smash",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -28764,7 +30279,12 @@
       "sound": "DUN_Defog",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29031,7 +30551,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29116,7 +30641,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29180,7 +30710,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -29284,7 +30819,12 @@
       "sound": "DUN_Power_Whip",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29375,7 +30915,12 @@
       "sound": "DUN_Rock_Wrecker",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29448,7 +30993,12 @@
       "sound": "DUN_Cross_Poison",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29509,7 +31059,12 @@
       "sound": "DUN_Gunk_Shot",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29565,7 +31120,12 @@
       "sound": "DUN_Iron_Head",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29723,7 +31283,12 @@
       "sound": "DUN_Stone_Edge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29827,7 +31392,12 @@
       "sound": "DUN_Mud_Bomb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -29919,7 +31489,12 @@
       "sound": "DUN_Grass_Knot",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -29983,7 +31558,12 @@
       "sound": "DUN_Sing",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30154,7 +31734,12 @@
       "sound": "DUN_Charge_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30267,7 +31852,12 @@
       "sound": "DUN_Aqua_Tail",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30317,7 +31907,12 @@
       "sound": "DUN_Power_Swap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30373,7 +31968,12 @@
       "sound": "DUN_Power_Swap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30429,7 +32029,12 @@
       "sound": "DUN_Power_Swap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30485,7 +32090,12 @@
       "sound": "DUN_Close_Combat",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -30704,7 +32314,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -30830,7 +32445,12 @@
             "y": 0
           }
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -30896,7 +32516,12 @@
       "sound": "DUN_Magma_Storm",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -30966,7 +32591,12 @@
       "sound": "DUN_Confusion",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31054,7 +32684,12 @@
       "sound": "DUN_Seed_Flare",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31151,7 +32786,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31186,7 +32826,12 @@
       "sound": "DUN_Night_Shade_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31323,7 +32968,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31376,7 +33026,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31450,7 +33105,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31560,7 +33220,12 @@
       "sound": "DUN_Aura_Sphere",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31623,7 +33288,12 @@
       "sound": "DUN_Teeter_Dance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31877,7 +33547,12 @@
       "sound": "DUN_Shock_Wave_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31933,7 +33608,12 @@
       "sound": "DUN_Wrap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -31968,7 +33648,12 @@
       "sound": "DUN_Fire_Spin",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32058,7 +33743,12 @@
       "sound": "DUN_Magma_Storm",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32120,7 +33810,12 @@
       "sound": "DUN_Metal_Sound",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -32236,7 +33931,12 @@
       "sound": "DUN_Heart_Swap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32289,7 +33989,12 @@
       "sound": "DUN_Flash_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32345,7 +34050,12 @@
       "sound": "DUN_Surf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -32419,7 +34129,12 @@
       "sound": "DUN_Flamethrower",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -32619,7 +34334,12 @@
       "sound": "DUN_Drill Peck_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32686,7 +34406,12 @@
       "sound": "DUN_Aqua_Tail",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -32805,7 +34530,12 @@
       "sound": "DUN_Encore_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -32870,7 +34600,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33020,7 +34755,12 @@
       "sound": "DUN_Hyper_Voice",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33133,7 +34873,12 @@
       "sound": "DUN_Whirlwind",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -33180,7 +34925,12 @@
       "sound": "DUN_Ice_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -33257,7 +35007,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33292,7 +35047,12 @@
       "sound": "_UNK_DUN_Flash",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33327,7 +35087,12 @@
       "sound": "DUN_Water_Gun_3",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -33516,7 +35281,12 @@
       "sound": "DUN_Aura_Sphere",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -33656,7 +35426,12 @@
       "sound": "DUN_Flash_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33721,7 +35496,12 @@
       "sound": "DUN_Sacred_Fire",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33912,7 +35692,12 @@
       "sound": "DUN_Revenge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -33977,7 +35762,12 @@
       "sound": "DUN_Flare_Blitz_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34012,7 +35802,12 @@
       "sound": "DUN_Copycat_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -34092,7 +35887,12 @@
       "sound": "DUN_Open_Chamber",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34153,7 +35953,12 @@
       "sound": "DUN_Water_Spout",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34233,7 +36038,12 @@
       "sound": "DUN_Open_Chamber",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34313,7 +36123,12 @@
       "sound": "DUN_Magical_Leaf",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34396,7 +36211,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -34455,7 +36275,12 @@
       "sound": "DUN_String_Shot_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34522,7 +36347,12 @@
       "sound": "DUN_Seismic_Toss",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34568,7 +36398,12 @@
       "sound": "DUN_Mist",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -34615,7 +36450,12 @@
       "sound": "_UNK_DUN_Break",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34686,7 +36526,12 @@
       "sound": "DUN_Follow_Me",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34747,7 +36592,12 @@
       "sound": "DUN_Shock_Wave",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -34824,7 +36674,12 @@
       "sound": "_UNK_DUN_Drill",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34859,7 +36714,12 @@
       "sound": "DUN_Me_First",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -34965,7 +36825,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35021,7 +36886,12 @@
       "sound": "DUN_Revenge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35163,7 +37033,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35209,7 +37084,12 @@
       "sound": "DUN_Wood_Hammer",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35255,7 +37135,12 @@
       "sound": "_UNK_DUN_Shatter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35290,7 +37175,12 @@
       "sound": "DUN_Radar_Orb",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35357,7 +37247,12 @@
       "sound": "DUN_Miracle_Eye",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35428,7 +37323,12 @@
       "sound": "DUN_Howling_Wind",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35788,7 +37688,12 @@
       "sound": "DUN_Fire_Spin",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35901,7 +37806,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -35947,7 +37857,12 @@
       "sound": "DUN_Ice_Fang",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36292,7 +38207,12 @@
       "sound": "_UNK_DUN_Heave_Up",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36345,7 +38265,12 @@
       "sound": "DUN_Sticky_Trap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -36413,7 +38338,12 @@
       "sound": "DUN_Icicle_Spear",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36687,7 +38617,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36722,7 +38657,12 @@
       "sound": "DUN_Charge_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36847,7 +38787,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -36885,7 +38830,12 @@
       "sound": "DUN_Ice_Beam_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -37043,7 +38993,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -37196,7 +39151,12 @@
       "sound": "DUN_Aurora_Beam_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -37503,7 +39463,12 @@
       "sound": "DUN_Silver_Wind",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -37538,7 +39503,12 @@
       "sound": "DUN_Rest",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -37689,7 +39659,12 @@
       "sound": "_UNK_DUN_Spreading_Light",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 1,
+        "maxShake": 2,
+        "maxShakeTime": 60
+      }
     },
     "preActions": [
       {
@@ -37788,7 +39763,12 @@
       "sound": "DUN_Ice_Shard",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -37879,7 +39859,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -37932,7 +39917,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -38777,7 +40767,12 @@
       "sound": "DUN_Hail",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -38902,7 +40897,12 @@
       "sound": "DUN_Sacred_Fire",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -39023,7 +41023,12 @@
       "sound": "_UNK_DUN_Spray",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39076,7 +41081,12 @@
       "sound": "DUN_Charge_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39132,7 +41142,12 @@
       "sound": "DUN_Whirlpool",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39188,7 +41203,12 @@
       "sound": "_UNK_DUN_Rustle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39253,7 +41273,12 @@
       "sound": "DUN_Discharge",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39432,7 +41457,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -39622,7 +41652,12 @@
       "sound": "DUN_Paralyzed",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -39725,7 +41760,12 @@
       "sound": "DUN_Gunk_Shot_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39775,7 +41815,12 @@
       "sound": "DUN_Feint_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -39945,7 +41990,12 @@
       "sound": "DUN_Lunar_Dance_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 8,
+        "maxShakeTime": 30
+      }
     },
     "preActions": [
       {
@@ -40724,7 +42774,12 @@
       "sound": "DUN_Harden",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -40813,7 +42868,12 @@
       "sound": "DUN_Pluck",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -40986,7 +43046,12 @@
       "sound": "DUN_Bubble",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -41072,7 +43137,12 @@
       "sound": "DUN_Aromatherapy",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -41238,7 +43308,12 @@
       "sound": "_UNK_DUN_Sneeze",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -41444,7 +43519,12 @@
       "sound": "DUN_Ingrain",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -41500,7 +43580,12 @@
       "sound": "_UNK_DUN_Shatter_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -41638,7 +43723,12 @@
       "sound": "DUN_Thief",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -42132,7 +44222,12 @@
       "sound": "_UNK_DUN_Clank",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -42233,7 +44328,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -42289,7 +44389,12 @@
       "sound": "DUN_Natural_Gift",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -42923,7 +45028,12 @@
       "sound": "DUN_Aurora_Beam",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -43173,7 +45283,12 @@
           "bursts": 4,
           "burstTime": 2
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -43774,7 +45889,12 @@
       "sound": "DUN_Discharge_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -43850,7 +45970,12 @@
       "sound": "DUN_Light_Screen_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -43987,7 +46112,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -44022,7 +46152,12 @@
       "sound": "DUN_Twister",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -45310,7 +47445,12 @@
       "sound": "DUN_Fire_Blast_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -45829,7 +47969,12 @@
       "sound": "DUN_Bubble",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -45925,7 +48070,12 @@
       "sound": "DUN_Throw_Arc",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -46052,7 +48202,12 @@
       "sound": "DUN_Dragon_Dance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -46715,7 +48870,12 @@
       "sound": "DUN_Dragon_Dance",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -47365,7 +49525,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -47709,7 +49874,12 @@
       "sound": "DUN_Throw_Spike",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -47806,7 +49976,12 @@
       "sound": "DUN_Foggy",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -47918,7 +50093,12 @@
       "sound": "DUN_Fire_Spin",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48003,7 +50183,12 @@
       "sound": "DUN_Drain_Punch",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -48260,7 +50445,12 @@
       "sound": "DUN_Cross_Chop",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48417,7 +50607,12 @@
       "sound": "DUN_Aura_Sphere_2",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48550,7 +50745,12 @@
       "sound": "DUN_Fury_Attack",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48675,7 +50875,12 @@
       "sound": "_UNK_DUN_Rustle",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48779,7 +50984,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48885,7 +51095,12 @@
       "sound": "DUN_Guillotine",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -48974,7 +51189,12 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -49616,7 +51836,12 @@
       "sound": "_UNK_DUN_Sneeze",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -49760,7 +51985,12 @@
       "sound": "DUN_Flash_Cannon",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": null,
@@ -49795,7 +52025,12 @@
       "sound": "DUN_Power_Swap",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [],
     "stream": {
@@ -50087,7 +52322,12 @@
             "y": 0
           }
         }
-      ]
+      ],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {
@@ -50232,7 +52472,12 @@
       "sound": "DUN_Fury_Cutter",
       "delay": 0,
       "absoluteDelay": false,
-      "emitters": []
+      "emitters": [],
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     },
     "preActions": [
       {

@@ -533,11 +533,18 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
         lagBehind: (hb && Number.isFinite(hb.LagBehindTime)) ? (hb.LagBehindTime | 0) : 0,
         // Speed canônico (Hitbox.cs): tiles/segundo com que o hitbox se expande/viaja — define a fila de tiles
         speed: (hb && Number.isFinite(hb.Speed)) ? (Number(hb.Speed) | 0) : null,
-        actionFx: (actionFxSound || actionFxEmitters.length) ? {
+        // ScreenMovement canonico do ActionFX (ex.: Earthquake/Aftermath/Fissure): a tela treme durante a acao.
+        // Extraido e exposto para o efeito visual de tremor no effectManager.
+        actionFx: (actionFxSound || actionFxEmitters.length || (hb.ActionFX && hb.ActionFX.ScreenMovement && (Number(hb.ActionFX.ScreenMovement.MaxShake) || 0) > 0)) ? {
             sound: actionFxSound || null,
             delay: (hb.ActionFX && Number.isFinite(hb.ActionFX.Delay)) ? (hb.ActionFX.Delay | 0) : 0,
             absoluteDelay: !!(hb.ActionFX && hb.ActionFX.AbsoluteDelay),
-            emitters: actionFxEmitters
+            emitters: actionFxEmitters,
+            screenMovement: (hb.ActionFX && hb.ActionFX.ScreenMovement) ? {
+                minShake: Number(hb.ActionFX.ScreenMovement.MinShake) || 0,
+                maxShake: Number(hb.ActionFX.ScreenMovement.MaxShake) || 0,
+                maxShakeTime: Number(hb.ActionFX.ScreenMovement.MaxShakeTime) || 0
+            } : null
         } : null,
         preActions,
         stream: streaming,

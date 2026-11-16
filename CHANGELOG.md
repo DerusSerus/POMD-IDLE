@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-16) - Earthquake treme a tela (ScreenMovement no ActionFX)
+- **`tools/export_emitter_fx.js`**: o exportador passa a incluir `screenMovement` (MinShake/MaxShake/MaxShakeTime) dentro de `actionFx` do dump — antes o campo era ignorado (visto só no nível da explosão).
+- **`data/skills_emitter_fx.json` / `_data.js`**: regenerados — `Earthquake (89)` e demais skills com `ScreenMovement` no ActionFX passam a expor `actionFx.screenMovement = { minShake, maxShake, maxShakeTime }` (Earthquake: maxShake 12, maxShakeTime 30 a 60fps).
+- **`src/effects/effectManager.js`**: `playSkillVfx` aciona `acionarShake(maxShake, maxShakeTime)` quando `skill.actionFx.screenMovement` está presente (ex.: Earthquake treme a tela durante a ação, não só na explosão).
+- **Validação no navegador**: Earthquake (`id 89`) contra dummy — X vermelho de dano aparece, a SFX toca, `_shake` é acionado pelo motor com intensidade 12 pelos ticks informados pelo dump; screenshots sequentiais mostram o deslocamento da câmera.
+- **Cache-bust**: `effectManager.js` e `skills_emitter_fx_data.js` em `jogo.html`.
+
 ### Corrigido (2026-11-16) - Skills DashAction (Megahorn/Quick Attack) e mod_* do Acid
 - **`src/entities/entidades.js`** (`_atualizarMovimento`): ao terminar a investida do DashAction, o golpe agora é disparado — a `rushPendente` (idSkill/alvo/alvos) era registrada mas JAMAIS consumida: o líder se movia visualmente, mas o dano nunca era aplicado e a pose ficava parada. `_finalizarInvestida` (SkillLogic) é chamada no fim do movimento; o líder entra na pose do golpe (Walk→Attack→Idle), aplica dano e segue o turno.
 - **`src/entities/entidades.js`** (`definirAnimacaoParaGolpe`): cadeia de fallbacks estendida para todos os tipos de ataque atómicos do GFXParams (Jab/Kick/Lick/Slam/Stomp/MultiScratch/Uppercut etc.) e fallback completo do Strike→Attack / Jab→Attack; antes, poses inexistentes como `Jab` (Megahorn) caíam em Idle sem aplicar o golpe.

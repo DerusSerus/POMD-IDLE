@@ -781,6 +781,10 @@ class EffectManager {
 
             // 1.5 ActionFX - FX da própria ação (Delay relativo AO FIM do OnIntro)
             if (skill.actionFx) {
+                // ScreenMovement canonico (ex.: Earthquake): a tela treme durante a propria acao, nao so na explosao.
+                if (skill.actionFx.screenMovement) {
+                    this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0);
+                }
                 if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(introTicks + (skill.actionFx.delay || 0), () => this._tocarSfx(skill.actionFx.sound));
                 if (Array.isArray(skill.actionFx.emitters) && skill.actionFx.emitters.length) {
                     const afxDelay = introTicks + (skill.actionFx.delay || 0);
