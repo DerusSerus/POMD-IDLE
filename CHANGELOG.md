@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-16) - AfterImage (vultos) do rush restaurado
+- **`src/entities/entidades.js`** (_atualizarMovimento, branch da investida): o renderer (desenharAfterImages) lia `window.listaAfterImages`, mas ninguem emite os vultos - a funcao de emissao se perdeu na reconstrucao. Restaurada: durante a investida (this._investida.afterImage), a cada `burstTime` frames um vulto do sprite e empurrado com { img, fw, fh, coluna, linha, x, y, alpha (normalizado 0..1), ttl (animTime) }; o ttl expira no renderer (splice). `_afterImageTick` e resetado em `iniciarInvestida`.
+- **8 skills com afterImage no dump**: Quick Attack 98, High Jump Kick 136, Mach Punch 183, Megahorn 224, Extreme Speed 245, Meteor Mash 309, Acrobatics 512, Pounce 884.
+- **Validado no browser**: lider com Quick Attack vs Caterpie a 2 SQMs - 6 vultos emitidos durante o rush (medidos via instrumentacao do push de window.listaAfterImages); Caterpie perdeu HP (20 -> 17). Sem erros de JS.
+- **Cache-bust**: `entidades.js` em `jogo.html`.
+
+
 ### Corrigido (2026-11-16) - Inimigos sem tipos elementais (eram todos NORMAL)
 - **`src/entities/entidades.js`** (InimigoSelvagem, construtor): os inimigos selvagens SEMPRE nasciam com `tiposElementais = ['NORMAL']` - os nomes de especie (gyarados, venonat, caterpie...) existiam em `window.MONSTER_STATS` com `element1`/`element2`, mas nada os aplicava. Agora o constructor popula `tiposElementais` a partir da especie (normalizacao: minuscula + NFD sem acentos + apenas [a-z0-9]; conversao EN -> PT-BR via `elementoSkillParaPt`). Verificado no browser: Gyarados -> ["ÁGUA", "VOADOR"]; Venonat -> ["INSETO", "VENENOSO"]; Caterpie -> ["INSETO"].
 - **Por que o Freeze-Dry dava o mesmo dano no Venonat e no Gyarados**: ambos eram ['NORMAL'] no motor - o elemento do alvo nunca chegava a efetividade (e o Freeze-Dry cai em qualquer alvo NORMAL como GELO -> ×1.0; com os tipos corretos, Gyarados ("ÁGUA", "VOADOR") toma GELO -> ×2/×2 = ×4).

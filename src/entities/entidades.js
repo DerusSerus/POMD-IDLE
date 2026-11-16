@@ -323,6 +323,7 @@ class Personagem {
         const nx = Number(x), ny = Number(y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
         this._investida = { x: nx, y: ny, afterImage: afterImage || null };
+        this._afterImageTick = 0;
         if (typeof window !== 'undefined') {
             if (!window.rushEmCurso) window.rushEmCurso = [];
             window.rushEmCurso.push({ atacante: this });
@@ -576,6 +577,31 @@ class Personagem {
             const dx = this.destinoPixelX - this.pixelX;
             const dy = this.destinoPixelY - this.pixelY;
             const dist = Math.hypot(dx, dy);
+            // AfterImage (canônico DashAction): a cada `burstTime` frames, emite um
+            // vulto do sprite na posição atual (o renderer desenha e o TTL expira).
+            if (this._investida.afterImage) {
+                const cfg = this._investida.afterImage;
+                this._afterImageTick = (Number(this._afterImageTick) || 0) + 1;
+                const burst = Math.max(1, Number(cfg.burstTime) || 1);
+                if (this._afterImageTick >= burst) {
+                    this._afterImageTick = 0;
+                    const ttl = Math.max(1, Number(cfg.animTime) || 8);
+                    if (typeof window !== 'undefined') {
+                        if (!Array.isArray(window.listaAfterImages)) window.listaAfterImages = [];
+                        window.listaAfterImages.push({
+                            img: this.sheetAtual,
+                            fw: this.fw,
+                            fh: this.fh,
+                            coluna: this.coluna || 0,
+                            linha: this.linha || 0,
+                            x: this.pixelX,
+                            y: this.pixelY,
+                            alpha: Math.max(0, Math.min(1, (Number(cfg.alpha) || 128) / 255)),
+                            ttl
+                        });
+                    }
+                }
+            }
             if (dist < 1.5) {
                 this.pixelX = this.destinoPixelX;
                 this.pixelY = this.destinoPixelY;
