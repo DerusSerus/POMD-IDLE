@@ -50,4 +50,15 @@
 - **Não utilizar** caracteres Unicode de emoticon/emoji nem pictogramas como 💤 🩸 🩺 🔊 ⚡ 🔥 💡 🎒 🗺️ 🍂 ⭐ 💢 ✨ 💥 ◎ ▸ ² etc. como decoração visual de texto.
 - Se for necessária uma representaçção gráfica, usar os **sprites do projeto** ou elementos de desenho (HUD canvas, imagens em estágio, ícones do PMDO como ícone de status de batalha), não caracteres Unicode.
 - Mensagens devem ser **texto puro** — compactas, objetivas e em PT-BR; o clima visual é dado pelo HUD (fundo, moldura, cores), não por símbolos.
-- Qualquer arquivo do projeto que contenha emoticons em strings de runtime deve ser limpo para teatro para o padrão — removendo o pictograma e mantendo a mensagem.
+- Qualquer arquivo do projeto que contenha emoticons em strings de runtime deve ser limpo para o padrão — removendo o pictograma e mantendo a mensagem.
+
+## 5. Controle de Versão (Git/GitHub) e Backup
+
+- **Commits e push pelo assistente**: o assistente pode (e deve, quando apropriado) realizar `git add`, `git commit` e `git push` para registrar e preservar o trabalho no repositório, desde que o ambiente e a autenticação permitam.
+- **Boas práticas antes de commitar/push**:
+  - Revisar `git status`/diff para incluir apenas alterações intencionais; respeitar `.gitignore` e evitar versionar artefatos temporários, logs de teste, capturas de depuração ou lixo gerado.
+  - Usar mensagens de commit claras e objetivas (de preferência em pt-BR), descrevendo a mudança/etapa.
+  - Manter `CHANGELOG.md` atualizado conforme a política do projeto (após implementações relevantes).
+  - Sempre que viável, validar alterações (sintaxe/testes/smoke test) antes de commitar e informar o resultado.
+- **Cuidados**: não sobrescrever/remover trabalho do usuário sem necessidade; tratar erros de push (autenticação, conflitos, arquivos grandes/limites do GitHub, necessidade de LFS ou ajuste de histórico) com transparência e propor/realizar a correção adequada quando possível.
+- **Objetivo**: manter histórico e backup remoto (GitHub) atualizados para reduzir risco de perda de código/arquivos.
