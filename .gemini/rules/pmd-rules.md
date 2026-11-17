@@ -1,4 +1,4 @@
-# Regras Estritas do Projeto PMD Idle
+﻿# Regras Estritas do Projeto PMD Idle
 # Idioma do Sistema
 
 ## 0. REQUISITO OBRIGATÓRIO DE IDIOMA
@@ -62,3 +62,11 @@
   - Sempre que viável, validar alterações (sintaxe/testes/smoke test) antes de commitar e informar o resultado.
 - **Cuidados**: não sobrescrever/remover trabalho do usuário sem necessidade; tratar erros de push (autenticação, conflitos, arquivos grandes/limites do GitHub, necessidade de LFS ou ajuste de histórico) com transparência e propor/realizar a correção adequada quando possível.
 - **Objetivo**: manter histórico e backup remoto (GitHub) atualizados para reduzir risco de perda de código/arquivos.
+
+## 6. Apagamento Seguro (3 verificacoes + releitura 3x)
+
+- Regras globais (todas as sessoes e projetos) em `C:\Users\Derus\.config\opencode\regras-apagamento-seguro.md`, carregadas via `~/.config/opencode/opencode.json`.
+- **Verificacao 1 - Releitura do codigo, 3 vezes**: reler o comando/script final 3 vezes antes de executar; releitura 1 identifica variavel por variavel, escapes e `\`; releitura 2 confere inventario (contagem/bytes) contra a lista aprovada na ultima mensagem; releitura 3 confirma que o texto executado e exatamente o aprovado. Qualquer diferenca: parar e pedir nova aprovacao.
+- **Verificacao 2 - Alvo proibido**: nunca raiz de unidade, diretorio do projeto, `.git/`/`third_party/` inteiros, `Documents`/`Downloads`/`Users`/`Desktop` inteiros, ou qualquer ancestral do CWD. Script obrigatorio: `scripts/verificar-apagar.ps1 -Alvo <caminho>` (aborta para proibidos e mostra inventario).
+- **Verificacao 3 - Backup + confirmacao dupla**: MOVER por padrao para `C:\Users\Derus\.local\share\opencode\trash-pomd-<AAAAMMDD-HHMMSS>\` em vez de deletar; exclusao definitiva so com autorizacao expressa e separada em mensagem do usuario, apos ele ver a lista nominal exata. Listas genericas ("apaga o resto", "limpa a pasta") nunca bastam; mudanca na lista reinicia a aprovacao.
+- Contexto deste quadro: incidente de 2026-11-17, em que um comando com escapes errados apagou o repositorio inteiro junto com a raiz de `F:\`. Este conjunto existe para que nunca aconteca de novo.

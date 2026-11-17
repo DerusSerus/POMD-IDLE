@@ -24,3 +24,11 @@ Use este guia de caminhos exatos para encontrar as mecânicas e códigos do jogo
 - **Commits e push pelo assistente**: o assistente pode (e deve, quando apropriado) realizar `git add`, `git commit` e `git push` para registrar e preservar o trabalho no repositório, desde que o ambiente e a autenticação permitam.
 - **Boas práticas**: revisar `git status`/diff, respeitar `.gitignore`, evitar versionar temporários/logs/lixo, usar mensagens de commit claras (pt-BR), manter `CHANGELOG.md` atualizado após implementações relevantes e validar alterações quando viável antes de commitar.
 - **Cuidados e objetivo**: não sobrescrever trabalho do usuário sem necessidade; tratar erros de push (autenticação, conflitos, arquivos grandes/LFS/histórico) com transparência e manter histórico/backup remoto no GitHub atualizado para reduzir risco de perda de arquivos. Ver também a seção correspondente em `.gemini/rules/pmd-rules.md`.
+
+## Apagamento Seguro — 3 verificações (Global e do Projeto)
+
+- **GLOBAL**: regras obrigatórias em `~/.config/opencode/regras-apagamento-seguro.md`, carregadas em todas as sessões e projetos via `~/.config/opencode/opencode.json`.
+- **Verificacao 1 - Releitura do codigo, 3 vezes**: ler o comando/script final 3 vezes antes de executar; na releitura 1, identificar variavel por variavel, escapes (`\`, `$`, aspas) e confirmar que nenhuma variavel esta vazia ou formando raiz; na releitura 2, conferir inventario (contagem/bytes) contra a lista aprovada pelo usuario; na releitura 3, confirmar que o texto executado e exatamente o aprovado. Qualquer diferenca: parar e pedir nova aprovacao.
+- **Verificacao 2 - Alvo proibido**: nunca raiz de unidade, diretorio do projeto, `.git/`/`third_party/` inteiros, `Documents`/`Downloads`/`Users`/`Desktop` inteiros, ancestrais do CWD. Script obrigatorio: `scripts/verificar-apagar.ps1 -Alvo <caminho>`.
+- **Verificacao 3 - Backup + confirmacao dupla**: mover por padrao para `C:\Users\Derus\.local\share\opencode\trash-pomd-<AAAAMMDD-HHMMSS>\`; exclusao definitiva so com autorizacao expressa e separada do usuario, apos ele ver a lista nominal exata. "Apaga o resto" nao vale como autorizacao.
+- Regra do projeto: `.gemini/rules/pmd-rules.md` (secao 6). Script: `scripts/verificar-apagar.ps1`.

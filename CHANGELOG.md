@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Apagamento Seguro: 3 verificacoes + releitura 3x (global e projeto)
+- Regras globais criadas: `C:\Users\Derus\.config\opencode\regras-apagamento-seguro.md` (carregadas em TODAS as sessoes e projetos via `~/.config/opencode/opencode.json`)
+- Verificacao 1 (Releitura do codigo, 3 vezes): ler o comando/script final 3 vezes antes de executar; releitura 1 identifica variavel por variavel + escapes e variaveis vazias (causa raiz do incidente de 2026-11-17 que apagou o repositorio e a raiz de F:); releitura 2 confere inventario (contagem/bytes) contra a lista aprovada pelo usuario na ultima mensagem; releitura 3 confirma que o texto executado e exatamente o aprovado
+- Verificacao 2 (Alvo proibido): abortar e perguntar para raiz de unidade, diretorio do projeto, .git/, third_party/ inteiros, Documents/Downloads/Users/Desktop inteiros ou qualquer ancestral do CWD; sem wildcards em diretorios amplos
+- Verificacao 3 (Backup + confirmacao dupla): mover por padrao para `C:\Users\Derus\.local\share\opencode\trash-pomd-<data>\`; exclusao definitiva so com autorizacao expressa e separada do usuario, com a lista nominal exata vista e aprovada
+- Script obrigatorio do projeto: `scripts/verificar-apagar.ps1 -Alvo <caminho>` (aborta para alvos proibidos e mostra inventario: contagem + bytes + fim de entrega)
+- MDs atualizados: AGENTS.md (secao "Apagamento Seguro"), .gemini/rules/pmd-rules.md (secao 6), referencias cruzadas para as regras globais e o script
+
 ### Adicionado (2026-11-17) - StatusPowerEvent canonico: basePower dobrado se alvo esta com o status
 - PMDC StatusPowerEvent (antesHits): dobra o base power se o alvo estiver com o StatusID referenciado
 - Dump: Dream Eater(138)sleep; Smelling Salts(265) paralyze; Wake-Up Slap(358) sleep; Venoshock(474) poison/poison_toxic; Barb Barrage(839) poison/poison_toxic; Avalanche(419) wasHurtLastTurn (affects AoE caster)
