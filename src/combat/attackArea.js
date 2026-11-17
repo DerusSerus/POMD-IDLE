@@ -235,6 +235,17 @@ class HitboxEngine {
  console.log(" [HITBOX] Motor de hitboxes canônicas inicializado.");
  }
 
+ // Devolve o `hitArea` canonico do skill (skill_hitbox_full_data.js), ou null quando ausente.
+ // AreaAction: 0=Full, 1=Cone, 2=Cross, 3=Sides; OffsetAction: 0=Tile, 1=Sides, 2=Cross, 3=Area
+ _hitAreaCanonico(ficha) {
+  if (!ficha || ficha.id == null) return null;
+  if (typeof window === 'undefined' || !window.SKILLS_HITBOX_FULL) return null;
+  const s = window.SKILLS_HITBOX_FULL[String(ficha.id)];
+  if (!s) return null;
+  const n = Number(s.hitArea);
+  return Number.isFinite(n) ? n : null;
+ }
+
  // Devolve a lista de alvos vivos afetados pela habilidade
  obterAlvosAfetados(atacante, alvoPrincipal, ficha) {
  if (!atacante || !ficha) return [];
@@ -259,15 +270,19 @@ class HitboxEngine {
 
  switch (tipo) {
  case HITBOX_TYPES.AREA:
- // AreaAction no PMDO (dump): hitTiles=false (Absorb, Mega Drain, Lovely Kiss) => golpe
- // apenas no alvo a frente (como ATTACK). hitTiles=true = area ao redor do usuario
- // (Earthquake/Swift); range=1 com hitTiles=true (Gust) = golpe na frente.
- if (!ficha.hitTiles) {
- if (range > 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
- return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
- }
- if (range <= 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
- return this._areaAoRedor(atacante, null, candidatos, range);
+  // AreaAction canonico (AreaLimit): 0=Full, 1=Cone, 2=Cross, 3=Sides
+  {
+   const hitAreaA = this._hitAreaCanonico(ficha);
+   if (!ficha.hitTiles) {
+    if (range > 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+    return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+   }
+   if (range <= 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+   if (hitAreaA === 1) return this._areaCone(atacante, candidatos, range);
+   if (hitAreaA === 2) return this._areaCross(atacante, candidatos, range);
+   if (hitAreaA === 3) return this._areaSides(atacante, candidatos, range);
+   return this._areaAoRedor(atacante, null, candidatos, range); // Fallback: Full (canonico AreaLimit.Full)
+  }
  case HITBOX_TYPES.PROJECTILE:
  return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
  case HITBOX_TYPES.THROW:
@@ -288,14 +303,21 @@ class HitboxEngine {
  // SelfAction: afeta o usuário quando permitido pelo alinhamento
  return candidatos.includes(atacante) ? [atacante] : [atacante];
  case HITBOX_TYPES.OFFSET: {
- // OffsetAction: área deslocada (simplificação: centro no alvo se houver, senão 1 tile à frente)
- let centro = null;
- if (!alvoPrincipal) {
-  const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
-  const passo = Math.max(1, Math.min(range, 1));
-  centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
- }
- return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
+  // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area
+  const hitAreaO = this._hitAreaCanonico(ficha);
+  let centro = null;
+  if (!alvoPrincipal) {
+   const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
+   const passo = Math.max(1, Math.min(range, 1));
+   centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
+  } else {
+   centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
+  }
+  if (hitAreaO === 0) return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+  if (hitAreaO === 1) return this._offsetSides(centro.x, centro.y, candidatos, vetorDoOlhar(atacante.linha));
+  if (hitAreaO === 2) return this._offsetCross(centro.x, centro.y, candidatos);
+  if (hitAreaO === 3) return this._offsetAreaAll(centro.x, centro.y, candidatos);
+  return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
  }
  default:
  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
@@ -303,6 +325,88 @@ class HitboxEngine {
  }
 
  // Quadrado Chebishev ao redor de um centro (forma simplificada canônica)
+ // =====================================================================
+ // HITBOX AREA (AreaAction / OffsetAction) - canonico AreaLimit/*OffsetArea
+ // =====================================================================
+ _dot(ax, ay, bx, by) { return ax * bx + ay * by; }
+ _cross(ax, ay, bx, by) { return ax * by - ay * bx; }
+
+ _areaCone(atacante, vivos, range) {
+  const dir = vetorDoOlhar(atacante.linha);
+  const r = Math.max(0, Number(range) || 1);
+  const lista = [];
+  for (let dy = -r; dy <= r; dy++) {
+   for (let dx = -r; dx <= r; dx++) {
+    if (dx === 0 && dy === 0) continue;
+    if (this._dot(dx, dy, dir.dx, dir.dy) <= 0) continue; // atr�s n�o
+    if (Math.abs(this._cross(dx, dy, dir.dx, dir.dy)) > this._dot(dx, dy, dir.dx, dir.dy)) continue; // > 45�
+    for (const e of vivos) if (e.gridX === atacante.gridX + dx && e.gridY === atacante.gridY + dy) lista.push(e);
+   }
+  }
+  return lista;
+ }
+
+ _areaCross(atacante, vivos, range) {
+  const r = Math.max(0, Number(range) || 1);
+  const lista = [];
+  for (let i = -r; i <= r; i++) {
+   for (const e of vivos) {
+    if (e.gridX === atacante.gridX + i && e.gridY === atacante.gridY) lista.push(e);
+    else if (e.gridX === atacante.gridX && e.gridY === atacante.gridY + i) lista.push(e);
+   }
+  }
+  return lista;
+ }
+
+ _areaSides(atacante, vivos, range) {
+  const dir = vetorDoOlhar(atacante.linha);
+  const r = Math.max(0, Number(range) || 1);
+  const lista = [];
+  const px = -dir.dy, py = dir.dx; // perpendicular ao olhar
+  for (let i = -r; i <= r; i++) {
+   if (i === 0) continue;
+   for (const e of vivos) {
+    if (e.gridX === atacante.gridX + i * px && e.gridY === atacante.gridY + i * py) lista.push(e);
+   }
+  }
+  return lista;
+ }
+
+ _offsetTile(centroX, centroY, vivos) {
+  const lista = [];
+  for (const e of vivos) if (e.gridX === centroX && e.gridY === centroY) lista.push(e);
+  return lista;
+ }
+
+ _offsetSides(centroX, centroY, vivos, dirVec) {
+  const lista = [];
+  const perp = { x: -dirVec.y, y: dirVec.x };
+  for (const e of vivos) {
+   if (e.gridX === centroX && e.gridY === centroY) { lista.push(e); continue; }
+   if (e.gridX === centroX + perp.x && e.gridY === centroY + perp.y) { lista.push(e); continue; }
+   if (e.gridX === centroX - perp.x && e.gridY === centroY - perp.y) { lista.push(e); continue; }
+  }
+  return lista;
+ }
+
+ _offsetCross(centroX, centroY, vivos) {
+  const lista = [];
+  const card = [[0,1],[1,0],[0,-1],[-1,0],[1,0],[0,1]];
+  for (const e of vivos) {
+   if (e.gridX === centroX && e.gridY === centroY) { lista.push(e); continue; }
+   for (const [dx, dy] of card) if (e.gridX === centroX + dx && e.gridY === centroY + dy) { lista.push(e); break; }
+  }
+  return lista;
+ }
+
+ _offsetAreaAll(centroX, centroY, vivos) {
+  const lista = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+   for (const e of vivos) if (e.gridX === centroX + dx && e.gridY === centroY + dy) lista.push(e);
+  }
+  return lista;
+ }
+
  _areaAoRedor(atacante, alvo, vivos, range, centroOpcional) {
  const centro = centroOpcional || (alvo ? { x: alvo.gridX, y: alvo.gridY } : { x: atacante.gridX, y: atacante.gridY });
  const cx = centro.x;

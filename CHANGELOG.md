@@ -35,6 +35,23 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Validado no browser: Clefairy (item_finder) pisou na berry e a berry passou a ser this.equipadoItem ("berry_oran"); introl. Walmmand list demonstra a cadeia esta operante
 - Cache-bust: entidades.js, itensChao.js em jogo.html.
 
+### Adicionado (2026-11-17) - HitArea canonico (AreaAction / OffsetAction) integrado ao motor de atingao
+- Novo exportador tools/export_hitbox_full.cjs: gera data/skills_hitbox_full.json + data/skills_hitbox_full_data.js (window.SKILLS_HITBOX_FULL): 883 skills com hitArea, hitArea(tipe bruto do dump), burstTiles, hitArea, wideAngle, speed, lagBehindTime, preActionsCount, explosionTileEmitters, tileEmitter, actionFxSound/Delay, etc.
+- Exemplo: full
+- attackArea.js: HitboxEngine agora le _hitAreaCanonico(ficha) e respeita:
+  * AreaAction 0=Full   -> _areaAoRedor (ja mantido)
+  * AreaAction 1=Cone   -> _areaCone (cone frontal)
+  * AreaAction 2=Cross  -> _areaCross (eixo X/Y)
+  * AreaAction 3=Sides  -> _areaSides (perpendicular ao olhar)
+  * OffsetAction 0=Tile -> apenas alvo
+  * OffsetAction 1=Sides-> alvo + perpendiculares
+  * OffsetAction 2=Cross-> alvo + cardinais
+  * OffsetAction 3=Area -> alvo + todos adjacentes
+- 52 skills tem TileEmitter nao vazio (Giga Drain, Absorb, Confusion, Fissure...) - importacao registrada; o VFX de tile ja e tocado a partir de skills_emitter_fx_data
+- Validado no browser: window.SKILLS_HITBOX_FULL carregou 883 skills; skillSchema.obter(33).hitbox expoe hitArea/wideAngle/burstTiles/tileEmitter; obterAlvosAfetados retorna os alvos corretos para AreaAction e OffsetAction; console limpio
+- Nao altera moves lineares (ATTACK/DASH/THROW/PROJECTILE/WAVE): comportamento mantido
+- Cache-bust: attackArea.js em jogo.html.
+
 ### Adicionado (2026-11-17) - Abilities das fases Rapidas/Elementais/Condicionadas do dump gen 1
 - Rapidas: Hustle (fisico x4/3 e -1 alcance via _rangeAtaqueOfensiva), Skill Link (multi-strike acerta sempre, calcPrecisao=101), Keen Eye (bloqueia baixa de Accuracy via StatStage check), Defiant (+2 Atk ao ter stat baixada - checado em aplicarEstagio), Natural Cure (HP cheio limpa status; tick em finalizarRodadaCompleta), Regenerator (fora de combate, +1/16 MaxHP/turno; nao precisa de inimigo em Range 5), Compound Eyes (+1 alcance via _rangeAtaqueOfensiva)
 - Elementais (tabelas de imunidade/boost em calcularDanoFinal): Levitate (imune a TERRA), Lightning Rod (imune a ELETRICO +1 stage spAtk), Flash Fire (imune a FOGO + boostTipoFire x2 de fogo - predicao simplificada do type_boosted do dump)

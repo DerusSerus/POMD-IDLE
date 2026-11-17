@@ -137,6 +137,20 @@
       hitArea: base.hitArea != null ? base.hitArea : null
     };
 
+    // SKILLS_BATTLE_DATA: Passo extras do dump (wideAngle, hitArea, burstTiles) quando presente
+    const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && window.SKILLS_HITBOX_FULL[String(numId)]) || null;
+    if (full) {
+      hitbox.wideAngle = hitbox.wideAngle != null ? hitbox.wideAngle : full.wideAngle;
+      hitbox.hitArea = hitbox.hitArea != null ? hitbox.hitArea : full.hitArea;
+      hitbox.burstTiles = full.burstTiles;
+      hitbox.tileEmitter = full.hasTileEmitter;
+      hitbox.preActionsCount = full.preActionsCount;
+      hitbox.explosionTileEmitters = full.explosionTileEmitters;
+      hitbox.actionFxSound = full.actionFxSound;
+      hitbox.actionFxDelay = full.actionFxDelay;
+      hitbox.explosion = hitbox.explosion || (full.hasExplosion ? { hasExplosion: true } : null);
+    }
+
     // Explosão: inferência conservadora (dados completos virão de dump canônico futuro)
     let explosion = base.explosion && typeof base.explosion === 'object' ? { ...base.explosion } : null;
     const fxExp = fx && fx.explosion && typeof fx.explosion === 'object' ? fx.explosion : null;

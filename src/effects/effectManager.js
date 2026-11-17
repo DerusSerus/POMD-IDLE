@@ -952,6 +952,19 @@ class EffectManager {
                     this._dispararListEmitters([em], { srcPos: atacantePos, dstPos: alvoPos }, lag);
                 }
             }
+            // [EXEMPLO] Poeira no chao para golpes que atingem o chao (SKILLS_HITBOX_FULL.hitTiles=true)
+            // Demonstracao de que os novos dados do dump sao consumiveis sem quebrar o motor
+            try {
+                const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && window.SKILLS_HITBOX_FULL[String(idSkill)]) || null;
+                if (full && full.hitTiles) {
+                    for (const alvo of alvos) {
+                        if (!alvo || alvo.estaMorrendo) continue;
+                        try {
+                            this._dispararEmitter({ animIndex: 'Puff_Brown', animType: 'StaticAnim', frameTime: 3, alpha: 200, layer: 3 }, { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 26, dir: 0 }, {});
+                        } catch (_) {}
+                    }
+                }
+            } catch (_) {}
         } catch (e) {
             console.warn('[EFFECT] playSkillHitFx falhou:', idSkill, e);
         }
