@@ -869,7 +869,16 @@ class EffectManager {
             } else {
                 const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
                     ? window.SKILLS_AREA_FX[String(idSkill)] : null;
-                if (areaFx) this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante || alvo, dir, idSkill));
+                if (areaFx) {
+                    // emitter fallback do Swift: partir da SQM a FRENTE do caster (corte de SQM do atacante)
+                    const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+                    const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+                    const frente = {
+                        pixelX: (atacante && Number.isFinite(atacante.pixelX)) ? atacante.pixelX + Number(v.x || 0) * TILE : 0,
+                        pixelY: (atacante && Number.isFinite(atacante.pixelY)) ? atacante.pixelY + Number(v.y || 0) * TILE : 0
+                    };
+                    this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, frente, dir, idSkill));
+                }
             }
 
             // 3. Explosion - IntroFX, area, emitters e beams.
