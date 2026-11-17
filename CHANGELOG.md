@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Swift/Swift_RSE e skills Cone: particles cobrem o cone canonico 3+5
+- Usuario verificou no PMDO real (jogando): o AreaAction Cone (HitArea=1, Range=2) do Swift/Ember atinge 3 SQMs na linha da frente + 5 SQMs na segunda linha (8 SQMs de dano); a SQM do caster conta por HitTiles=true, mas TargetAlignments=4 impede dano no caster
+- Confirmado no codigo-fonte canonico RogueEssence (tredje_party/PMDC): CharAction.cs:661 chama Hitbox.IsInCircleSquareHitbox(targetLoc, loc, range * 2, range, hitArea, dir); Hitbox.cs IsInSquareHitbox aplica cone de 90 graus (dot products contra as duas linhas do cone) sobre o quadrado +/-Range; Ember/Swift sao AreaAction com HitArea=1 (Cone), Range 2 - 3+5 SQMs e o resultado canonico
+- Aprendizado de processo: o DevSandbox.executarCheatSpawnMob reposiciona o spawn em espiral (raio 1-6) quando o SQM pedido nao e caminhavel; testes de acerto que dependem de posicoes exatas de spawn devem levar isso em conta
+- effectManager.js (_dispararSprinkleArea): cone canonico 3+5 para hitArea=1 (dkLimit = dy + 1: dy=0 -> 3 SQMs, dy=1 -> 5 SQMs); demais hitAreas mantem o miolo anterior
+- Particulas nascem na SQM a frente do caster e caem em arco no tiles do cone; validado no browser: destinos relativos = (-1,1) (0,1) (1,1) e (-2,2) (-1,2) (0,2) (1,2) (2,2), 0 destinos invalidos
+- Dano do Swift/Ember/Cone permanece canonico (_areaCone, IsInSquareHitbox); validado anteriormente no browser
+- Varias iteracoes de geometria foram feitas a pedido do dono do jogo e revertidas ao se confirmar o canônico via PMDO (commit 5b03d3f)
+- Cache-bust: effectManager.js em jogo.html (v=20261117_cone_3mais5_restaurado)
+
 ### Adicionado (2026-11-17) - MobSpawnWeak (PP pela metade / fullness 35) e Intrinsic por spawn aplicados
 - data/zone_spawns.json regenerado com intrinsic e spawnFeatures por equipe (829 entradas): intrinsic resolvido para 174 spawns (ex.: Purrloin nasce com unburden, Magic Guard nos Golems); spawnFeatures: 829 MobSpawnWeak, 820 MobSpawnMovesOff, 25 MobSpawnItem, 87 MobSpawnUnrecruitable, 5 MobSpawnExclFamily, 1 MobSpawnExclAny
 - PMDO canônico (MobSpawnExtra.cs, MobSpawnWeak.ApplyFeature): o monstro nasce com Fullness = 35 e PP PELA METADE de cada skill (DivUp(BaseCharges, 2)). POMD IDLE não tem sistema de fome para NPCs: fullness é guardado como referência (this.fullness = 35) e o corte de PP é aplicado em _aplicarSpawnFeatures() após aprender as skills
