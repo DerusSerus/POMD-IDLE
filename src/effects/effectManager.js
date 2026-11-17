@@ -349,6 +349,9 @@ class EffectManager {
             moveTick: 0,
             moveTicks: opts.moveTicks || 0,
             lifetime: 0,
+            // Vida exata em ticks (ParticleAnim canonica do PMDO: CreateParticle(totalTime,...));
+            // quando > 0, a particula vive ate lifetime >= lifeTicks (em vez de frames*frameTime*cycles)
+            lifeTicks: Math.max(0, Math.floor(Number(opts.lifeTicks) || 0)),
             delayFrames: Math.max(0, Math.floor(opts.delay || 0)),
             g, cfg,
             gen: opts.gen || 0
@@ -516,7 +519,7 @@ class EffectManager {
                 this._dispararEmitter(
                     { animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1 },
                     { x: Math.round(sx), y: Math.round(sy), dir: pmdoDir },
-                    { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay }
+                    { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay, lifeTicks: totalTime }
                 );
             }
         }
@@ -1268,7 +1271,9 @@ class EffectManager {
                         fx.frame = fx.framesAvançados % Math.max(1, g.frames);
                     }
                     const totalFrames = Math.max(1, g.frames) * sCycles;
-                    const minLife = fx.heightMove ? fx.heightMove.totalTicks : 0;
+                    // minLife: se lifeTicks>0, a particula vive ate lifeTicks (PMDO CreateParticle totalTime),
+                    // ciclando os frames; corners restantes usam os passos antigos
+                    const minLife = fx.heightMove ? fx.heightMove.totalTicks : (fx.lifeTicks > 0 ? fx.lifeTicks : 0);
                     if (fx.framesAvançados >= totalFrames && fx.lifetime >= minLife) continue;
                     if (fx.framesAvançados >= totalFrames && fx.lifetime < minLife) {
                         fx.frame = (totalFrames - 1) % Math.max(1, g.frames);
@@ -1290,6 +1295,9 @@ class EffectManager {
                     fx.y = Math.round(fx.move.sy + (fx.move.ty - fx.move.sy) * tt);
                     if (fx.moveTick >= fx.moveTicks) { /* chegou ao destino */ }
                 }
+                // Vida exata (PMDO CreateParticle totalTime): a particula morre no fim do totalTime,
+                // mesmo que o ciclo de frames ainda nao tenha fechado
+                if (fx.lifeTicks > 0 && fx.lifetime >= fx.lifeTicks) continue;
 
                 vivos.push(fx);
             } catch (e) {

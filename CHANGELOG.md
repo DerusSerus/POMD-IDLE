@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Ember (52): particula vive ate totalTime do dump (CreateParticle PMDO)
+- Vida da Fire_Spin_Fireball no PMDO = TotalTime do CreateParticle (Cycles=0), calculado como totalTime = (RangePx - dist) * MAX_FPS / SpeedPx/s ~ 14-15 ticks - NAO a soma frames x frameTime
+- No POMD IDLE a particula morria aos 7 frames completos (frames x frameTime x cycles) - metade da vida canonica e metade do arco visivel
+- Motor (_dispararEmitter): novo campo lifeTicks por emissao; update descarta a particula quando lifetime >= lifeTicks; minLife passa a respeitar lifeTicks
+- _dispararReleaseConeCanonico (Ember): passa lifeTicks = totalTime em cada particula (como o CreateParticle(totalTime) do PMDO)
+- Validado no browser com trace em setInterval(20ms): janela de visibilidade ~509ms; maxVida observada = 14 ticks (canonico: totalTime)
+- Fire_Spin_Fireball continua ciclando os 7 frames durante todo o trajeto; outras skills inalteradas (lifeTicks=0 usa o caminho antigo)
+- Cache-bust: effectManager.js em jogo.html (v=20261117_ember_life_totaltime2)
+
 ### Corrigido (2026-11-17) - Ember (52): direcao do cone do ReleaseEmitter canonico (conversao linha -> Dir8)
 - Constatado pelo dono do jogo: a formula do dump "angleBase = (45 * Dir + 45)" usa o enum Dir8 do RogueElements (0=Down,1=DownLeft,2=Left,3=UpLeft,4=Up,5=UpRight,6=Right,7=DownRight), enquanto a linha PA do jogo usa numeracao propria (0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO)
 - Aplicar a formula com a linha PA fazia o cone ser acertado so em Baixo(0) e Cima(4) (os unicos indices coincidentes) e espelhado horizontalmente nas demais direcoes (este/oeste trocados)
