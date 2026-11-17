@@ -16,6 +16,31 @@ function _coneIndicesFor(areaLimit, linha) {
  return null; // Full ou desconhecido: 360
 }
 
+function _inCircleRange(dx, dy, range) {
+ return dx * dx + dy * dy <= range * range;
+}
+
+// HitArea do dump (IsInSquareHitbox): 1=Cone frontal, 2=Cross, 3=Sides
+function _tilesNoCone(dx, dy, areaLimit, dirIdx) {
+ const d = Number(dirIdx) & 7;
+ if (areaLimit === 1) {
+  const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
+  const c1 = DIR8((d + 1) & 7), c2 = DIR8((d + 7) & 7);
+  const o1 = { x: -c2.x, y: -c2.y }, o2 = { x: c1.x, y: c1.y };
+  const dot1 = dx * o1.x + dy * o1.y;
+  const dot2 = dx * o2.x + dy * o2.y;
+  return (dot1 <= 0 && dot2 >= 0);
+ }
+ if (areaLimit === 2) return (dx === 0 || dy === 0);
+ if (areaLimit === 3) {
+  if (d === 0 || d === 4) return dy === 0;
+  if (d === 2 || d === 6) return dx === 0;
+  if (d === 1 || d === 5) return dx === dy;
+  return dx === -dy;
+ }
+ return true;
+}
+
 class EffectManager {
     constructor() {
         this._fx = [];
@@ -361,7 +386,7 @@ class EffectManager {
 
     // AreaFX canônico: derrama partículas (CircleSquareSprinkleEmitter) sobre os tiles da área
     // — ex.: Spores_RSE_Purple do Poison Powder (ParticlesPerTile=3, StartHeight=24, Range=2).
-    _dispararSprinkleArea(areaFx, centro, dir) {
+    _dispararSprinkleArea(areaFx, centro, dir, skillId) {
         if (!areaFx) return;
         const range = Number(areaFx.range) || 2;
         const rangeDiff = Number(areaFx.rangeDiff) || 0;
@@ -384,8 +409,12 @@ class EffectManager {
         let seq = 0;
         for (let b = 0; b < bursts; b++) {
             const burstDelay = Math.floor((b / bursts) * totalTime);
+            const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const hitArea = full ? Number(full.hitArea) : null;
             for (let dy = -r; dy <= r; dy++) {
                 for (let dx = -r; dx <= r; dx++) {
+                    if (hitArea != null && hitArea !== 0 && !_tilesNoCone(dx, dy, hitArea, dir)) continue;
+                    if (!_inCircleRange(dx, dy, range * 2)) continue;
                     const count = Math.max(1, Math.round(ppt));
                     for (let i = 0; i < count; i++) {
                         const tileX = (cx + dx) * 24;
@@ -822,11 +851,11 @@ class EffectManager {
 
             // 2.5 AreaFX canônica da ação (CircleSquareAreaEmitter no hitbox) - preferir dados do emitter
             if (skill.actionAreaFx && Array.isArray(skill.actionAreaFx.anims) && skill.actionAreaFx.anims.length) {
-                this._agendar(introTicks, () => this._dispararSprinkleArea(skill.actionAreaFx, alvo || atacante, dir));
+                this._agendar(introTicks, () => this._dispararSprinkleArea(skill.actionAreaFx, alvo || atacante, dir, idSkill));
             } else {
                 const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
                     ? window.SKILLS_AREA_FX[String(idSkill)] : null;
-                if (areaFx) this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante || alvo, dir));
+                if (areaFx) this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante || alvo, dir, idSkill));
             }
 
             // 3. Explosion - IntroFX, area, emitters e beams.
