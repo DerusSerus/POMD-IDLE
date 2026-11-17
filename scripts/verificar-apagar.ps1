@@ -1,13 +1,15 @@
-# verificar-apagar.ps1 - 3 verificacoes obrigatorias antes de qualquer exclusao
+# verificar-apagar.ps1 - 3 verificacoes obrigatorias; NUNCA apaga definitivamente
 # Uso pelo assistente (agente):
-#   .\scripts\verificar-apagar.ps1 -Alvo "C:\caminho\da\pasta"             # so mostra inventario (nao apaga nada)
-#   .\scripts\verificar-apagar.ps1 -Alvo "..."                              # respeita a aprovacao: move para lixeira
-#   .\scripts\verificar-apagar.ps1 -Alvo "..." -ApagarDeVez                 # exclusao definitiva (somente apos autorizacao expressa)
+#   .\scripts\verificar-apagar.ps1 -Alvo "C:\caminho"            # so mostra inventario (nao faz nada)
+#   .\scripts\verificar-apagar.ps1 -Alvo "C:\caminho" -Mover     # MOVE para a lixeira (backup datado); nunca exclui
 # Regras globais: ~/.config/opencode/regras-apagamento-seguro.md (Verificacao 1 a 3)
+# IMPORTANTE: este script nao contem nenhuma chamada de exclusao definitiva (Remove-Item) para
+# que a perda de dados por erro seja impossivel por este caminho. Exclusao definitiva so pelo usuario,
+# via Lixeira do Windows, ou com autorizacao expressa e separada em mensagem propria.
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string[]]$Alvo,
-  [switch]$ApagarDeVez
+  [switch]$Mover
 )
 $ErrorActionPreference = 'Stop'
 
@@ -34,8 +36,7 @@ foreach ($a in $Alvo) {
     if ($limpo -eq $p.TrimEnd('\', '/')) { throw "ABORTAR: alvo proibido ($p): $resolved" }
   }
   $subUso = $limpo -match '^(F:\\POMD IDLE)(\\)?(\.git$|third_party\\?$)'
-  if ($subUso) { throw "ABORTAR: pastas sensiveis (git/third_party) exigem autorizacao expressa: $resolved" }
-  # nunca acima de unidades (ancestors de raiz)
+  if ($subUso) { throw "ABORTAR: pastas sensiveis (git/third_party): $resolved" }
   if ($root.Length -le 3 -and $resolved.TrimEnd('\','/') -eq $root.TrimEnd('\','/')) { throw "ABORTAR: raiz de unidade: $resolved" }
   Write-Output "VERIFICACAO 2 OK - alvo permitido: $resolved"
 }
@@ -56,27 +57,22 @@ foreach ($a in $Alvo) {
 }
 
 Write-Output ""
-Write-Output "Entrega recomendada: listar esta saida para o usuario e aguardar aprovacao nominal antes de apagar."
-Write-Output "A exclusao real NAO ocorre so com este script; ela exige confirmacao textual do usuario e a lista nominal aprovada."
-if (-not $ApagarDeVez) {
-  Write-Output "Sem -ApagarDeVez: nada sera movido nem apagado; apenas o inventario acima."
-  exit 0
-}
+Write-Output "Sem -Mover: nada sera movido; apenas o inventario acima."
+Write-Output "Com -Mover: itens SERAO MOVIDOS para a lixeira do projeto (backup), nunca excluidos definitivamente."
+Write-Output "Exclusao DEFINITIVA nao existe por este script; quem apaga de vez e o usuario, na Lixeira do Windows."
+if (-not $Mover) { exit 0 }
 
-# ---------------- Verificacao 3 - mover para lixeira (backup) ou apagar de vez ----------------
+# ---------------- Verificacao 3 - MOVER para lixeira (backup) ----------------
 New-Item -ItemType Directory -Path $LIXEIRA -Force | Out-Null
 foreach ($a in $Alvo) {
   $resolved = (Resolve-Path $a).ProviderPath
   $nome = Split-Path $resolved -Leaf
-  if ($ApagarDeVez) {
-    # exclusao definitiva — ja passou pelas verificacoes 2 e 3 (confirmacao do usuario)
-    Remove-Item $resolved -Recurse -Force
-    Write-Output "APAGADO (exclusao definitiva, autorizada): $resolved"
-  } else {
-    Move-Item $resolved (Join-Path $LIXEIRA $nome) -Force
-    Write-Output "MOVIDO para backup: $resolved -> $LIXEIRA\"$nome\""
-  }
+  $destino = Join-Path $LIXEIRA $nome
+  $i = 1
+  while (Test-Path $destino) { $destino = Join-Path $LIXEIRA ("{0} ({1})" -f $nome, $i); $i++ }
+  Move-Item $resolved $destino -Force
+  Write-Output ("MOVIDO para lixeira: {0} -> {1}" -f $resolved, $destino)
 }
 Write-Output ""
-Write-Output "Resumo: $($Alvo.Count) item(ns) tratado(s) | backup em: $LIXEIRA"
-if (-not $ApagarDeVez) { Write-Output "Para apagar DEFINITIVAMENTE, o usuario precisa autorizar com mensagem propria; rode de novo com -ApagarDeVez apenas entao." }
+Write-Output ("Resumo: {0} item(ns) movido(s) | lixeira: {1}" -f $Alvo.Count, $LIXEIRA)
+Write-Output "A exclusao definitiva so acontece se VOCE esvaziar a Lixeira no Windows; nada foi apagado para sempre."

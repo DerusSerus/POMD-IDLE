@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Apagamento Seguro: NUNCA exclusao definitiva; sempre Lixeira
+- Regras globais (regras-apagamento-seguro.md) reescritas: o assistente nunca exclui definitivamente; todo item que sai de lugar vai para `C:\Users\Derus\.local\share\opencode\trash-pomd-<AAAAMMDD-HHMMSS>\`, com data e hora
+- Exclusao definitiva so acontece pelo usuario, na Lixeira do Windows, quando ele quiser; o assistente nunca executa `Remove-Item -Force`, `rm -rf`, `del`, `rd /s` ou `git clean -fd`, sob qualquer justificativa
+- Script `scripts/verificar-apagar.ps1` reescrito: a unica acao destrutiva disponivel e MOVER para a lixeira (padrao `-Mover`); removido o modo `-ApagarDeVez` e qualquer chamada `Remove-Item` do script
+- `AGENTS.md` e `.gemini/rules/pmd-rules.md` (secao 6) alinhados a Verificacao 3 = SEMPRE lixeira
+- Testado: sem `-Mover` so lista inventario e nao toca nada; com `-Mover` preserva o conteudo integro e move para a lixeira datada; alvos proibidos abortam como antes
+
 ### Adicionado (2026-11-17) - Apagamento Seguro: 3 verificacoes + releitura 3x (global e projeto)
 - Regras globais criadas: `C:\Users\Derus\.config\opencode\regras-apagamento-seguro.md` (carregadas em TODAS as sessoes e projetos via `~/.config/opencode/opencode.json`)
 - Verificacao 1 (Releitura do codigo, 3 vezes): ler o comando/script final 3 vezes antes de executar; releitura 1 identifica variavel por variavel + escapes e variaveis vazias (causa raiz do incidente de 2026-11-17 que apagou o repositorio e a raiz de F:); releitura 2 confere inventario (contagem/bytes) contra a lista aprovada pelo usuario na ultima mensagem; releitura 3 confirma que o texto executado e exatamente o aprovado
