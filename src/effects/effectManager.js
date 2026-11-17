@@ -396,7 +396,8 @@ class EffectManager {
         const r = Math.max(0, rAdj);
         const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / 24) : 0;
         const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / 24) : 0;
-        const vOlhar = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+        const vRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+        const vOlhar = { x: Number(vRaw.x != null ? vRaw.x : vRaw.dx) || 0, y: Number(vRaw.y != null ? vRaw.y : vRaw.dy) || 0 };
         const perp = { x: -vOlhar.y, y: vOlhar.x };
         const ppt = Math.max(0.1, Number(areaFx.particlesPerTile) || 1);
         const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
@@ -415,8 +416,8 @@ class EffectManager {
             const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
         const hitArea = full ? Number(full.hitArea) : null;
             for (let dy = 0; dy < range; dy++) {
-                // dy=0: linha 1 a frente (dx ∈ [-1..1] = 3 SQMs); dy=1: linha 2 (dx ∈ [-2..2] = 5 SQMs)
-                const dxLimite = dy + 1;
+                // dy=0: SQM na frente do caster (dx = 0 -> 1 SQM); dy=1: linha seguinte (dx ∈ [-1..1] -> 3 SQMs)
+                const dxLimite = dy;
                 for (let dx = -dxLimite; dx <= dxLimite; dx++) {
                     if (!_inCircleRange(dx, dy, range * 2)) continue;
                     const count = Math.max(1, Math.round(ppt));
@@ -445,7 +446,8 @@ class EffectManager {
                             const casterY = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + 12 : (cy * 24 + 12);
                             const TILE = (window.dungeon && window.dungeon.tamanhoBloco) || 24;
                             // Particulas devem partir da SQM da FRENTE do caster, nao do caster
-                            const dirVecLerp = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+                            const dvRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+                            const dirVecLerp = { x: Number(dvRaw.x != null ? dvRaw.x : dvRaw.dx) || 0, y: Number(dvRaw.y != null ? dvRaw.y : dvRaw.dy) || 0 };
                             const frontSX = casterX + (Number(dirVecLerp.x) || 0) * TILE;
                             const frontSY = casterY + (Number(dirVecLerp.y) || 0) * TILE;
                             const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
