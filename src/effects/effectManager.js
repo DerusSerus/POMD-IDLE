@@ -4,6 +4,18 @@
 // Desenha sobre a camada 4.5 (entre itens no chão e atores).
 // Falhas → no-op silencioso + console.warn; nunca quebra o jogo.
 
+// DIR8: cone front direcionado ao ator (atacante.linha)
+// HitArea=1 => Cone: {dir-1, dir, dir+1}
+// HitArea=2 => Cross: {dir, dir+2, dir+4, dir+6}
+// HitArea=3 => Sides: perpendicular ao olhar (dir+1, dir+7)
+function _coneIndicesFor(areaLimit, linha) {
+ const d = Number(linha) | 0;
+ if (areaLimit === 1) return [(d + 7) & 7, d, (d + 1) & 7];
+ if (areaLimit === 2) return [d, (d + 2) & 7, (d + 4) & 7, (d + 6) & 7];
+ if (areaLimit === 3) return [(d + 1) & 7, (d + 7) & 7];
+ return null; // Full ou desconhecido: 360
+}
+
 class EffectManager {
     constructor() {
         this._fx = [];
@@ -706,7 +718,8 @@ class EffectManager {
             }
             // Canônico FiniteGatherEmitter (Absorb/Giga Drain/...): partículas saem do alvo e viajam até o caster.
             if (em.gather) { this._dispararGather(em, positions.dstPos, positions.srcPos, baseDelay); continue; }
-            const pos = em.useDest ? positions.srcPos : positions.dstPos;
+            const pos0 = em.useDest ? positions.srcPos : positions.dstPos;
+            const pos = (Array.isArray(coneDirs) && coneDirs.length) ? Object.assign({}, pos0, { dir: coneDirs[Math.floor(Math.random() * coneDirs.length)] }) : pos0;
             const bursts = (em.bursts != null && em.bursts > 1) ? Math.floor(em.bursts) : 1;
             const burstTime = (em.burstTime != null) ? Math.max(1, Math.floor(em.burstTime)) : 0;
             for (let b = 0; b < bursts; b++) {
@@ -934,6 +947,14 @@ class EffectManager {
     // HitFX canônico: disparado no hitFrame (entidades.js), por alvo atingido.
     // Canônico: UseDest=true → caster (Destination); false/omitido → alvo (Origin do hitbox).
     playSkillHitFx(idSkill, alvos, atacante) {
+        // HitArea canonico do dump -> angulos frontais para particles
+        let coneDirs = null;
+        try {
+            const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL) ? window.SKILLS_HITBOX_FULL[String(idSkill)] : null;
+            const ha = full ? Number(full.hitArea) : null;
+            const linha = (atacante && Number.isFinite(Number(atacante.linha))) ? Number(atacante.linha) : 0;
+            if (ha === 1 || ha === 2 || ha === 3) coneDirs = _coneIndicesFor(ha, linha);
+        } catch (_) {}
         try {
             if (!Array.isArray(alvos) || !alvos.length || idSkill == null) return;
             const skill = this._skillsEmitterFx && this._skillsEmitterFx[String(idSkill)];
@@ -949,7 +970,7 @@ class EffectManager {
                 for (const alvo of alvos) {
                     if (!alvo || alvo.estaMorrendo) continue;
                     const alvoPos = { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 12, dir: Number.isFinite(alvo.linha) ? alvo.linha : 2 };
-                    this._dispararListEmitters([em], { srcPos: atacantePos, dstPos: alvoPos }, lag);
+                    this._dispararListEmitters([em], { srcPos: atacantePos, dstPos: alvoPos }, lag, coneDirs);
                 }
             }
             // [EXEMPLO] Poeira no chao para golpes que atingem o chao (SKILLS_HITBOX_FULL.hitTiles=true)
