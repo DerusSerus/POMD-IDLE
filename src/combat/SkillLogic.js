@@ -161,6 +161,29 @@ class SkillLogicEngine {
     dadosGolpe = { ...dadosGolpe, basePower: Math.max(0, Math.floor(hpbp.maxPower * num / maxHP)) };
    }
   }
+  // StatusPowerEvent (canon PMDC, BeforeHits): base power dobrado se o alvo
+  // esta com o status referenciado (Poison/Poison_Toxic/Sleep/Paralyze), ou se
+  // o atacante foi alvejado no turno anterior (Avalanche, AffectTarget=false).
+  const STATUS_POWER_TARGET = {
+    138: ['sleep'],
+    265: ['paralyze'],
+    358: ['sleep'],
+    474: ['poison', 'poison_toxic'],
+    839: ['poison', 'poison_toxic']
+  };
+  const hpbpIdRef = Number((dadosGolpe && dadosGolpe.id != null) ? dadosGolpe.id : -1);
+  const spdCtx = (hpbpIdRef >= 0) ? STATUS_POWER_TARGET[hpbpIdRef] : null;
+  if (spdCtx && alvo) {
+   for (const _st of spdCtx) {
+    if (alvo.statusAtual === _st) {
+     dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Number(dadosGolpe.basePower || 0) * 2) };
+     break;
+    }
+   }
+  }
+  if (hpbpIdRef === 419 && atacante && atacante.foiAlvejado === true) {
+   dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Number(dadosGolpe.basePower || 0) * 2) };
+  }
  if (!atacante || !dadosGolpe || !alvo) return 0;
  // AlignmentDifferentEvent (canonico PMDC): skills com o evento nao causam dano
  // em aliados (bit 1|2, self+amigos) - a versao alternativa da habilidade (Status/RestoreHP) so applies no aliado.

@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Adicionado (2026-11-17) - StatusPowerEvent canonico: basePower dobrado se alvo esta com o status
+- PMDC StatusPowerEvent (antesHits): dobra o base power se o alvo estiver com o StatusID referenciado
+- Dump: Dream Eater(138)sleep; Smelling Salts(265) paralyze; Wake-Up Slap(358) sleep; Venoshock(474) poison/poison_toxic; Barb Barrage(839) poison/poison_toxic; Avalanche(419) wasHurtLastTurn (affects AoE caster)
+- Implementado inline em calcularDanoDeStrike (antes do pack ser montado):
+  * 474 Venoshock / 839 Barb Barrage: (Sleep/Paralyze/Poison/Poison_Toxic) afetam o ALVO->BP dobrado
+  * 138 Dream Eater / 358 Wake-Up Slap: sleep no ALVO->BP dobrado
+  * 419 Avalanche: wasHurtLastTurn (atacante.foiAlvejado) -> AffectTarget=false -> BP do atacante dobrado
+- Validado no browser: Venoshock em alvo envenenado dá BP=100 (dano 22); em alvo normal BP=50 (dano 6)
+- Cache-bust: SkillLogic.js em jogo.html (v=20261117_statuspower)
+
 ### Alterado (2026-11-17) - Wish: particulas nascem em tempo canonico do dump (4.5s), nao mais em 0.18s
 - O usuario optou por manter o canônico literal: as 4 particulas do CircleSquareAreaEmitter nascem nos ticks 135, 191, 233 e 270 do dump (Speed=8 px/s, MAX_FPS=60)
 - Antes, o motor usava durationTicks=floor(endRange/speedPx*FPS) levando tudo para ~11 ticks (~0.18s); as 4 particulas nasciam praticamente ao mesmo tempo
