@@ -415,7 +415,8 @@ class EffectManager {
             const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
         const hitArea = full ? Number(full.hitArea) : null;
             for (let dy = 0; dy < range; dy++) {
-                const dxLimite = Math.min(dy, range - 1);
+                // dy=0: linha 1 a frente (dx ∈ [-1..1] = 3 SQMs); dy=1: linha 2 (dx ∈ [-2..2] = 5 SQMs)
+                const dxLimite = dy + 1;
                 for (let dx = -dxLimite; dx <= dxLimite; dx++) {
                     if (!_inCircleRange(dx, dy, range * 2)) continue;
                     const count = Math.max(1, Math.round(ppt));
