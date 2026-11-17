@@ -230,6 +230,11 @@ function calcularRotaDash(atacante, alvo, ficha) {
  };
 }
 
+// IsInCircleSquareHitbox canonico: "DistSquared() <= radius*radius" (radius = range*2 no dump)
+function _inCircleRange(dx, dy, range) {
+ return dx * dx + dy * dy <= range * range;
+}
+
 class HitboxEngine {
  constructor() {
  console.log(" [HITBOX] Motor de hitboxes canônicas inicializado.");
@@ -343,6 +348,7 @@ class HitboxEngine {
   const lista = [];
   for (let dy = -r; dy <= r; dy++) {
    for (let dx = -r; dx <= r; dx++) {
+    if (!_inCircleRange(dx, dy, range * 2)) continue;
     if (dx === 0 && dy === 0) continue;
     const dot1 = dx * ortho1.x + dy * ortho1.y;
     const dot2 = dx * ortho2.x + dy * ortho2.y;
@@ -357,6 +363,7 @@ class HitboxEngine {
   const r = Math.max(0, Number(range) || 1);
   const lista = [];
   for (let i = -r; i <= r; i++) {
+   if (!_inCircleRange(i, 0, range * 2)) continue;
    for (const e of vivos) {
     if (e.gridX === atacante.gridX + i && e.gridY === atacante.gridY) lista.push(e);
     else if (e.gridX === atacante.gridX && e.gridY === atacante.gridY + i) lista.push(e);
@@ -371,6 +378,7 @@ class HitboxEngine {
   const lista = [];
   const px = -dir.dy, py = dir.dx; // perpendicular ao olhar
   for (let i = -r; i <= r; i++) {
+   if (!_inCircleRange(i * px, i * py, range * 2)) continue;
    if (i === 0) continue;
    for (const e of vivos) {
     if (e.gridX === atacante.gridX + i * px && e.gridY === atacante.gridY + i * py) lista.push(e);
@@ -422,6 +430,7 @@ class HitboxEngine {
  const r = Math.max(0, Number(range) - 1); // range=2 → 1 SQM cada lado (área 3x3)
  for (let dy = -r; dy <= r; dy++) {
  for (let dx = -r; dx <= r; dx++) {
+ if (!_inCircleRange(dx, dy, range * 2)) continue;
  const x = cx + dx, y = cy + dy;
  for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
  }
