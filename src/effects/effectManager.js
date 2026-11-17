@@ -396,6 +396,8 @@ class EffectManager {
         const r = Math.max(0, rAdj);
         const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / 24) : 0;
         const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / 24) : 0;
+        const vOlhar = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+        const perp = { x: -vOlhar.y, y: vOlhar.x };
         const ppt = Math.max(0.1, Number(areaFx.particlesPerTile) || 1);
         const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
         if (!anims.length) return;
@@ -412,14 +414,14 @@ class EffectManager {
             const burstDelay = Math.floor((b / bursts) * totalTime);
             const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
         const hitArea = full ? Number(full.hitArea) : null;
-            for (let dy = -r; dy <= r; dy++) {
-                for (let dx = -r; dx <= r; dx++) {
-                    if (hitArea != null && hitArea !== 0 && !_tilesNoCone(dx, dy, hitArea, dir)) continue;
+            for (let dy = 0; dy < range; dy++) {
+                const dxLimite = Math.min(dy, range - 1);
+                for (let dx = -dxLimite; dx <= dxLimite; dx++) {
                     if (!_inCircleRange(dx, dy, range * 2)) continue;
                     const count = Math.max(1, Math.round(ppt));
                     for (let i = 0; i < count; i++) {
-                        const tileX = (cx + dx) * 24;
-                        const tileY = (cy + dy) * 24;
+                        const tileX = (cx + vOlhar.x * (dy + 1) + dx * perp.x) * 24;
+                        const tileY = (cy + vOlhar.y * (dy + 1) + dx * perp.y) * 24;
                         const px = tileX + 4 + Math.floor(Math.random() * 16);
                         const py = tileY + 4 + Math.floor(Math.random() * 16);
                         const idx = anims.length === 1 ? 0 : (seq++ % anims.length);
