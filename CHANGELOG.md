@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - ParticleAnim canonico PMDO exportado e honrado (5 campos de animacao)
+- Pela ordem do dono do jogo: exportar os 5 parametros do ParticleAnim do dump e honrar nos motores: startFrame, endFrame, animDir, animFlip, frameOffset (mais cycles, ja respeitado pelo lifeTicks=TotalTime)
+- tools/export_area_fx.js: passa a exportar tambem startFrame, endFrame, animDir, animFlip, frameOffset, cycles; data/skill_area_fx_data.js regenerado (62 skills, todas com os 5 campos)
+- effectManager.js: entry de emitter carrega startFrame/endFrame/animDir/animFlip/frameOffset; strip/grid consome frLo/frLen/frOff conforme o dump (StartFrame/EndFrame limitam a fatia da anim; FrameOffset desloca a leitura)
+- animFlip: XOR com o flip do _recorteDir (bit0 = FlipHorizontal, XNA SpriteEffects bitfield)
+- _dispararSprinkleArea passa todos os 5 parametros para o emitter; _dispararReleaseConeCanonico (Ember) idem
+- Validado no browser: Sleep Powder (cycles=0, startFrame=-1, endFrame=-1, animDir=-1) dispara com os campos corretos; Feather Dance (animDir=2), Heal Block (startFrame=0,endFrame=2,totalTime=14), Snarl (startFrame=1,endFrame=1), Ion Deluge (cycles=2), 405 Bug Buzz (dispara no ActionPassed, 0 erros)
+- Cache-bust: effectManager.js e skill_area_fx_data.js em jogo.html
+
 ### Alterado (2026-11-17) - Sprinkle (Powders) fiel ao PMDO: SpeedDiff como velocidade e RangeDiff exportado/honrado
 - Solicitado pelo dono do jogo: "vamos pelo canonico" para SpeedDiff e RangeDiff
 - SpeedDiff (CircleSquareSprinkleEmitter.SpeedDiff): cada particula passa a nascer com velocidade horizontal aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (randDiff do dump: Rand.NextDouble()*2-1 * SpeedDiff); o deslocamento horizontal agora depende do tempo de vida da particula sobre a altura com HeightSpeed

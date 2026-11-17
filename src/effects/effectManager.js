@@ -389,6 +389,11 @@ class EffectManager {
             // Vida exata em ticks (ParticleAnim canonica do PMDO: CreateParticle(totalTime,...));
             // quando > 0, a particula vive ate lifetime >= lifeTicks (em vez de frames*frameTime*cycles)
             lifeTicks: Math.max(0, Math.floor(Number(opts.lifeTicks) || 0)),
+            // ParticleAnim canonico do dump (Anims[].Frame(anim)): FrameTime/StartFrame/EndFrame/AnimDir/AnimFlip/FrameOffset/Cycles
+            startFrame: Number.isFinite(Number(baseCfg.startFrame)) ? Number(baseCfg.startFrame) : -1,
+            endFrame: Number.isFinite(Number(baseCfg.endFrame)) ? Number(baseCfg.endFrame) : -1,
+            animFlip: Number(baseCfg.animFlip) || 0,
+            frameOffset: Number(baseCfg.frameOffset) || 0,
             delayFrames: Math.max(0, Math.floor(opts.delay || 0)),
             g, cfg,
             gen: opts.gen || 0
@@ -473,13 +478,22 @@ class EffectManager {
                         const vida = Math.max(1, totalTime);
                         const vidaSeg = vida / 60;
                         const randDiff = (Math.random() * 2 - 1) * (Number(areaFx.speedDiff) || 0);
+                        // PMDO canonico: ParticleAnim exportada como startFrame/endFrame/animDir/animFlip/frameOffset/cycles
+                        const cfg = {
+                            animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles,
+                            startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
+                            endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
+                            animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
+                            animFlip: Number(areaFx.animFlip) || 0,
+                            frameOffset: Number(areaFx.frameOffset) || 0
+                        };
                         if (fall) {
                             const sy = py - spawnHeight;
                             const alturaCaida = Math.max(0, -(Number(areaFx.heightSpeed) || 0) * vidaSeg);
                             const txC = Math.round(px + randDiff * vidaSeg);
                             const tyC = Math.round(sy + alturaCaida);
                             this._dispararEmitter(
-                                { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles },
+                                cfg,
                                 { x: px, y: sy, dir: dir || 2 },
                                 { move: { sx: px, sy, tx: txC, ty: tyC }, moveTicks: vida, delay, lifeTicks: vida }
                             );
@@ -499,7 +513,7 @@ class EffectManager {
                             const cyclesVida = 1;
                             const frameLife = Math.max(1, Math.ceil(ticks / 3));
                             this._dispararEmitter(
-                                { animIndex, animType: 'StaticAnim', frameTime: frameLife, alpha, layer, cycles: cyclesVida },
+                                { ...cfg, frameTime: frameLife, cycles: cyclesVida },
                                 { x: frontSX, y: frontSY - arcHeight, dir: dir || 2 },
                                 { move: { sx: frontSX, sy: frontSY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
                             );
@@ -543,6 +557,14 @@ class EffectManager {
         const animIndex = anims[0];
         const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
         const frameTime = Number(frameTimes[0] != null ? frameTimes[0] : 1); // canonico: FrameTime 1
+        const cfgBase = {
+            animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1,
+            startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
+            endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
+            animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
+            animFlip: Number(areaFx.animFlip) || 0,
+            frameOffset: Number(areaFx.frameOffset) || 0
+        };
         for (let b = 0; b < bursts; b++) {
             const burstDelay = b * burstTime;
             for (let i = 0; i < particlesPerBurst; i++) {
@@ -556,7 +578,7 @@ class EffectManager {
                 const tx = Math.round(sx + vx * (totalTime / FPS));
                 const ty = Math.round(sy + vy * (totalTime / FPS));
                 this._dispararEmitter(
-                    { animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1 },
+                    cfgBase,
                     { x: Math.round(sx), y: Math.round(sy), dir: pmdoDir },
                     { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay, lifeTicks: totalTime }
                 );
@@ -1322,13 +1344,21 @@ class EffectManager {
 
                 // Strip/Grade: avanca frame de acordo com frameTime
                 if (g.layout === 'strip' || g.layout === 'grid') {
+                    // PMDO canonico (ParticleAnim): StartFrame/EndFrame definem a fatia da anim,
+                    // FrameOffset desloca a leitura (GetCurrentFrame(ActionTime + FrameOffset));
+                    // Cycles==0 -> o TotalTime do dump governa a vida (Cycles>0 = ciclos completos)
+                    const startFr = Number.isFinite(Number(fx.cfg && fx.cfg.startFrame)) ? Number(fx.cfg.startFrame) : -1;
+                    const endFr = Number.isFinite(Number(fx.cfg && fx.cfg.endFrame)) ? Number(fx.cfg.endFrame) : -1;
+                    const frLo = startFr >= 0 ? Math.max(0, Math.floor(startFr)) : 0;
+                    const frLen = Math.max(1, Math.min(g.frames, (endFr >= 0 ? Math.floor(endFr) : g.frames - 1) - frLo + 1));
+                    const frOff = Number(fx.cfg && fx.cfg.frameOffset) || 0;
                     fx.frameTick++;
                     if (fx.frameTick >= frameTime) {
                         fx.frameTick = 0;
                         fx.framesAvançados++;
-                        fx.frame = fx.framesAvançados % Math.max(1, g.frames);
+                        fx.frame = frLo + (((frOff + fx.framesAvançados) % frLen) + frLen) % frLen;
                     }
-                    const totalFrames = Math.max(1, g.frames) * sCycles;
+                    const totalFrames = frLen * sCycles;
                     // minLife: se lifeTicks>0, a particula vive ate lifeTicks (PMDO CreateParticle totalTime),
                     // ciclando os frames; corners restantes usam os passos antigos
                     const minLife = fx.heightMove ? fx.heightMove.totalTicks : (fx.lifeTicks > 0 ? fx.lifeTicks : 0);
@@ -1457,6 +1487,9 @@ class EffectManager {
                 const rec = this._recorteDir(fx, g, img);
                 sx = rec.sx; sy = rec.sy; flip = rec.flip;
             }
+            // AnimFlip canonico do dump (XNA SpriteEffects bitfield: bit0 = FlipHorizontal)
+            const animFx = (fx.cfg && fx.cfg.animFlip) | 0;
+            if (animFx & 1) flip = !flip;
             ctx.globalAlpha = fx.alpha;
             // Desenha no tamanho REAL do frame (sem upscale) — ou no tamanho de cfg.scaleW/scaleH/scale (ex.: raio 16x16)
             const sw = (fx.cfg && (typeof fx.cfg.scaleW === 'number' ? fx.cfg.scaleW : (typeof fx.cfg.scale === 'number' ? fx.cfg.scale : 1)));

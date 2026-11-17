@@ -35,6 +35,12 @@ for (const f of fs.readdirSync(SRC)) {
         nome: j.Name && j.Name.DefaultText,
         animIndex: a.AnimIndex,
         frameTime: a.FrameTime,
+        startFrame: Number(a.StartFrame),
+        endFrame: Number(a.EndFrame),
+        animDir: Number(a.AnimDir),
+        animFlip: Number(a.AnimFlip) || 0,
+        frameOffset: Number(primeiro.FrameOffset) || 0,
+        cycles: Number(primeiro.Cycles) || 0,
         totalTime: Number(primeiro.TotalTime) || 60,
         particlesPerTile: Number(em.ParticlesPerTile) || 1,
         // PMDO: HeightSpeed negativo = cai; StartHeight = altura inicial em px (acima do SQM)
