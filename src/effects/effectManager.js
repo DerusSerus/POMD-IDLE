@@ -705,7 +705,7 @@ class EffectManager {
         }
     }
 
-    _dispararListEmitters(emList, positions, baseDelay) {        // positions: { srcPos, dstPos } — em.useDest ditada pelo dump canônico
+    _dispararListEmitters(emList, positions, baseDelay, coneDirs) {        // positions: { srcPos, dstPos } — em.useDest ditada pelo dump canônico
         // Canônico (RogueEssence/Hitbox.cs): SetupEmit(MapLoc, user.MapLoc) — o Origin é o tile do
         // hitbox (onde o golpe toca), o Destination é o caster. UseDest=true → caster; false/omitido → alvo.
         for (const em of (emList || [])) {
