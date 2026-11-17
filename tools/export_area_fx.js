@@ -41,6 +41,8 @@ for (const f of fs.readdirSync(SRC)) {
         startHeight: Number(em.StartHeight) || 0,
         heightSpeed: Number(em.HeightSpeed) || 0,
         speedDiff: Number(em.SpeedDiff) || 0,
+        // CircleSquareAreaEmitter/FountainEmitter: ajuste do raio de emissao em pixels (endRange = Range*TileSize + TileSize/2 + RangeDiff)
+        rangeDiff: Number(em.RangeDiff) || 0,
         layer: Number(em.Layer) || 2,
         range: Number(j.HitboxAction.Range) || 1,
         hitTiles: !!j.HitboxAction.HitTiles,

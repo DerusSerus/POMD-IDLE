@@ -430,6 +430,10 @@ class EffectManager {
     _dispararSprinkleArea(areaFx, centro, dir, skillId) {
         if (!areaFx) return;
         const range = Number(areaFx.range) || 2;
+        const rangeDiff = Number(areaFx.rangeDiff) || 0;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        // PMDO: endRange = Range(px) + RangeDiff(px); o AreaEmitter emite no circulo de raio final
+        const effRange = Math.max(0, Math.floor((range * TILE + TILE / 2 + rangeDiff) / TILE));
         const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / 24) : 0;
         const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / 24) : 0;
         const ppt = Math.max(0.1, Number(areaFx.particlesPerTile) || 1);
@@ -445,8 +449,7 @@ class EffectManager {
         const bursts = Math.max(1, Math.min(10, Math.ceil(totalTime / 10)));
         const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
         const hitArea = full ? Number(full.hitArea) : null;
-        // Tiles canonicos da area (Full=5x5, Cone=3+5 a frente, Cross=eixos, Sides=laterais)
-        const tiles = _tilesDaArea(cx, cy, range, hitArea, dir);
+        const tiles = _tilesDaArea(cx, cy, effRange, hitArea, dir);
         let seq = 0;
         for (let b = 0; b < bursts; b++) {
             const burstDelay = Math.floor((b / bursts) * totalTime);
@@ -464,14 +467,21 @@ class EffectManager {
                         const ft = Number(frameTimes[idx] != null ? frameTimes[idx] : (areaFx.frameTime || 2));
                         const alpha = Number(alphas[idx] != null ? alphas[idx] : 255);
                         const delay = burstDelay + Math.floor(Math.random() * 6);
+                        // PMDO SprinkleEmitter canonico: cada particula recebe velocidade horizontal
+                        // aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (randDiff do dump);
+                        // a vida e o TotalTime do dump (Cycles=0 no PMDO) e a altura decai com HeightSpeed.
+                        const vida = Math.max(1, totalTime);
+                        const vidaSeg = vida / 60;
+                        const randDiff = (Math.random() * 2 - 1) * (Number(areaFx.speedDiff) || 0);
                         if (fall) {
                             const sy = py - spawnHeight;
-                            const ticks = Math.max(20, Math.floor(totalTime * 0.6) + Math.floor(Math.random() * 10));
-                            const drift = (Math.random() - 0.5) * (Number(areaFx.speedDiff) || 15);
+                            const alturaCaida = Math.max(0, -(Number(areaFx.heightSpeed) || 0) * vidaSeg);
+                            const txC = Math.round(px + randDiff * vidaSeg);
+                            const tyC = Math.round(sy + alturaCaida);
                             this._dispararEmitter(
                                 { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles },
                                 { x: px, y: sy, dir: dir || 2 },
-                                { move: { sx: px, sy, tx: Math.round(px + drift), ty: py }, moveTicks: ticks, delay }
+                                { move: { sx: px, sy, tx: txC, ty: tyC }, moveTicks: vida, delay, lifeTicks: vida }
                             );
                         } else {
                             // Particulas saem do caster em arco ate o tile do cone (Swift canone)

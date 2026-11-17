@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Sprinkle (Powders) fiel ao PMDO: SpeedDiff como velocidade e RangeDiff exportado/honrado
+- Solicitado pelo dono do jogo: "vamos pelo canonico" para SpeedDiff e RangeDiff
+- SpeedDiff (CircleSquareSprinkleEmitter.SpeedDiff): cada particula passa a nascer com velocidade horizontal aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (randDiff do dump: Rand.NextDouble()*2-1 * SpeedDiff); o deslocamento horizontal agora depende do tempo de vida da particula sobre a altura com HeightSpeed
+- Vida das particulas do sprinkle: lifeTicks = TotalTime do dump (Cycles=0 -> vida exata, ex.: 60 ticks para o Sleep Powder) em vez de frames*frameTime*Cycles
+- Altura: a queda calcula a partir de HeightSpeed (negativa cai): alturaCaida = -HeightSpeed * vidaSeg
+- RangeDiff (CircleSquareAreaEmitter/FountainEmitter.RangeDiff): exportador tools/export_area_fx.js passa a exportar rangeDiff; SKILLS_AREA_FX regenerado com o campo; _dispararSprinkleArea honra o raio final (endRange/TILE) em effRange
+- Validado no browser: Sleep Powder 450 particulas, vida=60, drift medio 7.6px max 15px; Perish Song, Mud Sport, Water Spout, Water Sport, Synchronoise - 0 destinos invalidos, 0 erros
+- Cache-bust: effectManager.js e skill_area_fx_data.js em jogo.html
+
 ### Corrigido (2026-11-17) - VFX AreaFX: particulas caem nos tiles canonicos da area (Full/Cone/Cross/Sides)
 - Solicitado pelo dono do jogo na revisao do Sleep Powder: a Skill acerta em area, mas a particula saia em cone na frente do caster
 - _dispararSprinkleArea passou a usar o novo helper _tilesDaArea(cx, cy, range, hitArea, dir): HitArea 0 (Full) = 5x5 (25 tiles, com circulo range*2); HitArea 1 (Cone) = linhas a frente largura 2t+1; HitArea 2 (Cross) = eixos cardinais; HitArea 3 (Sides) = laterais perpendiculares ao olhar
