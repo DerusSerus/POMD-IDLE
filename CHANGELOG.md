@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Wish: particulas nascem em tempo canonico do dump (4.5s), nao mais em 0.18s
+- O usuario optou por manter o can�nico literal: as 4 particulas do CircleSquareAreaEmitter nascem nos ticks 135, 191, 233 e 270 do dump (Speed=8 px/s, MAX_FPS=60)
+- Antes, o motor usava durationTicks=floor(endRange/speedPx*FPS) levando tudo para ~11 ticks (~0.18s); as 4 particulas nasciam praticamente ao mesmo tempo
+- EffectManager._tick roda a 60 ticks/s (confirmado: ~60.2 medido) - trata 1 tick como 1 frame 60fps, como o resto do projeto
+- Novos calculos (CircleSquareAreaEmitter.Update canonico):
+  durationTicks = ceil(endRange * 60 / Speed)            // Wish: 270 ticks
+  ticks(n) = floor(radius(n) * 60 / Speed)               // 135, 191, 233, 270
+  radius(n) = sqrt((n + 1) / TotalParticles) * endRange // 18.0, 25.5, 31.2, 36.0 px
+- Validado no browser com logs de tick: particula 1 em T0+135 (225,572), 2 em T0+190 (466,572), 3 em T0+233 (413,533), 4 em T0+270 (233,590)
+- Sleep Powder, Poison Powder, Stun Spore continuam corretos (59 particulas cada, BorderRadius=60px, speed=5)
+- Cache-bust: effectManager.js em jogo.html (v=20261117_sprinkle_dur270)
+
 ### Alterado (2026-11-17) - VFX CircleSquareAreaEmitter canonico: anel expansivo, nao tiles
 - O_PMD canonico (CircleSquareSprinkleEmitter/AreaEmitter) emite as particulas em um anel de raio crescente (CurrentRadius = ActionTime.FractionOf(Speed, FPS)), distribuindo TotalParticles = Round(ParticlesPerTile * pi * Range_px^2 / TileSize^2) de acordo com o quadrado do raio
 - Antes o POMD IDLE derramava particulas em TODOS os tiles de uma vez, com bursts artificiais, dando ~54 particulas para o Wish quando o dump pede 4

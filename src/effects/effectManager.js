@@ -450,10 +450,14 @@ class EffectManager {
         const rangeDiff = Number(areaFx.rangeDiff) || 0;
         // PMDO: EndRange = Range*TileSize + TileSize/2 + RangeDiff (pixels), com Speed px/s
         const endRange = Math.max(TILE / 2, range * TILE + TILE / 2 + rangeDiff);
-        const speedPx = Math.max(1, speed * TILE);
+
         const ppt = Math.max(0.01, Number(areaFx.particlesPerTile) || 1);
         const totalParticles = Math.max(1, Math.round(ppt * Math.PI * endRange * endRange / TILE / TILE));
-        const durationTicks = Math.max(1, Math.floor(endRange / speedPx * FPS));
+        // Tempo canonico do emitter: duracao em ticks 60fps ate o anel atingir endRange
+        // (tick = Radius * MAX_FPS * FRAME_TICKS_PER_FRAME / (Speed * FRAME_TICKS_PER_FRAME)
+        //       = Radius * MAX_FPS / Speed). Formula do dump: FrameTick.FractionOf(Speed, MAX_FPS).
+        // Wish (Speed=8, endRange=36): ceil(36 * 60 / 8) = 270 ticks.
+        const durationTicks = Math.max(1, Math.ceil(endRange * 60 / Math.max(1, speed)));
         const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
         if (!anims.length) return;
         const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
@@ -467,13 +471,16 @@ class EffectManager {
         const dvRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
         const vDir = { x: Number(dvRaw.x != null ? dvRaw.x : dvRaw.dx) || 0, y: Number(dvRaw.y != null ? dvRaw.y : dvRaw.dy) || 0 };
         const angleBase = Math.atan2(vDir.y, vDir.x);
-        const seqTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
+
         for (let n = 0; n < totalParticles; n++) {
-            // Erro de distribuicao quadratica: a particle n nasce no tick sqrt(n/total)*dur,
-            // aproximando o fluxo crescente do emitter canonico do PMDO.
-            const nFrac = (n + 0.5) / totalParticles;
-            const tick = Math.max(0, Math.floor(Math.sqrt(nFrac) * durationTicks));
-            const currentRadius = Math.max(1, Math.floor(((tick + 1) / Math.max(1, durationTicks + 1)) * endRange));
+            // Formula canonica do dump (CircleSquareAreaEmitter.Update):
+            // TotalParticles -> aqueles nascidos no tempo certo:
+            //   ticks(n) = floor(radius(n) * MAX_FPS / Speed) ; radius(n) = sqrt((n + 1) / totalParticles) * endRange
+            // Wish (Speed=8, endRange=36, 4 part): ticks 135, 191, 234, 270
+            const nFrac = (n + 1) / totalParticles;
+            const posicao = Math.sqrt(nFrac) * endRange;
+            const tick = Math.max(0, Math.floor(posicao * 60 / Math.max(1, speed)));
+            const currentRadius = Math.max(1, Math.round(posicao));
             let angle;
             if (areaLimit === 1) {
                 // Cone: 90 graus a frente do caster - formula canonica do dump
