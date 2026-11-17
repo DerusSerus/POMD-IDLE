@@ -20,6 +20,43 @@ function _inCircleRange(dx, dy, range) {
  return dx * dx + dy * dy <= range * range;
 }
 
+// Tiles canonicos de toda a area (IsInSquareHitbox, HitArea 0=Full, 1=Cone, 2=Cross, 3=Sides)
+// Retorna a lista de tiles afetados em coordenadas de grid (gx, gy).
+function _tilesDaArea(cx, cy, range, hitArea, dir) {
+ const vRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+ const v = { x: Number(vRaw.x != null ? vRaw.x : vRaw.dx) || 0, y: Number(vRaw.y != null ? vRaw.y : vRaw.dy) || 0 };
+ const perp = { x: -v.y, y: v.x };
+ const ha = Number(hitArea);
+ const r = Math.max(0, Number(range) || 1);
+ const tiles = [];
+ if (ha === 1) { // Cone canonico: linhas a frente, largura 2t+1 por profundidade t = 1..r
+  for (let t = 1; t <= r; t++) for (let i = -t; i <= t; i++) tiles.push({ gx: cx + v.x * t + perp.x * i, gy: cy + v.y * t + perp.y * i });
+  return tiles;
+ }
+ if (ha === 2) { // Cross canonico: eixos cardinais a partir do caster
+  for (let i = 1; i <= r; i++) {
+   tiles.push({ gx: cx + v.x * i, gy: cy + v.y * i });
+   tiles.push({ gx: cx - v.x * i, gy: cy - v.y * i });
+   tiles.push({ gx: cx + perp.x * i, gy: cy + perp.y * i });
+   tiles.push({ gx: cx - perp.x * i, gy: cy - perp.y * i });
+  }
+  return tiles;
+ }
+ if (ha === 3) { // Sides: laterais perpendiculares ao olhar
+  for (let i = 1; i <= r; i++) {
+   tiles.push({ gx: cx + perp.x * i, gy: cy + perp.y * i });
+   tiles.push({ gx: cx - perp.x * i, gy: cy - perp.y * i });
+  }
+  return tiles;
+ }
+ // Full canonico: quadrado +/-r com circulo de range*2 (IsInSquareHitbox AreaLimit.Full)
+ for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+  if (!_inCircleRange(dx, dy, r * 2)) continue;
+  tiles.push({ gx: cx + dx, gy: cy + dy });
+ }
+ return tiles;
+}
+
 // HitArea do dump (IsInSquareHitbox): 1=Cone frontal, 2=Cross, 3=Sides
 function _tilesNoCone(dx, dy, areaLimit, dirIdx) {
  const d = Number(dirIdx) & 7;
@@ -393,15 +430,8 @@ class EffectManager {
     _dispararSprinkleArea(areaFx, centro, dir, skillId) {
         if (!areaFx) return;
         const range = Number(areaFx.range) || 2;
-        const rangeDiff = Number(areaFx.rangeDiff) || 0;
-        const rBase = Math.max(0, range - 1);
-        const rAdj = rangeDiff < 0 ? Math.max(0, rBase + Math.floor(rangeDiff / 12)) : rBase;
-        const r = Math.max(0, rAdj);
         const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / 24) : 0;
         const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / 24) : 0;
-        const vRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
-        const vOlhar = { x: Number(vRaw.x != null ? vRaw.x : vRaw.dx) || 0, y: Number(vRaw.y != null ? vRaw.y : vRaw.dy) || 0 };
-        const perp = { x: -vOlhar.y, y: vOlhar.x };
         const ppt = Math.max(0.1, Number(areaFx.particlesPerTile) || 1);
         const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
         if (!anims.length) return;
@@ -413,21 +443,20 @@ class EffectManager {
         const spawnHeight = (Number(areaFx.startHeight) || 0) > 0 ? Number(areaFx.startHeight) : (Number(areaFx.locHeight) || 0);
         const fall = (Number(areaFx.startHeight) || 0) > 0 && (Number(areaFx.heightSpeed) || 0) !== 0;
         const bursts = Math.max(1, Math.min(10, Math.ceil(totalTime / 10)));
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const hitArea = full ? Number(full.hitArea) : null;
+        // Tiles canonicos da area (Full=5x5, Cone=3+5 a frente, Cross=eixos, Sides=laterais)
+        const tiles = _tilesDaArea(cx, cy, range, hitArea, dir);
         let seq = 0;
         for (let b = 0; b < bursts; b++) {
             const burstDelay = Math.floor((b / bursts) * totalTime);
-            const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const hitArea = full ? Number(full.hitArea) : null;
-            for (let dy = 0; dy < range; dy++) {
-                // Cone canonico do PMDO (IsInSquareHitbox/Cone, Range=2): linha 1 a frente = 3 SQMs (dx [-1..1]),
-                // linha 2 = 5 SQMs (dx [-2..2]). Outras areas mantem o miolo atual (dy=0 -> 1 SQM, dy=1 -> 3 SQMs).
-                const dxLimite = (hitArea === 1) ? dy + 1 : dy;
-                for (let dx = -dxLimite; dx <= dxLimite; dx++) {
-                    if (!_inCircleRange(dx, dy, range * 2)) continue;
+            for (const t of tiles) {
+                const dx = t.gx - cx, dy = t.gy - cy;
+                {
                     const count = Math.max(1, Math.round(ppt));
                     for (let i = 0; i < count; i++) {
-                        const tileX = (cx + vOlhar.x * (dy + 1) + dx * perp.x) * 24;
-                        const tileY = (cy + vOlhar.y * (dy + 1) + dx * perp.y) * 24;
+                        const tileX = t.gx * 24;
+                        const tileY = t.gy * 24;
                         const px = tileX + 4 + Math.floor(Math.random() * 16);
                         const py = tileY + 4 + Math.floor(Math.random() * 16);
                         const idx = anims.length === 1 ? 0 : (seq++ % anims.length);

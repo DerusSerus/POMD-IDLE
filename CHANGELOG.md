@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - VFX AreaFX: particulas caem nos tiles canonicos da area (Full/Cone/Cross/Sides)
+- Solicitado pelo dono do jogo na revisao do Sleep Powder: a Skill acerta em area, mas a particula saia em cone na frente do caster
+- _dispararSprinkleArea passou a usar o novo helper _tilesDaArea(cx, cy, range, hitArea, dir): HitArea 0 (Full) = 5x5 (25 tiles, com circulo range*2); HitArea 1 (Cone) = linhas a frente largura 2t+1; HitArea 2 (Cross) = eixos cardinais; HitArea 3 (Sides) = laterais perpendiculares ao olhar
+- Sleep Powder (e VFX Full geral: Poison Powder, Stun Spore, Spore, Powder...) validado no browser: 450 particulas caindo em todos os 25 tiles do grid 2x2; Drift SpeedDiff=15 esporadicamente empurra particulas para tile vizinho fora da borda (canonico)
+- Swift (Cone) revalidado: 8 tiles 3+5 a frente, 0 destinos invalidos
+- Helper usa a mesma normalizacao vRaw -> {x, y} do vetorDoOlhar (o bug {dx, dy} vs {x, y} havia quebrado o Swift - corrigido no mesmo commit)
+- Cache-bust: effectManager.js em jogo.html (v=20261117_vfx_full_tiles)
+
 ### Corrigido (2026-11-17) - HitArea Full (AreaAction) cobre 5x5 canonico (25 tiles) em Range 2
 - Solicitado pelo dono do jogo na revisao da Sleep Powder: ela NAO e Cone (HitArea 0 = Full)
 - dump canonico sleep_powder.json: AreaAction, HitTiles, HitArea 0 (Full), Range 2, HitRate 70, Category Status, grass, Speed 5, LagBehindTime 30, TargetAlignments 4, Sound DUN_Stun_Spore, Emitter CircleSquareSprinkleEmitter Spores_RSE_Green (FrameTime 6, Cycles 0, TotalTime 60), ParticlesPerTile 3, StartHeight 24, HeightSpeed -15, SpeedDiff 15, Layer 2; OnHits: StatusBattleEvent sleep
