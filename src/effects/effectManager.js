@@ -442,7 +442,7 @@ class EffectManager {
                             const dirVecLerp = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
                             const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
                             const arcHeight = 8 + Math.floor(fwd * 2);
-                            const ticks = Math.max(28, Math.floor(totalTime * 0.7));
+                            const ticks = Math.max(60, Math.floor(totalTime * 1.4));
                             this._dispararEmitter(
                                 { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles },
                                 { x: casterX, y: casterY - arcHeight, dir: dir || 2 },
