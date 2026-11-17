@@ -476,6 +476,48 @@ class EffectManager {
     //        ancora "no chão" com locHeight 0)
     //     2) FiniteSprinkleEmitter(Event_Gather_Sparkle): FrameTime 8, 4 partículas, sobem
     //        ~20-35px (StartHeight 4, HeightSpeed 36), Layer 2 — na frente dos atores
+    _dispararReleaseConeCanonico(areaFx, caster, dir, skillId) {
+        if (!areaFx) return;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const FPS = 60; // MAX_FPS do RogueEssence
+        const ox = (caster && Number.isFinite(caster.pixelX)) ? caster.pixelX + TILE / 2 : 0;
+        const oy = (caster && Number.isFinite(caster.pixelY)) ? caster.pixelY + TILE / 2 : 0;
+        const dirF = Number(dir) || 0;
+        const angleBase = (dirF * 45 + 45) * Math.PI / 180; // formula canonica do cone de 90 graus a frente
+        const rangeSqm = Number((window.SKILLS_HITBOX_FULL && skillId != null && window.SKILLS_HITBOX_FULL[String(skillId)])
+            ? window.SKILLS_HITBOX_FULL[String(skillId)].range : (areaFx.range || 2)) || 2;
+        const rangePx = rangeSqm * TILE + TILE / 2; // Hitbox.cs: MaxRadius * TileSize + TileSize / 2
+        const speed = 10 * TILE; // hitbox speed 10 (px/s calculado como Speed * TileSize)
+        const bursts = 4; // canonico (Data/Skill/ember.json): Bursts
+        const particlesPerBurst = 2; // canonico: ParticlesPerBurst
+        const burstTime = 6; // canonico: BurstTime
+        const startDistance = 4; // canonico: StartDistance (pixels)
+        const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
+        if (!anims.length) return;
+        const animIndex = anims[0];
+        const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
+        const frameTime = Number(frameTimes[0] != null ? frameTimes[0] : 1); // canonico: FrameTime 1
+        for (let b = 0; b < bursts; b++) {
+            const burstDelay = b * burstTime;
+            for (let i = 0; i < particlesPerBurst; i++) {
+                const angle = angleBase + Math.random() * (Math.PI / 2); // angle' * /4 -> cone de 90 graus
+                const dist = Math.floor(Math.random() * (startDistance + 1));
+                const sx = ox + Math.cos(angle) * dist;
+                const sy = oy + Math.sin(angle) * dist;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                const totalTime = Math.max(1, Math.floor((rangePx - dist) * FPS / speed)); // canonico
+                const tx = Math.round(sx + vx * (totalTime / FPS));
+                const ty = Math.round(sy + vy * (totalTime / FPS));
+                this._dispararEmitter(
+                    { animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1 },
+                    { x: Math.round(sx), y: Math.round(sy), dir: dirF },
+                    { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay }
+                );
+            }
+        }
+    }
+
     playHealFx(entidade) {
         if (!entidade || entidade.estaMorrendo) return false;
         this._tocarSfx('DUN_Heal');
@@ -876,9 +918,15 @@ class EffectManager {
                 const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
                     ? window.SKILLS_AREA_FX[String(idSkill)] : null;
                 if (areaFx) {
-                    // Fallback SKILLS_AREA_FX: centro = SQM do caster. O _dispararSprinkleArea
-                    // calcula internamente os tiles A FRENTE (vOlhar * (dy+1)) e o arco da frente para o tile.
-                    this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante, dir, idSkill));
+                    // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
+                    // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
+                    if (Number(idSkill) === 52) {
+                        this._agendar(introTicks, () => this._dispararReleaseConeCanonico(areaFx, atacante, dir, idSkill));
+                    } else {
+                        // Fallback SKILLS_AREA_FX: centro = SQM do caster. O _dispararSprinkleArea
+                        // calcula internamente os tiles A FRENTE (vOlhar * (dy+1)) e o arco da frente para o tile.
+                        this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante, dir, idSkill));
+                    }
                 }
             }
 
