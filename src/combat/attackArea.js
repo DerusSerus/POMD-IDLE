@@ -278,11 +278,15 @@ class HitboxEngine {
   // AreaAction canonico (AreaLimit): 0=Full, 1=Cone, 2=Cross, 3=Sides
   {
    const hitAreaA = this._hitAreaCanonico(ficha);
+   // PMDO canonico: para HitTiles=false, a lista de alvos e determinada por TargetAlignments
+   // (IsTargeted), nao pela direcao de olhar; a direcao serve apenas para ordenar por distancia.
+   // Antes: _linhaAteAlvo filtrava por quem estivesse a frente, impedindo skills de aliados com
+   // Range>1 de encontrar o alvo. Agora: respeita alignment (inclusive para Range>1).
    if (!ficha.hitTiles) {
-    if (range > 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
-    return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+    if (range > 1) return this._areaAoRedor(atacante, null, candidatos, range);
+    if (alvoPrincipal && candidatos.includes(alvoPrincipal)) return [alvoPrincipal];
+    return candidatos.slice(0, 1);
    }
-   if (range <= 1) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
    if (hitAreaA === 1) return this._areaCone(atacante, candidatos, range);
    if (hitAreaA === 2) return this._areaCross(atacante, candidatos, range);
    if (hitAreaA === 3) return this._areaSides(atacante, candidatos, range);

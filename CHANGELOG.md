@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Skills de aliados/equipment agora respeitam TargetAlignments (nao a direcao de olhar)
+- Bug: _linhaAteAlvo filtrava por quem estivesse na SQM da frente do ator; skills de aliados com HitTiles=false e Range>1 (Morning Sun Range 4, Milk Drink Range 2, Healing Wish Range 4, Wish Range 1) devolviam lista VAZIA, nunca acertavam o aliado
+- Causa raiz: o can�nico do PMDO determine o alvo por IsTargeted (alignment check), nao por linha reta do olhar; a direcao so ordena a distancia
+- Corrigido: obterAlvosAfetados com HitTiles=false segue agora o alignment (igual o PMDO), tanto para Range>1 (_areaAoRedor centrado no caster) como para Range<=1 (alvo elegivel ou primeiro candidato)
+- O fallback do tipo AREA preservou _areaCone/_areaCross/_areaSides/_areaAoRedor para HitTiles=true e Cone/Cross/Sides
+- Como validar no browser: SPAWN DUMMY (ALIADO) + USAR SKILL para Mist, Wish, Refresh, Heal Bell, Morning Sun, Healing Wish, Milk Drink - o aliado e encontrado
+- Validado no browser: Healing Wish retorna [SUBSTITUTE]; Milk Drink retorna [SUBSTITUTE]; Morning Sun [Bulbasaur, SUBSTITUTE]; Wish retorna [SUBSTITUTE]; Refresh retorna [SUBSTITUTE]; Ember e Swift continuam encontrando o alvo na direcao que o ator aponta
+- Cache-bust: attackArea.js em jogo.html (v=20261117_aliados_alignment2)
+
 ### Adicionado (2026-11-17) - ParticleAnim canonico PMDO exportado e honrado (5 campos de animacao)
 - Pela ordem do dono do jogo: exportar os 5 parametros do ParticleAnim do dump e honrar nos motores: startFrame, endFrame, animDir, animFlip, frameOffset (mais cycles, ja respeitado pelo lifeTicks=TotalTime)
 - tools/export_area_fx.js: passa a exportar tambem startFrame, endFrame, animDir, animFlip, frameOffset, cycles; data/skill_area_fx_data.js regenerado (62 skills, todas com os 5 campos)
