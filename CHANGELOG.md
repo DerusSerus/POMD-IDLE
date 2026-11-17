@@ -35,6 +35,12 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 - Validado no browser: Clefairy (item_finder) pisou na berry e a berry passou a ser this.equipadoItem ("berry_oran"); introl. Walmmand list demonstra a cadeia esta operante
 - Cache-bust: entidades.js, itensChao.js em jogo.html.
 
+### Corrigido (2026-11-17) - _areaCone reescrito segundo IsInSquareHitbox/AreaLimit.Cone canonico
+- A heuristica de 45° estava diridade/com constantes, falhando em direções diagonais e dois cantos
+- Nova implementação idêntica a IsInSquareHitbox/Cone: cone1 = DIR8(dir+1), cone2 = DIR8(dir-1), ortho1 = -cone2, ortho2 = cone1; SQM válido se dot1 <= 0 e dot2 >= 0 (mesmo predicado do PMDO RogueEssence)
+- Validado no browser: lider na linha 7 (SW) com inimigos em Sul, SE, Leste, Oeste, Norte; cone retorna apenas Sul (31,25) e Oeste (29,24)/cols  exatamente o 90° frontal SW
+- Cache-bust: attackArea.js em jogo.html.
+
 ### Adicionado (2026-11-17) - HitArea canonico (AreaAction / OffsetAction) integrado ao motor de atingao
 - Novo exportador tools/export_hitbox_full.cjs: gera data/skills_hitbox_full.json + data/skills_hitbox_full_data.js (window.SKILLS_HITBOX_FULL): 883 skills com hitArea, hitArea(tipe bruto do dump), burstTiles, hitArea, wideAngle, speed, lagBehindTime, preActionsCount, explosionTileEmitters, tileEmitter, actionFxSound/Delay, etc.
 - Exemplo: full

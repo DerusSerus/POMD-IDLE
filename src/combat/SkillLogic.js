@@ -887,10 +887,11 @@ class SkillLogicEngine {
                 alvos3 = [atacante];
             }
             if (alvos3.length === 0) {
+                 // Sem alvo no alcance: PMDO canone - a habilidade E usada no ar (VFX/SFX),
+                 // mas nao causa dano (nao ha alvo) e o turno e consumido como no ataque ao vento.
                  atacante.alvoParaDarDano = null;
-                 // SEM ALVO ALCANCADO: nao executa ataque, devolve false para
-                 // o caller (a IA pode optar por outra acao em vez de ficar presa)
-                 return false;
+                 alvos3 = [];
+                 // Nao da early return - segue com o bloco padrao (animação + VFX + AfterActions).
              }
              atacante.alvoParaDarDano = alvo || alvos3[0];
              let animacaoIniciada = false;

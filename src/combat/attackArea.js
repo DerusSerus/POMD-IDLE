@@ -331,15 +331,22 @@ class HitboxEngine {
  _dot(ax, ay, bx, by) { return ax * bx + ay * by; }
  _cross(ax, ay, bx, by) { return ax * by - ay * bx; }
 
+ // AreaLimit.Cone canonico (IsInSquareHitbox): cone de 90° conica (cone1=dir+1, cone2=dir-1)
  _areaCone(atacante, vivos, range) {
-  const dir = vetorDoOlhar(atacante.linha);
+  const linha = Number(atacante.linha) | 0;
+  const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
+  const cone1 = DIR8((linha + 1) & 7);
+  const cone2 = DIR8((linha + 7) & 7);
+  const ortho1 = { x: -cone2.x, y: -cone2.y }; // ortho1 = -cone2
+  const ortho2 = { x: cone1.x, y: cone1.y };   // ortho2 = cone1
   const r = Math.max(0, Number(range) || 1);
   const lista = [];
   for (let dy = -r; dy <= r; dy++) {
    for (let dx = -r; dx <= r; dx++) {
     if (dx === 0 && dy === 0) continue;
-    if (this._dot(dx, dy, dir.dx, dir.dy) <= 0) continue; // atrás não
-    if (Math.abs(this._cross(dx, dy, dir.dx, dir.dy)) > this._dot(dx, dy, dir.dx, dir.dy)) continue; // > 45°
+    const dot1 = dx * ortho1.x + dy * ortho1.y;
+    const dot2 = dx * ortho2.x + dy * ortho2.y;
+    if (dot1 > 0 || dot2 < 0) continue;
     for (const e of vivos) if (e.gridX === atacante.gridX + dx && e.gridY === atacante.gridY + dy) lista.push(e);
    }
   }
