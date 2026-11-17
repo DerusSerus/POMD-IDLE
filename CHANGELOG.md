@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Ember (52): direcao do cone do ReleaseEmitter canonico (conversao linha -> Dir8)
+- Constatado pelo dono do jogo: a formula do dump "angleBase = (45 * Dir + 45)" usa o enum Dir8 do RogueElements (0=Down,1=DownLeft,2=Left,3=UpLeft,4=Up,5=UpRight,6=Right,7=DownRight), enquanto a linha PA do jogo usa numeracao propria (0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO)
+- Aplicar a formula com a linha PA fazia o cone ser acertado so em Baixo(0) e Cima(4) (os unicos indices coincidentes) e espelhado horizontalmente nas demais direcoes (este/oeste trocados)
+- Corrigido: _dispararReleaseConeCanonico converte linha PA -> Dir8 PMDO via pmdoDir = (8 - linha) & 7 antes de aplicar a formula canonica; part�cula recebe dir = pmdoDir (nao tem efeito visual: Fire_Spin_Fireball e grid dirs=0)
+- Validado no browser nas 8 direcoes: todas as particulas com dist>0 saem no cone de 90 graus a frente da direcao apontada; as com dist=0 (nascem sobre o caster, como o Rand(0..4) do dump) nao dependem da direcao
+- Cache-bust: effectManager.js em jogo.html (v=20261117_ember_dir8_canonico)
+
 ### Corrigido (2026-11-17) - Fallback SKILLS_AREA_FX (emitter) das skills de area
 - Descoberto que NENHUMA das 62 skills com SKILLS_AREA_FX usa actionAreaFx no jogo: todas caem no caminho fallback de effectManager.js (_dispararSprinkleArea a partir do centro)
 - Fallback construia um objeto "frente" lendo v.x/v.y de vetorDoOlhar (que devolve {dx, dy}) -> v.x/v.y sempre undefined, "frente" resolvia para a propria SQM do caster (funcionava por acidente, pois o arco para a frente e calculado internamente no _dispararSprinkleArea)

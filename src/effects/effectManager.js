@@ -483,7 +483,11 @@ class EffectManager {
         const ox = (caster && Number.isFinite(caster.pixelX)) ? caster.pixelX + TILE / 2 : 0;
         const oy = (caster && Number.isFinite(caster.pixelY)) ? caster.pixelY + TILE / 2 : 0;
         const dirF = Number(dir) || 0;
-        const angleBase = (dirF * 45 + 45) * Math.PI / 180; // formula canonica do cone de 90 graus a frente
+        // Converte a linha PA (POMD IDLE) para o enum Dir8 do RogueElements (PMDO canonico):
+        //   PA: 0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO
+        //   PMDO: 0=Down,1=DownLeft,2=Left,3=UpLeft,4=Up,5=UpRight,6=Right,7=DownRight
+        const pmdoDir = (8 - (dirF & 7)) & 7;
+        const angleBase = (45 * pmdoDir + 45) * Math.PI / 180; // formula canonica do cone de 90 graus a frente
         const rangeSqm = Number((window.SKILLS_HITBOX_FULL && skillId != null && window.SKILLS_HITBOX_FULL[String(skillId)])
             ? window.SKILLS_HITBOX_FULL[String(skillId)].range : (areaFx.range || 2)) || 2;
         const rangePx = rangeSqm * TILE + TILE / 2; // Hitbox.cs: MaxRadius * TileSize + TileSize / 2
@@ -511,7 +515,7 @@ class EffectManager {
                 const ty = Math.round(sy + vy * (totalTime / FPS));
                 this._dispararEmitter(
                     { animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1 },
-                    { x: Math.round(sx), y: Math.round(sy), dir: dirF },
+                    { x: Math.round(sx), y: Math.round(sy), dir: pmdoDir },
                     { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay }
                 );
             }
