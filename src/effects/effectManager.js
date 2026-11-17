@@ -440,7 +440,11 @@ class EffectManager {
                             // Particulas saem do caster em arco ate o tile do cone (Swift canone)
                             const casterX = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + 12 : (cx * 24 + 12);
                             const casterY = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + 12 : (cy * 24 + 12);
+                            const TILE = (window.dungeon && window.dungeon.tamanhoBloco) || 24;
+                            // Particulas devem partir da SQM da FRENTE do caster, nao do caster
                             const dirVecLerp = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+                            const frontSX = casterX + (Number(dirVecLerp.x) || 0) * TILE;
+                            const frontSY = casterY + (Number(dirVecLerp.y) || 0) * TILE;
                             const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
                             const arcHeight = 8 + Math.floor(fwd * 2);
                             const ticks = Math.max(36, Math.floor(totalTime * 0.6));
@@ -448,8 +452,8 @@ class EffectManager {
                             const frameLife = Math.max(1, Math.ceil(ticks / 3));
                             this._dispararEmitter(
                                 { animIndex, animType: 'StaticAnim', frameTime: frameLife, alpha, layer, cycles: cyclesVida },
-                                { x: casterX, y: casterY - arcHeight, dir: dir || 2 },
-                                { move: { sx: casterX, sy: casterY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
+                                { x: frontSX, y: frontSY - arcHeight, dir: dir || 2 },
+                                { move: { sx: frontSX, sy: frontSY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
                             );
                         }
                     }
