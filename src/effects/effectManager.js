@@ -436,10 +436,17 @@ class EffectManager {
                                 { move: { sx: px, sy, tx: Math.round(px + drift), ty: py }, moveTicks: ticks, delay }
                             );
                         } else {
+                            // Particulas saem do caster em arco ate o tile do cone (Swift canone)
+                            const casterX = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + 12 : (cx * 24 + 12);
+                            const casterY = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + 12 : (cy * 24 + 12);
+                            const dirVecLerp = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+                            const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
+                            const arcHeight = 8 + Math.floor(fwd * 2);
+                            const ticks = Math.max(28, Math.floor(totalTime * 0.7));
                             this._dispararEmitter(
-                                { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles, locHeight: spawnHeight },
-                                { x: px, y: py, dir: dir || 2 },
-                                { delay }
+                                { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles },
+                                { x: casterX, y: casterY - arcHeight, dir: dir || 2 },
+                                { move: { sx: casterX, sy: casterY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
                             );
                         }
                     }
