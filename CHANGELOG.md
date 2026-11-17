@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Ember (52): AreaFX so sai no ActionPassed da pose (canonico PMDO)
+- No PMDO (Character.PerformBattleAction): OnIntro -> BeginAction -> WaitUntil(ActionPassed) -> ReleaseHitboxes - as particulas so saem quando a pose de ataque do Pok�mon chega ao frame de contato
+- No POMD IDLE o playSkillVfx disparava as particulas no frame 0/1 da pose (dt=8-9ms, antes da pose terminar)
+- Corrigido SO para o Ember (52): o fallback CircleSquareReleaseEmitter agenda as particulas em introTicks + (hitTimeTicks - actionTimeTicks) da pose atual do atacante
+- Detector de pose de golpe: currentAction nao-loop com hitTimeTicks > 0 (nao depende de major, que a pose de ataque do jogo nao recebe)
+- Validado no browser: emissao no dt=188ms desde o clique, poseTicks=12/12 (frame de contato canonico)
+- Dano ja era aplicado em ActionPassed; agora a VFX acompanha o mesmo ponto do PMDO
+- Apenas Ember por enquanto; se aprovado pelo dono do jogo, estender para as outras 62 skills do fallback (reavaliar o mesmo agendamento p/ demais AreaAction)
+- Cache-bust: effectManager.js em jogo.html (v=20261117_ember_fx_actionpassed2)
+
 ### Alterado (2026-11-17) - Ember (52): particula vive ate totalTime do dump (CreateParticle PMDO)
 - Vida da Fire_Spin_Fireball no PMDO = TotalTime do CreateParticle (Cycles=0), calculado como totalTime = (RangePx - dist) * MAX_FPS / SpeedPx/s ~ 14-15 ticks - NAO a soma frames x frameTime
 - No POMD IDLE a particula morria aos 7 frames completos (frames x frameTime x cycles) - metade da vida canonica e metade do arco visivel

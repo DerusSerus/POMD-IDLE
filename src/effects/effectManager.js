@@ -928,7 +928,14 @@ class EffectManager {
                     // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
                     // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
                     if (Number(idSkill) === 52) {
-                        this._agendar(introTicks, () => this._dispararReleaseConeCanonico(areaFx, atacante, dir, idSkill));
+                        // PMDO canonico: o hitbox/FX de area so sao liberados no ActionPassed da pose do atacante
+                        // (Character.PerformBattleAction: WaitUntil(ActionPassed) -> ReleaseHitboxes).
+                        const a = atacante && atacante.currentAction;
+                        const ehPoseDeGolpe = a && !a.loop && Number(a.hitTimeTicks) > 0;
+                        const ticksAtePassed = ehPoseDeGolpe
+                            ? Math.max(0, Number(a.hitTimeTicks || 0) - Number(a.actionTimeTicks || 0))
+                            : 0;
+                        this._agendar(introTicks + ticksAtePassed, () => this._dispararReleaseConeCanonico(areaFx, atacante, dir, idSkill));
                     } else {
                         // Fallback SKILLS_AREA_FX: centro = SQM do caster. O _dispararSprinkleArea
                         // calcula internamente os tiles A FRENTE (vOlhar * (dy+1)) e o arco da frente para o tile.
