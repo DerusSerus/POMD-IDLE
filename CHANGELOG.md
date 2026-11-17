@@ -18,6 +18,24 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Alterado (2026-11-17) - VFX CircleSquareAreaEmitter canonico: anel expansivo, nao tiles
+- O_PMD canonico (CircleSquareSprinkleEmitter/AreaEmitter) emite as particulas em um anel de raio crescente (CurrentRadius = ActionTime.FractionOf(Speed, FPS)), distribuindo TotalParticles = Round(ParticlesPerTile * pi * Range_px^2 / TileSize^2) de acordo com o quadrado do raio
+- Antes o POMD IDLE derramava particulas em TODOS os tiles de uma vez, com bursts artificiais, dando ~54 particulas para o Wish quando o dump pede 4
+- _dispararSprinkleArea reescrito pelo canônico: calcula EndRange (Range*TileSize + TileSize/2 + RangeDiff), TotalParticles e as emite em ticks proporcionais a sqrt(n/total) ao longo do tempo de efeito; as particulas nascem em cada tick no anel corrente
+- Validado no browser:
+  * Wish: 4 particulas (canonico exato) em ticks crescentes
+  * Sleep Powder/Stun Spore/Poison Powder: 59 particulas (cada Powder: ppt=3, endRange=60px) - correto
+  * Swift (Cone): 20 particulas - correto
+  * Ember: 8 particulas (Bursts=4 x 2 do dump) - correto
+- Angulo do cone (AreaLimit=Cone) usa a formula do dump: (45*Dir + 45) + rand*90; Full 360; Cross eixos cardinais; Sides perpendiculares
+- Cache-bust: effectManager.js em jogo.html (v=20261117_sprinkle_anel_expansion)
+
+### Corrigido (2026-11-17) - Overlay canonico (FiniteOverlayEmitter) cobre a viewport inteira
+- Bug: o overlay "White" da Wish (preActions com FiniteOverlayEmitter) estava desenhando em coordenadas do mundo (translacao da camera), deixando o canvas intacto (preto) - a tela nao escurecia
+- Corrigido: _desenharOverlays com tinta agora faz ctx.setTransform(1,0,0,1,0,0) antes do fillRect, cobrindo o canvas inteiro (viewport); save/restore consistente (o opaco preto do dump)
+- Conteudo registrado em SKILLS_EMITTER_FX[273]: layer=0 (DrawLayer.Back), tinta "0, 0, 0, 255" (preto opaco), RepeatX/Y
+- Cache-bust: effectManager.js em jogo.html (v=20261117_overlay_fix)
+
 ### Corrigido (2026-11-17) - Skills de aliados/equipment agora respeitam TargetAlignments (nao a direcao de olhar)
 - Bug: _linhaAteAlvo filtrava por quem estivesse na SQM da frente do ator; skills de aliados com HitTiles=false e Range>1 (Morning Sun Range 4, Milk Drink Range 2, Healing Wish Range 4, Wish Range 1) devolviam lista VAZIA, nunca acertavam o aliado
 - Causa raiz: o canônico do PMDO determine o alvo por IsTargeted (alignment check), nao por linha reta do olhar; a direcao so ordena a distancia

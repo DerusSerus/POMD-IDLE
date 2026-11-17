@@ -2,13 +2,11 @@
 node_modules/
 dist/
 build/
-
 # Logs e artefatos de teste/automação
 *.log
 .playwright-mcp/
 playwright-report/
 test-results/
-
 # Temporários e rascunhos
 temp/
 tmp/
@@ -18,12 +16,10 @@ _temp/
 temp_*
 tmp_*
 _tmp*
-
 # Backups locais/gerados
 *_backup*/
 *.bak
 *.orig
-
 # Arquivos de sistema/editores
 .DS_Store
 Thumbs.db
@@ -33,12 +29,10 @@ desktop.ini
 *.swp
 *.swo
 *~
-
 # Ambientes e segredos locais
 .env
 .env.*
 !.env.example
-
 # Cache Python (scripts/ferramentas auxiliares)
 __pycache__/
 *.py[cod]
@@ -46,3 +40,9 @@ __pycache__/
 # Referencias externas locais (nao versionar)
 third_party/
 
+
+
+/*.png
+
+# Screenshots de teste na raiz (NAO dentro de assets/, data/, etc.)
+/*.png

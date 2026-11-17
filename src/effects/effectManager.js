@@ -430,18 +430,30 @@ class EffectManager {
         return entry;
     }
 
-    // AreaFX canônico: derrama partículas (CircleSquareSprinkleEmitter) sobre os tiles da área
-    // — ex.: Spores_RSE_Purple do Poison Powder (ParticlesPerTile=3, StartHeight=24, Range=2).
+    // AreaFX canonico do PMDO (CircleSquareAreaEmitter/SprinkleEmitter):
+    // cada particle nasce no raio atual (anel crescente), com angulo aberto nos 8 setores
+    // (Cone => cone de 90 graus a frente, Cross => 4 eixos cardinais, Sides => 2 perpendiculares,
+    //  Full => circulo completo); vidas governadas pelo TotalTime do dump.
     _dispararSprinkleArea(areaFx, centro, dir, skillId) {
         if (!areaFx) return;
-        const range = Number(areaFx.range) || 2;
-        const rangeDiff = Number(areaFx.rangeDiff) || 0;
         const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
-        // PMDO: endRange = Range(px) + RangeDiff(px); o AreaEmitter emite no circulo de raio final
-        const effRange = Math.max(0, Math.floor((range * TILE + TILE / 2 + rangeDiff) / TILE));
-        const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / 24) : 0;
-        const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / 24) : 0;
-        const ppt = Math.max(0.1, Number(areaFx.particlesPerTile) || 1);
+        const FPS = 60;
+        const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / TILE) : 0;
+        const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / TILE) : 0;
+        const ox = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
+        const oy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const hitArea = full ? Number(full.hitArea) : null;
+        const areaLimit = (hitArea == null) ? 0 : hitArea;
+        const speed = (full && Number.isFinite(full.speed)) ? Number(full.speed) : (Number(areaFx.speed) || 10);
+        const range = Math.max(1, Number(areaFx.range) || 1);
+        const rangeDiff = Number(areaFx.rangeDiff) || 0;
+        // PMDO: EndRange = Range*TileSize + TileSize/2 + RangeDiff (pixels), com Speed px/s
+        const endRange = Math.max(TILE / 2, range * TILE + TILE / 2 + rangeDiff);
+        const speedPx = Math.max(1, speed * TILE);
+        const ppt = Math.max(0.01, Number(areaFx.particlesPerTile) || 1);
+        const totalParticles = Math.max(1, Math.round(ppt * Math.PI * endRange * endRange / TILE / TILE));
+        const durationTicks = Math.max(1, Math.floor(endRange / speedPx * FPS));
         const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
         if (!anims.length) return;
         const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
@@ -451,76 +463,69 @@ class EffectManager {
         const layer = Number(areaFx.layer) || 2;
         const spawnHeight = (Number(areaFx.startHeight) || 0) > 0 ? Number(areaFx.startHeight) : (Number(areaFx.locHeight) || 0);
         const fall = (Number(areaFx.startHeight) || 0) > 0 && (Number(areaFx.heightSpeed) || 0) !== 0;
-        const bursts = Math.max(1, Math.min(10, Math.ceil(totalTime / 10)));
-        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const hitArea = full ? Number(full.hitArea) : null;
-        const tiles = _tilesDaArea(cx, cy, effRange, hitArea, dir);
-        let seq = 0;
-        for (let b = 0; b < bursts; b++) {
-            const burstDelay = Math.floor((b / bursts) * totalTime);
-            for (const t of tiles) {
-                const dx = t.gx - cx, dy = t.gy - cy;
-                {
-                    const count = Math.max(1, Math.round(ppt));
-                    for (let i = 0; i < count; i++) {
-                        const tileX = t.gx * 24;
-                        const tileY = t.gy * 24;
-                        const px = tileX + 4 + Math.floor(Math.random() * 16);
-                        const py = tileY + 4 + Math.floor(Math.random() * 16);
-                        const idx = anims.length === 1 ? 0 : (seq++ % anims.length);
-                        const animIndex = anims[idx];
-                        const ft = Number(frameTimes[idx] != null ? frameTimes[idx] : (areaFx.frameTime || 2));
-                        const alpha = Number(alphas[idx] != null ? alphas[idx] : 255);
-                        const delay = burstDelay + Math.floor(Math.random() * 6);
-                        // PMDO SprinkleEmitter canonico: cada particula recebe velocidade horizontal
-                        // aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (randDiff do dump);
-                        // a vida e o TotalTime do dump (Cycles=0 no PMDO) e a altura decai com HeightSpeed.
-                        const vida = Math.max(1, totalTime);
-                        const vidaSeg = vida / 60;
-                        const randDiff = (Math.random() * 2 - 1) * (Number(areaFx.speedDiff) || 0);
-                        // PMDO canonico: ParticleAnim exportada como startFrame/endFrame/animDir/animFlip/frameOffset/cycles
-                        const cfg = {
-                            animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles,
-                            startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
-                            endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
-                            animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
-                            animFlip: Number(areaFx.animFlip) || 0,
-                            frameOffset: Number(areaFx.frameOffset) || 0
-                        };
-                        if (fall) {
-                            const sy = py - spawnHeight;
-                            const alturaCaida = Math.max(0, -(Number(areaFx.heightSpeed) || 0) * vidaSeg);
-                            const txC = Math.round(px + randDiff * vidaSeg);
-                            const tyC = Math.round(sy + alturaCaida);
-                            this._dispararEmitter(
-                                cfg,
-                                { x: px, y: sy, dir: dir || 2 },
-                                { move: { sx: px, sy, tx: txC, ty: tyC }, moveTicks: vida, delay, lifeTicks: vida }
-                            );
-                        } else {
-                            // Particulas saem do caster em arco ate o tile do cone (Swift canone)
-                            const casterX = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + 12 : (cx * 24 + 12);
-                            const casterY = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + 12 : (cy * 24 + 12);
-                            const TILE = (window.dungeon && window.dungeon.tamanhoBloco) || 24;
-                            // Particulas devem partir da SQM da FRENTE do caster, nao do caster
-                            const dvRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
-                            const dirVecLerp = { x: Number(dvRaw.x != null ? dvRaw.x : dvRaw.dx) || 0, y: Number(dvRaw.y != null ? dvRaw.y : dvRaw.dy) || 0 };
-                            const frontSX = casterX + (Number(dirVecLerp.x) || 0) * TILE;
-                            const frontSY = casterY + (Number(dirVecLerp.y) || 0) * TILE;
-                            const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
-                            const arcHeight = 8 + Math.floor(fwd * 2);
-                            const ticks = Math.max(36, Math.floor(totalTime * 0.6));
-                            const cyclesVida = 1;
-                            const frameLife = Math.max(1, Math.ceil(ticks / 3));
-                            this._dispararEmitter(
-                                { ...cfg, frameTime: frameLife, cycles: cyclesVida },
-                                { x: frontSX, y: frontSY - arcHeight, dir: dir || 2 },
-                                { move: { sx: frontSX, sy: frontSY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
-                            );
-                        }
-                    }
-                }
+        // Vetor de olhar canonico (MakeAngles): o cone/cross/sides usa 2 setores de 45 graus centralizados na direcao
+        const dvRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
+        const vDir = { x: Number(dvRaw.x != null ? dvRaw.x : dvRaw.dx) || 0, y: Number(dvRaw.y != null ? dvRaw.y : dvRaw.dy) || 0 };
+        const angleBase = Math.atan2(vDir.y, vDir.x);
+        const seqTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
+        for (let n = 0; n < totalParticles; n++) {
+            // Erro de distribuicao quadratica: a particle n nasce no tick sqrt(n/total)*dur,
+            // aproximando o fluxo crescente do emitter canonico do PMDO.
+            const nFrac = (n + 0.5) / totalParticles;
+            const tick = Math.max(0, Math.floor(Math.sqrt(nFrac) * durationTicks));
+            const currentRadius = Math.max(1, Math.floor(((tick + 1) / Math.max(1, durationTicks + 1)) * endRange));
+            let angle;
+            if (areaLimit === 1) {
+                // Cone: 90 graus a frente do caster - formula canonica do dump
+                angle = angleBase - Math.PI / 4 + Math.random() * (Math.PI / 2);
+            } else if (areaLimit === 2) {
+                // Cross: angulos multiplos de 90 graus (eixos cardinais)
+                const eixos = [angleBase, angleBase + Math.PI / 2, angleBase + Math.PI, angleBase + 3 * Math.PI / 2];
+                angle = eixos[Math.floor(Math.random() * 4)];
+            } else if (areaLimit === 3) {
+                // Sides: perpendiculares ao olhar
+                angle = angleBase + (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
+            } else {
+                // Full: circulo completo
+                angle = Math.random() * Math.PI * 2;
             }
+            const idx = anims.length === 1 ? 0 : (n % anims.length);
+            const animIndex = anims[idx];
+            const ft = Number(frameTimes[idx] != null ? frameTimes[idx] : (areaFx.frameTime || 2));
+            const alpha = Number(alphas[idx] != null ? alphas[idx] : 255);
+            const vida = Math.max(1, totalTime);
+            const vidaSeg = vida / 60;
+            // Velocidade horizontal aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (canonico)
+            const randDiff = (Math.random() * 2 - 1) * (Number(areaFx.speedDiff) || 0);
+            const px = Math.round(ox + Math.cos(angle) * currentRadius) + (Math.random() - 0.5) * 6;
+            const py = Math.round(oy + Math.sin(angle) * currentRadius) + (Math.random() - 0.5) * 6;
+            const sy = py - spawnHeight;
+            const alturaCaida = Math.max(0, -(Number(areaFx.heightSpeed) || 0) * vidaSeg);
+            // PMDO canonico: ParticleAnim exportada para o motor (startFrame/endFrame/animDir/animFlip/frameOffset/cycles)
+            const cfg = {
+                animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles,
+                startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
+                endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
+                animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
+                animFlip: Number(areaFx.animFlip) || 0,
+                frameOffset: Number(areaFx.frameOffset) || 0
+            };
+            this._agendar(tick, () => {
+                if (fall) {
+                    const txC = Math.round(px + randDiff * vidaSeg);
+                    const tyC = Math.round(sy + alturaCaida);
+                    this._dispararEmitter(cfg,
+                        { x: Math.round(px), y: Math.round(sy), dir: dir || 2 },
+                        { move: { sx: Math.round(px), sy: Math.round(sy), tx: txC, ty: tyC }, moveTicks: vida, lifeTicks: vida });
+                } else {
+                    const ticks = Math.max(20, Math.floor(totalTime * 0.6));
+                    const cyclesVida = 1;
+                    const frameLife = Math.max(1, Math.ceil(ticks / 3));
+                    this._dispararEmitter({ ...cfg, frameTime: frameLife, cycles: cyclesVida },
+                        { x: Math.round(px), y: Math.round(sy), dir: dir || 2 },
+                        { move: { sx: Math.round(px), sy: Math.round(sy), tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, lifeTicks: vida });
+                }
+            });
         }
     }
     // Canônico PMDO (Data/SystemFX/Heal.json → HealFX do DataManager): toda cura dispara
@@ -1423,16 +1428,18 @@ class EffectManager {
         const w = ctx.canvas.width, h = ctx.canvas.height;
         for (const overlay of this._overlayFx) {
             if (overlay.layer < layerMin || overlay.layer > layerMax) continue;
-            ctx.save();
-            // Tinta canônica (sprite 1x1 + RepeatX/Y + Color): retângulo sólido da cor — sai barato e fiel ao PMDO
+            // Tinta canonica (sprite 1x1 + RepeatX/Y + Color): retangulo solido da cor
             if (overlay.tinta) {
                 const t = overlay.tinta;
+                ctx.save();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
                 ctx.globalAlpha = Math.max(0, Math.min(1, overlay.alpha * t.a));
                 ctx.fillStyle = 'rgb(' + t.r + ', ' + t.g + ', ' + t.b + ')';
-                ctx.fillRect(0, 0, w, h);
+                ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
                 ctx.restore();
                 continue;
             }
+            ctx.save();
             const img = overlay.img;
             if (!img || !img.complete) { ctx.restore(); continue; }
             ctx.globalAlpha = overlay.alpha;
