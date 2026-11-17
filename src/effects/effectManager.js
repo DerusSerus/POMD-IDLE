@@ -23,6 +23,7 @@ function _inCircleRange(dx, dy, range) {
 // HitArea do dump (IsInSquareHitbox): 1=Cone frontal, 2=Cross, 3=Sides
 function _tilesNoCone(dx, dy, areaLimit, dirIdx) {
  const d = Number(dirIdx) & 7;
+ if (dx === 0 && dy === 0) return false; // cone nao inclui o tile do caster (comeca na frente)
  if (areaLimit === 1) {
   const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
   const c1 = DIR8((d + 1) & 7), c2 = DIR8((d + 7) & 7);
