@@ -443,8 +443,9 @@ class EffectManager {
                             const fwd = Math.max(0, Number(dx) * (Number(dirVecLerp.x) || 0) + Number(dy) * (Number(dirVecLerp.y) || 0));
                             const arcHeight = 8 + Math.floor(fwd * 2);
                             const ticks = Math.max(60, Math.floor(totalTime * 1.4));
+                            const cyclesVida = Math.max(1, Math.ceil(ticks / 3));
                             this._dispararEmitter(
-                                { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles },
+                                { animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles: cyclesVida },
                                 { x: casterX, y: casterY - arcHeight, dir: dir || 2 },
                                 { move: { sx: casterX, sy: casterY - arcHeight, tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, delay }
                             );
