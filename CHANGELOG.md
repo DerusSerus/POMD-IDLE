@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - Fallback SKILLS_AREA_FX (emitter) das skills de area
+- Descoberto que NENHUMA das 62 skills com SKILLS_AREA_FX usa actionAreaFx no jogo: todas caem no caminho fallback de effectManager.js (_dispararSprinkleArea a partir do centro)
+- Fallback construia um objeto "frente" lendo v.x/v.y de vetorDoOlhar (que devolve {dx, dy}) -> v.x/v.y sempre undefined, "frente" resolvia para a propria SQM do caster (funcionava por acidente, pois o arco para a frente e calculado internamente no _dispararSprinkleArea)
+- Corrigido: fallback passa o atacante (centro) direto; removido objeto "frente" obsoleto; comentario ajustado
+- Validado no browser (scan das 62 skills emitindo com hook em _dispararEmitter): 100% emitem; 0 destinos NaN/invalidos; 0 excecoes em calcularEExecutarAtaque
+- Cone (hitArea=1) usa o cone canonico 3+5 para as duas linhas a frente; demais hitAreas mantem o miolo anterior; o arco sai da SQM a frente do caster
+- Cache-bust: effectManager.js em jogo.html (v=20261117_areafx_fallback_frente)
+
 ### Corrigido (2026-11-17) - Swift/Swift_RSE e skills Cone: particles cobrem o cone canonico 3+5
 - Usuario verificou no PMDO real (jogando): o AreaAction Cone (HitArea=1, Range=2) do Swift/Ember atinge 3 SQMs na linha da frente + 5 SQMs na segunda linha (8 SQMs de dano); a SQM do caster conta por HitTiles=true, mas TargetAlignments=4 impede dano no caster
 - Confirmado no codigo-fonte canonico RogueEssence (tredje_party/PMDC): CharAction.cs:661 chama Hitbox.IsInCircleSquareHitbox(targetLoc, loc, range * 2, range, hitArea, dir); Hitbox.cs IsInSquareHitbox aplica cone de 90 graus (dot products contra as duas linhas do cone) sobre o quadrado +/-Range; Ember/Swift sao AreaAction com HitArea=1 (Cone), Range 2 - 3+5 SQMs e o resultado canonico
