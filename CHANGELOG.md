@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-17) - HitArea Full (AreaAction) cobre 5x5 canonico (25 tiles) em Range 2
+- Solicitado pelo dono do jogo na revisao da Sleep Powder: ela NAO e Cone (HitArea 0 = Full)
+- dump canonico sleep_powder.json: AreaAction, HitTiles, HitArea 0 (Full), Range 2, HitRate 70, Category Status, grass, Speed 5, LagBehindTime 30, TargetAlignments 4, Sound DUN_Stun_Spore, Emitter CircleSquareSprinkleEmitter Spores_RSE_Green (FrameTime 6, Cycles 0, TotalTime 60), ParticlesPerTile 3, StartHeight 24, HeightSpeed -15, SpeedDiff 15, Layer 2; OnHits: StatusBattleEvent sleep
+- dump conf: IsInSquareHitbox AreaLimit.Full com range=2 -> quadrado +-2 + circulo raio 4 => 25 tiles
+- POMD IDLE _areaAoRedor usava r = range - 1 (Range 2 -> 1, so 3x3); corrigido para r = range (Range 2 -> 2 = 5x5)
+- Afeta todas as skills HitArea Full (Poison Powder, Stun Spore, Sleep Powder, Powder, Rage Powder, etc.) e o fallback OffsetAction Area
+- Validado no browser: _areaAoRedor(p, null, fake24, 2) retorna 24/24 alvos nas coordenadas esperadas (-2..2, tudo menos o caster)
+- Cache-bust: attackArea.js em jogo.html (v=20261117_full_quadrant)
+
 ### Alterado (2026-11-17) - AreaFX de TODAS as skills do fallback: so sai no ActionPassed (canonico PMDO)
 - confirmado pelo dono do jogo que o comportamento do Ember estava certinho (AreaFX no frame de contato da pose)
 - Primeiro: relaxada a checagem (loop= false) por pose de golpe - pose de suporte/status tambem avanca actionTimeTicks (Idle com loop respeitado pelo contato)

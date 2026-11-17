@@ -336,7 +336,7 @@ class HitboxEngine {
  _dot(ax, ay, bx, by) { return ax * bx + ay * by; }
  _cross(ax, ay, bx, by) { return ax * by - ay * bx; }
 
- // AreaLimit.Cone canonico (IsInSquareHitbox): cone de 90� conica (cone1=dir+1, cone2=dir-1)
+ // AreaLimit.Cone canonico (IsInSquareHitbox): cone de 90� conica (cone1=dir+1, cone2=dir-1)
  _areaCone(atacante, vivos, range) {
   const linha = Number(atacante.linha) | 0;
   const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
@@ -427,7 +427,7 @@ class HitboxEngine {
  const cx = centro.x;
  const cy = centro.y;
  const lista = [];
- const r = Math.max(0, Number(range) - 1); // range=2 → 1 SQM cada lado (área 3x3)
+ const r = Math.max(0, Number(range)); // ±Range — canonico IsInSquareHitbox Full (Range 2 = 5x5 = 25 tiles)
  for (let dy = -r; dy <= r; dy++) {
  for (let dx = -r; dx <= r; dx++) {
  if (!_inCircleRange(dx, dy, range * 2)) continue;
