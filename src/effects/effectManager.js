@@ -416,8 +416,9 @@ class EffectManager {
             const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
         const hitArea = full ? Number(full.hitArea) : null;
             for (let dy = 0; dy < range; dy++) {
-                // dy=0: SQM na frente do caster (dx = 0 -> 1 SQM); dy=1: linha seguinte (dx ∈ [-1..1] -> 3 SQMs)
-                const dxLimite = dy;
+                // Cone canonico do PMDO (IsInSquareHitbox/Cone, Range=2): linha 1 a frente = 3 SQMs (dx [-1..1]),
+                // linha 2 = 5 SQMs (dx [-2..2]). Outras areas mantem o miolo atual (dy=0 -> 1 SQM, dy=1 -> 3 SQMs).
+                const dxLimite = (hitArea === 1) ? dy + 1 : dy;
                 for (let dx = -dxLimite; dx <= dxLimite; dx++) {
                     if (!_inCircleRange(dx, dy, range * 2)) continue;
                     const count = Math.max(1, Math.round(ppt));
