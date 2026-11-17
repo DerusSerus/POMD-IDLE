@@ -98,6 +98,10 @@ class AttackFoesPlan {
  const r = Number(ficha.range) || 1;
  if (r > m) m = r;
  }
+  // Hustle (canonico AddRangeEvent Range=-1): -1 de alcance quando a habilidade presente
+  if (String(ator.intrinsic || '') === 'hustle') m = Math.max(1, m - 1);
+  // Compound Eyes (canonico AddRangeEvent Range=+1): +1 de alcance quando a habilidade presente
+  if (String(ator.intrinsic || '') === 'compound_eyes') m = m + 1;
  return m;
  }
 

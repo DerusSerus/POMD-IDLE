@@ -63,8 +63,13 @@ class StatStageEngine {
  const def = STAT_STAGES_DEF[stat];
  if (!alvo || !def) return { ok: false, motivo: 'invalido' };
  if (alvo.estaMorrendo) return { ok: false, motivo: 'morto' };
-
  const antes = this.obterEstagio(alvo, stat);
+ // Keen Eye (canonico BeforeStatusAdds Stats:[6] - Accuracy bloqueada): cancela a baixa de accuracy
+ if (Number(delta) < 0 && String(stat) === 'acc' && String(alvo.intrinsic || '') === 'keen_eye') {
+ if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: Keen Eye protegeu a precisao!`);
+ return { ok: false, motivo: 'keen_eye', valor: antes, mudou: false };
+ }
+
  const depois = Math.max(def.min, Math.min(def.max, antes + (Number(delta) || 0)));
  if (depois === antes) {
  if (!opcoes.silencioso) {
@@ -75,6 +80,14 @@ class StatStageEngine {
  }
  const m = this._mapa(alvo);
  m[stat] = depois;
+ // Defiant (canonico OnStatusAdds StatDropResponseEvent): ao ter qualquer stat baixado, +2 Atk
+ if (Number(delta) < 0 && String(alvo.intrinsic || '') === 'defiant') {
+  const atkAntes = this.obterEstagio(alvo, 'atk');
+  this.aplicarEstagio(alvo, 'atk', 2, { silencioso: opcoes.silencioso });
+  if (!opcoes.silencioso && window.hud && atkAntes < this.obterEstagio(alvo, 'atk')) {
+   window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: Defiant subiu o Ataque em 2!`);
+  }
+ }
  if (stat === 'spd') {
   // CountDownState 20 (mod_speed.json canônico): o estágio de Velocidade expira
   // após 20 turnos de mapa; aplicar de novo reinicia o relógio.

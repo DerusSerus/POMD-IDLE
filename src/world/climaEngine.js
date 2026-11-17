@@ -10,7 +10,8 @@ window.climaEngine = (() => {
  rain: { id: "rain", nomePt: "Chuva" },
  sunny: { id: "sunny", nomePt: "Sol" },
  hail: { id: "hail", nomePt: "Granizo" },
- snow: { id: "snow", nomePt: "Neve" }
+ snow: { id: "snow", nomePt: "Neve" },
+ sandstorm: { id: "sandstorm", nomePt: "Tempestade de Areia" }
  };
  // WeatherNeededEvent/SetAccuracyEvent (Blizzard 59, Hurricane 542, Thunder 87):
  // -1 => acerto certo (Accuracy ignora HitRate); 50 => cinquenta por cento.

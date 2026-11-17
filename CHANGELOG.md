@@ -35,6 +35,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Validado no browser: Clefairy (item_finder) pisou na berry e a berry passou a ser this.equipadoItem ("berry_oran"); introl. Walmmand list demonstra a cadeia esta operante
 - Cache-bust: entidades.js, itensChao.js em jogo.html.
 
+### Adicionado (2026-11-17) - Abilities das fases Rapidas/Elementais/Condicionadas do dump gen 1
+- Rapidas: Hustle (fisico x4/3 e -1 alcance via _rangeAtaqueOfensiva), Skill Link (multi-strike acerta sempre, calcPrecisao=101), Keen Eye (bloqueia baixa de Accuracy via StatStage check), Defiant (+2 Atk ao ter stat baixada - checado em aplicarEstagio), Natural Cure (HP cheio limpa status; tick em finalizarRodadaCompleta), Regenerator (fora de combate, +1/16 MaxHP/turno; nao precisa de inimigo em Range 5), Compound Eyes (+1 alcance via _rangeAtaqueOfensiva)
+- Elementais (tabelas de imunidade/boost em calcularDanoFinal): Levitate (imune a TERRA), Lightning Rod (imune a ELETRICO +1 stage spAtk), Flash Fire (imune a FOGO + boostTipoFire x2 de fogo - predicao simplificada do type_boosted do dump)
+- Condicionadas: Dry Skin (dano de Fogo x3/2; imune a AGUA; tick de rodada sunny -1/16 HP, chuva +1/16 HP em finalizarRodadaCompleta), Galvanize (Normal -> Eletrico no tipo de efetividade), Slush Rush (+1 stage SPEED no fim da rodada sob hail/neve), Sand Veil (50% evadao de golpes com alcance > 1 sob sandstorm)
+- Clima nova: sandstorm adicionado a CLIMAS (30% de chance de ser sorteado pelo andar, como os outros 4) - efeitos atomic padraos do climaEngine rodados normalmente
+- Pack inclui attackRange para habilidades que dependem dele (Sand Veil, etc.), intrinsicDefensor para immunity checks
+- Validado no browser: Hustle phys 4->5 dmg; Levitate imuni TERRA (0 dmg); Skill Link = 101; Keen Eye bloqueia stat-drop; Defiant sobe atk +2; Compound Eyes, Lightning Rod, Flash Fire (set boostTipoFire) + Regenerator HP tick no final da rodada (10->12)
+- Nao implementados nesta versao (precisam de camadas que o motor nao tem): Infiltrator (requer barrier de campo), Neutralizing Gas (requer suppression de ability), Soundproof (requer marcar moves sonoras), Unnerve (irrelevante - sem comida de NPC)
+- Cache-bust: turnos.js, statStages.js, combate.js, pokemonai.js, climaEngine.js, SkillLogic.js em jogo.html; tag mapStatus.js lixo-reparada
+
 ### Adicionado (2026-11-17) - FindItemPlan canonico: NPC com tattica item_finder equipa o item do chao
 - FindItemPlan: o monstro encosta no item (Chebyshev === 0) -> equipamento canonico: EquippedItem nao vazio depois do PickUp; o item e removido do chao e vira this.equipadoItem
 - DontWantItem canonico: se o NPC ja segura um item (this.equipadoItem), nao coleta outro item ate morrer (dropping no SQM ja implementado em morrer())

@@ -194,7 +194,10 @@ class SkillLogicEngine {
  atkMagicoUsuario: atacante.atkMagicoUsuario,
  tiposAtacante: this._tiposDoCombatente(atacante),
  intrinsicAtacante: String(atacante && atacante.intrinsic || '').toLowerCase(),
+ intrinsicDefensor: String(alvo && alvo.intrinsic || '').toLowerCase(),
+ alvoRef: alvo,
  atacanteRef: atacante,
+ attackRange: Number((dadosGolpe && dadosGolpe.range) || 1) || 1,
  estagioAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'atk') : 0,
  estagioSpAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'spAtk') : 0,
  tipo1Alvo: this._tipoPrincipal(alvo),
@@ -251,6 +254,10 @@ class SkillLogicEngine {
  if (id === 0) return 101; // Attack basico: sempre acerta
  // No Guard (canônico SureShotEvent, BeforeHittings/BeforeBeingHits): ambos acertam sempre
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) {
+ return 101;
+ }
+ // Skill Link (canonico SkillLinkEvent): garante que todo golpe multi-strike acerte
+ if (atacante && String(atacante.intrinsic || '') === 'skill_link' && Number(ficha && ficha.strikes) > 1) {
  return 101;
  }
  if (id >= 0 && typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.modificadorAccuracy === 'function') {

@@ -44,10 +44,50 @@ class CalculadoraCombate {
         const tipo1Alvo = dadosCombate.tipo1Alvo || "NORMAL";
         const tipo2Alvo = dadosCombate.tipo2Alvo || "NENHUM";
 
+        // Dry Skin (canonico MultiplyElementEvent Fire): dano de Fogo x3/2 recebido
+        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin' && String(tipoAtaque).toUpperCase() === 'FOGO') {
+            M = M * (3 / 2);
+        }
+        // Dry Skin Absorb Water Layer: sem dano de água (restaura absorvendo)
+        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin' && String(tipoAtaque).toUpperCase() === 'ÁGUA') {
+            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        }
+        // Sand Veil (canonico WeatherNeededEvent + evasion à distancia): 50% de evadir golpes com alcance > 1 sob areia
+        if (String(dadosCombate.intrinsicDefensor || '') === 'sand_veil'
+            && typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get === 'function'
+            && window.climaEngine.get() === 'sandstorm'
+            && Number(dadosCombate.attackRange) > 1
+            && Math.random() < 0.5) {
+            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
+        }
+        // Galvanize (canônico OnActions ChangeMoveElementEvent Normal→Electric): o tipo Normal vira Eletrico
+        if (String(dadosCombate.intrinsicAtacante || '') === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
+            tipoAtaque = 'ELÉTRICO';
+        }
+        // Levitate (canonico TypeImmuneEvent): imune a golpes Terra
+        if (String(dadosCombate.intrinsicDefensor || '') === 'levitate' && String(tipoAtaque).toUpperCase() === 'TERRA') {
+            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        }
+        // Lightning Rod (canonico BeforeBeingHits AbsorbElementEvent electric): absorve eletricidade, sem dano
+        if (String(dadosCombate.intrinsicDefensor || '') === 'lightning_rod' && String(tipoAtaque).toUpperCase() === 'ELÉTRICO') {
+            try { if (typeof window !== 'undefined' && window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function' && dadosCombate.alvoRef) {
+                window.statStageEngine.aplicarEstagio(dadosCombate.alvoRef, 'spAtk', +1, { silencioso: true });
+            } } catch (_) {}
+            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        }
+        // Flash Fire (canonico AbsorbElementEvent fire): vira boost de tipo Fogo; sem dano
+        if (String(dadosCombate.intrinsicDefensor || '') === 'flash_fire' && String(tipoAtaque).toUpperCase() === 'FOGO') {
+            try { if (dadosCombate.alvoRef) dadosCombate.alvoRef.boostTipoFire = true; } catch (_) {}
+            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        }
         const usaFisico = dadosCombate.categoriaAtaque
             ? Number(dadosCombate.categoriaAtaque) === 1
             : tipoAtaque === "NORMAL";
         let A = usaFisico ? (dadosCombate.atkFisicoUsuario || 10) : (dadosCombate.atkMagicoUsuario || 10);
+        // Hustle (canonico MultiplyCategoryEvent Category=Physical 4/3): fisico com Hustle x(4/3)
+        if (usaFisico && String(dadosCombate.intrinsicAtacante || '') === 'hustle') {
+            A = Math.max(1, Math.floor(A * 4 / 3));
+        }
         let D = Math.max(1, usaFisico ? (Number.isFinite(dadosCombate.defFisicaAlvo) ? dadosCombate.defFisicaAlvo : 5) : (Number.isFinite(dadosCombate.defMagicaAlvo) ? dadosCombate.defMagicaAlvo : 5));
         // Estágios canônico PMDO: atacante multiplica seu Atk/SpAtk; defensor multiplica sua Def/SpDef
         if (typeof window !== "undefined" && window.statStageEngine) {
@@ -105,6 +145,10 @@ class CalculadoraCombate {
         const tiposAtacante = Array.isArray(dadosCombate.tiposAtacante) ? dadosCombate.tiposAtacante : null;
         if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
             stab = 4 / 3;
+        }
+        // Flash Fire (canonico AbsorbElementEvent -> StatusID type_boosted fire): golpes de Fogo x2 enquanto o buff estiver ativo
+        if (dadosCombate.atacanteRef && dadosCombate.atacanteRef.boostTipoFire && String(tipoAtaque).toUpperCase() === 'FOGO') {
+            stab = Math.max(stab, 2.0);
         }
         // Tinted Lens (canônico MultiplyEffectiveEvent Reverse=true): se a efetividade seria < 1, x(3/2)
         if (String(dadosCombate.intrinsicAtacante || '') === 'tinted_lens' && M > 0 && M < 1.0) {

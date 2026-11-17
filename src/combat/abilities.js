@@ -89,6 +89,46 @@ window.abilities = (() => {
     return false;
   }
 
+  // Regenerator (canonico OnTurnEnds: Range=5, HPFraction=16, BellyNeeded):
+  // Regenera 1/16 do HP max por rodada, somente se nenhum inimigo vivo estiver em raio 5.
+  function tickRegenerator(alvo) {
+    if (!alvo || alvo.estaMorrendo) return;
+    if (String(alvo.intrinsic || '') !== 'regenerator') return;
+    const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || 45);
+    let hp = (alvo === window.player && typeof window.heroiHP === 'number') ? Math.max(0, Number(window.heroiHP) || 0)
+      : (typeof alvo._hpAtualDe === 'function' ? alvo._hpAtualDe(alvo) : (typeof alvo.hpAtual === 'number' ? alvo.hpAtual : 0));
+    if (hp <= 0 || hp >= max) return;
+    // Sem ameacas em raio 5: jogador + aliados do lado oposto do alvo
+    const foes = alvo === window.player ? (Array.isArray(window.listaInimigos) ? window.listaInimigos : []) : [window.player].concat(Array.isArray(window.listaAliados) ? window.listaAliados : []).filter(Boolean);
+    for (const f of foes) {
+      if (!f || f.estaMorrendo) continue;
+      const d = Math.max(Math.abs(alvo.gridX - f.gridX), Math.abs(alvo.gridY - f.gridY));
+      if (d <= 5) return; // ha ameaca: nao regenera nesta rodada
+    }
+    const heal = Math.max(1, Math.floor(max / 16));
+    if (alvo === window.player) {
+      window.heroiHP = Math.min(max, hp + heal);
+      if (window.player) window.player.hpAtual = window.heroiHP;
+    } else if (typeof alvo._setHP === 'function') {
+      alvo._setHP(alvo, hp + heal);
+    } else {
+      alvo.hpAtual = Math.min(max, hp + heal);
+    }
+  }
+
+  // Natural Cure (canonico OnTurnStarts MaxHPNeededEvent): HP cheio: cura todos os status
+  function tickNaturalCure(alvo) {
+    if (!alvo || alvo.estaMorrendo) return;
+    if (String(alvo.intrinsic || '') !== 'natural_cure') return;
+    const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || 45);
+    let hp = (alvo === window.player && typeof window.heroiHP === 'number') ? Math.max(0, Number(window.heroiHP) || 0)
+      : (typeof alvo._hpAtualDe === 'function' ? alvo._hpAtualDe(alvo) : (typeof alvo.hpAtual === 'number' ? alvo.hpAtual : 0));
+    if (hp < max) return;
+    if (alvo.statusAtual && window.statusEngine && typeof window.statusEngine.removerStatus === 'function') {
+      window.statusEngine.removerStatus(alvo, alvo.statusAtual, { silencioso: false });
+    }
+  }
+
   // SureShotEvent (No Guard): ambos os lados acertam sempre
   function noGuard(atacante, alvo) {
     if (atacante && String(atacante.intrinsic || '') === 'no_guard') return true;
@@ -96,5 +136,5 @@ window.abilities = (() => {
     return false;
   }
 
-  return { PINCH, pinchGolpe, afterBeingHit, sturdySegura, noGuard };
+  return { PINCH, pinchGolpe, afterBeingHit, sturdySegura, noGuard, tickRegenerator, tickNaturalCure };
 })();
