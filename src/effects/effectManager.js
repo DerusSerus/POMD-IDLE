@@ -919,27 +919,39 @@ class EffectManager {
             if (skill.stream && !opcoes.pularStream) this._agendar(introTicks, () => this._dispararStream(skill.stream, srcPos, dstPos));
 
             // 2.5 AreaFX canônica da ação (CircleSquareAreaEmitter no hitbox) - preferir dados do emitter
+            // PMDO canonico: o HitboxAction.Emitter (e o fallback dele) so dispara no ActionPassed
+            // da pose de golpe do atacante (Character.PerformBattleAction: WaitUntil(ActionPassed)).
+            // Vale tambem para pose de suporte/status com loop: actionTimeTicks sempre avanca.
+            const aPass = atacante && atacante.currentAction;
+            const ehPose = aPass && Number(aPass.hitTimeTicks) > 0;
+            const ticksAtePassedArea = ehPose
+                ? Math.max(0, Number(aPass.hitTimeTicks || 0) - Number(aPass.actionTimeTicks || 0))
+                : 0;
             if (skill.actionAreaFx && Array.isArray(skill.actionAreaFx.anims) && skill.actionAreaFx.anims.length) {
-                this._agendar(introTicks, () => this._dispararSprinkleArea(skill.actionAreaFx, alvo || atacante, dir, idSkill));
+                this._agendar(introTicks + ticksAtePassedArea, () => this._dispararSprinkleArea(skill.actionAreaFx, alvo || atacante, dir, idSkill));
             } else {
                 const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
                     ? window.SKILLS_AREA_FX[String(idSkill)] : null;
                 if (areaFx) {
                     // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
                     // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
+                    // PMDO canonico: o FX de area so sai no ActionPassed da pose de golpe do atacante
+                    // (Character.PerformBattleAction: WaitUntil(ActionPassed) -> ReleaseHitboxes).
+                    // Vale tambem para pose de suporte com loop (status): actionTimeTicks avanca sempre;
+                    // o FX acompanha o frame de contato da pose que estiver em curso.
+                    const a = atacante && atacante.currentAction;
+                    const ehPose = a && Number(a.hitTimeTicks) > 0;
+                    const ticksAtePassed = ehPose
+                        ? Math.max(0, Number(a.hitTimeTicks || 0) - Number(a.actionTimeTicks || 0))
+                        : 0;
                     if (Number(idSkill) === 52) {
-                        // PMDO canonico: o hitbox/FX de area so sao liberados no ActionPassed da pose do atacante
-                        // (Character.PerformBattleAction: WaitUntil(ActionPassed) -> ReleaseHitboxes).
-                        const a = atacante && atacante.currentAction;
-                        const ehPoseDeGolpe = a && !a.loop && Number(a.hitTimeTicks) > 0;
-                        const ticksAtePassed = ehPoseDeGolpe
-                            ? Math.max(0, Number(a.hitTimeTicks || 0) - Number(a.actionTimeTicks || 0))
-                            : 0;
+                        // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
+                        // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
                         this._agendar(introTicks + ticksAtePassed, () => this._dispararReleaseConeCanonico(areaFx, atacante, dir, idSkill));
                     } else {
                         // Fallback SKILLS_AREA_FX: centro = SQM do caster. O _dispararSprinkleArea
                         // calcula internamente os tiles A FRENTE (vOlhar * (dy+1)) e o arco da frente para o tile.
-                        this._agendar(introTicks, () => this._dispararSprinkleArea(areaFx, atacante, dir, idSkill));
+                        this._agendar(introTicks + ticksAtePassed, () => this._dispararSprinkleArea(areaFx, atacante, dir, idSkill));
                     }
                 }
             }

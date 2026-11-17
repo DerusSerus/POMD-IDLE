@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - AreaFX de TODAS as skills do fallback: so sai no ActionPassed (canonico PMDO)
+- confirmado pelo dono do jogo que o comportamento do Ember estava certinho (AreaFX no frame de contato da pose)
+- Primeiro: relaxada a checagem (loop= false) por pose de golpe - pose de suporte/status tambem avanca actionTimeTicks (Idle com loop respeitado pelo contato)
+- Descoberta no scan: 19 das 62 skills ainda disparavam no frame 0 porque usam actionAreaFx direto (SKILLS_EMITTER_FX) - esse caminho nao tinha a espera
+- Corrigido: ramo 2.5 (actionAreaFx direto) passa a agendar com introTicks + ticksAtePassedArea, igual ao fallback de SKILLS_AREA_FX
+- Resultado do scan no browser: 59 de 62 skills com AreaFX so no ActionPassed do atacante; 3 saem durante a pose de charge (Razor Wind, 16, 791) - comportamento do dump (Carga de 2 turnos/Fountain)
+- 0 excecoes em calcularEExecutarAtaque para as 62 skills; nenhuma regressao no cone 3+5
+- Cache-bust: effectManager.js em jogo.html (v=20261117_areafx_actionpassed3)
+
 ### Alterado (2026-11-17) - Ember (52): AreaFX so sai no ActionPassed da pose (canonico PMDO)
 - No PMDO (Character.PerformBattleAction): OnIntro -> BeginAction -> WaitUntil(ActionPassed) -> ReleaseHitboxes - as particulas so saem quando a pose de ataque do Pok�mon chega ao frame de contato
 - No POMD IDLE o playSkillVfx disparava as particulas no frame 0/1 da pose (dt=8-9ms, antes da pose terminar)
