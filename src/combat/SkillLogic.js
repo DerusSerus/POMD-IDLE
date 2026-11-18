@@ -154,9 +154,6 @@ class SkillLogicEngine {
  // Fallback: CharAnimFrameType normal do golpe.
  _definirAnimacaoDeGolpe(atacante, dadosGolpe) {
  if (!atacante || !dadosGolpe) return false;
-  // DashAction: o lunge ja iniciou a pose do golpe. Reinicia-la aqui
-  // criaria uma segunda animacao (corrida + ataque) na mesma acao.
-  if (atacante._manterPoseDeGolpeDaInvestida === true) return true;
  const proc = dadosGolpe.actionProcess;
  if (proc !== undefined && proc !== null) {
  const pose = String(proc) === '0' ? 'Charge'
@@ -968,10 +965,11 @@ class SkillLogicEngine {
  // Alvo a 2+ SQM: o corpo avanca ate a ultima SQM livre (RecoilLoc) e bate.
  atacante.iniciarInvestida(rota.tileFinal.x, rota.tileFinal.y, invest ? invest.afterImage : null);
  } else {
- // Alvo adjacente: ToLoc e a SQM do alvo, RecoilLoc volta a posicao atual.
- // O sprite avanca e recua sem nunca colocar dois personagens no mesmo tile.
- const contato = rota.tileContato || rota.tileFinal;
- atacante.iniciarLungeVisual(contato.x, contato.y, invest ? invest.afterImage : null, dadosGolpe);
+ // Lunge visual: ToLoc e a ULTIMA SQM LIVRE (tileFinal), nunca a SQM do
+ // alvo (tileContato). Com a SQM intermediaria ocupada, passos cai a 0 e o
+ // antigo tileContato fazia o sprite entrar no tile do outro monstro.
+ const contato = rota.tileFinal || rota.tileContato;
+ atacante.iniciarLungeVisual(contato.x, contato.y, invest ? invest.afterImage : null);
  }
  return true; // a ação consome o turno; dano/pose aplicados na aterrissagem
  }
@@ -1355,14 +1353,7 @@ class SkillLogicEngine {
  }
  if (!dadosGolpe) return false;
  const alvo = (rp.alvo && !rp.alvo.estaMorrendo) ? rp.alvo : null;
-  // O lunge ja iniciou a pose do golpe no ToLoc; nao reinicia a animacao aqui.
-  const manterPose = atacante._lungeComPoseDeGolpe === true;
-  if (manterPose) atacante._manterPoseDeGolpeDaInvestida = true;
-  try {
-  return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true, tiles: Array.isArray(rp.tiles) ? rp.tiles : null });
-  } finally {
-  if (manterPose) atacante._manterPoseDeGolpeDaInvestida = false;
-  }
+ return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true, tiles: Array.isArray(rp.tiles) ? rp.tiles : null });
  }
 }
 

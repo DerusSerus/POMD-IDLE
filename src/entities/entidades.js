@@ -390,7 +390,7 @@ class Personagem {
         return ok;
     }
 
-    iniciarLungeVisual(x, y, afterImage, dadosGolpe) {
+    iniciarLungeVisual(x, y, afterImage) {
         // Rush canônico do DashAction com alvo adjacente: ToLoc é a SQM do
         // alvo, RecoilLoc é a posição atual. O grid NÃO muda; só o sprite
         // avança e volta, aplicando o golpe no fim da volta.
@@ -407,14 +407,7 @@ class Personagem {
         this._afterImageTick = 0;
         this.estaAndando = true;
         this.movendo = true;
-        // Usa a propria pose do golpe: no PMDO a animacao Attack ja contem
-        // rushFrame/hitFrame/returnFrame na mesma folha. Trocar para Walk e
-        // depois para Attack gerava duas animacoes separadas na tela.
-        this._lungeComPoseDeGolpe = false;
-        if (dadosGolpe && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._definirAnimacaoDeGolpe === 'function') {
-            this._lungeComPoseDeGolpe = window.skillLogicEngine._definirAnimacaoDeGolpe(this, dadosGolpe) === true;
-        }
-        if (!this._lungeComPoseDeGolpe) this.definirAnimacao('Attack', { loop: false });
+        this.definirAnimacao('Walk', { loop: true });
         if (typeof window !== 'undefined') {
             if (!window.rushEmCurso) window.rushEmCurso = [];
             window.rushEmCurso.push({ atacante: this });
@@ -449,9 +442,16 @@ class Personagem {
         const duracoes = Array.isArray(meta.durations) && meta.durations.length
             ? meta.durations.map(d => Math.max(1, Math.trunc(Number(d) || 1)))
             : [8];
+        // O deslocamento de um SQM leva 8 ticks (step=3 em _atualizarMovimento),
+        // mas o AnimData traz 24 a 40 ticks por ciclo de Walk. Sem escalar,
+        // o sprite nao chega ao frame 1 antes de parar e parece andar parado.
+        // Escala apenas a locomocao; os dados canonicos permanecem intactos.
+        const duracoesAjustadas = acao === 'Walk'
+            ? duracoes.map(d => Math.max(1, Math.round(d / 3)))
+            : duracoes;
         const frameEnds = [];
         let acc = 0;
-        for (const d of duracoes) { acc += d; frameEnds.push(acc); }
+        for (const d of duracoesAjustadas) { acc += d; frameEnds.push(acc); }
         const n = frameEnds.length;
         const clampIdx = (i) => Math.min(n - 1, Math.max(0, Math.trunc(Number(i) || 0)));
         const loop = acao === 'Idle' || acao === 'Walk' || acao === 'Sleep';
@@ -460,7 +460,7 @@ class Personagem {
             index: Number(meta.index),
             width: Number(meta.width) || this.fw,
             height: Number(meta.height) || this.fh,
-            durations: duracoes,
+            durations: duracoesAjustadas,
             frames: n,
             frameEnds,
             total: acc,
@@ -578,6 +578,13 @@ class Personagem {
         if (this.alturaVoo > 0 && acao === 'Idle') {
             return this._setCurrentAction('Hop', opcoes);
         }
+        // moverPara() e chamado a cada SQM. Se a pose em loop ja e a mesma,
+        // reiniciar actionTimeTicks/coluna travava o sprite no frame 0 e o
+        // personagem parecia andar parado. Mantem o tempo atual do ciclo.
+        const atual = this.currentAction;
+        if (atual && atual.pose === acao && atual.loop && opcoes.loop !== false && !opcoes.major) {
+            return true;
+        }
         return this._setCurrentAction(acao, opcoes);
     }
 
@@ -689,7 +696,6 @@ class Personagem {
                     // RecoilLoc concluido: so limpa o estado. O golpe ja foi
                     // aplicado no contato; chama-lo aqui duplicaria a animacao.
                     this._lungeVisual = null;
-                    this._lungeComPoseDeGolpe = false;
                     this.estaAndando = false;
                     this.movendo = false;
                     if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso)) {

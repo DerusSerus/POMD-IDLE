@@ -18,7 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
-### Corrigido (2026-11-18) - DashAction: elimina a segunda animacao do Tackle
+### Corrigido (2026-11-18) - DashAction e locomocao: destino do lunge e tempo do Walk
+- `SkillLogic.js`: o lunge visual passa a usar `rota.tileFinal` (ultima SQM livre) em vez de `rota.tileContato` (SQM do alvo). Com alvo a 2 SQM e a SQM intermediaria ocupada, `passos` cai a 0 e o antigo destino fazia o sprite do atacante entrar no tile do outro monstro. O golpe continua disparando no fim da ida
+- `entidades.js`: `_grupoDeAcao` escala as duracoes do `Walk` por 1/3. O deslocamento leva 8 ticks por SQM, mas o AnimData traz 24 a 40 ticks por ciclo; o sprite nao chegava ao frame 1 antes de parar. Os dados canonicos `data/pokemon/*/AnimData.js` permanecem intactos
+- `entidades.js`: `definirAnimacao` nao reinicia `actionTimeTicks`/`coluna` quando a pose em loop ja e a atual. `moverPara` e chamada a cada SQM e zerava o relogio da animacao a cada passo, travando o sprite no frame 0
+- Pose `Walk` restaurada na corrida do dash (a tentativa de pose unica `Attack` deste mesmo dia foi revertida: resolvia a transicao de poses, mas removia a animacao de andar pedida)
+- Cache-bust em `jogo.html`: `SkillLogic.js` e `entidades.js` (`walk_sqm`)
+
+### Corrigido (2026-11-18) - DashAction: elimina a segunda animacao do Tackle (REVERTIDA)
 - `entidades.js`: `iniciarLungeVisual` deixa de usar a pose `Walk` e passa a iniciar a propria pose do golpe (Attack para Tackle), que ja contem `rushFrame`/`hitFrame`/`returnFrame` na mesma folha -- canonico do `DashAction`/`GFXParams.xml`
 - `SkillLogic.js`: `_definirAnimacaoDeGolpe` nao reinicia a pose quando o lunge ja a iniciou; `_finalizarInvestida` sinaliza isso com `_manterPoseDeGolpeDaInvestida` e limpa a flag no fim
 - Cache-bust em `jogo.html`: `entidades.js` e `SkillLogic.js` (`pose_unica`)
