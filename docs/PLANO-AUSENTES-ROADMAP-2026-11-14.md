@@ -38,10 +38,10 @@ Implementação: `SkillLogic.js` — `pack.critBoost` (do dump) e chance 1/8, 1/
 Skills: id 36 Take Down, id 38 Double-Edge, id 66 Submission, id 344 Volt Tackle, id 394 Flare Blitz, id 413 Brave Bird, id 452 Wood Hammer, id 457 Head Smash, id 528 Wild Charge, id 617 Light of Ruin, id 834 Wave Crash.
 Implementação: `skillEffects.js` `case 'recoil'` — `maxHP/N` do atacante.
 
-### T3.3. `RemoveStatusBattleEvent` (14 skills) — **NÃO IMPLEMENTADO (adiado 2026-11-15)**
+### T3.3. `RemoveStatusBattleEvent` (14 skills) — **CONCLUÍDO (2026-11-18)**
 `StatusID + AffectTarget` — remove um status do alvo; no ROM exemplo: Brick Break quebra Reflect;
 Skills: id 229 Rapid Spin, id 255 Spit Up, id 256 Swallow, id 265 Smelling Salts, id 280 Brick Break, id 364 Feint, id 432 Defog, id 467 Shadow Force, id 479 Smack Down, id 503 Scald, id 566 Phantom Force, id 664 Sparkling Aria, id 866 Mortal Spin, id 887 Hyper Drill.
-Motivo do adiamento: o motor não tem skills de NPCs/inimigos capazes de aplicar barreiras no chão (Protect/Detect/Reflect/etc.); sem essa base, "quebrar barreiras" não tem efeito observável no jogo. **Volta quando houver skills de NPC/inimigo.**
+Implementação (2026-11-18): as seis barreiras canônicas passaram a existir em `STATUS_PMDO` com os counters dos JSONs do PMDO (reflect 10, light_screen 10, mist 15, wide_guard 5, quick_guard 5, all_protect 3); `estandoProtegido` lê as flags da definição; `removerStatusEm` também solta vínculos `bind/wrap/clamp/salt_cure` em `contaVinculo`. Handler `RemoveStatusBattleEvent` já existia. Validação: harness T3.3 19/19.
 
 ### T3.4. `RemoveTrapEvent` (14 skills) — **NÃO IMPLEMENTADO (adiado 2026-11-15)**
 Sem parâmetros relevantes — remove armadilhas no tile;
@@ -68,10 +68,10 @@ Implementação: `heal` (fração do Max HP) com `when: 'ally'|'foe'` nos efeito
 Skills: id 309 Meteor Mash, id 318 Silver Wind, id 451 Charge Beam, id 466 Ominous Wind, id 488 Flame Charge, id 552 Fiery Dance, id 591 Diamond Storm, id 612 Power-Up Punch, id 828 Psyshield Bash, id 885 Trailblaze, id 211 Steel Wing, id 232 Metal Claw, id 246 Ancient Power.
 Implementação: `skillEffects.js` — aplica chance=100 para cada estágio `user` após a ação (engine `aplicarEm` e `executarEfeitosFinaisAtaque`).
 
-### T3.9. `RemoveItemEvent` (9 skills) — **NÃO IMPLEMENTADO (adiado 2026-11-15)**
+### T3.9. `RemoveItemEvent` (9 skills) — **CONCLUÍDO (2026-11-18)**
 Remove o item do alvo (sem parâmetros visíveis no dump);
 Skills: id 120 Self-Destruct, id 121 Egg Bomb, id 153 Explosion, id 308 Hydro Cannon, id 402 Seed Bomb, id 411 Focus Blast, id 434 Draco Meteor, id 439 Rock Wrecker, id 443 Magnet Bomb.
-Motivo do adiamento: o motor não tem mecanismo para Pokémon equiparem itens (não há "hold items" por Pokémon; o jogador apenas viaja com a mochila do líder). Sem hold items para remover, a habilidade tem nada a fazer. **Volta quando a infra de hold items existir.**
+Implementação: `MapItemBattleEvent` em `battleEventHandlers.js` remove o item **do tile** (o comportamento canônico), sem depender de hold items por Pokémon; dinheiro sempre sai. A justificativa antiga (que pedia hold items) estava incorreta.
 
 ### T3.10. `RepeatEmitter` (10 skills) — **CONCLUÍDO (2026-11-15)**
  `Bursts: 4` etc. — a animação é repetida N vezes;
@@ -135,14 +135,14 @@ Sinceramente: **o Tier 4 tem mais de 60 itens.** A quase totalidade deles são u
 |------|-------|-------------------|-------|
 | T1 | 3 | ~450 | CONCLUÍDO (2026-11-14) |
 | T2 | 6 | ~105 | T2.1/T2.3/T2.4/T2.5 CONCLUÍDOS (2026-11-15); T2.2 PULAR por falta de terreno; T2.6 PULAR por falta de terreno |
-| T3 | 10 | ~90 | 7 CONCLUÍDOS (2026-11-15: 1, 2, 5, 6, 7, 8, 10); 3 NÃO IMPLEMENTADOS (adiados para depois: T3.3 barreiras por falta de NPCs/inimigos; T3.4 armadilhas; T3.9 hold items) |
+| T3 | 10 | ~90 | 9 CONCLUÍDOS (1, 2, 3, 5, 6, 7, 8, 9, 10); 1 NÃO IMPLEMENTADO (T3.4 armadilhas, sem infra no tile) |
 | T4 | 60+ | ~100 | Não implementar |
 
 ### Registro de decisões 2026-11-15
 
-- **T3.3 RemoveStatusBattleEvent** — adiado: o motor não tem skills de NPCs nem de inimigos capazes de aplicar barreiras (Protect/Detect/Reflect/etc.); sem essa base, a remoção de barreiras é invisível em jogo. **Retomar quando houver skills de NPC/inimigo.**
+- **T3.3 RemoveStatusBattleEvent** — concluído em 2026-11-18: barreiras canônicas adicionadas ao motor e vínculos removidos pelo handler; Fases 1/2 do plano de inimigos garantem NPCs com skills reais.
 - **T3.4 RemoveTrapEvent** — adiado: o motor não tem sistema de armadilhas no chão; sem infra, a remoção não tem alvo. **Retomar quando a infra de armadilhas existir.** 
-- **T3.9 RemoveItemEvent** — adiado: o motor não tem hold items por Pokémon; o líder usa a mochila. Sem hold items para remover, a habilidade é invariável. **Retomar quando hold items existirem.**
+- **T3.9 RemoveItemEvent** — concluído: o evento canônico remove item do tile, não hold item; implementado e validado.
 
 ---
 

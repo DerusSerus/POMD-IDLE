@@ -121,11 +121,12 @@ class SkillLogicEngine {
  console.log(" [SKILL LOGIC] Motor matemático de combate inicializado com sucesso.");
  }
 
- // PP canônico: desconta 1 carga do líder por uso do golpe (id != 0).
- // ÚNICO limitador de uso permitido no projeto: sem PP, a skill não dispara.
- // Inimigos e o Modo METRONOME (teste) não consomem.
+ // PP canonico (RogueEssence Character.cs, LoseSkillCharges): desconta 1 carga
+ // por uso do golpe (id != 0) de QUALQUER combatente - lider, aliado ou inimigo.
+ // UNICO limitador de uso permitido no projeto: sem PP, a skill nao dispara.
+ // Modo METRONOME (teste) e PP infinito de ferramenta de auditoria nao consomem.
  _cobrarCargas(atacante, idSkill, dadosGolpe) {
- if (!atacante || !atacante.ehLider) return { esgotada: false };
+ if (!atacante) return { esgotada: false };
  if (typeof window !== "undefined" && window.useMetronome) return { esgotada: false };
  // Dummy de teste com PP infinito (ferramenta de auditoria de skills)
  if (atacante.ppInfinito) return { esgotada: false };

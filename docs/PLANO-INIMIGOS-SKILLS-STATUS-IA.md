@@ -99,6 +99,25 @@ Consultar **antes de implementar** cada mecânica (regras do projeto):
 
 **Risco/atenção:** mudanças em `turnos.js` afetam ritmo e travas (já sensível); manter conclusão de turno via monitoramento/`_after*`/`safeDone` e respeitar estados `travadoNoAtaque/estaAndando/estaMorrendo`. Garantir que toda skill inimiga finalize corretamente (inclusive animações longas, charge e multi-hit) para não regredir travamentos.
 
+
+## 4.1) Registro de implementação das Fases 1 e 2 (2026-11-18)
+
+**Fase 1 — concluída.** `InimigoSelvagem` agora usa `speciesData.statsDeEspecie(nome, nivel)`
+para HP, ataque, ataque especial, defesas e `expYield` (antes eram constantes HP 20 / atk e def 10).
+Moveset, loadout e `skillCharges` já existiam; o PP do inimigo passou a ser limitador real:
+`SkillLogic._cobrarCargas` desconta cargas de qualquer combatente (canônico `Character.cs`,
+`LoseSkillCharges`), `aiChoices`/`_escolherSkillDeCombate` filtram skills sem PP e `MobSpawnWeak`
+aplica metade do PP com teto, conforme `MobSpawnExtra.cs:37`. Log de spawn só aparece no DevKit.
+
+**Fase 2 — concluída.** O fallback de melee mágico foi substituído pela skill 0 canônica
+(`calcularEExecutarAtaque`, ficha com `BasePowerState.Power 30`, `DamageFormulaEvent`,
+`baseCharges 0`), sem o veneno 30% inventado pelo legado. `_startNpcAction` respeita
+`OccupiedwithAction()` e `_monitorNpcCompletion` reconhece `acaoChargePendente`, `rushPendente`
+e `estaAndando`, com liberação de charge no fim da rodada para qualquer combatente.
+
+**Validação:** `node --check` nos arquivos alterados; harness de Fases 1/2 13/13;
+harness T3.3 19/19; bateria de harnesses de VFX/alignment/tiles/raios/onda11 sem regressão.
+
 ## 5) Critérios de validação (por fase)
 - **Fase 1:** inimigos spawnados têm `learnedSkillIds/equipadas/skillCharges` coerentes com espécie/nível; PP inicial correto.
 - **Fase 2:** em combate, inimigos usam skills do loadout (consomem PP), aplicam dano/alcance corretos e o turno conclui sem travar; fallback funciona sem PP.

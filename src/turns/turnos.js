@@ -518,7 +518,8 @@ class TurnManager {
         if (window.aiInimigo && typeof window.aiInimigo.processarIAInimigo === "function") window.aiInimigo.processarIAInimigo(ator);
         moved = !!ator.estaAndando || ator.gridX !== before.x || ator.gridY !== before.y;
         acted = true;
-        if (!ator.travadoNoAtaque && !ator.estaAndando) {
+        // Fase 2: nao sobrescrever uma acao ainda nao aplicada (OccupiedwithAction canonico).
+        if (!ator.travadoNoAtaque && !ator.estaAndando && !(typeof ator.OccupiedwithAction === "function" && ator.OccupiedwithAction())) {
           const heroi = window.player;
           if (heroi && !heroi.estaMorrendo) {
             // Se a IA decidiu ATTACK (independente da distância), executa o ataque;
@@ -595,8 +596,19 @@ class TurnManager {
         return;
       }
     }
+    // Fase 2 (PLANO-INIMIGOS): fallback canonico = ataque basico (skill 0) pela
+    // MESMA API usada pelo player. A ficha 0 tem BasePowerState 30,
+    // DamageFormulaEvent e baseCharges 0 (ilimitado), no lugar do poder 40 e
+    // do dano fixo 5 do legado. O veneno 30% do antigo fallback era invencao
+    // do motor e foi removido (o ataque basico nao aplica status).
     let direcaoX = Math.sign(alvo.gridX - inimigo.gridX), direcaoY = Math.sign(alvo.gridY - inimigo.gridY);
     if (typeof inimigo.atualizarDirecaoOlhar === "function") inimigo.atualizarDirecaoOlhar(direcaoX, direcaoY);
+    const motorFallback = window.skillLogicEngine || window.skillLogic;
+    if (motorFallback && typeof motorFallback.calcularEExecutarAtaque === "function") {
+        if (motorFallback.calcularEExecutarAtaque(0, inimigo, alvo, { pularCustoPP: true })) return;
+    }
+
+    // Ultimo recurso: apenas se a API de skills nao estiver carregada.
     inimigo.animacaoConcluida = false; inimigo.coluna = 0; inimigo.contadorDuracaoFrame = 0;
     if (typeof window !== "undefined") window.ultimoMultiplicadorCombate = 1.0;
     if (typeof window !== "undefined") window.ultimoCriticoCombate = false;
@@ -615,17 +627,16 @@ class TurnManager {
       danoInimigo = Math.max(1, multInimigo.valorDano);
       window.ultimoMultiplicadorCombate = multInimigo.multiplicador;
     }
-    // tipoAnimacao=5 (Attack/AttackAction): sem o parametro, o inimigo nunca tocava a pose de ataque (dispararAtaque exige tipoAnimacao!=null)
- if (typeof inimigo.dispararAtaque === "function") inimigo.dispararAtaque(alvo, danoInimigo, 5, 0);
-    if (inimigo && inimigo.tipoElemental === "VENENOSO" && Math.random() < 0.3) {
-      if (window.statusEngine) window.statusEngine.aplicarStatus(alvo, "poison", { silencioso: alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic" });
-      else if (alvo && typeof alvo.aplicarStatus === "function") alvo.aplicarStatus("poison");
-    }
+    // tipoAnimacao=5 (Attack/AttackAction): sem o parametro, o inimigo nunca tocava a pose de ataque.
+    if (typeof inimigo.dispararAtaque === "function") inimigo.dispararAtaque(alvo, danoInimigo, 5, 0);
   }
 
   _monitorNpcCompletion(ator, info = {}) {
     const self = this;
     const moved = !!info.moved;
+    // Fase 2: charge e dash de NPC tambem sao acao em andamento.
+    const emCharge = !!ator && Number.isFinite(ator.acaoChargePendente);
+    const emDash = !!ator && (!!ator.rushPendente || !!ator.estaAndando);
     const semPerto = this._semInimigosPorPerto();
     const rapidoGlobal = this._podeAvancoRapidoGlobal();
     const relevante = semPerto ? false : this._npcEhRelevanteVisualmente(ator, { action: !moved });
@@ -655,7 +666,7 @@ class TurnManager {
       done();
       return;
     }
-    if (!moved && !relevante && !ator?.travadoNoAtaque && ator?.acaoAtual !== "Attack") {
+    if (!moved && !relevante && !emCharge && !emDash && !ator?.travadoNoAtaque && ator?.acaoAtual !== "Attack") {
       done();
       return;
     }
@@ -665,7 +676,7 @@ class TurnManager {
     const hardTimeout = setTimeout(() => {
       if (moved) self._snapMovimentoAtor(ator);
       safeDone();
-    }, relevante ? 1200 : 300);
+    }, (relevante || emCharge || emDash) ? 2200 : 300);
 
     function step() {
       if (finished) return;
@@ -687,9 +698,10 @@ class TurnManager {
         requestAnimationFrame(step); return;
       }
 
-      if (ator.travadoNoAtaque || ator.acaoAtual === "Attack") self._npcActionStarted = true;
-      const atacanteLivre = (self._npcActionStarted && (ator.animacaoConcluida || ator.acaoAtual === "Idle"))
-        || (!ator.travadoNoAtaque && (ator.acaoAtual === "Idle" || ator.acaoAtual === "Walk" || ator.acaoAtual === undefined || ator.acaoAtual === null) && self._waitTicks > 4);
+      if (ator.travadoNoAtaque || ator.acaoAtual === "Attack" || emCharge || emDash) self._npcActionStarted = true;
+      const atacanteLivre = !emCharge && !emDash && !ator.rushPendente && (
+        (self._npcActionStarted && (ator.animacaoConcluida || ator.acaoAtual === "Idle"))
+        || (!ator.travadoNoAtaque && (ator.acaoAtual === "Idle" || ator.acaoAtual === "Walk" || ator.acaoAtual === undefined || ator.acaoAtual === null) && self._waitTicks > 4));
 
       // Se o player n?o est? sofrendo hit, mesmo a??es "relevantes" n?o devem segurar o loop por muito tempo fora de combate direto
       if (atacanteLivre && !playerEmHurt) { clearTimeout(hardTimeout); safeDone(); return; }
@@ -800,18 +812,31 @@ class TurnManager {
     this._roundPhase = "idle";
     this.mudarEstado("AGUARDANDO_PLAYER", "A??o do jogador liberada");
 
-    const heroiPend = window.player;
-    if (heroiPend && Number.isFinite(heroiPend.acaoChargePendente) && !heroiPend.estaMorrendo) {
-      const pendId = heroiPend.acaoChargePendente;
-      heroiPend.acaoChargePendente = null;
-      const motor = window.skillLogicEngine || window.skillLogic;
-      if (motor && typeof motor.calcularEExecutarAtaque === "function") {
+    // Fase 2: charge pendente vale para qualquer combatente (antes so o lider).
+    const atoresPendentes = [];
+    if (window.player) atoresPendentes.push(window.player);
+    for (const lista of [window.listaAliados, window.listaInimigos]) {
+      if (!Array.isArray(lista)) continue;
+      for (const ator of lista) if (ator && !atoresPendentes.includes(ator)) atoresPendentes.push(ator);
+    }
+    const motor = window.skillLogicEngine || window.skillLogic;
+    if (motor && typeof motor.calcularEExecutarAtaque === "function") {
+      for (const atorPend of atoresPendentes) {
+        if (atorPend.estaMorrendo || !Number.isFinite(atorPend.acaoChargePendente)) continue;
+        const pendId = atorPend.acaoChargePendente;
+        atorPend.acaoChargePendente = null;
         let alvoReal = null;
-        if (typeof window.alvoNaVisaoDoOlhar === "function") alvoReal = window.alvoNaVisaoDoOlhar(heroiPend);
-        if (!alvoReal && Array.isArray(window.listaInimigos)) alvoReal = window.listaInimigos.find(e => e && !e.estaMorrendo) || null;
-        motor.calcularEExecutarAtaque(pendId, heroiPend, alvoReal, { pularCustoPP: true });
-        this.registrarAcaoJogador(true, { autoCharge: true });
-        return true;
+        if (atorPend === window.player) {
+          if (typeof window.alvoNaVisaoDoOlhar === "function") alvoReal = window.alvoNaVisaoDoOlhar(atorPend);
+          if (!alvoReal && Array.isArray(window.listaInimigos)) alvoReal = window.listaInimigos.find(e => e && !e.estaMorrendo) || null;
+        } else {
+          alvoReal = (window.player && !window.player.estaMorrendo) ? window.player : null;
+        }
+        motor.calcularEExecutarAtaque(pendId, atorPend, alvoReal, { pularCustoPP: true });
+        if (atorPend === window.player) {
+          this.registrarAcaoJogador(true, { autoCharge: true });
+          return true;
+        }
       }
     }
     return false;
@@ -836,7 +861,8 @@ setInterval(() => {
     if (!tm._jogoPronto || !tm._jogoPronto()) return;
     if (!tm._waitingActor) return;
     const waitedMs = tm._waitSince ? (Date.now() - tm._waitSince) : 0;
-    if (waitedMs < 1200) return;
+    const ocupadoCharge = tm._waitingActor && (Number.isFinite(tm._waitingActor.acaoChargePendente) || !!tm._waitingActor.rushPendente);
+    if (waitedMs < (ocupadoCharge ? 2400 : 1200)) return;
     const player = window.player;
     if (tm._waitingActor !== player) {
       if (tm._waitingActor.estaAndando) tm._snapMovimentoAtor(tm._waitingActor);

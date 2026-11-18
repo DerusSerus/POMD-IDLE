@@ -1247,9 +1247,18 @@ class InimigoSelvagem extends Personagem {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
         this.nivel = Math.max(1, Number(nivel) || 1);
-        this.vidaMaximaBase = 20;
+        // Stats reais por especie/nivel (canonico MonsterFormData.cs), como no Player.
+        // Antes o inimigo era fixo em HP 20 / atk e def 10, descolado da especie.
+        const statsSpawn = (typeof window !== "undefined" && window.speciesData)
+            ? window.speciesData.statsDeEspecie(nome, this.nivel)
+            : null;
+        this.vidaMaximaBase = statsSpawn ? statsSpawn.hp : 20;
         this.vidaMaximaExtra = 0;
-        this.expYield = 10;
+        this.atkFisicoUsuario = statsSpawn ? statsSpawn.atk : 10;
+        this.atkMagicoUsuario = statsSpawn ? statsSpawn.matk : 10;
+        this.defFisicaAlvo = statsSpawn ? statsSpawn.def : 10;
+        this.defMagicaAlvo = statsSpawn ? statsSpawn.mdef : 10;
+        this.expYield = (statsSpawn && statsSpawn.baseExpYield) ? statsSpawn.baseExpYield : 10;
         this.learnedSkillIds = [];
         this.equipadas = [null, null, null, null];
         this.skillCharges = {};
@@ -1345,7 +1354,15 @@ class InimigoSelvagem extends Personagem {
 
     _cargasMaxSkill(id) {
         const f = this._fichaSkill(id);
-        return f ? (Number(f.charges) || 0) : 0;
+        return f ? (Number(f.charges != null ? f.charges : f.baseCharges) || 0) : 0;
+    }
+
+    // Fase 1: PP do inimigo e um limitador real (antes so valia para o lider).
+    _skillTemPP(id, ficha) {
+        const max = ficha ? (Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0) : this._cargasMaxSkill(id);
+        if (max <= 0) return true;
+        const atual = this.skillCharges ? this.skillCharges[id] : undefined;
+        return atual === undefined ? true : Number(atual) > 0;
     }
 
     aprenderSkillsAteNivel(nivelAlvo, opcoes = {}) {
@@ -1392,20 +1409,22 @@ class InimigoSelvagem extends Personagem {
     }
 
     _construirLearnsetInicial() {
+        // Log de spawn so no DevKit; reposicoes em massa nao devem poluir o HUD.
+        const logSpawn = !!(typeof window !== "undefined" && (window.devMode || window.mostrarLogsSpawnInimigo));
         // SpecifiedSkills do spawn PMDO: o monstro nasce SO com essas skills
         // (ignora o learnset do nivel de config). Ex.: Spearow no tiny_tunnel
         // nasce apenas com Leer+Peck, nao com Growl (que ele tambem aprende
         // por nivel, mas o spawn nem passa por essa linha).
         if (this.specifiedSkills && this.specifiedSkills.length) {
             const ganhas = this.aprenderSkillsCustom(this.specifiedSkills, { silencioso: true });
-            if (ganhas.length && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+            if (ganhas.length && logSpawn && window.hud && typeof window.hud.enviarMensagemLog === "function") {
                 const nomes = ganhas.map(g => this._nomeSkill(g.id)).join(", ");
                 window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
             }
             return;
         }
         const ganhas = this.aprenderSkillsAteNivel(this.nivel, { silencioso: true });
-        if (ganhas.length && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+        if (ganhas.length && logSpawn && window.hud && typeof window.hud.enviarMensagemLog === "function") {
             const nomes = ganhas.map(g => this._nomeSkill(g.id)).join(", ");
             window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
         }
@@ -1438,9 +1457,10 @@ class InimigoSelvagem extends Personagem {
         // Candidatas: as que alcancam o alvo (ex.: String Shot range 6)
         const comAlcance = equipadas.filter(id => {
             const f = this._fichaSkill(id);
-            return f && Number(f.range) >= dist;
+            return f && Number(f.range) >= dist && this._skillTemPP(id, f);
         });
-        const pool = comAlcance.length > 0 ? comAlcance : equipadas;
+        const comPP = equipadas.filter(id => this._skillTemPP(id, this._fichaSkill(id)));
+        const pool = comAlcance.length > 0 ? comAlcance : (comPP.length > 0 ? comPP : equipadas);
         return pool[Math.floor(Math.random() * pool.length)];
     }
 }

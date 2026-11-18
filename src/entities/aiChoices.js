@@ -429,6 +429,11 @@ class AIChoiceEngine {
         for (const id of equipadas) {
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
+            // Fase 1: inimigo tambem respeita PP (Character.cs LoseSkillCharges).
+            if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
+                if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+            } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0
+                       && (Number(ficha.charges) || 0) > 0) continue;
             const range = Math.max(1, Number(ficha.range) || 1);
             if (AIChoiceEngine.distancia(ator, alvo) > range) continue;
             const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);

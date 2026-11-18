@@ -18,6 +18,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Fases 1/2 do plano de inimigos e T3.3/T3.9 do roadmap
+- `entidades.js`: `InimigoSelvagem` passou a usar `speciesData.statsDeEspecie(nome, nivel)` para HP, ataque, ataque especial, defesas e `expYield`, em vez dos valores fixos HP 20 / atk e def 10. O log de learnset de spawn so aparece com DevKit ligado
+- `SkillLogic.js`: `_cobrarCargas` desconta PP de qualquer combatente (lider, aliado ou inimigo), conforme `Character.cs` `LoseSkillCharges`; continuam isentos o modo METRONOME, `ppInfinito` e a skill 0
+- `aiChoices.js` e `entidades.js`: IA nao oferece skills esgotadas; `MobSpawnWeak` aplica metade do PP com teto (`MobSpawnExtra.cs:37`) e `_skillTemPP` bloqueia cargas 0
+- `turnos.js`: fallback de ataque do NPC trocado de dano fixo 5/veneno 30% pela skill 0 canonica via `calcularEExecutarAtaque`; `_startNpcAction` respeita `OccupiedwithAction()`; `_monitorNpcCompletion` e o watchdog reconhecem `acaoChargePendente`, `rushPendente` e `estaAndando`; charge pendente no fim da rodada vale para qualquer combatente
+- `statusEngine.js`: T3.3 - adicionadas as barreiras canonicas reflect (10), light_screen (10), mist (15), wide_guard (5), quick_guard (5) e all_protect (3), com counters lidos dos JSONs do PMDO; `estandoProtegido` passou a ler as flags da definicao em vez de lista hardcoded
+- `battleEventHandlers.js`: T3.3 - `removerStatusEm` tambem solta vinculos `bind/wrap/clamp/salt_cure` em `contaVinculo`; T3.9 (RemoveItemEvent/MapItemBattleEvent) confirmado como correto: remove item do tile, nao hold item
+- Documentacao: `docs/PLANO-INIMIGOS-SKILLS-STATUS-IA.md` registrou Fases 1 e 2 concluidas; `docs/PLANO-AUSENTES-ROADMAP-2026-11-14.md` marcou T3.3 e T3.9 concluidos e T3.4 adiado por falta de infra de armadilhas
+- Validacao: `node --check` nos seis arquivos alterados; harness Fases 1/2 13/13, harness T3.3 19/19, bateria de harnesses de VFX/tiles/raios/onda11/alignment/condicionais sem regressao
+- Cache-busts em `jogo.html`: `SkillLogic.js` (`pp_inimigo`), `aiChoices.js` (`fase1_pp`), `entidades.js` (`fase1_stats_pp`), `turnos.js` (`fase2_charge`), `statusEngine.js` (`barreiras_t33`) e `battleEventHandlers.js` (`vinculos_t33`)
+
 ### Corrigido (2026-11-18) - VFX: erro de skill, Thunder, Aromatherapy e Swift
 - `entidades.js`: quando a rolagem de precisao falha, o texto `Miss` agora sobe sobre o **alvo** pelo mesmo sistema de numeros flutuantes de dano/cura; o log `<NOME> errou!` continua e o dano e cancelado
 - `tools/export_emitter_fx.js`: o ramo `SingleEmitter` do `TileEmitter` passou a exportar `UseDest` do dado canonico em vez de fixar `true`. Isso corrige 30 `tileFx` que caiam no caster (Thunder, Toxic, Sludge, Magma Storm, Soak, Wing Attack etc.); `thunder.json:83` define `UseDest: false`, entao o raio `Lightning_RSE` passa a descer sobre o alvo

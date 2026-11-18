@@ -109,6 +109,15 @@
          }
          return false;
        }
+        // T3.3: RemoveStatusBattleEvent tambem solta vinculos (bind/wrap/
+        // clamp/salt_cure), que vivem em contaVinculo e nao em statusAtual.
+        if (id === 'bind' || id === 'wrap' || id === 'clamp' || id === 'salt_cure') {
+          if (typeof se.removerVinculo === 'function') {
+            se.removerVinculo(entidade, { silencioso: !!pick(ev, ['Silent', 'Msg', 'NoMsg'], false) });
+            return true;
+          }
+          return false;
+        }
        if (typeof se.removerStatus === 'function') {
          se.removerStatus(entidade, id, { silencioso: !!pick(ev, ['Silent', 'Msg', 'NoMsg'], false) && pick(ev, ['Msg'], true) === false });
          return true;

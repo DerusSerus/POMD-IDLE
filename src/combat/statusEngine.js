@@ -67,6 +67,49 @@ var STATUS_PMDO = {
  ehBarrier: true, blocksAll: true,
  descPt: "Evita qualquer dano ou status; expira em 3 turnos de mapa."
  },
+  // T3.3: barreiras canonicas (PMDO Data/Status/*.json). Counters lidos dos JSONs.
+  reflect: {
+  id: "reflect", nomePt: "Reflexo", nomeEn: "Reflect",
+  icone: "", cor: "#70a0ff",
+  major: false, counter: 10, tipoImune: [],
+  ehBarrier: true, blocksPhysical: true,
+  descPt: "Reduz pela metade o dano de ataques fisicos; expira em 10 turnos de mapa."
+  },
+  light_screen: {
+  id: "light_screen", nomePt: "Tela de Luz", nomeEn: "Light Screen",
+  icone: "", cor: "#ffe070",
+  major: false, counter: 10, tipoImune: [],
+  ehBarrier: true, blocksSpecial: true,
+  descPt: "Reduz pela metade o dano de ataques especiais; expira em 10 turnos de mapa."
+  },
+  mist: {
+  id: "mist", nomePt: "Neblina", nomeEn: "Mist",
+  icone: "", cor: "#e0e0f0",
+  major: false, counter: 15, tipoImune: [],
+  ehBarrier: true, blocksStatDown: true,
+  descPt: "Impede a reducao de atributos; expira em 15 turnos de mapa."
+  },
+  wide_guard: {
+  id: "wide_guard", nomePt: "Guarda Ampla", nomeEn: "Wide Guard",
+  icone: "", cor: "#c0c0c0",
+  major: false, counter: 5, tipoImune: [],
+  ehBarrier: true, blocksWide: true,
+  descPt: "Protege contra golpes de area ampla; expira em 5 turnos de mapa."
+  },
+  quick_guard: {
+  id: "quick_guard", nomePt: "Guarda Rapida", nomeEn: "Quick Guard",
+  icone: "", cor: "#c0c0c0",
+  major: false, counter: 5, tipoImune: [],
+  ehBarrier: true, blocksPriority: true,
+  descPt: "Protege contra golpes de prioridade; expira em 5 turnos de mapa."
+  },
+  all_protect: {
+  id: "all_protect", nomePt: "Protecao Total", nomeEn: "All Protect",
+  icone: "", cor: "#80c010",
+  major: false, counter: 3, tipoImune: [],
+  ehBarrier: true, blocksAll: true,
+  descPt: "Evita qualquer dano ou status para toda a equipe; expira em 3 turnos de mapa."
+  },
  roosting: {
  id: "roosting", nomePt: "Empoleirado", nomeEn: "Roosting",
  icone: "", cor: "#80b0d0",
@@ -866,11 +909,18 @@ class StatusEngine {
   if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(' <b>' + alvo.nome + '</b> perdeu a energia acumulada.');
  };
  // Retorna true se o alvo est� protegido (e qual tipo); usado pelo Strike pendente antes de aplicar dano/status
- StatusEngine.prototype.estandoProtegido = function(alvo) {
-  if (!alvo || !alvo.estaMorrendo && alvo.statusAtual) {
-   if (alvo.statusAtual === "protect" || alvo.statusAtual === "detect" || alvo.statusAtual === "kings_shield") return "blocksAll";
-   if (alvo.statusAtual === "crafty_shield") return "blocksStatus";
-  }
-  return null;
- };
+  StatusEngine.prototype.estandoProtegido = function(alvo) {
+   if (!alvo || alvo.estaMorrendo || !alvo.statusAtual) return null;
+   const def = STATUS_PMDO[alvo.statusAtual];
+   if (!def || !def.ehBarrier) return null;
+   // T3.3: lido das flags da barreira canonica, sem lista hardcoded.
+   if (def.blocksAll) return "blocksAll";
+   if (def.blocksStatus) return "blocksStatus";
+   if (def.blocksPhysical) return "blocksPhysical";
+   if (def.blocksSpecial) return "blocksSpecial";
+   if (def.blocksWide) return "blocksWide";
+   if (def.blocksPriority) return "blocksPriority";
+   if (def.blocksStatDown) return "blocksStatDown";
+   return null;
+  };
 window.statusEngine = new StatusEngine();
