@@ -442,16 +442,12 @@ class Personagem {
         const duracoes = Array.isArray(meta.durations) && meta.durations.length
             ? meta.durations.map(d => Math.max(1, Math.trunc(Number(d) || 1)))
             : [8];
-        // O deslocamento de um SQM leva 8 ticks (step=3 em _atualizarMovimento),
-        // mas o AnimData traz 24 a 40 ticks por ciclo de Walk. Sem escalar,
-        // o sprite nao chega ao frame 1 antes de parar e parece andar parado.
-        // Escala apenas a locomocao; os dados canonicos permanecem intactos.
-        const duracoesAjustadas = acao === 'Walk'
-            ? duracoes.map(d => Math.max(1, Math.round(d / 3)))
-            : duracoes;
+        // Canonico (CharSheet.TrueFrame): as Durations do AnimData sao usadas
+        // cruas, sem escala. O tempo do Walk e acumulado entre passos via
+        // PrevActionTime (equivalente a nao reiniciar a pose em loop aqui).
         const frameEnds = [];
         let acc = 0;
-        for (const d of duracoesAjustadas) { acc += d; frameEnds.push(acc); }
+        for (const d of duracoes) { acc += d; frameEnds.push(acc); }
         const n = frameEnds.length;
         const clampIdx = (i) => Math.min(n - 1, Math.max(0, Math.trunc(Number(i) || 0)));
         const loop = acao === 'Idle' || acao === 'Walk' || acao === 'Sleep';
@@ -460,7 +456,7 @@ class Personagem {
             index: Number(meta.index),
             width: Number(meta.width) || this.fw,
             height: Number(meta.height) || this.fh,
-            durations: duracoesAjustadas,
+            durations: duracoes,
             frames: n,
             frameEnds,
             total: acc,
@@ -807,7 +803,9 @@ class Personagem {
                      } catch (_) {}
                  }
             } else {
-                const step = 3;
+                // CharAnimWalk.FINISH_TIME canonico = 12 frames por SQM.
+                // 24 px / 12 ticks = 2 px por tick (antes era 3 = 8 ticks).
+                const step = 2;
                 this.pixelX += Math.sign(dx) * Math.min(Math.abs(dx), step);
                 this.pixelY += Math.sign(dy) * Math.min(Math.abs(dy), step);
             }

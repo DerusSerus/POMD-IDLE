@@ -18,7 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
-### Corrigido (2026-11-18) - DashAction e locomocao: destino do lunge e tempo do Walk
+### Corrigido (2026-11-18) - Walk alinhado ao canonico RogueEssence (12 ticks/SQM)
+- Fonte: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/CharAnimation.cs` (`CharAnimWalk.FINISH_TIME = 12`, `FrameMethod` com `PrevActionTime`), `Content/CharSheet.cs` (`TrueFrame`) e `FrameTick.cs`
+- `entidades.js`: deslocamento normal passou de 3 px/tick (8 ticks/SQM) para 2 px/tick (12 ticks/SQM), exatamente o `FINISH_TIME` canonico
+- `entidades.js`: remetida a escala 1/3 das `Durations` do `Walk` aplicada na revisao anterior -- o canonico usa `_getTotalTime`/`TrueFrame` com os valores crus do AnimData (Squirtle: 12,8,12,8 = 40 ticks por ciclo)
+- `entidades.js`: mantida a correcao que nao reinicia `actionTimeTicks`/`coluna` quando a pose em loop ja e a atual; equivale ao `PrevActionTime` canonico, que acumula o tempo entre passos e faz os 4 frames aparecerem ao longo de varios SQMs
+- Cache-bust em `jogo.html`: `walk_canonico12`
+
+### Corrigido (2026-11-18) - DashAction e locomocao: destino do lunge e tempo do Walk (escala 1/3 REVERTIDA)
 - `SkillLogic.js`: o lunge visual passa a usar `rota.tileFinal` (ultima SQM livre) em vez de `rota.tileContato` (SQM do alvo). Com alvo a 2 SQM e a SQM intermediaria ocupada, `passos` cai a 0 e o antigo destino fazia o sprite do atacante entrar no tile do outro monstro. O golpe continua disparando no fim da ida
 - `entidades.js`: `_grupoDeAcao` escala as duracoes do `Walk` por 1/3. O deslocamento leva 8 ticks por SQM, mas o AnimData traz 24 a 40 ticks por ciclo; o sprite nao chegava ao frame 1 antes de parar. Os dados canonicos `data/pokemon/*/AnimData.js` permanecem intactos
 - `entidades.js`: `definirAnimacao` nao reinicia `actionTimeTicks`/`coluna` quando a pose em loop ja e a atual. `moverPara` e chamada a cada SQM e zerava o relogio da animacao a cada passo, travando o sprite no frame 0
