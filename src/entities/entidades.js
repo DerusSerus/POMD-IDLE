@@ -859,7 +859,6 @@ class Personagem {
                 if (_ctxBH.fichaSubstituta) {
                     fichaPendente = _ctxBH.fichaSubstituta;
                     if (_ctxBH.suprimirDano) danoDoAlvo = 0;
-                    if (_ctxBH.sempreAcerta) antesDosHitsCancelado = false;
                 }
                 if (_ctxBH.sempreAcerta) acertoForcado = true;
             }
@@ -876,7 +875,7 @@ class Personagem {
             delete t._imunidadeExplorador;
         }
         let acertou = !antesDosHitsCancelado;
-        if (acertoForcado) acertou = true;
+        if (acertoForcado && !antesDosHitsCancelado) acertou = true;
         try {
             if (!acertoForcado && Number(idPendenteSkill) !== 0 && t !== this && fichaPendente && window.skillLogicEngine && typeof window.skillLogicEngine.calcularPrecisaoEfetiva === 'function') {
                 acertou = (Math.random() * 100) < window.skillLogicEngine.calcularPrecisaoEfetiva(this, t, fichaPendente);
