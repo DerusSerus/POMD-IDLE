@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-18) - Particula que desce usa sempre a direcao Down (0)
+- Regra do dono do jogo: toda particle `MoveTo` que DESCE (`heightEnd < heightStart`) com `animDir = -1` (herda a direcao) deve ser desenhada na pose frontal (Dir8.Down = 0), como se o caster estivesse olhando para baixo. No PMDO o `ExplodeFX` herda `user.CharDir` (`ExplosionData.cs: SetupEmit(tile, user.MapLoc, user.CharDir)`), e `MoveToAnim` usa essa direcao quando `AnimData.AnimDir` e None; o resultado era a sprite da queda girando conforme o olhar do caster
+- `effectManager.js` (`_dispararEmitter`): calcula `dirEfetiva` uma unica vez; `animDir` fixo do dump continua mandando, `-1`/indefinido herda `pos.dir`, e a descida `MoveTo` forca `0`
+- Cobertura: Healing Wish (361, `Healing_Wish_Projectile` 128 -> 0), Stomp (23, `Print_Foot` 24 -> 0), Karate Chop (2, `Print_Hand` 24 -> 1), High Jump Kick (136), Block (335), Hammer Arm (359), Crush Grip (462) e Gigaton Hammer (893). A subida da Healing Wish (`animDir` fixo 4) segue inalterada
+- Medicao real (Playwright, 0 erros de console): caster olhando direita (2), esquerda (6), baixo (0) e cima (4) sempre resulta em `dirFinal = 0` na descida e `dirFinal = 4` na subida; Stomp com olhar 6 desce `Print_Foot` em 0 e o dano segue normal (800 -> 733)
+- Regressao: harnesses 27/27 (tiles), 14/14 (integracao), 19/19 (condicionais) e 12/12 (alignment); `node --check` em `effectManager.js`
+- Cache-bust em `jogo.html`: `effectManager.js` (→ `v=20261118_queda_dir`)
+
 ### Corrigido (2026-11-18) - Origem das particulas (PassEmitter/ExplodeFX) e fila de strikes concorrente
 - A primeira particula da Healing Wish (`Healing_Wish_Projectile` da subida) nascia 1 SQM a frente do caster porque `playSkillVfx` sobrescrevia `dstPos` para `AreaAction` e os emitters do `ActionFX` (sem `useDest`) usavam esse `dstPos`. O `PassEmitter` canônico (`CharAction.cs`) emite em `owner.MapLoc + HitOffset`, o proprio SQM do caster
 - `effectManager.js`: removida a sobrescrita de `dstPos` para `AreaAction`; os emitters do `ActionFX` passam a receber `actionFxPos = { srcPos, dstPos: srcPos }` (Judgment 449 mantem o offset da mao, agora com origem e destino no caster); o `dstPos` volta a ser o tile do alvo (ou o tile a frente quando nao ha alvo)

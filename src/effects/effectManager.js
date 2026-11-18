@@ -375,11 +375,29 @@ class EffectManager {
         const g = this._geom(nome);
         const x0 = (pos && pos.x) || 0, y0 = (pos && pos.y) || 0;
 
+        // AnimDir do dump (quando != -1) = direcao absoluta da particle;
+        // -1/indefinido = herda a direcao do ator/golpe.
+        // Regra do dono do jogo (2026-11-18): particle MoveTo que DESCE
+        // (heightEnd < heightStart) usa sempre a direcao Down (0), como se o
+        // caster estivesse olhando para baixo. O PMDO herda user.CharDir no
+        // ExplodeFX (ExplosionData.cs: SetupEmit(tile, user.MapLoc, user.CharDir)),
+        // o que girava a sprite da queda (Healing_Wish_Projectile, Print_Foot,
+        // Hammer_Arm_Fist, Crush_Grip_Hand etc.). A sprite representa um objeto
+        // caindo de cima para baixo, entao a pose frontal e a unica coerente.
+        const animDirCfg = (baseCfg.animDir != null) ? Number(baseCfg.animDir) : -1;
+        const moveToDescendo = (baseCfg.emitterType === 'MoveTo')
+            && Number.isFinite(Number(baseCfg.heightStart))
+            && Number.isFinite(Number(baseCfg.heightEnd))
+            && Number(baseCfg.heightEnd) < Number(baseCfg.heightStart);
+        let dirEfetiva;
+        if (moveToDescendo && animDirCfg === -1) dirEfetiva = 0;
+        else if (animDirCfg !== -1) dirEfetiva = animDirCfg;
+        else dirEfetiva = (pos && pos.dir != null) ? (pos.dir | 0) : 2;
+
         const entry = {
             nome, img, x: x0, y: y0,
             baseX: x0, baseY: y0,
-            // AnimDir do dump (quando != -1) = direcao absoluta da particle; -1/indefinido = direcao do ator/golpe
-            dir: (baseCfg.animDir != null && baseCfg.animDir !== -1) ? baseCfg.animDir : ((pos && pos.dir != null) ? pos.dir : 2),
+            dir: dirEfetiva,
             frame: 0, frameTick: 0,
             alpha: (cfg.alpha != null ? cfg.alpha / 255 : 1),
             move: opts.move || null,
