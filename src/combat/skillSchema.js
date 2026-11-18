@@ -148,6 +148,12 @@
       hitbox.explosionTileEmitters = full.explosionTileEmitters;
       hitbox.actionFxSound = full.actionFxSound;
       hitbox.actionFxDelay = full.actionFxDelay;
+      // LinearAction/ProjectileAction canonicos (Hitbox.cs): parada no alvo/parede,
+      // raios (1/3/4/5/8 direcoes) e bumerangue. SKILLS_DASH tem precedencia no DashAction.
+      if (hitbox.stopAtHit == null && full.stopAtHit != null) hitbox.stopAtHit = !!full.stopAtHit;
+      if (hitbox.stopAtWall == null && full.stopAtWall != null) hitbox.stopAtWall = !!full.stopAtWall;
+      if (hitbox.rays == null && full.rays != null) hitbox.rays = toInt(full.rays, null);
+      if (full.boomerang != null) hitbox.boomerang = !!full.boomerang;
       hitbox.explosion = hitbox.explosion || (full.hasExplosion ? { hasExplosion: true } : null);
     }
 

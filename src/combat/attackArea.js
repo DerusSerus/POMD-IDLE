@@ -235,6 +235,79 @@ function _inCircleRange(dx, dy, range) {
  return dx * dx + dy * dy <= range * range;
 }
 
+// =========================================================================
+// PROJECTILEACTION CANONICO (CharAction.cs: ReleaseHitboxes / ProjectileAction)
+// =========================================================================
+// RayCount do dump e um enum serializado:
+//   0 = One (1 linha) · 1 = Three · 2 = FourCross · 3 = Five · 4 = Eight.
+// Canonicamente cada raio e a direcao base do ator somada a um deslocamento de
+// 45 graus (DirExt.AddAngles), ou seja, soma modular no Dir8. No enum visual do
+// projeto (0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO) o mesmo
+// deslocamento relativo vale direto:
+//   Three     -> frente + DownRight + DownLeft             (rel 0, 1, 7)
+//   FourCross -> frente + Right + Left + Up                (rel 0, 2, 6, 4)
+//   Five      -> frente + Right + Left + UpRight + UpLeft  (rel 0, 2, 6, 3, 5)
+//   Eight     -> as 8 direcoes
+const DESLOCAMENTOS_RAIOS = Object.freeze({
+ 0: [0],
+ 1: [0, 1, 7],
+ 2: [0, 2, 6, 4],
+ 3: [0, 2, 6, 3, 5],
+ 4: [0, 1, 2, 3, 4, 5, 6, 7]
+});
+
+// Direcoes (indices `linha`) de cada raio do ProjectileAction, sem repeticao.
+function direcoesDosRaios(linha, rays) {
+ const base = Number(linha) | 0;
+ const n = Number(rays) | 0;
+ const rel = DESLOCAMENTOS_RAIOS[n] || DESLOCAMENTOS_RAIOS[0];
+ const out = [];
+ for (const r of rel) {
+  const d = (base + r) & 7;
+  if (!out.includes(d)) out.push(d);
+ }
+ return out;
+}
+
+// Linha canonica de LinearAction/ProjectileAction (CharAction.GetRangeBlock + ShotBlocked):
+// percorre as SQMs a frente do ator de 1 a Range.
+// - stopAtWall=true (padrao do dump): para ANTES de parede/terreno nao caminhavel;
+//   false: atravessa a parede e continua a varredura.
+// - stopAtHit=true: para no PRIMEIRO alvo elegivel (inclusive); false: atravessa e
+//   atinge todos os alvos da linha ate Range.
+// `vivos` ja vem filtrado por TargetAlignments (a parede nao depende de alinhamento).
+function linhaCanonica(atacante, dirLinha, range, opts) {
+ const o = opts || {};
+ const stopAtHit = !!o.stopAtHit;
+ const stopAtWall = (o.stopAtWall !== false);
+ const vivos = Array.isArray(o.vivos) ? o.vivos : alvosVivos();
+ if (!atacante) return [];
+ const v = vetorDoOlhar(dirLinha);
+ const dx = Number(v.dx) || 0;
+ const dy = Number(v.dy) || 0;
+ if (dx === 0 && dy === 0) return [];
+ const isChao = (x, y) => {
+  if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
+  return !!window.dungeon.isChao(x, y);
+ };
+ const r = Math.max(0, Number(range) || 0);
+ const lista = [];
+ for (let i = 1; i <= r; i++) {
+  const x = atacante.gridX + dx * i;
+  const y = atacante.gridY + dy * i;
+  if (!isChao(x, y)) {
+   if (stopAtWall) break;
+   continue;
+  }
+  const alvo = vivos.find(e => e && e.gridX === x && e.gridY === y);
+  if (alvo) {
+   if (!lista.includes(alvo)) lista.push(alvo);
+   if (stopAtHit) break;
+  }
+ }
+ return lista;
+}
+
 class HitboxEngine {
  constructor() {
  console.log(" [HITBOX] Motor de hitboxes canônicas inicializado.");
@@ -293,7 +366,9 @@ class HitboxEngine {
    return this._areaAoRedor(atacante, null, candidatos, range); // Fallback: Full (canonico AreaLimit.Full)
   }
  case HITBOX_TYPES.PROJECTILE:
- return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ // ProjectileAction canonico: 1 a 8 raios a partir da direcao do ator, cada um com
+ // StopAtHit/StopAtWall do dump; Boomerang percorre ida e volta (nao para no alvo).
+ return this._alvosProjetil(atacante, alvoPrincipal, candidatos, range, ficha);
  case HITBOX_TYPES.THROW:
  // ThrowAction: trajetória reta até o primeiro alvo/parede, respeitando Range.
  return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range);
@@ -445,23 +520,33 @@ class HitboxEngine {
 
  // Linha de 8 vias a partir do atacante passando pelo alvo — todos no caminho até Range
  _linhaAteAlvo(atacante, alvo, vivos, range) {
- if (!atacante) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
-  const dir = vetorDoOlhar(atacante.linha); // canonico: a habilidade sai pela direcao do olhar do ator
- const dx = Number(dir.dx) || 0;
- const dy = Number(dir.dy) || 0;
- if (dx === 0 && dy === 0) return (alvo && vivos.includes(alvo)) ? [alvo] : [];
- const lista = [];
- const isChao = (x, y) => {
-  if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
-  return !!window.dungeon.isChao(x, y);
- };
- for (let i = 1; i <= range; i++) {
- const x = atacante.gridX + dx * i;
- const y = atacante.gridY + dy * i;
- if (!isChao(x, y)) break;
- for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
+ return linhaCanonica(atacante, atacante && atacante.linha, range, { vivos, stopAtHit: false, stopAtWall: true });
  }
- return lista;
+
+ // ProjectileAction canonico (CharAction.cs: ReleaseHitboxes).
+ // - Rays: 0/ausente = One, 1 = Three, 2 = FourCross, 3 = Five, 4 = Eight.
+ //   Cada raio nasce na direcao do ator somada ao deslocamento canonico de 45 graus.
+ // - StopAtHit: true (padrao do dump para 82 das 112 skills de projetil) para no
+ //   PRIMEIRO alvo de cada raio; false atravessa e atinge todos ate Range.
+ // - StopAtWall: true (padrao) para antes de parede/terreno nao caminhavel.
+ // - Boomerang (Bonemerang 155): a hitbox viaja ate o fim e volta, portanto acerta
+ //   todos os alvos do caminho (ida e volta) — equivale a StopAtHit=false; a
+ //   volta e a mesma linha, entao nao ha alvo novo a calcular.
+ _alvosProjetil(atacante, alvoPrincipal, vivos, range, ficha) {
+  if (!atacante) return [];
+  const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
+  const boomerang = !!hb.boomerang || !!(ficha && ficha.boomerang);
+  const rays = Number.isFinite(Number(hb.rays)) ? Number(hb.rays) : (Number.isFinite(Number(ficha && ficha.rays)) ? Number(ficha.rays) : 0);
+  const stopAtHit = boomerang ? false : (hb.stopAtHit == null ? true : !!hb.stopAtHit);
+  const stopAtWall = hb.stopAtWall == null ? true : !!hb.stopAtWall;
+  const dirs = direcoesDosRaios(atacante.linha, rays);
+  const lista = [];
+  for (const d of dirs) {
+   const atingidos = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall });
+   for (const a of atingidos) if (!lista.includes(a)) lista.push(a);
+  }
+  // O alvo principal so entra se estiver numa das linhas resolvidas (canonico).
+  return lista;
  }
 
  // Trajetória do ThrowAction: reta do caster na direção do alvo (ou do olhar, quando
@@ -517,3 +602,5 @@ window.vetorDoOlhar = vetorDoOlhar;
 window.alvoNaVisaoDoOlhar = alvoNaVisaoDoOlhar;
 window.dadosInvestidaDeSkill = dadosInvestidaDeSkill;
 window.calcularRotaDash = calcularRotaDash; // Fase 3: resolução de hitbox/ação refinada (linhas/área/offset/dash, alinhamento via schema)
+window.direcoesDosRaios = direcoesDosRaios; // Fase 3: RayCount canonico do ProjectileAction
+window.linhaCanonica = linhaCanonica; // Fase 3: LinearAction/ProjectileAction (StopAtHit/StopAtWall)

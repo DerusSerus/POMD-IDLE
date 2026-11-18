@@ -18,6 +18,31 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Boomerang, Rays e StopAtHit na geometria dos golpes
+- ProjectileAction.RayCount do dump vira `rays` em `data/skills_hitbox_full.json` e no `hitbox` de `skillSchema.js`; `attackArea.js` multiplica as linhas pelo mapeamento canonico (0=One, 1=Three, 2=FourCross, 3=Five, 4=Eight) e aplica `AddAngles` como soma modular de 45 graus no Dir8
+- 9 skills com Rays conferidas no dump: Air Cutter 314, Blast Burn 307, Ceaseless Edge 845, Fire Blast 126, Hidden Power 237, Pin Missile 42, Power Gem 408, Psycho Cut 427 e Thunderbolt 85
+- Boomerang (Bonemerang 155) equivale a StopAtHit=false: a ida e a volta percorrem a mesma linha, entao todos os alvos do caminho sao atingidos uma unica vez por strike
+- `StopAtHit` e `StopAtWall` do ProjectileAction agora sao honrados por `linhaCanonica`: 82 das 112 skills com projetil param no primeiro alvo e no bloqueador; AttackAction e WaveMotionAction mantem o piercing anterior via `_linhaAteAlvo`
+- `_alvosProjetil` calcula as direcoes por raio, deduplica alvos repetidos e devolve as linhas para o VFX; exports globais `window.direcoesDosRaios` e `window.linhaCanonica`
+- `tools/export_hitbox_full.cjs` exporta `stopAtHit`, `stopAtWall`, `rays` e `boomerang`; regenerados `data/skills_hitbox_full.json` e `data/skills_hitbox_full_data.js` (883 skills)
+- Conferido: 155 com boomerang=true, 126 com rays=3, 85 com rays=4, e 314/42/408/427/845 com rays=1
+
+### Adicionado (2026-11-17) - Fase 6: FX fino de area (delays e emitters restantes)
+- `tools/export_area_fx.js` generalizado para todas as familias de emitter: 95 skills em `data/skill_area_fx.json` / `data/skill_area_fx_data.js`, com `emitterType`, `animsDetalhe` (frameTime, totalTime, estatico, startFrame, endFrame, animDir, animFlip, frameOffset, cycles, alpha) e campos por familia
+- Distribuicao por hitboxType: AreaAction 65, ProjectileAction 14, DashAction 8, OffsetAction 5, AttackAction 2 e ThrowAction 1
+- `effectManager._dispararAreaFx` despacha por `emitterType` para a semantica canonica de cada `.cs`: CircleSquareReleaseEmitter, CircleSquareAreaEmitter, CircleSquareSprinkleEmitter, CircleSquareFountainEmitter, FiniteReleaseEmitter, FiniteReleaseRangeEmitter, AttachReleaseEmitter, AttachReleaseRangeEmitter, AttachAreaEmitter, FiniteAreaEmitter, SqueezedAreaEmitter, StaticAreaEmitter e MultiCircleSquareEmitter (recursivo nos sub-emitters)
+- `CircleSquareAreaEmitter` corrigido para `CreateStatic` com `LocHeight`, `endRange = Range*TileSize + TileSize/2 + RangeDiff` e particulas paradas no anel crescente
+- `CircleSquareSprinkleEmitter` corrigido para `CreateParticle` com `StartHeight`, `HeightSpeed` e `SpeedDiff`
+- `CircleSquareFountainEmitter` implementado: `Bursts x ParticlesPerBurst` a cada `BurstTime`, nascimento ate `StartDistance` limitado ao Range, `resultRange` em Range..Range+RangeDiff, pico `HeightRatio*resultRange` e arco parabolico aproximado no render (`opts.arco`)
+- Bug de fator 24 corrigido: `Speed` do hitbox e tiles/s e vira px/s no `SetupEmit`; antes o anel era calculado como se ja estivesse em px/s
+- Angulos por setor canonicos: Cone (90 graus a frente de 45*Dir+45), Cross (eixos com deslocamento de meio tile), Sides (perpendicular com 135 nas diagonais e 90 nas cardinais) e Full (circulo completo), com cobertura dos 8 setores antes de repetir
+- Fidelidade extra dos CircleSquare: escolha aleatoria de `Anims[Rand.Next(Anims.Count)]` (nao round-robin), filtro `0 <= dist <= Range` do SprinkleEmitter apos o desconto de meio tile do Cross/Sides e `animDir` do dump convertido do enum PMDO para o enum de recorte do projeto (involucao 8-x; `Dir8.None=8` herda a direcao do golpe)
+- Centro do `HitboxAction.Emitter` resolvido por tipo: atacante em AreaAction/AttackAction, `GetLanding` (Range SQMs a frente, parando no bloqueador) em OffsetAction e trajeto nos emitters Attach*
+- `_dispararStreamsCanonicos` emite um stream por direcao de raio e, em Boomerang, agenda o retorno dst->src apos o tempo de voo
+- Rampa de shake canonica (`ScreenMover.cs`): `divShake = MinShake + MaxShake * (t/ShakeTime)`, com relogio de inicio/fim em `acionarShake`/`obterShake`; `MinShake` deixa de ser ignorado
+- Aproximacoes declaradas: emitters Attach* sao emitidos em bursts ao longo do trajeto, `ResultAnim` nao e renderizado e `AbsoluteDelay` segue como no-op verificado (nao ha velocidade de batalha configuravel no motor atual)
+- Validacao: harness Node temporario com 51 assercoes (streams por raio/boomerang/alcance, rampa de shake, dispatcher, helpers de direcao, contagens por emitterType, duracao do anel, fountain parabolico e centro por hitboxType); `node --check` em `effectManager.js`, `attackArea.js` e `skillSchema.js`; navegador em `http://127.0.0.1:8001/jogo.html` sem erros de console
+
 ### Alterado (2026-11-17) - Migracao dos caminhos canonicos para third_party
 - Todos os caminhos `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO` passam a apontar para `F:\POMD IDLE\third_party\PMDOSetup\PMDO`
 - O dump `PMDODump-0.8.12` passa a apontar para `F:\POMD IDLE\third_party\PMDODump` em regras, docs e tools

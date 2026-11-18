@@ -38,6 +38,13 @@ for (const f of fs.readdirSync(SRC).filter(n => n.endsWith('.json'))) {
     charAnimActionType: (hb.CharAnimData && hb.CharAnimData.ActionType !== undefined) ? Number(hb.CharAnimData.ActionType) : null,
     targetAlignments: hb.TargetAlignments === undefined ? null : Number(hb.TargetAlignments) || 0,
     lagBehindTime: hb.LagBehindTime === undefined ? null : Number(hb.LagBehindTime) || 0,
+    // LinearAction (LinearAction/ProjectileAction/DashAction): parada no alvo e na parede
+    stopAtHit: hb.StopAtHit === undefined ? null : !!hb.StopAtHit,
+    stopAtWall: hb.StopAtWall === undefined ? null : !!hb.StopAtWall,
+    // ProjectileAction.RayCount: 0=One, 1=Three, 2=FourCross, 3=Five, 4=Eight
+    rays: hb.Rays === undefined ? null : Number(hb.Rays) || 0,
+    // ProjectileAction.Boomerang: ida e volta com a hitbox viva (Bonemerang)
+    boomerang: hb.Boomerang === undefined ? null : !!hb.Boomerang,
     hasTileEmitter: !!(hb.TileEmitter && !String(JSON.stringify(hb.TileEmitter)).includes('Empty')),
     preActionsCount: Array.isArray(hb.PreActions) ? hb.PreActions.length : 0,
     hitboxEmitter: hb.Emitter ? hb.Emitter.$type || null : null,

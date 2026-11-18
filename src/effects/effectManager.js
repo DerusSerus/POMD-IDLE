@@ -395,6 +395,9 @@ class EffectManager {
             animFlip: Number(baseCfg.animFlip) || 0,
             frameOffset: Number(baseCfg.frameOffset) || 0,
             delayFrames: Math.max(0, Math.floor(opts.delay || 0)),
+            // Arco parabolico (FountainEmitter.cs: velocity/acceleration): aproxima a curva
+            // vertical com altura = 4*hMax*t*(1-t), t = progresso do voo.
+            arco: opts.arco || null,
             g, cfg,
             gen: opts.gen || 0
         };
@@ -430,109 +433,187 @@ class EffectManager {
         return entry;
     }
 
-    // AreaFX canonico do PMDO (CircleSquareAreaEmitter/SprinkleEmitter):
-    // cada particle nasce no raio atual (anel crescente), com angulo aberto nos 8 setores
-    // (Cone => cone de 90 graus a frente, Cross => 4 eixos cardinais, Sides => 2 perpendiculares,
-    //  Full => circulo completo); vidas governadas pelo TotalTime do dump.
-    _dispararSprinkleArea(areaFx, centro, dir, skillId) {
+    // AreaFX canonico do PMDO (CircleSquareAreaEmitter / CircleSquareSprinkleEmitter):
+    // anel crescente a partir do centro do hitbox. `CurrentRadius = t * Speed` (Speed em
+    // px/s = hb.Speed * TileSize), `TotalParticles = ParticlesPerTile * area / TileSize^2`,
+    // e cada particula nasce quando o raio atinge sqrt((n+1)/total) * Range.
+    // AreaEmitter.cs: CircleSquareAreaEmitter usa CreateStatic (particula parada, LocHeight);
+    // SprinkleEmitter.cs: CircleSquareSprinkleEmitter usa CreateParticle (SpeedDiff no eixo X
+    // e HeightSpeed vertical). Angulos por setor (getOpenDirs) e AreaLimit (Cone/Cross/Sides).
+    _dispararCircleSquareEmitter(areaFx, centro, dir, skillId) {
         if (!areaFx) return;
         const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
         const FPS = 60;
-        const cx = (centro && Number.isFinite(centro.pixelX)) ? Math.floor((centro.pixelX + 12) / TILE) : 0;
-        const cy = (centro && Number.isFinite(centro.pixelY)) ? Math.floor((centro.pixelY + 12) / TILE) : 0;
         const ox = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
         const oy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const dirPa = (Number(dir) || 0) & 7;
+        const pmdoDir = this._dirPaPmdo(dirPa);
         const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const hitArea = full ? Number(full.hitArea) : null;
-        const areaLimit = (hitArea == null) ? 0 : hitArea;
-        const speed = (full && Number.isFinite(full.speed)) ? Number(full.speed) : (Number(areaFx.speed) || 10);
-        const range = Math.max(1, Number(areaFx.range) || 1);
+        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const tipo = areaFx.emitterType || '';
+        const sprinkle = (tipo === 'CircleSquareSprinkleEmitter');
+        const range = Math.max(1, Number((full && full.range != null) ? full.range : (areaFx.range || 1)) || 1);
         const rangeDiff = Number(areaFx.rangeDiff) || 0;
-        // PMDO: EndRange = Range*TileSize + TileSize/2 + RangeDiff (pixels), com Speed px/s
-        const endRange = Math.max(TILE / 2, range * TILE + TILE / 2 + rangeDiff);
-
+        // CircleSquareEmitter.SetupEmit: Range = MaxRadius*TileSize + TileSize/2 (px);
+        // CircleSquareAreaEmitter soma RangeDiff; CircleSquareSprinkleEmitter nao tem RangeDiff.
+        const endRange = Math.max(TILE / 2, range * TILE + TILE / 2 + (sprinkle ? 0 : rangeDiff));
+        // Speed do hitbox vem em Tiles por segundo (CharAction: Speed) e vira px/s no SetupEmit.
+        const speedTiles = Number((full && full.speed != null) ? full.speed : (areaFx.speed || 10)) || 10;
+        const speedPx = Math.max(1, speedTiles * TILE);
         const ppt = Math.max(0.01, Number(areaFx.particlesPerTile) || 1);
         const totalParticles = Math.max(1, Math.round(ppt * Math.PI * endRange * endRange / TILE / TILE));
-        // Tempo canonico do emitter: duracao em ticks 60fps ate o anel atingir endRange
-        // (tick = Radius * MAX_FPS * FRAME_TICKS_PER_FRAME / (Speed * FRAME_TICKS_PER_FRAME)
-        //       = Radius * MAX_FPS / Speed). Formula do dump: FrameTick.FractionOf(Speed, MAX_FPS).
-        // Wish (Speed=8, endRange=36): ceil(36 * 60 / 8) = 270 ticks.
-        const durationTicks = Math.max(1, Math.ceil(endRange * 60 / Math.max(1, speed)));
-        const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
-        if (!anims.length) return;
-        const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
-        const alphas = Array.isArray(areaFx.alphas) ? areaFx.alphas : [];
-        const totalTime = Math.max(1, Number(areaFx.totalTime) || 60);
-        const cycles = Math.max(1, Number(areaFx.cycles) || 1);
-        const layer = Number(areaFx.layer) || 2;
-        const spawnHeight = (Number(areaFx.startHeight) || 0) > 0 ? Number(areaFx.startHeight) : (Number(areaFx.locHeight) || 0);
-        const fall = (Number(areaFx.startHeight) || 0) > 0 && (Number(areaFx.heightSpeed) || 0) !== 0;
-        // Vetor de olhar canonico (MakeAngles): o cone/cross/sides usa 2 setores de 45 graus centralizados na direcao
-        const dvRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { x: 0, y: 1 };
-        const vDir = { x: Number(dvRaw.x != null ? dvRaw.x : dvRaw.dx) || 0, y: Number(dvRaw.y != null ? dvRaw.y : dvRaw.dy) || 0 };
-        const angleBase = Math.atan2(vDir.y, vDir.x);
+        const anims = Array.isArray(areaFx.anims) ? areaFx.anims : [];
+        if (!anims.length && !areaFx.animIndex) return;
+        const nAnims = anims.length || 1;
+        const startHeight = Number(areaFx.startHeight) || 0;
+        const heightSpeed = Number(areaFx.heightSpeed) || 0;
+        const speedDiff = Number(areaFx.speedDiff) || 0;
+        const locHeight = Number(areaFx.locHeight) || 0;
+        const cobertura = new Array(8).fill(false);
 
         for (let n = 0; n < totalParticles; n++) {
-            // Formula canonica do dump (CircleSquareAreaEmitter.Update):
-            // TotalParticles -> aqueles nascidos no tempo certo:
-            //   ticks(n) = floor(radius(n) * MAX_FPS / Speed) ; radius(n) = sqrt((n + 1) / totalParticles) * endRange
-            // Wish (Speed=8, endRange=36, 4 part): ticks 135, 191, 234, 270
-            const nFrac = (n + 1) / totalParticles;
-            const posicao = Math.sqrt(nFrac) * endRange;
-            const tick = Math.max(0, Math.floor(posicao * 60 / Math.max(1, speed)));
-            const currentRadius = Math.max(1, Math.round(posicao));
-            let angle;
+            const raio = Math.sqrt((n + 1) / totalParticles) * endRange;
+            const tick = Math.max(0, Math.floor(raio * FPS / speedPx));
+            const setor = this._escolherSetor(cobertura);
+            cobertura[setor] = true;
+            let angle = (setor + Math.random()) * Math.PI / 4;
+            let dist = raio;
+            let startDeltaX = 0, startDeltaY = 0;
             if (areaLimit === 1) {
-                // Cone: 90 graus a frente do caster - formula canonica do dump
-                angle = angleBase - Math.PI / 4 + Math.random() * (Math.PI / 2);
+                // Cone: 90 graus a frente, centralizado em 45*Dir+90 (Dir do PMDO)
+                angle = (45 * pmdoDir + 45) * Math.PI / 180 + angle / 4;
             } else if (areaLimit === 2) {
-                // Cross: angulos multiplos de 90 graus (eixos cardinais)
-                const eixos = [angleBase, angleBase + Math.PI / 2, angleBase + Math.PI, angleBase + 3 * Math.PI / 2];
-                angle = eixos[Math.floor(Math.random() * 4)];
+                // Cross: desloca no raio e depois usa angulos multiplos de 90 graus
+                dist -= TILE / 2;
+                const diffDist = Math.floor(Math.random() * (TILE / 2 + 1));
+                startDeltaX += Math.round(Math.cos(angle) * diffDist);
+                startDeltaY += Math.round(Math.sin(angle) * diffDist);
+                angle = Math.floor(Math.random() * 4) * 90 * Math.PI / 180;
             } else if (areaLimit === 3) {
-                // Sides: perpendiculares ao olhar
-                angle = angleBase + (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2);
-            } else {
-                // Full: circulo completo
-                angle = Math.random() * Math.PI * 2;
+                // Sides: desloca no raio e usa a perpendicular ao olhar (135 nas diagonais, 90 nas cardinais)
+                dist -= TILE / 2;
+                const diffDist = Math.floor(Math.random() * (TILE / 2 + 1));
+                startDeltaX += Math.round(Math.cos(angle) * diffDist);
+                startDeltaY += Math.round(Math.sin(angle) * diffDist);
+                const diagonal = (pmdoDir & 1) === 1;
+                const delta = diagonal ? 135 : 90;
+                const sinal = Math.random() < 0.5 ? 1 : -1;
+                angle = (45 * pmdoDir + 90 + sinal * delta) * Math.PI / 180;
             }
-            const idx = anims.length === 1 ? 0 : (n % anims.length);
-            const animIndex = anims[idx];
-            const ft = Number(frameTimes[idx] != null ? frameTimes[idx] : (areaFx.frameTime || 2));
-            const alpha = Number(alphas[idx] != null ? alphas[idx] : 255);
-            const vida = Math.max(1, totalTime);
-            const vidaSeg = vida / 60;
-            // Velocidade horizontal aleatoria no intervalo [-SpeedDiff, +SpeedDiff] px/s (canonico)
-            const randDiff = (Math.random() * 2 - 1) * (Number(areaFx.speedDiff) || 0);
-            const px = Math.round(ox + Math.cos(angle) * currentRadius) + (Math.random() - 0.5) * 6;
-            const py = Math.round(oy + Math.sin(angle) * currentRadius) + (Math.random() - 0.5) * 6;
-            const sy = py - spawnHeight;
-            const alturaCaida = Math.max(0, -(Number(areaFx.heightSpeed) || 0) * vidaSeg);
-            // PMDO canonico: ParticleAnim exportada para o motor (startFrame/endFrame/animDir/animFlip/frameOffset/cycles)
-            const cfg = {
-                animIndex, animType: 'StaticAnim', frameTime: ft, alpha, layer, cycles,
-                startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
-                endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
-                animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
-                animFlip: Number(areaFx.animFlip) || 0,
-                frameOffset: Number(areaFx.frameOffset) || 0
-            };
-            this._agendar(tick, () => {
-                if (fall) {
-                    const txC = Math.round(px + randDiff * vidaSeg);
-                    const tyC = Math.round(sy + alturaCaida);
-                    this._dispararEmitter(cfg,
-                        { x: Math.round(px), y: Math.round(sy), dir: dir || 2 },
-                        { move: { sx: Math.round(px), sy: Math.round(sy), tx: txC, ty: tyC }, moveTicks: vida, lifeTicks: vida });
-                } else {
-                    const ticks = Math.max(20, Math.floor(totalTime * 0.6));
-                    const cyclesVida = 1;
-                    const frameLife = Math.max(1, Math.ceil(ticks / 3));
-                    this._dispararEmitter({ ...cfg, frameTime: frameLife, cycles: cyclesVida },
-                        { x: Math.round(px), y: Math.round(sy), dir: dir || 2 },
-                        { move: { sx: Math.round(px), sy: Math.round(sy), tx: Math.round(px), ty: Math.round(py) }, moveTicks: ticks, lifeTicks: vida });
+            // Canônico: no SprinkleEmitter a partícula só nasce com 0 <= dist <= Range
+            // (após o desconto de meio tile do Cross/Sides). O AreaEmitter não tem esse filtro.
+            if (sprinkle && (dist < 0 || dist > endRange)) continue;
+            dist = Math.max(0, Math.round(dist));
+            if (dist > endRange) dist = endRange;
+            const x = ox + startDeltaX + Math.round(Math.cos(angle) * dist);
+            // No Area/Sprinkle o Y do startDelta e o do eixo Y da tela (mesma formula do dump).
+            const y = oy + startDeltaY + Math.round(Math.sin(angle) * dist);
+
+            // Canônico: Anims[Rand.Next(Anims.Count)] — escolha aleatória entre os anims.
+            const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+            if (!cfg) continue;
+            const vida = (Number(cfg.totalTime) > 0) ? Number(cfg.totalTime) : this._duracaoAnimArea(cfg);
+            const vidaSeg = vida / FPS;
+            if (sprinkle) {
+                // CircleSquareSprinkleEmitter: CreateParticle(Origin+startDelta, randDiff, Zero,
+                // StartHeight, HeightSpeed, 0, Dir) - sobe StartHeight e deriva em X.
+                cfg.animType = 'ParticleAnim';
+                const y0 = y - (locHeight + startHeight);
+                const tx = Math.round(x + (Math.random() * 2 - 1) * speedDiff * vidaSeg);
+                const ty = Math.round(y0 - heightSpeed * vidaSeg);
+                const emitir = () => this._dispararEmitter(cfg,
+                    { x: Math.round(x), y: Math.round(y0), dir: dirPa },
+                    { move: { sx: Math.round(x), sy: Math.round(y0), tx, ty }, moveTicks: vida, lifeTicks: vida });
+                if (tick > 0) this._agendar(tick, emitir); else emitir();
+            } else {
+                // CircleSquareAreaEmitter: CreateStatic(Origin+startDelta, LocHeight, Dir)
+                cfg.animType = 'StaticAnim';
+                const emitir = () => this._dispararEmitter(cfg,
+                    { x: Math.round(x), y: Math.round(y - locHeight), dir: dirPa },
+                    { lifeTicks: vida });
+                if (tick > 0) this._agendar(tick, emitir); else emitir();
+            }
+        }
+    }
+
+    // Compatibilidade: nome antigo usado pelo pipeline legado (skill.actionAreaFx).
+    _dispararSprinkleArea(areaFx, centro, dir, skillId) {
+        if (!areaFx) return;
+        const tipo = areaFx.emitterType || '';
+        if (tipo === 'CircleSquareFountainEmitter') return this._dispararFountain(areaFx, centro, dir, skillId);
+        return this._dispararCircleSquareEmitter(areaFx, centro, dir, skillId);
+    }
+
+    // FountainEmitter.cs: CircleSquareFountainEmitter - Bursts x ParticlesPerBurst a cada
+    // BurstTime; cada particula nasce em distancia aleatoria ate StartDistance (limitada ao
+    // Range) e voa como projetil parabolico ate resultRange (Range..Range+RangeDiff) com
+    // pico HeightRatio*resultRange. O motor JS aproxima o arco pela parabola de `opts.arco`.
+    _dispararFountain(areaFx, centro, dir, skillId) {
+        if (!areaFx) return;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const FPS = 60;
+        const ox = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
+        const oy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const dirPa = (Number(dir) || 0) & 7;
+        const pmdoDir = this._dirPaPmdo(dirPa);
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const range = Math.max(1, Number((full && full.range != null) ? full.range : (areaFx.range || 1)) || 1);
+        const rangePx = Math.max(TILE / 2, range * TILE + TILE / 2);
+        const rangeDiff = Number(areaFx.rangeDiff) || 0;
+        // CircleSquareEmitter: Speed vem do SetupEmit (hb.Speed * TileSize, px/s).
+        const speedTiles = Number((full && full.speed != null) ? full.speed : (areaFx.speed || 10)) || 10;
+        const speedEmitterF = Number(areaFx.emitterSpeed) || 0;
+        const speed = speedEmitterF > 0 ? speedEmitterF : Math.max(1, speedTiles * TILE);
+        const anims = Array.isArray(areaFx.anims) ? areaFx.anims : [];
+        if (!anims.length && !areaFx.animIndex) return;
+        const nAnims = anims.length || 1;
+        const bursts = Math.max(1, Number(areaFx.bursts) || 1);
+        const ppb = Math.max(1, Number(areaFx.particlesPerBurst) || 1);
+        const burstTime = Math.max(1, Number(areaFx.burstTime) || 1);
+        const startDistance = Math.max(0, Number(areaFx.startDistance) || 0);
+        const heightRatio = Number(areaFx.heightRatio) || 0;
+        const cobertura = new Array(8).fill(false);
+        for (let b = 0; b < bursts; b++) {
+            const tempoBurst = b * burstTime;
+            for (let i = 0; i < ppb; i++) {
+                const setor = this._escolherSetor(cobertura);
+                cobertura[setor] = true;
+                let angle = (setor + Math.random()) * Math.PI / 4;
+                const dist = Math.min(rangePx, Math.floor(Math.random() * (startDistance + 1)));
+                const sx0 = ox + Math.round(Math.cos(angle) * dist);
+                const sy0 = oy + Math.round(Math.sin(angle) * dist);
+                if (areaLimit === 1) {
+                    angle = (45 * pmdoDir + 45) * Math.PI / 180 + angle / 4;
+                } else if (areaLimit === 2) {
+                    angle = Math.floor(Math.random() * 4) * 90 * Math.PI / 180;
+                } else if (areaLimit === 3) {
+                    const diagonal = (pmdoDir & 1) === 1;
+                    const delta = diagonal ? 135 : 90;
+                    const sinal = Math.random() < 0.5 ? 1 : -1;
+                    angle = (45 * pmdoDir + 90 + sinal * delta) * Math.PI / 180;
                 }
-            });
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                // resultRange = Rand.Next(dist, Range + RangeDiff) + 1; totalTime = (result - dist)*60/Speed
+                const resultRange = Math.min(rangePx + rangeDiff, dist) + Math.floor(Math.random() * Math.max(1, (rangePx + rangeDiff) - dist)) + 1;
+                const totalTime = Math.max(1, Math.round((resultRange - dist) * FPS / speed));
+                const hMax = heightRatio * resultRange;
+                const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+                if (!cfg) continue;
+                cfg.animType = 'ParticleAnim';
+                cfg.animDir = this._dirPaPmdo(this._aproximarDir8Pmdo(vx, vy));
+                const destX = Math.round(sx0 + vx * (totalTime / FPS));
+                const destY = Math.round(sy0 + vy * (totalTime / FPS));
+                const emitir = () => this._dispararEmitter(cfg,
+                    { x: Math.round(sx0), y: Math.round(sy0), dir: dirPa },
+                    {
+                        move: { sx: Math.round(sx0), sy: Math.round(sy0), tx: destX, ty: destY },
+                        moveTicks: totalTime, lifeTicks: totalTime,
+                        arco: { hMax: Math.max(0, Math.round(hMax)), ticks: totalTime }
+                    });
+                if (tempoBurst > 0) this._agendar(tempoBurst, emitir); else emitir();
+            }
         }
     }
     // Canônico PMDO (Data/SystemFX/Heal.json → HealFX do DataManager): toda cura dispara
@@ -544,58 +625,351 @@ class EffectManager {
     //        ancora "no chão" com locHeight 0)
     //     2) FiniteSprinkleEmitter(Event_Gather_Sparkle): FrameTime 8, 4 partículas, sobem
     //        ~20-35px (StartHeight 4, HeightSpeed 36), Layer 2 — na frente dos atores
-    _dispararReleaseConeCanonico(areaFx, caster, dir, skillId) {
+    // Converte a linha PA (POMD IDLE: 0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,
+    // 6=Esquerda,7=SO) para o enum Dir8 do RogueElements (Down=0,DownLeft=1,
+    // Left=2,UpLeft=3,Up=4,UpRight=5,Right=6,DownRight=7). Involucao.
+    _dirPaPmdo(dir) {
+        return (8 - ((Number(dir) | 0) & 7)) & 7;
+    }
+
+    // RogueElements.Loc.ApproximateDir8: direcao de 8 setores mais proxima do
+    // vetor (px/s), no enum PMDO.
+    _aproximarDir8Pmdo(vx, vy) {
+        if (!vx && !vy) return 2; // Left (fallback do RogueElements)
+        const idx = Math.round(Math.atan2(vy, vx) / (Math.PI / 4));
+        // 0=Right,1=DownRight,2=Down,3=DownLeft,4=Left,5=UpLeft,6=Up,7=UpRight -> enum PMDO
+        const tabela = [6, 7, 0, 1, 2, 3, 4, 5];
+        return tabela[((idx % 8) + 8) % 8];
+    }
+
+    // BaseEmitter.getOpenDirs(): setor de 45 graus ainda nao coberto, evitando
+    // vizinhos; se todos estiverem cobertos usa qualquer um; se nem isso, reseta.
+    _escolherSetor(cobertura) {
+        const abertos = [];
+        for (let j = 0; j < 8; j++) {
+            if (!cobertura[j] && !cobertura[(j + 7) & 7] && !cobertura[(j + 1) & 7]) abertos.push(j);
+        }
+        if (abertos.length) return abertos[Math.floor(Math.random() * abertos.length)];
+        for (let j = 0; j < 8; j++) if (!cobertura[j]) abertos.push(j);
+        if (abertos.length) return abertos[Math.floor(Math.random() * abertos.length)];
+        for (let j = 0; j < 8; j++) { cobertura[j] = false; abertos.push(j); }
+        return abertos[Math.floor(Math.random() * abertos.length)];
+    }
+
+    // Configuracao de animacao de um emitter de area a partir do dump
+    // (AnimsDetalhe): FrameTime/StartFrame/EndFrame/AnimDir/Alpha/AnimFlip/Cycles.
+    _animAreaCfg(areaFx, idx) {
+        const det = Array.isArray(areaFx.animsDetalhe) ? areaFx.animsDetalhe : [];
+        const lista = Array.isArray(areaFx.anims) ? areaFx.anims : [];
+        const a = det.length ? det[idx % det.length] : null;
+        const animIndex = a ? a.animIndex : (lista.length ? lista[idx % lista.length] : areaFx.animIndex);
+        if (!animIndex) return null;
+        return {
+            animIndex,
+            animType: (a && a.estatico) ? 'StaticAnim' : 'ParticleAnim',
+            frameTime: (a && a.frameTime) || areaFx.frameTime || 2,
+            alpha: (a && a.alpha != null) ? a.alpha : 255,
+            layer: (Number(areaFx.layer) || 2),
+            cycles: (a && a.cycles) || 1,
+            startFrame: (a && Number.isFinite(a.startFrame)) ? a.startFrame : -1,
+            endFrame: (a && Number.isFinite(a.endFrame)) ? a.endFrame : -1,
+            // AnimDir do dump e o enum Dir8 do RogueElements (Down=0..DownRight=7, 8=None).
+            // O recorte do motor usa o enum do projeto (0=Baixo..7=SO); a involucao
+            // 8-x converte um no outro. None (8) vira -1 para herdar a direcao do golpe.
+            animDir: (a && Number.isFinite(a.animDir) && a.animDir >= 0 && a.animDir <= 7)
+                ? ((8 - a.animDir) & 7) : -1,
+            animFlip: (a && a.animFlip) || 0,
+            frameOffset: (a && a.frameOffset) || 0,
+            totalTime: (a && Number.isFinite(a.totalTime)) ? a.totalTime : 0
+        };
+    }
+
+    // Duracao natural do anim em ticks (quando o dump deixa TotalTime=0).
+    _duracaoAnimArea(cfg) {
+        if (!cfg) return 30;
+        const g = this._geom(cfg.animIndex);
+        const frames = (g && g.frames) ? g.frames : 10;
+        return Math.max(1, frames * Math.max(1, cfg.frameTime || 2) * Math.max(1, cfg.cycles || 1));
+    }
+
+    // CircleSquareReleaseEmitter / FiniteReleaseEmitter / AttachReleaseEmitter /
+    // AttachReleaseRangeEmitter canonicos (ReleaseEmitter.cs): Bursts x
+    // ParticlesPerBurst a cada BurstTime; particulas nascem ate StartDistance px
+    // do centro e seguem com velocidade radial Speed (px/s) por TotalTime.
+    // O angulo segue o AreaLimit da hitbox (Cone/Cross/Sides/Full).
+    // `trajeto` (opcional) = { src, dst, ticks } para os Attach* acompanharem o voo.
+    _dispararReleaseCanonico(areaFx, centro, dir, skillId, trajeto) {
         if (!areaFx) return;
         const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
         const FPS = 60; // MAX_FPS do RogueEssence
-        const ox = (caster && Number.isFinite(caster.pixelX)) ? caster.pixelX + TILE / 2 : 0;
-        const oy = (caster && Number.isFinite(caster.pixelY)) ? caster.pixelY + TILE / 2 : 0;
-        const dirF = Number(dir) || 0;
-        // Converte a linha PA (POMD IDLE) para o enum Dir8 do RogueElements (PMDO canonico):
-        //   PA: 0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO
-        //   PMDO: 0=Down,1=DownLeft,2=Left,3=UpLeft,4=Up,5=UpRight,6=Right,7=DownRight
-        const pmdoDir = (8 - (dirF & 7)) & 7;
-        const angleBase = (45 * pmdoDir + 45) * Math.PI / 180; // formula canonica do cone de 90 graus a frente
-        const rangeSqm = Number((window.SKILLS_HITBOX_FULL && skillId != null && window.SKILLS_HITBOX_FULL[String(skillId)])
-            ? window.SKILLS_HITBOX_FULL[String(skillId)].range : (areaFx.range || 2)) || 2;
-        const rangePx = rangeSqm * TILE + TILE / 2; // Hitbox.cs: MaxRadius * TileSize + TileSize / 2
-        const speed = 10 * TILE; // hitbox speed 10 (px/s calculado como Speed * TileSize)
-        const bursts = 4; // canonico (Data/Skill/ember.json): Bursts
-        const particlesPerBurst = 2; // canonico: ParticlesPerBurst
-        const burstTime = 6; // canonico: BurstTime
-        const startDistance = 4; // canonico: StartDistance (pixels)
-        const anims = Array.isArray(areaFx.anims) && areaFx.anims.length ? areaFx.anims : (areaFx.animIndex ? [areaFx.animIndex] : []);
-        if (!anims.length) return;
-        const animIndex = anims[0];
-        const frameTimes = Array.isArray(areaFx.frameTimes) ? areaFx.frameTimes : [];
-        const frameTime = Number(frameTimes[0] != null ? frameTimes[0] : 1); // canonico: FrameTime 1
-        const cfgBase = {
-            animIndex, animType: 'StaticAnim', frameTime, alpha: 255, layer: 2, cycles: 1,
-            startFrame: Number.isFinite(Number(areaFx.startFrame)) ? Number(areaFx.startFrame) : -1,
-            endFrame: Number.isFinite(Number(areaFx.endFrame)) ? Number(areaFx.endFrame) : -1,
-            animDir: Number.isFinite(Number(areaFx.animDir)) ? Number(areaFx.animDir) : -1,
-            animFlip: Number(areaFx.animFlip) || 0,
-            frameOffset: Number(areaFx.frameOffset) || 0
-        };
-        for (let b = 0; b < bursts; b++) {
-            const burstDelay = b * burstTime;
-            for (let i = 0; i < particlesPerBurst; i++) {
-                const angle = angleBase + Math.random() * (Math.PI / 2); // angle' * /4 -> cone de 90 graus
-                const dist = Math.floor(Math.random() * (startDistance + 1));
-                const sx = ox + Math.cos(angle) * dist;
-                const sy = oy + Math.sin(angle) * dist;
+        const ox = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
+        const oy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const dirPa = (Number(dir) || 0) & 7;
+        const pmdoDir = this._dirPaPmdo(dirPa);
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null)
+            ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const rangeSqm = Number((full && full.range != null) ? full.range : (areaFx.range || 2)) || 2;
+        // CircleSquareReleaseEmitter NAO tem Speed proprio: o canônico usa o Speed do hitbox
+        // (SetupEmit recebe Speed * TileSize, px/s). Finite/AttachRelease* trazem Speed no JSON.
+        const speedTiles = Number((full && full.speed != null) ? full.speed : (areaFx.speed || 10)) || 10;
+        const speedEmitter = Number(areaFx.emitterSpeed) || 0;
+        const speed = speedEmitter > 0 ? speedEmitter : Math.max(1, speedTiles * TILE);
+        const anims = Array.isArray(areaFx.anims) ? areaFx.anims : [];
+        if (!anims.length && !areaFx.animIndex) return;
+        const nAnims = anims.length || 1;
+        const tipo = areaFx.emitterType || '';
+        const attach = /^Attach/.test(tipo);
+        // AttachReleaseRangeEmitter: Range proprio em pixels (campo Range do emitter).
+        const rangePx = (tipo === 'AttachReleaseRangeEmitter' || tipo === 'FiniteReleaseRangeEmitter')
+            ? (Math.max(0, Number(areaFx.emitterRange) || 0) || (rangeSqm * TILE + TILE / 2))
+            : (rangeSqm * TILE + TILE / 2);
+        const ppb = Math.max(1, Number(areaFx.particlesPerBurst) || 1);
+        const burstTime = Math.max(1, Number(areaFx.burstTime) || 1);
+        const startDistance = Math.max(0, Number(areaFx.startDistance) || 0);
+        const cobertura = new Array(8).fill(false);
+        // Attach*: acompanha o trajeto do projetil/dash; Finite/Circle: estatico no centro.
+        const tSrc = trajeto && trajeto.src ? trajeto.src : null;
+        const tDst = trajeto && trajeto.dst ? trajeto.dst : null;
+        const tTicks = Math.max(1, Number(trajeto && trajeto.ticks) || 1);
+        const totalBursts = attach
+            ? Math.max(1, Math.floor(tTicks / burstTime) + 1)
+            : Math.max(1, Number(areaFx.bursts) || 1);
+        for (let b = 0; b < totalBursts; b++) {
+            const tempoBurst = b * burstTime;
+            const frac = attach ? Math.min(1, tempoBurst / tTicks) : 0;
+            const naTrilha = attach && tSrc && tDst;
+            const px0 = naTrilha ? (tSrc.x + (tDst.x - tSrc.x) * frac) : ox;
+            const py0 = naTrilha ? (tSrc.y + (tDst.y - tSrc.y) * frac) : oy;
+            for (let i = 0; i < ppb; i++) {
+                const setor = this._escolherSetor(cobertura);
+                cobertura[setor] = true;
+                let angle = (setor + Math.random()) * Math.PI / 4;
+                let dist = Math.floor(Math.random() * (startDistance + 1));
+                let sx = px0 + Math.round(Math.cos(angle) * dist);
+                let sy = py0 + Math.round(Math.sin(angle) * dist);
+                if (areaLimit === 1) {
+                    // Cone: 90 graus a frente, centralizado em 45*Dir+90 (Dir do PMDO)
+                    angle = (45 * pmdoDir + 45) * Math.PI / 180 + angle / 4;
+                } else if (areaLimit === 2) {
+                    // Cross: desloca no raio e depois usa angulos multiplos de 90 graus
+                    dist -= TILE / 2;
+                    const diffDist = Math.floor(Math.random() * (TILE / 2 + 1));
+                    sx += Math.round(Math.cos(angle) * diffDist);
+                    sy += Math.round(Math.sin(angle) * diffDist);
+                    angle = Math.floor(Math.random() * 4) * 90 * Math.PI / 180;
+                } else if (areaLimit === 3) {
+                    // Sides: perpendicular ao olhar (135 nas diagonais, 90 nas cardinais)
+                    const diagonal = (pmdoDir & 1) === 1;
+                    const delta = diagonal ? 135 : 90;
+                    const sinal = Math.random() < 0.5 ? 1 : -1;
+                    angle = (45 * pmdoDir + 90 + sinal * delta) * Math.PI / 180;
+                }
                 const vx = Math.cos(angle) * speed;
                 const vy = Math.sin(angle) * speed;
-                const totalTime = Math.max(1, Math.floor((rangePx - dist) * FPS / speed)); // canonico
-                const tx = Math.round(sx + vx * (totalTime / FPS));
-                const ty = Math.round(sy + vy * (totalTime / FPS));
-                this._dispararEmitter(
-                    cfgBase,
-                    { x: Math.round(sx), y: Math.round(sy), dir: pmdoDir },
-                    { move: { sx: Math.round(sx), sy: Math.round(sy), tx, ty }, moveTicks: totalTime, delay: burstDelay, lifeTicks: totalTime }
-                );
+                const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+                if (!cfg) continue;
+                let totalTime;
+                if (tipo === 'FiniteReleaseEmitter') {
+                    // TotalTime do dump (0 = ate o anim acabar)
+                    const tt = Number((cfg && cfg.totalTime) || 0);
+                    totalTime = tt > 0 ? tt : this._duracaoAnimArea(cfg);
+                } else {
+                    totalTime = Math.max(1, Math.round((rangePx - dist) * FPS / speed));
+                }
+                const dirPmdo = this._aproximarDir8Pmdo(vx, vy);
+                cfg.animType = 'ParticleAnim';
+                cfg.animDir = this._dirPaPmdo(dirPmdo); // particula olha na direcao da velocidade
+                const destX = Math.round(sx + vx * (totalTime / FPS));
+                const destY = Math.round(sy + vy * (totalTime / FPS));
+                const mover = { sx: Math.round(sx), sy: Math.round(sy), tx: destX, ty: destY };
+                const emitir = () => this._dispararEmitter(cfg,
+                    { x: Math.round(sx), y: Math.round(sy), dir: dirPa },
+                    { move: mover, moveTicks: Math.max(1, totalTime), lifeTicks: Math.max(1, totalTime) });
+                if (tempoBurst > 0) this._agendar(tempoBurst, emitir); else emitir();
             }
         }
+    }
+
+    // StaticAreaEmitter / FiniteAreaEmitter / AttachAreaEmitter / SqueezedAreaEmitter
+    // canonicos (AreaEmitter.cs): particulas ESTATICAS (CreateStatic) dentro de um
+    // raio em pixels, sem velocidade propria (exceto Squeezed, que tem SpeedDiff).
+    _dispararAreaEmitterSimples(areaFx, centro, dir, skillId, trajeto) {
+        if (!areaFx) return;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const ox = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
+        const oy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const dirPa = (Number(dir) || 0) & 7;
+        const tipo = areaFx.emitterType || '';
+        const anims = Array.isArray(areaFx.anims) ? areaFx.anims : [];
+        if (!anims.length && !areaFx.animIndex) return;
+        const nAnims = anims.length || 1;
+        const cobertura = new Array(8).fill(false);
+        const emitirEm = (cfg, x, y, extra) => {
+            if (!cfg) return;
+            cfg.animType = 'StaticAnim';
+            this._dispararEmitter(cfg, { x: Math.round(x), y: Math.round(y), dir: dirPa }, extra || undefined);
+        };
+
+        if (tipo === 'FiniteAreaEmitter') {
+            // AreaEmitter.cs FiniteAreaEmitter: raio cresce de 0 ate Range (px) na
+            // velocidade Speed (px/s); TotalParticles distribuidos por area.
+            const rangePx = Math.max(1, Number(areaFx.emitterRange) || 0) || (TILE * Math.max(1, Number(areaFx.range) || 1));
+            const speedEmitterFin = Number(areaFx.emitterSpeed) || 0;
+            const speed = speedEmitterFin > 0 ? speedEmitterFin : Math.max(1, 10 * TILE);
+            const totalParticles = Math.max(1, Number(areaFx.totalParticles) || 0) || Math.round(Math.PI * rangePx * rangePx / TILE / TILE);
+            for (let n = 0; n < totalParticles; n++) {
+                const frac = (n + 1) / totalParticles;
+                const raio = Math.sqrt(frac) * rangePx;
+                const tick = Math.max(0, Math.floor(raio * 60 / speed));
+                const ang = Math.random() * Math.PI * 2;
+                const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+                if (!cfg) continue;
+                const x = ox + Math.cos(ang) * raio;
+                const y = oy + Math.sin(ang) * raio;
+                const vida = this._duracaoAnimArea(cfg);
+                const emitir = () => emitirEm(cfg, x, y, { lifeTicks: vida, move: { sx: Math.round(x), sy: Math.round(y), tx: Math.round(x), ty: Math.round(y) }, moveTicks: vida });
+                if (tick > 0) this._agendar(tick, emitir); else emitir();
+            }
+            return;
+        }
+
+        if (tipo === 'SqueezedAreaEmitter') {
+            // SqueezedAreaEmitter: anel achatado (Y dividido por 3), com SpeedDiff
+            // horizontal e HeightSpeed vertical (ParticleAnim).
+            const rangePx = Math.max(1, Number(areaFx.emitterRange) || 0) || TILE;
+            const bursts = Math.max(1, Number(areaFx.bursts) || 1);
+            const ppb = Math.max(1, Number(areaFx.particlesPerBurst) || 1);
+            const burstTime = Math.max(1, Number(areaFx.burstTime) || 1);
+            const speedDiff = Number(areaFx.speedDiff) || 0;
+            const heightSpeed = Number(areaFx.heightSpeed) || 0;
+            const startHeight = Number(areaFx.startHeight) || 0;
+            const heightDiff = Number(areaFx.heightDiff) || 0;
+            for (let b = 0; b < bursts; b++) {
+                for (let i = 0; i < ppb; i++) {
+                    const setor = this._escolherSetor(cobertura);
+                    cobertura[setor] = true;
+                    const ang = (setor + Math.random()) * Math.PI / 4;
+                    const x = ox + Math.round(Math.cos(ang) * rangePx);
+                    const yBase = oy + Math.round(Math.sin(ang) * rangePx / 3);
+                    const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+                    if (!cfg) continue;
+                    const vida = this._duracaoAnimArea(cfg);
+                    const vidaSeg = vida / 60;
+                    const diff = (Math.random() * 2 - 1) * speedDiff;
+                    const altura = startHeight + (Math.random() * 2 - 1) * heightDiff;
+                    const y0 = yBase - altura;
+                    const tx = x + diff * vidaSeg;
+                    const ty = y0 - heightSpeed * vidaSeg;
+                    const tick = b * burstTime;
+                    const emitir = () => emitirEm(cfg, x, y0, { lifeTicks: vida, move: { sx: Math.round(x), sy: Math.round(y0), tx: Math.round(tx), ty: Math.round(ty) }, moveTicks: vida });
+                    if (tick > 0) this._agendar(tick, emitir); else emitir();
+                }
+            }
+            return;
+        }
+
+        // StaticAreaEmitter / AttachAreaEmitter: Bursts x ParticlesPerBurst a cada
+        // BurstTime. Static usa o raio fixo (Range px); Attach usa distancia
+        // aleatoria ate Range px e AddHeight, acompanhando o trajeto se houver.
+        const rangePx = Math.max(0, Number(areaFx.emitterRange) || 0);
+        const ppb = Math.max(1, Number(areaFx.particlesPerBurst) || 1);
+        const burstTime = Math.max(1, Number(areaFx.burstTime) || 1);
+        const addHeight = Number(areaFx.addHeight) || 0;
+        const attach = (tipo === 'AttachAreaEmitter');
+        const tSrc = trajeto && trajeto.src ? trajeto.src : null;
+        const tDst = trajeto && trajeto.dst ? trajeto.dst : null;
+        const tTicks = Math.max(1, Number(trajeto && trajeto.ticks) || 1);
+        const totalBursts = attach
+            ? Math.max(1, Math.floor(tTicks / burstTime) + 1)
+            : Math.max(1, Number(areaFx.bursts) || 1);
+        for (let b = 0; b < totalBursts; b++) {
+            const tempoBurst = b * burstTime;
+            const frac = attach ? Math.min(1, tempoBurst / tTicks) : 0;
+            const naTrilha = attach && tSrc && tDst;
+            const px0 = naTrilha ? (tSrc.x + (tDst.x - tSrc.x) * frac) : ox;
+            const py0 = naTrilha ? (tSrc.y + (tDst.y - tSrc.y) * frac) : oy;
+            for (let i = 0; i < ppb; i++) {
+                const setor = this._escolherSetor(cobertura);
+                cobertura[setor] = true;
+                const ang = (setor + Math.random()) * Math.PI / 4;
+                const dist = attach ? Math.floor(Math.random() * (rangePx + 1)) : rangePx;
+                const x = px0 + Math.round(Math.cos(ang) * dist);
+                const y = py0 + Math.round(Math.sin(ang) * dist) - addHeight;
+                const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
+                if (!cfg) continue;
+                const vida = this._duracaoAnimArea(cfg);
+                const emitir = () => emitirEm(cfg, x, y, { lifeTicks: vida });
+                if (tempoBurst > 0) this._agendar(tempoBurst, emitir); else emitir();
+            }
+        }
+    }
+
+    // Dispatcher canonico do HitboxAction.Emitter (area):
+    //   CircleSquareArea/Sprinkle/Fountain -> anel crescente no hitbox
+    //   CircleSquareRelease                 -> particulas lancadas do centro
+    //   Static/Finite/Attach/SqueezedArea   -> particulas estaticas na area
+    //   FiniteRelease/AttachRelease*        -> particulas lancadas do centro/objeto
+    // MultiCircleSquareEmitter agrega sub-emitters com a mesma area.
+    _dispararAreaFx(areaFx, centro, dir, skillId, trajeto) {
+        if (!areaFx) return;
+        const tipo = areaFx.emitterType || '';
+        if (tipo === 'MultiCircleSquareEmitter') {
+            for (const sub of (areaFx.emitters || [])) {
+                const filho = Object.assign({}, areaFx, sub, { hitArea: areaFx.hitArea, range: areaFx.range });
+                this._dispararAreaFx(filho, centro, dir, skillId, trajeto);
+            }
+            return;
+        }
+        if (tipo === 'CircleSquareReleaseEmitter' ||
+            tipo === 'FiniteReleaseEmitter' ||
+            tipo === 'FiniteReleaseRangeEmitter' ||
+            tipo === 'AttachReleaseEmitter' ||
+            tipo === 'AttachReleaseRangeEmitter') {
+            return this._dispararReleaseCanonico(areaFx, centro, dir, skillId, trajeto);
+        }
+        if (tipo === 'StaticAreaEmitter' ||
+            tipo === 'FiniteAreaEmitter' ||
+            tipo === 'AttachAreaEmitter' ||
+            tipo === 'SqueezedAreaEmitter') {
+            return this._dispararAreaEmitterSimples(areaFx, centro, dir, skillId, trajeto);
+        }
+        if (tipo === 'CircleSquareFountainEmitter') {
+            return this._dispararFountain(areaFx, centro, dir, skillId);
+        }
+        // CircleSquareAreaEmitter / Sprinkle / AfterImage e desconhecidos
+        return this._dispararCircleSquareEmitter(areaFx, centro, dir, skillId);
+    }
+
+    // Centro canonico do HitboxAction.Emitter (CharAction.cs: ReleaseHitboxes):
+    //   AreaAction   -> groundZero = User.CharLoc + HitOffset (HitOffset = 0 no dump)
+    //   AttackAction -> StaticHitbox criado em User.CharLoc + HitOffset
+    //   OffsetAction -> GetLanding = User.CharLoc + dir * Range (para antes de parede)
+    //   SelfAction   -> SelfHitbox centrado no usuario
+    // Projeteis/dashes usam o trajeto (Attach*), entao o centro so serve de fallback.
+    _centroAreaCanonico(areaFx, atacante, dir, skillId) {
+        if (!atacante || !Number.isFinite(atacante.pixelX)) return atacante || null;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const tipo = String((areaFx && areaFx.hitboxType) || '');
+        if (tipo !== 'OffsetAction') return atacante;
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null)
+            ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
+        const range = Math.max(0, Number((full && full.range != null) ? full.range : (areaFx && areaFx.range)) || 0);
+        const dirPa = (Number(dir) | 0) & 7;
+        const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dirPa) : { dx: 0, dy: 0 };
+        let gx = Number.isFinite(atacante.gridX) ? atacante.gridX : 0;
+        let gy = Number.isFinite(atacante.gridY) ? atacante.gridY : 0;
+        const isChao = (x, y) => (typeof window !== 'undefined' && window.dungeon && typeof window.dungeon.isChao === 'function') ? !!window.dungeon.isChao(x, y) : true;
+        for (let passo = 0; passo < range; passo++) {
+            const nx = gx + v.dx, ny = gy + v.dy;
+            if (!isChao(nx, ny)) break;
+            gx = nx; gy = ny;
+        }
+        return {
+            ...atacante,
+            pixelX: (Number.isFinite(atacante.pixelX) ? atacante.pixelX : 0) + (gx - (Number.isFinite(atacante.gridX) ? atacante.gridX : gx)) * TILE,
+            pixelY: (Number.isFinite(atacante.pixelY) ? atacante.pixelY : 0) + (gy - (Number.isFinite(atacante.gridY) ? atacante.gridY : gy)) * TILE
+        };
     }
 
     playHealFx(entidade) {
@@ -693,6 +1067,42 @@ class EffectManager {
             t += delay;
         }
         return t;
+    }
+
+    // Fase 3 canonica (ProjectileAction.RayCount + Boomerang):
+    //   rays: 0=One, 1=Three, 2=FourCross, 3=Five, 4=Eight (direcoesDosRaios em attackArea.js).
+    //   Cada raio nasce no caster e viaja a MESMA distancia do stream base, na sua direcao.
+    //   boomerang (so Bonemerang 155 no dump): ida src->dst e volta dst->src.
+    // Sem ficha/hitbox (legado), cai no stream unico de sempre.
+    _dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill) {
+        if (!skill || !skill.stream) return;
+        const ficha = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && idSkill != null)
+            ? window.SKILLS_HITBOX_FULL[String(idSkill)] : null;
+        const rays = ficha ? (Number(ficha.rays) || 0) : 0;
+        const boomerang = !!(ficha && ficha.boomerang);
+        const dir0 = (srcPos && srcPos.dir != null) ? (srcPos.dir | 0) : 2;
+        const dist = Math.sqrt(Math.pow(dstPos.x - srcPos.x, 2) + Math.pow(dstPos.y - srcPos.y, 2));
+        const travelTicks = Math.max(10, Math.floor(dist / 4));
+        const dirs = (typeof window !== 'undefined' && typeof window.direcoesDosRaios === 'function')
+            ? window.direcoesDosRaios(dir0, rays) : [dir0];
+        const vetor = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function')
+            ? window.vetorDoOlhar : null;
+        for (const d of dirs) {
+            let destino = dstPos;
+            if (d !== dir0 && vetor) {
+                const v = vetor(d);
+                destino = { x: Math.round(srcPos.x + (Number(v.dx) || 0) * dist), y: Math.round(srcPos.y + (Number(v.dy) || 0) * dist), dir: d };
+            }
+            this._dispararStream(skill.stream, { x: srcPos.x, y: srcPos.y, dir: d }, destino);
+            if (boomerang) {
+                // Volta: mesma linha no sentido oposto, com a direcao do sprite invertida.
+                const dirVolta = (d + 4) & 7;
+                this._agendar(travelTicks, () => this._dispararStream(
+                    skill.stream,
+                    { x: destino.x, y: destino.y, dir: dirVolta },
+                    { x: srcPos.x, y: srcPos.y, dir: dirVolta }));
+            }
+        }
     }
 
     _dispararStream(stream, src, dst) {        const shots = this._criarStream(src.x, src.y, dst.x, dst.y, stream);
@@ -940,7 +1350,7 @@ class EffectManager {
             // Rajada isolada (strike de skill de projétil): toca só o stream e o
             // som do disparo, sem repetir PreActions/pose-FX/explosão a cada golpe.
             if (opcoes.somenteStream) {
-                if (skill.stream && !opcoes.pularStream) this._dispararStream(skill.stream, srcPos, dstPos);
+                if (skill.stream && !opcoes.pularStream) this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill);
                 if (skill.actionFx && skill.actionFx.sound) this._agendar(0, () => this._tocarSfx(skill.actionFx.sound));
                 return;
             }
@@ -967,7 +1377,7 @@ class EffectManager {
             if (skill.actionFx) {
                 // ScreenMovement canonico (ex.: Earthquake): a tela treme durante a propria acao, nao so na explosao.
                 if (skill.actionFx.screenMovement) {
-                    this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0);
+                    this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0, Number(skill.actionFx.screenMovement.minShake) || 0);
                 }
                 if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(introTicks + (skill.actionFx.delay || 0), () => this._tocarSfx(skill.actionFx.sound));
                 if (Array.isArray(skill.actionFx.emitters) && skill.actionFx.emitters.length) {
@@ -989,44 +1399,35 @@ class EffectManager {
             }
 
             // 2. Stream (projétil/tiro) — começa ao fim do OnIntro
-            if (skill.stream && !opcoes.pularStream) this._agendar(introTicks, () => this._dispararStream(skill.stream, srcPos, dstPos));
+            if (skill.stream && !opcoes.pularStream) this._agendar(introTicks, () => this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill));
 
-            // 2.5 AreaFX canônica da ação (CircleSquareAreaEmitter no hitbox) - preferir dados do emitter
-            // PMDO canonico: o HitboxAction.Emitter (e o fallback dele) so dispara no ActionPassed
-            // da pose de golpe do atacante (Character.PerformBattleAction: WaitUntil(ActionPassed)).
+            // 2.5 AreaFX canônica da ação (HitboxAction.Emitter) - dados normalizados
+            // de SKILLS_AREA_FX (tools/export_area_fx.js), que cobre TODAS as familias
+            // de emitter de area do dump; `skill.actionAreaFx` (pipeline antigo) e fallback.
+            // PMDO canonico: o HitboxAction.Emitter so dispara no ActionPassed da pose de
+            // golpe do atacante (Character.PerformBattleAction: WaitUntil(ActionPassed)).
             // Vale tambem para pose de suporte/status com loop: actionTimeTicks sempre avanca.
             const aPass = atacante && atacante.currentAction;
             const ehPose = aPass && Number(aPass.hitTimeTicks) > 0;
             const ticksAtePassedArea = ehPose
                 ? Math.max(0, Number(aPass.hitTimeTicks || 0) - Number(aPass.actionTimeTicks || 0))
                 : 0;
-            if (skill.actionAreaFx && Array.isArray(skill.actionAreaFx.anims) && skill.actionAreaFx.anims.length) {
-                this._agendar(introTicks + ticksAtePassedArea, () => this._dispararSprinkleArea(skill.actionAreaFx, alvo || atacante, dir, idSkill));
-            } else {
-                const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
-                    ? window.SKILLS_AREA_FX[String(idSkill)] : null;
-                if (areaFx) {
-                    // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
-                    // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
-                    // PMDO canonico: o FX de area so sai no ActionPassed da pose de golpe do atacante
-                    // (Character.PerformBattleAction: WaitUntil(ActionPassed) -> ReleaseHitboxes).
-                    // Vale tambem para pose de suporte com loop (status): actionTimeTicks avanca sempre;
-                    // o FX acompanha o frame de contato da pose que estiver em curso.
-                    const a = atacante && atacante.currentAction;
-                    const ehPose = a && Number(a.hitTimeTicks) > 0;
-                    const ticksAtePassed = ehPose
-                        ? Math.max(0, Number(a.hitTimeTicks || 0) - Number(a.actionTimeTicks || 0))
-                        : 0;
-                    if (Number(idSkill) === 52) {
-                        // Ember (52): CircleSquareReleaseEmitter canonico (Bursts=4 x 2 particulas, BurstTime=6,
-                        // cone de 90 graus a frente, vida curta) - implementacao isolada para o teste do dono do jogo.
-                        this._agendar(introTicks + ticksAtePassed, () => this._dispararReleaseConeCanonico(areaFx, atacante, dir, idSkill));
-                    } else {
-                        // Fallback SKILLS_AREA_FX: centro = SQM do caster. O _dispararSprinkleArea
-                        // calcula internamente os tiles A FRENTE (vOlhar * (dy+1)) e o arco da frente para o tile.
-                        this._agendar(introTicks + ticksAtePassed, () => this._dispararSprinkleArea(areaFx, atacante, dir, idSkill));
-                    }
-                }
+            const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
+                ? window.SKILLS_AREA_FX[String(idSkill)] : null;
+            const areaFxEfetivo = areaFx || skill.actionAreaFx || null;
+            if (areaFxEfetivo) {
+                // Attach/AttachRelease acompanham o projetil/dash: trajeto src->dst e ticks de voo.
+                const trajeto = {
+                    src: { x: srcPos.x, y: srcPos.y },
+                    dst: { x: dstPos.x, y: dstPos.y },
+                    ticks: this.ticksDeVooProjetil(atacante, alvo)
+                };
+                // Centro canonico do HitboxAction.Emitter (CharAction.cs):
+                //   AreaAction   -> groundZero = User.CharLoc + HitOffset (HitOffset = 0 no dump)
+                //   AttackAction -> StaticHitbox em User.CharLoc + HitOffset
+                //   OffsetAction -> GetLanding: User.CharLoc + dir * Range
+                const centroArea = this._centroAreaCanonico(areaFxEfetivo, atacante, dir, idSkill);
+                this._agendar(introTicks + ticksAtePassedArea, () => this._dispararAreaFx(areaFxEfetivo, centroArea, dir, idSkill, trajeto));
             }
 
             // 3. Explosion - IntroFX, area, emitters e beams.
@@ -1054,27 +1455,41 @@ class EffectManager {
     }
 
     // Núcleo interno de execução da explosão. Pode ser chamado pelo playSkillVfx
-    // Aciona tremida de tela (ScreenMovement do ExplodeFX)
-    acionarShake(intensidade, duracaoTicks) {
-        const inten = Math.max(0, Number(intensidade) || 0);
+    // ScreenMover.cs canonico (RogueEssence/Content/Animation/ScreenMover.cs):
+    //   divShake = MinShake + MaxShake * (t / ShakeTime)
+    // ou seja, a intensidade PARTE de MinShake e cresce ate MinShake+MaxShake ao
+    // longo da duracao. `intensidade` aqui e o MaxShake do dump.
+    acionarShake(intensidade, duracaoTicks, intensidadeMinima) {
+        const max = Math.max(0, Number(intensidade) || 0);
         const dur = Math.max(1, Number(duracaoTicks) || 0);
-        if (inten <= 0) return;
-        // Baseado em relógio: a duração é exatamente (ticks a 60fps) no relógio,
-        // independente da velocidade com que o loop de atualização roda.
-        this._shake = { intensidade: inten, terminarEm: Date.now() + Math.floor(dur * (1000 / 60)) };
+        if (max <= 0) return;
+        const min = Math.max(0, Math.min(max, Number(intensidadeMinima) || 0));
+        // Baseado em relogio: a duracao e exatamente (ticks a 60fps) no relogio,
+        // independente da velocidade com que o loop de atualizacao roda.
+        const agora = Date.now();
+        this._shake = {
+            min,
+            max,
+            inicio: agora,
+            terminarEm: agora + Math.floor(dur * (1000 / 60))
+        };
     }
     // Chamado pelo game loop: retorna o deslocamento escalonado deste tick (null se inativo)
     obterShake() {
-        if (!this._shake) return null;
-        if (Date.now() >= this._shake.terminarEm) { this._shake = null; return null; }
-        return { intensidade: this._shake.intensidade };
+        const s = this._shake;
+        if (!s) return null;
+        const agora = Date.now();
+        if (agora >= s.terminarEm) { this._shake = null; return null; }
+        const total = Math.max(1, s.terminarEm - s.inicio);
+        const t = Math.min(1, Math.max(0, (agora - s.inicio) / total));
+        return { intensidade: s.min + s.max * t };
     }
     // (habilidades não-Throw) ou pelo playSkillExplosao (ThrowAction, via onLanding).
     _dispararExplosaoSkill(explosion, positions, alvo, atacante, dir) {
         if (!explosion) return;
         // ScreenMovement canônico: a tela treme (ex.: Gigaton Hammer, Crush Grip, Superpower)
         if (explosion.screenMovement) {
-            this.acionarShake(Number(explosion.screenMovement.maxShake) || 0, Number(explosion.screenMovement.maxShakeTime) || 0);
+            this.acionarShake(Number(explosion.screenMovement.maxShake) || 0, Number(explosion.screenMovement.maxShakeTime) || 0, Number(explosion.screenMovement.minShake) || 0);
         }
         if (explosion.sound) {
             this._agendar(0, () => this._tocarSfx(explosion.sound));
@@ -1101,7 +1516,7 @@ class EffectManager {
             // Centro da explosao = ponto de impacto (dstPos): sem alvo, toca no SQM a frente
             // na direcao de olhar, nao no caster - canonico PMDO (o golpe cai na direcao).
             const centroArea = alvo || { pixelX: positions.dstPos.x - 12, pixelY: positions.dstPos.y - 12 };
-            this._dispararSprinkleArea(explosion.areaFx, centroArea, dir);
+            this._dispararAreaFx(explosion.areaFx, centroArea, dir, null);
         }
         const dst = { srcPos: positions.dstPos, dstPos: positions.dstPos, atacante };
         const exDelay = Math.max(0, Number(explosion.emittersDelay) || 0);
@@ -1393,6 +1808,11 @@ class EffectManager {
                     const tt = fx.moveTick / fx.moveTicks;
                     fx.x = Math.round(fx.move.sx + (fx.move.tx - fx.move.sx) * tt);
                     fx.y = Math.round(fx.move.sy + (fx.move.ty - fx.move.sy) * tt);
+                    // Arco parabolico (FountainEmitter canonico): soma a altura do voo.
+                    if (fx.arco) {
+                        const subida = Math.round(4 * (fx.arco.hMax || 0) * tt * (1 - tt));
+                        fx.y -= subida;
+                    }
                     if (fx.moveTick >= fx.moveTicks) { /* chegou ao destino */ }
                 }
                 // Vida exata (PMDO CreateParticle totalTime): a particula morre no fim do totalTime,
