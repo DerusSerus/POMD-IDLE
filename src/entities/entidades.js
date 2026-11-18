@@ -800,6 +800,11 @@ class Personagem {
                     } catch (_) {}
 
                 }
+                 // EffectTile.LandedOnTile -> TriggerUnderfootEvent -> QueueTrap:
+                 // ao chegar no SQM, ativa a armadilha antes de processar a escada.
+                 if (typeof window !== 'undefined' && window.trapEngine && typeof window.trapEngine.pisar === 'function') {
+                     try { window.trapEngine.pisar(this, this.gridX, this.gridY); } catch (erro) { console.error('[TRAP] falha ao ativar:', erro); }
+                 }
                  // StairsDown: ao pisar na escada, abre o menu PROCEDER / SAIR
                  if (typeof window !== 'undefined' && this === window.player) {
                      try {

@@ -18,6 +18,27 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Armadilhas de dungeon (EffectTile canonico)
+- Fonte canonica: `third_party/PMDOSetup/PMDO/Data/Tile/trap_poison.json`, `trap_spikes.json`, `trap_trip.json`, `trap_explosion.json`, `tile_wonder.json`; cadeia `EffectTile.LandedOnTile` -> `TriggerUnderfootEvent` -> `QueueTrap` -> `ActivateTraps` -> `InvokeTrapEvent` (`SingleCharEvent.cs`) e `RemoveTrapEvent` na explosao
+- `src/world/trapEngine.js` (novo): geracao de 4 a 6 armadilhas comuns + 1 Tile Maravilhoso por andar; evita escada, sala e spawn do lider, itens do chao, tiles com armadilha e atores; armadilha oculta nao aparece no mapa nem no minimapa
+- Efeitos transpostos: veneno em raio 1 (`StatusBattleEvent` poison), espinhos com `max(1, MaxHP/8)` e remocao por `OneTime`, tropeco derrubando item + pose `Hurt`, explosao com `max(1, HP/2)` e `RemoveTrapEvent` no raio 2, Tile Maravilhoso zerando estagios de atributo
+- Revelacao inicial fiel ao dado: `trap_trip` e `tile_wonder` nascem revelados; os demais so aparecem quando ativados
+- `src/world/dungeon.js`: infraestrutura `armadilhas` e `obterArmadilha`/`definirArmadilha`/`revelarArmadilha`/`removerArmadilha`
+- `entidades.js`: ao concluir o passo, dispara `trapEngine.pisar` no SQM destino
+- `battleEventHandlers.js`: `SetTrapEvent`, `RemoveTrapEvent` e `RevealTrapEvent` ressincronizam `window.listaArmadilhas`
+- `minimap.js` e `jogo.html`: desenho de armadilhas reveladas sob os personagens; minimapa mostra apenas o que foi revelado em tiles ja percorridos
+- Cache-bust em `jogo.html`: `trapEngine.js` (`traps_render`), `minimap.js`, `battleEventHandlers.js`, `entidades.js`, `turnos.js`, `pokemonai.js` e `dev.js` (`traps_aliado`)
+- Validacao: `harness_traps.cjs` 20/20 (geracao, revelacao, raios, dano, remocao, reentrada) e harnesses existentes sem regressao
+
+### Implementado (2026-11-18) - Aliado seguidor com a tatica canonica stick_together
+- Fonte canonica: `third_party/PMDOSetup/PMDO/Data/AI/stick_together.json`, `PreparePlan.cs` (`PrepareWithLeaderPlan`), `FollowLeaderPlan.cs`, `Map.cs` e `RecruitmentBattleEvent.cs`
+- `pokemonai.js`: `PrepareWithLeaderPlan` (segue o lider a 1 SQM e, sem passo, ataca inimigo alcancavel), `AITactic.STICK_TOGETHER` com a ordem de planos do JSON e `processarIAAliado` reaproveitando a mesma execucao de acao dos NPCs
+- `turnos.js`: turno de faccao FRIEND (`listaAliados`) passa a usar `processarIAAliado`; ataque do aliado sai pela rotina comum de combate
+- `dev.js`: `DevSandbox.adicionarAliado` remove o Pokemon de `listaInimigos`, insere em `listaAliados`, marca `ehInimigo = false`/`ehAliado = true` e aplica a tatica depois do spawn
+- `jogo.html`: um parceiro entra na equipe no B1F da jornada (uma vez por jornada, nao volta se cair) e todos os aliados sao reposicionados junto com o lider ao descer de andar, antes do povoamento
+- Cache-bust em `jogo.html`: `pokemonai.js`, `turnos.js` e `dev.js` (`traps_aliado`)
+- Validacao: `harness_aliado.cjs` 12/12 (tatica resolvida, seguimento, nao atacar o lider e classificacao de faccao)
+
 ### Corrigido (2026-11-18) - Walk completa o ciclo da folha apos chegar ao SQM
 - Fonte canonica: `CharAnimation.cs` (`CharAnimWalk.ActionDone` termina quando `ActionTime >= FINISH_TIME * MidLocs.Count / SpeedMult`, mas `WantsToEnd` exige tambem `ActionTime >= AnimTotalTime`), `CharAction.cs` (`WantsToEnd`) e `Character.cs` (`Update` troca para `CharAnimIdle` somente quando `WantsToEnd`)
 - Antes, chegar ao SQM chamava `definirAnimacao('Idle')` direto em `_atualizarMovimento`, cortando o ciclo no meio. Agora a troca so acontece em `_avancarAnimacao` quando o tempo da pose fecha (`actionTimeTicks >= totalTimeTicks`)

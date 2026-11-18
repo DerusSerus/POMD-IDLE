@@ -443,11 +443,11 @@ class FindItemPlan {
 
  executar(ator, alvo, ai) {
   if (!window.dungeon) return null;
-  // DontWantItem canÙnico: se o NPC j· tem item equipado, n„o coleta outro
+  // DontWantItem canÔøΩnico: se o NPC jÔøΩ tem item equipado, nÔøΩo coleta outro
   if (ator && ator.equipadoItem) return null;
   const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
   if (itens.length === 0) return null;
-  // Item mais prÛximo (Chebyshev)
+  // Item mais prÔøΩximo (Chebyshev)
   let alvoItem = null, melhor = Infinity;
   for (const it of itens) {
    if (!it) continue;
@@ -472,7 +472,7 @@ class FindItemPlan {
    }
    return null;
   }
-  // Caminha em direÁ„o ao item (reusa o BFS com alvo item-like)
+  // Caminha em direÔøΩÔøΩo ao item (reusa o BFS com alvo item-like)
   const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0);
   if (passo) {
    return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
@@ -481,7 +481,7 @@ class FindItemPlan {
  }
 }
 
-// ThiefPlan (thief.json - transcriÁao fiel de ThiefPlan.cs/AvoidPlan.cs/DumbAvoid):
+// ThiefPlan (thief.json - transcriÔøΩao fiel de ThiefPlan.cs/AvoidPlan.cs/DumbAvoid):
 // o ladrao segura um item e FOGE somando a distancia^2 a todos os inimigos vistos;
 // escolhe a direcao que maximiza o total; encurralado, fica parado (AbortIfCornered).
 // Visibilidade canonica: GetSeenCharacters -> LoS Bresenham (substituicao equivalente do nosso motor).
@@ -520,6 +520,52 @@ class ThiefPlan {
 // T√É¬ÅTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)
 // =========================================================================
 
+// PrepareWithLeaderPlan.cs:54-99 (tatica padrao stick_together do PMDO):
+// segue o lider; quando nao ha para onde avancar, ataca um inimigo alcancavel
+// a partir de onde esta (SmartAttack / AttackChoice 4, fallback StandardAttack).
+class PrepareWithLeaderPlan {
+ constructor(config = {}) {
+  this.follow = new FollowLeaderPlan({ distanciaIdeal: config.distanciaIdeal ?? 1 });
+  this.attackPattern = config.attackPattern ?? 4;
+ }
+
+ executar(ator, lider, ai) {
+  if (!lider) return null;
+  const seguir = this.follow.executar(ator, lider, ai);
+  if (seguir && seguir.tipo !== "WAIT") return seguir;
+
+  const foe = this._foeMaisProximo(ator, ai);
+  if (foe && _mesmaSala(ator, foe) && _estaAlinhado(ator, foe)) {
+   const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true };
+   const escolher = (window.AIChoiceEngine && typeof window.AIChoiceEngine.escolher === 'function')
+     ? window.AIChoiceEngine.escolher.bind(window.AIChoiceEngine) : null;
+   const choice = escolher
+     ? (escolher(this.attackPattern, ator, foe, ranges, !!ator.foiAlvejado)
+        || escolher(0, ator, foe, ranges, !!ator.foiAlvejado))
+     : null;
+   if (choice) {
+    return {
+     tipo: "ATTACK",
+     alvo: foe,
+     skillId: choice.skillId,
+     direcao: { dx: foe.gridX - ator.gridX, dy: foe.gridY - ator.gridY }
+    };
+   }
+  }
+  return seguir || { tipo: "WAIT" };
+ }
+
+ _foeMaisProximo(ator, ai) {
+  let melhor = null, menor = Infinity;
+  for (const foe of (window.listaInimigos || [])) {
+   if (!foe || foe.estaMorrendo) continue;
+   const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, foe.gridX, foe.gridY);
+   if (d < menor) { menor = d; melhor = foe; }
+  }
+  return melhor;
+ }
+}
+
 class AITactic {
  constructor(id, nome, planos = []) {
  this.id = id;
@@ -547,6 +593,17 @@ AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
  new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
+]);
+
+// stick_together.json: tatica padrao do aliado da equipe (DefaultAI do PMDO).
+// Ordem canonica: PrepareWithLeaderPlan -> AttackFoesPlan -> FindItemPlan ->
+// ExplorePlan -> WaitPlan.
+AITactic.STICK_TOGETHER = new AITactic("stick_together", "Stick Together", [
+  new PrepareWithLeaderPlan({ attackPattern: 4 }),
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+  new FindItemPlan({ includeMoney: false }),
+  new ExplorePlan(),
+  new WaitPlan()
 ]);
 
 AITactic.WAIT_ONLY = new AITactic("wait_only", "Wait Only", [
@@ -640,7 +697,8 @@ AITactic.POR_ID = {
  item_finder: AITactic.ITEM_FINDER,
  thief: AITactic.THIEF,
  spam_attack: AITactic.SPAM_ATTACK,
- staged_boss: AITactic.STAGED_BOSS
+ staged_boss: AITactic.STAGED_BOSS,
+ stick_together: AITactic.STICK_TOGETHER
 };
 
 // Resolve a t√É¬°tica a partir do id usado no PMDO/zone_spawns. Desconhecida -> null
@@ -1008,9 +1066,32 @@ class PokemonAI {
  // Repouso seguro sem interrup√É¬ß√É¬£o de turnos
  }
  }
+
+ // Aliado da equipe (DefaultAI stick_together): segue o lider e, sem passo
+ // disponivel, ataca um inimigo alcancavel. Mesma API de acao do NPC.
+ processarIAAliado(aliado) {
+  if (!aliado || aliado.estaMorrendo) return;
+  const lider = window.player || this.player;
+  if (!lider || window.heroiHP <= 0) return;
+  const tatica = aliado.tatica || AITactic.STICK_TOGETHER;
+  const acao = tatica.processarTurno(aliado, lider, this);
+
+  if (acao.tipo === "ATTACK") {
+   aliado.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
+   aliado.ultimaAcaoIA = "ATTACK";
+   aliado.ultimoAlvoIA = acao.alvo || null;
+   aliado.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
+   if (acao.direcao) aliado.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
+  } else if (acao.tipo === "MOVE") {
+   if (aliado.contaVinculo || aliado.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(aliado))) return;
+   aliado.atualizarDirecaoOlhar(acao.dx, acao.dy);
+   aliado.definirDestinoGrid(acao.x, acao.y);
+  }
+ }
 }
 
 window.AttackFoesPlan = AttackFoesPlan;
+window.PrepareWithLeaderPlan = PrepareWithLeaderPlan;
 window.FollowLeaderPlan = FollowLeaderPlan;
 window.ExplorePlan = ExplorePlan;
 window.WaitPlan = WaitPlan;

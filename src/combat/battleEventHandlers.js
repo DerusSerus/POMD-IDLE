@@ -1241,7 +1241,9 @@
        }
        const id = String(pick(ev, ['TrapID', 'TrapId', 'Trap'], '') || '');
        if (!id) return { ok: false, motivo: 'sem_id' };
-       return { ok: mapa.definirArmadilha(t.x, t.y, id), tile: t, armadilha: id };
+       const ok = mapa.definirArmadilha(t.x, t.y, id);
+        window.trapEngine?.sincronizarLista?.(mapa);
+        return { ok, tile: t, armadilha: id };
      });
 
      d.registrarHandler('PMDC.Dungeon.RemoveTrapEvent', function (ctx, ev) {
@@ -1250,14 +1252,18 @@
        if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
        const arm = (typeof mapa.obterArmadilha === 'function') ? mapa.obterArmadilha(t.x, t.y) : null;
        if (!arm) return { ok: false, motivo: 'sem_armadilha' };
-       return { ok: mapa.removerArmadilha(t.x, t.y), tile: t, armadilha: arm.id };
+       const ok = mapa.removerArmadilha(t.x, t.y);
+        window.trapEngine?.sincronizarLista?.(mapa);
+        return { ok, tile: t, armadilha: arm.id };
      });
 
      d.registrarHandler('PMDC.Dungeon.RevealTrapEvent', function (ctx, ev) {
        const mapa = mapaDeJogo();
        const t = tileDeContexto(ctx);
        if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
-       return { ok: mapa.revelarArmadilha(t.x, t.y), tile: t };
+       const ok = mapa.revelarArmadilha(t.x, t.y);
+        window.trapEngine?.sincronizarLista?.(mapa);
+        return { ok, tile: t };
      });
 
      d.registrarHandler('PMDC.Dungeon.RemoveItemEvent', function (ctx, ev) {

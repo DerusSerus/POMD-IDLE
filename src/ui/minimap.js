@@ -177,10 +177,13 @@ class MiniMapManager {
             }
         }
 
-        // 5. ARMADILHAS (fonte futura: window.listaArmadilhas = [{ gridX, gridY, ruim }])
+        // 5. ARMADILHAS (EffectTile): so aparecem apos revelacao e em tiles
+        //    ja percorridos, como no minimapa canonico (DungeonScene.cs:1160).
         if (Array.isArray(window.listaArmadilhas)) {
             for (const armadilha of window.listaArmadilhas) {
                 if (!armadilha || !Number.isFinite(armadilha.gridX)) continue;
+                if (armadilha.revelada === false) continue;
+                if (!this.tilesRevelados.has(`${armadilha.gridX},${armadilha.gridY}`)) continue;
                 const px = armadilha.gridX * escala;
                 const py = armadilha.gridY * escala;
                 if (armadilha.ruim) {

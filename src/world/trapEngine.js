@@ -1,0 +1,304 @@
+// =============================================================================
+// MOTOR DE ARMADILHAS (EffectTile do PMDO / RogueEssence)
+//
+// Transposicao dos dados canonicos em third_party/PMDOSetup/PMDO/Data/Tile:
+//   trap_poison.json, trap_spikes.json, trap_trip.json, trap_explosion.json,
+//   tile_wonder.json
+// e da cadeia de ativacao:
+//   EffectTile.LandedOnTile -> TriggerUnderfootEvent -> QueueTrap ->
+//   ActivateTraps -> InvokeTrapEvent (SingleCharEvent.cs:5244-5374)
+//
+// Regras canonicas preservadas:
+//   - a armadilha nasce com Revealed conforme o dado e so aparece no mapa/
+//     minimapa quando revelada (ou quando o tile ja foi percorrido);
+//   - ao pisar, InvokeTrapEvent revela, toca DUN_Tile_Step e aplica o efeito
+//     a Self | Friend | Foe (TargetAlignments = 7);
+//   - apenas OneTime = true remove a armadilha ao disparar. A explosao e a
+//     unica excecao pratica: RemoveTrapEvent roda nos tiles atingidos.
+// =============================================================================
+class TrapEngine {
+  constructor() {
+    // revealedInicial: segundo argumento de new EffectTile(id, revealed) na
+    // tabela de tiles da zona. oneTime: campo OneTime do JSON.
+    this.TIPOS = Object.freeze({
+      trap_poison:   { id: 'trap_poison',   nome: 'Armadilha de Veneno',  ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison' },
+      trap_spikes:   { id: 'trap_spikes',   nome: 'Armadilha de Espinhos', ruim: true,  revealedInicial: false, oneTime: true,  raio: 0, efeito: 'spikes' },
+      trap_trip:     { id: 'trap_trip',     nome: 'Armadilha de Tropeço', ruim: true,  revealedInicial: true,  oneTime: false, raio: 0, efeito: 'trip' },
+      trap_explosion:{ id: 'trap_explosion', nome: 'Armadilha Explosiva', ruim: true,  revealedInicial: false, oneTime: false, raio: 2, efeito: 'explosion' },
+      tile_wonder:  { id: 'tile_wonder',   nome: 'Tile Maravilhoso',     ruim: false, revealedInicial: true,  oneTime: false, raio: 1, efeito: 'wonder' }
+    });
+
+    // TileSpawnZoneStep.cs / ZoneInfoRogue.cs:1032-1056 usam SpawnList com
+    // peso 10 para as armadilhas aleatorias comuns.
+    this.PESOS = Object.freeze([
+      ['trap_poison', 10],
+      ['trap_spikes', 10],
+      ['trap_trip', 10],
+      ['trap_explosion', 10]
+    ]);
+  }
+
+  // ---------------------------------------------------------------------------
+  // GERACAO (TileSpawnZoneStep + SpacedRoomSpawnStep / AddSingleTrapStep)
+  // A quantidade por andar e definida pela zona no PMDO (RandRange). Aqui,
+  // sem o gerador de zona de tile step, usamos uma faixa fixa documentada:
+  // 4 a 6 armadilhas + 1 Tile Maravilhoso visivel, como no AddSingleTrapStep.
+  // ---------------------------------------------------------------------------
+  gerar(mapa, andar = 1) {
+    if (!mapa || typeof mapa.definirArmadilha !== 'function') return 0;
+    const candidatos = this._candidatos(mapa);
+    if (!candidatos.length) {
+      this.sincronizarLista(mapa);
+      return 0;
+    }
+    this._embaralhar(candidatos);
+
+    const quantidade = 4 + Math.floor(Math.random() * 3); // 4..6
+    let criadas = 0;
+    for (let i = 0; i < candidatos.length && criadas < quantidade; i++) {
+      const p = candidatos[i];
+      const id = this._sortearId();
+      if (mapa.definirArmadilha(p.x, p.y, id)) {
+        mapa.obterArmadilha(p.x, p.y).revelada = this.TIPOS[id].revealedInicial;
+        criadas++;
+      }
+    }
+
+    // AddSingleTrapStep: Tile Maravilhoso nasce revelado por padrao. Pega o
+    // ultimo candidato ainda livre para nao colidir com uma armadilha comum.
+    for (let i = candidatos.length - 1; i >= 0; i--) {
+      const p = candidatos[i];
+      if (mapa.obterArmadilha(p.x, p.y)) continue;
+      if (mapa.definirArmadilha(p.x, p.y, 'tile_wonder')) {
+        mapa.obterArmadilha(p.x, p.y).revelada = true;
+        criadas++;
+      }
+      break;
+    }
+
+    this.sincronizarLista(mapa);
+    return criadas;
+  }
+
+  _sortearId() {
+    const total = this.PESOS.reduce((s, e) => s + e[1], 0);
+    let rolagem = Math.random() * total;
+    for (const [id, peso] of this.PESOS) {
+      rolagem -= peso;
+      if (rolagem < 0) return id;
+    }
+    return this.PESOS[0][0];
+  }
+
+  // MapGenContext.canPlaceItemTile: terreno passavel, sem EffectTile, sem
+  // item, fora da sala/spawn do lider e fora da escada.
+  _candidatos(mapa) {
+    const pontos = [];
+    const lider = window.player;
+    const spawn = (mapa.mapaAtual && mapa.mapaAtual.spawnLider) || null;
+    const salas = (mapa.mapaAtual && mapa.mapaAtual.salas) || [];
+    const salaLider = spawn ? salas.find(s =>
+      spawn.x >= s.x && spawn.x < s.x + s.w && spawn.y >= s.y && spawn.y < s.y + s.h) : null;
+    const itens = new Set();
+    const listaItens = (window.itensChaoManager && Array.isArray(window.itensChaoManager.itens))
+      ? window.itensChaoManager.itens
+      : (Array.isArray(window.listaItens) ? window.listaItens : []);
+    for (const it of listaItens) itens.add(it.x + ',' + it.y);
+    for (let y = 1; y < mapa.linhasGrid - 1; y++) {
+      for (let x = 1; x < mapa.colunasGrid - 1; x++) {
+        if (!mapa.isChao(x, y)) continue;
+        if (mapa.ehEscada(x, y)) continue;
+        if (mapa.obterArmadilha(x, y)) continue;
+        if (typeof mapa.obterAtorEm === 'function' && mapa.obterAtorEm(x, y)) continue;
+        if (itens.has(x + ',' + y)) continue;
+        if (spawn && Math.abs(x - spawn.x) <= 3 && Math.abs(y - spawn.y) <= 3) continue;
+        if (salaLider && x >= salaLider.x && x < salaLider.x + salaLider.w
+          && y >= salaLider.y && y < salaLider.y + salaLider.h) continue;
+        if (lider && Math.abs(x - lider.gridX) <= 9 && Math.abs(y - lider.gridY) <= 7) continue;
+        pontos.push({ x, y });
+      }
+    }
+    return pontos;
+  }
+
+  _embaralhar(lista) {
+    for (let i = lista.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = lista[i]; lista[i] = lista[j]; lista[j] = tmp;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // DESENHO NO MAPA: apenas EffectTile.Revealed (BaseDungeonScene.PrepareTileDraw).
+  // Armadilha oculta nao aparece; a revelada mostra um marcador simples no SQM.
+  // ---------------------------------------------------------------------------
+  desenhar(ctx) {
+    const mapa = window.dungeon;
+    if (!ctx || !mapa || !(mapa.armadilhas instanceof Map) || !mapa.armadilhas.size) return;
+    const tb = Number(mapa.tamanhoBloco) > 0 ? Number(mapa.tamanhoBloco) : 24;
+    ctx.save();
+    for (const t of mapa.armadilhas.values()) {
+      const def = this.TIPOS[t.id];
+      if (!def || !t.revelada) continue;
+      const x = t.x * tb, y = t.y * tb;
+      const cx = x + tb / 2, cy = y + tb / 2;
+      if (def.ruim) {
+        ctx.strokeStyle = '#f85040';
+        ctx.lineWidth = 2;
+        const r = Math.max(3, Math.floor(tb * 0.22));
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r);
+        ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#3fd8e8';
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(3, Math.floor(tb * 0.18)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0b4a52';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------------------
+  // FONTE DO MINIMAPA: window.listaArmadilhas = [{ gridX, gridY, ruim, revelada }]
+  // ---------------------------------------------------------------------------
+  sincronizarLista(mapa = window.dungeon) {
+    const lista = [];
+    if (mapa && mapa.armadilhas instanceof Map) {
+      for (const t of mapa.armadilhas.values()) {
+        if (!t || !this.TIPOS[t.id]) continue;
+        const def = this.TIPOS[t.id];
+        lista.push({
+          gridX: t.x, gridY: t.y, id: t.id,
+          ruim: def.ruim, revelada: !!t.revelada
+        });
+      }
+    }
+    window.listaArmadilhas = lista;
+    return lista;
+  }
+
+  // ---------------------------------------------------------------------------
+  // ATIVACAO (InvokeTrapEvent.Apply)
+  // ---------------------------------------------------------------------------
+  pisar(ator, x, y) {
+    const mapa = window.dungeon;
+    if (!ator || !mapa || typeof mapa.obterArmadilha !== 'function') return null;
+    const armadilha = mapa.obterArmadilha(x, y);
+    if (!armadilha) return null;
+    const def = this.TIPOS[armadilha.id];
+    if (!def) return null;
+    // TrapState no ator e TriggeringState no tile impedem reentrada.
+    if (ator._trapTriggering || armadilha._triggering) return null;
+    armadilha._triggering = true;
+    ator._trapTriggering = true;
+    try {
+      armadilha.revelada = true; // InvokeTrapEvent revela sempre ao ativar
+      window.hud?.enviarMensagemLog(`<b>${String(ator.nome || 'Pokemon')}</b> ativou a ${def.nome}!`);
+      this._aplicarEfeito(def, ator, armadilha);
+      if (def.oneTime) mapa.removerArmadilha(armadilha.x, armadilha.y);
+      this.sincronizarLista(mapa);
+      return def.id;
+    } finally {
+      armadilha._triggering = false;
+      ator._trapTriggering = false;
+    }
+  }
+
+  _atoresNoRaio(x, y, raio) {
+    const atores = [window.player, ...(window.listaAliados || []), ...(window.listaInimigos || [])];
+    return atores.filter(a => a && !a.estaMorrendo
+      && Math.max(Math.abs(a.gridX - x), Math.abs(a.gridY - y)) <= raio);
+  }
+
+  _som(nome) {
+    if (!nome) return;
+    if (window.audio && typeof window.audio.tocarSFX === 'function') {
+      try { window.audio.tocarSFX(nome); } catch (_) {}
+    }
+  }
+
+  _aplicarEfeito(def, ator, armadilha) {
+    switch (def.efeito) {
+      case 'poison':
+        // trap_poison.json: AreaAction Range 1 + StatusBattleEvent(poison)
+        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+          if (window.statusEngine && typeof window.statusEngine.aplicarStatus === 'function') {
+            window.statusEngine.aplicarStatus(alvo, 'poison');
+          }
+        }
+        break;
+      case 'spikes':
+        // trap_spikes.json: IndirectDamageEvent HPFraction 8 -> max(1, MaxHP/8)
+        this._som('DUN_Hit_Neutral');
+        {
+          const maxHP = (typeof ator.obterVidaMaxima === 'function')
+            ? ator.obterVidaMaxima() : (ator.vidaMaximaBase || ator.hpMaximo || 1);
+          const dano = Math.max(1, Math.trunc(maxHP / 8));
+          if (typeof ator.receberDano === 'function') ator.receberDano(dano, { atacante: null });
+        }
+        break;
+      case 'trip':
+        // trap_trip.json: DropItemEvent + pose Hurt (ActionType 4)
+        this._som('DUN_Trapbust_Orb');
+        this._derrubarItem(ator);
+        if (typeof ator.definirAnimacao === 'function') ator.definirAnimacao('Hurt', { loop: false });
+        break;
+      case 'explosion':
+        // trap_explosion.json: CutHPDamageEvent HPFraction 2 -> max(1, HP/2)
+        // e RemoveTrapEvent nos tiles atingidos (explosao remove a si mesma).
+        this._som('DUN_Self-Destruct');
+        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+          const hp = (typeof alvo.hpAtual === 'number') ? alvo.hpAtual
+            : ((typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : 1);
+          const dano = Math.max(1, Math.trunc(hp / 2));
+          if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: ator });
+        }
+        for (const t of Array.from(window.dungeon.armadilhas.values())) {
+          if (Math.max(Math.abs(t.x - armadilha.x), Math.abs(t.y - armadilha.y)) <= def.raio) {
+            window.dungeon.removerArmadilha(t.x, t.y);
+          }
+        }
+        break;
+      case 'wonder':
+        // tile_wonder.json: RemoveStateStatusBattleEvent(StatChangeState)
+        this._som('DUN_Wonder_Tile');
+        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+          if (window.statStageEngine && typeof window.statStageEngine.redefinir === 'function') {
+            window.statStageEngine.redefinir(alvo);
+          }
+        }
+        break;
+    }
+  }
+
+  _derrubarItem(ator) {
+    const ger = window.itensChaoManager;
+    if (!ger || typeof ger.largarItemNoChao !== 'function') return;
+    const dir = (typeof ator.vetorDoOlhar === 'function') ? ator.vetorDoOlhar() : { dx: 0, dy: 0 };
+    let x = ator.gridX + (dir.dx || 0) * 2;
+    let y = ator.gridY + (dir.dy || 0) * 2;
+    if (!window.dungeon.isChao(x, y)) { x = ator.gridX; y = ator.gridY; }
+    let id = ator.equipadoItem || null;
+    if (id) {
+      ator.equipadoItem = null;
+    } else {
+      const bolsa = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+      const idx = bolsa.findIndex(it => it && it.id === 'seed_decoy');
+      const escolhido = idx >= 0 ? idx : (bolsa.length ? bolsa.length - 1 : -1);
+      if (escolhido >= 0) {
+        id = bolsa[escolhido].id;
+        bolsa[escolhido].qtd = (bolsa[escolhido].qtd || 1) - 1;
+        if (bolsa[escolhido].qtd <= 0) bolsa.splice(escolhido, 1);
+      }
+    }
+    if (id) ger.largarItemNoChao(x, y, id);
+  }
+}
+
+window.TrapEngine = TrapEngine;
+window.trapEngine = new TrapEngine();

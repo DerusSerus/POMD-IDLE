@@ -544,15 +544,26 @@ class TurnManager {
         }
       } else if (faction === TurnManager.Faction.FRIEND) {
         const heroi = window.player;
-        if (heroi && window.aiInimigo && typeof window.aiInimigo.calcularProximoPasso === "function") {
-          const dist = Math.max(Math.abs(heroi.gridX - ator.gridX), Math.abs(heroi.gridY - ator.gridY));
-          if (dist > 2) {
-            const passo = window.aiInimigo.calcularProximoPasso(ator, heroi, 0);
-            if (passo && window.dungeon?.verificarChaoCaminhavel(passo.x, passo.y, ator)) {
-              ator.atualizarDirecaoOlhar?.(passo.dx, passo.dy);
-              ator.definirDestinoGrid?.(passo.x, passo.y);
-              moved = !!ator.estaAndando;
+        if (heroi && window.aiInimigo && typeof window.aiInimigo.processarIAAliado === "function") {
+          const antes = { x: ator.gridX, y: ator.gridY };
+          window.aiInimigo.processarIAAliado(ator);
+          moved = !!ator.estaAndando || ator.gridX !== antes.x || ator.gridY !== antes.y;
+          if (ator.ultimaAcaoIA === "ATTACK") {
+            const alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo)
+              ? ator.ultimoAlvoIA
+              : (window.listaInimigos || []).find(e => e && !e.estaMorrendo);
+            if (alvo) {
+              this._performNpcMeleeAttack(ator, alvo);
+              ator.ultimaAcaoIA = null;
+              ator.ultimaSkillIA = null;
+              ator.ultimoAlvoIA = null;
+              this._waitKind = "npc_action";
+              this._finishActorTurn(ator, { action: true, walked: false });
+              this._monitorNpcCompletion(ator, { action: true, moved: false });
+              return;
             }
+            ator.ultimaAcaoIA = null;
+            ator.ultimoAlvoIA = null;
           }
         }
         acted = true;

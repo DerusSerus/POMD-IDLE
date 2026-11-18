@@ -103,6 +103,32 @@ class DeveloperSandbox {
  }
  }
 
+ // Recruta um aliado real (Faction Friend no motor): cria pela mesma rotina
+ // do spawn, mas move a entidade para window.listaAliados com a tatica
+ // canonica stick_together (DefaultAI do PMDO).
+ async adicionarAliado(nomeEspecie = "Bulbasaur", gridX = null, gridY = null, tatica = null, nivel = null) {
+ const antes = Array.isArray(window.listaInimigos) ? window.listaInimigos.length : 0;
+ const taticaAliado = tatica || (window.AITactic && window.AITactic.STICK_TOGETHER) || null;
+ // O construtor de InimigoSelvagem so resolve tatica por STRING (AITactic.obter);
+ // o objeto da tatica e aplicado depois de retirar a entidade da lista de inimigos.
+ await this.executarCheatSpawnMob(nomeEspecie, gridX, gridY, null, nivel);
+ const lista = window.listaInimigos || [];
+ if (lista.length <= antes) return null;
+ const aliado = lista.pop();
+ if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
+ aliado.ehInimigo = false;
+ aliado.ehAliado = true;
+ aliado.aliado = true;
+ aliado.ehLider = false;
+ aliado.taticaId = taticaAliado ? taticaAliado.id : 'stick_together';
+ aliado.tatica = taticaAliado;
+ // FindItemPlan do stick_together pega/equipa o item do chao (TeamPartner).
+ aliado.podePegarItens = true;
+ window.listaAliados.push(aliado);
+ this.enviarMensagemDevLog(` ALIADO: ${String(nomeEspecie).toUpperCase()} juntou-se a equipe em [${aliado.gridX}, ${aliado.gridY}]`);
+ return aliado;
+ }
+
  // Encontra uma casa livre e caminhável na vizinhança do personagem
  // (8 direções primeiro, depois anéis de 2 e 3 SQM). Devolve null se o
  // personagem não estiver no mapa ou a vizinhança estiver lotada/bloqueada.
