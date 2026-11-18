@@ -633,8 +633,18 @@ class Personagem {
         a.actionTimeTicks += 1;
         // determineFrame
         this.coluna = this._determinarFrame(a.grupo, a.actionTimeTicks, a.loop);
-        // Loop: nunca termina
-        if (a.loop) { this.animacaoConcluida = false; return; }
+        // Canonico (CharAnimWalk.WantsToEnd): o Walk so vira Idle quando o
+        // movimento terminou E o ciclo inteiro da folha (AnimTotalTime) foi
+        // tocado. Chegar ao SQM (ActionDone) NAO corta a animacao no meio.
+        if (a.loop) {
+            this.animacaoConcluida = false;
+            if (a.pose === 'Walk' && !this.estaAndando && !this.movendo
+                && a.actionTimeTicks >= a.totalTimeTicks) {
+                const pendente = this.action && !this.action.aplicado;
+                if (!pendente) this.definirAnimacao('Idle', { loop: true });
+            }
+            return;
+        }
         // Todos os frames tocados? -> volta para Idle (can�nico WantsToEnd)
         if (a.actionTimeTicks >= a.totalTimeTicks) {
             this.animacaoConcluida = true;
@@ -767,7 +777,10 @@ class Personagem {
                 this.pixelY = this.destinoPixelY;
                 this.estaAndando = false;
                 this.movendo = false;
-                this.definirAnimacao('Idle', { loop: true });
+                // Nao trocar para Idle aqui: o CharAnimWalk canonico continua
+                // rodando no lugar ate WantsToEnd (ciclo inteiro da folha).
+                // _avancarAnimacao faz a troca quando actionTimeTicks fecha.
+                if (this.acaoAtual !== 'Walk') this.definirAnimacao('Idle', { loop: true });
                 // Pick Up (canonico): ao pisar no tile, o lider coleta o item em cima
                 if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
                     try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}

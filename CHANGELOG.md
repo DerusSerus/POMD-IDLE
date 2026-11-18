@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Walk completa o ciclo da folha apos chegar ao SQM
+- Fonte canonica: `CharAnimation.cs` (`CharAnimWalk.ActionDone` termina quando `ActionTime >= FINISH_TIME * MidLocs.Count / SpeedMult`, mas `WantsToEnd` exige tambem `ActionTime >= AnimTotalTime`), `CharAction.cs` (`WantsToEnd`) e `Character.cs` (`Update` troca para `CharAnimIdle` somente quando `WantsToEnd`)
+- Antes, chegar ao SQM chamava `definirAnimacao('Idle')` direto em `_atualizarMovimento`, cortando o ciclo no meio. Agora a troca so acontece em `_avancarAnimacao` quando o tempo da pose fecha (`actionTimeTicks >= totalTimeTicks`)
+- `entidades.js`: ramo `loop` passa a tratar `Walk` como `WantsToEnd` quando o movimento parou e a folha completou; as demais poses em loop seguem sem fim automatico
+- `harness_walk_tempo.cjs`: 14 assercoes cobrindo Durations cruas, acumulo entre passos e persistencia da pose ate `AnimTotalTime`
+- Cache-bust em `jogo.html`: `walk_wants_end`
+
 ### Corrigido (2026-11-18) - Walk alinhado ao canonico RogueEssence (12 ticks/SQM)
 - Fonte: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/CharAnimation.cs` (`CharAnimWalk.FINISH_TIME = 12`, `FrameMethod` com `PrevActionTime`), `Content/CharSheet.cs` (`TrueFrame`) e `FrameTick.cs`
 - `entidades.js`: deslocamento normal passou de 3 px/tick (8 ticks/SQM) para 2 px/tick (12 ticks/SQM), exatamente o `FINISH_TIME` canonico
