@@ -24,6 +24,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `entidades.js`: ramo `loop` passa a tratar `Walk` como `WantsToEnd` quando o movimento parou e a folha completou; as demais poses em loop seguem sem fim automatico
 - `harness_walk_tempo.cjs`: 14 assercoes cobrindo Durations cruas, acumulo entre passos e persistencia da pose ate `AnimTotalTime`
 - Cache-bust em `jogo.html`: `walk_wants_end`
+- Validacao visual pelo dono do jogo (2026-11-18): o andar ficou "bem mais liso" apos o alinhamento a 12 ticks/SQM, Durations cruas, acumulo do tempo entre passos e fim do ciclo antes de voltar a Idle
 
 ### Corrigido (2026-11-18) - Walk alinhado ao canonico RogueEssence (12 ticks/SQM)
 - Fonte: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/CharAnimation.cs` (`CharAnimWalk.FINISH_TIME = 12`, `FrameMethod` com `PrevActionTime`), `Content/CharSheet.cs` (`TrueFrame`) e `FrameTick.cs`
