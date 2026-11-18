@@ -88,7 +88,13 @@ function* walkEvents(node) {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { for (const v of node) yield* walkEvents(v); return; }
     if (node.$type) yield node;
-    for (const v of Object.values(node)) {
+    // InvokeCustomBattleEvent (PMDC InvokeBattleEvent.cs): o sub-ataque (HitboxAction/
+    // Explosion/NewData) roda no battleEventDispatcher com os alinhamentos do proprio
+    // evento (Sparkly Swirl = Self+Friend, Range 5). Nao herdar esses filhos para a
+    // lista de efeitos do golpe principal: a cura de status cairia no inimigo atingido.
+    const ignoraFilhos = String(node.$type || '').includes('InvokeCustomBattleEvent');
+    for (const [k, v] of Object.entries(node)) {
+        if (ignoraFilhos && (k === 'HitboxAction' || k === 'Explosion' || k === 'NewData')) continue;
         if (v && typeof v === 'object' && v !== node) yield* walkEvents(v);
     }
 }
@@ -208,8 +214,16 @@ for (const f of fs.readdirSync(SRC)) {
             effects.push({ k: 'hop', distance: Math.max(1, Number(ev.Distance) || 2), reverse: ev.Reverse === true, chance: 100, who });
             bump(counts, 'hop'); continue;
         }
-        // --- Cura de status (Healing Wish: remove BadStatusState do alvo) ---
+        // --- RemoveStateStatusBattleEvent ---
+        // States traz as CLASSES de state (nao o status nominal): StatChangeState sao os
+        // estagios mod_* (Haze/Clear Smog/Freezy Frost) e BadStatusState/MajorStatusState
+        // sao os status ruins (Heal Bell/Refresh/Aromatherapy/Healing Wish).
         if (t.includes('RemoveStateStatusBattleEvent')) {
+            const classes = (Array.isArray(ev.States) ? ev.States : []).map(s => String((s && s.type) || ''));
+            if (classes.some(c => c.includes('StatChangeState'))) {
+                effects.push({ k: 'reset_stages', chance: 100, who });
+                bump(counts, 'reset_stages'); continue;
+            }
             effects.push({ k: 'heal_status', chance: 100, who });
             bump(counts, 'heal_status'); continue;
         }

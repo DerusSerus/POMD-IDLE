@@ -136,12 +136,28 @@ class SkillEffectsEngine {
  return false;
  }
 
- aplicarEm(atacante, alvo, idSkill, danoCausado) {
+ // Eventos canonicos que o battleEventDispatcher ja resolve antes deste ponto no fluxo
+ // normal (OnHits/AfterActions). Quando o chamador informa dispatcherCobriu, eles nao
+ // sao aplicados de novo aqui - evita cura/dreno/recoil/status/estagio duplicados.
+ _cobertoPeloDispatcher(efeito) {
+ const k = String((efeito && efeito.k) || '');
+ // stage: cobre StatChangeState/StatusStackBattleEvent e WeatherStackEvent;
+ // o dispatcher ja resolve os dois, inclusive o bonus de clima do Growth.
+ if (k === 'stage') return true;
+ return k === 'heal' || k === 'weather_heal' || k === 'drain' || k === 'recoil'
+ || k === 'hp_to_1' || k === 'status' || k === 'heal_status' || k === 'reset_stages'
+ || k === 'maxhp_damage' || k === 'level_damage' || k === 'user_hp_damage'
+ || k === 'ohko' || k === 'mapstatus' || k === 'bind' || k === 'knockback' || k === 'hop';
+ }
+
+ aplicarEm(atacante, alvo, idSkill, danoCausado, opcoes) {
  const afetados = [];
  const marcarAfetado = (dono) => { if (dono && !afetados.includes(dono)) afetados.push(dono); };
  const efeitos = this.obterEfeitos(idSkill);
  const dano = Math.max(0, Number(danoCausado) || 0);
+ const pularCobertos = !!(opcoes && opcoes.dispatcherCobriu);
  for (const efeito of efeitos) {
+ if (pularCobertos && this._cobertoPeloDispatcher(efeito)) continue;
  const chance = Number(efeito.chance);
  const rolou = !(chance > 0 && chance < 100) || (Math.random() * 100 < chance);
  if (!rolou) continue;
@@ -332,7 +348,9 @@ class SkillEffectsEngine {
  const pares = (efeito.weatherPair && typeof efeito.weatherPair === 'object')
   ? efeito.weatherPair
   : (efeito.weather ? { [efeito.weather]: true } : {});
- const clima = (window.mapStatus && window.mapStatus.id) ? window.mapStatus.id : null;
+ const clima = (window.mapStatus && window.mapStatus.id)
+  ? window.mapStatus.id
+  : ((window.climaEngine && typeof window.climaEngine.get === 'function') ? window.climaEngine.get() : null);
  let numerador = hpDiv;
  let relacao = 'neutro';
  if (clima && Object.prototype.hasOwnProperty.call(pares, clima)) {

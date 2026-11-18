@@ -1007,7 +1007,9 @@ class Personagem {
         if (acertou && t && !t.estaMorrendo && bloqueioT !== 'blocksStatus' && bloqueioT !== 'blocksAll') {
             if (window.skillEffects && Number.isFinite(Number(idPendenteSkill))) {
                 try {
-                    const efetivos = window.skillEffects.aplicarEm(this, t, Number(idPendenteSkill), danoDoAlvo) || [];
+                    // O dispatcher ja despachou o OnHits canônico deste alvo acima: os
+                    // eventos com handler dedicado nao sao reaplicados pelo skillEffects.
+                    const efetivos = window.skillEffects.aplicarEm(this, t, Number(idPendenteSkill), danoDoAlvo, { dispatcherCobriu: true }) || [];
                     for (const a of efetivos) {
                         if (a && !a.estaMorrendo) a.emoticonBumpUntil = Date.now() + 1600;
                     }
@@ -1056,7 +1058,8 @@ class Personagem {
         // Fase 5: AfterActions canonico (apos o ultimo strike resolvido)
         try {
             if (window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
-                const _fichaAA = (typeof window !== 'undefined' && window.skillDataBank) ? window.skillDataBank.obterFichaTecnica(Number(pend.idSkill) || 0) : null;
+                const _fichaAA = (pend && pend.ficha) ? pend.ficha
+                    : ((typeof window !== 'undefined' && window.skillDataBank) ? window.skillDataBank.obterFichaTecnica(Number(pend.idSkill) || 0) : null);
                 const _ctxAA = window.battleEventDispatcher.criarContexto({
                     atacante: this, alvo: null, alvos: Array.isArray(pend.alvos) ? pend.alvos : [], ficha: _fichaAA,
                     skillId: Number(pend.idSkill) || 0, strikes: Number(pend.strikes) || 1,

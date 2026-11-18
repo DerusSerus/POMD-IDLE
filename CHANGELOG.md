@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Bateria final da Fase 8 no navegador
+- `SkillLogic.calcularDanoDeStrike` agora retorna 0 quando `basePower <= 0`: golpes de dano fixo (Sonic Boom, Night Shade, OHKO, Endeavor, Psywave, Super Fang, Dragon Rage, Self-Destruct/Explosion) nao somam mais o dano minimo da formula generica e entregam o dano apenas pelo evento canonico do `OnHits`
+- `combate.js`: a linha `FANTASMA -> NORMAL` voltou a `1.0` (ROM/PMDO nao tem imunidade de Normal contra Fantasma); sem isso Night Shade e os golpes do tipo Ghost eram cancelados pelo `multiplicadorDeTipo` dos handlers de dano fixo
+- `battleEventHandlers.js`: os 16 `ElementEffectEvent` de `PMDC/GameEffects/ElementEffectEvent.cs` (PreTypeEvent, NormalizeEvent, InverseEvent, TypeSuperEvent etc.) passaram a ser no-op, porque alteram eficacia em `PreTypeEvent` e nao sao BattleEvents. Isso elimina o falso `semHandlerPorTipo` de `NormalizeEvent` no Self-Destruct/Explosion
+- `statusEngine.js`: registrado o status `roosting` a partir de `third_party/PMDOSetup/PMDO/Data/Status/roosting.json`, para que o `StatusBattleEvent` do Roost nao seja descartado
+- Validacao real em `http://127.0.0.1:8001/jogo.html` (dummy isolado, 0 erros de console): Sonic Boom 5, Night Shade 5, Dragon Rage 7, Super Fang 10, Endeavor 9, Psywave 2, Guillotine/Fissure OHKO; Sunny Day 50 turnos, Growth +1/+2, Recover/Roost/Moonlight/Morning Sun/Synthesis, Tail Whip/Growl/Thunder Wave/Protect, Self-Destruct e Explosion (metade para alvo e usuario), Circle Throw (empurra 4), Splash (salta 2) e U-turn (salta 3 para tras). Telemetria final: 0 sem handler e 0 erros
+- Regressao: harnesses 27/27, 14/14, 19/19, 12/12, 51/51 e raios/onda11/alignment OK; `node --check` em `SkillLogic.js`, `combate.js`, `battleEventHandlers.js` e `statusEngine.js`
+- Cache-busts em `jogo.html`: `SkillLogic.js` (`dano_fixo_sem_formula`), `combate.js` (`ghost_normal`), `battleEventHandlers.js` (`element_effects`) e `statusEngine.js` (`roosting`)
+
 ### Corrigido (2026-11-18) - IA usa a decisao canonica e telemetria de fallback
 - Fase 7: `InimigoSelvagem._escolherSkillDeCombate` (usado no turno NPC quando a IA nao definiu `ultimaSkillIA`) deixou de sortear uniformemente e passou a chamar `AIChoiceEngine.escolher` com `attackPattern`, `attackRange`, `statusRange`, `selfStatusRange` e `abandonRangeOnHit` do plano da tatica. Com isso a escolha considera efetividade, valor de status, cura, AoE que atinge aliado e `TargetAlignments`; o sorteio por alcance fica apenas como fallback se a engine nao estiver carregada
 - Fase 8: `battleEventDispatcher` ganhou telemetria por tipo (`obterStats().semHandlerPorTipo`, `zerarStats()`); `DamageFormulaEvent` foi registrado como tratado externamente (`SkillLogic.calcularDanoDeStrike`) para nao aparecer como lacuna

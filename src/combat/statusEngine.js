@@ -67,6 +67,12 @@ var STATUS_PMDO = {
  ehBarrier: true, blocksAll: true,
  descPt: "Evita qualquer dano ou status; expira em 3 turnos de mapa."
  },
+ roosting: {
+ id: "roosting", nomePt: "Empoleirado", nomeEn: "Roosting",
+ icone: "", cor: "#80b0d0",
+ major: false, counter: 50, tipoImune: [],
+ descPt: "Status de Roost (PMDO Data/Status/roosting.json): remove vulnerabilidades do tipo Voador; termina ao se mover."
+ },
  crafty_shield: {
  id: "crafty_shield", nomePt: "Protegido de Status", nomeEn: "Crafty Shield",
  icone: "", cor: "#c0a0ff",
@@ -104,6 +110,16 @@ var STATUS_PMDO = {
  icone: "", cor: "#a0e0ff",
  major: true, counter: 5, tipoImune: ["ice"], descongelaCom: "fire",
  descPt: "N�o pode agir; um golpe de FOGO o descongela."
+ },
+ // paused.json canonico (PMDO 0.8.12): BadStatusState + TransferStatusState +
+ // CountDownState Counter 2; BeforeActions -> PreventActionEvent [2, 0] bloqueia
+ // qualquer acao. Hyper Beam/Giga Impact/Roar of Time injetam Counter 4 via
+ // StatusStateBattleEvent (afterActions).
+ paused: {
+ id: "paused", nomePt: "Pausado", nomeEn: "Paused",
+ icone: "", cor: "#c0c0c0",
+ major: false, counter: 2, tipoImune: [],
+ descPt: "Nao pode agir; o cansaco passa apos alguns turnos."
  },
  leech_seed: {
  id: "leech_seed", nomePt: "Leech Seed", nomeEn: "Leech Seed",
@@ -148,6 +164,32 @@ var STATUS_PMDO = {
   major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." }
 };
 window.STATUS_PMDO = STATUS_PMDO;
+
+// StatusStates canonicos (extraidos de third_party/PMDOSetup/PMDO/Data/Status/*.json).
+// O motor nao modela as classes de StatusState do RogueEssence: cada combatente tem
+// um unico statusAtual, entao RemoveStateStatusBattleEvent (Haze, Heal Bell, Refresh,
+// Aromatherapy, Clear Smog, Healing Wish, Lunar Dance, Freezy Frost, Sparkly Swirl)
+// precisa saber a que categoria o status atual pertence.
+//  - MajorStatusState: burn, freeze, paralyze, poison, poison_toxic, sleep
+//  - BadStatusState: os 6 major acima + os statuses negativos nao-major abaixo
+//  - StatChangeState: estagios mod_* (tratados por window.statStageEngine)
+var STATUS_STATE_TIPOS = Object.freeze({
+ major: Object.freeze(['burn', 'freeze', 'paralyze', 'poison', 'poison_toxic', 'sleep']),
+ bad: Object.freeze([
+  'burn', 'freeze', 'paralyze', 'poison', 'poison_toxic', 'sleep',
+  'blinker', 'confuse', 'cursed', 'disable', 'embargo', 'encore', 'exposed',
+  'fire_spin', 'flinch', 'heal_block', 'immobilized', 'infestation', 'in_love',
+  'leech_seed', 'magma_storm', 'nightmare', 'paused', 'perish_song', 'rage_powder',
+  'salt_cure', 'sand_tomb', 'taunted', 'telekinesis', 'torment', 'whirlpool', 'yawning'
+ ])
+});
+window.STATUS_STATE_TIPOS = STATUS_STATE_TIPOS;
+
+function statusTemEstado(id, tipo) {
+ const lista = STATUS_STATE_TIPOS[tipo];
+ if (!id || !Array.isArray(lista)) return false;
+ return lista.indexOf(String(id)) >= 0;
+}
 
 
 
@@ -303,7 +345,9 @@ class StatusEngine {
   if (alvo.statusAtual === "yawning") this.removerStatus(alvo, "yawning", { silencioso: true });
  }
  alvo.statusAtual = id;
- alvo.statusCount = def.counter;
+ alvo.statusCount = (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0)
+  ? Number(opcoes.counter)
+  : def.counter;
  alvo.statusTickCount = def.intensidade; // usado s� por poison/toxic (escala)
  alvo.statusAttackedThisTurn = false;
  alvo.paralyzeRecent = false; // PMDO: come�a "false", alterna por rodada
@@ -353,13 +397,13 @@ class StatusEngine {
  // BIND / CLAMP / WRAP / SALT CURE (can�nico PMDO: CountDownState de 4 turnos + HPState 1/8 m�xHP/turno).
  // N�o � major status � coexiste com burn/poison; sem emoticon no dump (s� Salt Cure usa Skull_Tan).
  // =========================================================================
- aplicarVinculo(alvo, statusId) {
+ aplicarVinculo(alvo, statusId, opcoes = {}) {
  if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: "morto" };
  if (alvo.contaVinculo) {
  window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> j� est� preso!`);
  return { ok: false, motivo: "mesmo" };
  }
- alvo.contaVinculo = { statusId: String(statusId || 'bind'), restante: 4 };
+ alvo.contaVinculo = { statusId: String(statusId || 'bind'), restante: 4, hpState: Math.max(0, Number(opcoes && opcoes.hpState) || 0) };
  window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> foi preso por um v�nculo!`);
  return { ok: true };
  }
@@ -374,7 +418,7 @@ class StatusEngine {
  _vinculoTick(alvo) {
  if (!alvo || alvo.estaMorrendo || !alvo.contaVinculo) return;
  const maxHP = this._maxHPDe(alvo);
- const dano = Math.max(1, Math.floor(maxHP / 8));
+ const dano = alvo.contaVinculo.hpState > 0 ? alvo.contaVinculo.hpState : Math.max(1, Math.floor(maxHP / 8));
  window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> sofreu <span style="color:#ff8888">${dano} de dano</span> do v�nculo.`);
  if (typeof alvo.receberDano === "function") alvo.receberDano(dano);
  alvo.contaVinculo.restante--;
@@ -547,6 +591,11 @@ class StatusEngine {
   if (id === "freeze") {
     if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> est� congelado!`);
  return { pode: false, motivo: "freeze" };
+ }
+ // paused.json: BeforeActions -> PreventActionEvent (Actions [2, 0]) bloqueia qualquer acao
+ if (id === "paused") {
+  if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta pausado e nao consegue agir!`);
+ return { pode: false, motivo: "paused" };
  }
  if (id === "paralyze") {
  // PMDO AlternateParalysisEvent: alterna Recencia a cada rodada - quando Recent=true, nao age

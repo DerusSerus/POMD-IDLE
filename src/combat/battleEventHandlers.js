@@ -50,15 +50,22 @@
      return aplicarStatusEm(entidade, statusId, ev);
    }
 
-   function aplicarStatusEm(entidade, statusId, ev) {
+   function aplicarStatusEm(entidade, statusId, ev, extras) {
      if (!entidade || !statusId) return false;
      const se = (typeof window !== 'undefined') ? window.statusEngine : null;
      if (!se || typeof se.aplicarStatus !== 'function') return false;
      try {
        const op = {};
        // alguns eventos trazem duração/stack; statusEngine atual pode ignorar campos extras
-       const stack = pick(ev, ['Stack', 'Stacks', 'StatusStack'], null);
+       const stack = (extras && extras.stack != null)
+         ? extras.stack
+         : pick(ev, ['Stack', 'Stacks', 'StatusStack'], null);
        if (stack != null) op.stack = stack;
+       // StatusStateBattleEvent: CountDownState.Counter injetado no status (Hyper Beam = 4)
+       const counter = extras ? Number(extras.counter) : NaN;
+       if (Number.isFinite(counter) && counter > 0) op.counter = counter;
+       // Leech Seed guarda quem plantou (autor do dreno por turno).
+       if (extras && extras.plantaSementeDe) op.plantaSementeDe = extras.plantaSementeDe;
        se.aplicarStatus(entidade, String(statusId), op);
        return true;
      } catch (_) { return false; }
@@ -70,12 +77,50 @@
      if (!se) return false;
      try {
        const id = statusId != null ? String(statusId) : (entidade.statusAtual ? String(entidade.statusAtual) : null);
+       // Stockpile nao vive em statusAtual: o motor guarda os stacks em stockpileCount
+       // (PMDC StatusStackBattleEvent). RemoveStatusBattleEvent do StackPair precisa
+       // consumir todos os stacks ao disparar Spit Up/Swallow.
+       if (id === 'stockpile') {
+         if (typeof se.removerStockpile === 'function') {
+           se.removerStockpile(entidade, { silencioso: true });
+           return true;
+         }
+         return false;
+       }
        if (typeof se.removerStatus === 'function') {
          se.removerStatus(entidade, id, { silencioso: !!pick(ev, ['Silent', 'Msg', 'NoMsg'], false) && pick(ev, ['Msg'], true) === false });
          return true;
        }
      } catch (_) {}
      return false;
+   }
+
+   // RemoveStateStatusBattleEvent (PMDC StatusBattleEvent.cs): percorre os statuses
+   // do alvo e remove os que contem um dos StatusStates listados em States.
+   // No motor cada combatente tem um unico statusAtual, entao a remocao usa as
+   // categorias canonicas de window.STATUS_STATE_TIPOS (bad / major).
+   // StatChangeState nao e um status nominal: sao os estagios mod_* do statStageEngine.
+   function removerStatusPorEstados(entidade, tipos, ev) {
+     if (!entidade || !Array.isArray(tipos) || !tipos.length) return 0;
+     const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+     const cat = (typeof window !== 'undefined') ? window.STATUS_STATE_TIPOS : null;
+     let removidos = 0;
+     if (tipos.indexOf('StatChangeState') >= 0 && typeof window !== 'undefined' && window.statStageEngine && typeof window.statStageEngine.redefinir === 'function') {
+       const antes = entidade.statStages ? JSON.stringify(entidade.statStages) : '';
+       window.statStageEngine.redefinir(entidade);
+       const depois = entidade.statStages ? JSON.stringify(entidade.statStages) : '';
+       if (antes !== depois) removidos++;
+     }
+     const atual = entidade.statusAtual ? String(entidade.statusAtual) : null;
+     if (atual && se && typeof se.removerStatus === 'function') {
+       const casaBad = tipos.indexOf('BadStatusState') >= 0 && cat && Array.isArray(cat.bad) && cat.bad.indexOf(atual) >= 0;
+       const casaMajor = tipos.indexOf('MajorStatusState') >= 0 && cat && Array.isArray(cat.major) && cat.major.indexOf(atual) >= 0;
+       if (casaBad || casaMajor) {
+         se.removerStatus(entidade, atual, { silencioso: false });
+         removidos++;
+       }
+     }
+     return removidos;
    }
 
    function alterarStages(entidade, ev) {
@@ -179,13 +224,31 @@
    const NOOP_TYPES_SKIPPED = [
      'PMDC.Dungeon.TriggerTrapEvent',
      'PMDC.Dungeon.CounterTrapEvent',
-     'PMDC.Dungeon.GiveMapStatusEvent',         // requer mapeamento/compreens�o completa de MapStatus (adiado)
-     'PMDC.Dungeon.OHKODamageEvent',            // OHKO j� resolvido pelas skills_effects_data (case ohko)
      'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
      'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
      'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn j� tratado por pendenteOcultoCharge (SkillLogic)
      'PMDC.Dungeon.WatchOrStrikeEvent',         // ciclo de 2 turnos em SkillLogic (chargeInfo) + FollowUp em statusEngine
-     'PMDC.Dungeon.AddElementEvent'             // requer ElementsState com AddElement Eventy neste ponto (adiado)
+     'PMDC.Dungeon.AddElementEvent',            // requer ElementsState com AddElement Eventy neste ponto (adiado)
+     // ElementEffectEvent (PMDC GameEffects/ElementEffectEvent.cs): modificadores
+     // de eficacia de tipo aplicados por PreTypeEvent, NAO eventos de batalha.
+     // O motor usa combate.TABELA_EFETIVIDADE; dispatchar como BattleEvent geraria
+     // falso "semHandler" (ex.: NormalizeEvent no ElementEffects do Self-Destruct).
+     'PMDC.Dungeon.PreTypeEvent',
+     'PMDC.Dungeon.FamilyMatchupEvent',
+     'PMDC.Dungeon.CharElementNeededElementEvent',
+     'PMDC.Dungeon.RemoveTypeMatchupEvent',
+     'PMDC.Dungeon.RemoveTypeWeaknessEvent',
+     'PMDC.Dungeon.NoImmunityEvent',
+     'PMDC.Dungeon.LessImmunityEvent',
+     'PMDC.Dungeon.NoResistanceEvent',
+     'PMDC.Dungeon.TypeImmuneEvent',
+     'PMDC.Dungeon.TypeVulnerableEvent',
+     'PMDC.Dungeon.ScrappyEvent',
+     'PMDC.Dungeon.TypeSuperEvent',
+     'PMDC.Dungeon.TypeAddEvent',
+     'PMDC.Dungeon.NormalizeEvent',
+     'PMDC.Dungeon.InverseEvent',
+     'PMDC.Dungeon.ShareEquipElementEvent'
    ];
    for (const tipo of NOOP_TYPES_SKIPPED) {
      if (typeof getDisp === 'function') {
@@ -334,8 +397,11 @@
      // Status: aplicar
      d.registrarHandler('PMDC.Dungeon.StatusBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       const extras = (String(statusId) === 'leech_seed' && ctx && ctx.atacante)
+         ? { plantaSementeDe: ctx.atacante }
+         : null;
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev, extras) || ok;
        return { ok, statusId };
      });
 
@@ -361,11 +427,34 @@
        return { ok, statusId };
      });
 
-     d.registrarHandler('PMDC.Dungeon.RemoveStateStatusBattleEvent', function (ctx, ev) {
-       const statusId = pick(ev, ['StatusID', 'Status', 'ID', 'StateID'], null);
+     // StatusStateBattleEvent (PMDC): aplica o status e injeta os StatusStates do
+     // evento. O unico state com efeito no motor e CountDownState.Counter, que
+     // define a duracao (Hyper Beam/Giga Impact/Roar of Time -> paused por 4).
+     d.registrarHandler('PMDC.Dungeon.StatusStateBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+       const estados = toArray(pick(ev, ['States'], []));
+       let counter = null;
+       for (const st of estados) {
+         const tipo = String((st && st.$type) || '');
+         if (tipo.indexOf('CountDownState') >= 0) {
+           const c = Number(pick(st, ['Counter'], NaN));
+           if (Number.isFinite(c) && c > 0) counter = c;
+         }
+       }
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = removerStatusEm(alvo, statusId, ev) || ok;
-       return { ok, statusId };
+       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev, { counter }) || ok;
+       return { ok, statusId, counter };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RemoveStateStatusBattleEvent', function (ctx, ev) {
+       const estados = toArray(pick(ev, ['States'], []));
+       const tipos = estados.map(function (s) {
+         const t = String((s && (s.type || s.$type)) || s || '');
+         return t.split('.').pop();
+       });
+       let removidos = 0;
+       for (const alvo of alvosEvento(ctx, ev)) removidos += removerStatusPorEstados(alvo, tipos, ev);
+       return { ok: removidos > 0, removidos, tipos };
      });
 
      // Dano canonico: calculado em SkillLogic.calcularDanoDeStrike (DamageFormulaEvent).
@@ -428,6 +517,34 @@
        return { ok: curar(alvo, qtd), qtd };
      });
 
+     // WeatherHPEvent (PMDC HealBattleEvent.cs): cura MaxHP * HPNum / HPDen, com
+     // HPNum = HPDiv e HPDen = 12. O primeiro clima do WeatherPair presente no mapa
+     // dobra o numerador (true) ou reduz a metade (false). Sem clima: valor base.
+     d.registrarHandler('PMDC.Dungeon.WeatherHPEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.atacante);
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       const max = (typeof alvo.obterVidaMaxima === 'function')
+         ? alvo.obterVidaMaxima()
+         : (alvo.vidaMaxima || alvo.hpMax || 0);
+       const pares = pick(ev, ['WeatherPair'], {}) || {};
+       let numerador = Number(pick(ev, ['HPNum', 'HPDiv'], 0)) || 0;
+       const denominador = Number(pick(ev, ['HPDen', 'Denominator'], 12)) || 12;
+       // Clima do andar: MapStatus (GiveMapStatusEvent/Defog) tem prioridade; o
+       // climaEngine cobre o clima sorteado do andar quando nao ha MapStatus ativo.
+       const clima = (typeof window !== 'undefined' && window.mapStatus && window.mapStatus.id)
+         ? window.mapStatus.id
+         : ((typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get === 'function')
+           ? window.climaEngine.get()
+           : null);
+       let relacao = 'neutro';
+       if (clima && Object.prototype.hasOwnProperty.call(pares, clima)) {
+         if (pares[clima] === true) { numerador *= 2; relacao = 'favoravel'; }
+         else { numerador = Math.floor(numerador / 2); relacao = 'desfavoravel'; }
+       }
+       const qtd = Math.floor((Number(max) || 0) * numerador / denominador);
+       return { ok: qtd > 0 ? curar(alvo, qtd) : false, qtd, clima, relacao };
+     });
+
      // Dreno/Recoil/Corte de HP (aplicação conservadora em HP do usuário/alvo conforme contexto)
      d.registrarHandler('PMDC.Dungeon.HPDrainEvent', function (ctx, ev) {
        // Canônico HPDrainEvent (PMDO): restaura ao atacante 1/DrainFraction do dano causado
@@ -436,7 +553,7 @@
        const user = ctx && ctx.atacante;
        const dano = Number(ctx && ctx.dano) || 0;
        const frac = Number(pick(ev, ['DrainFraction', 'Fraction', 'Divisor'], 0)) || 0;
-       const qtd = (frac > 0) ? Math.floor(dano / frac) : 0;
+       const qtd = (frac > 0 && dano > 0) ? Math.max(1, Math.floor(dano / frac)) : 0;
        if (qtd > 0) {
          return { ok: curar(user, qtd), qtd, fonte: 'drain' };
        }
@@ -452,27 +569,362 @@
        return { ok: false, qtd: 0 };
      });
 
+     // HPRecoilEvent (PMDC RecoilBattleEvent.cs): so age se TotalDamageDealt > 0.
+     // MaxHP=true -> User.MaxHP / Fraction; false -> User.HP / Fraction.
+     // NoRecoilState (Rock Head) e MagicGuardState bloqueiam o recuo.
      d.registrarHandler('PMDC.Dungeon.HPRecoilEvent', function (ctx, ev) {
        const user = ctx && ctx.atacante;
-       const frac = Number(pick(ev, ['Fraction', 'HPFraction'], 0)) || 0;
-       const denom = Number(pick(ev, ['Denominator'], 0)) || 0;
-       const danoRef = Number((ctx && ctx.dano) || pick(ev, ['Damage', 'HP'], 0)) || 0;
-       let qtd = Number(pick(ev, ['HP', 'Amount'], 0)) || 0;
-       if (qtd <= 0 && frac > 0) {
-         const f = denom > 0 ? (frac / denom) : frac;
-         qtd = Math.max(1, Math.floor(danoRef * (f > 1 ? 1 : f)));
+       if (!user) return { ok: false, motivo: 'sem_usuario' };
+       if (danoTotalDoGolpe(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
+       const intr = String(user.intrinsic || '').toLowerCase();
+       if (intr.indexOf('rock_head') >= 0 || intr.indexOf('magic_guard') >= 0) {
+         return { ok: false, motivo: 'imune_recoil', intrinsic: intr };
        }
-       return { ok: causarDano(user, qtd), qtd };
+       const frac = Math.max(1, Number(pick(ev, ['Fraction', 'HPFraction'], 0)) || 1);
+       const maxHP = (typeof user.obterVidaMaxima === 'function')
+         ? Number(user.obterVidaMaxima()) || 0
+         : (Number(user.vidaMaxima || user.hpMax) || 0);
+       const usaMax = pick(ev, ['MaxHP'], false) === true;
+       const base = usaMax ? maxHP : (Number(user.hpAtual) || 0);
+       const qtd = Math.max(1, Math.floor(base / frac));
+       return { ok: causarDano(user, qtd), qtd, base: usaMax ? 'max' : 'atual', frac };
      });
 
+     // CutHPDamageEvent (PMDC DirectDamageBattleEvent.cs): dano fixo igual a
+     // Max(1, Target.HP * (HPFraction - 1) / HPFraction) - usado por Self-Destruct
+     // e Explosion no OnHits. HPFraction inteiro (2 = metade, 3 = dois tercos).
      d.registrarHandler('PMDC.Dungeon.CutHPDamageEvent', function (ctx, ev) {
        const alvo = alvoPrincipal(ctx, ev);
-       const frac = Number(pick(ev, ['Fraction', 'HPFraction'], 0.5)) || 0.5;
-       const denom = Number(pick(ev, ['Denominator'], 0)) || 0;
-       const f = denom > 0 ? (frac / denom) : frac;
-       const hp = alvo && (typeof alvo.hpAtual === 'number' ? alvo.hpAtual : 0);
-       const qtd = Math.max(1, Math.floor(hp * (f > 1 ? 1 : f)));
-       return { ok: causarDano(alvo, qtd), qtd };
+       if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+       const frac = Math.max(1, Number(pick(ev, ['HPFraction', 'Fraction'], 2)) || 2);
+       const hp = (typeof alvo.hpAtual === 'number') ? Number(alvo.hpAtual) || 0 : 0;
+       const qtd = Math.max(1, Math.floor(hp * (frac - 1) / frac));
+       return { ok: causarDano(alvo, qtd), qtd, hpFraction: frac };
+     });
+
+     // =====================================================================
+     // DANO FIXO / CALCULADO (PMDC DirectDamageBattleEvent.cs)
+     // Todos derivam de FixedDamageEvent: o dano calculado e aplicado ao ALVO
+     // do contexto e zera quando o tipo do golpe e imune ao alvo.
+     // =====================================================================
+     function vidasDe(ent) {
+       if (!ent) return { hp: 0, max: 0 };
+       const hp = (typeof ent.hpAtual === 'number') ? Number(ent.hpAtual) || 0 : 0;
+       const max = (typeof ent.obterVidaMaxima === 'function')
+         ? Number(ent.obterVidaMaxima()) || 0
+         : (Number(ent.vidaMaxima || ent.hpMax) || 0);
+       return { hp, max };
+     }
+
+     function tiposDoCombatente(ent) {
+       if (!ent) return [];
+       if (Array.isArray(ent.tiposElementais) && ent.tiposElementais.length) {
+         return ent.tiposElementais.map(t => String(t).toUpperCase()).filter(Boolean);
+       }
+       const lista = [String(ent.tipoElemental || 'NORMAL').toUpperCase()];
+       const sec = ent.tipoElemental2 ? String(ent.tipoElemental2).toUpperCase() : 'NENHUM';
+       if (sec && sec !== 'NENHUM') lista.push(sec);
+       return lista;
+     }
+
+     // PreTypeEvent.GetDualEffectiveness resumido: multiplicador 0 = imune.
+     function multiplicadorDeTipo(ctx, alvo) {
+       try {
+         const ficha = ctx && ctx.ficha;
+         const elemento = ficha && ficha.battle ? ficha.battle.element : null;
+         const pt = (typeof window.elementoSkillParaPt === 'function')
+           ? window.elementoSkillParaPt(elemento)
+           : String(elemento || 'NORMAL').toUpperCase();
+         const tab = (window.combate && window.combate.TABELA_EFETIVIDADE)
+           ? window.combate.TABELA_EFETIVIDADE[String(pt).toUpperCase()]
+           : null;
+         if (!tab) return 1;
+         let m = 1;
+         for (const t of tiposDoCombatente(alvo)) m *= (tab[t] !== undefined ? tab[t] : 1);
+         return m;
+       } catch (_) { return 1; }
+     }
+
+     // Calcula e aplica o dano fixo ao alvo; devolve o resultado do dispatcher.
+     function danoFixoNoAlvo(ctx, ev, calcular, rotulo) {
+       // FixedDamageEvent: o dano sempre cai em context.Target; AffectTarget
+       // (quando existe) escolhe apenas a origem do calculo, nunca o alvo.
+       const alvo = (ctx && ctx.alvo) || null;
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       if (multiplicadorDeTipo(ctx, alvo) === 0) {
+         return { ok: false, motivo: 'imune_tipo', tipo: rotulo };
+       }
+       const qtd = Math.max(0, Math.floor(Number(calcular(alvo)) || 0));
+       if (qtd <= 0) return { ok: false, motivo: 'sem_dano', qtd: 0, tipo: rotulo };
+       return { ok: causarDano(alvo, qtd), qtd, tipo: rotulo };
+     }
+
+     // MaxHPDamageEvent: Max(1, Target.MaxHP / HPFraction) - Belly Drum (custo),
+     // Sonic Boom e Fling (dano no alvo).
+     d.registrarHandler('PMDC.Dungeon.MaxHPDamageEvent', function (ctx, ev) {
+       const frac = Math.max(1, Number(pick(ev, ['HPFraction', 'Fraction'], 4)) || 4);
+       const max = vidasDe(ctx && ctx.alvo).max;
+       return danoFixoNoAlvo(ctx, ev, () => Math.max(1, Math.floor(max / frac)), 'maxhp');
+     });
+
+     // LevelDamageEvent: nivel * Numerator / Denominator (AffectTarget escolhe
+     // o nivel do alvo; false = nivel do usuario) - Night Shade/Seismic Toss.
+     d.registrarHandler('PMDC.Dungeon.LevelDamageEvent', function (ctx, ev) {
+       const afetaAlvo = pick(ev, ['AffectTarget'], false) === true;
+       const num = Math.max(1, Number(pick(ev, ['Numerator'], 1)) || 1);
+       const den = Math.max(1, Number(pick(ev, ['Denominator'], 1)) || 1);
+       const alvo = (ctx && ctx.alvo) || null;
+       const dono = (ctx && ctx.atacante) || null;
+       const nivel = Math.max(1, Number(afetaAlvo ? (alvo && alvo.nivel) : (dono && dono.nivel)) || 1);
+       return danoFixoNoAlvo(ctx, ev, () => Math.floor(nivel * num / den), 'nivel');
+     });
+
+     // UserHPDamageEvent: dano = HP atual do usuario; Reverse = HP perdido
+     // (Dragon Rage usa Reverse=true para causar o HP que falta).
+     d.registrarHandler('PMDC.Dungeon.UserHPDamageEvent', function (ctx, ev) {
+       const reverso = pick(ev, ['Reverse'], false) === true;
+       const dono = (ctx && ctx.atacante) || null;
+       if (!dono) return { ok: false, motivo: 'sem_usuario' };
+       const v = vidasDe(dono);
+       const qtd = reverso ? Math.max(0, v.max - v.hp) : v.hp;
+       return danoFixoNoAlvo(ctx, ev, () => qtd, 'user_hp');
+     });
+
+     // BasePowerDamageEvent: dano fixo igual ao poder base da ficha (Bide).
+     d.registrarHandler('PMDC.Dungeon.BasePowerDamageEvent', function (ctx, ev) {
+       const ficha = ctx && ctx.ficha;
+       const base = (ficha && ficha.battle && Number(ficha.battle.basePower)) || 0;
+       return danoFixoNoAlvo(ctx, ev, () => base, 'base_power');
+     });
+
+     // SpecificDamageEvent: valor explicito em Damage.
+     d.registrarHandler('PMDC.Dungeon.SpecificDamageEvent', function (ctx, ev) {
+       const qtd = Math.max(0, Number(pick(ev, ['Damage'], 0)) || 0);
+       return danoFixoNoAlvo(ctx, ev, () => qtd, 'especifico');
+     });
+
+     // EndeavorEvent: Max(0, Target.HP - User.HP).
+     d.registrarHandler('PMDC.Dungeon.EndeavorEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       const dono = (ctx && ctx.atacante) || null;
+       const hpAlvo = vidasDe(alvo).hp;
+       const hpDono = vidasDe(dono).hp;
+       return danoFixoNoAlvo(ctx, ev, () => Math.max(0, hpAlvo - hpDono), 'endeavor');
+     });
+
+     // PsywaveDamageEvent: nivel * power / 2, com power ciclando pela distancia
+     // (mod 4) entre alvo e usuario.
+     d.registrarHandler('PMDC.Dungeon.PsywaveDamageEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       const dono = (ctx && ctx.atacante) || null;
+       const nivel = Math.max(1, Number(dono && dono.nivel) || 1);
+       let dist = 0;
+       if (alvo && dono) {
+         dist = Math.max(Math.abs((alvo.gridX || 0) - (dono.gridX || 0)),
+           Math.abs((alvo.gridY || 0) - (dono.gridY || 0)));
+       }
+       const diff = dist % 4;
+       const power = diff > 2 ? 1 : diff;
+       return danoFixoNoAlvo(ctx, ev, () => Math.max(1, Math.floor(nivel * power / 2)), 'psywave');
+     });
+
+     // OHKODamageEvent: dano infinito (HP = 0) quando o tipo nao e imune.
+     d.registrarHandler('PMDC.Dungeon.OHKODamageEvent', function (ctx, ev) {
+       const alvo = (ctx && ctx.alvo) || null;
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       if (multiplicadorDeTipo(ctx, alvo) === 0) {
+         return { ok: false, motivo: 'imune_tipo', tipo: 'ohko' };
+       }
+       const hp = Math.max(1, vidasDe(alvo).hp);
+       return { ok: causarDano(alvo, hp), qtd: hp, tipo: 'ohko' };
+     });
+
+     // GiveMapStatusEvent (PMDC MapStatusBattleEvent.cs): aplica o MapStatus.
+     // Counter 0 usa o MapCountDownState padrao (50); quando o usuario possui
+     // ExtendWeatherState (itens de clima) o counter e multiplicado por 5.
+     d.registrarHandler('PMDC.Dungeon.GiveMapStatusEvent', function (ctx, ev) {
+       const id = String(pick(ev, ['StatusID', 'Status'], '') || '');
+       if (!id) return { ok: false, motivo: 'sem_id' };
+       const ms = (typeof window !== 'undefined') ? window.mapStatus : null;
+       if (!ms || typeof ms.aplicar !== 'function') return { ok: false, motivo: 'sem_mapstatus' };
+       let counter = Number(pick(ev, ['Counter'], 0)) || 0;
+       if (counter <= 0) counter = 50;
+       const estados = toArray(pick(ev, ['States'], []));
+       const usuario = ctx && ctx.atacante;
+       let estendeu = false;
+       if (usuario && estados.length) {
+         const possuidos = Array.isArray(usuario.charStates) ? usuario.charStates
+           : (Array.isArray(usuario.estados) ? usuario.estados : []);
+         const nomes = possuidos.map(s => String((s && (s.type || s.nome || s.id)) || s || '').toLowerCase());
+         const tem = estados.some(s => {
+           const alvoNome = String((s && (s.type || s.nome || s.id)) || s || '').toLowerCase();
+           const curto = alvoNome.split(',').map(p => p.trim()).filter(Boolean).pop() || alvoNome;
+           return nomes.some(n => n === alvoNome || n === curto || n.indexOf(curto) >= 0);
+         });
+         if (tem) { counter *= 5; estendeu = true; }
+       }
+       const r = ms.aplicar(id, counter);
+       return { ok: !!(r && r.ok), id, counter, estendeu };
+     });
+
+     // WeatherStackEvent (PMDC StatusBattleEvent.cs): Stack = 1, mais 1 quando
+     // o MapStatus WeatherID esta ativo (Growth sob sol sobe +2 estagios).
+     d.registrarHandler('PMDC.Dungeon.WeatherStackEvent', function (ctx, ev) {
+       const statusId = String(pick(ev, ['StatusID', 'Status'], '') || '');
+       if (!statusId) return { ok: false, motivo: 'sem_status' };
+       const climaId = String(pick(ev, ['WeatherID'], '') || '');
+       const ativo = (typeof window !== 'undefined' && window.mapStatus && window.mapStatus.id)
+         ? String(window.mapStatus.id)
+         : ((typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get === 'function')
+           ? String(window.climaEngine.get() || '')
+           : '');
+       const stack = (climaId && ativo === climaId) ? 2 : 1;
+       const map = (typeof window !== 'undefined' && window.MOD_PARA_STAT) ? window.MOD_PARA_STAT : null;
+       const info = map ? map[statusId] : null;
+       const sse = (typeof window !== 'undefined') ? window.statStageEngine : null;
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) {
+         if (info && sse && typeof sse.aplicarEstagio === 'function') {
+           try { sse.aplicarEstagio(alvo, info, stack, {}); ok = true; } catch (_) {}
+         } else {
+           ok = aplicarStatusEm(alvo, statusId, ev, { stack }) || ok;
+         }
+       }
+       return { ok, statusId, stack, clima: ativo || null };
+     });
+
+     // GiveContinuousDamageEvent (PMDC StatusBattleEvent.cs): aplica o status
+     // continuo (bind/clamp/wrap/salt_cure) com HPState = max(DamageDealt, 1).
+     d.registrarHandler('PMDC.Dungeon.GiveContinuousDamageEvent', function (ctx, ev) {
+       const statusId = String(pick(ev, ['StatusID', 'Status'], '') || '');
+       if (!statusId) return { ok: false, motivo: 'sem_status' };
+       const hpState = Math.max(1, Number(ctx && ctx.dano) || 0);
+       const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+       let ok = false;
+       for (const alvo of alvosEvento(ctx, ev)) {
+         if (se && typeof se.aplicarVinculo === 'function') {
+           const r = se.aplicarVinculo(alvo, statusId, { hpState });
+           ok = !!(r && r.ok) || ok;
+         } else if (se && typeof se.aplicarStatus === 'function') {
+           const r = se.aplicarStatus(alvo, statusId, {});
+           ok = !!(r && r.ok) || ok;
+         }
+       }
+       return { ok, statusId, hpState };
+     });
+
+     // Movimento (PMDC DisplaceBattleEvent.cs): KnockBack/ThrowBack/Hop.
+     function direcaoRadial(origem, alvo) {
+       const sfe = (typeof window !== 'undefined') ? window.skillEffects : null;
+       if (sfe && typeof sfe._direcaoRadial === 'function') return sfe._direcaoRadial(origem, alvo);
+       const dx = Math.sign((alvo.gridX || 0) - (origem.gridX || 0));
+       const dy = Math.sign((alvo.gridY || 0) - (origem.gridY || 0));
+       return { dx: dx || 1, dy };
+     }
+
+     function moverAtor(ator, dx, dy, distancia) {
+       const sfe = (typeof window !== 'undefined') ? window.skillEffects : null;
+       if (sfe && typeof sfe._mover === 'function') {
+         return Number(sfe._mover(ator, dx, dy, distancia)) || 0;
+       }
+       return 0;
+     }
+
+     function virarParaDirecao(ator, dx, dy) {
+       const sfe = (typeof window !== 'undefined') ? window.skillEffects : null;
+       if (sfe && typeof sfe._indiceLinhaDe === 'function') {
+         const idx = sfe._indiceLinhaDe(dx, dy);
+         if (idx !== null) ator.linha = (idx + 4) % 8;
+       }
+     }
+
+     // KnockBackEvent: empurra o alvo na direcao radial por Distance SQM.
+     d.registrarHandler('PMDC.Dungeon.KnockBackEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       const usuario = ctx && ctx.atacante;
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       const distancia = Math.max(1, Number(pick(ev, ['Distance'], 4)) || 4);
+       const dir = direcaoRadial(usuario, alvo);
+       const movidos = moverAtor(alvo, dir.dx, dir.dy, distancia);
+       if (movidos > 0) {
+         virarParaDirecao(alvo, dir.dx, dir.dy);
+         window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> foi empurrado!`);
+       }
+       return { ok: movidos > 0, movidos, distancia, dir };
+     });
+
+     // ThrowBackEvent: empurra e aplica o dano do HitEvent no alvo (o alvo
+     // leva o dano ao ser arremessado). Fling/Seismic Toss/Circle Throw.
+     d.registrarHandler('PMDC.Dungeon.ThrowBackEvent', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       const usuario = ctx && ctx.atacante;
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       const distancia = Math.max(1, Number(pick(ev, ['Distance'], 4)) || 4);
+       const dir = direcaoRadial(usuario, alvo);
+       const movidos = moverAtor(alvo, dir.dx, dir.dy, distancia);
+       if (movidos > 0) virarParaDirecao(alvo, dir.dx, dir.dy);
+       let dano = 0;
+       const filho = pick(ev, ['HitEvent'], null);
+       if (filho && typeof filho === 'object') {
+         const d = getDisp();
+         if (d && typeof d.despacharEvento === 'function') {
+           const r = d.despacharEvento(Object.assign({}, ctx, { alvo: alvo, dano: 0 }), filho, 'onHits');
+           // despacharEvento devolve { handled, tipo, result }; o dano calculado
+           // pelo filho (LevelDamage/Specific/...) fica em r.result.qtd.
+           const qtd = (r && r.result && r.result.qtd);
+           if (Number.isFinite(Number(qtd))) dano = Number(qtd) || 0;
+         }
+       }
+       return { ok: movidos > 0 || dano > 0, movidos, distancia, dano };
+     });
+
+     // HopEvent: salto na direcao do olhar (Reverse = para tras). Splash e
+     // U-turn/Volt Switch/Flip Turn usam para sair depois do golpe.
+     d.registrarHandler('PMDC.Dungeon.HopEvent', function (ctx, ev) {
+       const alvo = pick(ev, ['AffectTarget'], false) === true
+         ? alvoPrincipal(ctx, ev)
+         : (ctx && ctx.atacante);
+       if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+       const distancia = Math.max(1, Number(pick(ev, ['Distance'], 2)) || 2);
+       const reverso = pick(ev, ['Reverse'], false) === true;
+       let dx = 0, dy = 0;
+       if (typeof window.vetorDoOlhar === 'function') {
+         const v = window.vetorDoOlhar(alvo.linha);
+         dx = v.dx; dy = v.dy;
+       }
+       if (reverso) { dx = -dx; dy = -dy; }
+       const movidos = (dx || dy) ? moverAtor(alvo, dx, dy, distancia) : 0;
+       if (movidos > 0) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> saltou ${movidos} SQM!`);
+       return { ok: movidos > 0, movidos, distancia };
+     });
+
+     // HPTo1Event (PMDC HPModBattleEvent.cs): define o HP do personagem em 1.
+     // Canonico: Character target = (AffectTarget ? context.Target : context.User); target.HP = 1;
+     // Usado pelo AfterActions de Healing Wish (361) e Lunar Dance (461) no usuario (AffectTarget false).
+     d.registrarHandler('PMDC.Dungeon.HPTo1Event', function (ctx, ev) {
+       const alvo = alvoPrincipal(ctx, ev);
+       if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+       const hpAtual = Number(alvo.hpAtual);
+       if (alvo.estaMorrendo || (Number.isFinite(hpAtual) && hpAtual <= 0)) {
+         return { ok: false, motivo: 'desmaiado' };
+       }
+       const sfe = (typeof window !== 'undefined') ? window.skillEffects : null;
+       let ok = false;
+       if (sfe && typeof sfe._setHP === 'function') {
+         try { sfe._setHP(alvo, 1); ok = true; } catch (_) { ok = false; }
+       }
+       if (!ok) {
+         try {
+           if (typeof alvo._setHP === 'function') alvo._setHP(alvo, 1);
+           else {
+             alvo.hpAtual = 1;
+             alvo.hp = 1;
+             if (typeof window !== 'undefined' && alvo === window.player) window.heroiHP = 1;
+           }
+           ok = true;
+         } catch (_) { ok = false; }
+       }
+       return { ok, hp: 1 };
      });
 
      // AlignmentDifferentEvent (PMDC): se o alvo pertence ao alinhamento listado
@@ -498,6 +950,106 @@
        ctx.suprimirDano = true;
        ctx.sempreAcerta = Number(nd.HitRate) < 0;
        return { ok: true, matchup };
+     });
+
+     // Sub-ataque canonico (BattleContext aninhado): resolve os alvos do HitboxAction
+     // do evento e despacha OnHits/AfterActions da NewData contra eles. Usado pelo
+     // StatusStackDifferentEvent (StackPair) e pelo InvokeCustomBattleEvent.
+     function executarSubAtaque(baseCtx, usuario, fichaChamada, alvoPreferido) {
+       if (!usuario || !fichaChamada) return [];
+       const fa = Number(fichaChamada.targetAlignments);
+       let alvos = [];
+       if (fa === 1) {
+         alvos = [usuario];
+       } else {
+         try {
+           if (typeof window !== 'undefined' && window.hitboxEngine && typeof window.hitboxEngine.obterAlvosAfetados === 'function') {
+             alvos = window.hitboxEngine.obterAlvosAfetados(usuario, alvoPreferido || usuario, fichaChamada) || [];
+           }
+         } catch (_) { alvos = []; }
+         alvos = (alvos || []).filter(function (a) { return a && !a.estaMorrendo; });
+         if (!alvos.length) alvos = [usuario];
+       }
+       const skillId = baseCtx && baseCtx.skillId;
+       for (const a of alvos) {
+         const ctxHit = d.criarContexto({ atacante: usuario, alvo: a, alvos: [a], ficha: fichaChamada, skillId, strikes: 1, fase: 'onHits' });
+         d.despacharFase(d.FASES.ON_HITS, ctxHit);
+         const ctxAfter = d.criarContexto({ atacante: usuario, alvo: a, alvos: [a], ficha: fichaChamada, skillId, strikes: 1, fase: 'afterActions' });
+         d.despacharFase(d.FASES.AFTER_ACTIONS, ctxAfter);
+       }
+       return alvos;
+     }
+
+     // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): le o status StatusID
+     // do usuario, pega o StackState e troca HitboxAction/Explosion/BattleData pelo par
+     // StackPair[stack] (m_Item1/m_Item2/m_Item3). Spit Up (255) e Swallow (256) usam o
+     // stockpile: a NewData traz a formula/cura daquele stack e o AfterActions remove o
+     // status. O SkillLogic consome ctx.fichaSubstituta ate o fim do golpe.
+     d.registrarHandler('PMDC.Dungeon.StatusStackDifferentEvent', function (ctx, ev) {
+       const user = ctx && ctx.atacante;
+       if (!user) return { ok: false, motivo: 'sem_usuario' };
+       const statusId = String(pick(ev, ['StatusID'], '')) || '';
+       const stack = (statusId === 'stockpile')
+         ? Math.max(0, Math.floor(Number(user.stockpileCount) || 0))
+         : Math.max(0, Math.floor(Number(user.statusStack != null ? user.statusStack : user.statusCount) || 0));
+       const pares = pick(ev, ['StackPair'], null);
+       const par = (pares && typeof pares === 'object') ? pares[String(stack)] : null;
+       if (!par || typeof par !== 'object') return { ok: false, motivo: 'stack_nao_mapeado', stack, statusId };
+       const nd = par.m_Item3 || par.Item3 || null;
+       if (!nd || typeof nd !== 'object') return { ok: false, motivo: 'sem_newdata', stack };
+       const ficha = fichaSubstitutaDe(ctx, nd);
+       // HitboxAction/Explosion do par: o motor usa a ficha efetiva para a area e o dano.
+       const hb = par.m_Item1 || par.Item1 || null;
+       if (hb && typeof hb === 'object') {
+         const tipo = String(hb.$type || '').split('.').pop();
+         if (tipo) ficha.hitboxType = tipo;
+         if (hb.Range != null) ficha.range = Math.max(1, Number(hb.Range) || ficha.range);
+         if (hb.TargetAlignments != null) ficha.targetAlignments = Number(hb.TargetAlignments);
+         if (hb.HitTiles != null) ficha.hitTiles = hb.HitTiles === true;
+       }
+       ctx.fichaSubstituta = ficha;
+       ctx.substituirFicha = true;
+       // Pre-acao (PMDC: OnActions roda antes de resolver alcance/area). O SelfAction do
+       // Swallow cura/remove status no proprio usuario, entao roda ja (o efeito cai no
+       // OnHits do par). O AreaAction do Spit Up apenas troca a ficha: o dano e o
+       // consumo do stockpile seguem no fluxo normal do golpe, sem duplicar.
+       const faStack = Number(ficha.targetAlignments);
+       if (ctx && ctx.flags && ctx.flags.preAcaoStack === true) {
+         if (faStack === 1) {
+           const alvosSelf = executarSubAtaque(ctx, user, ficha, user);
+           return { ok: true, stack, statusId, preAcao: true, alvos: alvosSelf.map(function (a) { return a && a.nome; }) };
+         }
+         return { ok: true, stack, statusId, preAcao: true };
+       }
+       // O sub-ataque do StackPair roda no proprio contexto (SelfAction -> alvo = usuario;
+       // AreaAction do Spit Up -> alvos da area). E aqui que a cura/remocao de status
+       // (OnHits) e o consumo do stockpile (AfterActions) acontecem.
+       const alvosSub = executarSubAtaque(ctx, user, ficha, (ctx && ctx.alvo) || user);
+       return { ok: true, stack, statusId, alvos: alvosSub.map(function (a) { return a && a.nome; }) };
+     });
+
+     // InvokeCustomBattleEvent (PMDC InvokeBattleEvent.cs): o evento executa um sub-ataque
+     // proprio (HitboxAction/Explosion/NewData). AffectTarget=false -> User = usuario
+     // original; AffectTarget=true -> User = alvo. Sparkly Swirl (740) usa AreaAction
+     // Range 5 TargetAlignments 3 (Self+Friend) com NewData que remove BadStatusState.
+     d.registrarHandler('PMDC.Dungeon.InvokeCustomBattleEvent', function (ctx, ev) {
+       const usuBase = ctx && ctx.atacante;
+       if (!usuBase) return { ok: false, motivo: 'sem_usuario' };
+       const affectTarget = pick(ev, ['AffectTarget'], true) !== false;
+       const usuario = affectTarget ? ((ctx && ctx.alvo) || usuBase) : usuBase;
+       const nd = pick(ev, ['NewData'], null);
+       const hb = pick(ev, ['HitboxAction'], null);
+       if (!nd || typeof nd !== 'object' || !hb || typeof hb !== 'object') {
+         return { ok: false, motivo: 'sem_dados' };
+       }
+       const tipo = String(hb.$type || '').split('.').pop();
+       const fichaChamada = fichaSubstitutaDe(ctx, nd);
+       if (tipo) fichaChamada.hitboxType = tipo;
+       fichaChamada.range = Math.max(1, Number(hb.Range) || Number(fichaChamada.range) || 1);
+       if (hb.TargetAlignments != null) fichaChamada.targetAlignments = Number(hb.TargetAlignments);
+       fichaChamada.hitTiles = hb.HitTiles === true;
+       const alvos = executarSubAtaque(ctx, usuario, fichaChamada, usuario);
+       return { ok: true, tipo, alvos: alvos.map(function (a) { return a && a.nome; }) };
      });
 
      // ExplorerImmuneEvent (PMDC DamageModBattleEvent): golpe que causa dano zero se o alvo

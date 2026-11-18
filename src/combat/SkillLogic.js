@@ -224,6 +224,16 @@ class SkillLogicEngine {
    dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Number(dadosGolpe.basePower || 0) * 2) };
   }
  if (!atacante || !dadosGolpe || !alvo) return 0;
+ // Canônico (PMDC DirectDamageBattleEvent): o dano da fórmula só existe quando
+ // a skill tem DamageFormulaEvent. Skills de dano fixo (Sonic Boom/Night Shade/
+ // OHKO/Endeavor...) têm basePower 0 no dump e entregam o dano por um evento
+ // direto no OnHits; sem esta guarda o pipeline somaria 1 de dano mínimo e
+ // duplicaria o efeito. Bide dinâmico passa basePower > 0, então segue normal.
+ if ((Number(dadosGolpe.basePower) || 0) <= 0) {
+  window.ultimoMultiplicadorCombate = 1.0;
+  window.ultimoCriticoCombate = false;
+  return 0;
+ }
  // AlignmentDifferentEvent (canonico PMDC): skills com o evento nao causam dano
  // em aliados (bit 1|2, self+amigos) - a versao alternativa da habilidade (Status/RestoreHP) so applies no aliado.
  const idAlign = Number(dadosGolpe && dadosGolpe.id != null ? dadosGolpe.id : -1);
@@ -567,6 +577,25 @@ class SkillLogicEngine {
  });
  }
 
+ // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): le o StackPair do
+ // StatusID atual (stockpile) e devolve a ficha efetiva do golpe antes de resolver
+ // alvo/alcance. A execucao real dos OnHits/AfterActions continua no fluxo normal.
+ _aplicarStackPairPreAcao(atacante, dadosGolpe) {
+  if (!dadosGolpe) return dadosGolpe;
+  const d = (typeof window !== 'undefined') ? window.battleEventDispatcher : null;
+  if (!d || typeof d.obterEventosDaFase !== 'function' || typeof d.criarContexto !== 'function') return dadosGolpe;
+  let eventos = [];
+  try { eventos = d.obterEventosDaFase(dadosGolpe, d.FASES.ON_ACTIONS) || []; } catch (_) { eventos = []; }
+  const temStack = eventos.some(ev => String((ev && ev.$type) || '').indexOf('StatusStackDifferentEvent') >= 0);
+  if (!temStack) return dadosGolpe;
+  const ctx = d.criarContexto({ atacante, ficha: dadosGolpe, flags: { preAcaoStack: true } });
+  const r = d.despacharFase(d.FASES.ON_ACTIONS, ctx);
+  // despacharFase clona o contexto quando o base ainda nao tem `fase`; as mutacoes
+  // do handler (fichaSubstituta) vivem no ctx devolvido.
+  const efetivo = (r && r.ctx) ? r.ctx : ctx;
+  return (efetivo && efetivo.fichaSubstituta) ? efetivo.fichaSubstituta : dadosGolpe;
+ }
+
  // Instancia a CombatAction canonica (CharAction.cs) para o golpe - fabrica
  // do CombatAction.js; fallback minimo se ele ainda nao estiver carregado.
  _criarActionDeGolpe(dadosGolpe, idSkill) {
@@ -687,6 +716,11 @@ class SkillLogicEngine {
  console.warn(`? Golpe com ID ${idSkill} não foi encontrado no banco de dados SkillData.js.`);
  return false;
  }
+
+ // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): o OnActions roda
+ // ANTES de resolver alcance/area e troca a ficha pelo StackPair do stack atual.
+ // Sem isso o range base (1) descartaria o alvo do Spit Up mesmo com 2/3 stacks.
+ dadosGolpe = this._aplicarStackPairPreAcao(atacante, dadosGolpe);
 
  // Disponibilidade canônica (Fase 1): unifica flags de ficha/instância e estado de PP.
  if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
@@ -976,6 +1010,16 @@ class SkillLogicEngine {
                  animacaoIniciada = this._definirAnimacaoDeGolpe(atacante, dadosGolpe);
              }
              atacante.travadoNoAtaque = Boolean(animacaoIniciada);
+             // Fase 5 (onda 3): ON_ACTIONS ANTES da criacao da acao. Skills de status
+             // como Swallow (256) e Spit Up (255) trocam a ficha pelo StackPair no
+             // StatusStackDifferentEvent; a acao precisa nascer com a ficha efetiva
+             // para os OnHits/AfterActions canonicos do stack.
+             if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
+              const _ctxOAS = window.battleEventDispatcher.criarContexto({ atacante, alvo: alvo || (alvos3 && alvos3[0]) || null, alvos: alvos3 || [], ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1 });
+              const _rOAS = window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAS);
+              const _ctxOASEf = (_rOAS && _rOAS.ctx) ? _rOAS.ctx : _ctxOAS;
+              if (_ctxOASEf && _ctxOASEf.fichaSubstituta) dadosGolpe = _ctxOASEf.fichaSubstituta;
+             }
              atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
              atacante.action.alvo = alvo || alvos3[0];
              atacante.action.alvos = alvos3;
@@ -1000,11 +1044,6 @@ class SkillLogicEngine {
              atacante.action.speed = tempoStatus.speed;
              atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : tempoStatus.introTicks + tempoStatus.lagBehind);
              if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
-             // Fase 5 (onda 3): ON_ACTIONS (ramo status/sem alvo direto com resolução de área).
-             if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
-              const _ctxOAS = window.battleEventDispatcher.criarContexto({ atacante, alvo: alvo || (alvos3 && alvos3[0]) || null, alvos: alvos3 || [], ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1 });
-              window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAS);
-             }
              // ThrowAction de status: arremessa até o alvo e só aplica o efeito na aterrissagem
              const arremessoStatus = String(dadosGolpe.hitboxType) === 'ThrowAction';
              if (arremessoStatus) {

@@ -684,7 +684,7 @@
   ],
   "114": [
     {
-      "k": "heal_status",
+      "k": "reset_stages",
       "chance": 100,
       "who": "target"
     }
@@ -3266,7 +3266,7 @@
   ],
   "499": [
     {
-      "k": "heal_status",
+      "k": "reset_stages",
       "chance": 100,
       "who": "target"
     }
@@ -4027,14 +4027,7 @@
   ],
   "739": [
     {
-      "k": "heal_status",
-      "chance": 100,
-      "who": "target"
-    }
-  ],
-  "740": [
-    {
-      "k": "heal_status",
+      "k": "reset_stages",
       "chance": 100,
       "who": "target"
     }
