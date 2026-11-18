@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - DashAction: golpe dispara no contato, nao apos o recuo
+- `entidades.js`: `_finalizarInvestida` passou a ser chamado no fim da fase `ida` (ToLoc), junto com a pose Attack e o VFX. Antes era chamado apos a fase `volta` (RecoilLoc), o que fazia a corrida e o golpe aparecerem como duas animacoes separadas. A volta agora e apenas o recuo visual e nao reaplica o golpe
+- Cache-bust em `jogo.html`: `entidades.js` (`lunge_contato`)
+
 ### Corrigido (2026-11-18) - DashAction: o corpo nao avancava ate o alvo adjacente
 - `attackArea.js`: `calcularRotaDash` agora devolve `tileContato` (o ToLoc canonico, a SQM do primeiro personagem na reta) sem confundi-lo com `tileFinal` (o RecoilLoc, ultima SQM livre). Com `StopAtHit` e alvo a 1 SQM, `passos` continua 0, mas o rush visual passa a ter um destino
 - `SkillLogic.js`: o branch DashAction nao exige mais `passos > 0`. Com alvo adjacente ele dispara `iniciarLungeVisual` ate `tileContato` e volta ao RecoilLoc; com alvo a 2+ SQM mantem o `iniciarInvestida` que ja movia o corpo. Isso reproduce o `BeginAction`/`RecoilLoc` de `DashAction.cs` sem colocar dois personagens na mesma SQM

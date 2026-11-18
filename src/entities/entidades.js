@@ -670,16 +670,20 @@ class Personagem {
                 this.pixelX = destX;
                 this.pixelY = destY;
                 if (lv.fase === 'ida') {
+                    // Contato (ToLoc): dispara a pose Attack, o VFX e o dano AQUI,
+                    // como o ActionPassed do DashAction canonico. A volta e so o
+                    // RecoilLoc: sem isto a corrida e o golpe apareciam como duas
+                    // animacoes separadas (o sprite corria, voltava e atacava parado).
                     lv.fase = 'volta';
+                    if (this.rushPendente && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._finalizarInvestida === 'function') {
+                        try { window.skillLogicEngine._finalizarInvestida(this); } catch (_) {}
+                    }
                 } else {
+                    // RecoilLoc concluido: so limpa o estado. O golpe ja foi
+                    // aplicado no contato; chama-lo aqui duplicaria a animacao.
                     this._lungeVisual = null;
                     this.estaAndando = false;
                     this.movendo = false;
-                    if (this.rushPendente && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._finalizarInvestida === 'function') {
-                        try { window.skillLogicEngine._finalizarInvestida(this); } catch (_) {}
-                    } else {
-                        this.definirAnimacao('Idle', { loop: true });
-                    }
                     if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso)) {
                         window.rushEmCurso = window.rushEmCurso.filter(r => r.atacante !== this);
                     }
