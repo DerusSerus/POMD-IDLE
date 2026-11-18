@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - VFX do Hyper Beam: o proprio beam desenhado pela BeamSweepHitbox
+- O `WaveMotionAction` do PMDO nao usa emitters de particulas: o golpe e o sprite de feixe (`BeamAnimData`) desenhado pela `BeamSweepHitbox` (`Hitbox.cs` + `BeamSheet.DrawBeam`). O motor so tinha beams verticais ("descend"/"settle"), entao o Hyper Beam 63 so tremia a tela e destruia a parede
+- `tools/export_hitbox_full.cjs` exporta `anim` (animIndex, frameTime, startFrame, endFrame, animDir, animFlip, alpha), `wide` e `linger` do HitboxAction; `data/skills_hitbox_full.json` e `data/skills_hitbox_full_data.js` regenerados (883 skills)
+- `effectManager._dispararBeamHorizontal` e o novo modo `sweep` em `_atualizarBeams`/`_desenharBeams`: cauda 1 SQM a frente do centro do caster, corpo esticado ate `DistanceTraveled - TileSize/2` e cabeca na ponta, com a direcao de `atacante.linha`
+- Velocidade canonica `Speed` em tiles/segundo convertida para `Speed * TileSize / MAX_FPS` px/tick (10 = 4 px/tick a 60fps); frame alternado a cada `FrameTime` ticks; apos alcancar o `Range`, o feixe permanece imovel por `Linger` ticks e e removido
+- `playSkillVfx` dispara o beam ao fim do OnIntro (`introTicks`), como a `ReleaseHitboxes` canonica; cobre Hyper Beam 63, Solar Beam 76, Light of Ruin e as demais skills com `WaveMotionAction`
+- Validacao no navegador em `http://127.0.0.1:8001/jogo.html` sem erros de console; teste no canvas offscreen: beam criado no primeiro tick, 4 px/tick, 192 px em 48 ticks, 5605 pixels pintados na direcao correta e removido depois do `Linger`
+
 ### Adicionado (2026-11-17) - Fase 4: tiles atingidos, terreno, armadilhas e itens no chao
 - Handlers reais em `battleEventHandlers.js` para `RemoveTerrainStateEvent`, `RemoveTerrainEvent`, `ChangeTerrainEvent`, `ShatterTerrainEvent`, `SetTrapEvent`, `RemoveTrapEvent`, `RevealTrapEvent` e `RemoveItemEvent`; eles saem de `NOOP_TYPES_SKIPPED` e passam a operar em `window.dungeon`
 - `dungeon.js` ganha `terrenoTipo`, `terrenoEstados`, `alterarTerreno`, `obterArmadilha`, `definirArmadilha`, `removerArmadilha`, `revelarArmadilha` e o mapa `armadilhas`; parede interna e `wall` com `WallTerrainState`, borda e `unbreakable` (nunca alteravel) e chao e `floor` sem estados

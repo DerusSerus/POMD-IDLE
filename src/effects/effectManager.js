@@ -1188,6 +1188,49 @@ class EffectManager {
         });
         return true;
     }
+    // WaveMotionAction canônico (RogueEssence CharAction.cs + Hitbox.cs BeamSweepHitbox):
+    // o "tiro" NÃO é um emitter de partículas — é o próprio beam (BeamAnimData) desenhado
+    // pela hitbox. A cauda nasce 1 SQM à frente do centro do caster, o corpo é esticado até
+    // a distância percorrida e a cabeça fica na ponta. O feixe avança a Speed tiles/segundo
+    // (Speed=10 -> 4 px por tick a 60fps), anima o frame a cada FrameTime ticks e permanece
+    // imóvel por Linger ticks ao alcançar o Range (Finished da BeamSweepHitbox).
+    _dispararBeamHorizontal(idSkill, atacante, dirForcada) {
+        if (!atacante) return false;
+        const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL)
+            ? window.SKILLS_HITBOX_FULL[String(idSkill)] : null;
+        const anim = full && full.anim;
+        if (!anim || !anim.animIndex) return false;
+        const info = this._beamInfo(anim.animIndex);
+        if (!info) return false;
+        const dir = Number.isFinite(Number(dirForcada))
+            ? (Number(dirForcada) | 0)
+            : ((Number.isFinite(atacante.linha) ? Number(atacante.linha) : 2) | 0);
+        const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function')
+            ? window.vetorDoOlhar(dir) : { dx: 1, dy: 0 };
+        const alphaBase = (anim.alpha != null && Number(anim.alpha) > 0) ? (Number(anim.alpha) / 255) : 1;
+        const rangeTiles = Math.max(1, Number(full.range) || 1);
+        const speedTiles = Math.max(1, Number(full.speed) || 10);
+        this._beamFx.push({
+            mode: 'sweep',
+            nome: anim.animIndex,
+            frame: 0, frameTick: 0,
+            frameTime: Math.max(1, Number(anim.frameTime) || 2) | 0,
+            totalFrames: Math.max(1, Number(info.totalFrames) || 1),
+            alpha: Math.max(0, Math.min(1, alphaBase)),
+            layer: 2,
+            x: (Number.isFinite(atacante.pixelX) ? atacante.pixelX : 0) + 12,
+            y: (Number.isFinite(atacante.pixelY) ? atacante.pixelY : 0) + 12,
+            dx: Number(v.dx) || 0,
+            dy: Number(v.dy) || 0,
+            dir,
+            dist: 0,
+            maxDist: rangeTiles * 24,
+            pxPorTick: (speedTiles * 24) / 60, // FrameTick: speed * TileSize / MAX_FPS
+            linger: Math.max(0, Number(full.linger) || 0),
+            settleTicks: 0
+        });
+        return true;
+    }
     _atualizarBeams() {
         if (!this._beamFx.length) return;
         for (const b of this._beamFx) {
@@ -1201,6 +1244,13 @@ class EffectManager {
             } else if (b.mode === 'settle') {
                 b.settleTicks++;
                 if (b.settleTicks > 14) b.alpha = Math.max(0, b.alpha - 0.08);
+            } else if (b.mode === 'sweep') {
+                // Avanço horizontal canônico: cresce até o Range e fica imóvel por Linger ticks.
+                b.dist = Math.min(b.maxDist, b.dist + b.pxPorTick);
+                if (b.dist >= b.maxDist) {
+                    b.settleTicks++;
+                    if (b.settleTicks > b.linger) b.alpha = 0;
+                }
             }
         }
         this._beamFx = this._beamFx.filter(b => b.alpha > 0);
@@ -1217,6 +1267,31 @@ class EffectManager {
             if (!img || !img.complete || img.naturalWidth === 0) continue;
             const f = Math.min(b.frame, info.head.length - 1);
             const head = info.head[f], body = info.body[f];
+            // WaveMotionAction canônico (BeamSheet.DrawBeam): cauda 1 SQM à frente do centro
+            // do caster, corpo esticado ao longo do comprimento percorrido e cabeça na ponta.
+            // O espaço local usa +Y como a direção do golpe (espaço nativo do beam sheet).
+            if (b.mode === 'sweep') {
+                const tail = info.tail[f];
+                const comprimento = Math.max(0, b.dist - 12); // length = DistanceTraveled - TileSize/2
+                const ang = Math.atan2(b.dy, b.dx);
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate(ang - Math.PI / 2);
+                ctx.globalAlpha = Math.max(0, Math.min(1, b.alpha));
+                // Tail: centro em 1 SQM (24 px) à frente do caster, sem escala.
+                ctx.drawImage(img, tail[0], tail[1], tail[2], tail[3],
+                    -tail[2] / 2, 24 - tail[3] / 2, tail[2], tail[3]);
+                // Body: tira 32x1 esticada ao longo do comprimento (escala 1 x length).
+                if (comprimento > 0) {
+                    ctx.drawImage(img, body[0], body[1], body[2], body[3],
+                        -body[2] / 2, 24, body[2], comprimento);
+                }
+                // Head: centro na ponta (length + offset - 1), sem escala.
+                ctx.drawImage(img, head[0], head[1], head[2], head[3],
+                    -head[2] / 2, 24 + comprimento - 1 - head[3] / 2, head[2], head[3]);
+                ctx.restore();
+                continue;
+            }
             // Enquanto desce: desenha a cabeça na posição animada + um traço fino do céu até a cabeça
             if (b.mode === 'descend') {
                 const hx = Math.round(b.x - head[2] / 2);
@@ -1428,6 +1503,17 @@ class EffectManager {
                 //   OffsetAction -> GetLanding: User.CharLoc + dir * Range
                 const centroArea = this._centroAreaCanonico(areaFxEfetivo, atacante, dir, idSkill);
                 this._agendar(introTicks + ticksAtePassedArea, () => this._dispararAreaFx(areaFxEfetivo, centroArea, dir, idSkill, trajeto));
+            }
+
+            // 2.6 Beam (WaveMotionAction): Hyper Beam, Solar Beam, Light of Ruin. O feixe é
+            // o próprio golpe no PMDO (BeamSweepHitbox desenhado pela BeamSheet), não um
+            // emitter de partículas. Nasce no fim do OnIntro, como a ReleaseHitboxes canônica.
+            const fullBeam = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL)
+                ? window.SKILLS_HITBOX_FULL[String(idSkill)] : null;
+            const ehBeam = (fxFicha && String(fxFicha.hitboxType) === 'WaveMotionAction')
+                || (fullBeam && String(fullBeam.$type || '').startsWith('RogueEssence.Dungeon.WaveMotionAction'));
+            if (ehBeam && !opcoes.pularBeam) {
+                this._agendar(introTicks, () => this._dispararBeamHorizontal(idSkill, atacante, dir));
             }
 
             // 3. Explosion - IntroFX, area, emitters e beams.

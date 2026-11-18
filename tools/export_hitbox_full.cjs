@@ -52,6 +52,22 @@ for (const f of fs.readdirSync(SRC).filter(n => n.endsWith('.json'))) {
     hasTileEmitter: !!(hb.TileEmitter && !String(JSON.stringify(hb.TileEmitter)).includes('Empty')),
     preActionsCount: Array.isArray(hb.PreActions) ? hb.PreActions.length : 0,
     hitboxEmitter: hb.Emitter ? hb.Emitter.$type || null : null,
+    // Anim do HitboxAction (RogueEssence AnimData/BeamAnimData): e o sprite da
+    // acao em si. Em WaveMotionAction (Hyper Beam/Solar Beam/Light of Ruin) e um
+    // BeamAnimData desenhado pela BeamSweepHitbox; nas demais acoes e a anim que
+    // viaja com a hitbox (AttackAction/ProjectileAction/ThrowAction).
+    anim: hb.Anim ? {
+      animIndex: hb.Anim.AnimIndex === undefined ? null : String(hb.Anim.AnimIndex || ''),
+      frameTime: hb.Anim.FrameTime === undefined ? null : Number(hb.Anim.FrameTime) || 0,
+      startFrame: hb.Anim.StartFrame === undefined ? null : Number(hb.Anim.StartFrame) || 0,
+      endFrame: hb.Anim.EndFrame === undefined ? null : Number(hb.Anim.EndFrame) || 0,
+      animDir: hb.Anim.AnimDir === undefined ? null : Number(hb.Anim.AnimDir) || 0,
+      animFlip: hb.Anim.AnimFlip === undefined ? null : Number(hb.Anim.AnimFlip) || 0,
+      alpha: hb.Anim.Alpha === undefined ? null : Number(hb.Anim.Alpha) || 0
+    } : null,
+    // WaveMotionAction.Wide (3 tiles de largura) e .Linger (ticks parado no fim)
+    wide: hb.Wide === undefined ? null : !!hb.Wide,
+    linger: hb.Linger === undefined ? null : Number(hb.Linger) || 0,
     actionFxSound: hb.ActionFX && hb.ActionFX.Sound ? hb.ActionFX.Sound : null,
     actionFxDelay: hb.ActionFX && hb.ActionFX.Delay !== undefined ? Number(hb.ActionFX.Delay) : 0,
     hasExplosion: !!(hb.Explosion || obj.Explosion),
