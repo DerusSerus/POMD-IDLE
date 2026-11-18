@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - RemoveTrapEvent (T3.4) ligado ao pipeline de tiles atingidos
+- Fonte canonica: `PMDC.Dungeon.RemoveTrapEvent` (`TileMetaBattleEvent.cs:193`) remove a armadilha de `context.TargetTile` quando o tile e `Trap`, sem checar `Revealed`; o raio/area vem do `OnHitTiles`, despachado por tile pelo `ReleaseExplosion` do RogueEssence
+- O handler `RemoveTrapEvent` e a infra de armadilhas (`dungeon.js` + `trapEngine.js`) ja existiam; faltava validar o caminho das 14 skills do dado canonico. `SkillLogic._despacharTilesAtingidos` aciona `OnHitTiles` quando a ficha tem `hitTiles` (89, 90, 91, 229, 432, 523, 563, 866) ou quando ha explosao (120, 121, 153, 402, 434, 443), e `battleEventHandlers` remove a trap do tile
+- `SetTrapEvent` recusa parede e tile ocupado; `RevealTrapEvent` revela a trap do tile; skill 85 (sem evento de remocao) preserva a trap
+- Validacao: `harness_t34_removetrap.cjs` 73/73; `harness_traps.cjs` 33/33; `harness_traps_vfx.cjs` 65/65; bateria completa sem regressao
+
 ### Implementado (2026-11-18) - VFX canonico das armadilhas (InvokeTrapEvent)
 - Antes as traps nao tinham particula: `EffectTile` nao trazia o VFX e o `trapEngine` so tocava um som generico. Agora cada trap dispara o efeito do `InvokeTrapEvent` transposto do PMDO.
 - `tools/export_trap_fx.js` (novo) le `Data/Tile/trap_poison, trap_spikes, trap_trip, trap_explosion, trap_slow, trap_mud, tile_wonder` e gera `data/trap_fx.json` + `data/trap_fx_data.js` (`window.TRAPS_FX`), normalizando `HitboxAction.Emitter`, `ActionFX` (som, emitter, `ScreenMovement`), `ExplosionData` e `ExplodeFX`
