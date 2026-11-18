@@ -218,6 +218,103 @@ var STATUS_PMDO = {
   volatil: true, quandoConta: "fimRodada", drenaDormindo: 8,
   descPt: "Pesadelo: sofre 1/8 do HP maximo por turno enquanto estiver dormindo."
   },
+  // === 2a leva da Fase 3 (Data/Status/*.json do PMDO 0.8.12) ===
+  // immobilized: BadStatusState + CountDownState 5; BeforeStatusAdds TypeCheck ghost
+  // (imune), OnRefresh ImmobilizationEvent (CantWalk), OnActions SnapDashBackEvent.
+  immobilized: {
+  id: "immobilized", nomePt: "Imobilizado", nomeEn: "Immobilized",
+  icone: "", cor: "#b08050",
+  major: false, counter: 5, tipoImune: ["ghost"],
+  volatil: true, quandoConta: "fimRodada", imobiliza: true, snapDashBack: true,
+  descPt: "Nao consegue andar; golpes de investida voltam ao lugar de origem. Expira em 5 turnos."
+  },
+  // ingrain: TransferStatusState + CountDownState 10; OnRefresh ImmobilizationEvent +
+  // AnchorState, OnTurnEnds FractionHealEvent HPFraction 6, TypeVulnerableEvent ground.
+  ingrain: {
+  id: "ingrain", nomePt: "Enraizado", nomeEn: "Ingrain",
+  icone: "", cor: "#70a050",
+  major: false, counter: 10, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", imobiliza: true, snapDashBack: true,
+  curaDenominador: 6, vulneravelGround: true,
+  descPt: "Enraizado: nao anda, cura 1/6 do HP maximo por turno e fica vulneravel a golpes de Terra."
+  },
+  // chasing: TransferStatusState + CountDownState 5 + Targeted (TargetChar = alvo do golpe);
+  // PursuitEvent (PMDC SingleCharEvent) teleporta o portador para 1 tile do alvo.
+  chasing: {
+  id: "chasing", nomePt: "Perseguindo", nomeEn: "Chasing",
+  icone: "", cor: "#7060c0",
+  major: false, counter: 5, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", persegue: true,
+  descPt: "Persegue o alvo: sempre que ele se move, warpa para um tile ao lado. Expira em 5 turnos."
+  },
+  // enraged: TransferStatusState + CountDownState 10; AfterBeingHits OnHitEvent
+  // (RequireDamage) -> StatusStackBattleEvent mod_attack +1.
+  enraged: {
+  id: "enraged", nomePt: "Enfurecido", nomeEn: "Enraged",
+  icone: "", cor: "#e07030",
+  major: false, counter: 10, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", furaCadaDano: true,
+  descPt: "Enfurecido: ganha +1 de Ataque cada vez que sofre dano de um golpe. Expira em 10 turnos."
+  },
+  // exposed: BadStatusState + CountDownState 30; TargetElementEffects NoImmunity +
+  // NoResistance; BeforeBeingHits IgnoreHaxEvent.
+  exposed: {
+  id: "exposed", nomePt: "Exposto", nomeEn: "Exposed",
+  icone: "", cor: "#e0c040",
+  major: false, counter: 30, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", ignoraImunidade: true, ignoraResistencia: true,
+  descPt: "Exposto: golpes ignoram imunidades, resistencias e esquiva. Expira em 30 turnos."
+  },
+  // minimized/defense_curl: apenas TransferStatusState (marcadores de combo); os
+  // efeitos reais vem dos StatusStackBattleEvent mod_evasion/mod_defense da skill.
+  minimized: {
+  id: "minimized", nomePt: "Minimizado", nomeEn: "Minimized",
+  icone: "", cor: "#a0c0e0",
+  major: false, counter: 0, tipoImune: [],
+  volatil: true, quandoConta: "nenhum", marcador: true,
+  descPt: "Marcador de Minimize (o efeito real e o estagio de Esquiva); sem efeito proprio."
+  },
+  defense_curl: {
+  id: "defense_curl", nomePt: "Encolhido", nomeEn: "Defense Curl",
+  icone: "", cor: "#80b0c0",
+  major: false, counter: 0, tipoImune: [],
+  volatil: true, quandoConta: "nenhum", marcador: true,
+  descPt: "Marcador de Defense Curl (o efeito real e o estagio de Defesa); sem efeito proprio."
+  },
+  // follow_me: TransferStatusState + CountDownState 3; ProximityEvent Radius 3,
+  // TargetAlignments Foe, BeforeExplosions DrawAttackEvent DrawFrom Friend.
+  follow_me: {
+  id: "follow_me", nomePt: "Chamar Atencao", nomeEn: "Follow Me",
+  icone: "", cor: "#ff90b0",
+  major: false, counter: 3, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", redireciona: 3,
+  descPt: "Chama a atencao: ataques inimigos contra aliados no raio 3 sao redirecionados para o portador."
+  },
+  // safeguard: TransferStatusState + CountDownState 15; BeforeStatusAdds
+  // ExceptInfiltratorStatusEvent -> StateStatusCheck BadStatusState.
+  safeguard: {
+  id: "safeguard", nomePt: "Salvaguarda", nomeEn: "Safeguard",
+  icone: "", cor: "#90d090",
+  major: false, counter: 15, tipoImune: [],
+  volatil: true, quandoConta: "inicioTurno", bloqueiaStatusRuim: true,
+  descPt: "Salvaguarda: bloqueia status negativos (exceto com Infiltrator). Expira em 15 turnos."
+  },
+  // destiny_bond: TransferStatusState + CountDownState 4 + Targeted; OnWalks
+  // RemoveEvent; AfterBeingHits DestinyBondEvent replica o dano no alvo do vinculo.
+  destiny_bond: {
+  id: "destiny_bond", nomePt: "Vinculo do Destino", nomeEn: "Destiny Bond",
+  icone: "", cor: "#8060a0",
+  major: false, counter: 4, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", vinculoDestino: true, removeAoAndar: true,
+  descPt: "Vinculo do Destino: o dano de golpes recebido pelo portador tambem atinge o alvo. Termina ao andar."
+  },
+  decoy: {
+  id: "decoy", nomePt: "Isca", nomeEn: "Decoy",
+  icone: "", cor: "#d0a0d0",
+  major: false, counter: 15, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", redireciona: 1,
+  descPt: "Isca: qualquer ataque contra quem estiver no tile ao lado e redirecionado para o portador."
+  },
  leech_seed: {
  id: "leech_seed", nomePt: "Leech Seed", nomeEn: "Leech Seed",
  icone: "", cor: "#5fbf5f",
@@ -435,6 +532,11 @@ class StatusEngine {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> est� protegido da magia de status!');
   return { ok: false, motivo: 'crafty_shield' };
  }
+ // 0.7 Safeguard (StateStatusCheck BadStatusState): bloqueia status negativos
+ if (this._bloqueadoPorSafeguard(alvo, id, opcoes)) {
+  if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta protegido pela Salvaguarda!`);
+  return { ok: false, motivo: 'safeguard' };
+ }
  // 0.5 Sleepless bloqueia a aplicacao de sleep e yawning (PreventStatusCheck do dump)
  if ((id === "sleep" || id === "yawning") && alvo.statusAtual === "sleepless") {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> esta insone - nao consegue adormecer!');
@@ -613,6 +715,32 @@ class StatusEngine {
   return !!(alvo && alvo.volateis && alvo.volateis[id]);
  }
 
+ // Safeguard: BeforeStatusAdds ExceptInfiltratorStatusEvent -> StateStatusCheck
+ // BadStatusState. Bloqueia status negativos; Infiltrator (ContextState das skills
+ // 498/533) atravessa a protecao.
+ _bloqueadoPorSafeguard(alvo, id, opcoes = {}) {
+  if (!alvo || !alvo.volateis || !alvo.volateis.safeguard) return false;
+  if (opcoes && opcoes.infiltrator) return false;
+  return statusTemEstado(id, "bad");
+ }
+
+ // CantWalk do PMDO: vinculos (bind/wrap/clamp/salt_cure), bide, charge e os
+ // volateis da 2a leva (immobilized/ingrain). Usado por IA, jogador e swap.
+ naoPodeAndar(ator) {
+  if (!ator) return false;
+  if (ator.contaVinculo || ator.acumulaBiding) return true;
+  if (typeof this.ehCharge === 'function' && this.ehCharge(ator)) return true;
+  const vol = ator.volateis;
+  return !!(vol && (vol.immobilized || vol.ingrain));
+ }
+
+ // SnapDashBackEvent (immobilized/ingrain OnActions): o DashAction.snapBack = true
+ // faz a investida voltar ao tile de origem.
+ snapDashBack(ator) {
+  const vol = ator && ator.volateis;
+  return !!(vol && (vol.immobilized || vol.ingrain));
+ }
+
  _aplicarVolatil(alvo, id, opcoes = {}) {
   const def = STATUS_PMDO[id];
   if (!alvo || !def) return { ok: false, motivo: "invalido" };
@@ -633,16 +761,37 @@ class StatusEngine {
    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> ja esta ${def.nomePt.toLowerCase()}.`);
    return { ok: false, motivo: "mesmo" };
   }
+  // TypeCheck (immobilized.json): imune por tipo (Ghost).
+  if (def.tipoImune && def.tipoImune.length && this._ehImune(alvo, id)) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> e imune a <b>${def.nomePt}</b>!`);
+   return { ok: false, motivo: "tipo" };
+  }
+  // Safeguard (StateStatusCheck BadStatusState + ExceptInfiltratorStatusEvent):
+  // bloqueia status negativos, a menos que o aplicador tenha Infiltrator.
+  if (this._bloqueadoPorSafeguard(alvo, id, opcoes)) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta protegido pela Salvaguarda!`);
+   return { ok: false, motivo: "safeguard" };
+  }
   // yawning.json BeforeStatusAdds OKStatusCheck: falha se o alvo ja tem um MajorStatusState.
   if (id === "yawning" && statusTemEstado(alvo.statusAtual, "major")) {
    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> nao pode ser sonolento agora.`);
    return { ok: false, motivo: "major" };
+  }
+  // Targeted (chasing/destiny_bond): o status guarda o outro lado do golpe
+  // (StatusBattleEvent: origin = AffectTarget ? User : Target). Sem alvo vivo o
+  // PMDO cancela a aplicacao (origin.Dead).
+  const ehTargeted = !!(def.persegue || def.vinculoDestino);
+  const alvoVinculo = opcoes.targeted || null;
+  if (ehTargeted && (!alvoVinculo || alvoVinculo.estaMorrendo || alvoVinculo === alvo)) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> nao encontrou um alvo para o vinculo.`);
+   return { ok: false, motivo: "sem_alvo" };
   }
 
   const reg = {
    counter: (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0) ? Number(opcoes.counter) : def.counter,
    _contadoNesteTurno: false
   };
+  if (ehTargeted) reg.alvo = alvoVinculo;
   if (id === "encore" || id === "disable") {
    let slot = Number.isFinite(Number(opcoes.slot)) ? Number(opcoes.slot) : Number(alvo._ultimoSlotUsado);
    if (id === "disable" && !Number.isFinite(slot)) {
@@ -752,8 +901,119 @@ class StatusEngine {
    reg.counter--;
    if (reg.counter <= 0) this.removerVolatil(alvo, id, { silencioso: false });
   }
+  // ingrain OnTurnEnds FractionHealEvent (HPFraction 6) antes do CountDown.
+  if (vol.ingrain && !alvo.estaMorrendo) {
+   const maxHP = this._maxHPDe(alvo);
+   const den = Math.max(1, Number(STATUS_PMDO.ingrain.curaDenominador) || 6);
+   this.curarAlvo(alvo, Math.max(1, Math.floor(maxHP / den)));
+  }
+  // 2a leva: CountDownRemoveEvent de fim de rodada. safeguard.json usa
+  // OnTurnStarts; neste motor a rodada inteira serve de barreira (ver cabecalho).
+  for (const id of ["immobilized", "ingrain", "chasing", "enraged", "exposed", "follow_me", "destiny_bond", "decoy", "safeguard"]) {
+   const reg = vol[id];
+   if (!reg) continue;
+   reg.counter--;
+   if (reg.counter <= 0) this.removerVolatil(alvo, id, { silencioso: false });
+  }
   // disable.json nao tem CountDownState: dura ate ser removido por evento.
   return recemAplicado;
+ }
+
+ // AfterBeingHits (canonico PMDC): enraged (OnHitEvent RequireDamage ->
+ // StatusStackBattleEvent mod_attack +1) e destiny_bond (DestinyBondEvent ->
+ // replica o dano no TargetChar). Apenas dano de golpe (opcoes.atacante);
+ // DoT de status/terreno nao dispara AfterBeingHits.
+ aoReceberDano(entidade, qtd, opcoes = {}) {
+  const dano = Math.max(0, Number(qtd) || 0);
+  if (!entidade || entidade.estaMorrendo || dano <= 0) return;
+  const vol = entidade.volateis;
+  if (!vol) return;
+  const atacante = opcoes && opcoes.atacante ? opcoes.atacante : null;
+  if (!atacante) return;
+  // enraged.json AfterBeingHits OnHitEvent (RequireDamage true, Chance 100)
+  if (vol.enraged && window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
+   try { window.statStageEngine.aplicarEstagio(entidade, 'atk', 1, {}); } catch (_) {}
+  }
+  // destiny_bond.json AfterBeingHits DestinyBondEvent: o dano tambem atinge o
+  // alvo do status (TargetChar). Guarda de reentrancia: o dano replicado nao
+  // dispara outro bond da mesma cadeia.
+  if (vol.destiny_bond && vol.destiny_bond.alvo && !window.__destinyBondEmAndamento) {
+   window.__destinyBondEmAndamento = true;
+   try {
+    window.hud?.enviarMensagemLog(`<b>${vol.destiny_bond.alvo.nome}</b> sofreu o dano do Vinculo do Destino!`);
+    vol.destiny_bond.alvo.receberDano(dano, {});
+   } catch (_) { } finally { window.__destinyBondEmAndamento = false; }
+  }
+ }
+
+ // OnWalks (canonico StatusEffect.TargetPassive):
+ //  - destiny_bond: RemoveEvent (o vinculo termina quando o portador anda);
+ //  - chasing: PursuitEvent no perseguido -> chaser warpa para 1 tile dele.
+ aoMover(ator) {
+  if (!ator || ator.estaMorrendo) return;
+  const vol = ator.volateis;
+  if (vol && vol.destiny_bond) this.removerVolatil(ator, 'destiny_bond', { silencioso: false });
+  if (window.__perseguicaoEmAndamento) return;
+  const perseguidores = this._entidadesCombate().filter((e) =>
+   e && e !== ator && e.volateis && e.volateis.chasing && e.volateis.chasing.alvo === ator);
+  if (!perseguidores.length) return;
+  window.__perseguicaoEmAndamento = true;
+  try {
+   for (const chaser of perseguidores) {
+    const dist = Math.max(Math.abs((chaser.gridX || 0) - (ator.gridX || 0)), Math.abs((chaser.gridY || 0) - (ator.gridY || 0)));
+    if (dist <= 1) continue;
+    // AnchorState (ingrain) impede o warp (PursuitEvent: MSG_CHASE_ANCHOR).
+    if (chaser.volateis && chaser.volateis.ingrain) continue;
+    const DIRECOES = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+    let destino = null;
+    for (const d of DIRECOES) {
+     const x = (ator.gridX || 0) + d[0];
+     const y = (ator.gridY || 0) + d[1];
+     const chaoOk = !window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function'
+      || window.dungeon.verificarChaoCaminhavel(x, y, chaser);
+     if (!chaoOk) continue;
+     if (typeof chaser.podeMoverPara === 'function' && !chaser.podeMoverPara(x, y)) continue;
+     destino = { x, y };
+     break;
+    }
+    if (!destino) continue;
+    const ok = (typeof chaser.moverPara === 'function') ? chaser.moverPara(destino.x, destino.y, { forcar: true, semOnWalk: true }) : false;
+    if (ok) window.hud?.enviarMensagemLog(`<b>${chaser.nome}</b> perseguiu <b>${ator.nome}</b>!`);
+   }
+  } catch (_) { } finally { window.__persegicaoEmAndamento = false; }
+ }
+
+ // BeforeExplosions DrawAttackEvent (follow_me/decoy): redireciona o alvo do
+ // golpe para o portador do status. follow_me exige atacante inimigo do portador
+ // e alvo original amigo (DrawFrom Friend, TargetAlignments Foe); decoy pega
+ // qualquer ataque contra quem esta no raio 1 (DrawFrom Foe|Friend).
+ redirecionarAlvo(atacante, alvo, ficha) {
+  if (!atacante || !alvo || alvo === atacante) return alvo;
+  const alin = (window.skillSchema && typeof window.skillSchema.obterTargetAlignments === 'function')
+   ? Number(window.skillSchema.obterTargetAlignments(ficha))
+   : Number((ficha && ficha.targetAlignments != null) ? ficha.targetAlignments : 4);
+  if (!(alin & 4)) return alvo; // precisa poder atingir Foe
+  let melhor = null, melhorD = Infinity;
+  for (const dono of this._entidadesCombate()) {
+   if (!dono || dono === atacante || dono === alvo || dono.estaMorrendo) continue;
+   const vol = dono.volateis;
+   if (!vol || (!vol.follow_me && !vol.decoy)) continue;
+   const raio = vol.follow_me ? Math.max(1, Number(STATUS_PMDO.follow_me.redireciona) || 3)
+    : Math.max(1, Number(STATUS_PMDO.decoy.redireciona) || 1);
+   // follow_me: so ataques de inimigos do portador.
+   if (vol.follow_me && !this._ehInimigoDe(atacante, dono)) continue;
+   const alvoAmigo = (dono !== alvo) && !this._ehInimigoDe(dono, alvo);
+   const alvoInimigo = this._ehInimigoDe(dono, alvo);
+   const aceita = vol.follow_me ? alvoAmigo : (alvoAmigo || alvoInimigo);
+   if (!aceita) continue;
+   const d = Math.max(Math.abs((dono.gridX || 0) - (alvo.gridX || 0)), Math.abs((dono.gridY || 0) - (alvo.gridY || 0)));
+   if (d <= raio && d < melhorD) { melhor = dono; melhorD = d; }
+  }
+  if (melhor) {
+   window.hud?.enviarMensagemLog(`<b>${melhor.nome}</b> chamou a atencao e recebeu o ataque!`);
+   return melhor;
+  }
+  return alvo;
  }
 
  _inimigoMaisProximo(foco, alcance) {

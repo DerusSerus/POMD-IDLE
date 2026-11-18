@@ -58,6 +58,29 @@
      return ctx && ctx.atacante ? [ctx.atacante] : [];
    }
 
+   // ContextState da skill (PMDC ContextState): usado pelos status que dependem
+   // do contexto do golpe, como Infiltrator (skills 498/533).
+   function contextStateDaSkill(ctx) {
+     const id = Number(ctx && (ctx.skillId != null ? ctx.skillId : (ctx.ficha && ctx.ficha.id)));
+     if (!Number.isFinite(id)) return null;
+     const mapa = (typeof window !== 'undefined' && window.CONTEXT_STATES) ? window.CONTEXT_STATES : null;
+     return mapa ? (mapa[id] || null) : null;
+   }
+
+   // StatusBattleEvent: target = AffectTarget ? Target : User; origin =
+   // AffectTarget ? User : Target; SelfInflicted forca origin = target. Os status
+   // Targeted (chasing/destiny_bond) guardam o origin em TargetChar.
+   function alvoEBondDoStatus(ctx, ev) {
+     const affectTarget = pick(ev, ['AffectTarget'], true) !== false;
+     const selfInflicted = pick(ev, ['SelfInflicted'], false) === true;
+     const alvos = alvosEvento(ctx, ev);
+     const target = alvos[0] || null;
+     const originBase = affectTarget
+       ? (ctx && ctx.atacante)
+       : (ctx && (ctx.alvo || (Array.isArray(ctx.alvos) ? ctx.alvos[0] : null)));
+     return { target, origin: selfInflicted ? target : originBase };
+   }
+
    // mod_* = est�gios do PMDO (mod_attack, mod_special_defense etc.) - tratar como statStage DEmais coisas como status
    function aplicarStackEm(entidade, statusId, ev) {
      if (!entidade || !statusId) return false;
@@ -88,6 +111,10 @@
        if (Number.isFinite(counter) && counter > 0) op.counter = counter;
        // Leech Seed guarda quem plantou (autor do dreno por turno).
        if (extras && extras.plantaSementeDe) op.plantaSementeDe = extras.plantaSementeDe;
+       // Status Targeted (chasing/destiny_bond): TargetChar do PMDO.
+       if (extras && extras.targeted) op.targeted = extras.targeted;
+       // Infiltrator (ContextState): atravessa Safeguard.
+       if (extras && extras.infiltrator) op.infiltrator = true;
        se.aplicarStatus(entidade, String(statusId), op);
        return true;
      } catch (_) { return false; }
@@ -436,9 +463,13 @@
      // Status: aplicar
      d.registrarHandler('PMDC.Dungeon.StatusBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
-       const extras = (String(statusId) === 'leech_seed' && ctx && ctx.atacante)
-         ? { plantaSementeDe: ctx.atacante }
-         : null;
+       const info = alvoEBondDoStatus(ctx, ev);
+       const extras = {};
+       if (String(statusId) === 'leech_seed' && ctx && ctx.atacante) extras.plantaSementeDe = ctx.atacante;
+       // Status Targeted: PMDC grava origin em StatusEffect.TargetChar.
+       if (info.origin) extras.targeted = info.origin;
+       const cs = contextStateDaSkill(ctx);
+       if (cs && cs.infiltrator) extras.infiltrator = true;
        let ok = false;
        for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev, extras) || ok;
        return { ok, statusId };

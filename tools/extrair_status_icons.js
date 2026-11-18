@@ -9,7 +9,10 @@ fs.mkdirSync(DEST, { recursive: true });
 const targets = [
     'Burn', 'Sleep', 'Confuse', 'Freeze', 'Skull_White', 'Skull_Purple',
     // Fase 3: Emoticon de flinch/taunted/encore/yawning/nightmare (Data/Status/*.json)
-    'Exclaim_Pink', 'Fist_DarkBlue', 'Yawn', 'Skull_Pink'
+    'Exclaim_Pink', 'Fist_DarkBlue', 'Yawn', 'Skull_Pink',
+    // Fase 3, 2a leva: chasing/enraged/exposed/follow_me/safeguard/destiny_bond
+    'Exclaim_Pink', 'Exclaim_DarkBlue', 'Fist_Yellow', 'Exposed_Yellow',
+    'Shield_Tan', 'Skull_DarkBlue'
 ];
 const manifestPath = path.join(DEST, 'manifest.json');
 // Preserva as entradas ja existentes (as setas de estagio sao geradas por outro

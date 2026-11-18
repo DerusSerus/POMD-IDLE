@@ -18,7 +18,24 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
-### Implementado (2026-11-18) - Fase 3: status volateis canonicos (flinch, taunted, encore, disable, yawning, nightmare)
+### Implementado (2026-11-18) - Fase 3: 2a leva de status volateis (immobilized, ingrain, chasing, enraged, exposed, follow_me, safeguard, destiny_bond, decoy)
+- Fonte canonica: `Data/Status/{immobilized,ingrain,chasing,enraged,exposed,minimized,defense_curl,follow_me,safeguard,destiny_bond,decoy}.json` (PMDO 0.8.12); C# de `PMDC/Dungeon/GameEffects/{RefreshEvent.cs, ElementEffectEvent.cs, CounterBattleEvent.cs, BystanderBattleEvent.cs, StatusState.cs, BattleEvent/StatusBattleEvent.cs}`
+- `immobilized` Counter 5: `BeforeStatusAdds TypeCheck ghost` (imune), `OnRefresh ImmobilizationEvent` (CantWalk) e `OnActions SnapDashBackEvent`; `ingrain` Counter 10: CantWalk + `AnchorState`, `OnTurnEnds FractionHealEvent HPFraction 6` (cura MaxHP/6) e `TypeVulnerableEvent ground` (imunidade a Terra vira neutro)
+- `chasing` Counter 5: `Targeted` (TargetChar = alvo do golpe, usado por `block`/`pursuit` com `AffectTarget=false`) + `PursuitEvent`: quando o alvo anda, o portador warpa para um tile adjacente livre; `AnchorState`/`CantWalk` bloqueia o warp
+- `enraged` Counter 10: `AfterBeingHits OnHitEvent RequireDamage` concede +1 de Ataque a cada dano de golpe (DoT/terreno sem atacante nao dispara)
+- `exposed` Counter 30: `NoImmunityEvent` + `NoResistanceEvent` convertem imunidade (0.0) e resistencia (0.5) em neutro no `combate.calcularDanoFinal` (0.25 de resistencia dupla fica intacto) e `IgnoreHaxEvent` faz a precisao efetiva 101; tambem grava `alvoExpuesto`
+- `follow_me` Counter 3 (raio 3, `DrawFrom Friend`) e `decoy` Counter 15 (raio 1, `DrawFrom Foe|Friend`): `DrawAttackEvent` reancora o alvo do golpe no portador; o redirecionamento ocorre antes da checagem de alcance, como no `BeforeExplosions` canonico
+- `safeguard` Counter 15: `ExceptInfiltratorStatusEvent` + `StateStatusCheck BadStatusState`; bloqueia status negativos, mas o `infiltrator` do `ContextState` das skills 498/533 atravessa (declarado em `window.CONTEXT_STATES`)
+- `destiny_bond` Counter 4 + `Targeted`: `AfterBeingHits DestinyBondEvent` replica o dano recebido no alvo do vinculo, com guarda de reentrancia para nao refletir de volta; `OnWalks RemoveEvent` encerra ao andar
+- `minimized`/`defense_curl`: apenas `TransferStatusState` (marcadores de combo); o efeito real vem dos `StatusStackBattleEvent` (`mod_evasion`/`mod_defense`) da skill e eles nao expiram por contagem, pois o JSON nao tem `CountDownState`
+- Motor: `alvo.volateis` passou a receber estes 10 status + `decoy`; `aplicarStatus` aceita `targeted`, `infiltrator` e filtra `safeguard`; `naoPodeAndar`/`snapDashBack` novos; `aoReceberDano` (AfterBeingHits), `aoMover` (OnWalks/TargetPassive) e `redirecionarAlvo` (BeforeExplosions) integrados a `entidades.js`, `player.js`, `combate.js`, `SkillLogic.js`, `pokemonai.js` e `controles.js`
+- Corrigido: guardas de `window.statusEngine.ehCharge` em `pokemonai.js`/`controles.js`, que quebravam quando o motor de status ainda nao estava carregado (`node --check` nao pegava o erro de runtime)
+- Emoticons reais extraidos para `assets/statusico/`: `Exclaim_DarkBlue` (chasing), `Fist_Yellow` (enraged), `Exposed_Yellow` (exposed), `Exclaim_Pink` (follow_me), `Shield_Tan` (safeguard) e `Skull_DarkBlue` (destiny_bond), registrados em `statusIcons.js`
+- Cache-bust em `jogo.html`: `statusEngine.js`, `statusIcons.js`, `battleEventHandlers.js`, `SkillLogic.js`, `combate.js`, `entidades.js`, `player.js`, `pokemonai.js` e `controles.js` (`fase3_leva2`)
+- Validacao: `harness_fase3_leva2.cjs` 74/74; bateria completa de 22 harnesses sem regressao; `node --check` nos arquivos alterados
+- Limitacoes documentadas: `safeguard` conta no fim da rodada embora o JSON use `OnTurnStarts`; o redirecionamento de `follow_me`/`decoy` troca apenas o alvo primario (golpes de area mantem os demais alvos); `disable`/`cooldown` continuam sem contador, pois o JSON nao tem `CountDownState`
+
+
 - Fonte canonica: `Data/Status/{flinch,taunted,encore,disable,yawning,nightmare}.json` (PMDO 0.8.12) e `PMDC/Dungeon/GameEffects/{RefreshEvent.cs, SingleCharEvent.cs, BattleEvent/StatusBattleEvent.cs}`
 - Os seis sao `BadStatusState + TransferStatusState` (nao-major) e agora vivem em `alvo.volateis`, campo proprio que coexiste com o slot unico `alvo.statusAtual` e com os demais volateis
 - `flinch` Counter 2: `OnTurnStarts CountDownRemoveEvent` + `BeforeActions PreventActionEvent [2,0]`; bloqueia 1 acao via `podeAgir` (decremento unico por turno) e toca `Emote_Exclaim` no `OnStatusAdds`

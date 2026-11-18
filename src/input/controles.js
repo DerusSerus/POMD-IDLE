@@ -658,7 +658,7 @@ class GerenciadorControles {
   if (p.segurandoMira) return 'mira';
   if (window.modoAutomatico) return 'auto';
   if (window.statusEngine && typeof window.statusEngine.podeAgir === 'function' && !window.statusEngine.podeAgir(p, { silencioso: true }).pode) return 'status';
-  if (p.contaVinculo || p.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(p))) return 'imobilizado';
+  if (p.contaVinculo || p.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(p) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(p)))) return 'imobilizado';
 
   const atuais = this._obterInimigosReveladosCorrida(8);
   for (const e of atuais) {
@@ -799,6 +799,7 @@ class GerenciadorControles {
   if (a.estaAndando || a.movendo) return null;
   // CantWalk canonico (RefreshEvent: Wrap/Bind/Clamp/imobilizacao) bloqueia o swap
   if (a.contaVinculo || a.acumulaBiding) return null;
+  if (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' && window.statusEngine.naoPodeAndar(a)) return null;
   if (window.statusEngine && typeof window.statusEngine.podeAgir === 'function'
   && !window.statusEngine.podeAgir(a, { silencioso: true }).pode) return null;
   return a;
@@ -856,7 +857,7 @@ class GerenciadorControles {
  if (inimigoNoBloco) {
  this.executarAtaqueBasicoDirecional();
  return;
- } else if (window.player.contaVinculo || window.player.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(window.player))) {
+ } else if (window.player.contaVinculo || window.player.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(window.player) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(window.player)))) {
   // Imobilizado (Bind/Wrap/Clamp/Salt Cure/Bide charge): nao pode andar
   if (!window.player._presoMsgUntil || Date.now() > window.player._presoMsgUntil) {
    window.hud?.enviarMensagemLog(`<b>${window.player.nome}</b> esta preso!`);

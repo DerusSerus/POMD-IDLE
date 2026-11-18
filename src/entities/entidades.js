@@ -239,7 +239,7 @@ class Personagem {
         if (this.vidaInfinita) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
         // Biding acumula o dano recebido (can�nico AfterBeingHits -> BideEvent)
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
-        this.registrarDanoRecebido(aplicado);
+        this.registrarDanoRecebido(aplicado, opcoes);
         // Sturdy (canonico FullEndureEvent): nao deixa um golpe reduzir o HP abaixo de 1
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.sturdySegura === 'function') {
             if (window.abilities.sturdySegura(this, this._hpAtualDe(this), aplicado)) {
@@ -270,7 +270,16 @@ class Personagem {
         return 0;
     }
 
-    registrarDanoRecebido(qtd) { /* hook para sistemas futuros (Seeda/Bide kanonico) */ }
+    // AfterBeingHits (canonico PMDC): enraged/destiny_bond consultam o status
+    // engine; qualquer sistema futuro pode usar o mesmo gancho.
+    registrarDanoRecebido(qtd, opcoes) {
+        try {
+            if (typeof window !== 'undefined' && window.statusEngine
+                && typeof window.statusEngine.aoReceberDano === 'function') {
+                window.statusEngine.aoReceberDano(this, qtd, opcoes || {});
+            }
+        } catch (_) {}
+    }
 
     morrer() {
         if (this.estaMorrendo) return;
@@ -370,6 +379,18 @@ class Personagem {
         this.estaAndando = true;
         this.movendo = true;
         this.definirAnimacao('Walk', { loop: true });
+        // OnWalk/ArriveOnTile (canonico): dano de veneno por andar e os status
+        // com OnWalks (destiny_bond RemoveEvent) / TargetPassive (chasing PursuitEvent).
+        if (!opcoes.semOnWalk) {
+            try {
+                if (window.statusEngine && typeof window.statusEngine.registrarMovimento === 'function') {
+                    window.statusEngine.registrarMovimento(this);
+                }
+                if (window.statusEngine && typeof window.statusEngine.aoMover === 'function') {
+                    window.statusEngine.aoMover(this);
+                }
+            } catch (_) {}
+        }
         return true;
     }
 
@@ -386,7 +407,8 @@ class Personagem {
             if (!window.rushEmCurso) window.rushEmCurso = [];
             window.rushEmCurso.push({ atacante: this });
         }
-        const ok = this.moverPara(nx, ny, { forcar: true });
+        // DashAction: o rush e MoveToLoc, nao um Walk; OnWalk/steps nao disparam.
+        const ok = this.moverPara(nx, ny, { forcar: true, semOnWalk: true });
         return ok;
     }
 

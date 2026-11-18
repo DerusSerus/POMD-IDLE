@@ -304,7 +304,7 @@ class Player extends Personagem {
  return this.vidaMaximaBase + this.vidaMaximaExtra;
  }
 
- receberDano(quantidade) {
+ receberDano(quantidade, opcoes) {
  const q = Math.max(0, Number(quantidade) || 0);
  window.heroiHP -= q;
  if (window.heroiHP < 0) window.heroiHP = 0;
@@ -313,7 +313,7 @@ class Player extends Personagem {
  this.hp = window.heroiHP;
  // Biding: acumula o dano que o lider em biding sofreu (canônico: AfterBeingHits → BideEvent)
  if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, Number(quantidade) || 0);
- this.registrarDanoRecebido(quantidade);
+ this.registrarDanoRecebido(quantidade, opcoes);
 
  // Primeiro o SFX e a particle (aparece antes da sprite do Hurt)
  const mult = (typeof window !== "undefined") ? window.ultimoMultiplicadorCombate : 1;

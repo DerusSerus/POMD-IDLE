@@ -131,6 +131,12 @@ class CalculadoraCombate {
             M = Math.max.apply(null, tabsEF.map(efetividade));
         }
 
+        // Exposed (NoImmunityEvent + NoResistanceEvent): golpes ignoram imunidade
+        // e resistencia do alvo.
+        if (dadosCombate.alvoExpuesto && (M === 0.0 || M === 0.5)) M = 1.0;
+        // ingrain TypeVulnerableEvent ground: imune a Terra passa a neutro.
+        if (dadosCombate.alvoEnraizado && String(tipoAtaque).toUpperCase() === 'TERRA' && M === 0.0) M = 1.0;
+
         // Dry Skin (canonico MultiplyElementEvent Fire): dano de Fogo x3/2 recebido.
         // Aplicado DEPOIS da efetividade composta, que sobrescreve M.
         if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin'

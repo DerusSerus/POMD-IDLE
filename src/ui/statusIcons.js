@@ -38,7 +38,14 @@ const STATUS_ICONS_REGISTRO = {
     taunted:      { sprite: "Fist_DarkBlue", tileW: 16, tileH: 16, totalFrames: 8 },
     encore:       { sprite: "Exclaim_Pink", tileW: 16, tileH: 16, totalFrames: 9 },
     yawning:      { sprite: "Yawn", tileW: 48, tileH: 48, totalFrames: 33 },
-    nightmare:    { sprite: "Skull_Pink", tileW: 16, tileH: 16, totalFrames: 15 }
+    nightmare:    { sprite: "Skull_Pink", tileW: 16, tileH: 16, totalFrames: 15 },
+    // Fase 3, 2a leva (Emoticon lido de Data/Status/<id>.json)
+    chasing:      { sprite: "Exclaim_DarkBlue", tileW: 16, tileH: 16, totalFrames: 9 },
+    enraged:      { sprite: "Fist_Yellow", tileW: 16, tileH: 16, totalFrames: 8 },
+    exposed:      { sprite: "Exposed_Yellow", tileW: 8, tileH: 8, totalFrames: 14 },
+    follow_me:    { sprite: "Exclaim_Pink", tileW: 16, tileH: 16, totalFrames: 9 },
+    safeguard:    { sprite: "Shield_Tan", tileW: 16, tileH: 16, totalFrames: 13 },
+    destiny_bond: { sprite: "Skull_DarkBlue", tileW: 16, tileH: 16, totalFrames: 15 }
 };
 
 // Preço de cada frame do ícone (FrameTick — equivalente ao STATUS_FRAME_LENGTH do PMDO)

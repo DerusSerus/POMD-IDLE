@@ -270,6 +270,10 @@ class SkillLogicEngine {
  intrinsicDefensor: String(alvo && alvo.intrinsic || '').toLowerCase(),
  alvoRef: alvo,
  atacanteRef: atacante,
+ // exposed.json (NoImmunityEvent + NoResistanceEvent) e ingrain.json
+ // (TypeVulnerableEvent ground): consumidos por combate.calcularDanoFinal.
+ alvoExpuesto: !!(alvo && alvo.volateis && alvo.volateis.exposed),
+ alvoEnraizado: !!(alvo && alvo.volateis && alvo.volateis.ingrain),
  attackRange: Number((dadosGolpe && dadosGolpe.range) || 1) || 1,
  estagioAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'atk') : 0,
  estagioSpAtk: window.statStageEngine ? window.statStageEngine.obterEstagio(atacante, 'spAtk') : 0,
@@ -338,6 +342,9 @@ class SkillLogicEngine {
  if (clima === -1) return 101; // SetAccuracyEvent Accuracy = -1 (acerto certo)
  if (typeof clima === 'number') return clima; // SetAccuracyEvent Accuracy = 50 (sob Sol)
  }
+ // Exposed (IgnoreHaxEvent, BeforeBeingHits): anula UserAccuracyBoost e
+ // TargetEvasionBoost; no motor o golpe passa a acertar sempre.
+ if (alvo && alvo.volateis && alvo.volateis.exposed) return 101;
  const h = Number(ficha && ficha.hitRate);
  return Number.isFinite(h) && h > 0 ? h : 100;
  }
@@ -817,6 +824,17 @@ class SkillLogicEngine {
  // Se o alvo estiver além do range do golpe, o golpe passa no ar e ninguém
  // é atingido — mas a ação consome a vez como uma ação normal de ataque.
  // =========================================================================
+ // Follow Me / Decoy (BeforeExplosions DrawAttackEvent): o alvo do golpe e
+ // trocado pelo portador do status que chamou a atencao (raio do JSON). O
+ // canônico reancora a explosao no tile do portador ANTES do hitbox, entao o
+ // redirecionamento vem antes da checagem de alcance.
+ if (alvo && alvo !== atacante && window.statusEngine && typeof window.statusEngine.redirecionarAlvo === 'function') {
+  try {
+   const redir = window.statusEngine.redirecionarAlvo(atacante, alvo, dadosGolpe);
+   if (redir && !redir.estaMorrendo) alvo = redir;
+  } catch (_) {}
+ }
+
  if (alvo && alvo !== atacante) {
  const dx = Math.abs(atacante.gridX - alvo.gridX);
  const dy = Math.abs(atacante.gridY - alvo.gridY);
@@ -988,7 +1006,10 @@ class SkillLogicEngine {
  window.audio.tocarSFX(invest.preActionsSound);
  }
  atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [] };
- if (rota.passos > 0 && typeof atacante.iniciarInvestida === "function") {
+ // SnapDashBackEvent (immobilized/ingrain, OnActions): DashAction.SnapBack = true
+ // -> RecoilLoc = startLoc; o sprite avanca e volta, sem trocar de SQM.
+ const snapBack = !!(window.statusEngine && typeof window.statusEngine.snapDashBack === 'function' && window.statusEngine.snapDashBack(atacante));
+ if (!snapBack && rota.passos > 0 && typeof atacante.iniciarInvestida === "function") {
  // Alvo a 2+ SQM: o corpo avanca ate a ultima SQM livre (RecoilLoc) e bate.
  atacante.iniciarInvestida(rota.tileFinal.x, rota.tileFinal.y, invest ? invest.afterImage : null);
  } else {

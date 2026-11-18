@@ -156,9 +156,10 @@ flinch 1x por turno, expiraÃ§Ã£o de taunt/encore, disable por slot, yawning�
 Heal Bell removendo volÃ¡teis, `DisableBattleEvent`); bateria completa de 20 harnesses sem regressÃ£o;
 `node --check` em todos os arquivos alterados.
 
-**Pendente da Fase 3 (2Âª leva):** `immobilized`, `ingrain`, `chasing`, `enraged`, `exposed`,
-`minimized`, `defense_curl`, `follow_me`, `safeguard`, `destiny_bond`, alÃ©m dos eventos de combate
-sem handler listados no levantamento (`SetAccuracyEvent`, `WeightBasePowerEvent`, `KnockMoneyEvent`,
+**Status da 2Âª leva (atualizado em 2026-11-18):** `immobilized`, `ingrain`, `chasing`, `enraged`,
+`exposed`, `minimized`, `defense_curl`, `follow_me`, `safeguard`, `destiny_bond` e `decoy` foram
+implementados - ver a secao 4.3. A Fase 3 permanece aberta apenas para os eventos de combate sem
+handler listados no levantamento (`SetAccuracyEvent`, `WeightBasePowerEvent`, `KnockMoneyEvent`,
 `StatusPowerEvent`, `TipPowerEvent`, `DistanceDropEvent`, `RestEvent`, `MirrorMoveEvent`,
 `CrashLandEvent`, `ElementDifferentUseEvent`, `HPActionCheckEvent`, `RandomGroupWarpEvent`, `DropItemEvent`).
 
@@ -167,6 +168,64 @@ sem handler listados no levantamento (`SetAccuracyEvent`, `WeightBasePowerEvent`
 recorte de skills exportado (`data/skill_effects_data.js` nÃ£o contÃ©m `919`). A mecÃ¢nica Ã© idÃªntica
 ao `DisableBattleEvent` (grava `UsageSlot` em `SlotState`), entÃ£o basta registrar o handler quando
 a skill entrar no recorte (Fase 5).
+
+## 4.3) Registro de implementacao da Fase 3 - status volateis, 2a leva (2026-11-18)
+
+**Concluido.** Onze entradas novas em `alvo.volateis` (dez status + `decoy`), todas com efeito
+real em combate e fieis ao `Data/Status/*.json` do PMDO 0.8.12:
+
+| status | counter | gatilho canonico | efeito no motor |
+|---|---|---|---|
+| `immobilized` | 5 | `BeforeStatusAdds TypeCheck ghost`; `ImmobilizationEvent`; `SnapDashBackEvent` | imune em Ghost; CantWalk via `naoPodeAndar`; DashAction volta ao tile de origem (`snapDashBack`) |
+| `ingrain` | 10 | `ImmobilizationEvent` + `AnchorState`; `OnTurnEnds FractionHealEvent 6`; `TypeVulnerableEvent ground` | CantWalk; cura MaxHP/6 por rodada; imunidade a Terra vira neutro (`alvoEnraizado`) |
+| `chasing` | 5 | `Targeted`; `PursuitEvent` | guarda o alvo do golpe; quando ele anda, warpa para tile adjacente livre (AnchorState bloqueia) |
+| `enraged` | 10 | `AfterBeingHits OnHitEvent RequireDamage` | +1 de Ataque (mod_attack) a cada dano de golpe com atacante |
+| `exposed` | 30 | `NoImmunityEvent` + `NoResistanceEvent`; `IgnoreHaxEvent` | 0.0 e 0.5 viram 1.0 no `calcularDanoFinal`; precisao efetiva 101 (`alvoExpuesto`) |
+| `minimized` | - | so `TransferStatusState` | marcador de combo; efeito real e o `StatusStackBattleEvent mod_evasion` da skill |
+| `defense_curl` | - | so `TransferStatusState` | marcador de combo; efeito real e o `StatusStackBattleEvent mod_defense` da skill |
+| `follow_me` | 3 | `ProximityEvent Radius 3 TargetAlignments Foe`; `DrawAttackEvent DrawFrom Friend` | ataque inimigo contra aliado no raio 3 e redirecionado ao portador |
+| `safeguard` | 15 | `ExceptInfiltratorStatusEvent` + `StateStatusCheck BadStatusState` | bloqueia status negativos; `infiltrator` (skills 498/533) atravessa |
+| `destiny_bond` | 4 | `Targeted`; `AfterBeingHits DestinyBondEvent`; `OnWalks RemoveEvent` | replica o dano recebido no alvo do vinculo (com guarda de reentrancia); termina ao andar |
+| `decoy` | 15 | `ProximityEvent Radius 1`; `DrawAttackEvent DrawFrom Foe\|Friend` | redireciona qualquer ataque contra quem esta no raio 1 |
+
+**Integracoes:**
+- `statusEngine.aplicarStatus` aceita `targeted` (TargetChar de `chasing`/`destiny_bond`, com falha
+  se o alvo ja morreu), `infiltrator` e aplica o filtro de `safeguard`; `aplicarStatusEm` no
+  `battleEventHandlers` repassa `extras.targeted`/`extras.infiltrator`, e o `StatusBattleEvent`
+  calcula `target = AffectTarget ? Target : User` e `origin` correspondente.
+- `naoPodeAndar` e `snapDashBack` centralizam o CantWalk/Dash; `pokemonai.js` (inimigo e aliado) e
+  `controles.js` (andar, correr e troca) consultam o motor antes de mover. `SkillLogic` executa o
+  dash com `iniciarLungeVisual` quando ha `snapDashBack`.
+- `Personagem.moverPara` dispara `registrarMovimento` + `aoMover` (exceto em `MoveToLoc` de dash,
+  que nao e Walk); `aoMover` warpa os perseguidores (`chasing`) e remove `destiny_bond`.
+- `registrarDanoRecebido` -> `aoReceberDano` (AfterBeingHits) concede o `enraged` e replica o
+  `destiny_bond`; `Player.receberDano` tambem aceita `opcoes` e repassa.
+- `SkillLogic` monta o pack com `alvoExpuesto`/`alvoEnraizado`, consulta `redirecionarAlvo`
+  (follow_me/decoy) antes da checagem de alcance e usa a precisao de `exposed` (101).
+- `combate.calcularDanoFinal` converte imunidade e resistencia apenas quando o alvo esta exposto e
+  respeita o `TypeVulnerableEvent` de Terra do `ingrain`.
+
+**Emoticons:** `Exclaim_DarkBlue` (chasing), `Fist_Yellow` (enraged), `Exposed_Yellow` (exposed),
+`Exclaim_Pink` (follow_me), `Shield_Tan` (safeguard) e `Skull_DarkBlue` (destiny_bond), extraidos
+dos `.dir` do PMDO para `assets/statusico/` e registrados em `statusIcons.js`. `immobilized`,
+`minimized`, `defense_curl` e `decoy` tem `Emoticon` vazio no JSON.
+
+**Validacao:** `harness_fase3_leva2.cjs` 74/74 (definicoes/counters, TypeCheck Ghost, CantWalk,
+cura e expiracao do ingrain, warp do chasing com AnchorState, +Ataque do enraged, exposed em
+imunidade/resistencia/0.25 e Terra do ingrain, marcadores inertes, redirecionamento de
+follow_me/decoy com raio, safeguard + Infiltrator, destiny_bond com reentrancia e OnWalks,
+`AffectTarget=false` do StatusBattleEvent e existencia dos assets); bateria completa de 22
+harnesses sem regressao; `node --check` nos arquivos alterados.
+
+**Limitacoes declaradas:** `safeguard` conta no fim da rodada (o JSON usa `OnTurnStarts`, mas a
+rodada inteira serve de barreira); `follow_me`/`decoy` redirecionam so o alvo primario (golpes de
+area preservam os demais alvos); `disable`/`cooldown` continuam sem contador por ausencia de
+`CountDownState` no JSON; `minimized`/`defense_curl` sao marcadores inertes por desenho.
+
+**Pendente da Fase 3 (eventos de combate sem handler):** `SetAccuracyEvent`, `WeightBasePowerEvent`,
+`KnockMoneyEvent`, `StatusPowerEvent`, `TipPowerEvent`, `DistanceDropEvent`, `RestEvent`,
+`MirrorMoveEvent`, `CrashLandEvent`, `ElementDifferentUseEvent`, `HPActionCheckEvent`,
+`RandomGroupWarpEvent`, `DropItemEvent`.
 
 ## 5) CritÃ©rios de validaÃ§Ã£o (por fase)
 - **Fase 1:** inimigos spawnados tÃªm `learnedSkillIds/equipadas/skillCharges` coerentes com espÃ©cie/nÃ­vel; PP inicial correto.

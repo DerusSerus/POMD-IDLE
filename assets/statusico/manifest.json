@@ -174,5 +174,45 @@
     "tileH": 16,
     "dirs": 0,
     "frames": 15
+  },
+  "Exclaim_DarkBlue": {
+    "file": "Exclaim_DarkBlue.png",
+    "bytes": 586,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 9
+  },
+  "Fist_Yellow": {
+    "file": "Fist_Yellow.png",
+    "bytes": 1212,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 8
+  },
+  "Exposed_Yellow": {
+    "file": "Exposed_Yellow.png",
+    "bytes": 472,
+    "tileW": 8,
+    "tileH": 8,
+    "dirs": 0,
+    "frames": 14
+  },
+  "Shield_Tan": {
+    "file": "Shield_Tan.png",
+    "bytes": 1010,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 13
+  },
+  "Skull_DarkBlue": {
+    "file": "Skull_DarkBlue.png",
+    "bytes": 933,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 15
   }
 }

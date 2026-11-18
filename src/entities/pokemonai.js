@@ -152,7 +152,9 @@ class AttackFoesPlan {
   // AbandonRangeOnHit (canônico): foi alvo de ataque -> ignora os ranges
   const abandon = this.abandonRangeOnHit && !!ator.foiAlvejado;
   const ranges = { attackRange: this.attackRange, statusRange: this.statusRange, selfStatusRange: this.selfStatusRange };
-  const cantWalk = !!(window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator));
+  const cantWalk = !!(window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
+   ? window.statusEngine.naoPodeAndar(ator)
+   : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)));
 
   // CantWalk (canônico: usa move no lugar de andar)
   if (cantWalk && typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
@@ -1059,7 +1061,7 @@ class PokemonAI {
  inimigo.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
  inimigo.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
  } else if (acao.tipo === "MOVE") {
-  if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo))) return; // Imobilizado/biding/charge: nao pode andar
+  if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(inimigo) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo)))) return; // Imobilizado: nao pode andar
  inimigo.atualizarDirecaoOlhar(acao.dx, acao.dy);
  // Confuso (MovementScrambleEvent): o passo vira erratico.
  let dxPasso = Math.sign(acao.x - inimigo.gridX);
@@ -1094,7 +1096,7 @@ class PokemonAI {
    aliado.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
    if (acao.direcao) aliado.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
   } else if (acao.tipo === "MOVE") {
-   if (aliado.contaVinculo || aliado.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(aliado))) return;
+   if (aliado.contaVinculo || aliado.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(aliado) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(aliado)))) return;
    aliado.atualizarDirecaoOlhar(acao.dx, acao.dy);
    // Confuso (MovementScrambleEvent): mesmo sorteio de [direcao, +45, -45].
    let dxPasso = Math.sign(acao.x - aliado.gridX);
