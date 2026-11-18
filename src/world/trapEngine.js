@@ -44,19 +44,39 @@ class TrapEngine {
 
     // Cache das imagens (Content/Object/Trap_*.png e Tile_Wonder.png).
     this._imagens = new Map();
+    // DefaultTile do StartParams.xml e "none"; none.json usa AnimIndex
+    // "Trap_Hidden" (quatro triangulos nos cantos do SQM). No PrepareTileDraw
+    // do PMDO, armadilha nao revelada desenha o DefaultTile.
+    this.SPRITE_OCULTA = 'Trap_Hidden';
+  }
+
+  _imagemArquivo(arquivo) {
+    if (!arquivo) return null;
+    let img = this._imagens.get(arquivo);
+    if (!img) {
+      if (typeof Image !== 'function') return null;
+      img = new Image();
+      img.src = 'assets/object/' + arquivo + '.png';
+      this._imagens.set(arquivo, img);
+    }
+    return (img.complete && img.naturalWidth > 0) ? img : null;
   }
 
   _imagem(id) {
     const def = this.TIPOS[id];
-    if (!def || !def.sprite) return null;
-    let img = this._imagens.get(def.sprite);
-    if (!img) {
-      if (typeof Image !== 'function') return null;
-      img = new Image();
-      img.src = 'assets/object/' + def.sprite + '.png';
-      this._imagens.set(def.sprite, img);
-    }
-    return (img.complete && img.naturalWidth > 0) ? img : null;
+    return def ? this._imagemArquivo(def.sprite) : null;
+  }
+
+  // Reserva vetorial do Trap_Hidden.png enquanto a imagem nao carrega.
+  _desenharTriangulosOcultos(ctx, x, y, tb) {
+    const m = Math.max(2, Math.round(tb * 0.33));
+    ctx.fillStyle = '#8a8a86';
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x + m, y); ctx.lineTo(x, y + m); ctx.closePath();
+    ctx.moveTo(x + tb, y); ctx.lineTo(x + tb - m, y); ctx.lineTo(x + tb, y + m); ctx.closePath();
+    ctx.moveTo(x, y + tb); ctx.lineTo(x + m, y + tb); ctx.lineTo(x, y + tb - m); ctx.closePath();
+    ctx.moveTo(x + tb, y + tb); ctx.lineTo(x + tb - m, y + tb); ctx.lineTo(x + tb, y + tb - m); ctx.closePath();
+    ctx.fill();
   }
 
   // ---------------------------------------------------------------------------
@@ -150,10 +170,11 @@ class TrapEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // DESENHO NO MAPA: apenas EffectTile.Revealed (BaseDungeonScene.PrepareTileDraw).
-  // Armadilha oculta nao aparece; a revelada desenha a sprite de assets/object
-  // (Trap_*.png / Tile_Wonder.png, 24x24) ou o marcador de reserva se a imagem
-  // ainda nao carregou.
+  // DESENHO NO MAPA (BaseDungeonScene.PrepareTileDraw):
+  //   - trap revelada: sprite do tipo (Trap_*.png / Tile_Wonder.png, 24x24);
+  //   - trap oculta: DefaultTile ("none") -> sprite Trap_Hidden, os quatro
+  //     triangulos nos cantos do SQM.
+  // Sem imagem carregada, cai no marcador/triangulos vetoriais de reserva.
   // ---------------------------------------------------------------------------
   desenhar(ctx) {
     const mapa = window.dungeon;
@@ -162,12 +183,16 @@ class TrapEngine {
     ctx.save();
     for (const t of mapa.armadilhas.values()) {
       const def = this.TIPOS[t.id];
-      if (!def || !t.revelada) continue;
+      if (!def) continue;
       const x = t.x * tb, y = t.y * tb;
       const cx = x + tb / 2, cy = y + tb / 2;
-      const img = this._imagem(t.id);
+      const img = t.revelada ? this._imagem(t.id) : this._imagemArquivo(this.SPRITE_OCULTA);
       if (img) {
         ctx.drawImage(img, x, y, tb, tb);
+        continue;
+      }
+      if (!t.revelada) {
+        this._desenharTriangulosOcultos(ctx, x, y, tb);
         continue;
       }
       if (def.ruim) {

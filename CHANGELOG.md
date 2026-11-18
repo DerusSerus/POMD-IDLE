@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Armadilha oculta agora desenha os 4 triangulos (Trap_Hidden)
+- Fonte canonica: `BaseDungeonScene.PrepareTileDraw` desenha o tile normal quando a `EffectTile` nao esta revelada; o `DefaultTile` e `none` (`StartParams.xml`) e `none.json` usa `AnimIndex: Trap_Hidden` (quatro triangulos nos cantos do SQM)
+- `src/world/trapEngine.js`: `SPRITE_OCULTA = 'Trap_Hidden'`; `_imagemArquivo()` generico (sprite do tipo ou do DefaultTile); trap oculta desenha `assets/object/Trap_Hidden.png`; `_desenharTriangulosOcultos()` como reserva vetorial enquanto o PNG nao carrega
+- Cache-bust em `jogo.html`: `trapEngine.js` (`trap_hidden`)
+- Validacao: `harness_traps.cjs` 33/33 (trap oculta chama `drawImage` com `Trap_Hidden`, fallback vetorial sem a imagem); diff de pixels no canvas real mostrou 608 pixels alterados exatamente nos 4 cantos do SQM, e a bateria completa de 16 harnesses passou sem regressao
+
 ### Implementado (2026-11-18) - Mais duas armadilhas canonicas e sprites reais do PMDO
 - `src/world/trapEngine.js`: `trap_slow` (Slow Trap) e `trap_mud` (Mud Trap) transpostos de `Data/Tile/trap_slow.json` e `trap_mud.json`
 - `trap_slow`: AreaAction raio 1, `StatusStackBattleEvent(mod_speed, Stack -1)` em Self/Friend/Foe; som `DUN_Light_Screen`
