@@ -251,7 +251,10 @@ class TrapEngine {
     ator._trapTriggering = true;
     try {
       armadilha.revelada = true; // InvokeTrapEvent revela sempre ao ativar
+      // InvokeTrapEvent.Apply: BattleSE("DUN_Tile_Step") antes de revelar/aplicar.
+      this._som('DUN_Tile_Step');
       window.hud?.enviarMensagemLog(`<b>${String(ator.nome || 'Pokemon')}</b> ativou a ${def.nome}!`);
+      this._emitirVfx(def, armadilha, ator);
       this._aplicarEfeito(def, ator, armadilha);
       if (def.oneTime) mapa.removerArmadilha(armadilha.x, armadilha.y);
       this.sincronizarLista(mapa);
@@ -275,6 +278,40 @@ class TrapEngine {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // VFX canonico do InvokeTrapEvent (dados gerados por tools/export_trap_fx.js):
+  //   PassEmitter  (CharAction.cs)  -> ActionFX: som, BetweenEmitter e ScreenMovement
+  //   ReleaseHitboxes (AreaAction.cs) -> HitboxAction.Emitter (area crescente)
+  //   ExplosionData (ExplosionData.cs) -> Explosion.Emitter + ExplodeFX.Sound
+  // A ordem segue o PMDO: ActionFX antes do hitbox; a explosao por ultimo.
+  // Origem do ActionFX: owner.MapLoc + HitOffset (0, pois o char esta no tile da trap).
+  // ---------------------------------------------------------------------------
+  _emitirVfx(def, armadilha, ator) {
+    const em = window.effectManager;
+    const ficha = (window.TRAPS_FX && window.TRAPS_FX[def.id]) || null;
+    if (!em || !ficha) return false;
+    const mapa = window.dungeon;
+    const tb = (mapa && Number(mapa.tamanhoBloco) > 0) ? Number(mapa.tamanhoBloco) : 24;
+    const centro = { pixelX: armadilha.x * tb, pixelY: armadilha.y * tb };
+    const dir = (ator && Number.isFinite(Number(ator.linha))) ? Number(ator.linha) : 0;
+    const af = ficha.actionFx;
+    if (af) {
+      // PassEmitter: BattleSE(ActionFX.Sound) antes de criar o emitter.
+      if (af.sound) em._tocarSfx(af.sound);
+      if (af.emitter) em._dispararAreaFx(af.emitter, centro, dir, null);
+      if (af.screenMovement && Number(af.screenMovement.maxShake) > 0) {
+        em.acionarShake(af.screenMovement.maxShake, af.screenMovement.maxShakeTime, af.screenMovement.minShake);
+      }
+    }
+    if (ficha.emitter) em._dispararAreaFx(ficha.emitter, centro, dir, null);
+    if (ficha.explosion) {
+      const pos = { x: centro.pixelX + tb / 2, y: centro.pixelY + tb / 2, dir };
+      em._dispararExplosaoSkill(ficha.explosion,
+        { srcPos: pos, dstPos: pos, atacante: ator }, ator, ator, dir);
+    }
+    return true;
+  }
+
   _aplicarEfeito(def, ator, armadilha) {
     switch (def.efeito) {
       case 'poison':
@@ -286,9 +323,18 @@ class TrapEngine {
         }
         break;
       case 'spikes':
-        // trap_spikes.json: IndirectDamageEvent HPFraction 8 -> max(1, MaxHP/8)
+        // trap_spikes.json: IndirectDamageEvent HPFraction 8 -> max(1, MaxHP/8).
+        // IndirectDamageEvent.Apply: BattleSE("DUN_Hit_Neutral") + SingleEmitter
+        // AnimData("Hit_Neutral", 3) no alvo (DrawLayer.NoDraw).
         this._som('DUN_Hit_Neutral');
         {
+          const em = window.effectManager;
+          if (em && typeof em._dispararEmitter === 'function') {
+            em._dispararEmitter(
+              { animIndex: 'Hit_Neutral', animType: 'StaticAnim', frameTime: 3, alpha: 255, layer: 2 },
+              { x: (ator.pixelX || 0) + 12, y: (ator.pixelY || 0) + 12, dir: Number(ator.linha) || 0 }
+            );
+          }
           const maxHP = (typeof ator.obterVidaMaxima === 'function')
             ? ator.obterVidaMaxima() : (ator.vidaMaximaBase || ator.hpMaximo || 1);
           const dano = Math.max(1, Math.trunc(maxHP / 8));
@@ -296,15 +342,15 @@ class TrapEngine {
         }
         break;
       case 'trip':
-        // trap_trip.json: DropItemEvent + pose Hurt (ActionType 4)
-        this._som('DUN_Trapbust_Orb');
+        // trap_trip.json: DropItemEvent + pose Hurt (ActionType 4).
+        // Som DUN_Trapbust_Orb e ScreenMover vem do ActionFX (em _emitirVfx).
         this._derrubarItem(ator);
         if (typeof ator.definirAnimacao === 'function') ator.definirAnimacao('Hurt', { loop: false });
         break;
       case 'explosion':
         // trap_explosion.json: CutHPDamageEvent HPFraction 2 -> max(1, HP/2)
         // e RemoveTrapEvent nos tiles atingidos (explosao remove a si mesma).
-        this._som('DUN_Self-Destruct');
+        // Som DUN_Self-Destruct e o emitter Explosion vem do ExplosionData (em _emitirVfx).
         for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
           const hp = (typeof alvo.hpAtual === 'number') ? alvo.hpAtual
             : ((typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : 1);
@@ -318,8 +364,8 @@ class TrapEngine {
         }
         break;
       case 'wonder':
-        // tile_wonder.json: RemoveStateStatusBattleEvent(StatChangeState)
-        this._som('DUN_Wonder_Tile');
+        // tile_wonder.json: RemoveStateStatusBattleEvent(StatChangeState).
+        // O JSON canonico nao tem som no ActionFX (DUN_Wonder_Tile e de intrínsecos).
         for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
           if (window.statStageEngine && typeof window.statStageEngine.redefinir === 'function') {
             window.statStageEngine.redefinir(alvo);
@@ -330,7 +376,7 @@ class TrapEngine {
         // trap_slow.json: AreaAction Range 1 + StatusStackBattleEvent(mod_speed, Stack -1)
         // TargetAlignments 7 (Self | Friend | Foe). O estagio de Velocidade e
         // clampado em -3 pelo StatStageEngine (mod_speed canonico).
-        this._som('DUN_Light_Screen');
+        // Som DUN_Light_Screen e Column_Pink vem do ActionFX/HitboxAction (em _emitirVfx).
         for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
           window.statStageEngine?.aplicarEstagio?.(alvo, 'spd', -1);
         }
@@ -339,7 +385,7 @@ class TrapEngine {
         // trap_mud.json: AreaAction Range 1 + AffectHighestStatBattleEvent(Stack -2).
         // Escolhe o MAIOR stat base do alvo entre Atk / Def / SpAtk / SpDef
         // (BaseStats do MonsterFormData) e aplica -2 no estagio correspondente.
-        this._som('DUN_Mud_Bomb');
+        // Som DUN_Mud_Trap e Sticky_Brown_Back/Front vem do ActionFX BetweenEmitter.
         for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
           const stat = this._maiorStatBase(alvo);
           window.statStageEngine?.aplicarEstagio?.(alvo, stat, -2);

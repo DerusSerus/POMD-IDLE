@@ -531,12 +531,23 @@ class EffectManager {
             const cfg = this._animAreaCfg(areaFx, nAnims > 1 ? Math.floor(Math.random() * nAnims) : 0);
             if (!cfg) continue;
             const vida = (Number(cfg.totalTime) > 0) ? Number(cfg.totalTime) : this._duracaoAnimArea(cfg);
+            // LocHeight por anim (SingleEmitter.LocHeight) sobrescreve o do emitter
+            // quando presente; ex.: Poison_Trap_Spike nasce 24 px acima do chao.
+            const alturaAnim = (cfg.locHeight > 0) ? cfg.locHeight : locHeight;
+            if (cfg.columnAnim) {
+                // ColumnAnim (BeamSheet.DrawColumn): head centrado na posicao e body
+                // repetido para CIMA ate sair da tela — usado pela trap_slow.
+                const xc = Math.round(x), yc = Math.round(y - alturaAnim);
+                const emitirColuna = () => this._dispararColunaBeam(cfg, { x: xc, y: yc, dir: dirPa });
+                if (tick > 0) this._agendar(tick, emitirColuna); else emitirColuna();
+                continue;
+            }
             const vidaSeg = vida / FPS;
             if (sprinkle) {
                 // CircleSquareSprinkleEmitter: CreateParticle(Origin+startDelta, randDiff, Zero,
                 // StartHeight, HeightSpeed, 0, Dir) - sobe StartHeight e deriva em X.
                 cfg.animType = 'ParticleAnim';
-                const y0 = y - (locHeight + startHeight);
+                const y0 = y - (alturaAnim + startHeight);
                 const tx = Math.round(x + (Math.random() * 2 - 1) * speedDiff * vidaSeg);
                 const ty = Math.round(y0 - heightSpeed * vidaSeg);
                 const emitir = () => this._dispararEmitter(cfg,
@@ -547,7 +558,7 @@ class EffectManager {
                 // CircleSquareAreaEmitter: CreateStatic(Origin+startDelta, LocHeight, Dir)
                 cfg.animType = 'StaticAnim';
                 const emitir = () => this._dispararEmitter(cfg,
-                    { x: Math.round(x), y: Math.round(y - locHeight), dir: dirPa },
+                    { x: Math.round(x), y: Math.round(y - alturaAnim), dir: dirPa },
                     { lifeTicks: vida });
                 if (tick > 0) this._agendar(tick, emitir); else emitir();
             }
@@ -702,7 +713,13 @@ class EffectManager {
                 ? ((8 - a.animDir) & 7) : -1,
             animFlip: (a && a.animFlip) || 0,
             frameOffset: (a && a.frameOffset) || 0,
-            totalTime: (a && Number.isFinite(a.totalTime)) ? a.totalTime : 0
+            totalTime: (a && Number.isFinite(a.totalTime)) ? a.totalTime : 0,
+            // Altura por particula (SingleEmitter.LocHeight do dump) e ColumnAnim.
+            // Traps canonicas usam: Poison_Trap_Spike em LocHeight 24 e Column_Pink
+            // (ColumnAnim) na armadilha de lentidao.
+            locHeight: (a && Number.isFinite(Number(a.locHeight))) ? Number(a.locHeight) : 0,
+            offset: (a && Number.isFinite(Number(a.offset))) ? Number(a.offset) : 0,
+            columnAnim: !!(a && a.columnAnim)
         };
     }
 
@@ -927,6 +944,68 @@ class EffectManager {
         }
     }
 
+    // BetweenEmitter.cs (canonico): cria DUAS animacoes estaticas na mesma posicao —
+    // AnimBack em DrawLayer.Back (1, atras dos atores) com HeightBack e AnimFront em
+    // DrawLayer.Front (3, na frente) com HeightFront, deslocadas Offset px na direcao
+    // do olhar. Usado pela trap_mud (Sticky_Brown_Back/Front).
+    _dispararBetweenEmitter(em, centro, dir) {
+        if (!em) return;
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const cx = (centro && Number.isFinite(centro.pixelX)) ? centro.pixelX + TILE / 2 : 0;
+        const cy = (centro && Number.isFinite(centro.pixelY)) ? centro.pixelY + TILE / 2 : 0;
+        const dirPa = (Number(dir) || 0) & 7;
+        const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function')
+            ? window.vetorDoOlhar(dirPa) : { dx: 0, dy: 0 };
+        const deslocamento = Number(em.offset) || 0;
+        const px = Math.round(cx + (Number(v.dx) || 0) * deslocamento);
+        const py = Math.round(cy + (Number(v.dy) || 0) * deslocamento);
+        const montar = (anim, layer, altura) => {
+            if (!anim || !anim.animIndex) return null;
+            return {
+                animIndex: anim.animIndex,
+                animType: 'StaticAnim',
+                frameTime: Number(anim.frameTime) || 2,
+                startFrame: Number.isFinite(Number(anim.startFrame)) ? Number(anim.startFrame) : -1,
+                endFrame: Number.isFinite(Number(anim.endFrame)) ? Number(anim.endFrame) : -1,
+                animDir: Number.isFinite(Number(anim.animDir)) ? Number(anim.animDir) : -1,
+                alpha: Number.isFinite(Number(anim.alpha)) ? Number(anim.alpha) : 255,
+                animFlip: Number(anim.animFlip) || 0,
+                frameOffset: Number(anim.frameOffset) || 0,
+                cycles: Number(anim.cycles) || 1,
+                totalTime: Number(anim.totalTime) || 0,
+                layer,
+                locHeight: Math.max(0, Number(altura) || 0)
+            };
+        };
+        const back = montar(em.animBack, 1, em.heightBack);
+        const front = montar(em.animFront, 3, em.heightFront);
+        if (back) this._dispararEmitter(back, { x: px, y: py, dir: dirPa });
+        if (front) this._dispararEmitter(front, { x: px, y: py, dir: dirPa });
+    }
+
+    // ColumnAnim.cs + BeamSheet.DrawColumn (canonico): head centrado na posicao e body
+    // repetido para CIMA ate sair da tela. A coluna anima por FrameTime * TotalFrames.
+    _dispararColunaBeam(cfg, pos) {
+        if (!cfg || !cfg.animIndex) return false;
+        const info = this._beamInfo(cfg.animIndex);
+        if (!info) return false;
+        const totalFrames = Math.max(1, Number(info.totalFrames) || 1);
+        this._beamFx.push({
+            mode: 'column',
+            nome: cfg.animIndex,
+            frame: 0, frameTick: 0,
+            frameTime: Math.max(1, Number(cfg.frameTime) || 3),
+            totalFrames,
+            lifetime: 0,
+            alpha: (cfg.alpha != null ? cfg.alpha / 255 : 1),
+            layer: (cfg.layer != null ? cfg.layer : 2),
+            locHeight: Math.max(0, Number(cfg.locHeight) || 0),
+            x: (pos && pos.x) || 0,
+            y: (pos && pos.y) || 0
+        });
+        return true;
+    }
+
     // Dispatcher canonico do HitboxAction.Emitter (area):
     //   CircleSquareArea/Sprinkle/Fountain -> anel crescente no hitbox
     //   CircleSquareRelease                 -> particulas lancadas do centro
@@ -936,6 +1015,12 @@ class EffectManager {
     _dispararAreaFx(areaFx, centro, dir, skillId, trajeto) {
         if (!areaFx) return;
         const tipo = areaFx.emitterType || '';
+        // Empty* = emitter canonicamente vazio (nenhuma particula).
+        if (/^Empty/.test(tipo)) return;
+        // BetweenEmitter nao e um emitter de area: desenha atras/frente do ator.
+        if (tipo === 'BetweenEmitter') {
+            return this._dispararBetweenEmitter(areaFx, centro, dir);
+        }
         if (tipo === 'MultiCircleSquareEmitter') {
             for (const sub of (areaFx.emitters || [])) {
                 const filho = Object.assign({}, areaFx, sub, { hitArea: areaFx.hitArea, range: areaFx.range });
@@ -1341,6 +1426,9 @@ class EffectManager {
                     b.settleTicks++;
                     if (b.settleTicks > b.linger) b.alpha = 0;
                 }
+            } else if (b.mode === 'column') {
+                // ColumnAnim.cs: vive FrameTime * TotalFrames * Cycles ticks.
+                if (b.lifetime >= Math.max(1, b.totalFrames) * Math.max(1, b.frameTime)) b.alpha = 0;
             }
         }
         this._beamFx = this._beamFx.filter(b => b.alpha > 0);
@@ -1357,6 +1445,18 @@ class EffectManager {
             if (!img || !img.complete || img.naturalWidth === 0) continue;
             const f = Math.min(b.frame, info.head.length - 1);
             const head = info.head[f], body = info.body[f];
+            // ColumnAnim (BeamSheet.DrawColumn): head centrado na posicao e body
+            // repetido para CIMA ate sair da tela. Usado pela trap_slow (Column_Pink).
+            if (b.mode === 'column') {
+                const hx = Math.round(b.x - head[2] / 2);
+                const hy = Math.round(b.y - head[3] / 2 - (b.locHeight || 0));
+                ctx.globalAlpha = Math.max(0, Math.min(1, b.alpha));
+                ctx.drawImage(img, head[0], head[1], head[2], head[3], hx, hy, head[2], head[3]);
+                const bx = Math.round(b.x - body[2] / 2);
+                const altura = 760;
+                ctx.drawImage(img, body[0], body[1], body[2], body[3], bx, hy - altura, body[2], altura);
+                continue;
+            }
             // WaveMotionAction canônico (BeamSheet.DrawBeam): cauda 1 SQM à frente do centro
             // do caster, corpo esticado ao longo do comprimento percorrido e cabeça na ponta.
             // O espaço local usa +Y como a direção do golpe (espaço nativo do beam sheet).

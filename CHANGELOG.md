@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - VFX canonico das armadilhas (InvokeTrapEvent)
+- Antes as traps nao tinham particula: `EffectTile` nao trazia o VFX e o `trapEngine` so tocava um som generico. Agora cada trap dispara o efeito do `InvokeTrapEvent` transposto do PMDO.
+- `tools/export_trap_fx.js` (novo) le `Data/Tile/trap_poison, trap_spikes, trap_trip, trap_explosion, trap_slow, trap_mud, tile_wonder` e gera `data/trap_fx.json` + `data/trap_fx_data.js` (`window.TRAPS_FX`), normalizando `HitboxAction.Emitter`, `ActionFX` (som, emitter, `ScreenMovement`), `ExplosionData` e `ExplodeFX`
+- `src/world/trapEngine.js`: `_emitirVfx(def, armadilha, ator)` chamado antes de `_aplicarEfeito`, na ordem canonica `InvokeTrapEvent.Apply` (som `DUN_Tile_Step` + revelacao -> `ActionFX` -> hitbox -> explosao); sons duplicados removidos de `_aplicarEfeito` (`DUN_Mud_Bomb`, `DUN_Wonder_Tile`, `DUN_Light_Screen`, `DUN_Trapbust_Orb`, `DUN_Self-Destruct`)
+- `src/effects/effectManager.js`: `BetweenEmitter` (DrawLayer.Back 1 com `HeightBack` / DrawLayer.Front 3 com `HeightFront`, `Offset` na direcao do olhar), `ColumnAnim` (modo `column` no `_beamFx`, head centrado + body repetido para cima como `BeamSheet.DrawColumn`) e `LocHeight` por anim do `SingleEmitter` no `_dispararCircleSquareEmitter`
+- Efeitos canonicos por trap: `trap_poison` `Poison_Trap_Spike` a 24 px (FrameTime 1, `ParticlesPerTile` 1.4, Range 1, Speed 8) + `DUN_Poison_Trap`; `trap_slow` `Column_Pink` (Alpha 192, FrameTime 3) + `DUN_Light_Screen`; `trap_mud` `Sticky_Brown_Back` (36 px) / `Sticky_Brown_Front` (20 px) + `DUN_Mud_Trap`; `trap_explosion` `Explosion` (Range 2, Speed 7, `ParticlesPerTile` 0.5) + `DUN_Self-Destruct`; `trap_trip` `DUN_Trapbust_Orb` + tremor 6/30 ticks; `tile_wonder` `Event_Gather_Sparkle` (sobe 20 px/s, deriva 15) sem som; `trap_spikes` sem emitter de area, com `Hit_Neutral` e `DUN_Hit_Neutral` no alvo (`IndirectDamageEvent`)
+- Sons novos em `assets/sound/Battle/`: `DUN_Tile_Step.ogg`, `DUN_Poison_Trap.ogg`, `DUN_Mud_Trap.ogg` (copiados do PMDO)
+- Cache-bust em `jogo.html`: `trap_fx_data.js`, `effectManager.js` e `trapEngine.js` (`traps_vfx`)
+- Validacao: `harness_traps_vfx.cjs` 65/65; `harness_traps.cjs` 33/33; bateria completa de 18 harnesses sem regressao
+
 ### Implementado (2026-11-18) - Troca de lugar com aliado ao andar contra ele (ProcessWalk)
 - Fonte canonica: `RogueEssence/Dungeon/DSceneMap.cs` (`ProcessWalk`): a direcao so e descartada quando o char do tile esta `CantWalk` ou o matchup e `Foe`; char da mesma equipe libera a direcao, o lider completa o passo para o tile dele e o `switchedChar` recebe `ProcessDir(CharDir.Reverse())` e anda para o tile de origem; os dois passam por `OnWalk`/`ArriveOnTile` (portanto os dois acionam `ActivateTraps`)
 - `src/input/controles.js`: `obterAliadoParaTroca()` (parceiro + `listaAliados`, ignora inimigos, exige aliado sem animacao de passo e sem `CantWalk`/status bloqueante), `executarTrocaComAliado()` (troca atomica de grid, mesma velocidade de passo, devolve o lider se o aliado falhar) e o branch novo em `executarRodadaJogo`
