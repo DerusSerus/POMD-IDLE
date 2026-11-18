@@ -188,6 +188,10 @@ function calcularRotaDash(atacante, alvo, ficha) {
  const px = -dy, py = dx; // perpendicular (para o Wide)
  let passos = 0;
  let parada = null;
+ // ToLoc canonico do DashAction: o rush animado avanca ate a SQM do primeiro
+ // personagem na reta, mesmo quando StopAtHit impede o corpo de entrar nela.
+ // O RecoilLoc devolve o atacante a ultima SQM livre (calculada abaixo).
+ let tileContato = null;
  const tilesPercorridos = [];
  for (let i = 1; i <= range; i++) {
  const x = sx + dx * i, y = sy + dy * i;
@@ -197,7 +201,10 @@ function calcularRotaDash(atacante, alvo, ficha) {
  }
  // Alvos desta SQM: o personagem na reta + (se WideAngle >= 1) os 2 laterais
  const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
- if (personagem) addAlvo(personagem);
+ if (personagem) {
+   addAlvo(personagem);
+   if (!tileContato) tileContato = { x, y };
+ }
  if (invest.wideAngle >= 1) {
  for (const [ox, oy] of [[px, py], [-px, -py]]) {
  const lateral = vivos.find(e => e.gridX === x + ox && e.gridY === y + oy);
@@ -234,6 +241,7 @@ function calcularRotaDash(atacante, alvo, ficha) {
  return {
  dx, dy, passos, alvos,
  tiles: tilesPercorridos,
+ tileContato: tileContato || { x: fx, y: fy },
  tileFinal: { x: fx, y: fy },
  parada
  };

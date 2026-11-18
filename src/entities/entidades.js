@@ -104,6 +104,7 @@ class Personagem {
         this.acumulaBiding = null;
         this._chargePoseDefinida = null;
         this._investida = null;
+        this._lungeVisual = null;
         this._poseDescricao = null;
         this.viradaPendente = null;
         this.travadoNoAtaque = false;
@@ -291,6 +292,7 @@ class Personagem {
         this.estaAndando = false;
         this.alturaVoo = 0;
         this._investida = null;
+        this._lungeVisual = null;
         // MobSpawnItem: o monstro dropa o item que segurava ao morrer (canônico: NPC morto = loot)
         if (this.ehInimigo === true && this.equipadoItem) {
             try {
@@ -388,9 +390,35 @@ class Personagem {
         return ok;
     }
 
+    iniciarLungeVisual(x, y, afterImage) {
+        // Rush canônico do DashAction com alvo adjacente: ToLoc é a SQM do
+        // alvo, RecoilLoc é a posição atual. O grid NÃO muda; só o sprite
+        // avança e volta, aplicando o golpe no fim da volta.
+        const nx = Number(x), ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
+        this._lungeVisual = {
+            origemX: this.pixelX,
+            origemY: this.pixelY,
+            alvoX: nx * 24,
+            alvoY: ny * 24,
+            fase: 'ida',
+            afterImage: afterImage || null
+        };
+        this._afterImageTick = 0;
+        this.estaAndando = true;
+        this.movendo = true;
+        this.definirAnimacao('Walk', { loop: true });
+        if (typeof window !== 'undefined') {
+            if (!window.rushEmCurso) window.rushEmCurso = [];
+            window.rushEmCurso.push({ atacante: this });
+        }
+        return true;
+    }
+
     iniciarVooProcess() {
         this.alturaVoo = 0;
         this._investida = null;
+        this._lungeVisual = null;
         this.tempoDescida = 0;
         this.tipoAtaqueDescente = null;
         return true;
@@ -613,6 +641,56 @@ class Personagem {
     // Processamento de movimento e Sky Drop (legado, preservado)
     // ------------------------------------------------------------------------
     _atualizarMovimento() {
+        if (this._lungeVisual) {
+            const lv = this._lungeVisual;
+            const destX = lv.fase === 'ida' ? lv.alvoX : lv.origemX;
+            const destY = lv.fase === 'ida' ? lv.alvoY : lv.origemY;
+            const dx = destX - this.pixelX;
+            const dy = destY - this.pixelY;
+            const dist = Math.hypot(dx, dy);
+            if (lv.afterImage) {
+                this._afterImageTick = (Number(this._afterImageTick) || 0) + 1;
+                const burst = Math.max(1, Number(lv.afterImage.burstTime) || 1);
+                if (this._afterImageTick >= burst) {
+                    this._afterImageTick = 0;
+                    const ttl = Math.max(1, Number(lv.afterImage.animTime) || 8);
+                    if (typeof window !== 'undefined') {
+                        if (!Array.isArray(window.listaAfterImages)) window.listaAfterImages = [];
+                        window.listaAfterImages.push({
+                            img: this.sheetAtual, fw: this.fw, fh: this.fh,
+                            coluna: this.coluna || 0, linha: this.linha || 0,
+                            x: this.pixelX, y: this.pixelY,
+                            alpha: Math.max(0, Math.min(1, (Number(lv.afterImage.alpha) || 128) / 255)),
+                            ttl
+                        });
+                    }
+                }
+            }
+            if (dist < 1.5) {
+                this.pixelX = destX;
+                this.pixelY = destY;
+                if (lv.fase === 'ida') {
+                    lv.fase = 'volta';
+                } else {
+                    this._lungeVisual = null;
+                    this.estaAndando = false;
+                    this.movendo = false;
+                    if (this.rushPendente && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._finalizarInvestida === 'function') {
+                        try { window.skillLogicEngine._finalizarInvestida(this); } catch (_) {}
+                    } else {
+                        this.definirAnimacao('Idle', { loop: true });
+                    }
+                    if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso)) {
+                        window.rushEmCurso = window.rushEmCurso.filter(r => r.atacante !== this);
+                    }
+                }
+            } else {
+                const step = Math.min(lv.afterImage ? 16 : 12, dist);
+                this.pixelX += (dx / dist) * step;
+                this.pixelY += (dy / dist) * step;
+            }
+            return;
+        }
         if (this.estaAndando && this._investida && Number.isFinite(this.destinoPixelX)) {
             const dx = this.destinoPixelX - this.pixelX;
             const dy = this.destinoPixelY - this.pixelY;
@@ -648,6 +726,7 @@ class Personagem {
                 this.estaAndando = false;
                 this.movendo = false;
                 this._investida = null;
+                this._lungeVisual = null;
                 // ATERRISSAGEM: se houver uma DashAction pendente, aplicar o golpe
                 // (pose Attack, dano, FX - canonico: a investida dispara a skill no rush)
                 if (this.rushPendente && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._finalizarInvestida === 'function') {

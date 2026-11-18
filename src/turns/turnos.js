@@ -635,8 +635,10 @@ class TurnManager {
     const self = this;
     const moved = !!info.moved;
     // Fase 2: charge e dash de NPC tambem sao acao em andamento.
-    const emCharge = !!ator && Number.isFinite(ator.acaoChargePendente);
-    const emDash = !!ator && (!!ator.rushPendente || !!ator.estaAndando);
+    const emChargeAgora = () => !!ator && Number.isFinite(ator.acaoChargePendente);
+    const emDashAgora = () => !!ator && (!!ator.rushPendente || !!ator.estaAndando);
+    const emCharge = emChargeAgora();
+    const emDash = emDashAgora();
     const semPerto = this._semInimigosPorPerto();
     const rapidoGlobal = this._podeAvancoRapidoGlobal();
     const relevante = semPerto ? false : this._npcEhRelevanteVisualmente(ator, { action: !moved });
@@ -699,7 +701,7 @@ class TurnManager {
       }
 
       if (ator.travadoNoAtaque || ator.acaoAtual === "Attack" || emCharge || emDash) self._npcActionStarted = true;
-      const atacanteLivre = !emCharge && !emDash && !ator.rushPendente && (
+      const atacanteLivre = !emChargeAgora() && !emDashAgora() && !ator.rushPendente && (
         (self._npcActionStarted && (ator.animacaoConcluida || ator.acaoAtual === "Idle"))
         || (!ator.travadoNoAtaque && (ator.acaoAtual === "Idle" || ator.acaoAtual === "Walk" || ator.acaoAtual === undefined || ator.acaoAtual === null) && self._waitTicks > 4));
 

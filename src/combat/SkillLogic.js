@@ -936,15 +936,17 @@ class SkillLogicEngine {
  // Pose, matemática de dano e VFX disparam na ATERRISSAGEM (atraso pelo rush).
  // A ROM sempre anima o rush (BeginAction), mesmo no ar; aqui mantemos a
  // mesma regra. Se o corpo não pode andar nem 1 SQM (parede ou bloqueio
- // logo à frente), cai no fluxo normal (ataque no lugar).
+ // logo à frente), cai no fluxo normal (ataque no lugar). Com alvo adjacente
+ // (passos=0) o corpo nao muda de SQM, mas o rush animado ainda avanca ate o
+ // alvo e recua (RecoilLoc canonico do DashAction).
  // =====================================================================
- if (dadosGolpe && String(dadosGolpe.hitboxType) === 'DashAction' && typeof window !== "undefined" && typeof window.calcularRotaDash === "function" && typeof atacante.iniciarInvestida === "function") {
+ if (dadosGolpe && String(dadosGolpe.hitboxType) === 'DashAction' && typeof window !== "undefined" && typeof window.calcularRotaDash === "function" && (typeof atacante.iniciarInvestida === "function" || typeof atacante.iniciarLungeVisual === "function")) {
  const dadosRota = { ...dadosGolpe, id: Number(idSkill) };
  const rota = window.calcularRotaDash(atacante, alvo, dadosRota);
  const alvosRota = (rota && Array.isArray(rota.alvos)) ? rota.alvos.filter(a => a && !a.estaMorrendo) : [];
  // PMDO: o rush só começa quando há pelo menos um alvo no caminho (U-Turn/Bullet Punch sem alvo = fica parado)
  // Sem isto, o U-Turn avançando até o alcance mesmo sem alvo terminaria com o líder se movendo por nada
- if (rota && rota.passos > 0 && alvosRota.length > 0) {
+ if (rota && alvosRota.length > 0 && (rota.passos > 0 || typeof atacante.iniciarLungeVisual === "function")) {
   // Fase 5 (onda 4): ON_ACTIONS ao confirmar investida (dash).
   if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
    const _ctxOAD = window.battleEventDispatcher.criarContexto({ atacante, alvo, alvos: alvosRota, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1, flags: { dash: true } });
@@ -959,7 +961,15 @@ class SkillLogicEngine {
  window.audio.tocarSFX(invest.preActionsSound);
  }
  atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [] };
+ if (rota.passos > 0 && typeof atacante.iniciarInvestida === "function") {
+ // Alvo a 2+ SQM: o corpo avanca ate a ultima SQM livre (RecoilLoc) e bate.
  atacante.iniciarInvestida(rota.tileFinal.x, rota.tileFinal.y, invest ? invest.afterImage : null);
+ } else {
+ // Alvo adjacente: ToLoc e a SQM do alvo, RecoilLoc volta a posicao atual.
+ // O sprite avanca e recua sem nunca colocar dois personagens no mesmo tile.
+ const contato = rota.tileContato || rota.tileFinal;
+ atacante.iniciarLungeVisual(contato.x, contato.y, invest ? invest.afterImage : null);
+ }
  return true; // a ação consome o turno; dano/pose aplicados na aterrissagem
  }
  }

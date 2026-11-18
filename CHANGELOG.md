@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - DashAction: o corpo nao avancava ate o alvo adjacente
+- `attackArea.js`: `calcularRotaDash` agora devolve `tileContato` (o ToLoc canonico, a SQM do primeiro personagem na reta) sem confundi-lo com `tileFinal` (o RecoilLoc, ultima SQM livre). Com `StopAtHit` e alvo a 1 SQM, `passos` continua 0, mas o rush visual passa a ter um destino
+- `SkillLogic.js`: o branch DashAction nao exige mais `passos > 0`. Com alvo adjacente ele dispara `iniciarLungeVisual` ate `tileContato` e volta ao RecoilLoc; com alvo a 2+ SQM mantem o `iniciarInvestida` que ja movia o corpo. Isso reproduce o `BeginAction`/`RecoilLoc` de `DashAction.cs` sem colocar dois personagens na mesma SQM
+- `entidades.js`: novo `iniciarLungeVisual(x, y, afterImage)` — avanca o sprite 24 px por SQM, emite afterImage quando a skill tem, retorna a posicao original e so entao chama `_finalizarInvestida` (dano, pose e VFX)
+- `turnos.js`: `_monitorNpcCompletion` recalcula `emCharge`/`emDash` a cada frame; antes o valor capturado no inicio mantinha o turno preso mesmo depois do fim do dash
+- Cache-bust em `jogo.html`: `attackArea.js`, `SkillLogic.js`, `entidades.js` e `turnos.js` (`lunge_adjacente`)
+
 ### Corrigido (2026-11-18) - DashAction: Tackle de inimigo acertava o ar
 - `attackArea.js`: `calcularRotaDash` usava `alvosVivos()` (somente `window.listaInimigos`) para procurar alvos na reta. Com um inimigo atacando, o jogador nunca entrava na rota: o Tackle (DashAction, range canonica 2) gastava o PP e terminava em `return false` sem causar dano, mesmo a 1 SQM de distancia
 - `attackArea.js`: a rota passou a usar `candidatosPorAlinhamento(atacante, TargetAlignments)`, a mesma selecao por faccao ja usada por `obterAlvosAfetados` e `alvoNaVisaoDoOlhar`. O bloqueio `StopAtHit` e a hitbox agora enxergam o alvo da faccao oposta; o dash do jogador contra inimigos segue inalterado
