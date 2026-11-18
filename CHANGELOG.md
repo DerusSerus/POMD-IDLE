@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Fase 4: tiles atingidos, terreno, armadilhas e itens no chao
+- Handlers reais em `battleEventHandlers.js` para `RemoveTerrainStateEvent`, `RemoveTerrainEvent`, `ChangeTerrainEvent`, `ShatterTerrainEvent`, `SetTrapEvent`, `RemoveTrapEvent`, `RevealTrapEvent` e `RemoveItemEvent`; eles saem de `NOOP_TYPES_SKIPPED` e passam a operar em `window.dungeon`
+- `dungeon.js` ganha `terrenoTipo`, `terrenoEstados`, `alterarTerreno`, `obterArmadilha`, `definirArmadilha`, `removerArmadilha`, `revelarArmadilha` e o mapa `armadilhas`; parede interna e `wall` com `WallTerrainState`, borda e `unbreakable` (nunca alteravel) e chao e `floor` sem estados
+- `RemoveTerrainStateEvent` so remove o tile quando o estado listado existe (Foliage em skill de grama nao escava parede); `ShatterTerrainEvent` destroi o tile e os quatro vizinhos cardeais do mesmo tipo; `SetTrapEvent` so cria em chao passavel sem armadilha; `RemoveTrapEvent` e `RevealTrapEvent` respeitam a armadilha existente
+- `RemoveItemEvent` segue `MapItemBattleEvent`: `BlockedByTerrain=true` so remove em `floor`; item com `CannotDrop` permanece no chao e dinheiro sempre e removido
+- `SkillLogic._despacharTilesAtingidos` dispara `BeforeExplosion` uma vez e `OnHitTiles` por tile, com `ctx.tile = {x,y}` e `ctx.tiles`; aceita chaves `"x,y"` da explosao e objetos `{x,y}` do hitbox/caminho do rush; cobre tambem o ramo de skill de explosao sem alvo direto
+- `attackArea.js` inclui o tile de parede na linha de projetil/feixe e nao corta a cobertura em `StopAtWall` (coerente com `CircleSweepHitbox`/`BeamSweepHitbox`), mantendo `StopAtHit`
+- `AlignmentDifferentEvent` implementado em `beforeHits`: quando o alvo casa com `Alignments` (Self=1, Friend=2, Foe=4), a ficha efetiva vira o `NewData` para o restante do hit, com `suprimirDano` e acerto forcado quando `HitRate < 0`; Present (cura 1/3), Uproar, Smelling Salts, Wake-Up Slap, Sparkling Aria, Pollen Puff e Freezy Frost passam a aplicar o efeito de aliado
+- `tools/gerarItensPmdo.js` grava `cannotDrop: true` quando o dataset tem `CannotDrop` e `src/data/itensPmdo.js` foi regenerado (2000 itens Released, 1573 protegidos)
+- Removido o atalho morto `explode_aoe` de `skillEffects.js` e de `aiChoices.js` (nenhuma skill usava; Self-Destruct/Explosion usam `CutHPDamageEvent` em `OnHits`)
+- Validacao: harnesses temporarios Node com 27 assercoes de tile/terreno/itens, 14 de integracao `SkillLogic` (feixe atravessa parede, explosao 3x3, BeforeExplosion) e 12 de `AlignmentDifferentEvent`, alem dos 19 de condicionais da onda 12; `node --check` nos arquivos alterados
+
 ### Adicionado (2026-11-17) - Boomerang, Rays e StopAtHit na geometria dos golpes
 - ProjectileAction.RayCount do dump vira `rays` em `data/skills_hitbox_full.json` e no `hitbox` de `skillSchema.js`; `attackArea.js` multiplica as linhas pelo mapeamento canonico (0=One, 1=Three, 2=FourCross, 3=Five, 4=Eight) e aplica `AddAngles` como soma modular de 45 graus no Dir8
 - 9 skills com Rays conferidas no dump: Air Cutter 314, Blast Burn 307, Ceaseless Edge 845, Fire Blast 126, Hidden Power 237, Pin Missile 42, Power Gem 408, Psycho Cut 427 e Thunderbolt 85

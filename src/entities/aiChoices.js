@@ -46,7 +46,7 @@ class AIRangeCalculator {
     static canHitTarget(ator, alvo, ficha) {
         if (!ficha) return false;
         const align = Number(ficha.targetAlignments) || 4;
-        if ((align & 4) === 0) return false; // não atinge foe
+        if ((align & 4) === 0) return false; // nï¿½o atinge foe
         // se objeto tem status de efeito de curapropria, nao conta como 'dano efetivo'; parametro alinhamento lida
         try {
             const val = AIChoiceEngine.valorMove(ator, alvo, ficha, { attackRange: 0, statusRange: 0, selfStatusRange: 0 }, false, ficha.id);
@@ -87,13 +87,13 @@ class AIRangeCalculator {
             ];
 
             if (isLinear || isThrow) {
-                // linha em todas as 8 direções
+                // linha em todas as 8 direï¿½ï¿½es
                 for (const d of DIRS) {
                     for (let ii = 1; ii <= range; ii++) {
                         const x = alvo.gridX + d.x * ii;
                         const y = alvo.gridY + d.y * ii;
                         if (x < 0 || y < 0) continue;
-                        // parede tracejada verifica via isChao (não checa diagonal)
+                        // parede tracejada verifica via isChao (nï¿½o checa diagonal)
                         if (window.dungeon && typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(x, y)) break;
                         const weight = Math.max(Math.abs(d.x) + Math.abs(d.y), 1) * ii;
                         AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, linea: ii }, weight);
@@ -101,7 +101,7 @@ class AIRangeCalculator {
                     }
                 }
             } else if (isArea) {
-                // área em raio range*2
+                // ï¿½rea em raio range*2
                 const r = Math.max(1, Math.floor(range * 2));
                 for (let dy = -r; dy <= r; dy++) {
                     for (let dx = -r; dx <= r; dx++) {
@@ -121,7 +121,7 @@ class AIRangeCalculator {
                     AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, offset: true }, range);
                 }
             } else {
-                // AttackAction/SelfAction/etc: 1 SQM à frente
+                // AttackAction/SelfAction/etc: 1 SQM ï¿½ frente
                 for (const d of DIRS) {
                     const x = alvo.gridX + d.x;
                     const y = alvo.gridY + d.y;
@@ -314,8 +314,8 @@ class AIChoiceEngine {
         const mult = AIChoiceEngine.efetividade(ficha, alvo);
         const targetHpMax = (alvo && typeof alvo.obterVidaMaxima === 'function') ? Math.max(1, alvo.obterVidaMaxima()) : 1;
         const targetHp = (alvo && alvo.hpAtual !== undefined) ? Math.max(0, alvo.hpAtual) : targetHpMax;
-        // Super Fang / Explosion / Self-Destruct (cut_hp_fraction / explode_aoe)
-        const cutEfeito = efeitos.find(e => e.k === 'cut_hp_fraction' || e.k === 'maxhp_damage' || e.k === 'explode_aoe');
+        // Super Fang (cut_hp_fraction / maxhp_damage)
+        const cutEfeito = efeitos.find(e => e.k === 'cut_hp_fraction' || e.k === 'maxhp_damage');
         if (cutEfeito) return Math.max(1, Math.floor((200 * Math.max(1, targetHp) * chanceDe(cutEfeito)) / targetHpMax));
         const userDmg = efeitos.find(e => e.k === 'user_hp_damage');
         if (userDmg) {

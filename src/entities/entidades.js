@@ -821,14 +821,13 @@ class Personagem {
             pend._filaIndex = (pend._filaIndex || 0) + 1;
             return;
         }
-        const danoDoAlvo = Math.max(0, Number(item.dano) || 0);
+        let danoDoAlvo = Math.max(0, Number(item.dano) || 0);
         const idPendenteSkill = pend.idSkill;
         const elementoSkill = pend.elementoSkill;
         const statusExtra = pend.statusExtra;
-        const fichaPendente = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+        let fichaPendente = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
             ? window.skillDataBank.obterFichaTecnica(idPendenteSkill)
             : null;
-
         // HitFX/TileFX estalam no alvo (caso multi-hit eles s??o tidos por strike)
         if (t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && window.effectManager) {
             if (typeof window.effectManager.playSkillTileFx === 'function') {
@@ -844,6 +843,7 @@ class Personagem {
         // Precis??o por alvo (multi-hit continua a falhar por sub-golpe)
         // Fase 5: BeforeHits canonico (por strike/alvo; rodam antes de rolar o acerto)
         let antesDosHitsCancelado = false;
+        let acertoForcado = false;
         try {
             if (window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
                 const _ctxBH = window.battleEventDispatcher.criarContexto({
@@ -854,6 +854,14 @@ class Personagem {
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_HITS, _ctxBH);
                 if (_ctxBH.cancelado) antesDosHitsCancelado = true;
+                // AlignmentDifferentEvent: troca o SkillData efetivo pelos eventos de
+                // NewData para o restante do hit (Present/Uproar/... em aliados).
+                if (_ctxBH.fichaSubstituta) {
+                    fichaPendente = _ctxBH.fichaSubstituta;
+                    if (_ctxBH.suprimirDano) danoDoAlvo = 0;
+                    if (_ctxBH.sempreAcerta) antesDosHitsCancelado = false;
+                }
+                if (_ctxBH.sempreAcerta) acertoForcado = true;
             }
         } catch (_) {}
         // ExplorerImmuneEvent (canonico PMDC): o golpe nao causa dano na equipe do jogador.
@@ -868,8 +876,9 @@ class Personagem {
             delete t._imunidadeExplorador;
         }
         let acertou = !antesDosHitsCancelado;
+        if (acertoForcado) acertou = true;
         try {
-            if (Number(idPendenteSkill) !== 0 && t !== this && fichaPendente && window.skillLogicEngine && typeof window.skillLogicEngine.calcularPrecisaoEfetiva === 'function') {
+            if (!acertoForcado && Number(idPendenteSkill) !== 0 && t !== this && fichaPendente && window.skillLogicEngine && typeof window.skillLogicEngine.calcularPrecisaoEfetiva === 'function') {
                 acertou = (Math.random() * 100) < window.skillLogicEngine.calcularPrecisaoEfetiva(this, t, fichaPendente);
             }
         } catch (_) {}
@@ -901,6 +910,10 @@ class Personagem {
         if (acertou && multiStrike && alvoVivoAntesDoGolpe) {
             pend._acertos = (Number(pend._acertos) || 0) + 1;
         }
+        // HitPostEvent (PMDC): AttackHitTotal conta cada hit conectado, mesmo com 0 dano.
+        if (acertou) {
+            pend._acertosTotais = (Number(pend._acertosTotais) || 0) + 1;
+        }
 
         // Fase 5: OnHits canonico (afeta apenas quem foi acertado)
         if (acertou) {
@@ -910,6 +923,8 @@ class Personagem {
                         atacante: this, alvo: t, alvos: [t], ficha: fichaPendente,
                         skillId: Number(idPendenteSkill), strikeIndex: Number(pend._strikeIndex) || 0, strikes,
                         dano: danoEndure, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoEndure],
+                        danoTotal: Number(pend._danosTotais) || 0,
+                        acertos: Number(pend._acertosTotais) || 0,
                         fase: 'onHits'
                     });
                     window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_HITS, _ctxOH);
@@ -924,6 +939,8 @@ class Personagem {
                         atacante: this, alvo: t, alvos: [t], ficha: fichaPendente,
                         skillId: Number(idPendenteSkill), strikeIndex: Number(pend._strikeIndex) || 0, strikes,
                         dano: danoEndure, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoEndure],
+                        danoTotal: Number(pend._danosTotais) || 0,
+                        acertos: Number(pend._acertosTotais) || 0,
                         fase: 'elementEffects'
                     });
                     window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ELEMENT_EFFECTS, _ctxEE);
@@ -1000,7 +1017,10 @@ class Personagem {
                 const _ctxAA = window.battleEventDispatcher.criarContexto({
                     atacante: this, alvo: null, alvos: Array.isArray(pend.alvos) ? pend.alvos : [], ficha: _fichaAA,
                     skillId: Number(pend.idSkill) || 0, strikes: Number(pend.strikes) || 1,
-                    dano: Number(pend._danosTotais) || 0, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [], fase: 'afterActions'
+                    dano: Number(pend._danosTotais) || 0, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [],
+                    danoTotal: Number(pend._danosTotais) || 0,
+                    acertos: Number(pend._acertosTotais) || 0,
+                    fase: 'afterActions'
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.AFTER_ACTIONS, _ctxAA);
             }

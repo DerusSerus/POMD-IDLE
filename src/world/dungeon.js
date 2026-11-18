@@ -175,6 +175,10 @@ class DungeonManager {
  this.gerador = (typeof MapGeneratorPMDO !== "undefined") ? new MapGeneratorPMDO() : null;
  this.mapaAtual = null;
  this.matrizTiles = null;
+ // Armadilhas (EffectTile do PMDO) por tile: chave "x,y" -> { id, revelada }.
+ // O motor atual nao gera armadilhas nos andares; a estrutura existe para
+ // SetTrapEvent/RemoveTrapEvent/RevealTrapEvent serem fieis quando surgirem.
+ this.armadilhas = new Map();
 
  // =========================================================================
  // SISTEMA DE TEMAS DE TILESET POR ANDAR (teste do ROADMAP):
@@ -201,7 +205,7 @@ class DungeonManager {
  this.tilesetCarregado = true;
  };
  this.imgTileset.onerror = () => {
- console.warn("️ [DUNGEON] Erro ao carregar 'tileset.png'.");
+ console.warn(" [DUNGEON] Erro ao carregar 'tileset.png'.");
  };
  this.imgTileset.src = "assets/tiles/tileset.png";
  }
@@ -215,7 +219,7 @@ class DungeonManager {
  // 24x24 px = exatamente 1 SQM, encaixe direto sem recorte
  this.imgEscada = new Image();
  this.imgEscada.onerror = () => {
- console.warn("️ [DUNGEON] Erro ao carregar 'assets/object/Stairs_Down.png'.");
+ console.warn(" [DUNGEON] Erro ao carregar 'assets/object/Stairs_Down.png'.");
  };
  this.imgEscada.src = "assets/object/Stairs_Down.png";
  }
@@ -361,7 +365,7 @@ class DungeonManager {
  if (seq === this.seqTema) this._aplicarTema(id);
  };
  img.onerror = () => {
- console.warn("️ [DUNGEON] Erro ao carregar o tema '" + id + ".png' — mantendo o tema atual.");
+ console.warn(" [DUNGEON] Erro ao carregar o tema '" + id + ".png' — mantendo o tema atual.");
  if (seq === this.seqTema && !this.tilesetCarregado) {
  // Resgate do 1º andar: sem nenhum tema, cai no tileset.png clássico
  this.imgTileset.onload = () => {
@@ -370,7 +374,7 @@ class DungeonManager {
  this.tilesetCarregado = true;
  };
  this.imgTileset.onerror = () => {
- console.warn("️ [DUNGEON] Erro ao carregar 'tileset.png'.");
+ console.warn(" [DUNGEON] Erro ao carregar 'tileset.png'.");
  };
  this.imgTileset.src = "assets/tiles/tileset.png";
  }
@@ -398,6 +402,7 @@ class DungeonManager {
 
  this.colunasGrid = largura;
  this.linhasGrid = altura;
+ this.armadilhas = new Map();
 
  if (this.gerador) {
  this.mapaAtual = this.gerador.gerar(this.colunasGrid, this.linhasGrid, 3, 3);
@@ -477,6 +482,85 @@ class DungeonManager {
  if (!this.matrizTiles) return false;
  if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return false;
  return this.matrizTiles[y][x] === 0;
+ }
+
+ // =========================================================================
+ // TERRENO DOS TILES (PMDO TerrainData.TerrainStates)
+ // O mapa deste motor e binario (0 = chao, 1 = parede), mas os eventos de
+ // tile do PMDC dependem do ID/estados do terreno. Mapeamento canonico minimo
+ // observado nos dados do PMDO:
+ //   parede interna  = "wall"        -> [WallTerrainState]
+ //   parede de borda = "unbreakable" -> [] (a geracao do PMDO marca a moldura
+ //                                      externa como impassavel permanente)
+ //   chao            = "floor"       -> []
+ // Nao existe terreno "grass" (FoliageTerrainState) gerado no mapa atual, o
+ // que torna RemoveTerrainStateEvent(Foliage) um no-op fiel (como no PMDO em
+ // um andar sem folhagem).
+ // =========================================================================
+ _ehBordaDoMapa(x, y) {
+ if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
+ return (x <= 0 || y <= 0 || x >= this.colunasGrid - 1 || y >= this.linhasGrid - 1);
+ }
+
+ terrenoTipo(x, y) {
+ if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
+ if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return null;
+ if (!this.matrizTiles) return null;
+ if (this.matrizTiles[y][x] === 0) return "floor";
+ return this._ehBordaDoMapa(x, y) ? "unbreakable" : "wall";
+ }
+
+ terrenoEstados(x, y) {
+ const tipo = this.terrenoTipo(x, y);
+ if (tipo === "wall") return ["WallTerrainState"];
+ if (tipo === "floor") return [];
+ return [];
+ }
+
+ // Converte o tile para outro terreno (ChangeTerrainEvent/RemoveTerrainEvent/
+ // ShatterTerrainEvent). Somente "floor" e "wall" existem neste motor;
+ // "unbreakable" nunca pode ser alterado (equivale ao GenUnbreakable do PMDO).
+ alterarTerreno(x, y, tipoDestino) {
+ if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
+ if (!this.matrizTiles) return false;
+ if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return false;
+ const atual = this.terrenoTipo(x, y);
+ if (atual === "unbreakable") return false;
+ const destino = (tipoDestino === "wall") ? 1 : 0;
+ if (this.matrizTiles[y][x] === destino) return false;
+ this.matrizTiles[y][x] = destino;
+ // A matriz do mapa e a mesma referencia; garante consistencia caso algum
+ // andar tenha sido clonado pelo gerador.
+ if (this.mapaAtual && this.mapaAtual.matriz && this.mapaAtual.matriz !== this.matrizTiles) {
+ this.mapaAtual.matriz = this.matrizTiles;
+ }
+ return true;
+ }
+
+ // Armadilhas: SetTrapEvent/RemoveTrapEvent/RevealTrapEvent do PMDC.
+ obterArmadilha(x, y) {
+ if (!this.armadilhas) return null;
+ return this.armadilhas.get(x + "," + y) || null;
+ }
+
+ definirArmadilha(x, y, id) {
+ if (!this.armadilhas) this.armadilhas = new Map();
+ const k = x + "," + y;
+ if (this.armadilhas.has(k)) return false;
+ this.armadilhas.set(k, { id: String(id || ""), revelada: false, x, y });
+ return true;
+ }
+
+ removerArmadilha(x, y) {
+ if (!this.armadilhas) return false;
+ return this.armadilhas.delete(x + "," + y);
+ }
+
+ revelarArmadilha(x, y) {
+ const t = this.obterArmadilha(x, y);
+ if (!t) return false;
+ t.revelada = true;
+ return true;
  }
 
  obterAtorEm(x, y, ignorarAtor = null) {

@@ -75,6 +75,35 @@
     return { code: n, name: CATEGORIAS[n] || String(v || 'None') };
   }
 
+  // SKILLS_BATTLE_DATA (dump canonico): skillStates completos por skill.
+  // BasePowerState/ContactState/SoundState/AdditionalEffectState etc. vivem aqui.
+  function battleCanonica(id) {
+    const t = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA && typeof window.SKILLS_BATTLE_DATA === 'object')
+      ? window.SKILLS_BATTLE_DATA[String(id)]
+      : null;
+    return t && typeof t === 'object' ? t : null;
+  }
+
+  function nomeState(state) {
+    return String((state && state.$type) || '').split(',')[0].split('.').pop();
+  }
+
+  function temSkillState(skillStates, nome) {
+    if (!Array.isArray(skillStates)) return false;
+    return skillStates.some(s => nomeState(s) === nome);
+  }
+
+  function valorSkillState(skillStates, nome, campo, def) {
+    if (!Array.isArray(skillStates)) return def;
+    for (const s of skillStates) {
+      if (nomeState(s) === nome) {
+        const v = s && s[campo];
+        return v === undefined ? def : v;
+      }
+    }
+    return def;
+  }
+
   function normalizar(id) {
     const numId = toInt(id, 0);
     if (!Number.isFinite(numId)) return null;
@@ -112,11 +141,16 @@
     const statusAplicado = obterStatusAplicado(numId);
     const dash = obterDash(numId);
     const fx = obterFxEmitter(numId);
+    const battleCanon = battleCanonica(numId);
 
-    // SkillStates básicos inferidos dos dados atuais (BasePowerState implícito em basePower;
-    // SoundState pode ser indicado por efeitos/dados específicos; demais via efeitos/fx).
-    const skillStates = [];
-    if (basePower > 0) skillStates.push({ $type: 'RogueEssence.Dungeon.BasePowerState', Power: basePower });
+    // SkillStates canonicos do dump (Contact/Sound/Heal/Blade/Fist/Jaw/Pulse/
+    // AdditionalEffect/BasePower etc.). Fallback: BasePowerState inferido do basePower
+    // (compatibilidade com fichas hardcoded antigas).
+    const statesCanon = (battleCanon && battleCanon.data && Array.isArray(battleCanon.data.skillStates))
+      ? battleCanon.data.skillStates
+      : null;
+    const skillStates = statesCanon ? statesCanon.slice() : [];
+    if (!statesCanon && basePower > 0) skillStates.push({ $type: 'RogueEssence.Dungeon.BasePowerState', Power: basePower });
 
     const hitbox = {
       type: hitboxType,
@@ -157,37 +191,45 @@
       hitbox.explosion = hitbox.explosion || (full.hasExplosion ? { hasExplosion: true } : null);
     }
 
-    // Explosão: inferência conservadora (dados completos virão de dump canônico futuro)
+    // Explosao (Fase 4): dados logicos canonicos de ExplosionData (TargetAlignments,
+    // HitTiles, Range, Speed) + FX (skills_emitter_fx.explosion). Range=0 significa
+    // que a skill nao tem splash; nesse caso nada e expandido.
+    const expLogica = (full && full.explosion && typeof full.explosion === 'object') ? full.explosion : null;
     let explosion = base.explosion && typeof base.explosion === 'object' ? { ...base.explosion } : null;
     const fxExp = fx && fx.explosion && typeof fx.explosion === 'object' ? fx.explosion : null;
-    if (!explosion && fxExp) {
-      // Quando só há FX de explosão, cria estrutura mínima para consumo futuro (Fase 4)
+    if (!explosion) {
       explosion = {
-        targetAlignments,
-        hitTiles: null,
-        range: 0,
-        speed: null,
+        targetAlignments: (expLogica && expLogica.targetAlignments != null)
+          ? toInt(expLogica.targetAlignments, targetAlignments)
+          : targetAlignments,
+        hitTiles: expLogica && expLogica.hitTiles != null ? !!expLogica.hitTiles : null,
+        range: expLogica && expLogica.range != null ? toInt(expLogica.range, 0) : 0,
+        speed: expLogica && expLogica.speed != null ? toInt(expLogica.speed, null) : null,
         tileEmitter: null,
-        emitter: Array.isArray(fxExp.emitters) ? fxExp.emitters.slice() : null,
-        introFX: Array.isArray(fxExp.introFx) ? fxExp.introFx.slice() : [],
-        explodeFX: {
+        emitter: (fxExp && Array.isArray(fxExp.emitters)) ? fxExp.emitters.slice() : null,
+        introFX: (fxExp && Array.isArray(fxExp.introFx)) ? fxExp.introFx.slice() : [],
+        explodeFX: fxExp ? {
           sound: fxExp.sound || null,
           anim: fxExp.anim || null,
           screenMovement: fxExp.screenMovement || null,
           areaFx: fxExp.areaFx || null,
           tileEmitters: Array.isArray(fxExp.tileEmitters) ? fxExp.tileEmitters.slice() : []
-        },
-        _fxOnly: true
+        } : null,
+        _fxOnly: !expLogica
       };
-    } else if (explosion) {
+    } else {
       if (explosion.targetAlignments == null && explosion.TargetAlignments == null) {
-        explosion.targetAlignments = targetAlignments;
+        explosion.targetAlignments = (expLogica && expLogica.targetAlignments != null)
+          ? toInt(expLogica.targetAlignments, targetAlignments) : targetAlignments;
       } else if (explosion.TargetAlignments != null && explosion.targetAlignments == null) {
         explosion.targetAlignments = toInt(explosion.TargetAlignments, targetAlignments);
       }
       if (explosion.hitTiles == null && explosion.HitTiles != null) explosion.hitTiles = toBool(explosion.HitTiles, null);
+      if (explosion.hitTiles == null && expLogica && expLogica.hitTiles != null) explosion.hitTiles = !!expLogica.hitTiles;
       if (explosion.range == null && explosion.Range != null) explosion.range = toInt(explosion.Range, 0);
+      if (explosion.range == null && expLogica && expLogica.range != null) explosion.range = toInt(expLogica.range, 0);
       if (explosion.speed == null && explosion.Speed != null) explosion.speed = toInt(explosion.Speed, null);
+      if (explosion.speed == null && expLogica && expLogica.speed != null) explosion.speed = toInt(expLogica.speed, null);
       if (explosion.introFX == null && Array.isArray(explosion.introFx)) explosion.introFX = explosion.introFx.slice();
       if (explosion.explodeFX == null && explosion.ExplodeFX && typeof explosion.ExplodeFX === 'object') explosion.explodeFX = { ...explosion.ExplodeFX };
       if (!explosion.explodeFX && fxExp) {
@@ -200,11 +242,16 @@
         };
       }
     }
+    // Normalizacao final dos campos logicos consumidos pelo motor (sempre presentes).
+    if (explosion) {
+      explosion.targetAlignments = toInt(explosion.targetAlignments, targetAlignments);
+      explosion.range = Math.max(0, toInt(explosion.range, 0));
+      explosion.speed = explosion.speed == null ? null : toInt(explosion.speed, 0);
+      explosion.hitTiles = explosion.hitTiles == null ? null : !!explosion.hitTiles;
+      explosion.temSplash = explosion.range > 0;
+    }
 
     // Data de batalha canonico (gerado por tools/export_battle_data.js a partir do dump)
-    const battleCanon = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA && typeof window.SKILLS_BATTLE_DATA === 'object')
-      ? window.SKILLS_BATTLE_DATA[String(numId)]
-      : null;
     const eventosCanon = battleCanon && battleCanon.data && battleCanon.data.events && typeof battleCanon.data.events === 'object'
       ? battleCanon.data.events
       : null;
@@ -223,6 +270,20 @@
       categoryName: category.name,
       hitRate,
       skillStates,
+      // Flags canonicas derivadas dos SkillStates (Fase 1/5). Nomes internos em pt-BR
+      // para nao colidir com `sound` (som de FX) da ficha plana.
+      estados: {
+        contato: temSkillState(skillStates, 'ContactState'),
+        som: temSkillState(skillStates, 'SoundState'),
+        cura: temSkillState(skillStates, 'HealState'),
+        lamina: temSkillState(skillStates, 'BladeState'),
+        punho: temSkillState(skillStates, 'FistState'),
+        mandibula: temSkillState(skillStates, 'JawState'),
+        pulso: temSkillState(skillStates, 'PulseState'),
+        efeitoAdicional: temSkillState(skillStates, 'AdditionalEffectState'),
+        chanceAdicional: Math.max(0, toInt(valorSkillState(skillStates, 'AdditionalEffectState', 'EffectChance', 0), 0)),
+        basePower: toInt(valorSkillState(skillStates, 'BasePowerState', 'Power', basePower), basePower)
+      },
       events: eventosInicial,
       introFX: Array.isArray(base.introFX) ? base.introFX.slice() : [],
       hitFX: base.hitFX && typeof base.hitFX === 'object' ? { ...base.hitFX } : null,
@@ -275,6 +336,8 @@
       dash,
       fxEmitter: fx,
       skillStates,
+      estados: battle.estados,
+      additionalEffectChance: battle.estados.chanceAdicional,
       hitbox,
       explosion,
       battle,

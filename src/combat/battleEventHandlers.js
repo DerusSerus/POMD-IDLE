@@ -124,19 +124,62 @@
      return false;
    }
 
+   // AlignmentDifferentEvent (PMDC): GetMatchup devolve UM alinhamento
+   // (Self=1 quando alvo==usuario, Friend=2 para aliados, Foe=4 para inimigos).
+   function alinhamentoDe(usuario, alvo) {
+     if (!usuario || !alvo) return 4;
+     if (alvo === usuario) return 1;
+     const ehAliado = (typeof window !== 'undefined' && window.skillEffects
+       && typeof window.skillEffects._ehAliado === 'function')
+       ? window.skillEffects._ehAliado(alvo, usuario)
+       : (alvo.aliado === true || (Array.isArray(window.listaAliados) && window.listaAliados.includes(alvo)));
+     return ehAliado ? 2 : 4;
+   }
+
+   // Converte o SkillData bruto do dump (chaves PascalCase com pares Key/Value)
+   // para o formato do dispatcher (ficha.battle.events[<fase>]).
+   function eventosDeSkillDataBruto(nd) {
+     const mapa = {
+       BeforeTryActions: 'beforeTryActions',
+       BeforeActions: 'beforeActions',
+       OnActions: 'onActions',
+       BeforeExplosions: 'beforeExplosions',
+       BeforeHits: 'beforeHits',
+       OnHits: 'onHits',
+       OnHitTiles: 'onHitTiles',
+       AfterActions: 'afterActions',
+       ElementEffects: 'elementEffects'
+     };
+     const out = {};
+     for (const bruto of Object.keys(mapa)) {
+       const lista = (nd && Array.isArray(nd[bruto])) ? nd[bruto] : [];
+       out[mapa[bruto]] = lista
+         .map(item => (item && item.Value) ? item.Value : item)
+         .filter(item => item && typeof item === 'object');
+     }
+     return out;
+   }
+
+   function fichaSubstitutaDe(ctx, nd) {
+     const base = (ctx && ctx.ficha) ? ctx.ficha : {};
+     const novoBattle = Object.assign({}, base.battle || {}, {
+       element: nd && nd.Element != null ? nd.Element : (base.battle && base.battle.element),
+       category: nd && nd.Category != null ? Number(nd.Category) : (base.battle && base.battle.category),
+       hitRate: nd && nd.HitRate != null ? Number(nd.HitRate) : (base.battle && base.battle.hitRate),
+       events: eventosDeSkillDataBruto(nd)
+     });
+     return Object.assign({}, base, {
+       category: novoBattle.category,
+       hitRate: novoBattle.hitRate,
+       battle: novoBattle
+     });
+   }
+
    // Handlers no-op seguros (infra ainda ausente no motor, mas o tipo precisa ser reconhecido para observabilidade)
    const NOOP_TYPES_SKIPPED = [
-     'PMDC.Dungeon.RemoveTerrainStateEvent',   // requer mapeamento de tiles/terreno romp�vel (adiado)
-     'PMDC.Dungeon.RemoveTerrainEvent',
-     'PMDC.Dungeon.ChangeTerrainEvent',
-     'PMDC.Dungeon.ShatterTerrainEvent',
-     'PMDC.Dungeon.SetTrapEvent',               // requer armadilhas no mapa (adiado)
-     'PMDC.Dungeon.RemoveTrapEvent',
      'PMDC.Dungeon.TriggerTrapEvent',
      'PMDC.Dungeon.CounterTrapEvent',
-     'PMDC.Dungeon.RevealTrapEvent',
      'PMDC.Dungeon.GiveMapStatusEvent',         // requer mapeamento/compreens�o completa de MapStatus (adiado)
-     'PMDC.Dungeon.RemoveItemEvent',            // hold items no ch�o/invent�rio de aliados (infra adiada)
      'PMDC.Dungeon.OHKODamageEvent',            // OHKO j� resolvido pelas skills_effects_data (case ohko)
      'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
      'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
@@ -155,6 +198,133 @@
          });
        }
      }
+   }
+
+   // =====================================================================
+   // Condicionais canonicos (PMDC/Dungeon/GameEffects/BattleEvent/
+   // ConditionalBattleEvent.cs). Cada container avalia sua condicao e aplica
+   // UM dos BaseEvents sorteado uniformemente (Rand.Next(BaseEvents.Count)).
+   // =====================================================================
+
+   // Rand.Next(100) do PMDC: inteiro uniforme em [0, 99].
+   function rolar100() {
+     return Math.floor(Math.random() * 100);
+   }
+
+   function filhosDoEvento(ev) {
+     const bruto = ev && (ev.BaseEvents || ev.BaseEvent);
+     if (Array.isArray(bruto)) return bruto.filter(e => e && typeof e === 'object');
+     return (bruto && typeof bruto === 'object') ? [bruto] : [];
+   }
+
+   function aplicarUmEvento(ctx, ev, meta) {
+     const filhos = filhosDoEvento(ev);
+     if (!filhos.length) return { ok: false, motivo: 'sem_eventos' };
+     const escolhido = filhos[Math.floor(Math.random() * filhos.length)];
+     const d = getDisp();
+     const fase = (meta && meta.fase) || (ctx && ctx.fase) || null;
+     const r = (d && typeof d.despacharEvento === 'function')
+       ? d.despacharEvento(ctx, escolhido, fase)
+       : null;
+     return { ok: !!(r && r.handled), tipoFilho: r && r.tipo, resultado: r };
+   }
+
+   // AdditionalEffectState.EffectChance (ficha canonica via skillSchema; fallback plano).
+   function chanceAdicional(ctx) {
+     const f = ctx && ctx.ficha;
+     if (!f) return 0;
+     let v = null;
+     if (f.estados && f.estados.chanceAdicional != null) v = f.estados.chanceAdicional;
+     else if (f.additionalEffectChance != null) v = f.additionalEffectChance;
+     else if (f.EffectChance != null) v = f.EffectChance;
+     if (v == null) return 0;
+     const n = Number(v);
+     if (!Number.isFinite(n)) return 0;
+     return Math.max(0, Math.min(100, Math.trunc(n)));
+   }
+
+   // ContactState da skill (SkillStates canonicos) ou flag explicita no contexto.
+   function skillTemContato(ctx) {
+     const f = ctx && ctx.ficha;
+     if (f && f.estados && typeof f.estados.contato === 'boolean') return f.estados.contato;
+     if (ctx && ctx.flags && typeof ctx.flags.contato === 'boolean') return ctx.flags.contato;
+     return false;
+   }
+
+   // DungeonScene.GetMatchup(user, target) == Alignment.Foe
+   function ehInimigoDoAtacante(ctx) {
+     const a = ctx && ctx.atacante;
+     const t = ctx && ctx.alvo;
+     if (!a || !t || t === a) return false;
+     try {
+       if (typeof window !== 'undefined' && window.skillEffects
+         && typeof window.skillEffects._ehAliado === 'function') {
+         return !window.skillEffects._ehAliado(t, a);
+       }
+     } catch (_) {}
+     if (typeof t.aliado === 'boolean') return !t.aliado;
+     return true;
+   }
+
+   // BattleActionType.Trap: armadilhas nao disparam OnHitEvent no PMDO.
+   function ehAcaoTrap(ctx) {
+     const tipo = String((ctx && (ctx.acaoTipo || (ctx.flags && ctx.flags.acaoTipo))) || '').toLowerCase();
+     return tipo === 'trap' || tipo === 'armadilha';
+   }
+
+   function danoDealtDoStrike(ctx) {
+     return Math.max(0, Number(ctx && ctx.dano) || 0);
+   }
+
+   function danoTotalDoGolpe(ctx) {
+     if (!ctx) return 0;
+     const v = (ctx.danoTotal != null) ? ctx.danoTotal : ctx.dano;
+     return Math.max(0, Number(v) || 0);
+   }
+
+   function registrarCondicionais(d) {
+     // AdditionalEvent (OnHits): DamageDealt > 0 e Rand.Next(100) < EffectChance.
+     d.registrarHandler('PMDC.Dungeon.AdditionalEvent', function (ctx, ev, meta) {
+       if (danoDealtDoStrike(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
+       const chance = chanceAdicional(ctx);
+       if (rolar100() >= chance) return { ok: false, motivo: 'chance', chance };
+       return aplicarUmEvento(ctx, ev, meta);
+     });
+
+     // AdditionalEndEvent (AfterActions): TotalDamageDealt > 0 e a mesma chance.
+     d.registrarHandler('PMDC.Dungeon.AdditionalEndEvent', function (ctx, ev, meta) {
+       if (danoTotalDoGolpe(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
+       const chance = chanceAdicional(ctx);
+       if (rolar100() >= chance) return { ok: false, motivo: 'chance', chance };
+       return aplicarUmEvento(ctx, ev, meta);
+     });
+
+     // OnHitEvent (OnHits): ActionType != Trap; RequireDamage/RequireContact e
+     // Rand.Next(100) <= Chance (inclusivo). Nota canonica: com RequireDamage=true
+     // o alinhamento do alvo nao e exigido; com false exige GetMatchup == Foe.
+     d.registrarHandler('PMDC.Dungeon.OnHitEvent', function (ctx, ev, meta) {
+       if (ehAcaoTrap(ctx)) return { ok: false, motivo: 'trap' };
+       const requireDamage = !!pick(ev, ['RequireDamage'], false);
+       const requireContact = !!pick(ev, ['RequireContact'], false);
+       const chance = Math.max(0, Number(pick(ev, ['Chance'], 0)) || 0);
+       if (requireDamage && danoDealtDoStrike(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
+       if (!requireDamage && !ehInimigoDoAtacante(ctx)) return { ok: false, motivo: 'nao_inimigo' };
+       if (requireContact && !skillTemContato(ctx)) return { ok: false, motivo: 'sem_contato' };
+       if (rolar100() > chance) return { ok: false, motivo: 'chance', chance };
+       return aplicarUmEvento(ctx, ev, meta);
+     });
+
+     // OnHitAnyEvent (AfterActions): AttackHitTotal > 0 (hits que conectaram) e,
+     // se RequireDamage, TotalDamageDealt > 0. Rand.Next(100) <= Chance.
+     d.registrarHandler('PMDC.Dungeon.OnHitAnyEvent', function (ctx, ev, meta) {
+       const requireDamage = !!pick(ev, ['RequireDamage'], false);
+       const chance = Math.max(0, Number(pick(ev, ['Chance'], 0)) || 0);
+       const acertos = Math.max(0, Number(ctx && ctx.acertos) || 0);
+       if (acertos <= 0) return { ok: false, motivo: 'sem_acerto' };
+       if (requireDamage && danoTotalDoGolpe(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
+       if (rolar100() > chance) return { ok: false, motivo: 'chance', chance };
+       return aplicarUmEvento(ctx, ev, meta);
+     });
    }
 
    function registrar() {
@@ -295,6 +465,31 @@
        return { ok: causarDano(alvo, qtd), qtd };
      });
 
+     // AlignmentDifferentEvent (PMDC): se o alvo pertence ao alinhamento listado
+     // (Self=1, Friend=2, Foe=4), o contexto troca de SkillData pelos eventos de
+     // NewData para o restante do hit. Usado por Present (cura 1/3), Uproar,
+     // Smelling Salts, Wake-Up Slap, Sparkling Aria, Pollen Puff e Freezy Frost
+     // quando o alvo e um aliado, e por Self-Destruct/Explosion quando o alvo e
+     // o proprio usuario. O hardcode de SkillLogic.calcularDanoDeStrike cobre o
+     // "nao causar dano em aliado"; aqui a ficha efetiva passa a ser a NewData.
+     d.registrarHandler('PMDC.Dungeon.AlignmentDifferentEvent', function (ctx, ev) {
+       const usuario = ctx && ctx.atacante;
+       const alvo = ctx && ctx.alvo;
+       if (!usuario || !alvo) return { ok: false, motivo: 'sem_alvo' };
+       const aceitos = Number(pick(ev, ['Alignments', 'AcceptedTargets'], 0)) || 0;
+       const matchup = alinhamentoDe(usuario, alvo);
+       if (!(aceitos & matchup)) return { ok: false, motivo: 'alinhamento_diferente', matchup, aceitos };
+       const nd = pick(ev, ['NewData'], null);
+       if (!nd || typeof nd !== 'object') return { ok: false, motivo: 'sem_newdata' };
+       ctx.fichaSubstituta = fichaSubstitutaDe(ctx, nd);
+       ctx.substituirFicha = true;
+       // A NewData nao carrega a formula de dano separada do motor; o dano dela
+       // vem dos OnHits (CutHPDamageEvent/RestoreHPEvent/StatusBattleEvent).
+       ctx.suprimirDano = true;
+       ctx.sempreAcerta = Number(nd.HitRate) < 0;
+       return { ok: true, matchup };
+     });
+
      // ExplorerImmuneEvent (PMDC DamageModBattleEvent): golpe que causa dano zero se o alvo
      // pertence a equipe do jogador (ExplorerTeam). Canonico: DmgMult -1, sem cancelar os
      // demais eventos do hit. O ctx de beforeHits e descartado, entao a marca fica no alvo
@@ -314,6 +509,183 @@
        };
        return { ok: true, imune: true, alvo: alvo.nome || null };
      });
+
+     // =====================================================================
+     // EVENTOS DE TILE (PMDC TileMetaBattleEvent / MapItemBattleEvent)
+     // Fase ON_HIT_TILES: ctx.tile = { x, y } equivale ao BattleContext.TargetTile
+     // entregue por Character.HitTile (ProcessHitLoc/ProcessHitTile).
+     // =====================================================================
+     function mapaDeJogo() {
+       return (typeof window !== 'undefined') ? window.dungeon : null;
+     }
+
+     function tileDeContexto(ctx) {
+       const t = ctx && ctx.tile;
+       if (!t || typeof t !== 'object') return null;
+       const x = Number(t.x != null ? t.x : t.X);
+       const y = Number(t.y != null ? t.y : t.Y);
+       if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
+       return { x, y };
+     }
+
+     function tipoDoTile(mapa, x, y) {
+       if (mapa && typeof mapa.terrenoTipo === 'function') return mapa.terrenoTipo(x, y);
+       return null;
+     }
+
+     function estadosDoTile(mapa, x, y) {
+       if (mapa && typeof mapa.terrenoEstados === 'function') return mapa.terrenoEstados(x, y) || [];
+       return [];
+     }
+
+     function mudarTerreno(mapa, x, y, destino) {
+       if (!mapa || typeof mapa.alterarTerreno !== 'function') return false;
+       return mapa.alterarTerreno(x, y, destino) === true;
+     }
+
+     // RemoveTerrainBaseEvent/ShatterTerrainEvent: som/VFX apenas quando o tile
+     // nao contem personagem (context.Target == null no PMDO).
+     function tocarSomDeTile(ctx, ev) {
+       if (ctx && ctx.alvo) return;
+       const som = pick(ev, ['RemoveSound', 'Sound'], '');
+       if (som && typeof window !== 'undefined' && window.audio && typeof window.audio.tocarSFX === 'function') {
+         try { window.audio.tocarSFX(String(som)); } catch (_) {}
+       }
+     }
+
+     // Lista de terrenos (TileTypes/States) normalizada para o ID curto
+     // ("wall", "FoliageTerrainState"), aceitando string ou FlagType serializado.
+     function nomesDeTerreno(valor) {
+       const lista = toArray(valor);
+       const out = [];
+       for (const item of lista) {
+         if (item == null) continue;
+         let nome = '';
+         if (typeof item === 'string') nome = item;
+         else nome = String(item.type || item.fullType || item.FullType || item.ID || item.id || '');
+         nome = nome.split('.').pop();
+         if (nome) out.push(nome);
+       }
+       return out;
+     }
+
+     d.registrarHandler('PMDC.Dungeon.RemoveTerrainStateEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const estados = estadosDoTile(mapa, t.x, t.y);
+       const alvoEstados = nomesDeTerreno(pick(ev, ['States', 'states'], []));
+       const bate = alvoEstados.some(s => estados.indexOf(s) >= 0);
+       if (!bate) return { ok: false, motivo: 'estado_ausente', estados, alvoEstados };
+       tocarSomDeTile(ctx, ev);
+       return { ok: mudarTerreno(mapa, t.x, t.y, 'floor'), tile: t, terreno: 'floor' };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RemoveTerrainEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const tipo = tipoDoTile(mapa, t.x, t.y);
+       const tipos = nomesDeTerreno(pick(ev, ['TileTypes', 'tileTypes'], []));
+       if (!tipo || tipos.indexOf(tipo) < 0) return { ok: false, motivo: 'terreno_nao_listado', tipo, tipos };
+       tocarSomDeTile(ctx, ev);
+       return { ok: mudarTerreno(mapa, t.x, t.y, 'floor'), tile: t, terreno: 'floor' };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.ChangeTerrainEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const tipo = tipoDoTile(mapa, t.x, t.y);
+       const de = String(pick(ev, ['TerrainFrom'], '') || '').split('.').pop();
+       const para = String(pick(ev, ['TerrainTo'], '') || '').split('.').pop();
+       if (!tipo || tipo !== de) return { ok: false, motivo: 'terreno_diferente', tipo, de };
+       const destino = (para === 'wall') ? 'wall' : 'floor';
+       return { ok: mudarTerreno(mapa, t.x, t.y, destino), tile: t, terreno: destino };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.ShatterTerrainEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const tipo = tipoDoTile(mapa, t.x, t.y);
+       const tipos = nomesDeTerreno(pick(ev, ['TileTypes', 'tileTypes'], []));
+       if (!tipo || tipos.indexOf(tipo) < 0) return { ok: false, motivo: 'terreno_nao_listado', tipo, tipos };
+       tocarSomDeTile(ctx, ev);
+       const principal = mudarTerreno(mapa, t.x, t.y, 'floor');
+       // ShatterTerrainEvent: destroi tambem os 4 vizinhos cardeais do mesmo tipo.
+       const vizinhos = [{ x: t.x, y: t.y - 1 }, { x: t.x, y: t.y + 1 }, { x: t.x - 1, y: t.y }, { x: t.x + 1, y: t.y }];
+       let extras = 0;
+       for (const v of vizinhos) {
+         const tv = tipoDoTile(mapa, v.x, v.y);
+         if (tv && tipos.indexOf(tv) >= 0 && mudarTerreno(mapa, v.x, v.y, 'floor')) extras++;
+       }
+       return { ok: principal || extras > 0, tile: t, vizinhos: extras };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.SetTrapEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t || typeof mapa.definirArmadilha !== 'function') return { ok: false, motivo: 'sem_tile' };
+       // Requer TerrainData.Mobility.Passable e EffectTile vazio.
+       if (tipoDoTile(mapa, t.x, t.y) !== 'floor') return { ok: false, motivo: 'tile_bloqueado' };
+       if (typeof mapa.obterArmadilha === 'function' && mapa.obterArmadilha(t.x, t.y)) {
+         return { ok: false, motivo: 'ja_tem_armadilha' };
+       }
+       const id = String(pick(ev, ['TrapID', 'TrapId', 'Trap'], '') || '');
+       if (!id) return { ok: false, motivo: 'sem_id' };
+       return { ok: mapa.definirArmadilha(t.x, t.y, id), tile: t, armadilha: id };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RemoveTrapEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const arm = (typeof mapa.obterArmadilha === 'function') ? mapa.obterArmadilha(t.x, t.y) : null;
+       if (!arm) return { ok: false, motivo: 'sem_armadilha' };
+       return { ok: mapa.removerArmadilha(t.x, t.y), tile: t, armadilha: arm.id };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RevealTrapEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       return { ok: mapa.revelarArmadilha(t.x, t.y), tile: t };
+     });
+
+     d.registrarHandler('PMDC.Dungeon.RemoveItemEvent', function (ctx, ev) {
+       const mapa = mapaDeJogo();
+       const t = tileDeContexto(ctx);
+       if (!mapa || !t) return { ok: false, motivo: 'sem_tile' };
+       const bloqueadoPorTerreno = pick(ev, ['BlockedByTerrain'], false) === true;
+       const tipo = tipoDoTile(mapa, t.x, t.y);
+       if (bloqueadoPorTerreno && tipo !== 'floor') {
+         return { ok: false, motivo: 'terreno_bloqueia', tipo };
+       }
+       const gerenciador = (typeof window !== 'undefined') ? window.itensChaoManager : null;
+       const lista = (typeof window !== 'undefined' && Array.isArray(window.itensNoChao)) ? window.itensNoChao : null;
+       if (!gerenciador || !lista) return { ok: false, motivo: 'sem_itens_chao' };
+       const dbItens = (typeof window !== 'undefined' && window.ITENS_PMDO) ? window.ITENS_PMDO : null;
+       const removidos = [];
+       const protegidos = [];
+       for (const item of lista.slice()) {
+         if (!item || item.x !== t.x || item.y !== t.y) continue;
+         // RemoveItemEvent canonico (MapItemBattleEvent): dinheiro sempre sai;
+         // item com CannotDrop no dataset permanece no chao.
+         const ehDinheiro = item.isMoney === true || item.money === true || String(item.id || '') === 'money';
+         const def = (!ehDinheiro && dbItens) ? dbItens[String(item.id || '')] : null;
+         if (def && def.cannotDrop === true) { protegidos.push(item.id); continue; }
+         if (typeof gerenciador.removerDoChao === 'function') {
+           if (gerenciador.removerDoChao(item)) removidos.push(item.id);
+         } else {
+           const idx = lista.indexOf(item);
+           if (idx >= 0) { lista.splice(idx, 1); removidos.push(item.id); }
+         }
+       }
+       return { ok: removidos.length > 0, removidos, protegidos, tile: t };
+     });
+
+     registrarCondicionais(d);
 
      // Fallback seguro para eventos ainda não implementados explicitamente: tenta despachar aninhados.
      // (não registra handlers "noop" destrutivos; tipos desconhecidos continuam como semHandler/fallback)

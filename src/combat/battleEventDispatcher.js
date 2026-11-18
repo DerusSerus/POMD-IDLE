@@ -29,7 +29,7 @@
      FASES.ELEMENT_EFFECTS
    ]);
 
-   // RogueElements.Priority: comparação lexicográfica de ints (hierárquica)
+   // RogueElements.Priority: comparaï¿½ï¿½o lexicogrï¿½fica de ints (hierï¿½rquica)
    function compararPrioridade(a, b) {
      const x = Array.isArray(a) ? a : (a && Array.isArray(a.__priority) ? a.__priority : [0]);
      const y = Array.isArray(b) ? b : (b && Array.isArray(b.__priority) ? b.__priority : [0]);
@@ -73,8 +73,16 @@
        strikeIndex: b.strikeIndex != null ? b.strikeIndex : 0,
        strikes: b.strikes != null ? b.strikes : (b.ficha && b.ficha.strikes != null ? b.ficha.strikes : 1),
        tile: b.tile || null,
+       tiles: Array.isArray(b.tiles) ? b.tiles.slice() : [],
+       explosao: !!b.explosao,
        dano: b.dano != null ? b.dano : 0,
        danosPorAlvo: Array.isArray(b.danosPorAlvo) ? b.danosPorAlvo.slice() : [],
+       // Caches canonicos de contexto (PMDC GameEffects/ContextState):
+       // DamageDealt = dano do strike no alvo; TotalDamageDealt = soma do golpe inteiro;
+       // AttackHitTotal = hits que conectaram (mesmo com 0 de dano).
+       danoTotal: b.danoTotal != null ? b.danoTotal : (b.dano != null ? b.dano : 0),
+       acertos: b.acertos != null ? b.acertos : 0,
+       acaoTipo: b.acaoTipo != null ? b.acaoTipo : null,
        cancelado: !!b.cancelado,
        flags: b.flags && typeof b.flags === 'object' ? { ...b.flags } : {},
        estado: b.estado && typeof b.estado === 'object' ? b.estado : Object.create(null),
@@ -199,11 +207,10 @@
    }
 
    function registrarHandlersPadrao() {
-     // Wrappers/containers: despacham eventos aninhados quando presentes.
+     // Wrappers/containers puros: apenas agrupam/despacham eventos aninhados quando
+     // presentes. AdditionalEvent/OnHitEvent/OnHitAnyEvent NAO entram aqui: possuem
+     // condicoes canonicas proprias e sao registrados em battleEventHandlers.js.
      const containers = [
-       'PMDC.Dungeon.AdditionalEvent',
-       'PMDC.Dungeon.OnHitEvent',
-       'PMDC.Dungeon.OnHitAnyEvent',
        'PMDC.Dungeon.MultiBattleEvent',
        'PMDC.Dungeon.GroupEvent',
        'PMDC.Dungeon.PriorityEvent'

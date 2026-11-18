@@ -880,7 +880,7 @@ class SkillLogicEngine {
  if (invest && invest.preActionsSound && window.audio && typeof window.audio.tocarSFX === "function") {
  window.audio.tocarSFX(invest.preActionsSound);
  }
- atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota };
+ atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [] };
  atacante.iniciarInvestida(rota.tileFinal.x, rota.tileFinal.y, invest ? invest.afterImage : null);
  return true; // a ação consome o turno; dano/pose aplicados na aterrissagem
  }
@@ -896,6 +896,14 @@ class SkillLogicEngine {
                 alvo = alvosAoESemAlvo[0];
             }
         }
+        // Fase 4: skill de explosao sem alvo direto (Self-Destruct/Explosion/etc.)
+        // resolve os alvos pela explosao (o hitbox decide apenas o centro).
+        if (!ehStatus && !alvo && dadosGolpe && dadosGolpe.explosion
+            && Number(dadosGolpe.explosion.range) > 0
+            && window.hitboxEngine && typeof window.hitboxEngine.aplicarExplosao === 'function') {
+            const alvosExpSemAlvo = window.hitboxEngine.aplicarExplosao(atacante, null, [], dadosGolpe);
+            if (alvosExpSemAlvo.length > 0) alvo = alvosExpSemAlvo[0];
+        }
 
         if (ehStatus || !alvo) {
             let alvos3 = ehAoECand
@@ -905,6 +913,13 @@ class SkillLogicEngine {
             if (dadosGolpe.hitboxType === 'SelfAction' || (Number(dadosGolpe.targetAlignments) || 0) === 1) {
                 alvos3 = [atacante];
             }
+            // Fase 4: explosao canonica tambem no ramo de status/sem alvo direto.
+            if (window.hitboxEngine && typeof window.hitboxEngine.aplicarExplosao === 'function') {
+                alvos3 = window.hitboxEngine.aplicarExplosao(atacante, alvo, alvos3, dadosGolpe);
+            }
+            // Fase 4: BeforeExplosion + OnHitTiles tambem neste ramo (skill de
+            // explosao usada sem alvo direto / status com explosao).
+            this._despacharTilesAtingidos(atacante, alvo, alvos3, dadosGolpe, idSkill, opcoes);
             if (alvos3.length === 0) {
                  // Sem alvo no alcance: PMDO canone - a habilidade E usada no ar (VFX/SFX),
                  // mas nao causa dano (nao ha alvo) e o turno e consumido como no ataque ao vento.
@@ -954,6 +969,86 @@ class SkillLogicEngine {
  // recalcular no tile de chegada devolveria uma rota errada (o atacante já
  // se deslocou).
  // =====================================================================
+ // =====================================================================
+ // FASE 4 — TILES ATINGIDOS (canonico RogueEssence)
+ // BattleContext.TargetTileWithExplosion dispara DungeonScene.BeforeExplosion
+ // e ReleaseExplosion; cada tile coberto chama ProcessHitLoc (com personagem
+ // elegivel) ou ProcessHitTile, e ambos executam Character.HitTile — a lista
+ // OnHitTiles da skill. Aqui os eventos sao despachados por tile com
+ // ctx.tile = {x,y} (TargetTile do BattleContext).
+ // =====================================================================
+ _despacharTilesAtingidos(atacante, alvo, alvosAoE, dadosGolpe, idSkill, opcoes) {
+  if (typeof window === 'undefined' || !window.battleEventDispatcher || !window.hitboxEngine) return [];
+  const d = window.battleEventDispatcher;
+  const motor = window.hitboxEngine;
+  if (!d.FASES || typeof d.despacharFase !== 'function') return [];
+  const exp = (dadosGolpe && dadosGolpe.explosion && Number(dadosGolpe.explosion.range) > 0) ? dadosGolpe.explosion : null;
+  const caminhoDash = (opcoes && Array.isArray(opcoes.tiles) && opcoes.tiles.length) ? opcoes.tiles : null;
+  let tiles = [];
+  if (exp) {
+   tiles = (typeof motor.tilesDaExplosao === 'function')
+    ? motor.tilesDaExplosao(atacante, alvo, alvosAoE, dadosGolpe, caminhoDash)
+    : [];
+  } else if (dadosGolpe && dadosGolpe.hitTiles) {
+   tiles = caminhoDash ? caminhoDash.slice()
+    : ((typeof motor.tilesDoHitbox === 'function') ? motor.tilesDoHitbox(atacante, alvo, dadosGolpe) : []);
+  }
+  if (!Array.isArray(tiles) || !tiles.length) return [];
+  // tilesDaExplosao devolve chaves "x,y"; tilesDoHitbox devolve {x,y}. Aceita
+  // os dois formatos (e o caminho do rush, que tambem e {x,y}).
+  const normalizarTile = (t) => {
+   if (typeof t === 'string') {
+    const p = t.split(',');
+    if (p.length !== 2) return null;
+    const sx = Number(p[0]), sy = Number(p[1]);
+    return (Number.isInteger(sx) && Number.isInteger(sy)) ? { x: sx, y: sy } : null;
+   }
+   if (!t || typeof t !== 'object') return null;
+   const tx = Number(t.x != null ? t.x : t.X);
+   const ty = Number(t.y != null ? t.y : t.Y);
+   return (Number.isInteger(tx) && Number.isInteger(ty)) ? { x: tx, y: ty } : null;
+  };
+  const chaves = [];
+  const vistos = new Set();
+  for (const bruto of tiles) {
+   const t = normalizarTile(bruto);
+   if (!t) continue;
+   const k = t.x + ',' + t.y;
+   if (vistos.has(k)) continue;
+   vistos.add(k);
+   chaves.push(k);
+  }
+  if (!chaves.length) return [];
+  // DungeonScene.BeforeExplosion (only when the skill explodes).
+  if (exp) {
+   const ctxExp = d.criarContexto({ atacante, alvo, alvos: alvosAoE || [], ficha: dadosGolpe, skillId: Number(idSkill), tiles: chaves, explosao: true });
+   d.despacharFase(d.FASES.BEFORE_EXPLOSIONS, ctxExp);
+  }
+  const personagemNoTile = (x, y) => {
+   for (const p of (alvosAoE || [])) {
+    if (p && !p.estaMorrendo && p.gridX === x && p.gridY === y) return p;
+   }
+   return null;
+  };
+  for (const k of chaves) {
+   const partes = k.split(',');
+   const x = Number(partes[0]), y = Number(partes[1]);
+   const ctxTile = d.criarContexto({
+    atacante,
+    alvo: personagemNoTile(x, y),
+    alvos: alvosAoE || [],
+    ficha: dadosGolpe,
+    skillId: Number(idSkill),
+    tiles: chaves,
+    tile: { x, y },
+    explosao: !!exp
+   });
+   ctxTile.fase = d.FASES.ON_HIT_TILES;
+   d.despacharFase(d.FASES.ON_HIT_TILES, ctxTile);
+  }
+  return chaves;
+ }
+
  _tocarChargeFx(charge, atacante) {
    if (!charge) return;
    const px = (atacante && Number.isFinite(atacante.pixelX)) ? atacante.pixelX + 12 : 12;
@@ -1007,11 +1102,19 @@ class SkillLogicEngine {
  // 3. MATEMÁTICA DE DANO & ÁREA (canônico PMDO):
  // Área resolvida pelo HitboxEngine — cobre todos os alvos afetados pela habilidade
  const ehAoE = !!(window.hitboxEngine && typeof window.hitboxEngine.ehAoE === "function" && window.hitboxEngine.ehAoE(dadosGolpe));
- const alvosAoE = Array.isArray(alvosPreCalculados)
+ const alvosHitbox = Array.isArray(alvosPreCalculados)
  ? alvosPreCalculados.filter(a => a && !a.estaMorrendo)
  : (ehAoE
  ? window.hitboxEngine.obterAlvosAfetados(atacante, alvo, dadosGolpe)
  : (alvo ? [alvo] : []));
+ // Fase 4: explosao canonica (ExplosionData). O HitboxAction decide ONDE
+ // explode; a explosao decide QUEM apanha (TargetAlignments) num quadrado
+ // Chebyshev de Range tiles, sem atravessar paredes.
+ const alvosAoE = (window.hitboxEngine && typeof window.hitboxEngine.aplicarExplosao === 'function')
+ ? window.hitboxEngine.aplicarExplosao(atacante, alvo, alvosHitbox, dadosGolpe)
+ : alvosHitbox;
+ // Fase 4: BeforeExplosion + OnHitTiles por tile atingido (Character.HitTile).
+ this._despacharTilesAtingidos(atacante, alvo, alvosAoE, dadosGolpe, idSkill, opcoes);
  if (alvosAoE.length > 0) {
  atacante.alvoParaDarDano = alvo || alvosAoE[0];
 
@@ -1019,7 +1122,12 @@ class SkillLogicEngine {
  // a área se expande do Origin — os alvos são ordenados do mais próximo ao mais
  // distante. O atraso por tile é (distância * FPS / Speed) + LagBehindTime.
  const FXskill = (typeof window !== 'undefined' && window.SKILLS_EMITTER_FX) ? window.SKILLS_EMITTER_FX[String(idSkill)] : null;
- const speed = Math.max(0, Number(FXskill && FXskill.speed) || 0);
+ // ExplosionData.Speed (tiles/seg) governa a expansao quando ha explosao.
+ const expCanonica = (dadosGolpe && dadosGolpe.explosion && Number(dadosGolpe.explosion.range) > 0)
+ ? dadosGolpe.explosion : null;
+ const speed = expCanonica
+ ? Math.max(0, Number(expCanonica.speed) || 0)
+ : Math.max(0, Number(FXskill && FXskill.speed) || 0);
  const lagBehind = Math.max(0, Number(FXskill && FXskill.lagBehind) || 0);
  // OnIntro canônico: soma dos Delay das PreActions — o golpe só chega após o
  // wind-up; a cura/dano acompanha esse atraso (PMDO espera o yield do OnIntro
@@ -1130,7 +1238,7 @@ class SkillLogicEngine {
  }
  if (!dadosGolpe) return false;
  const alvo = (rp.alvo && !rp.alvo.estaMorrendo) ? rp.alvo : null;
- return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true });
+ return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true, tiles: Array.isArray(rp.tiles) ? rp.tiles : null });
  }
 }
 

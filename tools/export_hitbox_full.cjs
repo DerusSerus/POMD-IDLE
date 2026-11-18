@@ -25,6 +25,10 @@ for (const f of fs.readdirSync(SRC).filter(n => n.endsWith('.json'))) {
   if (!obj || !obj.IndexNum && obj.IndexNum !== 0) continue;
   const id = Number(obj.IndexNum);
   const hb = obj.HitboxAction || {};
+  // ExplosionData (RogueEssence.Dungeon.ExplosionData): fica em obj.Explosion.
+  // Range=0 nas skills sem splash; Speed em tiles/seg; TargetAlignments e a
+  // faction da explosao (independente do HitboxAction); HitTiles liga os OnHitTiles.
+  const exp = obj.Explosion && typeof obj.Explosion === 'object' ? obj.Explosion : null;
   OUT.skills[String(id)] = {
     id,
     name: obj.Name ? obj.Name.DefaultText : f.replace(/.json$/, ''),
@@ -53,7 +57,15 @@ for (const f of fs.readdirSync(SRC).filter(n => n.endsWith('.json'))) {
     hasExplosion: !!(hb.Explosion || obj.Explosion),
     explosionTileEmitters: (hb.Explosion && hb.Explosion.TileEmitters)
       ? hb.Explosion.TileEmitters.length
-      : (obj.Explosion && obj.Explosion.TileEmitters ? obj.Explosion.TileEmitters.length : 0)
+      : (obj.Explosion && obj.Explosion.TileEmitters ? obj.Explosion.TileEmitters.length : 0),
+    // Dados logicos canonicos da explosao (Fase 4): quem ela atinge, ate onde
+    // se espalha (Range), em que velocidade (Speed, tiles/s) e se cobre tiles.
+    explosion: exp ? {
+      targetAlignments: exp.TargetAlignments === undefined ? null : Number(exp.TargetAlignments) || 0,
+      hitTiles: exp.HitTiles === undefined ? null : !!exp.HitTiles,
+      range: exp.Range === undefined ? null : Number(exp.Range) || 0,
+      speed: exp.Speed === undefined ? null : Number(exp.Speed) || 0
+    } : null
   };
 }
 

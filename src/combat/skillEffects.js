@@ -169,27 +169,6 @@ class SkillEffectsEngine {
   if (typeof dono.receberDano === 'function') dono.receberDano(dano);
   break;
   }
-  case 'explode_aoe': {
-  // Explosion / Self-Destruct (novo implementacao 2026-11-14 a pedidos do usuario):
-  // o SkillLogic já calculou o dano como metade da vida atual do usuário.
-  // Este caso: (1) o usuário toma a metade da própria vida, (2) todos os
-  // inimigos vivos na área de alcance também recebem o mesmo valor de dano.
-  if (!atacante) break;
-  const frac = Number(efeito.fraction) || 2;
-  const hpAtual = (typeof window !== 'undefined' && typeof window.heroiHP === 'number')
-  ? Number(window.heroiHP) || 0
-  : Number(atacante.hp) || 0;
-  const dano = Math.max(1, Math.floor(hpAtual * (frac - 1) / frac));
-  if (typeof atacante.receberDano === 'function') atacante.receberDano(dano);
-  const raio = Number(efeito.range) || 1;
-  for (const inimigo of ((typeof window !== 'undefined' && window.listaInimigos) || [])) {
-  if (!inimigo || inimigo.estaMorrendo) continue;
-  if (Math.max(Math.abs(inimigo.gridX - atacante.gridX), Math.abs(inimigo.gridY - atacante.gridY)) <= raio) {
-  if (typeof inimigo.receberDano === 'function') inimigo.receberDano(dano);
-  }
-  }
-  break;
-  }
   case 'reset_stages': {
   if (!window.statStageEngine) break;
   window.statStageEngine.redefinir(dono);

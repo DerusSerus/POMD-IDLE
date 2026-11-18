@@ -57,6 +57,9 @@ for (const f of fs.readdirSync(SRC).filter(f => f.endsWith('.json')).sort()) {
         descPt: (desc.LocalTexts || {}).pt || '',
         descEn: desc.DefaultText || ''
     };
+    // CannotDrop (canonico PMDO): itens que nao podem ser largados/removidos do
+    // chao por RemoveItemEvent. So grava quando true para nao inflar a tabela.
+    if (o.CannotDrop === true) reg.cannotDrop = true;
     const over = traducoesPt[id];
     if (over) {
         if (typeof over.sprite === 'string' && over.sprite.trim()) reg.sprite = over.sprite;
@@ -85,6 +88,7 @@ const cabecalho = `// --- TABELA DE ITENS DO PMDO (GERADA) ---
 //   nomePt/descPt = LocalTexts.pt do dataset, mesclado com tools/traducoes_itens_pt.json (vazio se não houver);
 //   nomeEn/descEn = DefaultText (inglês canônico).
 //   sprite = campo Sprite do dataset (PNG 16x16 em assets/itens/<sprite>.png).
+//   cannotDrop = true apenas quando o item tem CannotDrop no dataset (protegido de RemoveItemEvent).
 // Uso: window.ITENS_PMDO["berry_oran"] -> { sprite, nomePt, nomeEn, descPt, descEn }
 window.ITENS_PMDO = {
 // Nota: inclui EXTRAS MANUAIS no fim do objeto (itens não-Released com sprite local).
