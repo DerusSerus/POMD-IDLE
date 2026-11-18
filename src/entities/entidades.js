@@ -786,7 +786,12 @@ class Personagem {
         pend._ticksDecorridos = 0;
     }
 
-    // Processa UMA parte da fila (apenas quando o contador de ticks atingir o delay do item)
+    // Processa os itens da fila cujo delay ja venceu. Canônico (Hitbox.cs:
+    // UpdateHitQueue/StablePriorityQueue): cada tile tem o SEU tempo de hit calculado
+    // (LagBehindTime + distancia/Speed) e os hits acontecem em paralelo, nao em serie.
+    // Por isso a fila aqui e concorrente: itens independentes nao esperam o pouso da
+    // explosao do item anterior (era o que atrasava e desalinhava a Healing Wish com
+    // varios alvos). Cada item guarda o proprio estado de explosao/espera.
     _processarPassoAction() {
         const pend = this.action;
         if (!pend || !pend._filaIniciada || pend.aplicado) return;
@@ -796,52 +801,61 @@ class Personagem {
             this._finalizarAction();
             return;
         }
-        const idx = pend._filaIndex | 0;
-        if (idx >= pend._fila.length) {
+        const fila = Array.isArray(pend._fila) ? pend._fila : [];
+        if (!fila.length) {
             this._finalizarAction();
             return;
         }
-        const item = pend._fila[idx];
-        if (!item || item.alvo?.estaMorrendo) {
-            pend._filaIndex = idx + 1;
-            return;
-        }
-        if (pend._ticksDecorridos < Number(item.delay)) {
-            return; // ainda n??o chegou a hora deste alvo
-        }
-        // ExplodeFX canonico: a explosao (projetil caindo) comeca agora; os
-        // OnHits/HitFX so valem quando ela pousa (ExplodeFX.Delay ticks depois).
-        if (Number(item.delayExplosao) > 0) {
-            if (!item._explosaoDisparada) {
-                item._explosaoDisparada = true;
-                item._esperaEfeitos = Number(item.delayExplosao);
-                try {
-                    if (window.effectManager && typeof window.effectManager.playSkillExplosao === 'function') {
-                        window.effectManager.playSkillExplosao(Number(pend.idSkill), item.alvo, this);
-                    }
-                } catch (_) {}
-                return;
+        for (const item of fila) {
+            if (!item || item._resolvido) continue;
+            if (item.alvo && item.alvo.estaMorrendo) {
+                item._resolvido = true;
+                continue;
             }
-            if (Number(item._esperaEfeitos) > 0) {
-                item._esperaEfeitos = Number(item._esperaEfeitos) - 1;
-                return;
+            if (pend._ticksDecorridos < Number(item.delay)) continue; // ainda nao chegou a hora deste alvo
+            // ExplodeFX canonico: a explosao (projetil caindo) comeca agora; os
+            // OnHits/HitFX so valem quando ela pousa (ExplodeFX.Delay ticks depois).
+            if (Number(item.delayExplosao) > 0) {
+                if (!item._explosaoDisparada) {
+                    item._explosaoDisparada = true;
+                    item._esperaEfeitos = Number(item.delayExplosao);
+                    try {
+                        if (window.effectManager && typeof window.effectManager.playSkillExplosao === 'function') {
+                            window.effectManager.playSkillExplosao(Number(pend.idSkill), item.alvo, this);
+                        }
+                    } catch (_) {}
+                    continue;
+                }
+                if (Number(item._esperaEfeitos) > 0) {
+                    item._esperaEfeitos = Number(item._esperaEfeitos) - 1;
+                    continue;
+                }
             }
+            this._resolverDanoDoStrike(pend, item);
         }
-        this._resolverDanoDoStrike(pend);
+        // _filaIndex = quantos itens ja foram resolvidos (fallback de _avancarAnimacao
+        // e StrikesDone continuam valendo). Rele o array: um alvo morto pode ter
+        // substituido pend._fila durante a resolucao (filtro de strikes).
+        const filaAtual = Array.isArray(pend._fila) ? pend._fila : [];
+        pend._filaIndex = filaAtual.filter(it => !it || it._resolvido).length;
+        if (pend._filaIndex >= filaAtual.length && !pend.aplicado) {
+            this._finalizarAction();
+        }
     }
 
     // Receber o ataque: verifica acerto, aplica dano, efeitos, explos??o, TileFX/HitFX, status, etc.
-    _resolverDanoDoStrike(pend) {
+    // itemFila: item concreto da fila concorrente (cada alvo tem o proprio timing).
+    _resolverDanoDoStrike(pend, itemFila) {
         if (!pend || pend.aplicado) return;
         const strikes = Math.max(1, Number(pend.strikes) || 1);
         const multiStrike = strikes > 1;
         const tipoHitboxPendente = String(pend.hitboxType || 'AttackAction');
         const projetilMulti = multiStrike
             && (tipoHitboxPendente === 'ProjectileAction' || tipoHitboxPendente === 'ThrowAction');
-        const item = pend._fila[pend._filaIndex] || null;
+        const item = itemFila || pend._fila[pend._filaIndex] || null;
         const t = item ? item.alvo : null;
         if (!item || !t || t.estaMorrendo) {
-            pend._filaIndex = (pend._filaIndex || 0) + 1;
+            if (item) item._resolvido = true;
             return;
         }
         let danoDoAlvo = Math.max(0, Number(item.dano) || 0);
@@ -1006,20 +1020,15 @@ class Personagem {
             try { window.effectManager.playSkillExplosao(Number(idPendenteSkill), t, this); } catch (_) {}
         }
 
-        // avan??o de fila
-        pend._filaIndex = (pend._filaIndex || 0) + 1;
+        // avan??o de fila: marca o item como resolvido; o indice e recalculado no
+        // _processarPassoAction (fila concorrente, ordem de resolucao pode variar)
+        if (item) item._resolvido = true;
         pend._faseStrike = null;
         pend._filaEspera = 0;
 
         // se algum alvo morreu neste strike, remova os strikes dele da fila (cancela strikes dele)
         if (multiStrike && t && t.estaMorrendo) {
             pend._fila = (pend._fila || []).filter(it => it.alvo && !it.alvo.estaMorrendo);
-            // resetar o ??ndice para apontar o mesmo
-            pend._filaIndex = Math.min(Number(pend._filaIndex) || 0, pend._fila.length);
-        }
-        // Se a fila estourou, finalize
-        if (pend._filaIndex >= pend._fila.length) {
-            this._finalizarAction();
         }
     }
 

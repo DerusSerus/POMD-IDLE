@@ -972,6 +972,29 @@ class EffectManager {
         };
     }
 
+    // Origem canonica do ExplosionData.ExplodeFX (ExplosionData.cs: ReleaseExplosion):
+    //   SetupEmit(tile PIXELS DO TILE DA EXPLOSAO, user.MapLoc, user.CharDir)
+    // O `tile` vem de TargetTileWithExplosion(tile) — cada tile atingido pela hitbox
+    // (personagem com Burst) explosiona no PROPRIO tile; sem alvo, vale o groundZero
+    // do HitboxAction (AreaAction/AttackAction = caster; OffsetAction = frente).
+    // O MoveToEmitter ignora o Destination, mas SingleEmitter com UseDest=true usa o
+    // caster — por isso o par (origem, caster) precisa ser fiel mesmo no fallback.
+    _origemExplosaoCanonica(tipoHitbox, atacante, alvo, dir) {
+        if (alvo && Number.isFinite(alvo.pixelX) && Number.isFinite(alvo.pixelY)) {
+            return { x: alvo.pixelX + 12, y: alvo.pixelY + 12 };
+        }
+        const ax = (atacante && Number.isFinite(atacante.pixelX)) ? atacante.pixelX + 12 : 12;
+        const ay = (atacante && Number.isFinite(atacante.pixelY)) ? atacante.pixelY + 12 : 12;
+        const tipo = String(tipoHitbox || '');
+        if (tipo === 'AreaAction' || tipo === 'AttackAction' || tipo === 'SelfAction'
+            || tipo === 'ProjectileAction' || tipo === 'ThrowAction' || tipo === 'WaveMotionAction') {
+            return { x: ax, y: ay };
+        }
+        const dirPa = (Number(dir) | 0) & 7;
+        const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dirPa) : { dx: 1, dy: 0 };
+        return { x: ax + v.dx * 24, y: ay + v.dy * 24 };
+    }
+
     playHealFx(entidade) {
         if (!entidade || entidade.estaMorrendo) return false;
         this._tocarSfx('DUN_Heal');
@@ -1410,16 +1433,19 @@ class EffectManager {
             const dir = dir0;
 
             const srcPos = { x: ax, y: ay, dir };
-                   let dstPos = { x: tx, y: ty, dir };
-            // AreaAction (golpe canonico centrado no caster): a emissao do golpe sai sempre
-            // na frente do caster (direcao de olhar, 1 SQM a frente), nao atras do alvo apontado.
-            const fxFicha = (typeof window !== 'undefined' && window.SKILLS_AUTO && window.SKILLS_AUTO[String(idSkill)]) ? window.SKILLS_AUTO[String(idSkill)] : null;
-            if (fxFicha && String(fxFicha.hitboxType) === 'AreaAction') {
-                const v = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir) : { dx: 1, dy: 0 };
-                dstPos = { x: ax + v.dx * 24, y: ay + v.dy * 24, dir };
-            }
+            // dstPos = centro do tile do alvo (Origin do hitbox). Sem alvo, o tile a
+            // frente na direcao de olhar (a acao acontece na direcao).
+            // NAO deslocar AreaAction "1 SQM a frente": o PassEmitter canônico usa
+            // owner.MapLoc (o proprio SQM do caster) e a explosao cai no tile do alvo.
+            const dstPos = { x: tx, y: ty, dir };
 
             const positions = { srcPos, dstPos, atacante };
+            const fxFicha = (typeof window !== 'undefined' && window.SKILLS_AUTO && window.SKILLS_AUTO[String(idSkill)]) ? window.SKILLS_AUTO[String(idSkill)] : null;
+            // Posicao do PassEmitter (ActionFX) — CharAction.cs:
+            //   PassEmitter: origin = owner.MapLoc + HitOffset (mesmo SQM do caster)
+            //   emitter.SetupEmit(origin, origin, owner.CharDir)
+            // Origem e destino sao o caster; o alvo NAO interfere no ActionFX.
+            const actionFxPos = { srcPos, dstPos: srcPos, atacante };
 
             // PMDO canônico (Character.PerformBattleAction): PassEmitter (ActionFX) e o
             // HitboxAction.Emitter só disparam no ActionPassed da pose do atacante.
@@ -1474,9 +1500,9 @@ class EffectManager {
                         ];
                         const o = offs[d] || offs[2];
                         const srcCaster = { x: srcPos.x + o.dx, y: srcPos.y + o.dy, dir: d };
-                        this._dispararListEmitters(skill.actionFx.emitters, { srcPos: srcCaster, dstPos, atacante }, afxDelay);
+                        this._dispararListEmitters(skill.actionFx.emitters, { srcPos: srcCaster, dstPos: srcCaster, atacante }, afxDelay);
                     } else {
-                        this._dispararListEmitters(skill.actionFx.emitters, positions, afxDelay);
+                        this._dispararListEmitters(skill.actionFx.emitters, actionFxPos, afxDelay);
                     }
                 }
             }
@@ -1525,15 +1551,20 @@ class EffectManager {
             // (quando o objeto aterrissa no alvo). Passar opcoes.pularExplosao = true
             // é o mecanismo canônico para adiar a explosão até a aterrissagem.
             if (skill.explosion && !opcoes.pularExplosao) {
+                // Origem do ExplodeFX (ExplosionData.cs: ReleaseExplosion): tile atingido.
+                // Com alvo, o tile do alvo; sem alvo, o groundZero do HitboxAction
+                // (AreaAction/AttackAction = SQM do caster; OffsetAction = frente).
+                const origemExp = this._origemExplosaoCanonica(fxFicha && fxFicha.hitboxType, atacante, alvo, dir);
+                const positionsExp = { srcPos, dstPos: origemExp, atacante };
                 // Quando a ação visual cai sobre o alvo (actionFx MoveTo), a explosão acontece
                 // no fim do trajeto (lingerStart + moveTime), não junto com o golpe.
                 const mover = Array.isArray(skill.actionFx && skill.actionFx.emitters)
                     ? skill.actionFx.emitters.find(e => e && e.emitterType === 'MoveTo') : null;
                 if (mover) {
                     const delay = introTicks + ticksAtePassedVfx + Math.max(0, (Number(mover.lingerStart) || 0) + (Number(mover.moveTime) || 0));
-                    this._agendar(delay, () => this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir));
+                    this._agendar(delay, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir));
                 } else {
-                    this._agendar(introTicks + ticksAtePassedVfx, () => this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir));
+                    this._agendar(introTicks + ticksAtePassedVfx, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir));
                 }
             }
 
@@ -1608,7 +1639,10 @@ class EffectManager {
             const centroArea = alvo || { pixelX: positions.dstPos.x - 12, pixelY: positions.dstPos.y - 12 };
             this._dispararAreaFx(explosion.areaFx, centroArea, dir, null);
         }
-        const dst = { srcPos: positions.dstPos, dstPos: positions.dstPos, atacante };
+        // Canônico (ExplosionData.cs: SetupEmit(tile, user.MapLoc, dir)):
+        //   Origin    = tile da explosao (positions.dstPos)
+        //   Destination = caster (positions.srcPos) — usado por SingleEmitter UseDest=true
+        const dst = { srcPos: positions.srcPos, dstPos: positions.dstPos, atacante };
         // ExplosionData.ReleaseExplosion (RogueEssence): o emitter do ExplodeFX e
         // criado IMEDIATAMENTE; o campo Delay do dump vira a espera da HITBOX da
         // explosao (quem aplica cura/dano), tratada pela fila de strikes
@@ -1628,9 +1662,9 @@ class EffectManager {
         if (outrasTile.length) this._dispararListEmitters(outrasTile, dst, 0);
     }
 
-    // Dispara a explosão de uma ThrowAction no momento da aterrissagem do objeto.
-    // Chamado pelo onLanding de _prepararArremessoPendente em SkillLogic.js.
-    // alvo: entidade que recebeu o impacto. atacante: quem lançou.
+    // Dispara a explosão de uma skill no momento em que a hitbox/ExplodeFX atinge o tile.
+    // Chamado pela fila de strikes (entidades.js) e pelo onLanding de ThrowAction.
+    // alvo: entidade atingida naquele tile. atacante: quem lançou a skill.
     playSkillExplosao(idSkill, alvo, atacante) {
         try {
             const skill = this._skillsEmitterFx && this._skillsEmitterFx[String(idSkill)];
@@ -1638,14 +1672,14 @@ class EffectManager {
             const ax = (atacante && Number.isFinite(atacante.pixelX)) ? atacante.pixelX + 12 : 0;
             const ay = (atacante && Number.isFinite(atacante.pixelY)) ? atacante.pixelY + 12 : 0;
             const dir0 = (atacante && Number.isFinite(atacante.linha)) ? atacante.linha : 2;
-            // Sem alvo (golpe no ar): explosao acontece na frente na direcao de olhar,
-            // nao sobre o caster - canonico PMDO (a acao acontece na direcao).
-            const vDir0 = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(dir0) : { dx: 1, dy: 0 };
-            const tx = (alvo && Number.isFinite(alvo.pixelX)) ? alvo.pixelX + 12 : ax + vDir0.dx * 24;
-            const ty = (alvo && Number.isFinite(alvo.pixelY)) ? alvo.pixelY + 12 : ay + vDir0.dy * 24;
             const dir = dir0;
             const srcPos = { x: ax, y: ay, dir };
-            const dstPos = { x: tx, y: ty, dir };
+            // ExplosionData.ReleaseExplosion(tile): o tile e o alvo atingido; sem alvo,
+            // o groundZero do HitboxAction (AreaAction/AttackAction = caster).
+            const fichaSkill = (typeof window !== 'undefined' && window.SKILLS_AUTO && window.SKILLS_AUTO[String(idSkill)])
+                ? window.SKILLS_AUTO[String(idSkill)] : null;
+            const origem = this._origemExplosaoCanonica(fichaSkill && fichaSkill.hitboxType, atacante, alvo, dir);
+            const dstPos = { x: origem.x, y: origem.y, dir };
             const positions = { srcPos, dstPos, atacante };
             this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir);
         } catch (e) {
