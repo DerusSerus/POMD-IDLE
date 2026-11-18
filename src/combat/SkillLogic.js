@@ -71,10 +71,6 @@
    shadow_force: 467,
    phantom_force: 566,
    biding: 117,
-   retaliate: 514,
-   water_pledge: 518,
-   fire_pledge: 519,
-   grass_pledge: 520
  };
 
 class SkillLogicEngine {
@@ -914,7 +910,7 @@ class SkillLogicEngine {
                  // mas nao causa dano (nao ha alvo) e o turno e consumido como no ataque ao vento.
                  atacante.alvoParaDarDano = null;
                  alvos3 = [];
-                 // Nao da early return - segue com o bloco padrao (animação + VFX + AfterActions).
+                 // Nao da early return - segue com o bloco padrao (animaï¿½ï¿½o + VFX + AfterActions).
              }
              atacante.alvoParaDarDano = alvo || alvos3[0];
              let animacaoIniciada = false;

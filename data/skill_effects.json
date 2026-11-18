@@ -334,6 +334,14 @@
       "distance": 2,
       "chance": 100,
       "who": "target"
+    },
+    {
+      "k": "level_damage",
+      "affectTarget": false,
+      "numerator": 1,
+      "denominator": 1,
+      "chance": 100,
+      "who": "target"
     }
   ],
   "70": [
@@ -543,6 +551,16 @@
     {
       "k": "status",
       "status": "enraged",
+      "chance": 100,
+      "who": "target"
+    }
+  ],
+  "101": [
+    {
+      "k": "level_damage",
+      "affectTarget": false,
+      "numerator": 1,
+      "denominator": 1,
       "chance": 100,
       "who": "target"
     }
@@ -1428,7 +1446,15 @@
     {
       "k": "weather_heal",
       "weather": "sunny",
+      "weatherPair": {
+        "sunny": true,
+        "rain": false,
+        "sandstorm": false,
+        "hail": false,
+        "snow": false
+      },
       "hpDiv": 4,
+      "hpDen": 12,
       "chance": 100,
       "who": "target"
     }
@@ -1437,7 +1463,15 @@
     {
       "k": "weather_heal",
       "weather": "sunny",
+      "weatherPair": {
+        "sunny": true,
+        "rain": false,
+        "sandstorm": false,
+        "hail": false,
+        "snow": false
+      },
       "hpDiv": 6,
+      "hpDen": 12,
       "chance": 100,
       "who": "target"
     }
@@ -1446,7 +1480,15 @@
     {
       "k": "weather_heal",
       "weather": "sunny",
+      "weatherPair": {
+        "sunny": true,
+        "rain": false,
+        "sandstorm": false,
+        "hail": false,
+        "snow": false
+      },
       "hpDiv": 3,
+      "hpDen": 12,
       "chance": 100,
       "who": "target"
     }
@@ -3863,7 +3905,11 @@
     {
       "k": "weather_heal",
       "weather": "grassy_terrain",
+      "weatherPair": {
+        "grassy_terrain": true
+      },
       "hpDiv": 3,
+      "hpDen": 12,
       "chance": 100,
       "who": "target"
     }

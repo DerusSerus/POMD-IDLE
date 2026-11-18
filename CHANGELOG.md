@@ -18,6 +18,19 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ## [NÃ£o LanÃ§ado] - 2026-11-16
 
+### Adicionado (2026-11-17) - Onda 11: ExplorerImmune, ThrowBack, WeatherHP, HPTo1 e WatchOrStrike
+- ExplorerImmuneEvent (PMDC DamageModBattleEvent): handler em beforeHits marca o alvo da equipe do jogador (lider/parceiro/aliados) como imune; entidades.js consome a marca e zera o dano do golpe, sem cancelar os demais eventos do hit
+- skillEffects.ohko: equipe do jogador nunca recebe ohko (ExplorerImmuneEvent) e continua imune por tipo (pedra/metal/fantasma)
+- ThrowBackEvent: coberto pelo banco de efeitos regenerado; Seismic Toss (69) e Night Shade (101) causam dano fixo igual ao nivel (LevelDamageEvent), e o empurrao do ThrowBack segue no efeito knockback
+- WeatherHPEvent corrigido para a formula canonica do PMDC: MaxHP*HPDiv/12, dobrando no clima favoravel (WeatherPair=true) e reduzindo a metade no desfavoravel; sem clima usa o valor base (Morning Sun 4/12, Synthesis 6/12, Moonlight 3/12, Floral Healing 3/12)
+- MaxHPDamageEvent passa a usar o MaxHP do alvo do evento (Sonic Boom/Fling), nao o do atacante; Belly Drum continua pagando o custo no proprio usuario
+- UserHPDamageEvent: Reverse=true usa MaxHP-HP (Dragon Rage 82) e Reverse=false usa o HP atual (Final Gambit 515)
+- HPTo1Event: aplicado uma unica vez no fim do ataque (Memento/Healing Wish/Lunar Dance), sem duplicar com o disparo por hit
+- WatchOrStrikeEvent: ciclo de 2 turnos conduzido pelo chargeInfo do SkillLogic (turno 1 aplica o status e nao ataca; turno 2 remove o status e ataca) e FollowUpEvent implementado no statusEngine
+- FollowUpEvent (PMDC BystanderBattleEvent): Retaliate (raio 1) e Fire/Water/Grass Pledge (raio 4) ficam em guarda por 6 turnos (CountDownState do dump) e revidam quando um inimigo no raio acerta um golpe com dano > 0; o contra-ataque nao cobra PP e nao encadeia outro follow-up; quando o alvo esta fora do alcance normal, o golpe e resolvido direto (o motor nao tem HitOffset)
+- Retaliate/Pledges removidos do CHARGE_FORCE (nao sao ForceMoveEvent; a guarda nao obriga a agir)
+- tools/export_skill_effects.js: fonte canonica prioriza third_party/PMDOSetup/PMDO/Data/Skill; novos tipos level_damage e weatherPair/hpDen; regeneracao de data/skill_effects.json (6 skills alteradas, 390 inalteradas)
+
 ### Alterado (2026-11-17) - Apagamento Seguro: NUNCA exclusao definitiva; sempre Lixeira
 - Regras globais (regras-apagamento-seguro.md) reescritas: o assistente nunca exclui definitivamente; todo item que sai de lugar vai para `C:\Users\Derus\.local\share\opencode\trash-pomd-<AAAAMMDD-HHMMSS>\`, com data e hora
 - Exclusao definitiva so acontece pelo usuario, na Lixeira do Windows, quando ele quiser; o assistente nunca executa `Remove-Item -Force`, `rm -rf`, `del`, `rd /s` ou `git clean -fd`, sob qualquer justificativa
@@ -40,11 +53,11 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
   * 474 Venoshock / 839 Barb Barrage: (Sleep/Paralyze/Poison/Poison_Toxic) afetam o ALVO->BP dobrado
   * 138 Dream Eater / 358 Wake-Up Slap: sleep no ALVO->BP dobrado
   * 419 Avalanche: wasHurtLastTurn (atacante.foiAlvejado) -> AffectTarget=false -> BP do atacante dobrado
-- Validado no browser: Venoshock em alvo envenenado dá BP=100 (dano 22); em alvo normal BP=50 (dano 6)
+- Validado no browser: Venoshock em alvo envenenado dï¿½ BP=100 (dano 22); em alvo normal BP=50 (dano 6)
 - Cache-bust: SkillLogic.js em jogo.html (v=20261117_statuspower)
 
 ### Alterado (2026-11-17) - Wish: particulas nascem em tempo canonico do dump (4.5s), nao mais em 0.18s
-- O usuario optou por manter o canônico literal: as 4 particulas do CircleSquareAreaEmitter nascem nos ticks 135, 191, 233 e 270 do dump (Speed=8 px/s, MAX_FPS=60)
+- O usuario optou por manter o canï¿½nico literal: as 4 particulas do CircleSquareAreaEmitter nascem nos ticks 135, 191, 233 e 270 do dump (Speed=8 px/s, MAX_FPS=60)
 - Antes, o motor usava durationTicks=floor(endRange/speedPx*FPS) levando tudo para ~11 ticks (~0.18s); as 4 particulas nasciam praticamente ao mesmo tempo
 - EffectManager._tick roda a 60 ticks/s (confirmado: ~60.2 medido) - trata 1 tick como 1 frame 60fps, como o resto do projeto
 - Novos calculos (CircleSquareAreaEmitter.Update canonico):
@@ -58,7 +71,7 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 ### Alterado (2026-11-17) - VFX CircleSquareAreaEmitter canonico: anel expansivo, nao tiles
 - O_PMD canonico (CircleSquareSprinkleEmitter/AreaEmitter) emite as particulas em um anel de raio crescente (CurrentRadius = ActionTime.FractionOf(Speed, FPS)), distribuindo TotalParticles = Round(ParticlesPerTile * pi * Range_px^2 / TileSize^2) de acordo com o quadrado do raio
 - Antes o POMD IDLE derramava particulas em TODOS os tiles de uma vez, com bursts artificiais, dando ~54 particulas para o Wish quando o dump pede 4
-- _dispararSprinkleArea reescrito pelo canônico: calcula EndRange (Range*TileSize + TileSize/2 + RangeDiff), TotalParticles e as emite em ticks proporcionais a sqrt(n/total) ao longo do tempo de efeito; as particulas nascem em cada tick no anel corrente
+- _dispararSprinkleArea reescrito pelo canï¿½nico: calcula EndRange (Range*TileSize + TileSize/2 + RangeDiff), TotalParticles e as emite em ticks proporcionais a sqrt(n/total) ao longo do tempo de efeito; as particulas nascem em cada tick no anel corrente
 - Validado no browser:
   * Wish: 4 particulas (canonico exato) em ticks crescentes
   * Sleep Powder/Stun Spore/Poison Powder: 59 particulas (cada Powder: ppt=3, endRange=60px) - correto
@@ -75,7 +88,7 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 
 ### Corrigido (2026-11-17) - Skills de aliados/equipment agora respeitam TargetAlignments (nao a direcao de olhar)
 - Bug: _linhaAteAlvo filtrava por quem estivesse na SQM da frente do ator; skills de aliados com HitTiles=false e Range>1 (Morning Sun Range 4, Milk Drink Range 2, Healing Wish Range 4, Wish Range 1) devolviam lista VAZIA, nunca acertavam o aliado
-- Causa raiz: o canônico do PMDO determine o alvo por IsTargeted (alignment check), nao por linha reta do olhar; a direcao so ordena a distancia
+- Causa raiz: o canï¿½nico do PMDO determine o alvo por IsTargeted (alignment check), nao por linha reta do olhar; a direcao so ordena a distancia
 - Corrigido: obterAlvosAfetados com HitTiles=false segue agora o alignment (igual o PMDO), tanto para Range>1 (_areaAoRedor centrado no caster) como para Range<=1 (alvo elegivel ou primeiro candidato)
 - O fallback do tipo AREA preservou _areaCone/_areaCross/_areaSides/_areaAoRedor para HitTiles=true e Cone/Cross/Sides
 - Como validar no browser: SPAWN DUMMY (ALIADO) + USAR SKILL para Mist, Wish, Refresh, Heal Bell, Morning Sun, Healing Wish, Milk Drink - o aliado e encontrado
@@ -127,7 +140,7 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 - Cache-bust: effectManager.js em jogo.html (v=20261117_areafx_actionpassed3)
 
 ### Alterado (2026-11-17) - Ember (52): AreaFX so sai no ActionPassed da pose (canonico PMDO)
-- No PMDO (Character.PerformBattleAction): OnIntro -> BeginAction -> WaitUntil(ActionPassed) -> ReleaseHitboxes - as particulas so saem quando a pose de ataque do Pokémon chega ao frame de contato
+- No PMDO (Character.PerformBattleAction): OnIntro -> BeginAction -> WaitUntil(ActionPassed) -> ReleaseHitboxes - as particulas so saem quando a pose de ataque do Pokï¿½mon chega ao frame de contato
 - No POMD IDLE o playSkillVfx disparava as particulas no frame 0/1 da pose (dt=8-9ms, antes da pose terminar)
 - Corrigido SO para o Ember (52): o fallback CircleSquareReleaseEmitter agenda as particulas em introTicks + (hitTimeTicks - actionTimeTicks) da pose atual do atacante
 - Detector de pose de golpe: currentAction nao-loop com hitTimeTicks > 0 (nao depende de major, que a pose de ataque do jogo nao recebe)
@@ -148,7 +161,7 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 ### Corrigido (2026-11-17) - Ember (52): direcao do cone do ReleaseEmitter canonico (conversao linha -> Dir8)
 - Constatado pelo dono do jogo: a formula do dump "angleBase = (45 * Dir + 45)" usa o enum Dir8 do RogueElements (0=Down,1=DownLeft,2=Left,3=UpLeft,4=Up,5=UpRight,6=Right,7=DownRight), enquanto a linha PA do jogo usa numeracao propria (0=Baixo,1=SE,2=Direita,3=NE,4=Cima,5=NO,6=Esquerda,7=SO)
 - Aplicar a formula com a linha PA fazia o cone ser acertado so em Baixo(0) e Cima(4) (os unicos indices coincidentes) e espelhado horizontalmente nas demais direcoes (este/oeste trocados)
-- Corrigido: _dispararReleaseConeCanonico converte linha PA -> Dir8 PMDO via pmdoDir = (8 - linha) & 7 antes de aplicar a formula canonica; partícula recebe dir = pmdoDir (nao tem efeito visual: Fire_Spin_Fireball e grid dirs=0)
+- Corrigido: _dispararReleaseConeCanonico converte linha PA -> Dir8 PMDO via pmdoDir = (8 - linha) & 7 antes de aplicar a formula canonica; partï¿½cula recebe dir = pmdoDir (nao tem efeito visual: Fire_Spin_Fireball e grid dirs=0)
 - Validado no browser nas 8 direcoes: todas as particulas com dist>0 saem no cone de 90 graus a frente da direcao apontada; as com dist=0 (nascem sobre o caster, como o Rand(0..4) do dump) nao dependem da direcao
 - Cache-bust: effectManager.js em jogo.html (v=20261117_ember_dir8_canonico)
 
@@ -167,15 +180,15 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 - effectManager.js (_dispararSprinkleArea): cone canonico 3+5 para hitArea=1 (dkLimit = dy + 1: dy=0 -> 3 SQMs, dy=1 -> 5 SQMs); demais hitAreas mantem o miolo anterior
 - Particulas nascem na SQM a frente do caster e caem em arco no tiles do cone; validado no browser: destinos relativos = (-1,1) (0,1) (1,1) e (-2,2) (-1,2) (0,2) (1,2) (2,2), 0 destinos invalidos
 - Dano do Swift/Ember/Cone permanece canonico (_areaCone, IsInSquareHitbox); validado anteriormente no browser
-- Varias iteracoes de geometria foram feitas a pedido do dono do jogo e revertidas ao se confirmar o canônico via PMDO (commit 5b03d3f)
+- Varias iteracoes de geometria foram feitas a pedido do dono do jogo e revertidas ao se confirmar o canï¿½nico via PMDO (commit 5b03d3f)
 - Cache-bust: effectManager.js em jogo.html (v=20261117_cone_3mais5_restaurado)
 
 ### Adicionado (2026-11-17) - MobSpawnWeak (PP pela metade / fullness 35) e Intrinsic por spawn aplicados
 - data/zone_spawns.json regenerado com intrinsic e spawnFeatures por equipe (829 entradas): intrinsic resolvido para 174 spawns (ex.: Purrloin nasce com unburden, Magic Guard nos Golems); spawnFeatures: 829 MobSpawnWeak, 820 MobSpawnMovesOff, 25 MobSpawnItem, 87 MobSpawnUnrecruitable, 5 MobSpawnExclFamily, 1 MobSpawnExclAny
-- PMDO canônico (MobSpawnExtra.cs, MobSpawnWeak.ApplyFeature): o monstro nasce com Fullness = 35 e PP PELA METADE de cada skill (DivUp(BaseCharges, 2)). POMD IDLE não tem sistema de fome para NPCs: fullness é guardado como referência (this.fullness = 35) e o corte de PP é aplicado em _aplicarSpawnFeatures() após aprender as skills
-- entidades.js: InimigoSelvagem aceita intrinsic e spawnFeatures (parâmetros 8 e 9); _aplicarSpawnFeatures() executa o DivUp(BaseCharges, 2) canônico
+- PMDO canï¿½nico (MobSpawnExtra.cs, MobSpawnWeak.ApplyFeature): o monstro nasce com Fullness = 35 e PP PELA METADE de cada skill (DivUp(BaseCharges, 2)). POMD IDLE nï¿½o tem sistema de fome para NPCs: fullness ï¿½ guardado como referï¿½ncia (this.fullness = 35) e o corte de PP ï¿½ aplicado em _aplicarSpawnFeatures() apï¿½s aprender as skills
+- entidades.js: InimigoSelvagem aceita intrinsic e spawnFeatures (parï¿½metros 8 e 9); _aplicarSpawnFeatures() executa o DivUp(BaseCharges, 2) canï¿½nico
 - jogo.html (povoarAndar), respawn.js e DevSandbox.adicionar/executarCheatSpawnMob repassam intrinsic e spawnFeatures
-- POMD IDLE ainda não tem sistema de habilidades de inimigo: intrinsic é apenas armazenado (this.intrinsic) para referência/log futuro, sem efeito em combate
+- POMD IDLE ainda nï¿½o tem sistema de habilidades de inimigo: intrinsic ï¿½ apenas armazenado (this.intrinsic) para referï¿½ncia/log futuro, sem efeito em combate
 - Validado no browser: inimigos do povoarAndar e spawns por DevTool nascem com PP pela metade (Peck 24->12, Leer 16->8, Tackle 22->11, String Shot 16->8) e fullness 35
 - Cache-bust: entidades.js, dev.js, respawn.js em jogo.html
 
@@ -188,9 +201,9 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 - Cache-bust: entidades.js, itensChao.js em jogo.html.
 
 ### Corrigido (2026-11-17) - _areaCone reescrito segundo IsInSquareHitbox/AreaLimit.Cone canonico
-- A heuristica de 45° estava diridade/com constantes, falhando em direções diagonais e dois cantos
-- Nova implementação idêntica a IsInSquareHitbox/Cone: cone1 = DIR8(dir+1), cone2 = DIR8(dir-1), ortho1 = -cone2, ortho2 = cone1; SQM válido se dot1 <= 0 e dot2 >= 0 (mesmo predicado do PMDO RogueEssence)
-- Validado no browser: lider na linha 7 (SW) com inimigos em Sul, SE, Leste, Oeste, Norte; cone retorna apenas Sul (31,25) e Oeste (29,24)/cols  exatamente o 90° frontal SW
+- A heuristica de 45ï¿½ estava diridade/com constantes, falhando em direï¿½ï¿½es diagonais e dois cantos
+- Nova implementaï¿½ï¿½o idï¿½ntica a IsInSquareHitbox/Cone: cone1 = DIR8(dir+1), cone2 = DIR8(dir-1), ortho1 = -cone2, ortho2 = cone1; SQM vï¿½lido se dot1 <= 0 e dot2 >= 0 (mesmo predicado do PMDO RogueEssence)
+- Validado no browser: lider na linha 7 (SW) com inimigos em Sul, SE, Leste, Oeste, Norte; cone retorna apenas Sul (31,25) e Oeste (29,24)/cols  exatamente o 90ï¿½ frontal SW
 - Cache-bust: attackArea.js em jogo.html.
 
 ### Adicionado (2026-11-17) - HitArea canonico (AreaAction / OffsetAction) integrado ao motor de atingao
@@ -292,8 +305,8 @@ e este projeto adere ao [Versionamento SemÃ¢ntico](https://semver.org/lang/pt-BR
 - Cache-bust: turnos.js em jogo.html.
 
 ### Corrigido (2026-11-17) - Skills atiravam fora da reta (alinhamento)
-- BUG: _linhaAteAlvo usava direction8(atacante -> alvo), o que faz skills de projétil/rajada cruzarem para quem estiver na diagonal do alvo, mesmo fora da reta do ator (PMD: o ator vira de frente, depois a habilidade segue a sua linha de vista). Idem _linhaArremesso.
-- Corrigido para vetorDoOlhar(atacante.linha) em ambos: so atinge quem estiver na trajetoria do olhar. Tambem removida a push manual de [alvo] no fim de _linhaAteAlvo (o canônico nunca adiciona na mao  so quem estiver no caminho).
+- BUG: _linhaAteAlvo usava direction8(atacante -> alvo), o que faz skills de projï¿½til/rajada cruzarem para quem estiver na diagonal do alvo, mesmo fora da reta do ator (PMD: o ator vira de frente, depois a habilidade segue a sua linha de vista). Idem _linhaArremesso.
+- Corrigido para vetorDoOlhar(atacante.linha) em ambos: so atinge quem estiver na trajetoria do olhar. Tambem removida a push manual de [alvo] no fim de _linhaAteAlvo (o canï¿½nico nunca adiciona na mao  so quem estiver no caminho).
 - Validado no browser: Caterpies a dist 2 HP do lider 18->12->6->0; so acertando na linha do olhar.
 - Cache-bust: attackArea.js em jogo.html.
 

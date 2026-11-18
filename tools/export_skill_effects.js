@@ -13,11 +13,12 @@
 //   - HPDrainEvent             → { k:'drain', drainFraction, chance:100, who:'user' }  (Giga Drain ½ / Leech Life 1× do dano)
 //   - HPRecoilEvent            → { k:'recoil', fraction, maxHP, chance:100, who:'user' } (Double Edge: máxHP/5)
 //   - MaxHPDamageEvent         → { k:'maxhp_damage', hpFraction, chance:100, who }      (Sonic Boom/Fling/Belly Drum)
-//   - UserHPDamageEvent        → { k:'user_hp_damage', reverse, chance:100, who:'target'} (Final Gambit)
+//   - LevelDamageEvent         → { k:'level_damage', affectTarget, numerator, denominator, chance:100, who:'target' } (Seismic Toss)
+//   - UserHPDamageEvent        → { k:'user_hp_damage', reverse, chance:100, who:'target'} (Dragon Rage/Final Gambit)
 //   - HPTo1Event               → { k:'hp_to_1', chance:100, who }                      (Memento: usuário → 1 HP)
 //   - OHKODamageEvent          → { k:'ohko', chance:100, who:'target' }                (Fissure & cia.)
 //   - GiveMapStatusEvent       → { k:'mapstatus', statusId, counter, who:'user' }      (Sunny Day / Rain Dance)
-//   - WeatherHPEvent           → { k:'weather_heal', weather, hpDiv, chance:100, who } (Morning Sun / Synthesis)
+//   - WeatherHPEvent           → { k:'weather_heal', weather, weatherPair, hpDiv, hpDen:12, chance:100, who } (Morning Sun / Synthesis)
 //   - GiveContinuousDamageEvent→ { k:'bind', statusId, chance:100, who }               (Bind/Wrap/Salt Cure)
 //   - KnockBackEvent           → { k:'knockback', distance, chance:100, who:'target' } (Roar / Dragon Tail)
 //   - ThrowBackEvent           → { k:'knockback', distance, chance:100, who:'target' } (Fling — empurrão + dano)
@@ -38,7 +39,18 @@
 
 const fs = require('fs');
 const path = require('path');
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill';
+// Fonte canonica: third_party/PMDOSetup/PMDO/Data/Skill (caminho relativo ao projeto).
+// O caminho absoluto antigo fica como fallback para maquinas que ainda usam o workspace original.
+const SRC_CANDIDATOS = [
+    path.join(__dirname, '..', 'third_party', 'PMDOSetup', 'PMDO', 'Data', 'Skill'),
+    'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill'
+];
+const SRC = SRC_CANDIDATOS.find(p => fs.existsSync(p));
+if (!SRC) {
+    console.error('Pasta de skills do PMDO nao encontrada. Candidatos:');
+    for (const p of SRC_CANDIDATOS) console.error('  ' + p);
+    process.exit(1);
+}
 const DEST_JSON = path.join(__dirname, '..', 'data', 'skill_effects.json');
 const DEST_JS = path.join(__dirname, '..', 'data', 'skill_effects_data.js');
 
@@ -112,6 +124,19 @@ for (const f of fs.readdirSync(SRC)) {
             effects.push({ k: 'maxhp_damage', hpFraction: Math.max(1, Number(ev.HPFraction) || 4), chance: 100, who: userCost ? 'user' : 'target' });
             bump(counts, 'maxhp_damage'); continue;
         }
+        if (t.includes('LevelDamageEvent')) {
+            // Seismic Toss (aninhado no ThrowBackEvent): dano fixo = nivel * num / den.
+            // AffectTarget=false -> nivel do USUARIO; true -> nivel do ALVO (canonico FixedDamageEvent).
+            effects.push({
+                k: 'level_damage',
+                affectTarget: ev.AffectTarget === true,
+                numerator: Math.max(1, Number(ev.Numerator) || 1),
+                denominator: Math.max(1, Number(ev.Denominator) || 1),
+                chance: 100,
+                who: 'target'
+            });
+            bump(counts, 'level_damage'); continue;
+        }
         if (t.includes('UserHPDamageEvent')) {
             effects.push({ k: 'user_hp_damage', reverse: ev.Reverse === true, chance: 100, who: 'target' });
             bump(counts, 'user_hp_damage'); continue;
@@ -134,8 +159,19 @@ for (const f of fs.readdirSync(SRC)) {
         }
         if (t.includes('WeatherHPEvent')) {
             const pares = ev.WeatherPair || {};
-            const weather = Object.keys(pares).find(k => pares[k]) || 'sunny';
-            effects.push({ k: 'weather_heal', weather, hpDiv: Math.max(1, Number(ev.HPDiv) || 6), chance: 100, who });
+            const weatherPair = {};
+            for (const [clima, valor] of Object.entries(pares)) weatherPair[clima] = valor === true;
+            const weather = Object.keys(weatherPair).find(k => weatherPair[k]) || 'sunny';
+            // Canonico WeatherHPEvent: HPDiv/12 do MaxHP; clima favoravel dobra, desfavoravel divide por 2.
+            effects.push({
+                k: 'weather_heal',
+                weather,
+                weatherPair,
+                hpDiv: Math.max(1, Number(ev.HPDiv) || 6),
+                hpDen: 12,
+                chance: 100,
+                who
+            });
             bump(counts, 'weather_heal'); continue;
         }
         // --- Fase 3: contínuo/binding (Bind/Wrap/Salt Cure) ---

@@ -120,6 +120,15 @@ class SkillEffectsEngine {
  return false;
  }
 
+ // ExplorerTeam (canonico PMDC): a equipe do jogador (lider, parceiro e aliados), nunca os inimigos.
+ _ehTimeExplorador(ent) {
+ if (!ent) return false;
+ if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ent)) return false;
+ if (ent === window.player || ent === window.pika || ent === window.parceiro) return true;
+ if (Array.isArray(window.listaAliados) && window.listaAliados.includes(ent)) return true;
+ return false;
+ }
+
  aplicarEm(atacante, alvo, idSkill, danoCausado) {
  const afetados = [];
  const marcarAfetado = (dono) => { if (dono && !afetados.includes(dono)) afetados.push(dono); };
@@ -230,17 +239,36 @@ class SkillEffectsEngine {
  break;
  }
  case 'maxhp_damage': {
- // Sonic Boom/Fling (alvo leva) ou Belly Drum (usuário paga) — hpFraction do MÁX HP DO ATACANTE
- const maxHP = this._maxHPDe(atacante);
+ // Sonic Boom/Fling (alvo leva) ou Belly Drum (usuário paga).
+ // Canônico MaxHPDamageEvent: MaxHP do ALVO do evento (context.Target.MaxHP / HPFraction).
+ // Em Belly Drum o alvo do evento é o próprio usuário (quem paga o custo).
+ const maxHP = this._maxHPDe(dono);
  const q = Math.max(1, Math.floor(maxHP / (Number(efeito.hpFraction) || 4)));
  if (dono && typeof dono.receberDano === 'function') dono.receberDano(q);
  break;
  }
  case 'user_hp_damage': {
- // Final Gambit: dano = HP atual do usuário
- const q = this._hpAtualDe(atacante);
- if (alvo && typeof alvo.receberDano === 'function') alvo.receberDano(q);
+ // UserHPDamageEvent (canônico FixedDamageEvent):
+ //   Reverse=true  -> dano = MaxHP - HP atual do usuário (Dragon Rage)
+ //   Reverse=false -> dano = HP atual do usuário (Final Gambit)
+ const maxHP = this._maxHPDe(atacante);
+ const hpAtual = this._hpAtualDe(atacante);
+ const q = efeito.reverse ? Math.max(0, maxHP - hpAtual) : hpAtual;
+ if (q > 0 && alvo && typeof alvo.receberDano === 'function') alvo.receberDano(q);
  window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> detonou <span style="color:#ffcc00">${q}</span> de dano no último impulso!`);
+ break;
+ }
+ case 'level_damage': {
+ // LevelDamageEvent (canônico FixedDamageEvent): dano = nível * num / den.
+ // AffectTarget=false usa o nível do USUÁRIO; true usa o nível do ALVO.
+ const nivelAtacante = Math.max(1, Number(atacante && atacante.nivel) || 1);
+ const nivelAlvo = Math.max(1, Number(dono && dono.nivel) || 1);
+ const nivel = efeito.affectTarget ? nivelAlvo : nivelAtacante;
+ const num = Math.max(1, Number(efeito.numerator) || 1);
+ const den = Math.max(1, Number(efeito.denominator) || 1);
+ const q = Math.max(1, Math.floor(nivel * num / den));
+ if (dono && typeof dono.receberDano === 'function') dono.receberDano(q);
+ window.hud?.enviarMensagemLog(` <b>${dono.nome}</b> sofreu <span style="color:#ff8888">${q} de dano</span>!`);
  break;
  }
  // hp_to_1: aplicar APENAS no FIM do ataque (uma única vez por ataque).
@@ -248,7 +276,12 @@ class SkillEffectsEngine {
  case 'hp_to_1':
  break;
  case 'ohko': {
- // Fissure/Guillotine/Horn Drill/Sheer Cold — canônico: imune pedra/metal/fantasma
+ // Fissure/Guillotine/Horn Drill/Sheer Cold — canônico: imune pedra/metal/fantasma.
+ // ExplorerImmuneEvent (PMDC): a equipe do jogador nunca sofre dano de golpe OHKO vindo de inimigo.
+ if (this._ehTimeExplorador(dono) && dono !== atacante) {
+ window.hud?.enviarMensagemLog(` <b>${dono.nome}</b> é imune a golpes OHKO!`);
+ break;
+ }
  const tipos = (window.statusEngine && typeof window.statusEngine._tiposDe === 'function') ? window.statusEngine._tiposDe(dono) : [];
  if (tipos.includes('rock') || tipos.includes('steel') || tipos.includes('ghost')) {
  window.hud?.enviarMensagemLog(` <b>${dono.nome}</b> é imune a golpes OHKO!`);
@@ -306,13 +339,29 @@ class SkillEffectsEngine {
  }
  break;
  case 'weather_heal': {
+ // WeatherHPEvent (canônico PMDC): MaxHP * HPDiv / 12.
+ // Clima favorável (WeatherPair[id] = true) dobra; clima desfavorável (false) reduz à metade.
+ // Sem clima ativo: usa o valor base (HPDiv/12).
  const maxHP = this._maxHPDe(dono);
- const correto = window.mapStatus && window.mapStatus.id === efeito.weather;
- const q = Math.max(1, Math.floor(maxHP / (correto ? (Number(efeito.hpDiv) || 6) : (Number(efeito.hpDiv) || 6) * 2)));
+ const hpDiv = Math.max(1, Number(efeito.hpDiv) || 6);
+ const hpDen = Math.max(1, Number(efeito.hpDen) || 12);
+ const pares = (efeito.weatherPair && typeof efeito.weatherPair === 'object')
+  ? efeito.weatherPair
+  : (efeito.weather ? { [efeito.weather]: true } : {});
+ const clima = (window.mapStatus && window.mapStatus.id) ? window.mapStatus.id : null;
+ let numerador = hpDiv;
+ let relacao = 'neutro';
+ if (clima && Object.prototype.hasOwnProperty.call(pares, clima)) {
+  if (pares[clima]) { numerador *= 2; relacao = 'favoravel'; }
+  else { numerador = Math.floor(numerador / 2); relacao = 'desfavoravel'; }
+ }
+ const q = Math.max(1, Math.floor(maxHP * numerador / hpDen));
  if (window.statusEngine) window.statusEngine.curarAlvo(dono, q);
- window.hud?.enviarMensagemLog(correto
- ? ` <b>${dono.nome}</b> recuperou <span style="color:#8affa0">${q} HP</span> sob o clima!`
- : ` <b>${dono.nome}</b> recuperou <span style="color:#8affa0">${q} HP</span> (clima desfavorável — recuperação reduzida).`);
+ window.hud?.enviarMensagemLog(relacao === 'favoravel'
+  ? ` <b>${dono.nome}</b> recuperou <span style="color:#8affa0">${q} HP</span> sob o clima!`
+  : (relacao === 'desfavoravel'
+   ? ` <b>${dono.nome}</b> recuperou <span style="color:#8affa0">${q} HP</span> (clima desfavorável — recuperação reduzida).`
+   : ` <b>${dono.nome}</b> recuperou <span style="color:#8affa0">${q} HP</span>!`));
  break;
  }
  case 'swallow': {

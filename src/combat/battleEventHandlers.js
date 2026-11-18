@@ -141,6 +141,7 @@
      'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
      'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
      'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn j� tratado por pendenteOcultoCharge (SkillLogic)
+     'PMDC.Dungeon.WatchOrStrikeEvent',         // ciclo de 2 turnos em SkillLogic (chargeInfo) + FollowUp em statusEngine
      'PMDC.Dungeon.AddElementEvent'             // requer ElementsState com AddElement Eventy neste ponto (adiado)
    ];
    for (const tipo of NOOP_TYPES_SKIPPED) {
@@ -292,6 +293,26 @@
        const hp = alvo && (typeof alvo.hpAtual === 'number' ? alvo.hpAtual : 0);
        const qtd = Math.max(1, Math.floor(hp * (f > 1 ? 1 : f)));
        return { ok: causarDano(alvo, qtd), qtd };
+     });
+
+     // ExplorerImmuneEvent (PMDC DamageModBattleEvent): golpe que causa dano zero se o alvo
+     // pertence a equipe do jogador (ExplorerTeam). Canonico: DmgMult -1, sem cancelar os
+     // demais eventos do hit. O ctx de beforeHits e descartado, entao a marca fica no alvo
+     // com a chave skillId+strike e e consumida por entidades.js ao aplicar o dano.
+     d.registrarHandler('PMDC.Dungeon.ExplorerImmuneEvent', function (ctx, ev) {
+       const alvo = ctx && ctx.alvo;
+       if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+       const ehExplorador = !!(window.skillEffects && typeof window.skillEffects._ehTimeExplorador === 'function'
+         && window.skillEffects._ehTimeExplorador(alvo));
+       if (!ehExplorador) return { ok: false, motivo: 'nao_explorador' };
+       if (!ctx.flags || typeof ctx.flags !== 'object') ctx.flags = Object.create(null);
+       ctx.flags.imuneDano = true;
+       alvo._imunidadeExplorador = {
+         skillId: Number(ctx.skillId) || 0,
+         strikeIndex: Number(ctx.strikeIndex) || 0,
+         em: Date.now()
+       };
+       return { ok: true, imune: true, alvo: alvo.nome || null };
      });
 
      // Fallback seguro para eventos ainda não implementados explicitamente: tenta despachar aninhados.

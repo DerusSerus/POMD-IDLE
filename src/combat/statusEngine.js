@@ -139,13 +139,13 @@ var STATUS_PMDO = {
   biding: { id: "biding", nomePt: "Absorvendo", nomeEn: "Biding", icone: "", cor: "#a0c0ff",
   major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Estï¿½ guardando energia; libera tudo de uma vez no prï¿½ximo turno." },
   retaliate: { id: "retaliate", nomePt: "Prontidï¿½o", nomeEn: "Retaliate", icone: "", cor: "#a0c0ff",
-  major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Espera o inimigo atacar; ataca no prï¿½ximo turno." },
+  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Espera o inimigo atacar; reage por ate 6 turnos." },
   water_pledge: { id: "water_pledge", nomePt: "Prontidï¿½o", nomeEn: "Pledge", icone: "", cor: "#a0c0ff",
-  major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Aguarda o parceiro; ataque no prï¿½ximo turno." },
+  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." },
   fire_pledge: { id: "fire_pledge", nomePt: "Prontidï¿½o", nomeEn: "Pledge", icone: "", cor: "#a0c0ff",
-  major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Aguarda o parceiro; ataque no prï¿½ximo turno." },
+  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." },
   grass_pledge: { id: "grass_pledge", nomePt: "Prontidï¿½o", nomeEn: "Pledge", icone: "", cor: "#a0c0ff",
-  major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Aguarda o parceiro; ataque no prï¿½ximo turno." }
+  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." }
 };
 window.STATUS_PMDO = STATUS_PMDO;
 
@@ -161,6 +161,16 @@ const ELEMENTO_PT_PARA_EN = {
 };
 
 function statusMeses() { return ["poison", "poison_toxic", "burn", "paralyze", "sleep", "freeze"]; }
+
+// FollowUpEvent (canonico PMDC BystanderBattleEvent): status que ficam em guarda e
+// revidam com a versao ofensiva do proprio golpe quando um inimigo no raio acerta.
+// Raio e SkillID vem do dump (retaliate.json / *_pledge.json).
+const FOLLOW_UP_STATUS = Object.freeze({
+ retaliate: { skillId: 514, raio: 1 },
+ water_pledge: { skillId: 518, raio: 4 },
+ fire_pledge: { skillId: 519, raio: 4 },
+ grass_pledge: { skillId: 520, raio: 4 }
+});
 
 class StatusEngine {
  constructor() {
@@ -225,7 +235,7 @@ class StatusEngine {
  return { ok: false, motivo: "terreno_protegeu" };
  }
 
- // Stockpile (StatusStackBattleEvent do dump): aplica +1 stack, +1 estágio de defesa e +1 de defesa especial
+ // Stockpile (StatusStackBattleEvent do dump): aplica +1 stack, +1 estï¿½gio de defesa e +1 de defesa especial
  if (id === "stockpile") {
   if (!Number.isFinite(alvo.stockpileCount)) alvo.stockpileCount = 0;
   if (alvo.stockpileCount >= 3) {
@@ -247,7 +257,7 @@ class StatusEngine {
 
  // 0.6 Crafty Shield (EvadeCategoryEvent Category 3 do dump): bloqueia qualquer efeito de status no alvo
  if (alvo.statusAtual === 'crafty_shield') {
-  if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> está protegido da magia de status!');
+  if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> estï¿½ protegido da magia de status!');
   return { ok: false, motivo: 'crafty_shield' };
  }
  // 0.5 Sleepless bloqueia a aplicacao de sleep e yawning (PreventStatusCheck do dump)
@@ -599,6 +609,84 @@ class StatusEngine {
  }
  }
 
+ // FollowUpEvent (canonico PMDC): lista unica de entidades vivas do combate.
+ _entidadesCombate() {
+  const vistos = new Set();
+  const saida = [];
+  const adicionar = (e) => {
+   if (e && !vistos.has(e) && !e.estaMorrendo) { vistos.add(e); saida.push(e); }
+  };
+  adicionar(window.player);
+  adicionar(window.pika);
+  adicionar(window.parceiro);
+  for (const e of (window.listaAliados || [])) adicionar(e);
+  for (const e of (window.listaInimigos || [])) adicionar(e);
+  return saida;
+ }
+
+ // Matchup Foe do PMDO (Alignment): lados opostos do combate.
+ _ehInimigoDe(a, b) {
+  if (!a || !b || a === b) return false;
+  return Boolean(a.ehInimigo) !== Boolean(b.ehInimigo);
+ }
+
+ // Retaliate/Pledges: quando um inimigo dentro do raio acerta um golpe com dano > 0,
+ // o portador do status revida. Um follow-up nunca dispara outro (tag FollowUp do PMDO).
+ dispararFollowUps(atacante, alvos, dano) {
+  const dmg = Number(dano) || 0;
+  if (!atacante || atacante.estaMorrendo || dmg <= 0) return 0;
+  if (typeof window === 'undefined' || window.__followUpEmAndamento) return 0;
+  if (!window.skillLogicEngine || typeof window.skillLogicEngine.calcularEExecutarAtaque !== 'function') return 0;
+  if (!window.skillDataBank || typeof window.skillDataBank.obterFichaTecnica !== 'function') return 0;
+  let disparos = 0;
+  for (const portador of this._entidadesCombate()) {
+   if (portador === atacante || portador.estaMorrendo) continue;
+   if (portador.action && !portador.action.aplicado) continue;
+   const info = FOLLOW_UP_STATUS[portador.statusAtual];
+   if (!info) continue;
+   if (!this._ehInimigoDe(portador, atacante)) continue;
+   const dist = Math.max(
+    Math.abs((Number(portador.gridX) || 0) - (Number(atacante.gridX) || 0)),
+    Math.abs((Number(portador.gridY) || 0) - (Number(atacante.gridY) || 0))
+   );
+   if (dist > info.raio) continue;
+   const ficha = window.skillDataBank.obterFichaTecnica(info.skillId);
+   if (!ficha) continue;
+   const alcance = Math.max(1, Number(ficha.range) || 1);
+   window.__followUpEmAndamento = true;
+   try {
+    window.hud?.enviarMensagemLog(` <b>${portador.nome}</b> revidou o ataque de <b>${atacante.nome}</b>!`);
+    if (dist <= alcance) {
+     portador._proximaAcaoEhFollowUp = true;
+     const ok = window.skillLogicEngine.calcularEExecutarAtaque(info.skillId, portador, atacante, { pularCustoPP: true, followUp: true });
+     if (!ok) portador._proximaAcaoEhFollowUp = false;
+     if (ok) disparos++;
+    } else {
+     // Canonico: o FollowUp reancora a hitbox no alvo (HitOffset), mesmo fora do
+     // alcance normal. O motor nao possui HitOffset; o golpe e resolvido direto.
+     const danoStrike = Number(window.skillLogicEngine.calcularDanoDeStrike(portador, ficha, atacante)) || 0;
+     if (danoStrike > 0) {
+      try {
+       if (window.effectManager && typeof window.effectManager.playSkillVfx === 'function') {
+        window.effectManager.playSkillVfx(info.skillId, portador, atacante, {});
+       }
+      } catch (_) {}
+      if (typeof atacante.receberDano === 'function') atacante.receberDano(danoStrike, { atacante: portador, contact: false });
+      if (window.skillEffects && typeof window.skillEffects.aplicarEm === 'function') {
+       window.skillEffects.aplicarEm(portador, atacante, info.skillId, danoStrike);
+      }
+      window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> sofreu <span style="color:#ff8888">${danoStrike} de dano</span>!`);
+      disparos++;
+     }
+    }
+   } catch (_) {
+   } finally {
+    window.__followUpEmAndamento = false;
+   }
+  }
+  return disparos;
+ }
+
  // Tick de fim de rodada (equivalente ao OnTurnEnds dos statuses)
  tickFimDaRodada(alvo) {
  if (!alvo || alvo.estaMorrendo) {
@@ -674,7 +762,7 @@ class StatusEngine {
   if (typeof alvo.statusCount === "number") {
    alvo.statusCount--;
    if (alvo.statusCount <= 0) {
-    if (window.hud) window.hud.enviarMensagemLog(` <b>${alvo.nome}</b> saiu do estado de Proteção.`);
+    if (window.hud) window.hud.enviarMensagemLog(` <b>${alvo.nome}</b> saiu do estado de Proteï¿½ï¿½o.`);
     this.removerStatus(alvo, alvo.statusAtual, { silencioso: true });
    }
   }
@@ -727,7 +815,7 @@ class StatusEngine {
   alvo.stockpileTurnsRemaining = 0;
   if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(' <b>' + alvo.nome + '</b> perdeu a energia acumulada.');
  };
- // Retorna true se o alvo está protegido (e qual tipo); usado pelo Strike pendente antes de aplicar dano/status
+ // Retorna true se o alvo estï¿½ protegido (e qual tipo); usado pelo Strike pendente antes de aplicar dano/status
  StatusEngine.prototype.estandoProtegido = function(alvo) {
   if (!alvo || !alvo.estaMorrendo && alvo.statusAtual) {
    if (alvo.statusAtual === "protect" || alvo.statusAtual === "detect" || alvo.statusAtual === "kings_shield") return "blocksAll";

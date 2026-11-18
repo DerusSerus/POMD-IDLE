@@ -856,6 +856,17 @@ class Personagem {
                 if (_ctxBH.cancelado) antesDosHitsCancelado = true;
             }
         } catch (_) {}
+        // ExplorerImmuneEvent (canonico PMDC): o golpe nao causa dano na equipe do jogador.
+        // A marca e criada pelo handler em beforeHits (ctx descartavel) e consumida aqui.
+        let imuneExplorador = false;
+        if (t && t._imunidadeExplorador) {
+            const marca = t._imunidadeExplorador;
+            if (Number(marca.skillId) === Number(idPendenteSkill)
+                && Number(marca.strikeIndex) === (Number(pend._strikeIndex) || 0)) {
+                imuneExplorador = true;
+            }
+            delete t._imunidadeExplorador;
+        }
         let acertou = !antesDosHitsCancelado;
         try {
             if (Number(idPendenteSkill) !== 0 && t !== this && fichaPendente && window.skillLogicEngine && typeof window.skillLogicEngine.calcularPrecisaoEfetiva === 'function') {
@@ -874,7 +885,7 @@ class Personagem {
 
         // Ataque Endure (False Swipe / Hold Back): dano nunca mata o alvo
         const alvoVivoAntesDoGolpe = acertou && Boolean(t && !t.estaMorrendo);
-        let danoEndure = danoDoAlvo;
+        let danoEndure = imuneExplorador ? 0 : danoDoAlvo;
         if (alvoVivoAntesDoGolpe && danoEndure > 0 && window.CONTEXT_STATES && window.CONTEXT_STATES[Number(idPendenteSkill)] && window.CONTEXT_STATES[Number(idPendenteSkill)].attackEndure && typeof t.hpAtual === 'number') {
             const endureMax = Math.max(0, t.hpAtual - 1);
             if (danoEndure > endureMax) danoEndure = endureMax;
@@ -1001,6 +1012,13 @@ class Personagem {
         // e aplica o veneno/tóxico de quem atacou (AttackedThisTurnState)
         if (window.statusEngine && typeof window.statusEngine.registrarAgressao === 'function') {
             try { window.statusEngine.registrarAgressao(this); } catch (_) {}
+        }
+        // FollowUpEvent (canonico PMDC): Retaliate/Pledges revidam quando um inimigo
+        // no raio acerta um golpe com dano. A propria acao de follow-up nao reencadeia.
+        const ehAcaoFollowUp = this._proximaAcaoEhFollowUp === true;
+        if (ehAcaoFollowUp) this._proximaAcaoEhFollowUp = false;
+        if (!ehAcaoFollowUp && window.statusEngine && typeof window.statusEngine.dispararFollowUps === 'function') {
+            try { window.statusEngine.dispararFollowUps(this, Array.isArray(pend.alvos) ? pend.alvos : [], pend._danosTotais); } catch (_) {}
         }
         // HP do caster -> 1 etc. (executado por _finalizarAction original)
         pend.aplicado = true;
