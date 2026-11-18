@@ -38,16 +38,12 @@ class CalculadoraCombate {
         // =========================================================================
         const nivelAtacante = Math.max(1, Number(dadosCombate.nivelAtacante) || 1);
         const poderMagia    = Number(dadosCombate.poderMagia) || 0;
-        const tipoAtaque    = dadosCombate.tipoAtaque || "NORMAL";
+        let tipoAtaque      = dadosCombate.tipoAtaque || "NORMAL";
 
         // Recebe os dois tipos do alvo defensor
         const tipo1Alvo = dadosCombate.tipo1Alvo || "NORMAL";
         const tipo2Alvo = dadosCombate.tipo2Alvo || "NENHUM";
 
-        // Dry Skin (canonico MultiplyElementEvent Fire): dano de Fogo x3/2 recebido
-        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin' && String(tipoAtaque).toUpperCase() === 'FOGO') {
-            M = M * (3 / 2);
-        }
         // Dry Skin Absorb Water Layer: sem dano de água (restaura absorvendo)
         if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin' && String(tipoAtaque).toUpperCase() === 'ÁGUA') {
             return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
@@ -133,6 +129,13 @@ class CalculadoraCombate {
         };
         if (tabsEF.length > 0) {
             M = Math.max.apply(null, tabsEF.map(efetividade));
+        }
+
+        // Dry Skin (canonico MultiplyElementEvent Fire): dano de Fogo x3/2 recebido.
+        // Aplicado DEPOIS da efetividade composta, que sobrescreve M.
+        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin'
+            && String(tipoAtaque).toUpperCase() === 'FOGO') {
+            M = M * (3 / 2);
         }
 
         // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)

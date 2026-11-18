@@ -41,7 +41,7 @@
      return 0;
    }
    const handlers = Object.create(null); // $type -> fn(ctx, ev, meta)
-   const stats = { despachados: 0, tratados: 0, semHandler: 0, erros: 0, aninhados: 0 };
+   const stats = { despachados: 0, tratados: 0, semHandler: 0, erros: 0, aninhados: 0, semHandlerPorTipo: Object.create(null) };
 
    function normalizarTipo(ev) {
      if (!ev) return null;
@@ -129,7 +129,11 @@
          stats.tratados++;
          return { handled: true, tipo, nested: true, nestedResult: nested };
        }
-       if (tipo) stats.semHandler++;
+       if (tipo) {
+         stats.semHandler++;
+         // Fase 8: telemetria de fallback por $type, para priorizar as proximas ondas.
+         stats.semHandlerPorTipo[tipo] = (stats.semHandlerPorTipo[tipo] || 0) + 1;
+       }
        return { handled: false, tipo, fallback: true, nested: nested || null };
      }
      try {
@@ -224,10 +228,28 @@
      }
    }
 
+   // Fase 8: leitura/zeragem da telemetria de fallback sem expor o objeto vivo.
+   function obterStats() {
+     const copia = {};
+     for (const k of Object.keys(stats)) {
+       copia[k] = (k === 'semHandlerPorTipo') ? { ...stats[k] } : stats[k];
+     }
+     return copia;
+   }
+
+   function zerarStats() {
+     stats.despachados = 0;
+     stats.tratados = 0;
+     stats.semHandler = 0;
+     stats.erros = 0;
+     stats.aninhados = 0;
+     for (const k of Object.keys(stats.semHandlerPorTipo)) delete stats.semHandlerPorTipo[k];
+   }
+
    registrarHandlersPadrao();
 
    window.battleEventDispatcher = {
-     versao: 'fase5-onda6-2026-11-16',
+     versao: 'fase8-telemetria-2026-11-18',
      FASES,
      ORDEM_FASES,
      registrarHandler,
@@ -240,6 +262,8 @@
      listarHandlers,
      registrarHandlersPadrao,
      despacharAninhados,
+     obterStats,
+     zerarStats,
      _stats: stats
    };
  })();

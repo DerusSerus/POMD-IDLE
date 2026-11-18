@@ -18,6 +18,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - IA usa a decisao canonica e telemetria de fallback
+- Fase 7: `InimigoSelvagem._escolherSkillDeCombate` (usado no turno NPC quando a IA nao definiu `ultimaSkillIA`) deixou de sortear uniformemente e passou a chamar `AIChoiceEngine.escolher` com `attackPattern`, `attackRange`, `statusRange`, `selfStatusRange` e `abandonRangeOnHit` do plano da tatica. Com isso a escolha considera efetividade, valor de status, cura, AoE que atinge aliado e `TargetAlignments`; o sorteio por alcance fica apenas como fallback se a engine nao estiver carregada
+- Fase 8: `battleEventDispatcher` ganhou telemetria por tipo (`obterStats().semHandlerPorTipo`, `zerarStats()`); `DamageFormulaEvent` foi registrado como tratado externamente (`SkillLogic.calcularDanoDeStrike`) para nao aparecer como lacuna
+- `BoostCriticalEvent` corrigido para o canonico: soma `AddCrit` em `ctx.estado.CritLevel` (PMDC `AdditionalEffectBattleEvent.cs`) em vez de aplicar o status `focus_energy` no alvo
+- `combate.js`: Dry Skin usava `M` antes da declaracao (ReferenceError em golpes de Fogo) e Galvanize reatribuia `const tipoAtaque` (TypeError). Dry Skin agora aplica x3/2 depois da efetividade composta e `tipoAtaque` e `let`
+- Validado no browser (0 erros novos): Fogo 19 -> 28 com Dry Skin; Normal contra Agua 19 -> 38 com Galvanize; turno real de Pikachu contra o lider com 1 evento despachado/tratado e 0 sem handler
+
+### Corrigido (2026-11-18) - Fallbacks de pose por indice do GFXParams
+- `entidades.js` trocou o mapa manual de fallback por nome pela tabela canonica por indice (`GFX_FALLBACKS_POR_INDICE`), extraida de `third_party/PMDOSetup/PMDO/Base/GFXParams.xml` (38 acoes com `<Fallback>`)
+- A tabela por indice corrige os nomes repetidos (25 Appeal e 26 Dance tem cadeias diferentes) e as cadeias que faltavam: Shake -> FlapAround -> Hover -> Charge, Dance -> FlapAround -> Hover -> Rotate, Sing -> Sound -> Shoot -> Charge, Sound -> Shoot -> Charge, Emit -> Shake -> Shoot -> Charge, Shock -> Emit -> Charge, Gas/SpAttack -> Shoot -> Charge, FlapAround -> Hover -> Charge, Hover -> Charge
+- Efeito nas skills de cura: Healing Wish (361, ActionType 25) e Lunar Dance (461, ActionType 26) caiam em Idle quando o sprite nao tinha Appeal/Dance; no Squirtle agora tocam Rotate, como o GFXParams
+- Medicao no browser: Squirtle sem Dance/Shake/Twirl/FlapAround/Hover/Sound/Emit; poses 25 e 26 -> Rotate, 29/30/33/35/36 -> Shoot, 19/32/34/38/44 -> Charge, 7 -> Shoot
+- Cache-bust em `jogo.html`: `entidades.js` -> `v=20261118_gfxparams`
+
 ### Corrigido (2026-11-18) - Stomp e ActionFX de queda nascem no tile do alvo
 - O Stomp (23) usava `actionFx` com `Print_Foot` (`MoveTo` 24 -> 0, `useDest = false`) e caia no proprio caster. No PMDO o `PassEmitter` (`CharAction.cs`) emite o `ActionFX` em `owner.MapLoc + HitOffset`, ou seja, no SQM do usuario
 - Regra do dono do jogo (2026-11-18): particle `MoveTo` descendente deve cair no tile do alvo, coerente com a regra da direcao Down ja aplicada. `effectManager._dispararListEmitters` forca `positions.dstPos` para todo emitter `MoveTo` com `heightEnd < heightStart`, independente de `useDest`

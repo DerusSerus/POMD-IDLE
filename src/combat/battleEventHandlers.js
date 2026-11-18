@@ -368,6 +368,13 @@
        return { ok, statusId };
      });
 
+     // Dano canonico: calculado em SkillLogic.calcularDanoDeStrike (DamageFormulaEvent).
+     // Registrado como tratado para a telemetria de fallback nao contar a formula
+     // como lacuna — ela roda fora do dispatcher, sobre o mesmo contexto de batalha.
+     d.registrarHandler('PMDC.Dungeon.DamageFormulaEvent', function () {
+       return { external: true, handler: 'SkillLogic.calcularDanoDeStrike' };
+     });
+
      // Estágios de stats
      const stageTypes = [
        'PMDC.Dungeon.StatChangeEvent',
@@ -378,10 +385,13 @@
      for (const t of stageTypes) {
        d.registrarHandler(t, function (ctx, ev) {
          let ok = false;
-         // BoostCriticalEvent pode ser tratado como stage/status em algumas implementações; tentativa conservadora
+         // PMDC AdditionalEffectBattleEvent.cs: AddCrit soma no CritLevel do
+         // contexto de batalha; nao aplica status no alvo.
          if (t === 'PMDC.Dungeon.BoostCriticalEvent') {
-           for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, pick(ev, ['StatusID', 'Status'], 'focus_energy'), ev) || ok;
-           return { ok, criticalBoost: true };
+           const add = Number(pick(ev, ['AddCrit', 'CritLevel'], 0)) || 0;
+           if (!ctx.estado || typeof ctx.estado !== 'object') ctx.estado = Object.create(null);
+           ctx.estado.CritLevel = (Number(ctx.estado.CritLevel) || 0) + add;
+           return { ok: true, critLevel: ctx.estado.CritLevel };
          }
          for (const alvo of alvosEvento(ctx, ev)) ok = alterarStages(alvo, ev) || ok;
          return { ok };

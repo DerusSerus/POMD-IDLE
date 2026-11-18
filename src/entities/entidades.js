@@ -13,6 +13,30 @@
 // statusEngine.js, renderer.js, itensChao.js, hud.js, dev.js etc.
 // ============================================================================
 
+// Cadeias de Fallback canonicas do Base/GFXParams.xml (ActionType -> poses).
+// Fonte: third_party/PMDOSetup/PMDO/Base/GFXParams.xml, indices em
+// docs/MAPA-ACOES-GFXPARAMS.md. A cadeia e por INDICE, nao por nome: 25 (Appeal)
+// e 26 (Dance) compartilham nomes, mas tem fallbacks diferentes no GFXParams.
+const GFX_FALLBACKS_POR_INDICE = Object.freeze({
+    7: ['Charge'], 8: ['Attack'], 9: ['Strike', 'Attack'],
+    10: ['Slice', 'Strike', 'MultiStrike', 'Attack'],
+    11: ['Slap', 'Strike', 'MultiStrike', 'Attack'],
+    12: ['Strike', 'MultiStrike', 'Attack'],
+    13: ['Scratch', 'Strike', 'MultiStrike', 'Attack'],
+    14: ['MultiStrike', 'Attack'], 15: ['Strike', 'Attack'],
+    16: ['Punch', 'Slap', 'Strike', 'MultiStrike', 'Attack'],
+    17: ['Attack'], 18: ['Attack'], 19: ['FlapAround', 'Hover', 'Charge'],
+    20: ['Attack'], 21: ['Attack'], 22: ['Attack'], 23: ['Attack'], 24: ['Attack'],
+    25: ['Dance', 'Shake', 'Twirl', 'Rotate'],
+    26: ['FlapAround', 'Hover', 'Rotate'],
+    27: ['Rotate'], 28: ['Rotate'],
+    29: ['Sound', 'Shoot', 'Charge'], 30: ['Shoot', 'Charge'],
+    31: ['Charge'], 32: ['Hover', 'Charge'], 33: ['Shoot', 'Charge'],
+    34: ['Emit', 'Charge'], 35: ['Shake', 'Shoot', 'Charge'],
+    36: ['Shoot', 'Charge'], 37: ['Charge'], 38: ['Charge'], 39: ['Charge'],
+    44: ['Charge'], 45: ['Attack'], 47: ['Walk'], 50: ['None'], 52: ['Hurt']
+});
+
 class Personagem {
     // ------------------------------------------------------------------------
     // CharData (ficha) + estado vivo
@@ -546,29 +570,13 @@ class Personagem {
         };
         let nome = m[at] || 'Attack';
         // Fallback can�nico: se a pose n�o existe no sprite, usa a cadeia de Fallbacks do GFXParams
-        const fallback = {
-            // Strike -> Attack (em 0001: s� Attack ou Strike via CopyOf cobre)
-            'Strike': 'Attack', 'Chop': 'Strike', 'Scratch': 'Strike', 'Punch': 'Strike',
-            'Slap': 'Strike', 'Slice': 'Scratch', 'MultiStrike': 'Strike', 'Uppercut': 'Punch',
-            'MultiScratch': 'MultiStrike',
-            // Attack direto (Jab/Kick/Lick/Slam/Stomp = Attack nos GFXParams)
-            'Ricochet': 'Attack', 'Bite': 'Attack', 'QuickStrike': 'Attack',
-            'Jab': 'Attack', 'Kick': 'Attack', 'Lick': 'Attack', 'Slam': 'Attack', 'Stomp': 'Attack',
-            // Dan�a / teatro (Dance vira Shake no Bulbasaur via CopyOf)
-            'Appeal': 'Dance', 'Dance': 'Shake', 'Twirl': 'Rotate', 'TailWhip': 'Rotate',
-            // Sound / entoa��o
-            'Sing': 'Shoot', 'Sound': 'Shoot', 'Rumble': 'Charge',
-            // Glow / emit
-            'FlapAround': 'Hover', 'Gas': 'Shoot', 'Shock': 'Emit', 'Emit': 'Shake',
-            'SpAttack': 'Shoot', 'Withdraw': 'Charge', 'RearUp': 'Charge', 'Swell': 'Charge', 'Hover': 'Charge',
-            // Patients
-            'Yawn': 'Sleep', 'Laying': 'Sleep', 'Faint': 'HitGround', 'Fainted': 'Faint'
-        };
         let nomeAtual = nome;
-        let seg = 0;
-        while (nomeAtual && !this.animationSheets[nomeAtual] && fallback[nomeAtual] && seg < 8) {
-            nomeAtual = fallback[nomeAtual];
-            seg++;
+        const cadeia = GFX_FALLBACKS_POR_INDICE[at];
+        if (cadeia) {
+            for (const fb of cadeia) {
+                if (this.animationSheets[nomeAtual]) break;
+                nomeAtual = fb;
+            }
         }
         if (!this.animationSheets[nomeAtual]) nomeAtual = this.animationSheets['Idle'] ? 'Idle' : 'Attack';
         return this._setCurrentAction(nomeAtual, opcoes);
@@ -1394,12 +1402,28 @@ class InimigoSelvagem extends Personagem {
             window.hud.enviarMensagemLog(` <b>${String(this.nome || "").toUpperCase()}</b> conhece: ${nomes}`);
         }
     }
-    // Escolha de skill para combate (IA): AttackPattern 2 (RandomAttack), como no
-    // wander_normal.json canonico — sorteio entre as skills que alcancam o alvo.
-    // Inimigos nao consomem PP (regra do projeto); Attack (0) como fallback.
+    // Escolha de skill para combate (IA). Fase 7 do plano: usa a mesma camada
+    // canonica do pokemonai (AIChoiceEngine.escolher), com o attackPattern e os
+    // ranges da tatica do monstro (Data/AI/*.json), em vez do sorteio uniforme.
+    // Fallback: sorteio entre as skills que alcancam o alvo (AttackPattern 2).
     _escolherSkillDeCombate(alvo) {
         const equipadas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
         if (equipadas.length === 0) return 0;
+        if (typeof window !== 'undefined' && window.AIChoiceEngine
+            && typeof window.AIChoiceEngine.escolher === 'function') {
+            const tatica = this.tatica;
+            const plano = (tatica && Array.isArray(tatica.planos))
+                ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
+            const pattern = plano ? Number(plano.attackPattern) : 2;
+            const ranges = {
+                attackRange: plano ? (Number(plano.attackRange) || 0) : 0,
+                statusRange: plano ? (Number(plano.statusRange) || 0) : 0,
+                selfStatusRange: plano ? (Number(plano.selfStatusRange) || 0) : 0
+            };
+            const abandon = !!(plano && plano.abandonRangeOnHit && this.foiAlvejado);
+            const escolha = window.AIChoiceEngine.escolher(pattern, this, alvo, ranges, abandon);
+            if (escolha && escolha.skillId !== null && escolha.skillId !== undefined) return escolha.skillId;
+        }
         const dist = alvo
             ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
             : 1;
@@ -1409,7 +1433,6 @@ class InimigoSelvagem extends Personagem {
             return f && Number(f.range) >= dist;
         });
         const pool = comAlcance.length > 0 ? comAlcance : equipadas;
-        // Sorteio uniforme entre as candidatas (canônico AttackPattern 2)
         return pool[Math.floor(Math.random() * pool.length)];
     }
 }
