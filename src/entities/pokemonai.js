@@ -1061,7 +1061,15 @@ class PokemonAI {
  } else if (acao.tipo === "MOVE") {
   if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo))) return; // Imobilizado/biding/charge: nao pode andar
  inimigo.atualizarDirecaoOlhar(acao.dx, acao.dy);
- inimigo.definirDestinoGrid(acao.x, acao.y);
+ // Confuso (MovementScrambleEvent): o passo vira erratico.
+ let dxPasso = Math.sign(acao.x - inimigo.gridX);
+ let dyPasso = Math.sign(acao.y - inimigo.gridY);
+ if (window.statusEngine && typeof window.statusEngine.embaralharPasso === 'function') {
+  const passo = window.statusEngine.embaralharPasso(inimigo, dxPasso, dyPasso);
+  dxPasso = passo.dx; dyPasso = passo.dy;
+ }
+ inimigo.atualizarDirecaoOlhar(dxPasso, dyPasso);
+ inimigo.definirDestinoGrid(inimigo.gridX + dxPasso, inimigo.gridY + dyPasso);
  } else if (acao.tipo === "WAIT") {
  // Repouso seguro sem interrupÃ§Ã£o de turnos
  }
@@ -1088,7 +1096,15 @@ class PokemonAI {
   } else if (acao.tipo === "MOVE") {
    if (aliado.contaVinculo || aliado.acumulaBiding || (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(aliado))) return;
    aliado.atualizarDirecaoOlhar(acao.dx, acao.dy);
-   aliado.definirDestinoGrid(acao.x, acao.y);
+   // Confuso (MovementScrambleEvent): mesmo sorteio de [direcao, +45, -45].
+   let dxPasso = Math.sign(acao.x - aliado.gridX);
+   let dyPasso = Math.sign(acao.y - aliado.gridY);
+   if (window.statusEngine && typeof window.statusEngine.embaralharPasso === 'function') {
+    const passo = window.statusEngine.embaralharPasso(aliado, dxPasso, dyPasso);
+    dxPasso = passo.dx; dyPasso = passo.dy;
+   }
+   aliado.atualizarDirecaoOlhar(dxPasso, dyPasso);
+   aliado.definirDestinoGrid(aliado.gridX + dxPasso, aliado.gridY + dyPasso);
   }
  }
 }

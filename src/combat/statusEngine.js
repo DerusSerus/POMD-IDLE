@@ -13,7 +13,7 @@
 // `ReplaceMajorStatusEvent` prioridade -5 do PMDO).
 // - Contadores decrescem no fim da rodada (o PMDO usa OnTurnStarts para alguns
 // e OnTurnEnds para outros; aqui a rodada inteira serve de barreira, mais simples e consistente).
-// - N�o implementado ainda: flinch/confuse/immobilized etc. (item 13 do ROADMAP),
+// - N�o implementado ainda: flinch/immobilized etc. (item 13 do ROADMAP),
 // imunidade por habilidade Corrosion/PoisonHeal/MagicGuard (item de Intrinsics).
 // =========================================================================
 
@@ -142,6 +142,17 @@ var STATUS_PMDO = {
  alternate: true,
  descPt: "N�o age a cada rodada alternada; contador diminui a cada rodada."
  },
+ // confuse.json canonico: BadStatusState + TransferStatusState + CountDownState Counter 10;
+ // Emoticon "Confuse" (assets/statusico/Confuse.png, 4 frames de 32x32);
+ // OnRefresh -> MovementScrambleEvent (passo erratico) e OnActions -> TraitorEvent
+ // (golpes que miram inimigos tambem miram aliados e vice-versa).
+ confuse: {
+ id: "confuse", nomePt: "Confuso", nomeEn: "Confused",
+ icone: "", cor: "#ffd24a",
+ major: false, counter: 10, tipoImune: [],
+ ehConfuse: true,
+ descPt: "Movimentos e ataques variam descontroladamente; golpes que miram inimigos tambem podem acertar aliados."
+ },
  sleep: {
  id: "sleep", nomePt: "Adormecido", nomeEn: "Asleep",
  icone: "", cor: "#9090cc",
@@ -264,6 +275,40 @@ class StatusEngine {
 
  // temStatus: indica se a entidade tem o status indicado (charges de dois turnos usam isso).
  temStatus(alvo, id) { return !!(alvo && alvo.statusAtual === id); }
+
+ // Confusao (confuse.json): usada pelo MovementScrambleEvent e pelo TraitorEvent.
+ temConfuse(alvo) { return !!(alvo && alvo.statusAtual === 'confuse'); }
+
+ // MovementScrambleEvent (Character.MovesScrambled): o personagem anda erraticamente.
+ // Canonico em DSceneMap.TryWalk: trialDirs = [direcao atual, +45, -45] e sorteia
+ // uma entre as que nao estao bloqueadas.
+ embaralharPasso(ator, dx, dy) {
+  const DIRECOES = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+  if (!this.temConfuse(ator) || (dx === 0 && dy === 0)) return { dx, dy };
+  let base = -1;
+  for (let i = 0; i < DIRECOES.length; i++) {
+   if (DIRECOES[i][0] === Math.sign(dx) && DIRECOES[i][1] === Math.sign(dy)) { base = i; break; }
+  }
+  if (base < 0) return { dx, dy };
+  const opcoes = [base, (base + 1) % 8, (base + 7) % 8];
+  const caminhaveis = opcoes.filter((i) => {
+   if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function') return true;
+   return window.dungeon.verificarChaoCaminhavel(ator.gridX + DIRECOES[i][0], ator.gridY + DIRECOES[i][1]);
+  });
+  const lista = caminhaveis.length ? caminhaveis : opcoes;
+  const escolhida = lista[Math.floor(Math.random() * lista.length)];
+  return { dx: DIRECOES[escolhida][0], dy: DIRECOES[escolhida][1] };
+ }
+
+ // TraitorEvent: golpes que miram inimigos tambem miram aliados (e vice-versa).
+ // No PMDO o evento soma Alignment.Friend/Foe ao HitboxAction.TargetAlignments.
+ aplicarTraicao(ator, alinhamentos) {
+  let fa = Number(alinhamentos) || 0;
+  if (!this.temConfuse(ator)) return fa;
+  if (fa & 4) fa |= 2;
+  if (fa & 2) fa |= 4;
+  return fa;
+ }
 
  // True se o alvo tem um status de carga (ChargeOrReleaseEvent) ativo
  ehCharge(alvo) {
@@ -824,6 +869,7 @@ class StatusEngine {
  else if (alvo.statusAtual === "freeze") window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> descongelou!`);
  else if (alvo.statusAtual === "paralyze") window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> n�o est� mais paralisado.`);
  else if (alvo.statusAtual === "sleepless") window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> se recuperou da insonia.`);
+ else if (alvo.statusAtual === "confuse") window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> se recuperou da confusao.`);
  else if (alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic") window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> se recuperou do veneno.`);
  this.removerStatus(alvo, undefined, { silencioso: true });
  }

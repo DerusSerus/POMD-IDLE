@@ -778,6 +778,12 @@ class GerenciadorControles {
  return;
  }
  }
+ // Confuso (confuse.json -> MovementScrambleEvent): o passo vira erratico.
+ // Canonico: [direcao, +45, -45], sorteando uma das que nao estao bloqueadas.
+ if (window.statusEngine && typeof window.statusEngine.embaralharPasso === "function" && window.player) {
+ const passo = window.statusEngine.embaralharPasso(window.player, dx, dy);
+ dx = passo.dx; dy = passo.dy;
+ }
 
  if (dx !== 0 && dy !== 0) {
  // Movimento diagonal (duas direções simultâneas): andar na diagonal e virar o olhar para ela (8 vias).

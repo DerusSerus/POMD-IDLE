@@ -71,13 +71,18 @@ function vivosDaFaccao(faccao, excluir) {
 // TA=0 (Rototiller) → ninguém.
 function candidatosPorAlinhamento(atacante, fa) {
  const fac = faccaoDoAtor(atacante);
+ let alvoFa = Number(fa) || 0;
+ // TraitorEvent (confuse.json): golpes que miram inimigos tambem miram aliados e vice-versa.
+ if (typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.aplicarTraicao === 'function') {
+  alvoFa = window.statusEngine.aplicarTraicao(atacante, alvoFa);
+ }
  const amigos = vivosDaFaccao(fac, atacante); // facção própria, EXCETO o próprio caster (bit 2 = outros aliados)
  const oponentes = vivosDaFaccao(fac === 'inimigo' ? 'jogador' : 'inimigo', null);
  const lista = [];
  const add = (a) => { if (a && !lista.includes(a)) lista.push(a); };
- if (fa & 1) add(atacante);
- if (fa & 2) for (const a of amigos) add(a);
- if (fa & 4) for (const e of oponentes) add(e);
+ if (alvoFa & 1) add(atacante);
+ if (alvoFa & 2) for (const a of amigos) add(a);
+ if (alvoFa & 4) for (const e of oponentes) add(e);
  return lista;
 }
 
@@ -90,8 +95,12 @@ function alvoNaVisaoDoOlhar(atacante, fa) {
  // Sem o parâmetro, mantém o comportamento atual: só inimigos (bit 4).
  const faNum = Number.isFinite(Number(fa)) ? Number(fa) : 4;
  const fac = faccaoDoAtor(atacante);
- const amigos = (faNum & 2) ? vivosDaFaccao(fac, atacante) : [];
- const oponentes = (faNum & 4) ? vivosDaFaccao(fac === 'inimigo' ? 'jogador' : 'inimigo', null) : [];
+ // TraitorEvent: confuso tambem considera os aliados como alvo.
+ const faEfetivo = (typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.aplicarTraicao === 'function')
+  ? window.statusEngine.aplicarTraicao(atacante, faNum)
+  : faNum;
+ const amigos = (faEfetivo & 2) ? vivosDaFaccao(fac, atacante) : [];
+ const oponentes = (faEfetivo & 4) ? vivosDaFaccao(fac === 'inimigo' ? 'jogador' : 'inimigo', null) : [];
  const { dx, dy } = vetorDoOlhar(atacante.linha);
  if (dx === 0 && dy === 0) return null;
  // Junta aliados+inimigos e encontra o PRIMEIRO na linha de visão

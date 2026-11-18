@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Status Confuso (confuse.json) e emoticon Confuse
+- Causa do "sem emoticon": `confuse` nao existia em `STATUS_PMDO`, entao `aplicarStatus` rejeitava com motivo `invalido` antes de gravar `statusAtual`; o registro em `statusIcons.js` ja existia, mas nunca era acionado
+- Fonte canonica: `Data/Status/confuse.json` (Emoticon "Confuse"; BadStatusState + TransferStatusState + CountDownState Counter 10; OnRefresh -> MovementScrambleEvent; OnActions -> TraitorEvent)
+- `src/combat/statusEngine.js`: `STATUS_PMDO.confuse` (major false, counter 10), `temConfuse()`, `embaralharPasso()` e `aplicarTraicao()`; ao expirar, loga "se recuperou da confusao"
+- `MovementScrambleEvent`: no passo, sorteia entre [direcao, +45, -45] e descarta as bloqueadas (como `DSceneMap.TryWalk`); aplicado ao lider (`controles.js`), aos inimigos e ao aliado (`pokemonai.js`)
+- `TraitorEvent`: `candidatosPorAlinhamento` e `alvoNaVisaoDoOlhar` (`attackArea.js`) somam Friend quando o atacante confuso mira Foe e vice-versa
+- Emoticon: `assets/statusico/Confuse.png` (128x32 = 4 frames de 32x32) desenhado acima da cabeca pelo `statusIcons.js`
+- DEV Toolkit: botao CONFUSAO (`executarCheatInfligirStatus('confuse')`)
+- Limitacao conhecida: o motor guarda um unico `statusAtual`, entao aplicar confusao substitui o status atual (mesma limitacao de `protect`/`detect`/`pausado`)
+- Cache-bust em `jogo.html`: `statusEngine`, `statusIcons`, `attackArea`, `pokemonai` e `controles` (`confuse`)
+- Validacao: `harness_confuse.cjs` 23/23; teste CDP no jogo real (status aplicado, contador 10, emoticon 128x32 carregado, 536 pixels alterados no canvas, scramble so nas diagonais livres, traicao 4->6 e 2->6, expiracao no contador) e bateria de 17 harnesses sem regressao
+
 ### Corrigido (2026-11-18) - Armadilha oculta agora desenha os 4 triangulos (Trap_Hidden)
 - Fonte canonica: `BaseDungeonScene.PrepareTileDraw` desenha o tile normal quando a `EffectTile` nao esta revelada; o `DefaultTile` e `none` (`StartParams.xml`) e `none.json` usa `AnimIndex: Trap_Hidden` (quatro triangulos nos cantos do SQM)
 - `src/world/trapEngine.js`: `SPRITE_OCULTA = 'Trap_Hidden'`; `_imagemArquivo()` generico (sprite do tipo ou do DefaultTile); trap oculta desenha `assets/object/Trap_Hidden.png`; `_desenharTriangulosOcultos()` como reserva vetorial enquanto o PNG nao carrega
