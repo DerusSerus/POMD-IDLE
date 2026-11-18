@@ -390,7 +390,7 @@ class Personagem {
         return ok;
     }
 
-    iniciarLungeVisual(x, y, afterImage) {
+    iniciarLungeVisual(x, y, afterImage, dadosGolpe) {
         // Rush canônico do DashAction com alvo adjacente: ToLoc é a SQM do
         // alvo, RecoilLoc é a posição atual. O grid NÃO muda; só o sprite
         // avança e volta, aplicando o golpe no fim da volta.
@@ -407,7 +407,14 @@ class Personagem {
         this._afterImageTick = 0;
         this.estaAndando = true;
         this.movendo = true;
-        this.definirAnimacao('Walk', { loop: true });
+        // Usa a propria pose do golpe: no PMDO a animacao Attack ja contem
+        // rushFrame/hitFrame/returnFrame na mesma folha. Trocar para Walk e
+        // depois para Attack gerava duas animacoes separadas na tela.
+        this._lungeComPoseDeGolpe = false;
+        if (dadosGolpe && typeof window !== 'undefined' && window.skillLogicEngine && typeof window.skillLogicEngine._definirAnimacaoDeGolpe === 'function') {
+            this._lungeComPoseDeGolpe = window.skillLogicEngine._definirAnimacaoDeGolpe(this, dadosGolpe) === true;
+        }
+        if (!this._lungeComPoseDeGolpe) this.definirAnimacao('Attack', { loop: false });
         if (typeof window !== 'undefined') {
             if (!window.rushEmCurso) window.rushEmCurso = [];
             window.rushEmCurso.push({ atacante: this });
@@ -682,6 +689,7 @@ class Personagem {
                     // RecoilLoc concluido: so limpa o estado. O golpe ja foi
                     // aplicado no contato; chama-lo aqui duplicaria a animacao.
                     this._lungeVisual = null;
+                    this._lungeComPoseDeGolpe = false;
                     this.estaAndando = false;
                     this.movendo = false;
                     if (typeof window !== 'undefined' && Array.isArray(window.rushEmCurso)) {

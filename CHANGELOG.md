@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - DashAction: elimina a segunda animacao do Tackle
+- `entidades.js`: `iniciarLungeVisual` deixa de usar a pose `Walk` e passa a iniciar a propria pose do golpe (Attack para Tackle), que ja contem `rushFrame`/`hitFrame`/`returnFrame` na mesma folha -- canonico do `DashAction`/`GFXParams.xml`
+- `SkillLogic.js`: `_definirAnimacaoDeGolpe` nao reinicia a pose quando o lunge ja a iniciou; `_finalizarInvestida` sinaliza isso com `_manterPoseDeGolpeDaInvestida` e limpa a flag no fim
+- Cache-bust em `jogo.html`: `entidades.js` e `SkillLogic.js` (`pose_unica`)
+
 ### Corrigido (2026-11-18) - DashAction: golpe dispara no contato, nao apos o recuo
 - `entidades.js`: `_finalizarInvestida` passou a ser chamado no fim da fase `ida` (ToLoc), junto com a pose Attack e o VFX. Antes era chamado apos a fase `volta` (RecoilLoc), o que fazia a corrida e o golpe aparecerem como duas animacoes separadas. A volta agora e apenas o recuo visual e nao reaplica o golpe
 - Cache-bust em `jogo.html`: `entidades.js` (`lunge_contato`)
