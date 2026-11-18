@@ -172,7 +172,13 @@ function calcularRotaDash(atacante, alvo, ficha) {
  const idSkill = (ficha && ficha.id != null) ? Number(ficha.id) : 0;
  const invest = dadosInvestidaDeSkill(idSkill);
  const sx = atacante.gridX, sy = atacante.gridY;
- const vivos = alvosVivos();
+ // A rota deve usar os candidatos da FACAO DO ATACANTE (TargetAlignments).
+ // `alvosVivos()` so devolve inimigos: com um inimigo atacando, o dash
+ // atravessava o jogador sem registrar alvo (Tackle gastava PP e passava no ar).
+ const faNum = (typeof window !== "undefined" && window.skillSchema && typeof window.skillSchema.obterTargetAlignments === "function")
+  ? window.skillSchema.obterTargetAlignments(ficha)
+  : Number(ficha && ficha.targetAlignments);
+ const vivos = Number.isFinite(faNum) ? candidatosPorAlinhamento(atacante, faNum) : alvosVivos();
  const isChaoMapa = (x, y) => {
  if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
  return !!window.dungeon.isChao(x, y);

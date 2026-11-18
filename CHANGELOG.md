@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - DashAction: Tackle de inimigo acertava o ar
+- `attackArea.js`: `calcularRotaDash` usava `alvosVivos()` (somente `window.listaInimigos`) para procurar alvos na reta. Com um inimigo atacando, o jogador nunca entrava na rota: o Tackle (DashAction, range canonica 2) gastava o PP e terminava em `return false` sem causar dano, mesmo a 1 SQM de distancia
+- `attackArea.js`: a rota passou a usar `candidatosPorAlinhamento(atacante, TargetAlignments)`, a mesma selecao por faccao ja usada por `obterAlvosAfetados` e `alvoNaVisaoDoOlhar`. O bloqueio `StopAtHit` e a hitbox agora enxergam o alvo da faccao oposta; o dash do jogador contra inimigos segue inalterado
+- Validacao: harness `harness_dash_facacao.cjs` 8/8 (inimigo adjacente, parada no alvo, hitbox, regressao do jogador, fora do range e aliado ignorado por FA=4)
+- Cache-bust em `jogo.html`: `attackArea.js` (`dash_facacao`)
+
 ### Implementado (2026-11-18) - Fases 1/2 do plano de inimigos e T3.3/T3.9 do roadmap
 - `entidades.js`: `InimigoSelvagem` passou a usar `speciesData.statsDeEspecie(nome, nivel)` para HP, ataque, ataque especial, defesas e `expYield`, em vez dos valores fixos HP 20 / atk e def 10. O log de learnset de spawn so aparece com DevKit ligado
 - `SkillLogic.js`: `_cobrarCargas` desconta PP de qualquer combatente (lider, aliado ou inimigo), conforme `Character.cs` `LoseSkillCharges`; continuam isentos o modo METRONOME, `ppInfinito` e a skill 0
