@@ -6,8 +6,16 @@ const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Content/Icon';
 const DEST = path.join(__dirname, '..', 'assets', 'statusico');
 fs.mkdirSync(DEST, { recursive: true });
 
-const targets = ['Burn', 'Sleep', 'Confuse', 'Freeze', 'Skull_White', 'Skull_Purple'];
-const manifest = {};
+const targets = [
+    'Burn', 'Sleep', 'Confuse', 'Freeze', 'Skull_White', 'Skull_Purple',
+    // Fase 3: Emoticon de flinch/taunted/encore/yawning/nightmare (Data/Status/*.json)
+    'Exclaim_Pink', 'Fist_DarkBlue', 'Yawn', 'Skull_Pink'
+];
+const manifestPath = path.join(DEST, 'manifest.json');
+// Preserva as entradas ja existentes (as setas de estagio sao geradas por outro
+// extrator e nao estao no alvo deste script). Sem isso, o manifest perdia as setas.
+let manifest = {};
+try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); } catch (_) { manifest = {}; }
 for (const nome of targets) {
     const file = path.join(SRC, nome + '.dir');
     const b = fs.readFileSync(file);
@@ -23,5 +31,5 @@ for (const nome of targets) {
     manifest[nome] = { file: nome + '.png', bytes: png.length, tileW, tileH, dirs, frames };
     console.log(nome.padEnd(14), '| canvas PNG:', png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), '| tile:', tileW + 'x' + tileH, '| frames:', frames, '| dirs:', dirs);
 }
-fs.writeFileSync(path.join(DEST, 'manifest.json'), JSON.stringify(manifest, null, 2));
+fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 console.log('Gerados em', DEST, '| manifest salvo.');

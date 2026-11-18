@@ -1547,7 +1547,14 @@ class InimigoSelvagem extends Personagem {
     // ranges da tatica do monstro (Data/AI/*.json), em vez do sorteio uniforme.
     // Fallback: sorteio entre as skills que alcancam o alvo (AttackPattern 2).
     _escolherSkillDeCombate(alvo) {
-        const equipadas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
+        const equipadasTodas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
+        // Fase 3: taunted/encore/disable selam a escolha (TauntEvent/MoveLockEvent/DisableEvent)
+        const equipadas = equipadasTodas.filter(id => {
+            if (typeof window === 'undefined' || !window.statusEngine
+                || typeof window.statusEngine.podeUsarSkill !== 'function') return true;
+            const r = window.statusEngine.podeUsarSkill(this, id);
+            return !(r && r.pode === false);
+        });
         if (equipadas.length === 0) return 0;
         if (typeof window !== 'undefined' && window.AIChoiceEngine
             && typeof window.AIChoiceEngine.escolher === 'function') {

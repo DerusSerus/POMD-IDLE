@@ -151,6 +151,14 @@
          removidos++;
        }
      }
+     // Fase 3: volateis (flinch/taunted/encore/disable/yawning/nightmare) sao
+     // BadStatusState e vivem em entidade.volateis, fora do slot unico.
+     if (se && entidade.volateis && tipos.indexOf('BadStatusState') >= 0) {
+       for (const id of Object.keys(entidade.volateis)) {
+         se.removerStatus(entidade, id, { silencioso: !!opcoes.silencioso });
+         removidos++;
+       }
+     }
      return removidos;
    }
 
@@ -477,11 +485,53 @@
        return { ok, statusId, counter };
      });
 
+     // DisableBattleEvent (PMDC StatusBattleEvent.cs:298-357): aplica o status
+     // "disable" gravando no SlotState o slot do ultimo golpe do alvo
+     // (LastSlotStatusID="last_used_move_slot"). Sem esse status, sorteia um slot
+     // habilitado (RandomFallback e declarado UNUSED no C#, mas o sorteio acontece
+     // sempre que nao ha slot anterior). Sem slot possivel: MSG_DISABLE_FAIL.
+     d.registrarHandler('PMDC.Dungeon.DisableBattleEvent', function (ctx, ev) {
+       const statusId = pick(ev, ['StatusID', 'Status', 'ID'], 'disable');
+       const afetaAlvo = pick(ev, ['AffectTarget'], true) !== false;
+       const alvos = afetaAlvo ? alvosEvento(ctx, ev) : [(ctx && ctx.atacante) || null];
+       const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+       if (!se || typeof se.aplicarStatus !== 'function') return { ok: false, statusId };
+       let aplicados = 0;
+       for (const alvo of alvos) {
+         if (!alvo || alvo.estaMorrendo) continue;
+         let slot = Number.isFinite(Number(alvo._ultimoSlotUsado)) ? Number(alvo._ultimoSlotUsado) : null;
+         if (slot === null) {
+           const possiveis = [];
+           const skills = Array.isArray(alvo.equipadas) ? alvo.equipadas : [];
+           for (let i = 0; i < skills.length; i++) {
+             const eq = skills[i];
+             if (eq === null || eq === undefined) continue;
+             if (typeof window !== 'undefined' && window.skillSchema
+               && typeof window.skillSchema.skillUsavelPorAtacante === 'function'
+               && !window.skillSchema.skillUsavelPorAtacante(alvo, eq).ok) continue;
+             possiveis.push(i);
+           }
+           if (!possiveis.length) {
+             if (typeof window !== 'undefined' && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+               window.hud.enviarMensagemLog(` <b>${alvo.nome}</b> nao teve nenhum golpe desabilitado.`);
+             }
+             continue;
+           }
+           slot = possiveis[Math.floor(Math.random() * possiveis.length)];
+         }
+         const r = se.aplicarStatus(alvo, statusId, { slot });
+         if (r && r.ok) aplicados++;
+       }
+       return { ok: aplicados > 0, statusId, aplicados };
+     });
+
      d.registrarHandler('PMDC.Dungeon.RemoveStateStatusBattleEvent', function (ctx, ev) {
        const estados = toArray(pick(ev, ['States'], []));
        const tipos = estados.map(function (s) {
          const t = String((s && (s.type || s.$type)) || s || '');
-         return t.split('.').pop();
+         // O dump serializa "PMDC.Dungeon.BadStatusState"; aceita tambem a forma
+         // com assembly ("..., PMDC") que alguns JSONs trazem apos virgula.
+         return t.split(',')[0].split('.').pop().trim();
        });
        // Msg.Key canonico (Aromatherapy = MSG_CURE_ALL): substitui a mensagem
        // generica de remocao por uma unica mensagem de cura total por alvo.

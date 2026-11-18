@@ -68,6 +68,7 @@ class AIRangeCalculator {
 
         // calcular impaceTodos: as movimentacoes ligadas (TargetAlignments Foe)
         for (const id of equipadas) {
+            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
             const align = Number(ficha.targetAlignments) || 4;
@@ -221,6 +222,18 @@ class AIChoiceEngine {
         } catch (_) { return 1; }
     }
 
+    // Fase 3: consulta o statusEngine (TauntEvent/MoveLockEvent/DisableEvent).
+    static _bloqueadoPorVolatil(ator, id) {
+        try {
+            if (typeof window !== 'undefined' && window.statusEngine
+                && typeof window.statusEngine.podeUsarSkill === 'function') {
+                const r = window.statusEngine.podeUsarSkill(ator, id);
+                return !!(r && r.pode === false);
+            }
+        } catch (_) { }
+        return false;
+    }
+
     // True se o ator possui alguma move de DANO DIRETO (Category != 3 e BP > 0)
     // distribuida no ataque do alvo com range suficiente
     static canAttackTarget(ator, alvo) {
@@ -229,6 +242,7 @@ class AIChoiceEngine {
             .filter(e => e !== null && e !== undefined).map(Number);
         const dist = AIChoiceEngine.distancia(ator, alvo);
         for (const id of equipadas) {
+            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
             const cat = AIChoiceEngine._catCode(ficha);
@@ -429,6 +443,8 @@ class AIChoiceEngine {
         for (const id of equipadas) {
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
+            // Fase 3: taunted/encore/disable filtram a escolha (TauntEvent/MoveLockEvent/DisableEvent)
+            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             // Fase 1: inimigo tambem respeita PP (Character.cs LoseSkillCharges).
             if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
                 if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;

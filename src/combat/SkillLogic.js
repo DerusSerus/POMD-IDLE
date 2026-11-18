@@ -705,6 +705,19 @@ class SkillLogicEngine {
   });
  if (!bloqueio.pode) return false;
  }
+ // Fase 3: taunted (TauntEvent) / encore (MoveLockEvent LockOthers) / disable
+ // (DisableEvent) selam a escolha do golpe. Canonicamente o move selado nao dispara.
+ if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === "function") {
+  const uso = window.statusEngine.podeUsarSkill(atacante, idSkill);
+  if (uso && uso.pode === false) {
+   if (!(opcoes && opcoes.silencioso)) {
+    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta provocado e so pode atacar!`);
+    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta preso no Encore!`);
+    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> teve esse golpe desabilitado!`);
+   }
+   return false;
+  }
+ }
 
  // CONSULTA DE SINCRO: Puxa os dados puros do arquivo SkillData.js
  if (!window.skillDataBank) {
@@ -817,6 +830,20 @@ class SkillLogicEngine {
  // PP canônico: ÚNICO limitador permitido — sem PP, a skill não dispara.
  const cobranca = (opcoes && opcoes.pularCustoPP) ? { bloqueada: false } : this._cobrarCargas(atacante, idSkill, dadosGolpe);
  if (cobranca && cobranca.bloqueada) return false;
+
+ // Fase 3: registra o slot do ultimo golpe usado. Encore (MoveLockEvent
+ // LockOthers) e Disable (DisableEvent) selam a partir desse slot.
+ if (atacante && Array.isArray(atacante.equipadas)) {
+  const idNumSlot = Number(idSkill);
+  for (let i = 0; i < atacante.equipadas.length; i++) {
+   const eq = atacante.equipadas[i];
+   if (eq !== null && eq !== undefined && Number(eq) === idNumSlot) {
+    atacante._ultimoSlotUsado = i;
+    atacante._ultimaSkillUsada = idNumSlot;
+    break;
+   }
+  }
+ }
 
  // Sleep Talk (id 214, canonico: "the user performs the strongest move it knows"):
  // executa o seu golpe conhecido de maior poder de base (exceto o proprio Sleep Talk).

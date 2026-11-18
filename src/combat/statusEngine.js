@@ -175,6 +175,49 @@ var STATUS_PMDO = {
  major: false, counter: 2, tipoImune: [],
  descPt: "Nao pode agir; o cansaco passa apos alguns turnos."
  },
+  // === Volateis da Fase 3 (ver _aplicarVolatil/_tickVolateis abaixo) ===
+  flinch: {
+  id: "flinch", nomePt: "Encolhido", nomeEn: "Cringing",
+  icone: "", cor: "#c8a0ff",
+  major: false, counter: 2, tipoImune: [],
+  volatil: true, quandoConta: "inicioTurno", impedeAcao: true,
+  descPt: "Recuou: nao consegue agir neste turno (BeforeActions PreventActionEvent 2,0)."
+  },
+  taunted: {
+  id: "taunted", nomePt: "Provocado", nomeEn: "Taunted",
+  icone: "", cor: "#d07070",
+  major: false, counter: 15, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", selaStatus: true,
+  descPt: "Provocado: so pode usar golpes de ataque (categoria 1/2); expira em 15 turnos."
+  },
+  encore: {
+  id: "encore", nomePt: "Encore", nomeEn: "Encore",
+  icone: "", cor: "#ffa0d0",
+  major: false, counter: 5, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", travaOutrosSlots: true,
+  descPt: "Encore: obrigado a repetir o ultimo golpe usado; expira em 5 turnos."
+  },
+  disable: {
+  id: "disable", nomePt: "Desabilitado", nomeEn: "Disabled",
+  icone: "", cor: "#b0b0b0",
+  major: false, counter: 0, tipoImune: [],
+  volatil: true, quandoConta: "nenhum", selaSlot: true,
+  descPt: "Um golpe foi desabilitado (DisableEvent sela o SlotState); dura ate ser removido."
+  },
+  yawning: {
+  id: "yawning", nomePt: "Soneca", nomeEn: "Yawning",
+  icone: "", cor: "#c0b0e0",
+  major: false, counter: 3, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", viraSleep: 10,
+  descPt: "Sono iminente: ao zerar o contador, adormece por 10 turnos."
+  },
+  nightmare: {
+  id: "nightmare", nomePt: "Pesadelo", nomeEn: "Nightmare",
+  icone: "", cor: "#8060c0",
+  major: false, counter: 25, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", drenaDormindo: 8,
+  descPt: "Pesadelo: sofre 1/8 do HP maximo por turno enquanto estiver dormindo."
+  },
  leech_seed: {
  id: "leech_seed", nomePt: "Leech Seed", nomeEn: "Leech Seed",
  icone: "", cor: "#5fbf5f",
@@ -384,6 +427,8 @@ class StatusEngine {
  }
  // Leech Seed � BadStatusState (N�O major): coexiste com burn/poison/sleep � major substitui n�o se aplica
  if (id === "leech_seed") return this._aplicarLeechSeed(alvo, opcoes);
+ // Volateis (flinch/taunted/encore/disable/yawning/nightmare): vivem em alvo.volateis
+ if (def.volatil) return this._aplicarVolatil(alvo, id, opcoes);
 
  // 0.6 Crafty Shield (EvadeCategoryEvent Category 3 do dump): bloqueia qualquer efeito de status no alvo
  if (alvo.statusAtual === 'crafty_shield') {
@@ -430,7 +475,7 @@ class StatusEngine {
  // Sleepless (dump: ThisStatusGivenEvent): ao ser dado, remove sleep e yawning
  if (id === "sleepless") {
   if (alvo.statusAtual === "sleep") this.removerStatus(alvo, "sleep", { silencioso: true });
-  if (alvo.statusAtual === "yawning") this.removerStatus(alvo, "yawning", { silencioso: true });
+  if (alvo.volateis && alvo.volateis.yawning) this.removerStatus(alvo, "yawning", { silencioso: true });
  }
  alvo.statusAtual = id;
  alvo.statusCount = (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0)
@@ -459,6 +504,8 @@ class StatusEngine {
  if (!alvo) return false;
  // Somente remo��o expl�cita da semente (n�o major) � wake/thaw de majors n�o mexe na semente
  if (id === "leech_seed") return this._removerLeechSeed(alvo, opcoes);
+ // Volateis vivem em alvo.volateis (nao no slot unico statusAtual)
+ if (id && STATUS_PMDO[id] && STATUS_PMDO[id].volatil) return this.removerVolatil(alvo, id, opcoes);
  if (id && alvo.statusAtual !== id) return false;
  const antigo = alvo.statusAtual;
  if (!antigo) return false;
@@ -540,6 +587,173 @@ class StatusEngine {
  window.hud?.enviarMensagemLog(` A semente parasita de <b>${alvo.nome}</b> murchou.`);
  }
  return true;
+ }
+
+ // =========================================================================
+ // VOLATEIS (Data/Status/<id>.json do PMDO 0.8.12)
+ // Vivem em alvo.volateis para coexistir com o slot unico alvo.statusAtual.
+ //   flinch    -> Counter 2, OnTurnStarts CountDownRemove, BeforeActions bloqueia
+ //   taunted   -> Counter 15, OnTurnEnds CountDownRemove, TauntEvent sela categoria 3
+ //   encore    -> Counter 5, OnTurnEnds CountDownRemove, MoveLockEvent LockOthers
+ //   disable   -> sem contador, OnRefresh DisableEvent sela o SlotState escolhido
+ //   yawning   -> Counter 3, OnTurnEnds CountDownEvent -> Remove + sleep Counter 10
+ //   nightmare -> Counter 25, OnTurnEnds NightmareEvent 1/8 MaxHP enquanto dorme
+ // =========================================================================
+ _slotDeSkill(alvo, idSkill) {
+  if (!alvo || !Array.isArray(alvo.equipadas)) return -1;
+  const alvoNum = Number(idSkill);
+  for (let i = 0; i < alvo.equipadas.length; i++) {
+   const eq = alvo.equipadas[i];
+   if (eq !== null && eq !== undefined && Number(eq) === alvoNum) return i;
+  }
+  return -1;
+ }
+
+ temVolatil(alvo, id) {
+  return !!(alvo && alvo.volateis && alvo.volateis[id]);
+ }
+
+ _aplicarVolatil(alvo, id, opcoes = {}) {
+  const def = STATUS_PMDO[id];
+  if (!alvo || !def) return { ok: false, motivo: "invalido" };
+  if (alvo.estaMorrendo) return { ok: false, motivo: "morto" };
+  // Crafty Shield (EvadeCategoryEvent Category 3): bloqueia qualquer efeito de status.
+  if (alvo.statusAtual === 'crafty_shield') {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta protegido da magia de status!`);
+   return { ok: false, motivo: 'crafty_shield' };
+  }
+  // Sleepless (PreventStatusCheck): bloqueia sleep e yawning.
+  if (id === "yawning" && alvo.statusAtual === "sleepless") {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta insone - nao consegue adormecer!`);
+   return { ok: false, motivo: "sleepless" };
+  }
+  if (!alvo.volateis) alvo.volateis = {};
+  // SameStatusCheck (BeforeStatusAdds de todos os volateis)
+  if (alvo.volateis[id]) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> ja esta ${def.nomePt.toLowerCase()}.`);
+   return { ok: false, motivo: "mesmo" };
+  }
+  // yawning.json BeforeStatusAdds OKStatusCheck: falha se o alvo ja tem um MajorStatusState.
+  if (id === "yawning" && statusTemEstado(alvo.statusAtual, "major")) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> nao pode ser sonolento agora.`);
+   return { ok: false, motivo: "major" };
+  }
+
+  const reg = {
+   counter: (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0) ? Number(opcoes.counter) : def.counter,
+   _contadoNesteTurno: false
+  };
+  if (id === "encore" || id === "disable") {
+   let slot = Number.isFinite(Number(opcoes.slot)) ? Number(opcoes.slot) : Number(alvo._ultimoSlotUsado);
+   if (id === "disable" && !Number.isFinite(slot)) {
+    // DisableBattleEvent: sem last_used_move_slot, sorteia um slot habilitado
+    const possiveis = [];
+    for (let i = 0; i < (alvo.equipadas || []).length; i++) {
+     const eq = alvo.equipadas[i];
+     if (eq !== null && eq !== undefined) possiveis.push(i);
+    }
+    slot = possiveis.length ? possiveis[Math.floor(Math.random() * possiveis.length)] : 0;
+   }
+   reg.slot = Number.isFinite(slot) ? slot : null;
+  }
+  alvo.volateis[id] = reg;
+
+  // flinch.json OnStatusAdds: StatusEmoteEvent com Anim "Emote_Exclaim" (NeedSelf)
+  if (id === "flinch" && window.effectManager && typeof window.effectManager.playEffect === "function") {
+   try {
+    let ancora = null;
+    if (window.render && typeof window.render.getHeadAnchor === "function") ancora = window.render.getHeadAnchor(alvo);
+    const cx = ancora ? Math.round(ancora.x) : Math.round((Number(alvo.pixelX) || 0) + 12);
+    const cy = ancora ? Math.round(ancora.y - 12) : Math.round((Number(alvo.pixelY) || 0) - 4);
+    window.effectManager.playEffect("Emote_Exclaim", { x: cx, y: cy, dir: alvo.linha || 2, delay: 0 });
+   } catch (_) { }
+  }
+
+  // Emoticon pop (mesmo pipeline do currentEmote do PMDO)
+  if (!Array.isArray(alvo.bumpEfeitos)) alvo.bumpEfeitos = [];
+  alvo.bumpEfeitos = alvo.bumpEfeitos.filter(e => !(e.tipo === 'status' && e.id === id));
+  alvo.bumpEfeitos.push({ tipo: 'status', id });
+  alvo.emoticonBumpUntil = Date.now() + 1600;
+  alvo._atualizarBadgeStatus?.();
+  if (!opcoes.silencioso) {
+   window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> ficou <span style="color:${def.cor}"><b>${def.nomePt.toUpperCase()}</b></span>!`);
+  }
+  return { ok: true };
+ }
+
+ removerVolatil(alvo, id, opcoes = {}) {
+  if (!alvo || !alvo.volateis || !alvo.volateis[id]) return false;
+  delete alvo.volateis[id];
+  alvo._atualizarBadgeStatus?.();
+  if (!opcoes.silencioso) {
+   window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> nao esta mais ${this._nome(id).toLowerCase()}.`);
+  }
+  return true;
+ }
+
+ // Consulta usada pela IA e pelo jogador antes de escolher/executar um golpe.
+ // TauntEvent (categoria 3) / MoveLockEvent (LockOthers) / DisableEvent (slot).
+ podeUsarSkill(alvo, idSkill) {
+  const vol = alvo && alvo.volateis;
+  if (!vol) return { pode: true };
+  const idNum = Number(idSkill);
+  const slot = this._slotDeSkill(alvo, idNum);
+  if (vol.taunted && idNum !== 0) {
+   const ficha = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+    ? window.skillDataBank.obterFichaTecnica(idNum) : null;
+   if (ficha && Number(ficha.category) === 3) return { pode: false, motivo: "taunted" };
+  }
+  if (vol.encore && vol.encore.slot !== null && slot >= 0 && slot !== vol.encore.slot) {
+   return { pode: false, motivo: "encore" };
+  }
+  if (vol.disable && vol.disable.slot !== null && slot >= 0 && slot === vol.disable.slot) {
+   return { pode: false, motivo: "disable" };
+  }
+  return { pode: true };
+ }
+
+ // OnTurnEnds dos volateis + reset da contagem de turno do flinch (OnTurnStarts).
+ // Devolve true quando aplicou um status major NOVO neste tick (sleep do yawning):
+ // esse status nao pode perder um turno no mesmo OnTurnEnds em que nasceu.
+ _tickVolateis(alvo) {
+  const vol = alvo && alvo.volateis;
+  if (!vol) return false;
+  let recemAplicado = false;
+  // OnTurnStarts so conta uma vez por turno do ator; o reset vale para o proximo turno.
+  if (vol.flinch) vol.flinch._contadoNesteTurno = false;
+
+  // NightmareEvent: dano 1/Denominator do MaxHP apenas enquanto o alvo dorme;
+  // depois o CountDownRemoveEvent decrementa o contador.
+  if (vol.nightmare) {
+   if (alvo.statusAtual === "sleep" && !alvo.estaMorrendo) {
+    const maxHP = this._maxHPDe(alvo);
+    const den = Math.max(1, Number(STATUS_PMDO.nightmare.drenaDormindo) || 8);
+    const dano = Math.max(1, Math.floor(maxHP / den));
+    this._aplicarDanoStatus(alvo, dano, "pesadelo");
+   }
+   vol.nightmare.counter--;
+   if (vol.nightmare.counter <= 0) this.removerVolatil(alvo, "nightmare", { silencioso: false });
+  }
+
+  // CountDownEvent do yawning: ao zerar, RemoveEvent + GiveStatusEvent sleep Counter 10.
+  if (vol.yawning) {
+   vol.yawning.counter--;
+   if (vol.yawning.counter <= 0) {
+    const sleepCount = Math.max(1, Number(STATUS_PMDO.yawning.viraSleep) || 10);
+    delete vol.yawning;
+    const r = this.aplicarStatus(alvo, "sleep", { counter: sleepCount });
+    recemAplicado = !!(r && r.ok);
+   }
+  }
+
+  for (const id of ["taunted", "encore"]) {
+   const reg = vol[id];
+   if (!reg) continue;
+   reg.counter--;
+   if (reg.counter <= 0) this.removerVolatil(alvo, id, { silencioso: false });
+  }
+  // disable.json nao tem CountDownState: dura ate ser removido por evento.
+  return recemAplicado;
  }
 
  _inimigoMaisProximo(foco, alcance) {
@@ -668,7 +882,23 @@ class StatusEngine {
 
   // Pode agir? (SleepEvent / FreezeEvent / ParalysisEvent do BeforeActions)
  podeAgir(alvo, opcoes = {}) {
- if (!alvo || !alvo.statusAtual) return { pode: true };
+ if (!alvo) return { pode: true };
+ // flinch.json: BeforeActions PreventActionEvent [2, 0] bloqueia Skill/Throw.
+ // O Counter 2 e decrementado no OnTurnStarts (uma vez por turno do ator):
+ // 2 -> 1 bloqueia esta acao; no proximo turno 1 -> 0 remove e age.
+ const vol = alvo.volateis;
+ if (vol && vol.flinch) {
+  if (!vol.flinch._contadoNesteTurno) {
+   vol.flinch._contadoNesteTurno = true;
+   vol.flinch.counter = (Number(vol.flinch.counter) || 0) - 1;
+  }
+  if ((Number(vol.flinch.counter) || 0) > 0) {
+   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> recuou e nao conseguiu agir!`);
+   return { pode: false, motivo: "flinch" };
+  }
+  delete vol.flinch;
+ }
+ if (!alvo.statusAtual) return { pode: true };
  const id = alvo.statusAtual;
   if (id === "sleep" && opcoes.ignoraSleep) return { pode: true };
   if (id === "sleep") {
@@ -831,6 +1061,8 @@ class StatusEngine {
  if (alvo) this._removerLeechSeed(alvo, { silencioso: true }); // hospedeiro caiu ? semente murcha
  return;
  }
+ // Volateis (OnTurnEnds dos CountDownRemove/Nightmare/CountDown do yawning)
+ const recemAplicado = this._tickVolateis(alvo);
  const maxHP = this._maxHPDe(alvo);
  const def = STATUS_PMDO[alvo.statusAtual];
  if (!def) {
@@ -860,8 +1092,9 @@ class StatusEngine {
  this._aplicarDanoStatus(alvo, dano, alvo.statusAtual === "poison_toxic" ? "gravemente envenenado" : "envenenado");
  }
 
- // Contadores: dormem/congelam/paralisam decrescem a cada rodada
- if (def.counter > 0 && typeof alvo.statusCount === "number") {
+ // Contadores: dormem/congelam/paralisam decrescem a cada rodada.
+ // O sleep recem-injetado pelo yawning no mesmo OnTurnEnds nao conta este turno.
+ if (!recemAplicado && def.counter > 0 && typeof alvo.statusCount === "number") {
  alvo.statusCount--;
  if (alvo.statusCount <= 0) {
  const nome = def.nomePt;

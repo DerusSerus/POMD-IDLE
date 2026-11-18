@@ -33,7 +33,12 @@ const STATUS_ICONS_REGISTRO = {
     sleep:        { sprite: "Sleep", tileW: 32, tileH: 32, totalFrames: 10 },
     freeze:       { sprite: "Freeze",tileW: 32, tileH: 32, totalFrames: 6, coverSQM: true },
     paralyze:     null, // PMDO não desenha emoticon para paralyze
-    confuse:      { sprite: "Confuse",tileW: 32, tileH: 32, totalFrames: 4 } // ainda não usado
+    confuse:      { sprite: "Confuse",tileW: 32, tileH: 32, totalFrames: 4 }, // ainda não usado
+    // Fase 3: volateis (Emoticon lido de Data/Status/<id>.json; flinch/disable tem Emoticon "")
+    taunted:      { sprite: "Fist_DarkBlue", tileW: 16, tileH: 16, totalFrames: 8 },
+    encore:       { sprite: "Exclaim_Pink", tileW: 16, tileH: 16, totalFrames: 9 },
+    yawning:      { sprite: "Yawn", tileW: 48, tileH: 48, totalFrames: 33 },
+    nightmare:    { sprite: "Skull_Pink", tileW: 16, tileH: 16, totalFrames: 15 }
 };
 
 // Preço de cada frame do ícone (FrameTick — equivalente ao STATUS_FRAME_LENGTH do PMDO)
@@ -99,6 +104,14 @@ class StatusIconsRenderer {
         const defStatus = id && STATUS_ICONS_REGISTRO[id];
         if (defStatus && !defStatus.coverSQM) {
             itens.push({ sprite: defStatus.sprite, tileW: defStatus.tileW, tileH: defStatus.tileH, totalFrames: defStatus.totalFrames, isStatus: true });
+        }
+        // Fase 3: volateis persistentes (BadStatusState com Emoticon no JSON)
+        if (actor.volateis) {
+            for (const vid of Object.keys(actor.volateis)) {
+                const defVol = STATUS_ICONS_REGISTRO[vid];
+                if (!defVol || defVol.coverSQM) continue;
+                itens.push({ sprite: defVol.sprite, tileW: defVol.tileW, tileH: defVol.tileH, totalFrames: defVol.totalFrames, isStatus: true });
+            }
         }
         return itens;
     }

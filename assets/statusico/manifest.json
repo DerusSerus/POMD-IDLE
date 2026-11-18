@@ -142,5 +142,37 @@
     "tileH": 16,
     "dirs": 0,
     "frames": 11
+  },
+  "Exclaim_Pink": {
+    "file": "Exclaim_Pink.png",
+    "bytes": 540,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 9
+  },
+  "Fist_DarkBlue": {
+    "file": "Fist_DarkBlue.png",
+    "bytes": 1196,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 8
+  },
+  "Yawn": {
+    "file": "Yawn.png",
+    "bytes": 1644,
+    "tileW": 48,
+    "tileH": 48,
+    "dirs": 0,
+    "frames": 33
+  },
+  "Skull_Pink": {
+    "file": "Skull_Pink.png",
+    "bytes": 951,
+    "tileW": 16,
+    "tileH": 16,
+    "dirs": 0,
+    "frames": 15
   }
 }
