@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Troca de lugar com aliado ao andar contra ele (ProcessWalk)
+- Fonte canonica: `RogueEssence/Dungeon/DSceneMap.cs` (`ProcessWalk`): a direcao so e descartada quando o char do tile esta `CantWalk` ou o matchup e `Foe`; char da mesma equipe libera a direcao, o lider completa o passo para o tile dele e o `switchedChar` recebe `ProcessDir(CharDir.Reverse())` e anda para o tile de origem; os dois passam por `OnWalk`/`ArriveOnTile` (portanto os dois acionam `ActivateTraps`)
+- `src/input/controles.js`: `obterAliadoParaTroca()` (parceiro + `listaAliados`, ignora inimigos, exige aliado sem animacao de passo e sem `CantWalk`/status bloqueante), `executarTrocaComAliado()` (troca atomica de grid, mesma velocidade de passo, devolve o lider se o aliado falhar) e o branch novo em `executarRodadaJogo`
+- Corrida livre: `_motivoCancelarCorridaLivre` e o loop continuo aceitam tile ocupado por aliado elegivel em vez de cancelar por `bloqueio`
+- Efeitos colaterais canonicos: os dois acionam armadilhas ao chegar; o lider ainda coleta o item do tile de destino
+- Cache-bust em `jogo.html`: `controles.js` (`swap_aliado`)
+- Validacao: `harness_swap_aliado.cjs` 25/25; teste CDP no jogo real (tecla D, lider 18,7 -> 19,7 e aliado 19,7 -> 18,7, ambos com destino em pixel e olhares 2/6, passo concluido e turno devolvido); bateria completa de 17 harnesses sem regressao
+
 ### Implementado (2026-11-18) - Status Confuso (confuse.json) e emoticon Confuse
 - Causa do "sem emoticon": `confuse` nao existia em `STATUS_PMDO`, entao `aplicarStatus` rejeitava com motivo `invalido` antes de gravar `statusAtual`; o registro em `statusIcons.js` ja existia, mas nunca era acionado
 - Fonte canonica: `Data/Status/confuse.json` (Emoticon "Confuse"; BadStatusState + TransferStatusState + CountDownState Counter 10; OnRefresh -> MovementScrambleEvent; OnActions -> TraitorEvent)

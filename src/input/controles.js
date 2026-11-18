@@ -661,7 +661,9 @@ class GerenciadorControles {
   }
 
   const nx = p.gridX + dx, ny = p.gridY + dy;
-  if (!window.dungeon?.verificarChaoCaminhavel(nx, ny, p)) return 'bloqueio';
+  // Aliado no tile: a corrida continua e o passo vira troca de lugar
+  // (canonico ProcessWalk nao bloqueia direcao ocupada por char da equipe).
+  if (!this.obterAliadoParaTroca(nx, ny) && !window.dungeon?.verificarChaoCaminhavel(nx, ny, p)) return 'bloqueio';
   const inimigoNoBloco = Array.isArray(window.listaInimigos) && window.listaInimigos.find(enemy => enemy && !enemy.estaMorrendo && enemy.gridX === nx && enemy.gridY === ny);
   if (inimigoNoBloco) return 'inimigo_frente';
   return null;
@@ -769,6 +771,47 @@ class GerenciadorControles {
  if (window.modoAutomatico) setTimeout(() => this.processarLoopAutomatico(), delayAuto);
  }
 
+ // Troca de lugar com aliado (canonico RogueEssence DSceneMap.ProcessWalk):
+ // a direcao so e bloqueada quando o char do tile e Foe ou esta CantWalk.
+ // Char da mesma equipe libera a direcao: o lider anda para o tile dele e o
+ // aliado recua para o tile de origem, virado para a direcao reversa. Os dois
+ // recebem OnWalk/ArriveOnTile (logo, os dois acionam armadilhas ao chegar).
+ obterAliadoParaTroca(x, y) {
+ const candidatos = [];
+ if (window.parceiro) candidatos.push(window.parceiro);
+ if (Array.isArray(window.listaAliados)) candidatos.push(...window.listaAliados);
+ for (const a of candidatos) {
+  if (!a || a.estaMorrendo) continue;
+  if (a.gridX !== x || a.gridY !== y) continue;
+  // Ainda em animacao de passo: nao ha como trocar de tile com seguranca
+  if (a.estaAndando || a.movendo) return null;
+  // CantWalk canonico (RefreshEvent: Wrap/Bind/Clamp/imobilizacao) bloqueia o swap
+  if (a.contaVinculo || a.acumulaBiding) return null;
+  if (window.statusEngine && typeof window.statusEngine.podeAgir === 'function'
+  && !window.statusEngine.podeAgir(a, { silencioso: true }).pode) return null;
+  return a;
+ }
+ return null;
+ }
+
+ executarTrocaComAliado(aliado, destinoX, destinoY) {
+ const p = window.player;
+ if (!p || !aliado) return false;
+ const origemX = p.gridX, origemY = p.gridY;
+ // Canonico: primeiro o personagem principal completa o passo; em seguida o
+ // switchedChar anda (CharAnimWalk) para o tile de origem, com a mesma
+ // velocidade de passo. O grid muda de forma atomica para os dois.
+ if (!p.moverPara(destinoX, destinoY)) return false;
+ if (!aliado.moverPara(origemX, origemY)) {
+  // Falha ao reposicionar o aliado: devolve o lider ao tile de origem para
+  // nao sobrepor os dois corpos no mesmo SQM.
+  p.moverPara(origemX, origemY);
+  return false;
+ }
+ window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
+ return true;
+ }
+
  executarRodadaJogo(dx, dy) {
  // Sleep/Freeze/Paralyze bloqueiam a ação — o líder simplesmente não se move
  // (o turno só passa ao inimigo quando o jogador confirma um Wait ou ataca de verdade)
@@ -810,6 +853,10 @@ class GerenciadorControles {
  } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
  window.player.definirDestinoGrid(proximoX, proximoY);
  window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
+ } else {
+ // Chao bloqueado apenas por um aliado: troca de lugar (canonico ProcessWalk)
+ const aliadoNoBloco = this.obterAliadoParaTroca(proximoX, proximoY);
+ if (aliadoNoBloco) this.executarTrocaComAliado(aliadoNoBloco, proximoX, proximoY);
  }
  }
  }
@@ -866,14 +913,16 @@ class GerenciadorControles {
  if (dir.dx !== 0 && dir.dy !== 0) {
  // Diagonal: o líder anda e vira o olhar na diagonal
  window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
- if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dir.dx, window.player.gridY + dir.dy)) {
+ if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dir.dx, window.player.gridY + dir.dy)
+ || this.obterAliadoParaTroca(window.player.gridX + dir.dx, window.player.gridY + dir.dy)) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);
  this.executarRodadaJogo(dir.dx, dir.dy);
  }
  atrasoCadencia = 2;
  } else if (inimigoNoBloco) {
  window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
- } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
+ } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)
+ || this.obterAliadoParaTroca(proximoX, proximoY)) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);
  this.executarRodadaJogo(dir.dx, dir.dy);
  atrasoCadencia = 2; // Micropausa orgânica de 2 frames (~33ms) para cadência fluida de passos
