@@ -21,12 +21,34 @@
      return fallback;
    }
 
-      // Canonico (PMDC/RogueEssence): AffectTarget=true -> contexto.Target (o alvo); false -> contexto.User (o atacante).
-   function alvoPrincipal(ctx, ev) {
-     const affectTarget = pick(ev, ['AffectTarget'], true);
-     if (affectTarget === false) return ctx && ctx.atacante ? ctx.atacante : null;
-     return (ctx && ctx.alvo) ? ctx.alvo : (ctx && ctx.atacante ? ctx.atacante : null);
-   }
+       // Canonico (PMDC/RogueEssence): AffectTarget=true -> contexto.Target (o alvo); false -> contexto.User (o atacante).
+    // Textos canônicos de PMDO (Strings/stringsEx.pt.resx) usados por Msg.Key em
+    // RemoveStateStatusBattleEvent. Quando o evento traz uma chave conhecida, a
+    // mensagem genérica de remoção de status é suprimida e esta é exibida uma vez
+    // por alvo. Antes disso a Aromatherapy (312) mostrava apenas "<nome> não está
+    // mais <status>.", ignorando o MSG_CURE_ALL do dump.
+    const MENSAGENS_CURA_STATUS = {
+      MSG_CURE_ALL: '{0} foi curado de seus problemas de estado!',
+      MSG_CURE_MAJOR: '{0} foi curado de seus problemas de estado graves!!',
+      MSG_CURE_SELF: '{1} de {0} removeu seu problema de estado!'
+    };
+
+    function mensagemCuraStatus(ctx, ev, alvo) {
+      const msg = pick(ev, ['Msg'], null);
+      const chave = msg && (msg.Key || msg.key);
+      if (!chave) return null;
+      const modelo = MENSAGENS_CURA_STATUS[String(chave)];
+      if (!modelo) return null;
+      const nomeAlvo = (alvo && alvo.nome) ? alvo.nome : '';
+      const nomeOutro = (ctx && ctx.atacante && ctx.atacante.nome) ? ctx.atacante.nome : '';
+      return modelo.replace(/\{0\}/g, nomeAlvo).replace(/\{1\}/g, nomeOutro);
+    }
+
+    function alvoPrincipal(ctx, ev) {
+      const affectTarget = pick(ev, ['AffectTarget'], true);
+      if (affectTarget === false) return ctx && ctx.atacante ? ctx.atacante : null;
+      return (ctx && ctx.alvo) ? ctx.alvo : (ctx && ctx.atacante ? ctx.atacante : null);
+    }
 
    function alvosEvento(ctx, ev) {
      const affectTarget = pick(ev, ['AffectTarget'], true);
@@ -100,7 +122,7 @@
    // No motor cada combatente tem um unico statusAtual, entao a remocao usa as
    // categorias canonicas de window.STATUS_STATE_TIPOS (bad / major).
    // StatChangeState nao e um status nominal: sao os estagios mod_* do statStageEngine.
-   function removerStatusPorEstados(entidade, tipos, ev) {
+   function removerStatusPorEstados(entidade, tipos, ev, opcoes = {}) {
      if (!entidade || !Array.isArray(tipos) || !tipos.length) return 0;
      const se = (typeof window !== 'undefined') ? window.statusEngine : null;
      const cat = (typeof window !== 'undefined') ? window.STATUS_STATE_TIPOS : null;
@@ -116,7 +138,7 @@
        const casaBad = tipos.indexOf('BadStatusState') >= 0 && cat && Array.isArray(cat.bad) && cat.bad.indexOf(atual) >= 0;
        const casaMajor = tipos.indexOf('MajorStatusState') >= 0 && cat && Array.isArray(cat.major) && cat.major.indexOf(atual) >= 0;
        if (casaBad || casaMajor) {
-         se.removerStatus(entidade, atual, { silencioso: false });
+         se.removerStatus(entidade, atual, { silencioso: !!opcoes.silencioso });
          removidos++;
        }
      }
@@ -452,8 +474,22 @@
          const t = String((s && (s.type || s.$type)) || s || '');
          return t.split('.').pop();
        });
+       // Msg.Key canonico (Aromatherapy = MSG_CURE_ALL): substitui a mensagem
+       // generica de remocao por uma unica mensagem de cura total por alvo.
+       const temMsgCanonica = !!mensagemCuraStatus(ctx, ev, null);
        let removidos = 0;
-       for (const alvo of alvosEvento(ctx, ev)) removidos += removerStatusPorEstados(alvo, tipos, ev);
+       for (const alvo of alvosEvento(ctx, ev)) {
+         const qtd = removerStatusPorEstados(alvo, tipos, ev, { silencioso: temMsgCanonica });
+         if (qtd > 0) {
+           removidos += qtd;
+           if (temMsgCanonica) {
+             const texto = mensagemCuraStatus(ctx, ev, alvo);
+             if (texto && typeof window !== 'undefined' && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+               window.hud.enviarMensagemLog(` ${texto}`);
+             }
+           }
+         }
+       }
        return { ok: removidos > 0, removidos, tipos };
      });
 

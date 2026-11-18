@@ -931,6 +931,11 @@ class Personagem {
         } catch (_) {}
         if (!acertou) {
             window.hud?.enviarMensagemLog(`<b>${String(this.nome || '').toUpperCase()}</b> errou!`);
+            // Texto flutuante sobre o alvo da skill que errou (mesmo sistema dos
+            // numeros de dano/cura), para o erro ficar visivel no campo de batalha.
+            if (t) {
+                try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(t, 'Miss', '#FFFFFF'); } catch (_) {}
+            }
             if (typeof t.registrarErro === 'function') try { t.registrarErro(); } catch (_) {}
         }
 

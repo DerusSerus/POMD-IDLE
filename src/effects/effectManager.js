@@ -684,6 +684,10 @@ class EffectManager {
         if (!animIndex) return null;
         return {
             animIndex,
+            // Ajuste visual do projeto (2026-11-18): Swift_RSE e 16x16 no sheet
+            // canonico e ficava pequeno nos blocos de 24px. Sem campo Scale no
+            // dump, a escala e aplicada apenas neste sprite (Swift/Stored Power).
+            ...(animIndex === 'Swift_RSE' ? { scale: 3 } : {}),
             animType: (a && a.estatico) ? 'StaticAnim' : 'ParticleAnim',
             frameTime: (a && a.frameTime) || areaFx.frameTime || 2,
             alpha: (a && a.alpha != null) ? a.alpha : 255,
@@ -1110,6 +1114,46 @@ class EffectManager {
         return t;
     }
 
+    // Aromatherapy (312): referencia visual do dono (PMD RB). Tres sprites nacem
+    // no caster, sobem cerca de 20px e descem devagar ate tocar o caster de novo:
+    // Petal_Dance_Back + Petal_Dance_Front, com Petal_Dance_Flower_Pink no meio.
+    // O StreamEmitter canonico do PMDO so tem Petal_Dance_Front e nao reproduz
+    // esse arco, entao este e um caminho especifico da skill 312. O trajeto usa o
+    // arco parabolico do motor (altura = 4*hMax*t*(1-t), pico de hMax em t=0.5).
+    _dispararAromatherapyPetalas(srcPos, delayBase) {
+        if (!srcPos) return;
+        const picoAltura = 20;  // px acima do caster (LocHeight canonico)
+        const tempoArco = 44;   // ticks: sobe ~22 e desce ~22, ate tocar o caster
+        const x = srcPos.x, y = srcPos.y;
+        const dir = srcPos.dir != null ? srcPos.dir : 2;
+        // cycles altos o suficiente para nenhuma camada esgotar os frames antes
+        // do arco terminar; lifeTicks encerra as tres juntas logo apos o pouso.
+        const camadas = [
+            { animIndex: 'Petal_Dance_Back',        frameTime: 3, startFrame: 3, endFrame: 30, cycles: 1, layer: 1, offsetX: -4 },
+            { animIndex: 'Petal_Dance_Front',       frameTime: 3, startFrame: 3, endFrame: 30, cycles: 1, layer: 2, offsetX: 4 },
+            { animIndex: 'Petal_Dance_Flower_Pink', frameTime: 3, startFrame: 0, endFrame: 7,  cycles: 4, layer: 2, offsetX: 0 }
+        ];
+        for (const c of camadas) {
+            this._agendar(delayBase, () => this._dispararEmitter({
+                animIndex: c.animIndex,
+                animType: 'ParticleAnim',
+                animDir: 0,                   // pose frontal da queda das petalas
+                frameTime: c.frameTime,
+                startFrame: c.startFrame,
+                endFrame: c.endFrame,
+                alpha: 255,
+                layer: c.layer,
+                cycles: c.cycles,
+                locHeight: 0
+            }, { x: x + c.offsetX, y, dir }, {
+                move: { sx: x + c.offsetX, sy: y, tx: x, ty: y },
+                moveTicks: tempoArco,
+                arco: { hMax: picoAltura, ticks: tempoArco },
+                lifeTicks: tempoArco + 2
+            }));
+        }
+    }
+
     // Fase 3 canonica (ProjectileAction.RayCount + Boomerang):
     //   rays: 0=One, 1=Three, 2=FourCross, 3=Five, 4=Eight (direcoesDosRaios em attackArea.js).
     //   Cada raio nasce no caster e viaja a MESMA distancia do stream base, na sua direcao.
@@ -1156,6 +1200,11 @@ class EffectManager {
                     animIndex: emName,
                     animType: stream.animType || 'ParticleAnim',
                     frameTime: stream.frameTime || 2,
+                    // Campos canonicos do StreamEmitter preservados pelo exportador:
+                    // LocHeight (Aromatherapy=20, Scald=5) e a faixa de frames.
+                    locHeight: stream.locHeight || 0,
+                    startFrame: stream.startFrame != null ? stream.startFrame : -1,
+                    endFrame: stream.endFrame != null ? stream.endFrame : -1,
                     alpha: stream.alpha != null ? stream.alpha : 255,
                     layer: stream.layer || 2
                 }, {
@@ -1485,7 +1534,8 @@ class EffectManager {
             // Rajada isolada (strike de skill de projétil): toca só o stream e o
             // som do disparo, sem repetir PreActions/pose-FX/explosão a cada golpe.
             if (opcoes.somenteStream) {
-                if (skill.stream && !opcoes.pularStream) this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill);
+                if (Number(idSkill) === 312 && !opcoes.pularStream) this._dispararAromatherapyPetalas(srcPos, 0);
+                else if (skill.stream && !opcoes.pularStream) this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill);
                 if (skill.actionFx && skill.actionFx.sound) this._agendar(0, () => this._tocarSfx(skill.actionFx.sound));
                 return;
             }
@@ -1506,7 +1556,9 @@ class EffectManager {
             // espera fx.Delay DEPOIS de cada FX (yield), e o resto da ação só começa no
             // fim do OnIntro. Tudo abaixo é deslocado pelo total retornado.
             const introTicks = this._dispararPreActions(skill.preActions, positions, opcoes.pularPreActionsSound);
-            if (skill.sfx && !opcoes.pularSonsDeTiro) this._agendar(introTicks, () => this._tocarSfx(skill.sfx));
+            // sfx e actionFx.sound vem do mesmo ActionFX.Sound no exportador; tocar os
+            // dois duplica o audio. So usa o caminho do intro quando nao ha sound.
+            if (skill.sfx && !(skill.actionFx && skill.actionFx.sound) && !opcoes.pularSonsDeTiro) this._agendar(introTicks, () => this._tocarSfx(skill.sfx));
 
             // 1.5 ActionFX - FX da própria ação (Delay relativo AO FIM do OnIntro)
             if (skill.actionFx) {
@@ -1539,8 +1591,11 @@ class EffectManager {
                 }
             }
 
-            // 2. Stream (projétil/tiro) — começa ao fim do OnIntro
-            if (skill.stream && !opcoes.pularStream) this._agendar(introTicks, () => this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill));
+            // 2. Stream (projétil/tiro) — começa ao fim do OnIntro.
+            // Aromatherapy usa a queda tripla sobre o caster (referencia visual do
+            // dono), nao o stream generico de projectile do dump.
+            if (Number(idSkill) === 312 && !opcoes.pularStream) this._dispararAromatherapyPetalas(srcPos, introTicks);
+            else if (skill.stream && !opcoes.pularStream) this._agendar(introTicks, () => this._dispararStreamsCanonicos(skill, srcPos, dstPos, idSkill));
 
             // 2.5 AreaFX canônica da ação (HitboxAction.Emitter) - dados normalizados
             // de SKILLS_AREA_FX (tools/export_area_fx.js), que cobre TODAS as familias
@@ -1744,10 +1799,12 @@ class EffectManager {
                 : { x: 0, y: 0, dir: 2 };
             for (const em of (skill.hitFx.emitters || [])) {
                 if (!em || !em.animIndex) continue;
+                // Mesma escala visual da areaFX para as estrelas do Swift.
+                const emEfetivo = (em.animIndex === 'Swift_RSE') ? Object.assign({}, em, { scale: 3 }) : em;
                 for (const alvo of alvos) {
                     if (!alvo || alvo.estaMorrendo) continue;
                     const alvoPos = { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 12, dir: Number.isFinite(alvo.linha) ? alvo.linha : 2 };
-                    this._dispararListEmitters([em], { srcPos: atacantePos, dstPos: alvoPos }, lag, coneDirs);
+                    this._dispararListEmitters([emEfetivo], { srcPos: atacantePos, dstPos: alvoPos }, lag, coneDirs);
                 }
             }
             // [EXEMPLO] Poeira no chao para golpes que atingem o chao (SKILLS_HITBOX_FULL.hitTiles=true)

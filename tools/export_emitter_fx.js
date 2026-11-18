@@ -232,6 +232,10 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
             animIndex: anims[0] ? anims[0].animIndex : null,
             animType: anims[0] ? anims[0].animType : null,
             frameTime: anims[0] ? anims[0].frameTime : 2,
+            // StartFrame/EndFrame canonicos de StreamEmitter.Anims[].Anim
+            // (ex.: Aromatherapy usa 3..30). Sem isso a particle nasce no frame 0.
+            startFrame: anims[0] ? anims[0].startFrame : -1,
+            endFrame: anims[0] ? anims[0].endFrame : -1,
             alpha: anims[0] ? anims[0].alpha : 255,
             layer: streamEmitter.Layer ?? 2,
             locHeight: streamEmitter.LocHeight ?? 0,
@@ -440,7 +444,10 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
         } else if (te.includes('SingleEmitter')) {
             const a = tileEm.Anim;
             const idx = a && ((a.Anim && a.Anim.AnimIndex) || a.AnimIndex);
-            if (idx) tileFxPushRaw(a, idx, true, 2, tileEm.LocHeight ?? 0);
+            // UseDest e um campo do SingleEmitter (ex.: thunder.json:83 = false).
+            // O fixo em true fazia o TileFX cair no caster em vez do alvo.
+            const useDest = (a && a.UseDest !== undefined) ? !!a.UseDest : (tileEm.UseDest ?? false);
+            if (idx) tileFxPushRaw(a, idx, useDest, 2, tileEm.LocHeight ?? 0);
         }
     }
     // IntroFX da explosao (sequencia com delays, ex.: Draco Meteor meteoro caindo)
