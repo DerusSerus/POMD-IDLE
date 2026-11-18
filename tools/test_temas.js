@@ -36,7 +36,7 @@ const RAIZ = path.join(__dirname, "..");
 const PASTA_TEMAS = path.join(RAIZ, "assets", "tiles", "temas");
 const TILESET = path.join(RAIZ, "assets", "tiles", "tileset.png");
 // Fontes canônicas (Regra 4) — read-only estrito
-const PMDO = "C:\\Users\\Derus\\Documents\\Codex\\2026-10-09\\vam\\outputs\\PMD-Idle-Workspace\\PMDOSetup\\PMDO";
+const PMDO = "F:\\POMD IDLE\\third_party\\PMDOSetup\\PMDO";
 const AUTO = path.join(PMDO, "Data", "AutoTile");
 const TILEDIR = path.join(PMDO, "Content", "Tile");
 

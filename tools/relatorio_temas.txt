@@ -1,5 +1,5 @@
 RELATÓRIO DE GERAÇÃO DE TEMAS — gerar_temas.py
-fonte PMDO (read-only): C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO
+fonte PMDO (read-only): F:\POMD IDLE\third_party\PMDOSetup\PMDO
 geometria: 433x612 px, xBase=9 yBase=163 pitch=25 saltos 75/300
 
 pares wall+floor: 154 | gerados: 155 | pulados: 0

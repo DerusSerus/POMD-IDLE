@@ -9,15 +9,15 @@
 ## 1. Diretórios de Trabalho e Referência
 - **Projeto Ativo (Código executável)**: `F:\POMD IDLE\`
   - Qualquer edição, teste, script HTML ou JS do jogo deve ser feito exclusivamente nesta pasta.
-- **Referência Local do PMDO**: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\`
+- **Referência Local do PMDO**: `F:\POMD IDLE\third_party\PMDOSetup\PMDO\`
   - `Data/AI/`: Contém os JSONs de táticas e planos (`wander_dumb.json`, `wander_normal.json`, `wait_only.json`, etc.).
   - `Data/Monster/`: Estatísticas e dados de Pokémon.
   - `Data/Skill/`: Movimentos e golpes.
-- **Referência de Código C# / Dump**: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDODump-0.8.12\`
+- **Referência de Código C# / Dump**: `F:\POMD IDLE\third_party\PMDODump\`
   - `DataGenerator/Data/AIInfo.cs`: Lógica dos planos de IA.
 - **Referência GitHub do Projeto**: `https://github.com/audinowho/PMDO` e `https://github.com/Audino/RogueEssence`
-- **Contexto do Repositório PMDODump (índice rápido)**: `docs/PMDODump-context.md` (na raiz do projeto). Gerado automaticamente pelo git-context a partir do repositório `audinowho/PMDODump`. Serve como índice rápido de assinaturas e estrutura: DataGenerator em C# (`SkillsGen5Plus.cs`, `SkillInfo.cs`, `AIInfo.cs`, `ItemInfo.cs`, `ZoneInfo*.cs`), Scripts em Python, DataAsset, File Tree e camadas. **Não substitui o código bruto**: para fórmulas, fórmulas exatas e tratamento de estados, consulte o PMDODump-0.8.12. Se o repositório for atualizado, o arquivo pode ficar desatualizado e deve ser regenerado.
-- **Mapa Completo dos Dados PMDO**: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\pmdo-data-mapping\mapa-completo-dos-dados-pmdo.md`. Inventário estrutural de TODO o `Data` canônico (v0.8.12): 6024 arquivos / 102.7 MiB, função de cada subsistema (AI, AutoTile, Element, Intrinsic, Item, MapStatus, Monster, Rank, Script, Skill, Status, Terrain, Tile, Zone), anatomia de uma zona (`GenSteps` por andar, tema via `MapTextureStep` com par chão+parede, times inline via `SpecificTeamSpawner` e pool em `TeamSpawnZoneStep`, tabelas de itens em `ItemSpawnZoneStep`), formatos de arquivo e limitações declaradas. Use-o como guia antes de navegar nos JSONs/dumps brutos; os campos e valores exatos devem ser confirmados nos arquivos reais em `PMDOSetup\PMDO\Data`.
+- **Contexto do Repositório PMDODump (índice rápido)**: `docs/PMDODump-context.md` (na raiz do projeto). Gerado automaticamente pelo git-context a partir do repositório `audinowho/PMDODump`. Serve como índice rápido de assinaturas e estrutura: DataGenerator em C# (`SkillsGen5Plus.cs`, `SkillInfo.cs`, `AIInfo.cs`, `ItemInfo.cs`, `ZoneInfo*.cs`), Scripts em Python, DataAsset, File Tree e camadas. **Não substitui o código bruto**: para fórmulas, fórmulas exatas e tratamento de estados, consulte o third_party/PMDODump. Se o repositório for atualizado, o arquivo pode ficar desatualizado e deve ser regenerado.
+- **Mapa Completo dos Dados PMDO**: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\pmdo-data-mapping\mapa-completo-dos-dados-pmdo.md` (perdido no incidente de 2026-11-17; pendente de recuperacao ou recriacao). Inventário estrutural de TODO o `Data` canônico (v0.8.12): 6024 arquivos / 102.7 MiB, função de cada subsistema (AI, AutoTile, Element, Intrinsic, Item, MapStatus, Monster, Rank, Script, Skill, Status, Terrain, Tile, Zone), anatomia de uma zona (`GenSteps` por andar, tema via `MapTextureStep` com par chão+parede, times inline via `SpecificTeamSpawner` e pool em `TeamSpawnZoneStep`, tabelas de itens em `ItemSpawnZoneStep`), formatos de arquivo e limitações declaradas. Use-o como guia antes de navegar nos JSONs/dumps brutos; os campos e valores exatos devem ser confirmados nos arquivos reais em `F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data`.
 - **Mapeamento de Ações de Animação (GFXParams.xml)**: `docs/MAPA-ACOES-GFXPARAMS.md`. Índice completo (114 ações) do `Base/GFXParams.xml` do PMDO: a lista `<Action>` define o índice serializado como `ActionType` nos JSONs de skill (pose Attack=5, Strike=8 etc.), com flag Dash e cadeia de Fallbacks. Use-o ao interpretar a coluna "Pose" de relatórios de auditoria de VFX e ao mapear poses do sprite no motor.
 - **Relatório de Arquétipos de Animação (skills)**: `docs/RELATORIO-ARQUETIPOS-ANIMACAO-2026-11-13.md`. Explica cada arquétipo (MELEE=AttackAction, DASH=DashAction, PROJETIL=ProjectileAction, AREA=AreaAction, CEU_OU_ARREMESSO=ThrowAction, ONDA=WaveMotionAction, OFFSET=OffsetAction, SELF=SelfAction) — mecânica canônica, hitbox e campos — e lista as 643 skills classificadas com ID | Nome | Range | Pose | Features | Veredito, para revisão do dono do jogo. Use junto com `RELATORIO-SKILL-VFX-2026-11-13.md`.
 
@@ -32,7 +32,7 @@
 **Sempre que uma nova funcionalidade, mecânica, cálculo ou inteligência for implementada:**
 
 - **Consulta Prévia Canônica** (Passo Obrigatório):
-  - É **obrigatório** localizar e ler o script original correspondente em C# (`PMDODump-0.8.12/` ou RogueEssence) ou Lua antes de propor qualquer código em JavaScript.
+  - É **obrigatório** localizar e ler o script original correspondente em C# (`third_party/PMDODump/` ou RogueEssence) ou Lua antes de propor qualquer código em JavaScript.
   - Proibido inventar lógicas ou fórmulas do zero sem antes conferir como o RogueEssence / PMDO original implementou.
 
 - **Transpilação para JavaScript**:

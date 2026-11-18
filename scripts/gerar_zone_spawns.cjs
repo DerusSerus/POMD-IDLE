@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PMDO = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data';
+const PMDO = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data';
 const SAIDA = 'F:/POMD IDLE/data/zone_spawns.json';
 const ANIM_LOADER = 'F:/POMD IDLE/src/data/AnimDataLoader.js';
 

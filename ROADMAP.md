@@ -9,7 +9,7 @@
 > **Fontes consultadas nesta análise:**
 > - GitHub do motor: [RogueCollab/RogueEssence](https://github.com/RogueCollab/RogueEssence) (pastas `Dungeon/`, `Data/`, `LevelGen/`, `Characters/`, `Turns/`, `Tiles/`, `Spawning/`)
 > - GitHub do jogo: [audinowho/PMDO](https://github.com/audinowho/PMDO)
-> - Datasets locais canônicos: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\Data\` (confirmação de `AI/`, `Item/`, `Tile/`, `Status/`, `MapStatus/`, `Monster/`, `Skill/`, `Zone/`, `GrowthGroup/`, `Intrinsic/`, `Emote/`, `Terrain/`, `Rescue/`)
+> - Datasets locais canônicos: `F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data\` (confirmação de `AI/`, `Item/`, `Tile/`, `Status/`, `MapStatus/`, `Monster/`, `Skill/`, `Zone/`, `GrowthGroup/`, `Intrinsic/`, `Emote/`, `Terrain/`, `Rescue/`)
 > - Código-fonte local do jogo: `F:\POMD IDLE\src\`
 
 ---

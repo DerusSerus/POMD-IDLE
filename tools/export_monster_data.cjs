@@ -1,7 +1,7 @@
 // Re-gera data/monster_gen1_auto.json (1 entrada por espécie — form principal)
 // Inclui expTable (não estava antes) para o motor de stats próximo.
 const fs = require('fs');
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Monster';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Monster';
 const DEST = __dirname + '/../data/monster_gen1_auto.json';
 const out = {};
 

@@ -33,7 +33,7 @@ def get_workspace_root():
     candidates = [
         curr.parent,
         curr,
-        curr.parent / "outputs" / "PMD-Idle-Workspace" / "PMDOSetup" / "PMD-Idle-Prototype",
+        curr.parent / "third_party" / "PMDOSetup" / "PMD-Idle-Prototype",
         curr.parent / "outputs" / "meu-jogo-pokemon-base"
     ]
     for c in candidates:
@@ -43,7 +43,7 @@ def get_workspace_root():
 
 def load_pmdo_monster_database():
     curr = Path(__file__).resolve().parent
-    monster_dir = curr.parent / "outputs" / "PMD-Idle-Workspace" / "PMDOSetup" / "PMDO" / "Data" / "Monster"
+    monster_dir = curr.parent / "third_party" / "PMDOSetup" / "PMDO" / "Data" / "Monster"
     database = {} # key: lower_name ou str(dex_id), value: (OfficialName, dex_id_4digits)
     if not monster_dir.exists():
         return database

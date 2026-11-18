@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill';
+const ROOT = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Skill';
 const OUT = path.join(__dirname, '..', 'data', 'skills_dash_data.js');
 
 const dados = {};

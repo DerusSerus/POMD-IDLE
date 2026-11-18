@@ -21,8 +21,8 @@
 ## 2) Princípios e referências canônicas (obrigatório antes de codar cada fase)
 
 Consultar **antes de implementar** cada mecânica (regras do projeto):
-- **Código/dados canônicos PMDO**: `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\Data\AI\`, `...\Data\Skill\`, `...\Data\Monster\`, `...\Data\Status\` (e `...\PMDO\Data` conforme mapa). 
-- **Dump/C# (fórmulas e lógica exata)**: `...\PMDODump-0.8.12\` (ex.: `DataGenerator/Data/AIInfo.cs`, dados/geração de skills/monstros/zonas) e, quando aplicável, `RogueEssence` (AI/planos, `GameAction`, ranges/alvos).
+- **Código/dados canônicos PMDO**: `F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data\AI\`, `...\Data\Skill\`, `...\Data\Monster\`, `...\Data\Status\` (e `...\PMDO\Data` conforme mapa). 
+- **Dump/C# (fórmulas e lógica exata)**: `third_party\PMDODump\` (ex.: `DataGenerator/Data/AIInfo.cs`, dados/geração de skills/monstros/zonas) e, quando aplicável, `RogueEssence` (AI/planos, `GameAction`, ranges/alvos).
 - **Guias locais**: `docs/PMDODump-context.md` como índice rápido (validar existência/atualização; se ausente/desatualizado, usar dump bruto), `...\pmdo-data-mapping\mapa-completo-dos-dados-pmdo.md` para estrutura de Data, `docs/MAPA-ACOES-GFXPARAMS.md` e `docs/RELATORIO-ARQUETIPOS-ANIMACAO-2026-11-13.md` para pose/hitbox de skills.
 - **Diretriz**: transpor lógica/fórmulas/campos para o JS do projeto mantendo semântica compatível; só simplificar com critério explícito e documentado quando o motor atual não suportar (ex.: pipeline completo `GameAction`/IQ).
 
@@ -111,4 +111,4 @@ Consultar **antes de implementar** cada mecânica (regras do projeto):
 - **Execução/combate:** `src/turns/turnos.js`, `src/combat/SkillLogic.js`, `src/combat/attackArea.js`.
 - **Status/efeitos:** `src/combat/statusEngine.js`, `src/combat/skillEffects.js`, `src/combat/statStages.js`, `data/skills_effects*`.
 - **IA:** `src/entities/pokemonai.js`, (novo `src/entities/enemyCombatAI.js` ou similar), `src/turns/turnos.js`.
-- **Referência obrigatória (consulta):** `PMDOSetup/PMDO/Data/{AI,Skill,Monster,Status}`, `PMDODump-0.8.12`/RogueEssence, `mapa-completo-dos-dados-pmdo.md`, docs de ações/VFX.
+- **Referência obrigatória (consulta):** `third_party/PMDOSetup/PMDO/Data/{AI,Skill,Monster,Status}`, `third_party/PMDODump`/RogueEssence, `mapa-completo-dos-dados-pmdo.md`, docs de ações/VFX.

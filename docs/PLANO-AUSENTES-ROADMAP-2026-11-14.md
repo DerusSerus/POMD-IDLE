@@ -1,6 +1,6 @@
 ﻿# Plano de implementação dos termos PMDO faltantes — v2 (2026-11-14)
 
-Fonte: dump canônico `0.8.12`, `PMDOSetup/PMDO/Data/Skill/*.json`, 883 skills.
+Fonte: dump canônico `0.8.12`, `third_party/PMDOSetup/PMDO/Data/Skill/*.json`, 883 skills.
 
 Contagem: "**#skills afetadas**" = quantas skills do dump usam aquela classe (não as ocorrências brutas).
 

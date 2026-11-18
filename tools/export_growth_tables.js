@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/GrowthGroup';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/GrowthGroup';
 const DEST = path.join(__dirname, '..', 'data', 'growth_tables_data.js');
 
 const tableMap = {};

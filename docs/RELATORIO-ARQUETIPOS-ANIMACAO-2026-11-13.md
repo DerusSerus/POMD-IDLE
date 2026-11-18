@@ -884,7 +884,7 @@ Este documento lista TODAS as skills de cada tag, com ID/Nome/Range/Pose/Feature
 
 ## Fontes
 
-- `data/auditoria_fx.json` (643 skills; fonte `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\Data\Skill`)
+- `data/auditoria_fx.json` (643 skills; fonte `F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data\Skill`)
 - `tools/export_auditoria_fx.cjs` (gerador; `classificarAcao` l.69-82)
 - `RogueEssence/Dungeon/Characters/CharAction.cs` (master, RogueCollab/RogueEssence; classes: CombatAction l.118, SelfAction l.333, AttackAction l.388, AreaAction l.563, OffsetAction l.708, LinearAction l.891, ProjectileAction l.947, WaveMotionAction l.1179, ThrowAction l.1269, DashAction l.1501; CharAnimFrameType l.254, CharAnimProcess l.286)
 - `docs/RELATORIO-SKILL-VFX-2026-11-13.md` (auditoria-mãe)

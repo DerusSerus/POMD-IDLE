@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROM = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill';
+const ROM = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Skill';
 const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
 const stats = rd('data/skill_stats_auto.json');
 const fx = rd('data/skills_emitter_fx.json');

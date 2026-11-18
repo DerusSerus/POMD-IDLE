@@ -5,7 +5,7 @@
 // Uso: node tools/export_auditoria_fx.cjs
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const DIR_PMDO = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill';
+const DIR_PMDO = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Skill';
 const PARTICLE_DIR = path.join(ROOT, 'assets/particle');
 const BEAMS_FILE = path.join(ROOT, 'data/beams.json');
 const MANIFEST_FILE = path.join(ROOT, 'assets/particle/particles-manifest.js');

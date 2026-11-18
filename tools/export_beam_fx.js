@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Content/Beam';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Content/Beam';
 const DST_JSON = path.join(__dirname, '..', 'data', 'beams.json');
 const DST_JS = path.join(__dirname, '..', 'data', 'beams_data.js');
 const DST_PNG = path.join(__dirname, '..', 'assets', 'particle');

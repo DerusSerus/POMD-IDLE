@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-17) - Migracao dos caminhos canonicos para third_party
+- Todos os caminhos `C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO` passam a apontar para `F:\POMD IDLE\third_party\PMDOSetup\PMDO`
+- O dump `PMDODump-0.8.12` passa a apontar para `F:\POMD IDLE\third_party\PMDODump` em regras, docs e tools
+- 39 arquivos atualizados com 64 substituicoes em tres passadas: 31 arquivos por prefixo absoluto, 7 para restos relativos e legados, e 7 para mencoes textuais (alguns arquivos receberam mais de uma passada)
+- `tools/import_spritecollab.py` passa a resolver o banco de monstros em `third_party/PMDOSetup/PMDO/Data/Monster` e o candidato legado do prototipo em `third_party`
+- `docs/MAPA-DE-REFERENCIAS.md` agora aponta para `third_party/PMDODump` e `third_party/PMDOSetup/PMDO`, e a coluna do prototipo usa `data/pokemon/` do projeto atual
+- Referencias perdidas no incidente de 2026-11-17 mantidas como pendencia, por decisao do dono do projeto: `Referencia Imagem POMD` (12 PNGs e `Diagrama Do PMDO.md`), `mapa-completo-dos-dados-pmdo.md` e `third_party/_Item_Icon_alias.json`
+- `scripts/verificar-apagar.ps1` mantem `C:\Users\Derus\Documents\Codex` na lista de alvos proibidos de forma intencional (nao e caminho de dados)
+- Validacao: `tools/export_skill_effects.js` leu a fonte migrada e regenerou `data/skill_effects.json` sem diff; `node --check` nos 21 JS/CJS alterados e `ast.parse` nos dois Python alterados passaram
+
 ### Adicionado (2026-11-17) - Onda 11: ExplorerImmune, ThrowBack, WeatherHP, HPTo1 e WatchOrStrike
 - ExplorerImmuneEvent (PMDC DamageModBattleEvent): handler em beforeHits marca o alvo da equipe do jogador (lider/parceiro/aliados) como imune; entidades.js consome a marca e zera o dano do golpe, sem cancelar os demais eventos do hit
 - skillEffects.ohko: equipe do jogador nunca recebe ohko (ExplorerImmuneEvent) e continua imune por tipo (pedra/metal/fantasma)

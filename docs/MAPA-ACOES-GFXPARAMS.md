@@ -1,7 +1,7 @@
 # Mapeamento de Ações de Animação (GFXParams.xml) — PMDO canônico
 
 Gerado em 2026-11-13. Fonte canônica: `Base/GFXParams.xml` do PMDO instalado
-(`C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\Base\GFXParams.xml`),
+(`F:\POMD IDLE\third_party\PMDOSetup\PMDO\Base\GFXParams.xml`),
 carregado em ordem pelo `GraphicsManager.InitData` (RogueEssence, `Content/GraphicsManager.cs`),
 que monta `List<CharFrameType> Actions` e os índices fixos:
 `IdleAction=1`, `WalkAction=2`, `SleepAction=3`, `HurtAction=4`, `ChargeAction=6`.

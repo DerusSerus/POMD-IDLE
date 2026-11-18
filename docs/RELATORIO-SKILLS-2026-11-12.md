@@ -1,5 +1,5 @@
 # RelatÃ³rio de Auditoria â€” Sistema de Skills (POMD IDLE)
-**Data:** 2026-11-12 Â· **Escopo:** do inÃ­cio ao fim (dados â†’ memÃ³ria â†’ motor â†’ encaixe â†’ VFX â†’ status) Â· **MÃ©todo:** leitura do cÃ³digo-fonte, dos dados locais e da referÃªncia canÃ´nica do PMDO (C#/dados `PMDOSetup\PMDO\Data` + `PMDODump-0.8.12`).
+**Data:** 2026-11-12 Â· **Escopo:** do inÃ­cio ao fim (dados â†’ memÃ³ria â†’ motor â†’ encaixe â†’ VFX â†’ status) Â· **MÃ©todo:** leitura do cÃ³digo-fonte, dos dados locais e da referÃªncia canÃ´nica do PMDO (C#/dados `third_party\PMDOSetup\PMDO\Data` + `third_party/PMDODump`).
 **Natureza deste documento:** diagnÃ³stico apenas â€” nenhuma alteraÃ§Ã£o foi feita no cÃ³digo.
 > **Nota (2026-11-12):** o arquivo `src/combat/hitbox.js` auditado abaixo foi **renomeado para `src/combat/attackArea.js`** (bloqueio ERR_BLOCKED_BY_CLIENT de extensões anti-anúncio que barram URLs com "hitbox"); o global segue `window.hitboxEngine` e a classe `HitboxEngine`.
 
@@ -68,7 +68,7 @@
 
 ## 3. Como o PMDO faz (referÃªncia canÃ´nica)
 
-Fonte: `PMDOSetup\PMDO\Data\Skill\*.json`, `Data\Status\*.json` e o modelo `BattleData` do RogueEssence (eventos com prioridade; `HitboxAction` escolhe Ã¡rea e alinhamento de alvos via `TargetAlignments`: Self=1, Friend=2, Foe=4).
+Fonte: `third_party\PMDOSetup\PMDO\Data\Skill\*.json`, `Data\Status\*.json` e o modelo `BattleData` do RogueEssence (eventos com prioridade; `HitboxAction` escolhe Ã¡rea e alinhamento de alvos via `TargetAlignments`: Self=1, Friend=2, Foe=4).
 
 **Ordem do pipeline PMDO:**
 `BeforeTryActions â†’ BeforeActions â†’ OnActions â†’ HitboxAction (CircleSweep/Arc/Squareâ€¦) â†’ BeforeHits â†’ dano (DamageFormulaEvent, prio âˆ’1) â†’ OnHits (StatusBattleEvent, prio 0) â†’ AfterActions`. Checagens de status moram em **`BeforeStatusAdds`** do `StatusData`: `SameStatusCheck` (jÃ¡ tem), `OKStatusCheck` (jÃ¡ tem major), `TypeCheck` (imunidade por tipo), `PreventStatusCheck`. Ãcone = campo **`Emoticon`** do `StatusData` (ex.: `burn â†’ Burn`, `mod_attack â†’ Arrow_Up_Red`).
@@ -138,7 +138,7 @@ Desdobramentos diretos dos seus exemplos:
 - **D4.** `skill_statuses.json` cobre sÃ³ 65/643 e sÃ³ os 6 básicos por construÃ§Ã£o (`tools/export_skill_statuses.js`); status especiais/dreno/conf/hazard ficam fora. Falta tambÃ©m o filtro direto de `EffectChance` (foi inline no logger? confirmar variante) â€” os mapeamentos existem (Ember 25% etc.).
 - **D5.** 38 sons `_UNK*` em stats e 36 nos FX nÃ£o resolvem para SFX reais.
 - **D6.** `skill_learnsets.json` tem entradas duplicadas de nÃ­vel+id? (o agente disse 0 duplicatas â€” âœ… ok, sÃ³ de passagem).
-- **D7.** `skills_emitter_fx.json` Ã© gerado a partir de uma fonte **fora do repo** (`C:\â€¦\PMDOSetup\PMDO\Data\Skill\*.json`); se essa Ã¡rvore sumir/alterar, o `export_emitter_fx.js` regenera diferente. O repo nÃ£o guarda a fonte dos FX.
+- **D7.** `skills_emitter_fx.json` Ã© gerado a partir de uma fonte **fora do controle de versao** (`F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data\Skill\*.json`); se essa Ã¡rvore sumir/alterar, o `export_emitter_fx.js` regenera diferente. O repo nÃ£o guarda a fonte dos FX.
 
 ---
 
@@ -185,8 +185,8 @@ E **Growth (74)** em contraste com o PMDO: o jogo mostra a animaÃ§Ã£o (animF
 - [x] `src/entities/entidades.js` (hitFrame/`_aplicarDanoPendente`, `registrarMovimento`)
 - [x] `src/entities/player.js`, `src/turns/turnos.js`, `src/input/controles.js`, `src/ui/menuHabilidades.js`, `src/effects/effectManager.js`, `src/data/*` (amostrados)
 - [x] `data/skill_stats_auto.json`, `skill_statuses.json`, `skills_fx.json`, `skills_emitter_fx.json`, `skill_learnsets.json` (schema + exemplos reais)
-- [x] `PMDOSetup\PMDO\Data\Skill|Status/*.json` (leech_seed, growth, poison_powder e os Status para o modelo canÃ´nico)
-- [x] `PMDODump-0.8.12` (estrutura; dump do motor em si estÃ¡ sem submÃ³dulos â€” a canÃ´nicidade veio dos JSONs + cÃ³digo GitHub do RogueEssence/PMDC)
+- [x] `third_party\PMDOSetup\PMDO\Data\Skill|Status/*.json` (leech_seed, growth, poison_powder e os Status para o modelo canÃ´nico)
+- [x] `third_party/PMDODump` (estrutura; dump do motor em si estÃ¡ sem submÃ³dulos â€” a canÃ´nicidade veio dos JSONs + cÃ³digo GitHub do RogueEssence/PMDC)
 - [ ] Teste no navegador **nÃ£o foi executado** (auditoria estÃ¡tica apenas)
 - [ ] `regen.js`, `hitbox.js` Dash/Offset contra dump â€” revisÃ£o fina pendente
 

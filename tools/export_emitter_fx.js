@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Skill';
 const DEST = path.join(__dirname, '..', 'data', 'skills_emitter_fx.json');
 const DEST_STATS_JSON = path.join(__dirname, '..', 'data', 'skill_stats_auto.json');
 const DEST_STATS_JS = path.join(__dirname, '..', 'data', 'skill_stats_auto_data.js');

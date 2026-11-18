@@ -1,7 +1,7 @@
 // Gera src/data/itensPmdo.js a partir do dataset LOCAL do PMDO 0.8.12.
 // Uso: node tools/gerarItensPmdo.js
 //
-// Fonte: PMDOSetup/PMDO/Data/Item/*.json (somente itens Released)
+// Fonte: third_party/PMDOSetup/PMDO/Data/Item/*.json (somente itens Released)
 // Saída: window.ITENS_PMDO = { "<id>": { sprite, nomePt, nomeEn, descPt, descEn } }
 //   - nomePt/descPt: LocalTexts.pt do dataset quando existe ("" se não), com merge de
 //     tools/traducoes_itens_pt.json (traduções/overrides PT do projeto) por cima.
@@ -33,7 +33,7 @@ const EXTRA_ITENS = [
 const fs = require('fs');
 const path = require('path');
 
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Item';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Item';
 const DEST = path.join(__dirname, '..', 'src', 'data', 'itensPmdo.js');
 const TRAD_PT = path.join(__dirname, 'traducoes_itens_pt.json');
 
@@ -81,7 +81,7 @@ for (const { id, reg } of EXTRA_ITENS) {
 
 const cabecalho = `// --- TABELA DE ITENS DO PMDO (GERADA) ---
 // GERADO AUTOMATICAMENTE por tools/gerarItensPmdo.js — NÃO EDITE À MÃO.
-// Fonte: PMDO 0.8.12 (PMDOSetup/PMDO/Data/Item/*.json), apenas itens Released.
+// Fonte: PMDO 0.8.12 (third_party/PMDOSetup/PMDO/Data/Item/*.json), apenas itens Released.
 //   nomePt/descPt = LocalTexts.pt do dataset, mesclado com tools/traducoes_itens_pt.json (vazio se não houver);
 //   nomeEn/descEn = DefaultText (inglês canônico).
 //   sprite = campo Sprite do dataset (PNG 16x16 em assets/itens/<sprite>.png).

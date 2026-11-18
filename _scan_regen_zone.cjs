@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const dir = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Zone';
+const dir = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Zone';
 const hits = {};
 for (const f of fs.readdirSync(dir)) {
     if (!f.endsWith('.json')) continue;

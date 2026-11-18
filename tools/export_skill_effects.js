@@ -43,7 +43,7 @@ const path = require('path');
 // O caminho absoluto antigo fica como fallback para maquinas que ainda usam o workspace original.
 const SRC_CANDIDATOS = [
     path.join(__dirname, '..', 'third_party', 'PMDOSetup', 'PMDO', 'Data', 'Skill'),
-    'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Data/Skill'
+    'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Skill'
 ];
 const SRC = SRC_CANDIDATOS.find(p => fs.existsSync(p));
 if (!SRC) {

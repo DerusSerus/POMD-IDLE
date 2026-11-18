@@ -3,7 +3,7 @@
 // Uso: node tools/extrair_stage_icons.js
 const fs = require('fs');
 const path = require('path');
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Content/Icon';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Content/Icon';
 const DEST = path.join(__dirname, '..', 'assets', 'statusico');
 fs.mkdirSync(DEST, { recursive: true });
 

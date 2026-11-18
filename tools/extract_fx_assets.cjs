@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Content';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Content';
 const ROOT = path.join(__dirname, '..');
 const DST_SFX = path.join(ROOT, 'assets', 'sound', 'Battle');
 const DST_FX = path.join(ROOT, 'assets', 'particle');

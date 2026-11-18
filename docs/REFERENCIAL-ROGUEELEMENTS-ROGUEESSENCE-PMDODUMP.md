@@ -199,7 +199,7 @@
 - **IA:** parâmetros/dumps de comportamento/táticas (complementar ao `Data/AI` de RogueEssence e aos planos em `PMDC/Dungeon/AI`).
 - **Localização:** strings e tabelas de tradução.
 
-> **Nota local do projeto:** o repositório POMD IDLE referencia um dump local (`PMDODump-0.8.12`) e, nas regras, um índice rápido `docs/PMDODump-context.md` (se ausente/desatualizado, consultar o dump/código bruto). Para fórmulas e semântica exata de implementação, priorizar o código/dados canônicos brutos.
+> **Nota local do projeto:** o repositório POMD IDLE referencia um dump local (`third_party/PMDODump`) e, nas regras, um índice rápido `docs/PMDODump-context.md` (se ausente/desatualizado, consultar o dump/código bruto). Para fórmulas e semântica exata de implementação, priorizar o código/dados canônicos brutos.
 
 ## 8) Como usar este referencial no POMD IDLE
 - **IA inimiga (skills/alvo/posicionamento):** consultar `RogueEssence/Data/AI`, `PMDC/Dungeon/AI/*` (planos canônicos), `Dungeon/Characters/{CharAction,Skill}`, `Dungeon/GameEffects/*` e dados/táticas em `PMDODump`/`DumpAsset/Data/AI`.

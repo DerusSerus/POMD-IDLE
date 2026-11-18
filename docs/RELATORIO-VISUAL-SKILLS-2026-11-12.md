@@ -1,6 +1,6 @@
 # Auditoria Visual — Skills POMD Idle vs PMDO (2026-11-12)
 
-Comparação camada-a-camada entre o dump do PMDO (`PMDOSetup\PMDO\Data\Skill\*.json`) e o que nosso motor consegue disparar hoje (`data/skills_emitter_fx.json` + `data/beams.json` + `data/skill_area_fx.json`).
+Comparação camada-a-camada entre o dump do PMDO (`third_party\PMDOSetup\PMDO\Data\Skill\*.json`) e o que nosso motor consegue disparar hoje (`data/skills_emitter_fx.json` + `data/beams.json` + `data/skill_area_fx.json`).
 
 ## Resumo
 

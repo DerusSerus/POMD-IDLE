@@ -14,7 +14,7 @@ Este documento centraliza as referências locais e links oficiais do projeto no 
 
 ## 2. Pasta Local de Inteligência Artificial (`Data/AI/`)
 **Caminho Absoluto Local**:
-`C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO\Data\AI\`
+`F:\POMD IDLE\third_party\PMDOSetup\PMDO\Data\AI\`
 
 ### Principais Arquivos de Táticas:
 | Tática | Arquivo JSON | Estágios / Planos Contidos | Comportamento Canônico |

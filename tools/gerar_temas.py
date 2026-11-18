@@ -85,7 +85,7 @@ import os
 import sys
 
 # -----------------------------------------------------------------------------paths
-PMDO = r"C:\Users\Derus\Documents\Codex\2026-10-09\vam\outputs\PMD-Idle-Workspace\PMDOSetup\PMDO"
+PMDO = r"F:\POMD IDLE\third_party\PMDOSetup\PMDO"
 AUTO = os.path.join(PMDO, "Data", "AutoTile")
 TILEDIR = os.path.join(PMDO, "Content", "Tile")
 PROJ = r"F:\POMD IDLE"

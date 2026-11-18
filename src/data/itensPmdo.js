@@ -1,6 +1,6 @@
 // --- TABELA DE ITENS DO PMDO (GERADA) ---
 // GERADO AUTOMATICAMENTE por tools/gerarItensPmdo.js — NÃO EDITE À MÃO.
-// Fonte: PMDO 0.8.12 (PMDOSetup/PMDO/Data/Item/*.json), apenas itens Released.
+// Fonte: PMDO 0.8.12 (third_party/PMDOSetup/PMDO/Data/Item/*.json), apenas itens Released.
 // nomePt/descPt = LocalTexts.pt do dataset, mesclado com tools/traducoes_itens_pt.json (vazio se não houver);
 // nomeEn/descEn = DefaultText (inglês canônico).
 // sprite = campo Sprite do dataset (PNG 16x16 em assets/itens/<sprite>.png).

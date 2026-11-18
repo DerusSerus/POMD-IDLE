@@ -2,7 +2,7 @@
 // Estrutura: Int64 pngLen | bytes PNG | Int32 tileW | Int32 tileH | Int32 dirs | Int32 totalFrames
 const fs = require('fs');
 const path = require('path');
-const SRC = 'C:/Users/Derus/Documents/Codex/2026-10-09/vam/outputs/PMD-Idle-Workspace/PMDOSetup/PMDO/Content/Icon';
+const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Content/Icon';
 const DEST = path.join(__dirname, '..', 'assets', 'statusico');
 fs.mkdirSync(DEST, { recursive: true });
 
