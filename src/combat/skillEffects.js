@@ -16,22 +16,29 @@ class SkillEffectsEngine {
  return alvo.vidaMaximaBase || alvo.hpMaximo || 45;
  }
 
+ // Fonte de verdade do HP no motor: `hpAtual` (Personagem._hpAtualDe / receberDano
+ // / curar). `heroiHP` e `hp` sao espelhos usados pelo HUD e por efeitos antigos:
+ // sem sincronizar os tres, o HPTo1 mudava so o espelho e o dano real nao seguia.
  _hpAtualDe(alvo) {
- const lider = (typeof window !== 'undefined') && (window.player || window.player);
- if (lider && alvo === lider && typeof window.heroiHP === 'number') return Math.max(0, Number(window.heroiHP) || 0);
- return Math.max(0, Number(alvo && alvo.hp) || 0);
+ if (!alvo) return 0;
+ if (typeof alvo._hpAtualDe === 'function') {
+  try { return Math.max(0, Number(alvo._hpAtualDe(alvo)) || 0); } catch (_) {}
+ }
+ if (typeof alvo.hpAtual === 'number') return Math.max(0, Number(alvo.hpAtual) || 0);
+ if (typeof window !== 'undefined' && alvo === window.player && typeof window.heroiHP === 'number') return Math.max(0, Number(window.heroiHP) || 0);
+ return Math.max(0, Number(alvo.hp) || 0);
  }
 
  _setHP(alvo, valor) {
- const lider = (typeof window !== 'undefined') && (window.player || window.player);
+ if (!alvo) return;
  const maxHP = this._maxHPDe(alvo);
- const v = Math.max(0, Math.min(maxHP, Number(valor) || 0));
- if (lider && alvo === lider && typeof window.heroiHP === 'number') {
- window.heroiHP = v;
- if (window.hud && typeof window.hud.atualizarHPDisplay === 'function') window.hud.atualizarHPDisplay();
- return;
+ const v = Math.max(0, Math.min(maxHP, Math.trunc(Number(valor) || 0)));
+ if (typeof alvo._setHP === 'function') {
+  try { alvo._setHP(alvo, v); return; } catch (_) {}
  }
- if (alvo) alvo.hp = v;
+ if (typeof window !== 'undefined' && alvo === window.player) window.heroiHP = v;
+ alvo.hpAtual = v;
+ alvo.hp = v;
  }
 
  _direcaoRadial(origem, alvo) {
@@ -162,9 +169,7 @@ class SkillEffectsEngine {
   // CutHPDamageEvent canônico (HP.HP.ContinuousDrainDamageEvent):
   // dano fixo = max(1, floor(target.HP * (HPFraction - 1) / HPFraction))
   const frac = Number(efeito.fraction) || 2;
-  const hpAtual = (dono === atacante && typeof window !== 'undefined' && typeof window.heroiHP === 'number')
-  ? Number(window.heroiHP) || 0
-  : Number(dono.hp) || 0;
+  const hpAtual = this._hpAtualDe(dono);
   const dano = Math.max(1, Math.floor(hpAtual * (frac - 1) / frac));
   if (typeof dono.receberDano === 'function') dono.receberDano(dano);
   break;

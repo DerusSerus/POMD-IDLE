@@ -188,11 +188,12 @@ class Personagem {
     _setHP(ent, valor) {
         if (!ent) return;
         const v = Math.max(0, Math.min(this.obterVidaMaxima(), Math.trunc(Number(valor) || 0)));
+        // hpAtual e a fonte de verdade; heroiHP (HUD) e hp (codigo legado de
+        // statusEngine/skillEffects) ficam sempre espelhados no mesmo valor.
+        ent.hpAtual = v;
+        ent.hp = v;
         if (typeof window !== 'undefined' && ent === window.player) {
             window.heroiHP = v;
-            ent.hpAtual = v;
-        } else {
-            ent.hpAtual = v;
         }
         if (typeof window !== 'undefined' && window.hud && typeof window.hud.atualizarHPDisplay === 'function') {
             try { window.hud.atualizarHPDisplay(); } catch (_) {}
@@ -769,6 +770,10 @@ class Personagem {
                         : Number(pend.dano) || 0,
                     strike: s,
                     delay,
+                    // ExplosionData.ExplodeFX.Delay (ex.: Healing Wish = 24): a
+                    // explosao (projetil caindo) comeca no instante do hitbox e o
+                    // hit real dos OnHits so acontece quando ela pousa.
+                    delayExplosao: Math.max(0, Number(pend.delayExplosao) || 0),
                     dinamico: false
                 });
             }
@@ -804,6 +809,24 @@ class Personagem {
         if (pend._ticksDecorridos < Number(item.delay)) {
             return; // ainda n??o chegou a hora deste alvo
         }
+        // ExplodeFX canonico: a explosao (projetil caindo) comeca agora; os
+        // OnHits/HitFX so valem quando ela pousa (ExplodeFX.Delay ticks depois).
+        if (Number(item.delayExplosao) > 0) {
+            if (!item._explosaoDisparada) {
+                item._explosaoDisparada = true;
+                item._esperaEfeitos = Number(item.delayExplosao);
+                try {
+                    if (window.effectManager && typeof window.effectManager.playSkillExplosao === 'function') {
+                        window.effectManager.playSkillExplosao(Number(pend.idSkill), item.alvo, this);
+                    }
+                } catch (_) {}
+                return;
+            }
+            if (Number(item._esperaEfeitos) > 0) {
+                item._esperaEfeitos = Number(item._esperaEfeitos) - 1;
+                return;
+            }
+        }
         this._resolverDanoDoStrike(pend);
     }
 
@@ -835,7 +858,10 @@ class Personagem {
                 catch (_) {}
             }
             if (typeof window.effectManager.playSkillHitFx === 'function') {
-                try { window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this); }
+                // Quando a fila ja esperou o pouso da explosao (ExplodeFX.Delay),
+                // o HitFX cai junto com o efeito — sem somar o LagBehindTime de novo.
+                const hitFxOpcoes = (item && item._explosaoDisparada) ? { semLag: true } : undefined;
+                try { window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this, hitFxOpcoes); }
                 catch (_) {}
             }
         }
@@ -975,6 +1001,7 @@ class Personagem {
         if (t && Number.isFinite(Number(idPendenteSkill)) && window.effectManager
             && tipoHitboxPendente !== 'ThrowAction'
             && Number(item && item.strike || 1) === 1
+            && !(item && item._explosaoDisparada)
             && typeof window.effectManager.playSkillExplosao === 'function') {
             try { window.effectManager.playSkillExplosao(Number(idPendenteSkill), t, this); } catch (_) {}
         }

@@ -19,6 +19,49 @@
  return Math.max(linger, lagBehind);
  }
 
+ // Tempo canonico do impacto (RogueEssence Character.PerformBattleAction):
+ //   OnIntro (PreActions) -> ActionPassed da pose -> ReleaseHitboxes (LagBehindTime)
+ //   -> expansao por Speed (tiles/s) -> ExplodeFX.Delay (pouso da explosao).
+ // Devolve os ticks relativos ao INICIO da acao. No motor a pose comeca no mesmo
+ // instante da chamada, entao a fila de strikes (que so anda apos ActionPassed)
+ // precisa somar o OnIntro (introTicks) para que o hit caia no instante canonico.
+ // delayExplosao: ExplodeFX.Delay do dump — tempo entre o inicio da explosao
+ // (projetil comecando a cair) e o hit real dos OnHits (Healing Wish = 24).
+ function _tempoCanonicoDeSkill(idSkill, dadosGolpe) {
+  const fx = (typeof window !== 'undefined' && window.SKILLS_EMITTER_FX)
+   ? window.SKILLS_EMITTER_FX[String(idSkill)] : null;
+  // Duas fontes: a ficha do SkillDataBank (campos camelCase, sem o Delay do
+  // ExplodeFX) e o dump SKILLS_EMITTER_FX (com emittersDelay e MoveTo). Combina
+  // as duas para nao perder o pouso da explosao quando a ficha nao traz o campo.
+  const expFicha = (dadosGolpe && dadosGolpe.explosion) ? dadosGolpe.explosion : null;
+  const expFx = (fx && fx.explosion) ? fx.explosion : null;
+  const speed = Math.max(0, Number(expFicha && expFicha.speed) || Number(expFx && expFx.speed)
+   || Number(fx && fx.speed) || 0);
+  const lagBehind = Math.max(0, Number(fx && fx.lagBehind) || 0);
+  const introTicks = (fx && Array.isArray(fx.preActions))
+   ? fx.preActions.reduce((s, p) => s + Math.max(0, Number(p && p.delay) || 0), 0)
+   : 0;
+  // Emitters da explosao: ficha usa `emitter` (array) e `explodeFX.anim`;
+  // o dump usa `emitters` e `anim`.
+  const emittersExp = [];
+  for (const exp of [expFicha, expFx]) {
+   if (!exp) continue;
+   if (Array.isArray(exp.emitters)) emittersExp.push(...exp.emitters);
+   if (Array.isArray(exp.emitter)) emittersExp.push(...exp.emitter);
+   if (exp.anim) emittersExp.push(exp.anim);
+  }
+  let delayExplosao = 0;
+  const temQueda = emittersExp.some(m => m && m.emitterType === 'MoveTo'
+   && Number(m.heightStart) > Number(m.heightEnd));
+  if (temQueda) {
+   const t = Math.max(0, Number(expFx && expFx.emittersDelay)
+    || Number(expFicha && expFicha.emittersDelay) || 0);
+   const queda = emittersExp.reduce((s, m) => Math.max(s, Math.max(0, Number(m && m.moveTime) || 0)), 0);
+   delayExplosao = t > 0 ? t : queda;
+  }
+  return { introTicks, lagBehind, speed, delayExplosao };
+ }
+
  // HPBasePowerEvent (canon PMDC, BasePowerBattleEvent.cs - HPBasePowerEvent):
  // o base power do movimento e funcao do HP de quem LANCA ou do ALVO:
  //   Power = MaxPower * (Reverse ? MaxHP - HP : HP) / MaxHP   (divisao inteira)
@@ -938,7 +981,24 @@ class SkillLogicEngine {
              atacante.action.alvos = alvos3;
              atacante.action.dano = 0;
              atacante.action.danosPorAlvo = alvos3.map(() => 0);
-             atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill));
+             // Tempo canonico: OnIntro (wind-up) + LagBehindTime + expansao por Speed.
+             // A fila so comeca a contar no ActionPassed da pose, entao o introTicks
+             // entra como atraso para o hit cair no mesmo instante do PMDO.
+             const tempoStatus = _tempoCanonicoDeSkill(idSkill, dadosGolpe);
+             const axStatus = Number(atacante.gridX) || 0;
+             const ayStatus = Number(atacante.gridY) || 0;
+             atacante.action.atrasoPorAlvo = alvos3.map(t => {
+                 const dx = Math.abs((Number(t && t.gridX) || 0) - axStatus);
+                 const dy = Math.abs((Number(t && t.gridY) || 0) - ayStatus);
+                 const d = dx + dy;
+                 return tempoStatus.introTicks + tempoStatus.lagBehind
+                     + (tempoStatus.speed > 0 ? Math.floor(d * 60 / tempoStatus.speed) : 0);
+             });
+             // ExplodeFX.Delay: a explosao comeca no instante do hitbox e o hit real
+             // (cura/status/HitFX) so cai quando o projetil pousa (Healing Wish = 24).
+             atacante.action.delayExplosao = tempoStatus.delayExplosao;
+             atacante.action.speed = tempoStatus.speed;
+             atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : tempoStatus.introTicks + tempoStatus.lagBehind);
              if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
              // Fase 5 (onda 3): ON_ACTIONS (ramo status/sem alvo direto com resolução de área).
              if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
@@ -1181,6 +1241,10 @@ class SkillLogicEngine {
  atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : _atrasoMoveToDe(idSkill)) + introTicks;
  atacante.action.speed = speed;
  atacante.action.atrasoPorAlvo = atrasoPorAlvo;
+ // ExplosionData.ExplodeFX.Delay: quando a explosao tem projetil caindo, o hit
+ // real acontece so no pouso — a fila dispara o VFX da explosao antes e espera
+ // esse tanto de ticks para resolver cura/dano/HitFX.
+ atacante.action.delayExplosao = _tempoCanonicoDeSkill(idSkill, dadosGolpe).delayExplosao;
 
  // THROW (arremesso): o projétil sobe em arco e o dano/HitFX só caem no
  // onLanding. Em multi-hit (Barrage), cada strike dispara o próprio arremesso

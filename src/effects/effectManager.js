@@ -1421,6 +1421,14 @@ class EffectManager {
 
             const positions = { srcPos, dstPos, atacante };
 
+            // PMDO canônico (Character.PerformBattleAction): PassEmitter (ActionFX) e o
+            // HitboxAction.Emitter só disparam no ActionPassed da pose do atacante.
+            // A pose já pode estar correndo (o SkillLogic inicia a pose antes de chamar
+            // o VFX) — soma os ticks que faltam para o ActionPassed.
+            const aPassVfx = atacante && atacante.currentAction;
+            const ticksAtePassedVfx = (aPassVfx && Number(aPassVfx.hitTimeTicks) > 0)
+                ? Math.max(0, Number(aPassVfx.hitTimeTicks || 0) - Number(aPassVfx.actionTimeTicks || 0))
+                : 0;
 
             // Rajada isolada (strike de skill de projétil): toca só o stream e o
             // som do disparo, sem repetir PreActions/pose-FX/explosão a cada golpe.
@@ -1454,9 +1462,9 @@ class EffectManager {
                 if (skill.actionFx.screenMovement) {
                     this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0, Number(skill.actionFx.screenMovement.minShake) || 0);
                 }
-                if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(introTicks + (skill.actionFx.delay || 0), () => this._tocarSfx(skill.actionFx.sound));
+                if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(introTicks + ticksAtePassedVfx + (skill.actionFx.delay || 0), () => this._tocarSfx(skill.actionFx.sound));
                 if (Array.isArray(skill.actionFx.emitters) && skill.actionFx.emitters.length) {
-                    const afxDelay = introTicks + (skill.actionFx.delay || 0);
+                    const afxDelay = introTicks + ticksAtePassedVfx + (skill.actionFx.delay || 0);
                     // Judgment (449): sprite sobre o caster, próxima à mão na pose Shoot
                     if (Number(idSkill) === 449) {
                         const d = Number.isFinite(dir) ? dir : 2;
@@ -1482,11 +1490,7 @@ class EffectManager {
             // PMDO canonico: o HitboxAction.Emitter so dispara no ActionPassed da pose de
             // golpe do atacante (Character.PerformBattleAction: WaitUntil(ActionPassed)).
             // Vale tambem para pose de suporte/status com loop: actionTimeTicks sempre avanca.
-            const aPass = atacante && atacante.currentAction;
-            const ehPose = aPass && Number(aPass.hitTimeTicks) > 0;
-            const ticksAtePassedArea = ehPose
-                ? Math.max(0, Number(aPass.hitTimeTicks || 0) - Number(aPass.actionTimeTicks || 0))
-                : 0;
+            const ticksAtePassedArea = ticksAtePassedVfx;
             const areaFx = (typeof window !== 'undefined' && window.SKILLS_AREA_FX && idSkill != null)
                 ? window.SKILLS_AREA_FX[String(idSkill)] : null;
             const areaFxEfetivo = areaFx || skill.actionAreaFx || null;
@@ -1526,10 +1530,10 @@ class EffectManager {
                 const mover = Array.isArray(skill.actionFx && skill.actionFx.emitters)
                     ? skill.actionFx.emitters.find(e => e && e.emitterType === 'MoveTo') : null;
                 if (mover) {
-                    const delay = introTicks + Math.max(0, (Number(mover.lingerStart) || 0) + (Number(mover.moveTime) || 0));
+                    const delay = introTicks + ticksAtePassedVfx + Math.max(0, (Number(mover.lingerStart) || 0) + (Number(mover.moveTime) || 0));
                     this._agendar(delay, () => this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir));
                 } else {
-                    this._agendar(introTicks, () => this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir));
+                    this._agendar(introTicks + ticksAtePassedVfx, () => this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir));
                 }
             }
 
@@ -1605,7 +1609,11 @@ class EffectManager {
             this._dispararAreaFx(explosion.areaFx, centroArea, dir, null);
         }
         const dst = { srcPos: positions.dstPos, dstPos: positions.dstPos, atacante };
-        const exDelay = Math.max(0, Number(explosion.emittersDelay) || 0);
+        // ExplosionData.ReleaseExplosion (RogueEssence): o emitter do ExplodeFX e
+        // criado IMEDIATAMENTE; o campo Delay do dump vira a espera da HITBOX da
+        // explosao (quem aplica cura/dano), tratada pela fila de strikes
+        // (action.delayExplosao). Nao atrasar o visual do pouso.
+        const exDelay = 0;
         const outras = [];
         for (const em of (explosion.emitters || [])) {
             if (this._beamInfo(em.animIndex)) this._dispararBeam(em, positions.dstPos);
@@ -1647,7 +1655,9 @@ class EffectManager {
 
     // HitFX canônico: disparado no hitFrame (entidades.js), por alvo atingido.
     // Canônico: UseDest=true → caster (Destination); false/omitido → alvo (Origin do hitbox).
-    playSkillHitFx(idSkill, alvos, atacante) {
+    // opcoes.semLag: a fila de strikes ja esperou o LagBehindTime (e o pouso da
+    // explosao) — o HitFX cai agora, sem somar o atraso uma segunda vez.
+    playSkillHitFx(idSkill, alvos, atacante, opcoes = {}) {
         // HitArea canonico do dump -> angulos frontais para particles
         let coneDirs = null;
         try {
@@ -1661,7 +1671,7 @@ class EffectManager {
             const skill = this._skillsEmitterFx && this._skillsEmitterFx[String(idSkill)];
             if (!skill || !skill.hitFx) return;
             // LagBehindTime canônico: o hitbox demora esse tanto de ticks para liberar.
-            const lag = Math.max(0, Math.floor(skill.lagBehind || 0));
+            const lag = (opcoes && opcoes.semLag) ? 0 : Math.max(0, Math.floor(skill.lagBehind || 0));
             if (skill.hitFx.sound) this._agendar(lag, () => this._tocarSfx(skill.hitFx.sound));
             const atacantePos = atacante
                 ? { x: (atacante.pixelX || 0) + 12, y: (atacante.pixelY || 0) + 12, dir: Number.isFinite(atacante.linha) ? atacante.linha : 2 }

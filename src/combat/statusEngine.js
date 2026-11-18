@@ -498,23 +498,24 @@ class StatusEngine {
   if (!alvo || alvo.estaMorrendo) return 0;
   const efetivo = this.ajustarCura(alvo, quantidade);
   if (efetivo <= 0) return 0;
-  const lider = (typeof window !== "undefined") && (window.player || window.player);
-  let aplicado = 0;
-  if (lider && alvo === lider && typeof window.heroiHP === "number") {
-    const maxHP = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || 45);
-    const atual = Math.max(0, Number(window.heroiHP) || 0);
-    if (atual >= maxHP) return 0;
-    window.heroiHP = Math.min(maxHP, atual + efetivo);
-    if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
-    aplicado = Math.min(maxHP, atual + efetivo) - atual;
+  // Fonte de verdade do HP: hpAtual (Personagem). heroiHP/hp ficam de espelho
+  // para o HUD e para o codigo legado, sempre sincronizados.
+  const maxHP = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima() : (alvo.hpMaximo || 45);
+  const atual = (typeof alvo._hpAtualDe === "function")
+    ? Math.max(0, Number(alvo._hpAtualDe(alvo)) || 0)
+    : Math.max(0, Number(alvo.hpAtual) || Number(alvo.hp) || 0);
+  if (atual >= maxHP) return 0;
+  const novo = Math.min(maxHP, atual + efetivo);
+  const aplicado = novo - atual;
+  if (aplicado <= 0) return 0;
+  if (typeof alvo._setHP === "function") {
+    try { alvo._setHP(alvo, novo); } catch (_) { alvo.hpAtual = novo; }
   } else {
-    const maxInimigo = alvo.hpMaximo || 45;
-    const atualInimigo = Math.max(0, Number(alvo.hp) || 0);
-    if (atualInimigo >= maxInimigo) return 0;
-    alvo.hp = Math.min(maxInimigo, atualInimigo + efetivo);
-    aplicado = Math.min(maxInimigo, atualInimigo + efetivo) - atualInimigo;
+    alvo.hpAtual = novo;
   }
-  if (aplicado > 0 && typeof window !== "undefined") {
+  alvo.hp = novo;
+  if (typeof window !== "undefined" && alvo === window.player) window.heroiHP = novo;
+  if (typeof window !== "undefined") {
     let ancora = null;
     try {
       if (window.render && typeof window.render.getHeadAnchor === 'function') ancora = window.render.getHeadAnchor(alvo);

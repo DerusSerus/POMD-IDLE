@@ -305,8 +305,12 @@ class Player extends Personagem {
  }
 
  receberDano(quantidade) {
- window.heroiHP -= quantidade;
+ const q = Math.max(0, Number(quantidade) || 0);
+ window.heroiHP -= q;
  if (window.heroiHP < 0) window.heroiHP = 0;
+ // Espelha a fonte de verdade (hpAtual/hp) usada por Personagem/SkillLogic.
+ this.hpAtual = window.heroiHP;
+ this.hp = window.heroiHP;
  // Biding: acumula o dano que o lider em biding sofreu (canônico: AfterBeingHits → BideEvent)
  if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, Number(quantidade) || 0);
  this.registrarDanoRecebido(quantidade);
@@ -331,6 +335,8 @@ class Player extends Personagem {
 
  restaurarVidaCompleta() {
  window.heroiHP = this.obterVidaMaxima();
+ this.hpAtual = window.heroiHP;
+ this.hp = window.heroiHP;
  if (window.hud) window.hud.atualizarHPDisplay();
  }
 
