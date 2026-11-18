@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Mais duas armadilhas canonicas e sprites reais do PMDO
+- `src/world/trapEngine.js`: `trap_slow` (Slow Trap) e `trap_mud` (Mud Trap) transpostos de `Data/Tile/trap_slow.json` e `trap_mud.json`
+- `trap_slow`: AreaAction raio 1, `StatusStackBattleEvent(mod_speed, Stack -1)` em Self/Friend/Foe; som `DUN_Light_Screen`
+- `trap_mud`: AreaAction raio 1, `AffectHighestStatBattleEvent(Stack -2)`; escolhe o maior BaseStat entre Atk/Def/SpAtk/SpDef (`speciesData`) e baixa o estagio correspondente; som `DUN_Mud_Bomb` (nao existe `DUN_Mud_Trap.ogg` no projeto)
+- As duas entram no sorteio comum com peso 10, como as demais traps aleatorias
+- Render: as armadilhas reveladas agora usam as sprites 24x24 de `assets/object/` (`Trap_Poison`, `Trap_Spikes`, `Trap_Trip`, `Trap_Explosion`, `Trap_Slow`, `Trap_Mud`, `Tile_Wonder`) com cache de imagens e marcador vetorial apenas como reserva enquanto o PNG nao carrega
+- Cache-bust em `jogo.html`: `trapEngine.js` (`traps_sprites`)
+- Validacao: `harness_traps.cjs` 31/31, incluindo slow/mud no raio 1, escolha do maior base stat e `drawImage` da sprite; bateria completa de 15 harnesses sem regressao
+
 ### Corrigido (2026-11-18) - Aliado seguidor piscava entre SQMs (snap do turno)
 - Causa: `_monitorNpcCompletion` considerava qualquer ator irrelevante quando nao havia inimigos a ate 6 SQMs do lider e chamava `_snapMovimentoAtor`, que cola o sprite no destino e corta o Walk. Para o aliado, que fica sempre no enquadramento da camera, o resultado era o sprite saltando de SQM em SQM
 - `turnos.js`: novo `_ehAliado`; aliado e sempre relevante visualmente; o monitor nao segura a rodada esperando o Walk dele (a animacao roda em paralelo em `atualizarEAnimar`) e os branches de snap por foco/velocidade passam a excluir FRIEND

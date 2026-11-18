@@ -3,7 +3,7 @@
 //
 // Transposicao dos dados canonicos em third_party/PMDOSetup/PMDO/Data/Tile:
 //   trap_poison.json, trap_spikes.json, trap_trip.json, trap_explosion.json,
-//   tile_wonder.json
+//   trap_slow.json, trap_mud.json, tile_wonder.json
 // e da cadeia de ativacao:
 //   EffectTile.LandedOnTile -> TriggerUnderfootEvent -> QueueTrap ->
 //   ActivateTraps -> InvokeTrapEvent (SingleCharEvent.cs:5244-5374)
@@ -20,12 +20,15 @@ class TrapEngine {
   constructor() {
     // revealedInicial: segundo argumento de new EffectTile(id, revealed) na
     // tabela de tiles da zona. oneTime: campo OneTime do JSON.
+    // sprite: arquivo em assets/object (Content/Object do PMDO, 24x24 por frame).
     this.TIPOS = Object.freeze({
-      trap_poison:   { id: 'trap_poison',   nome: 'Armadilha de Veneno',  ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison' },
-      trap_spikes:   { id: 'trap_spikes',   nome: 'Armadilha de Espinhos', ruim: true,  revealedInicial: false, oneTime: true,  raio: 0, efeito: 'spikes' },
-      trap_trip:     { id: 'trap_trip',     nome: 'Armadilha de Tropeço', ruim: true,  revealedInicial: true,  oneTime: false, raio: 0, efeito: 'trip' },
-      trap_explosion:{ id: 'trap_explosion', nome: 'Armadilha Explosiva', ruim: true,  revealedInicial: false, oneTime: false, raio: 2, efeito: 'explosion' },
-      tile_wonder:  { id: 'tile_wonder',   nome: 'Tile Maravilhoso',     ruim: false, revealedInicial: true,  oneTime: false, raio: 1, efeito: 'wonder' }
+      trap_poison:   { id: 'trap_poison',   nome: 'Armadilha de Veneno',  ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison',    sprite: 'Trap_Poison' },
+      trap_spikes:   { id: 'trap_spikes',   nome: 'Armadilha de Espinhos', ruim: true,  revealedInicial: false, oneTime: true,  raio: 0, efeito: 'spikes',    sprite: 'Trap_Spikes' },
+      trap_trip:     { id: 'trap_trip',     nome: 'Armadilha de Tropeço', ruim: true,  revealedInicial: true,  oneTime: false, raio: 0, efeito: 'trip',       sprite: 'Trap_Trip' },
+      trap_explosion:{ id: 'trap_explosion', nome: 'Armadilha Explosiva', ruim: true,  revealedInicial: false, oneTime: false, raio: 2, efeito: 'explosion',  sprite: 'Trap_Explosion' },
+      trap_slow:     { id: 'trap_slow',     nome: 'Armadilha de Lentidão', ruim: true, revealedInicial: false, oneTime: false, raio: 1, efeito: 'slow',       sprite: 'Trap_Slow' },
+      trap_mud:      { id: 'trap_mud',      nome: 'Armadilha de Lama',    ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'mud',        sprite: 'Trap_Mud' },
+      tile_wonder:   { id: 'tile_wonder',   nome: 'Tile Maravilhoso',     ruim: false, revealedInicial: true,  oneTime: false, raio: 1, efeito: 'wonder',     sprite: 'Tile_Wonder' }
     });
 
     // TileSpawnZoneStep.cs / ZoneInfoRogue.cs:1032-1056 usam SpawnList com
@@ -34,8 +37,26 @@ class TrapEngine {
       ['trap_poison', 10],
       ['trap_spikes', 10],
       ['trap_trip', 10],
-      ['trap_explosion', 10]
+      ['trap_explosion', 10],
+      ['trap_slow', 10],
+      ['trap_mud', 10]
     ]);
+
+    // Cache das imagens (Content/Object/Trap_*.png e Tile_Wonder.png).
+    this._imagens = new Map();
+  }
+
+  _imagem(id) {
+    const def = this.TIPOS[id];
+    if (!def || !def.sprite) return null;
+    let img = this._imagens.get(def.sprite);
+    if (!img) {
+      if (typeof Image !== 'function') return null;
+      img = new Image();
+      img.src = 'assets/object/' + def.sprite + '.png';
+      this._imagens.set(def.sprite, img);
+    }
+    return (img.complete && img.naturalWidth > 0) ? img : null;
   }
 
   // ---------------------------------------------------------------------------
@@ -130,7 +151,9 @@ class TrapEngine {
 
   // ---------------------------------------------------------------------------
   // DESENHO NO MAPA: apenas EffectTile.Revealed (BaseDungeonScene.PrepareTileDraw).
-  // Armadilha oculta nao aparece; a revelada mostra um marcador simples no SQM.
+  // Armadilha oculta nao aparece; a revelada desenha a sprite de assets/object
+  // (Trap_*.png / Tile_Wonder.png, 24x24) ou o marcador de reserva se a imagem
+  // ainda nao carregou.
   // ---------------------------------------------------------------------------
   desenhar(ctx) {
     const mapa = window.dungeon;
@@ -142,6 +165,11 @@ class TrapEngine {
       if (!def || !t.revelada) continue;
       const x = t.x * tb, y = t.y * tb;
       const cx = x + tb / 2, cy = y + tb / 2;
+      const img = this._imagem(t.id);
+      if (img) {
+        ctx.drawImage(img, x, y, tb, tb);
+        continue;
+      }
       if (def.ruim) {
         ctx.strokeStyle = '#f85040';
         ctx.lineWidth = 2;
@@ -273,7 +301,47 @@ class TrapEngine {
           }
         }
         break;
+      case 'slow':
+        // trap_slow.json: AreaAction Range 1 + StatusStackBattleEvent(mod_speed, Stack -1)
+        // TargetAlignments 7 (Self | Friend | Foe). O estagio de Velocidade e
+        // clampado em -3 pelo StatStageEngine (mod_speed canonico).
+        this._som('DUN_Light_Screen');
+        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+          window.statStageEngine?.aplicarEstagio?.(alvo, 'spd', -1);
+        }
+        break;
+      case 'mud':
+        // trap_mud.json: AreaAction Range 1 + AffectHighestStatBattleEvent(Stack -2).
+        // Escolhe o MAIOR stat base do alvo entre Atk / Def / SpAtk / SpDef
+        // (BaseStats do MonsterFormData) e aplica -2 no estagio correspondente.
+        this._som('DUN_Mud_Bomb');
+        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+          const stat = this._maiorStatBase(alvo);
+          window.statStageEngine?.aplicarEstagio?.(alvo, stat, -2);
+        }
+        break;
     }
+  }
+
+  // AffectHighestStatBattleEvent: maior BaseStat entre ataque, defesa, ataque
+  // especial e defesa especial. Sem os dados da especie, usa os stats efetivos
+  // do ator como aproximacao.
+  _maiorStatBase(alvo) {
+    if (!alvo) return 'atk';
+    const especie = (window.speciesData && typeof window.speciesData.obterEspecie === 'function')
+      ? window.speciesData.obterEspecie(alvo.nome) : null;
+    const candidatos = [
+      { stat: 'atk', base: especie ? Number(especie.baseAtk) || 0 : 0, efetivo: Number(alvo.atkFisicoUsuario) || 0 },
+      { stat: 'def', base: especie ? Number(especie.baseDef) || 0 : 0, efetivo: Number(alvo.defFisicaAlvo) || 0 },
+      { stat: 'spAtk', base: especie ? Number(especie.baseMAtk) || 0 : 0, efetivo: Number(alvo.atkMagicoUsuario) || 0 },
+      { stat: 'spDef', base: especie ? Number(especie.baseMDef) || 0 : 0, efetivo: Number(alvo.defMagicaAlvo) || 0 }
+    ];
+    let melhor = 'atk', maior = -Infinity;
+    for (const c of candidatos) {
+      const valor = c.base > 0 ? c.base : c.efetivo;
+      if (valor > maior) { maior = valor; melhor = c.stat; }
+    }
+    return melhor;
   }
 
   _derrubarItem(ator) {
