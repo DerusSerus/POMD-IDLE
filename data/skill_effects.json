@@ -1197,7 +1197,7 @@
     {
       "k": "mapstatus",
       "statusId": "sandstorm",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -1505,7 +1505,7 @@
     {
       "k": "mapstatus",
       "statusId": "rain",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -1514,7 +1514,7 @@
     {
       "k": "mapstatus",
       "statusId": "sunny",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -1635,7 +1635,7 @@
     {
       "k": "mapstatus",
       "statusId": "hail",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -2435,7 +2435,7 @@
     {
       "k": "mapstatus",
       "statusId": "gravity",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -2826,7 +2826,7 @@
     {
       "k": "mapstatus",
       "statusId": "clear",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -2835,7 +2835,7 @@
     {
       "k": "mapstatus",
       "statusId": "trick_room",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3098,7 +3098,7 @@
     {
       "k": "mapstatus",
       "statusId": "wonder_room",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3133,7 +3133,7 @@
     {
       "k": "mapstatus",
       "statusId": "magic_room",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3669,7 +3669,7 @@
     {
       "k": "mapstatus",
       "statusId": "grassy_terrain",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3678,7 +3678,7 @@
     {
       "k": "mapstatus",
       "statusId": "misty_terrain",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3835,7 +3835,7 @@
     {
       "k": "mapstatus",
       "statusId": "electric_terrain",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }
@@ -3926,7 +3926,7 @@
     {
       "k": "mapstatus",
       "statusId": "psychic_terrain",
-      "counter": 5,
+      "counter": 50,
       "chance": 100,
       "who": "user"
     }

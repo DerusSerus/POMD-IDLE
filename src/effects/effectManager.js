@@ -1415,7 +1415,15 @@ class EffectManager {
             }
             // Canônico FiniteGatherEmitter (Absorb/Giga Drain/...): partículas saem do alvo e viajam até o caster.
             if (em.gather) { this._dispararGather(em, positions.dstPos, positions.srcPos, baseDelay); continue; }
-            const pos0 = em.useDest ? positions.srcPos : positions.dstPos;
+            // Regra do dono do jogo (2026-11-18): MoveTo que DESCE cai no tile do alvo,
+            // mesmo quando o dump marca useDest=false. No PMDO o ActionFX é emitido pelo
+            // PassEmitter em owner.MapLoc (o caster), o que fazia Print_Foot (Stomp),
+            // Hammer_Arm_Fist, Crush_Grip_Hand e Gigaton_Hammer caírem no próprio usuário.
+            const desceMoveTo = (em.emitterType === 'MoveTo')
+                && Number.isFinite(Number(em.heightStart))
+                && Number.isFinite(Number(em.heightEnd))
+                && Number(em.heightEnd) < Number(em.heightStart);
+            const pos0 = desceMoveTo ? positions.dstPos : (em.useDest ? positions.srcPos : positions.dstPos);
             const pos = (Array.isArray(coneDirs) && coneDirs.length) ? Object.assign({}, pos0, { dir: coneDirs[Math.floor(Math.random() * coneDirs.length)] }) : pos0;
             const bursts = (em.bursts != null && em.bursts > 1) ? Math.floor(em.bursts) : 1;
             const burstTime = (em.burstTime != null) ? Math.max(1, Math.floor(em.burstTime)) : 0;
@@ -1520,7 +1528,13 @@ class EffectManager {
                         const srcCaster = { x: srcPos.x + o.dx, y: srcPos.y + o.dy, dir: d };
                         this._dispararListEmitters(skill.actionFx.emitters, { srcPos: srcCaster, dstPos: srcCaster, atacante }, afxDelay);
                     } else {
-                        this._dispararListEmitters(skill.actionFx.emitters, actionFxPos, afxDelay);
+                        // Stomp (23), Hammer Arm (359), Crush Grip (462) e Gigaton Hammer (893)
+                        // têm ActionFX MoveTo descendente. O PassEmitter canônico emite no
+                        // caster; pela regra do dono do jogo a queda vai para o tile do alvo.
+                        const temQueda = skill.actionFx.emitters.some(em => em && em.emitterType === 'MoveTo'
+                            && Number.isFinite(Number(em.heightStart)) && Number.isFinite(Number(em.heightEnd))
+                            && Number(em.heightEnd) < Number(em.heightStart));
+                        this._dispararListEmitters(skill.actionFx.emitters, temQueda ? { srcPos, dstPos, atacante } : actionFxPos, afxDelay);
                     }
                 }
             }

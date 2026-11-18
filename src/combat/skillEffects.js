@@ -319,7 +319,7 @@ class SkillEffectsEngine {
   case 'mapstatus':
  if (window.mapStatus) {
  if (String(efeito.statusId) === 'clear' && typeof window.mapStatus.limpar === 'function') window.mapStatus.limpar();
- else window.mapStatus.aplicar(efeito.statusId, Number(efeito.counter) || 5);
+ else window.mapStatus.aplicar(efeito.statusId, Number(efeito.counter) || 50);
  }
  break;
  case 'weather_heal': {

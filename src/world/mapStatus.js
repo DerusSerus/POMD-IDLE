@@ -6,9 +6,14 @@
 //
 // Squinha própria com nada mais: janela `window.mapStatus`
 // { id: 'sunny'|'rain'|'sandstorm'|'hail'|null, turns: N, ultimaRodada: rodada }
-// tickAlvo(ator) por rodada: dano de sandstorm/hail (1/16 máx HP) — canônicos:
-// Sandstorm: rocha/terra/metal imunes · Hail: gelo imune
-// decrementa a duração UMA vez por rodada (o hook finalizarRodadaCompleta chama isto)
+// Canônico (MapStatusInfo.cs / MapStatusCountDownEvent / MapTickEvent):
+//   MapCountDownState.Counter = 50 por padrão (GiveMapStatusEvent.Counter = 0 nos
+//   13 golpes do dump usa esse default), decrementado 1 por rodada;
+//   MapTickState.Counter anda (n+1)%10 por rodada e WeatherDamage/WeatherHeal só
+//   atuam quando ele é múltiplo de 5 — ou seja, o clima age a cada 5 rodadas,
+//   com MaxHP/12 (não 1/16), Sandstorm: rocha/terra/metal imunes e Hail: gelo imune.
+// Defog (clear) só remove os MapStatus com MapWeatherState (clima e terrenos);
+// Gravity/Rooms não têm esse estado e permanecem ativos no canônico.
 // =========================================================================
 
 const MAP_STATUS_DEF = Object.freeze({
@@ -26,25 +31,55 @@ const MAP_STATUS_DEF = Object.freeze({
 });
 window.MAP_STATUS_DEF = MAP_STATUS_DEF;
 
+// MapWeatherState do dump: identifica os MapStatus que ReplaceStatusGroupEvent
+// (Defog/Clear) remove. Electric/Grassy/Misty/Psychic Terrain também têm o estado.
+const MAP_WEATHER_IDS = new Set([
+  'sunny', 'rain', 'sandstorm', 'hail',
+  'electric_terrain', 'grassy_terrain', 'misty_terrain', 'psychic_terrain'
+]);
+// RepeatMethod MapStatusToggleEvent: usar a sala de novo desliga o efeito.
+const MAP_TOGGLE_IDS = new Set(['trick_room', 'wonder_room', 'magic_room']);
+// MapStatusData de clima/terreno: MapCountDownState.Counter = 50.
+const MAP_STATUS_TURNOS_PADRAO = 50;
+
 class MapStatusEngine {
  constructor() {
  console.log(' [MAPSTATUS] Motor de clima/terreno inicializado.');
  this.id = null;
  this.turns = 0;
  this.ultimaRodada = -1;
+ this.tickCounter = 0;
+ this.tickDaRodada = 0;
  }
 
  // Aplica (ou estende) o clima — GiveMapStatusEvent canônico
  aplicar(id, turnos) {
+ const total = Math.max(1, Number(turnos) || MAP_STATUS_TURNOS_PADRAO);
+ // Toggle (Trick/Wonder/Magic Room): reaplicar desliga. As salas não têm
+ // MapWeatherState, então não podem passar por limpar() (que é o Defog).
+ if (this.id === id && MAP_TOGGLE_IDS.has(id)) {
+ const defToggle = MAP_STATUS_DEF[id];
+ this.id = null;
+ this.turns = 0;
+ this.tickCounter = 0;
+ this.tickDaRodada = 0;
+ this.ultimaRodada = -1;
+ window.hud?.enviarMensagemLog(` <b>${defToggle ? defToggle.nomePt : id}</b> terminou.`);
+ return { ok: true, desligado: true };
+ }
+ // MapStatusRefreshEvent: um novo clima do mesmo tipo só estende o contador.
+ if (this.id === id) {
+ this.turns = Math.max(this.turns, total);
+ return { ok: true, estendido: true };
+ }
  const def = MAP_STATUS_DEF[id];
- if (!def) {
  // status de mapa exótico sem tint próprio: registra ainda assim (cosmético + contador)
  this.id = id;
- this.turns = Math.max(1, Number(turnos) || 5);
- return { ok: true, generico: true };
- }
- this.id = id;
- this.turns = Math.max(1, Number(turnos) || 5);
+ this.turns = total;
+ this.tickCounter = 0;
+ this.tickDaRodada = 0;
+ this.ultimaRodada = -1;
+ if (!def) return { ok: true, generico: true };
  window.hud?.enviarMensagemLog(` <span style="color:#ffd76a"><b>${def.icone} ${def.nomePt.toUpperCase()}</b></span> surgiu no andar!`);
  return { ok: true };
  }
@@ -54,7 +89,9 @@ class MapStatusEngine {
  return [];
  }
 
- // Dano por rodada canônico: sandstorm 1/16 máxHP (rocha/terra/metal imunes) | hail 1/16 (gelo imune)
+ // Dano por rodada canônico: WeatherDamageEvent usa MaxHP/12, mas só quando
+ // MapTickState.Counter % 5 == 0 (ver tickAlvo).
+ // Sandstorm: rocha/terra/metal imunes | Hail: gelo imune.
  danoAlvo(alvo) {
  if (!alvo || alvo.estaMorrendo) return 0;
  const maxHP = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.hpMaximo || 45);
@@ -64,38 +101,50 @@ class MapStatusEngine {
  else if (this.id === 'hail') imune = tipos.includes('ice');
  else return 0;
  if (imune) return 0;
- const dano = Math.max(1, Math.floor(maxHP / 16));
+ const dano = Math.max(1, Math.floor(maxHP / 12));
  if (typeof alvo.receberDano === 'function') alvo.receberDano(dano);
  window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> sofreu <span style="color:#ff8888">${dano} de dano</span> do clima!`);
  return dano;
  }
 
- // Tick por ator por rodada — também serve ao Grassy Terrain (cura por rodada)
+ // Tick por ator por rodada — também serve ao Grassy Terrain (cura por rodada).
+ // Ordem canônica do OnMapTurnEnds: WeatherDamage/WeatherHeal (prio 0, com o
+ // MapTickState atual) -> MapTickEvent (+1 mod 10, prio 5) -> CountDown (-1 turno).
  tickAlvo(alvo) {
  if (!this.id) return;
- // Grassy Terrain: cura 1/16 do HP máximo por ator por rodada (leader usa window.heroiHP, inimigos usam .hp)
- if (this.id === 'grassy_terrain' && alvo && !alvo.estaMorrendo) {
- const liderCombate = (typeof window !== 'undefined') && (window.player || window.player);
- const ehLider = (alvo === liderCombate);
- const maxHP = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.hpMaximo || 45);
- const hpAtual = ehLider ? (Number(window.heroiHP) || 0) : (Number(alvo.hp) || 0);
- if (hpAtual < maxHP && window.statusEngine && typeof window.statusEngine.curarAlvo === 'function') {
- const q = Math.max(1, Math.floor(maxHP / 16));
- window.statusEngine.curarAlvo(alvo, q);
- }
- }
- this.danoAlvo(alvo);
  const rodada = (window.turnos && Number(window.turnos.numeroRodada)) || 0;
  if (rodada !== this.ultimaRodada) {
  this.ultimaRodada = rodada;
+ this.tickDaRodada = this.tickCounter;
+ this.tickCounter = (this.tickCounter + 1) % 10;
  this.turns--;
  if (this.turns <= 0) {
  const def = MAP_STATUS_DEF[this.id];
  window.hud?.enviarMensagemLog(` O clima <b>${def ? def.nomePt : this.id}</b> acabou.`);
  this.id = null;
  this.turns = 0;
+ this.tickCounter = 0;
+ this.tickDaRodada = 0;
+ return;
  }
  }
+ // WeatherDamageEvent/WeatherHealEvent: só a cada 5 rodadas.
+ if (this.tickDaRodada % 5 !== 0) return;
+ // Grassy Terrain: WeatherHealEvent cura MaxHP/12 em todos, exceto voo.
+ if (this.id === 'grassy_terrain' && alvo && !alvo.estaMorrendo) {
+ const tipos = this._tiposDe(alvo);
+ if (!tipos.includes('flying')) {
+ const liderCombate = (typeof window !== 'undefined') && (window.player || window.player);
+ const ehLider = (alvo === liderCombate);
+ const maxHP = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.hpMaximo || 45);
+ const hpAtual = ehLider ? (Number(window.heroiHP) || 0) : (Number(alvo.hp) || 0);
+ if (hpAtual < maxHP && window.statusEngine && typeof window.statusEngine.curarAlvo === 'function') {
+ const q = Math.max(1, Math.floor(maxHP / 12));
+ window.statusEngine.curarAlvo(alvo, q);
+ }
+ }
+ }
+ this.danoAlvo(alvo);
  }
 
  // Retorna true se o terreno ativo impede aplicar o status no ator (ex.: Misty → majors; Electric/Psychic → sleep)
@@ -106,14 +155,22 @@ class MapStatusEngine {
  return false;
  }
 
- // Defog (Clear): zera qualquer clima/terreno ativo
+ // Defog (Clear): RemoveWeather/ReplaceStatusGroupEvent(MapWeatherState) remove
+ // apenas clima e terrenos. Gravity e as Rooms não têm MapWeatherState e ficam.
  limpar() {
- const tinha = Boolean(this.id);
+ if (!this.id) return false;
+ if (!MAP_WEATHER_IDS.has(this.id)) {
+ window.hud?.enviarMensagemLog(' Defog não afeta Gravidade nem Salas.');
+ return false;
+ }
+ const def = MAP_STATUS_DEF[this.id];
  this.id = null;
  this.turns = 0;
+ this.tickCounter = 0;
+ this.tickDaRodada = 0;
  this.ultimaRodada = -1;
- if (tinha) window.hud?.enviarMensagemLog(' O clima foi dissipado!');
- return tinha;
+ window.hud?.enviarMensagemLog(` O clima <b>${def ? def.nomePt : ''}</b> foi dissipado!`);
+ return true;
  }
 
  // Tint de mundo (chamado antes da barra de status, por cima da cena)

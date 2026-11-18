@@ -18,6 +18,25 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Stomp e ActionFX de queda nascem no tile do alvo
+- O Stomp (23) usava `actionFx` com `Print_Foot` (`MoveTo` 24 -> 0, `useDest = false`) e caia no proprio caster. No PMDO o `PassEmitter` (`CharAction.cs`) emite o `ActionFX` em `owner.MapLoc + HitOffset`, ou seja, no SQM do usuario
+- Regra do dono do jogo (2026-11-18): particle `MoveTo` descendente deve cair no tile do alvo, coerente com a regra da direcao Down ja aplicada. `effectManager._dispararListEmitters` forca `positions.dstPos` para todo emitter `MoveTo` com `heightEnd < heightStart`, independente de `useDest`
+- `playSkillVfx`: quando o `actionFx` contem `MoveTo` descendente, o bloco passa `{ srcPos, dstPos, atacante }` em vez de `actionFxPos` (que fixa o destino no caster). Cobre Stomp (23, `Print_Foot` 24 -> 0), Hammer Arm (359, `Hammer_Arm_Fist` 80 -> 0), Crush Grip (462, `Crush_Grip_Hand` 80 -> 0) e Gigaton Hammer (893, `Gigaton_Hammer_PMDO` 32 -> 10); os demais `ActionFX` continuam no caster
+- Sem regressao no Karate Chop (2), que ja usava `hitFx` e caia no alvo; os `hitFx` 136 e 335 tambem seguem no tile atingido
+- Medicao real (Playwright, 0 erros de console): caster em (132, 396) olhando para oeste (6) e alvo em (156, 396); `Print_Foot` criada em x = 156, y = 396, `dir = 0` (antes nascia em 132, 396). Hammer Arm, Crush Grip e Gigaton Hammer tambem entregam `dst` no tile do alvo
+- Regressao: harnesses 27/27 (tiles), 14/14 (integracao), 19/19 (condicionais) e 12/12 (alignment); `node --check` em `effectManager.js`
+- Cache-bust em `jogo.html`: `effectManager.js` (-> `v=20261118_stomp_queda`)
+
+### Ajustado (2026-11-18) - Clima e terreno canonicos (Counter 50, tick a cada 5 rodadas, dano 1/12)
+- `GiveMapStatusEvent` dos 13 golpes do dump tem `Counter = 0`, que significa "usar o `MapCountDownState.Counter` do MapStatusData" (50 nos climas/terrenos), nao duracao 5. `tools/export_skill_effects.js` passou a ler o Counter do JSON de `Data/MapStatus` e `data/skill_effects.json` / `data/skill_effects_data.js` foram regenerados
+- `mapStatus.js`: `MAP_STATUS_TURNOS_PADRAO = 50`; o mesmo clima reaplicado estende pela regra do `MapStatusRefreshEvent` (so aumenta, Counter -1 nunca e sobrescrito); Trick/Wonder/Magic Room seguem o `MapStatusToggleEvent` e desligam ao reaplicar; trocar de clima reseta o `MapTickState`
+- Tick canonico (`SingleCharEvent.MapTickEvent`): `MapTickState.Counter = (Counter + 1) % 10` por rodada; `WeatherDamageEvent`/`WeatherHealEvent` so atuam quando `Counter % 5 == 0`. O motor antes aplicava dano de areia/granizo e cura do Grassy Terrain em toda rodada
+- Dano do clima corrigido de `MaxHP / 16` para `MaxHP / 12`, com minimo 1, e Grassy Terrain cura `MaxHP / 12` (exceto tipo Voador); a duracao do clima agora cai 1 por rodada
+- Defog (case `clear`) so dissipa MapStatus com `MapWeatherState` (climas e os quatro terrenos); Gravidade e as Salas nao tem esse estado e permanecem, como no `ReplaceStatusGroupEvent`
+- `combate.js`: multiplicadores de clima/terreno do dump (`MultiplyElementEvent`) completos: Sol (Fogo 3/2, Agua 1/2), Chuva (Agua 3/2, Fogo 1/2), Grassy (Planta 3/2, Terra 1/2), Electric (Eletrico 3/2), Psychic (Psiquico 3/2) e Misty (Dragao 1/2). Antes os terrenos usavam `Math.max(stab, 3/2)` e Sol/Chuva nao existiam
+- Medicao real (Playwright, 0 erros de console): com dano base 28, Sol leva Fogo a 42 e Agua a 14; Chuva o inverso; Grassy leva Planta a 42 e Terra a 14; Electric/Psiquico 42 no tipo; Misty reduz Dragao a 14. Areia com `MaxHP = 999999` causa 83333 nas rodadas 1, 6 e 11, nada nas demais, e `turns` cai de 50 para 38 em 12 rodadas; Trick Room reaplicada desliga; Defog nao remove Trick Room
+- Cache-busts em `jogo.html`: `mapStatus.js`, `skillEffects.js`, `combate.js` e `skill_effects_data.js` (-> `v=20261118_mapstatus_canonico`, `v=20261118_clima_dano`, `v=20261118_mapstatus_counter50`)
+
 ### Ajustado (2026-11-18) - Particula que desce usa sempre a direcao Down (0)
 - Regra do dono do jogo: toda particle `MoveTo` que DESCE (`heightEnd < heightStart`) com `animDir = -1` (herda a direcao) deve ser desenhada na pose frontal (Dir8.Down = 0), como se o caster estivesse olhando para baixo. No PMDO o `ExplodeFX` herda `user.CharDir` (`ExplosionData.cs: SetupEmit(tile, user.MapLoc, user.CharDir)`), e `MoveToAnim` usa essa direcao quando `AnimData.AnimDir` e None; o resultado era a sprite da queda girando conforme o olhar do caster
 - `effectManager.js` (`_dispararEmitter`): calcula `dirEfetiva` uma unica vez; `animDir` fixo do dump continua mandando, `-1`/indefinido herda `pos.dir`, e a descida `MoveTo` forca `0`

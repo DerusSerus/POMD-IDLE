@@ -155,13 +155,24 @@ class CalculadoraCombate {
             M = M * (3 / 2);
         }
 
-        // Terrains (PMDO canônico): Electric/Psychic Terrain dão +50% para os golpes do tipo do terrain
+        // Clima/terreno (PMDO canônico, MapStatusInfo.cs: MultiplyElementEvent 3/2 e 1/2).
+        // Aplicado como multiplicador do dano (x STAB), não como "máximo" — o STAB do
+        // usuário e o bônus do clima se acumulam.
         if (typeof window !== "undefined" && window.mapStatus && window.mapStatus.id) {
             const td = String(window.mapStatus.id);
-             const el = String(tipoAtaque).toUpperCase();
-             if (td === "grassy_terrain" && el === "PLANTA") stab = Math.max(stab, 3 / 2);
-             else if (td === "electric_terrain" && el === "ELÉTRICO") stab = Math.max(stab, 3 / 2);
-             else if (td === "psychic_terrain" && el === "PSIQUICO") stab = Math.max(stab, 3 / 2);
+            const el = String(tipoAtaque).toUpperCase();
+            if (td === "sunny") {
+                if (el === "FOGO") stab *= 3 / 2;
+                else if (el === "ÁGUA") stab *= 1 / 2;
+            } else if (td === "rain") {
+                if (el === "ÁGUA") stab *= 3 / 2;
+                else if (el === "FOGO") stab *= 1 / 2;
+            } else if (td === "grassy_terrain") {
+                if (el === "PLANTA") stab *= 3 / 2;
+                else if (el === "TERRA") stab *= 1 / 2;
+            } else if (td === "electric_terrain" && el === "ELÉTRICO") stab *= 3 / 2;
+            else if (td === "psychic_terrain" && el === "PSIQUICO") stab *= 3 / 2;
+            else if (td === "misty_terrain" && el === "DRAGAO") stab *= 1 / 2;
         }
 
         // ((nível/3 + 6) * A * poder) / D / 50 * rand(90..100)/100  — inteiros, como o dump

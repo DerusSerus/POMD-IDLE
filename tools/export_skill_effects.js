@@ -54,6 +54,20 @@ if (!SRC) {
 const DEST_JSON = path.join(__dirname, '..', 'data', 'skill_effects.json');
 const DEST_JS = path.join(__dirname, '..', 'data', 'skill_effects_data.js');
 
+// GiveMapStatusEvent.Counter = 0 no dump significa "usar o Counter do MapStatusData"
+// (MapCountDownState.Counter = 50 nos climas/terrenos), NÃO duração 5.
+const SRC_MAPSTATUS = path.join(path.dirname(SRC), 'MapStatus');
+function counterPadraoMapStatus(id) {
+    try {
+        const p = path.join(SRC_MAPSTATUS, String(id) + '.json');
+        const j = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, '')).Object;
+        const st = (j.StatusStates || []).find(s => String(s.$type || '').includes('MapCountDownState'));
+        const c = st ? Number(st.Counter) : NaN;
+        if (Number.isFinite(c) && c > 0) return c;
+    } catch (e) { /* usa o fallback */ }
+    return 50;
+}
+
 // StatusData → chave de estágio no nosso motor
 const STAT_MAP = {
     mod_attack: 'atk',
@@ -152,8 +166,8 @@ for (const f of fs.readdirSync(SRC)) {
         // --- Fase 4: clima (mapStatus) ---
         if (t.includes('GiveMapStatusEvent')) {
             const statusId = String(ev.StatusID || '');
-            // Counter: 0 no dump significa "sem limite" (Sunny Day/Rain Dance não expiram) — aqui usamos 5 rodadas como padrão razoável
-            const counter = Number(ev.Counter) > 0 ? Number(ev.Counter) : 5;
+            // Counter: 0 no dump = default do MapStatusData (50 nos climas/terrenos).
+            const counter = Number(ev.Counter) > 0 ? Number(ev.Counter) : counterPadraoMapStatus(statusId);
             if (statusId) effects.push({ k: 'mapstatus', statusId, counter, chance: 100, who: 'user' });
             bump(counts, 'mapstatus'); continue;
         }
