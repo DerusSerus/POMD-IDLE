@@ -113,8 +113,16 @@ class TurnManager {
     return !Number.isFinite(menor) || menor > 6;
   }
 
+  // Aliados ficam colados na camera (o lider e o centro da tela): o motor de
+  // turnos nao pode "teleportar" o sprite deles para acelerar o loop.
+  _ehAliado(ator) {
+    return !!ator && Array.isArray(window.listaAliados) && window.listaAliados.includes(ator);
+  }
+
   _npcEhRelevanteVisualmente(ator, info = {}) {
     if (!ator) return false;
+    // FRIEND esta sempre no enquadramento do lider.
+    if (this._ehAliado(ator)) return true;
     const heroi = window.player;
     const dist = heroi ? this._distChebyshev(heroi, ator) : Infinity;
     // Perto do jogador/c?mera ou em a??o de combate pr?xima: manter sincroniza??o visual.
@@ -652,9 +660,12 @@ class TurnManager {
     const emDash = emDashAgora();
     const semPerto = this._semInimigosPorPerto();
     const rapidoGlobal = this._podeAvancoRapidoGlobal();
-    const relevante = semPerto ? false : this._npcEhRelevanteVisualmente(ator, { action: !moved });
+    const aliado = this._ehAliado(ator);
+    // Aliado continua relevante mesmo sem inimigos por perto: ele anda na tela.
+    const relevante = semPerto ? aliado : this._npcEhRelevanteVisualmente(ator, { action: !moved });
 
     function delayNext() {
+      if (aliado) return moved ? 60 : 90;
       if (semPerto || (rapidoGlobal && !relevante)) return 0;
       if (moved) return relevante ? 60 : 0;
       return relevante ? 90 : 0;
@@ -666,15 +677,20 @@ class TurnManager {
       setTimeout(() => self.processNext(), d > 0 ? d : 0);
     }
 
+    // Aliado: o Walk dele anima em paralelo (atualizarEAnimar). Nao segurar a
+    // rodada e nao teleportar o sprite; o guard de "ocupado" fica no
+    // processarIAAliado para nao reiniciar o passo no meio.
+    if (aliado) { done(); return; }
+
     // Sem inimigos por perto ou contexto totalmente r?pido/distante: resolve imediatamente
-    if (semPerto || (rapidoGlobal && !relevante)) {
+    if (!aliado && (semPerto || (rapidoGlobal && !relevante))) {
       if (moved) this._snapMovimentoAtor(ator);
       done();
       return;
     }
 
     // Fora de foco: n?o desperdi?ar tempo
-    if (moved && !relevante) {
+    if (!aliado && moved && !relevante) {
       this._snapMovimentoAtor(ator);
       done();
       return;
@@ -704,7 +720,8 @@ class TurnManager {
         const distPx = Math.abs((ator.pixelX || 0) - (ator.destinoPixelX || 0)) + Math.abs((ator.pixelY || 0) - (ator.destinoPixelY || 0));
         if (!andando && distPx <= 1.5) { clearTimeout(hardTimeout); safeDone(); return; }
         // acelera se sair de relev?ncia ou se estiver em modo r?pido sem risco visual
-        if ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 20)) {
+        // (aliado fica de fora: o passo dele e sempre animado, nunca snapado)
+        if (!aliado && ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 20))) {
           self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
         }
         if (self._waitTicks > 180) { self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return; }
@@ -741,7 +758,7 @@ class TurnManager {
         const waitedMs = this._waitSince ? (Date.now() - this._waitSince) : 0;
         const player = window.player;
         const playerEmHurt = player && (player.acaoAtual === "Hurt" || player.acaoAtual === "Pain") && !player.animacaoConcluida && window.heroiHP > 0;
-        if (w !== player && (this._semInimigosPorPerto() || waitedMs > 1500)) {
+        if (w !== player && !this._ehAliado(w) && (this._semInimigosPorPerto() || waitedMs > 1500)) {
           if (w && w.estaAndando) this._snapMovimentoAtor(w);
           this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
         } else if (w === player && waitedMs > 5000 && !playerEmHurt) {

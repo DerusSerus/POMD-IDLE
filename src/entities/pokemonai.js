@@ -1071,6 +1071,9 @@ class PokemonAI {
  // disponivel, ataca um inimigo alcancavel. Mesma API de acao do NPC.
  processarIAAliado(aliado) {
   if (!aliado || aliado.estaMorrendo) return;
+  // OccupiedwithAction: um Walk em andamento nao pode ser reiniciado, senao
+  // o sprite salta entre SQMs (o destino e recalculado a partir do grid).
+  if (aliado.estaAndando || aliado.movendo) return;
   const lider = window.player || this.player;
   if (!lider || window.heroiHP <= 0) return;
   const tatica = aliado.tatica || AITactic.STICK_TOGETHER;

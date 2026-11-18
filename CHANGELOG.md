@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Aliado seguidor piscava entre SQMs (snap do turno)
+- Causa: `_monitorNpcCompletion` considerava qualquer ator irrelevante quando nao havia inimigos a ate 6 SQMs do lider e chamava `_snapMovimentoAtor`, que cola o sprite no destino e corta o Walk. Para o aliado, que fica sempre no enquadramento da camera, o resultado era o sprite saltando de SQM em SQM
+- `turnos.js`: novo `_ehAliado`; aliado e sempre relevante visualmente; o monitor nao segura a rodada esperando o Walk dele (a animacao roda em paralelo em `atualizarEAnimar`) e os branches de snap por foco/velocidade passam a excluir FRIEND
+- `pokemonai.js`: `processarIAAliado` respeita `OccupiedwithAction` — com `estaAndando`/`movendo` ativo nao recalcula destino, evitando reiniciar o passo no meio da animacao
+- `turnos.js`: o watchdog global de 500 ms tambem nao interrompe o Walk do aliado
+- Cache-bust em `jogo.html`: `turnos.js` e `pokemonai.js` (`aliado_sem_blink`)
+- Validacao: `harness_turnos_aliado.cjs` 8/8 (sem snap no aliado, snap preservado para inimigo fora de foco, guard de movimento) e `harness_aliado.cjs` 13/13
+
 ### Implementado (2026-11-18) - Armadilhas de dungeon (EffectTile canonico)
 - Fonte canonica: `third_party/PMDOSetup/PMDO/Data/Tile/trap_poison.json`, `trap_spikes.json`, `trap_trip.json`, `trap_explosion.json`, `tile_wonder.json`; cadeia `EffectTile.LandedOnTile` -> `TriggerUnderfootEvent` -> `QueueTrap` -> `ActivateTraps` -> `InvokeTrapEvent` (`SingleCharEvent.cs`) e `RemoveTrapEvent` na explosao
 - `src/world/trapEngine.js` (novo): geracao de 4 a 6 armadilhas comuns + 1 Tile Maravilhoso por andar; evita escada, sala e spawn do lider, itens do chao, tiles com armadilha e atores; armadilha oculta nao aparece no mapa nem no minimapa
