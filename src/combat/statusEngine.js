@@ -939,9 +939,21 @@ class StatusEngine {
   // dispara outro bond da mesma cadeia.
   if (vol.destiny_bond && vol.destiny_bond.alvo && !window.__destinyBondEmAndamento) {
    window.__destinyBondEmAndamento = true;
+   const alvoBond = vol.destiny_bond.alvo;
    try {
-    window.hud?.enviarMensagemLog(`<b>${vol.destiny_bond.alvo.nome}</b> sofreu o dano do Vinculo do Destino!`);
-    vol.destiny_bond.alvo.receberDano(dano, {});
+    window.hud?.enviarMensagemLog(`<b>${alvoBond.nome}</b> sofreu o dano do Vinculo do Destino!`);
+    // VFX do reflexo: a particula Destiny_Bond estoura sobre o alvo do vinculo
+    // no instante em que o dano replicado e aplicado. O C# canonico so chama
+    // InflictDamage (log + Hurt), mas a leitura visual do vinculo usa a mesma
+    // particula da skill para o jogador enxergar de onde veio o dano.
+    try {
+     if (window.effectManager && typeof window.effectManager.playEffect === 'function') {
+      const cx = Math.round((Number(alvoBond.pixelX) || 0) + 12);
+      const cy = Math.round((Number(alvoBond.pixelY) || 0) + 12);
+      window.effectManager.playEffect('Destiny_Bond', { x: cx, y: cy, dir: alvoBond.linha || 2, delay: 0 });
+     }
+    } catch (_) { }
+    alvoBond.receberDano(dano, {});
    } catch (_) { } finally { window.__destinyBondEmAndamento = false; }
   }
  }

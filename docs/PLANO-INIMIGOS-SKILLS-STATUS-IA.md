@@ -205,6 +205,11 @@ real em combate e fieis ao `Data/Status/*.json` do PMDO 0.8.12:
 - `combate.calcularDanoFinal` converte imunidade e resistencia apenas quando o alvo esta exposto e
   respeita o `TypeVulnerableEvent` de Terra do `ingrain`.
 
+**VFX:** o reflexo do `destiny_bond` toca a particula `Destiny_Bond` sobre o tile do alvo vinculado
+no instante do dano replicado (`effectManager.playEffect`), para o jogador enxergar a origem do
+dano. O C# canonico apenas chama `InflictDamage`, que gera log e pose Hurt; a particula e uma
+leitura visual do vinculo, coerente com o VFX da skill.
+
 **Emoticons:** `Exclaim_DarkBlue` (chasing), `Fist_Yellow` (enraged), `Exposed_Yellow` (exposed),
 `Exclaim_Pink` (follow_me), `Shield_Tan` (safeguard) e `Skull_DarkBlue` (destiny_bond), extraidos
 dos `.dir` do PMDO para `assets/statusico/` e registrados em `statusIcons.js`. `immobilized`,

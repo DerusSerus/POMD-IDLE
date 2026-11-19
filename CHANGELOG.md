@@ -33,7 +33,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Emoticons reais extraidos para `assets/statusico/`: `Exclaim_DarkBlue` (chasing), `Fist_Yellow` (enraged), `Exposed_Yellow` (exposed), `Exclaim_Pink` (follow_me), `Shield_Tan` (safeguard) e `Skull_DarkBlue` (destiny_bond), registrados em `statusIcons.js`
 - Cache-bust em `jogo.html`: `statusEngine.js`, `statusIcons.js`, `battleEventHandlers.js`, `SkillLogic.js`, `combate.js`, `entidades.js`, `player.js`, `pokemonai.js` e `controles.js` (`fase3_leva2`)
 - Validacao: `harness_fase3_leva2.cjs` 74/74; bateria completa de 22 harnesses sem regressao; `node --check` nos arquivos alterados
-- Limitacoes documentadas: `safeguard` conta no fim da rodada embora o JSON use `OnTurnStarts`; o redirecionamento de `follow_me`/`decoy` troca apenas o alvo primario (golpes de area mantem os demais alvos); `disable`/`cooldown` continuam sem contador, pois o JSON nao tem `CountDownState`
+- VFX: quando o `destiny_bond` replica o dano, a particula `Destiny_Bond` estoura sobre o tile do alvo vinculado (`playEffect`), deixando visivel a origem do dano refletido; o C# canonico so chama `InflictDamage` (log + pose Hurt), entao a particula e uma leitura visual do vinculo\n- Limitacoes documentadas: `safeguard` conta no fim da rodada embora o JSON use `OnTurnStarts`; o redirecionamento de `follow_me`/`decoy` troca apenas o alvo primario (golpes de area mantem os demais alvos); `disable`/`cooldown` continuam sem contador, pois o JSON nao tem `CountDownState`
 
 
 - Fonte canonica: `Data/Status/{flinch,taunted,encore,disable,yawning,nightmare}.json` (PMDO 0.8.12) e `PMDC/Dungeon/GameEffects/{RefreshEvent.cs, SingleCharEvent.cs, BattleEvent/StatusBattleEvent.cs}`
