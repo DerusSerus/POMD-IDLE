@@ -158,10 +158,9 @@ Heal Bell removendo volÃ¡teis, `DisableBattleEvent`); bateria completa de 20 h
 
 **Status da 2Âª leva (atualizado em 2026-11-18):** `immobilized`, `ingrain`, `chasing`, `enraged`,
 `exposed`, `minimized`, `defense_curl`, `follow_me`, `safeguard`, `destiny_bond` e `decoy` foram
-implementados - ver a secao 4.3. A Fase 3 permanece aberta apenas para os eventos de combate sem
-handler listados no levantamento (`SetAccuracyEvent`, `WeightBasePowerEvent`, `KnockMoneyEvent`,
-`StatusPowerEvent`, `TipPowerEvent`, `DistanceDropEvent`, `RestEvent`, `MirrorMoveEvent`,
-`CrashLandEvent`, `ElementDifferentUseEvent`, `HPActionCheckEvent`, `RandomGroupWarpEvent`, `DropItemEvent`).
+implementados - ver a secao 4.3. Os eventos de combate pendentes foram implementados na 3a leva -
+ver a secao 4.4. A Fase 3 fica fechada no recorte atual; restam apenas as pendencias justificadas
+(`KnockMoneyEvent`, `DropItemEvent`, `MirrorMoveEvent`, `ElementDifferentUseEvent`).
 
 **Fora de escopo por ora:** `CounterDisableBattleEvent` + status `cooldown` (`AfterActions` do
 `gigaton_hammer.json`) nÃ£o tÃªm efeito no motor atual porque Gigaton Hammer (ID 919) nÃ£o estÃ¡ no
@@ -227,10 +226,55 @@ rodada inteira serve de barreira); `follow_me`/`decoy` redirecionam so o alvo pr
 area preservam os demais alvos); `disable`/`cooldown` continuam sem contador por ausencia de
 `CountDownState` no JSON; `minimized`/`defense_curl` sao marcadores inertes por desenho.
 
-**Pendente da Fase 3 (eventos de combate sem handler):** `SetAccuracyEvent`, `WeightBasePowerEvent`,
-`KnockMoneyEvent`, `StatusPowerEvent`, `TipPowerEvent`, `DistanceDropEvent`, `RestEvent`,
-`MirrorMoveEvent`, `CrashLandEvent`, `ElementDifferentUseEvent`, `HPActionCheckEvent`,
-`RandomGroupWarpEvent`, `DropItemEvent`.
+**Pendente da Fase 3 (eventos de combate sem handler):** nenhum com efeito de combate no recorte
+atual - ver a 3a leva na secao 4.4. Restam apenas pendencias justificadas (`KnockMoneyEvent`,
+`DropItemEvent`, `MirrorMoveEvent`, `ElementDifferentUseEvent`).
+
+## 4.4) Registro de implementacao da Fase 3 - eventos de combate, 3a leva (2026-11-18)
+
+**Concluido.** Sete eventos canonicos com efeito real em combate, mais cinco modificadores de base
+power que passam a ser lidos dos dados em vez de hardcode:
+
+| evento | skills | fase | efeito no motor |
+|---|---|---|---|
+| `WeightBasePowerEvent` | 67, 447 | beforeHits | `basePower` vem do peso do alvo (200:160, 100:120, 50:100, 25:80, 10:60, senao 40) |
+| `StatusPowerEvent` | 138, 265, 358, 419, 474, 839 | beforeHits/onActions | `Power *= 2` quando a fonte (`AffectTarget`) tem o `StatusID`; inclui volateis e `was_hurt_last_turn` via `foiAlvejado` |
+| `MajorStatusPowerEvent` | 263, 506, 844 | onActions/beforeHits | `Power *= Num / Den` com qualquer `MajorStatusState` na fonte, aplicado uma unica vez |
+| `TipPowerEvent` | 205, 301 | beforeHits | dobra o dano por SQM alem do primeiro (GetClosestDist8 entre atacante e alvo) |
+| `DistanceDropEvent` | 222 | beforeHits | divide por 2 por SQM alem do primeiro |
+| `RestEvent` | 156 | onHits | aplica `sleep` silencioso (status check antes), cura `MaxHP` cheio, registra `ctx.damageHealedTarget` |
+| `CrashLandEvent` | 26, 136, 853 | afterActions | `max(1, MaxHP / HPFraction)` se `ctx.acertos == 0`; bloqueado por Rock Head/Magic Guard |
+| `HPActionCheckEvent` | 187 | onActions | `ctx.cancelado` quando `HP <= MaxHP / HPFraction` (consome o turno, sem animar) |
+| `RandomGroupWarpEvent` | 100 | onHits | warpa o alvo para SQM conectado dentro de `Distance` (BFS 8-direcoes) e leva os aliados do 3x3 de origem (`WarpNear`); `AnchorState` bloqueia |
+
+**Modificadores de poder (data-driven):** `SkillLogic._modsDePoderDaSkill(ficha)` le
+`battle.events.beforeHits/onActions` direto da ficha (com cache `POWER_MODS_CACHE` por id e leitor
+local como fallback, sem depender do load order do dispatcher). O hardcode `STATUS_POWER_TARGET` e o
+caso especial da Avalanche 419 foram removidos; `WeightBasePowerEvent` roda antes da guarda de base
+power 0 para que Low Kick/Grass Knot nao curto-circuitem.
+
+**Peso das especies:** `tools/export_monster_weight.js` le `Object.Forms[0].Weight` de
+`Data/Monster/*.json` e escreve `data/monster_weight_data.js` (`window.MONSTER_WEIGHTS`, 1011
+especies). `speciesData.pesoDeEspecie(nome)` normaliza o nome (minusculo, sem espacos) e devolve
+`null` quando nao existe - peso desconhecido mantem o base power original, sem dano inventado.
+
+**Aliados do warp:** `mesmaFaccaoDe(origem, alvo)` reproduz `GetMatchup == Alignment.Friend` por
+time real (`listaInimigos` / time do jogador + `listaAliados`), nao pelo alinhamento generico
+"aliado do jogador".
+
+**Validacao:** `harness_fase3_leva3.cjs` 23/23 (faixas de peso, status/major status com e sem
+volatil, tip/drop por distancia, Rest com e sem safeguard, Crash Land com/sem acerto e Rock Head,
+HPActionCheck nos dois lados do limite, warp com aliados/neutros/AnchorState); os mods foram
+conferidos contra os dados reais da ficha (67/447 weight, 474/839 poison+poison_toxic, 138/265/358
+sleep/paralyze, 419 was_hurt_last_turn, 263/506/844 majorStatus, 205/301 tip, 222 drop); bateria
+completa de 23 harnesses sem regressao; `node --check` nos arquivos alterados.
+
+**Pendencias justificadas (nao implementadas):** `KnockMoneyEvent` e `DropItemEvent` (nao ha
+economia de dinheiro nem itens derrubados no recorte), `MirrorMoveEvent` e
+`ElementDifferentUseEvent` (exigem copia de ficha / skill alternativa fora do pipeline atual);
+`CounterDisableBattleEvent` + status `cooldown` ficam para a Fase 5 se Gigaton Hammer 919 entrar no
+recorte. `SetAccuracyEvent` ja estava coberto por `climaEngine.modificadorAccuracy` (Blizzard 59,
+Thunder 87, Hurricane 542) e nao foi reimplementado.
 
 ## 5) CritÃ©rios de validaÃ§Ã£o (por fase)
 - **Fase 1:** inimigos spawnados tÃªm `learnedSkillIds/equipadas/skillCharges` coerentes com espÃ©cie/nÃ­vel; PP inicial correto.

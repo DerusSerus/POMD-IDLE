@@ -1379,7 +1379,214 @@
        return { ok: removidos.length > 0, removidos, protegidos, tile: t };
      });
 
-     registrarCondicionais(d);
+     // =====================================================================
+      // EVENTOS DE COMBATE DA FASE 3 (3a leva)
+      // Rest / Crash Land / HPActionCheck / RandomGroupWarp. Os modificadores de
+      // base power do dump (WeightBasePowerEvent, StatusPowerEvent,
+      // MajorStatusPowerEvent, TipPowerEvent, DistanceDropEvent) NAO passam por
+      // aqui: sao lidos em SkillLogic._modsDePoderDaSkill e aplicados dentro da
+      // formula de dano, como o DamageFormulaEvent do PMDC.
+      // =====================================================================
+
+      function hpAtualDe(e) {
+        if (!e) return 0;
+        if (typeof e._hpAtualDe === 'function') return Math.max(0, Number(e._hpAtualDe(e)) || 0);
+        return Math.max(0, Number(e.hpAtual != null ? e.hpAtual : e.hp) || 0);
+      }
+
+      function hpMaximoDe(e) {
+        if (!e) return 0;
+        if (typeof e.obterVidaMaxima === 'function') return Math.max(0, Number(e.obterVidaMaxima()) || 0);
+        return Math.max(0, Number(e.vidaMaxima != null ? e.vidaMaxima : (e.hpMaximo != null ? e.hpMaximo : e.maxHp)) || 0);
+      }
+
+      function logarCombate(texto) {
+        if (typeof window !== 'undefined' && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+          window.hud.enviarMensagemLog(texto);
+        }
+      }
+
+      // GetMatchup(character, target) == Alignment.Friend: mesma equipe do
+      // personagem de referencia (nao "aliado do jogador", como alinhamentoDe).
+      function mesmaFaccaoDe(origem, c) {
+        if (!origem || !c) return false;
+        if (c === origem) return true;
+        const aliados = (typeof window !== 'undefined' && Array.isArray(window.listaAliados)) ? window.listaAliados : [];
+        const inimigos = (typeof window !== 'undefined' && Array.isArray(window.listaInimigos)) ? window.listaInimigos : [];
+        const ehDoTime = (e) => aliados.includes(e) || e === window.player || e === window.pika || e === window.parceiro;
+        if (inimigos.includes(origem)) return inimigos.includes(c);
+        if (ehDoTime(origem)) return ehDoTime(c);
+        if (c.aliado === true || origem.aliado === true) return !!c.aliado === !!origem.aliado;
+        return alinhamentoDe(origem, c) === 2;
+      }
+
+      // RestEvent (PMDC StatusBattleEvent.cs:1493): o status check roda ANTES de
+      // qualquer remocao (RestStatusCheck), por isso o sleep entra primeiro de
+      // forma silenciosa; se ele nao entra (safeguard/imunidade/sleepless),
+      // nada mais acontece. O aplicarStatus ja troca o major anterior em
+      // silencio (ReplaceMajorStatusEvent), como o loop RemoveStatusEffect(false).
+      d.registrarHandler('PMDC.Dungeon.RestEvent', function (ctx, ev) {
+        const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+        if (!se || typeof se.aplicarStatus !== 'function') return { ok: false, motivo: 'sem_status_engine' };
+        const sleepId = String(pick(ev, ['SleepID', 'StatusID', 'Status'], 'sleep') || 'sleep');
+        let aplicados = 0;
+        for (const alvo of alvosEvento(ctx, ev)) {
+          if (!alvo || alvo.estaMorrendo) continue;
+          const r = se.aplicarStatus(alvo, sleepId, { silencioso: true });
+          if (!r || !r.ok) continue;
+          const max = hpMaximoDe(alvo);
+          curar(alvo, max);
+          // DamageHealedTarget: o contexto registra a cura para os eventos que
+          // dependem dela (mesmo papel do ContextStates do PMDC).
+          if (ctx) ctx.damageHealedTarget = max;
+          logarCombate(` <b>${alvo.nome}</b> adormeceu e ficou saudavel!`);
+          aplicados++;
+        }
+        return { ok: aplicados > 0, aplicados, sleepId };
+      });
+
+      // CrashLandEvent (PMDC RecoilBattleEvent.cs:120, AfterActions): so age se
+      // nenhum hit conectou (AttackHitTotal == 0). NoRecoilState (Rock Head) e
+      // MagicGuardState (Magic Guard) bloqueiam. Dano = max(1, MaxHP/HPFraction).
+      d.registrarHandler('PMDC.Dungeon.CrashLandEvent', function (ctx, ev) {
+        const user = ctx && ctx.atacante;
+        if (!user || user.estaMorrendo) return { ok: false, motivo: 'sem_usuario' };
+        const acertos = Math.max(0, Number(ctx && ctx.acertos) || 0);
+        if (acertos > 0) return { ok: false, motivo: 'acertou', acertos };
+        const intr = String(user.intrinsic || '').toLowerCase();
+        if (intr.indexOf('rock_head') >= 0 || intr.indexOf('magic_guard') >= 0) {
+          return { ok: false, motivo: 'imune_recoil', intrinsic: intr };
+        }
+        const frac = Math.max(1, Number(pick(ev, ['HPFraction', 'Fraction'], 1)) || 1);
+        const qtd = Math.max(1, Math.floor(hpMaximoDe(user) / frac));
+        const ok = causarDano(user, qtd);
+        if (ok) logarCombate(` <b>${user.nome}</b> nao acertou ninguem e bateu!`);
+        return { ok, qtd, acertos };
+      });
+
+      // HPActionCheckEvent (PMDC CancelBattleEvent.cs:351, OnActions): se
+      // User.HP <= User.MaxHP / HPFraction, CancelState.Cancel = true. A acao
+      // e cancelada mas o turno continua consumido.
+      d.registrarHandler('PMDC.Dungeon.HPActionCheckEvent', function (ctx, ev) {
+        const user = ctx && ctx.atacante;
+        if (!user) return { ok: false, motivo: 'sem_usuario' };
+        const frac = Math.max(1, Number(pick(ev, ['HPFraction', 'Fraction'], 1)) || 1);
+        const max = hpMaximoDe(user);
+        const hp = hpAtualDe(user);
+        if (hp <= Math.floor(max / frac)) {
+          logarCombate(` Mas <b>${user.nome}</b> nao possui PV suficiente!`);
+          if (ctx) ctx.cancelado = true;
+          return { ok: true, cancelado: true, hp, max, frac };
+        }
+        return { ok: false, motivo: 'hp_ok', hp, max, frac };
+      });
+
+      // RandomGroupWarpEvent (PMDC DisplaceBattleEvent.cs:315): warpa o alvo
+      // (AffectTarget ? Target : User) para um SQM aleatorio CONECTADO dentro de
+      // Distance (RandomWarp -> FindNearLocs), depois reposiciona os aliados do
+      // quadrado 3x3 de origem perto do novo local (WarpNear). AnchorState
+      // (ingrain) bloqueia tanto o alvo quanto os aliados.
+      d.registrarHandler('PMDC.Dungeon.RandomGroupWarpEvent', function (ctx, ev) {
+        const alvo = alvoPrincipal(ctx, ev);
+        if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'sem_alvo' };
+        const mapa = mapaDeJogo();
+        if (!mapa) return { ok: false, motivo: 'sem_mapa' };
+        const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+        const ancorado = (e) => !!(se && typeof se.temVolatil === 'function' && se.temVolatil(e, 'ingrain'));
+        if (ancorado(alvo)) {
+          logarCombate(` <b>${alvo.nome}</b> esta firmemente ancorado ao solo!`);
+          return { ok: false, motivo: 'ancorado' };
+        }
+        const inicio = { x: Number(alvo.gridX) || 0, y: Number(alvo.gridY) || 0 };
+        const distancia = Math.max(1, Number(pick(ev, ['Distance'], 1)) || 1);
+        const destino = sortearTileDeWarp(mapa, inicio, distancia, alvo);
+        if (!destino) {
+          logarCombate(` <b>${alvo.nome}</b> nao conseguiu se teletransportar!`);
+          return { ok: false, motivo: 'sem_destino' };
+        }
+        const ok = (typeof alvo.moverPara === 'function')
+          && alvo.moverPara(destino.x, destino.y, { forcar: true, semOnWalk: true });
+        if (!ok) return { ok: false, motivo: 'warp_falhou' };
+
+        // GetCharsInFillRect(startLoc, Rect.FromPointRadius(startLoc, 1)):
+        // quadrado 3x3 de origem; so aliados vivos (Alignment.Friend).
+        const aliados = [];
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const c = (typeof mapa.obterAtorEm === 'function') ? mapa.obterAtorEm(inicio.x + dx, inicio.y + dy) : null;
+            if (!c || c === alvo || c.estaMorrendo) continue;
+            if (mesmaFaccaoDe(alvo, c)) aliados.push(c);
+          }
+        }
+        let extras = 0;
+        for (const c of aliados) {
+          if (ancorado(c)) {
+            logarCombate(` <b>${c.nome}</b> esta firmemente ancorado ao solo!`);
+            continue;
+          }
+          const perto = vizinhoLivreDeWarp(mapa, alvo.gridX, alvo.gridY, c);
+          if (perto && typeof c.moverPara === 'function'
+            && c.moverPara(perto.x, perto.y, { forcar: true, semOnWalk: true })) extras++;
+        }
+        return { ok: true, tile: destino, distancia, aliados: extras };
+      });
+
+      // RandomWarp canonico (DSceneMap.RandomWarp -> Map.FindNearLocs): a busca
+      // atravessa paredes MAS so alcanca tiles conectados por mobilidade dentro
+      // do quadrado de raio. BFS 8-direcoes a partir da origem.
+      function sortearTileDeWarp(mapa, origem, distancia, ignorar) {
+        const larg = Number(mapa.colunasGrid) || 0;
+        const alt = Number(mapa.linhasGrid) || 0;
+        if (!larg || !alt) return null;
+        const livre = (x, y) => {
+          if (x < 0 || y < 0 || x >= larg || y >= alt) return false;
+          if (typeof mapa.ehEscada === 'function' && mapa.ehEscada(x, y)) return false;
+          if (typeof mapa.verificarChaoCaminhavel === 'function') return mapa.verificarChaoCaminhavel(x, y, ignorar);
+          return true;
+        };
+        const xMin = Math.max(0, origem.x - distancia);
+        const xMax = Math.min(larg - 1, origem.x + distancia);
+        const yMin = Math.max(0, origem.y - distancia);
+        const yMax = Math.min(alt - 1, origem.y + distancia);
+        const dentro = (x, y) => x >= xMin && x <= xMax && y >= yMin && y <= yMax;
+        const vistos = new Set();
+        const fila = [{ x: origem.x, y: origem.y }];
+        const achados = [];
+        vistos.add(origem.x + ',' + origem.y);
+        const DIR = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+        while (fila.length) {
+          const atual = fila.shift();
+          for (const d of DIR) {
+            const nx = atual.x + d[0];
+            const ny = atual.y + d[1];
+            const chave = nx + ',' + ny;
+            if (vistos.has(chave) || !dentro(nx, ny) || !livre(nx, ny)) continue;
+            vistos.add(chave);
+            const no = { x: nx, y: ny };
+            fila.push(no);
+            achados.push(no);
+          }
+        }
+        if (!achados.length) return null;
+        return achados[Math.floor(Math.random() * achados.length)];
+      }
+
+      // WarpNear(character, target.CharLoc): primeiro SQM livre ao redor do
+      // alvo, na ordem de direcoes do PMDO (GetClosestTileForChar).
+      function vizinhoLivreDeWarp(mapa, x, y, ator) {
+        const DIRECOES = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+        for (const d of DIRECOES) {
+          const nx = x + d[0];
+          const ny = y + d[1];
+          if (typeof mapa.verificarChaoCaminhavel === 'function' && mapa.verificarChaoCaminhavel(nx, ny, ator)) {
+            return { x: nx, y: ny };
+          }
+        }
+        return null;
+      }
+
+            registrarCondicionais(d);
 
      // Fallback seguro para eventos ainda não implementados explicitamente: tenta despachar aninhados.
      // (não registra handlers "noop" destrutivos; tipos desconhecidos continuam como semHandler/fallback)

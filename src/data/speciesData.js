@@ -53,6 +53,20 @@ function statsDeEspecie(nome, nivel) {
     };
 }
 
+// Peso canônico da espécie (PMDC MonsterFormData.Weight via Forms[0]).
+// Usado por WeightBasePowerEvent (Low Kick 67 / Grass Knot 447): o base power
+// do golpe é recalculado pelo peso do alvo (faixas 10/25/50/100/200).
+function pesoDeEspecie(nome) {
+    const chave = nomeNormalizado(nome);
+    const pesos = (typeof window !== "undefined" && window.MONSTER_WEIGHTS) ? window.MONSTER_WEIGHTS : null;
+    if (!pesos) return null;
+    if (Number.isFinite(pesos[chave])) return Number(pesos[chave]);
+    const e = encontrarEspecie(nome);
+    const chave2 = e && e.speciesFile ? nomeNormalizado(e.speciesFile) : null;
+    if (chave2 && Number.isFinite(pesos[chave2])) return Number(pesos[chave2]);
+    return null;
+}
+
 // EXP acumulado para ALCANÇAR o nível lv (lv 1..100; lv 1 = 0)
 function expAcumuladaEspecie(nome, nivel) {
     const e = nome && encontrarEspecie(nome);
@@ -75,4 +89,4 @@ function expNecessariaEspecie(nome, nivel) {
     return Math.max(1, proximo - atual);
 }
 
-window.speciesData = { obterEspecie: encontrarEspecie, statsDeEspecie, expNecessariaEspecie, expAcumuladaEspecie, GROWTH_GROUPS, MAX_LEVEL };
+window.speciesData = { obterEspecie: encontrarEspecie, statsDeEspecie, pesoDeEspecie, expNecessariaEspecie, expAcumuladaEspecie, GROWTH_GROUPS, MAX_LEVEL };

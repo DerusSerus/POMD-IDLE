@@ -7,6 +7,17 @@
    497: { max: 5, denominator: 1, everyTurn: true } // Echoed Voice
  };
 
+ // Fase 3 (3a leva): modificadores canonicos de base power/dano declarados no
+ // dump como eventos. Cache por id de skill porque calcularDanoDeStrike roda
+ // a cada strike; os dados de SKILLS_BATTLE_DATA sao estaticos.
+ //   - WeightBasePowerEvent   (Low Kick 67, Grass Knot 447): base power pelo peso do alvo
+ //   - StatusPowerEvent       (Venoshock 474, Barb Barrage 839, Dream Eater 138,
+ //                             Smelling Salts 265, Wake-Up Slap 358, Avalanche 419)
+ //   - MajorStatusPowerEvent  (Facade 263, Hex 506, Infernal Parade 844)
+ //   - TipPowerEvent          (Rollout 205, Ice Ball 301): dano x2 por SQM de distancia
+ //   - DistanceDropEvent      (Magnitude 222): dano /2 por SQM de distancia
+ const POWER_MODS_CACHE = new Map();
+
  // Atraso do dano pelo actionFx MoveTo: quando a ação visual cai sobre o alvo,
  // o golpe atinge no fim do trajeto (lingerStart + moveTime) ou, sem MoveTo, no fim do LagBehindTime (ex.: Healing Wish 30t).
  function _atrasoMoveToDe(idSkill) {
@@ -172,6 +183,64 @@ class SkillLogicEngine {
  }
 
  // =========================================================================
+ // MODIFICADORES DE PODER DECLARADOS NO DUMP (Fase 3, 3a leva)
+ // Le SKILLS_BATTLE_DATA via battleEventDispatcher nas fases em que o PMDC os
+ // executa (beforeHits/onActions) e devolve uma descricao pronta para o
+ // calcularDanoDeStrike. Cache por id: a ficha e recriada pela SkillDataBank,
+ // mas o conjunto de eventos de um id e sempre o mesmo.
+ // =========================================================================
+ _modsDePoderDaSkill(ficha) {
+  const id = Number(ficha && ficha.id);
+  if (!Number.isFinite(id) || id < 0) return null;
+  if (POWER_MODS_CACHE.has(id)) return POWER_MODS_CACHE.get(id);
+  const mods = { weight: false, majorStatus: null, statusChecks: [], tipPower: false, distanceDrop: false };
+  // Fontes na ordem do dispatcher (ficha.battle -> canon -> data -> raw). Le
+  // direto da ficha para funcionar mesmo antes do battleEventDispatcher carregar.
+  const eventosDaFase = (fase) => {
+   const d = (typeof window !== 'undefined') ? window.battleEventDispatcher : null;
+   if (d && typeof d.obterEventosDaFase === 'function') {
+    try {
+     const lista = d.obterEventosDaFase(ficha, fase);
+     if (lista && lista.length) return lista;
+    } catch (_) { /* cai no leitor local */ }
+   }
+   const fontes = [ficha.battle, ficha.canon && ficha.canon.battle, ficha.data && ficha.data.battle, ficha.raw && ficha.raw.battle];
+   const saida = [];
+   for (const fonte of fontes) {
+    const evs = fonte && fonte.events;
+    const lista = (evs && Array.isArray(evs[fase])) ? evs[fase] : null;
+    if (!lista) continue;
+    for (const ev of lista) if (saida.indexOf(ev) < 0) saida.push(ev);
+   }
+   return saida;
+  };
+  for (const fase of ['beforeHits', 'onActions']) {
+   for (const ev of eventosDaFase(fase)) {
+    const tipo = String((ev && ev.$type) || '').split(',')[0].split('.').pop().trim();
+    if (!tipo) continue;
+    if (tipo === 'WeightBasePowerEvent') {
+     mods.weight = true;
+    } else if (tipo === 'MajorStatusPowerEvent') {
+     mods.majorStatus = {
+      affectTarget: !!ev.AffectTarget,
+      numerator: Math.max(1, Number(ev.Numerator) || 1),
+      denominator: Math.max(1, Number(ev.Denominator) || 1)
+     };
+    } else if (tipo === 'StatusPowerEvent') {
+     const statusId = String(ev.StatusID || '').trim();
+     if (statusId) mods.statusChecks.push({ statusId, affectTarget: !!ev.AffectTarget });
+    } else if (tipo === 'TipPowerEvent') {
+     mods.tipPower = true;
+    } else if (tipo === 'DistanceDropEvent') {
+     mods.distanceDrop = true;
+    }
+   }
+  }
+  POWER_MODS_CACHE.set(id, mods);
+  return mods;
+ }
+
+ // =========================================================================
  // DANO CANÔNICO DE UM GOLPE CONTRA UM ALVO
  // (PMDO: DirectDamageBattleEvent / DamageFormulaEvent)
  // Usado na montagem do action e recalculado a cada strike de um
@@ -201,28 +270,59 @@ class SkillLogicEngine {
     dadosGolpe = { ...dadosGolpe, basePower: Math.max(0, Math.floor(hpbp.maxPower * num / maxHP)) };
    }
   }
-  // StatusPowerEvent (canon PMDC, BeforeHits): base power dobrado se o alvo
-  // esta com o status referenciado (Poison/Poison_Toxic/Sleep/Paralyze), ou se
-  // o atacante foi alvejado no turno anterior (Avalanche, AffectTarget=false).
-  const STATUS_POWER_TARGET = {
-    138: ['sleep'],
-    265: ['paralyze'],
-    358: ['sleep'],
-    474: ['poison', 'poison_toxic'],
-    839: ['poison', 'poison_toxic']
-  };
-  const hpbpIdRef = Number((dadosGolpe && dadosGolpe.id != null) ? dadosGolpe.id : -1);
-  const spdCtx = (hpbpIdRef >= 0) ? STATUS_POWER_TARGET[hpbpIdRef] : null;
-  if (spdCtx && alvo) {
-   for (const _st of spdCtx) {
-    if (alvo.statusAtual === _st) {
+  // Eventos canonicos de base power (PMDC BasePowerBattleEvent.cs) declarados
+  // no dump para a skill. Sao lidos uma unica vez por id e aplicados antes da
+  // guarda de basePower 0 — Low Kick/Grass Knot tem Power 0 no dump e o
+  // WeightBasePowerEvent define o poder efetivo.
+  const powerMods = this._modsDePoderDaSkill(dadosGolpe);
+  if (powerMods) {
+   const fonteDoEvento = (afetaAlvo) => (afetaAlvo ? alvo : atacante);
+   // WeightBasePowerEvent: faixas canonicas de peso do ALVO.
+   // LightWeightState/HeavyWeightState nao existem no motor (sem habilidade
+   // correspondente no recorte), entao o peso entra puro.
+   if (powerMods.weight && alvo) {
+    const peso = (typeof window !== 'undefined' && window.speciesData && typeof window.speciesData.pesoDeEspecie === 'function')
+      ? window.speciesData.pesoDeEspecie(alvo.nome) : null;
+    if (Number.isFinite(peso)) {
+     const novoPoder = peso > 200 ? 160
+       : peso > 100 ? 120
+       : peso > 50 ? 100
+       : peso > 25 ? 80
+       : peso > 10 ? 60
+       : 40;
+     dadosGolpe = { ...dadosGolpe, basePower: novoPoder };
+    }
+   }
+   // MajorStatusPowerEvent: se a fonte tem QUALQUER MajorStatusState, o base
+   // power e multiplicado uma unica vez (break no primeiro status encontrado).
+   if (powerMods.majorStatus) {
+    const fonte = fonteDoEvento(powerMods.majorStatus.affectTarget);
+    const majors = (typeof window !== 'undefined' && window.STATUS_STATE_TIPOS)
+      ? window.STATUS_STATE_TIPOS.major : null;
+    const st = fonte && fonte.statusAtual;
+    if (fonte && st && (!majors || majors.indexOf(st) >= 0)) {
+     const num = Math.max(1, Number(powerMods.majorStatus.numerator) || 1);
+     const den = Math.max(1, Number(powerMods.majorStatus.denominator) || 1);
+     dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Math.floor(Number(dadosGolpe.basePower || 0) * num / den)) };
+    }
+   }
+   // StatusPowerEvent: base power x2 se a fonte tem o status referenciado.
+   // was_hurt_last_turn (Avalanche 419) e um marcador do BattleContext, nao um
+   // StatusEffect: o motor usa a flag foiAlvejado do combatente.
+   for (const check of powerMods.statusChecks) {
+    const fonte = fonteDoEvento(check.affectTarget);
+    if (!fonte) continue;
+    const tem = (check.statusId === 'was_hurt_last_turn')
+      ? fonte.foiAlvejado === true
+      : (fonte.statusAtual === check.statusId
+      || (typeof window !== 'undefined' && window.statusEngine
+        && typeof window.statusEngine.temVolatil === 'function'
+        && window.statusEngine.temVolatil(fonte, check.statusId)));
+    if (tem) {
      dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Number(dadosGolpe.basePower || 0) * 2) };
      break;
     }
    }
-  }
-  if (hpbpIdRef === 419 && atacante && atacante.foiAlvejado === true) {
-   dadosGolpe = { ...dadosGolpe, basePower: Math.max(1, Number(dadosGolpe.basePower || 0) * 2) };
   }
  if (!atacante || !dadosGolpe || !alvo) return 0;
  // Canônico (PMDC DirectDamageBattleEvent): o dano da fórmula só existe quando
@@ -312,10 +412,25 @@ class SkillLogicEngine {
  const repeticoes = Number(atacante._repeticaoSkill) || 0;
  repeatMult = Math.min(repCfg.max, repCfg.denominator + repeticoes) / repCfg.denominator;
  }
+ // TipPowerEvent / DistanceDropEvent (PMDC DamageModBattleEvent.cs): o dano e
+ // multiplicado/dividido por 2 para cada SQM de distancia (GetClosestDist8),
+ // a partir do 2o SQM (loop ii=1; ii<diff). Usa a distancia atual atacante->alvo
+ // (o StrikeStartTile canonico; projetil nao desloca o usuario).
+ let distMult = 1;
+ if (powerMods && atacante && alvo && (powerMods.tipPower || powerMods.distanceDrop)) {
+  const dx = Math.abs((Number(atacante.gridX) || 0) - (Number(alvo.gridX) || 0));
+  const dy = Math.abs((Number(atacante.gridY) || 0) - (Number(alvo.gridY) || 0));
+  const diff = Math.max(1, Math.max(dx, dy));
+  const passo = powerMods.tipPower ? 2 : 0.5;
+  for (let i = 1; i < diff; i++) distMult *= passo;
+ }
  // Cor do dano flutuante / som de hit usam o multiplicador deste strike.
  window.ultimoMultiplicadorCombate = resultado.multiplicador;
  window.ultimoCriticoCombate = !!resultado.critico;
- return (repeatMult > 1) ? Math.max(0, Math.floor(Math.max(0, resultado.valorDano) * repeatMult)) : Math.max(0, resultado.valorDano);
+ const valorBase = Math.max(0, resultado.valorDano);
+ const fatorFinal = repeatMult * distMult;
+ if (fatorFinal === 1) return valorBase;
+ return valorBase > 0 ? Math.max(1, Math.floor(valorBase * fatorFinal)) : 0;
  }
 
  // =====================================================================
@@ -996,6 +1111,11 @@ class SkillLogicEngine {
   if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
    const _ctxOAD = window.battleEventDispatcher.criarContexto({ atacante, alvo, alvos: alvosRota, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1, flags: { dash: true } });
    window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAD);
+    // HPActionCheckEvent no dash: cancela antes de mover o corpo.
+    if (_ctxOAD && _ctxOAD.cancelado) {
+     atacante.alvoParaDarDano = null;
+     return true;
+    }
   }
  // PreActions canônico (Sound tocado no INÍCIO da investida, Delay 0 —
  // ex.: Quick Attack toca DUN_Move_Start; Tackle não tem e fica mudo, como na ROM)
@@ -1079,6 +1199,13 @@ class SkillLogicEngine {
               const _rOAS = window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAS);
               const _ctxOASEf = (_rOAS && _rOAS.ctx) ? _rOAS.ctx : _ctxOAS;
               if (_ctxOASEf && _ctxOASEf.fichaSubstituta) dadosGolpe = _ctxOASEf.fichaSubstituta;
+              // HPActionCheckEvent (Belly Drum 187 e afins): CancelState.Cancel
+              // aborta a acao; o turno continua consumido e nada e animado.
+              if (_ctxOASEf && _ctxOASEf.cancelado) {
+                  atacante.travadoNoAtaque = false;
+                  atacante.alvoParaDarDano = null;
+                  return true;
+              }
              }
              atacante.action = this._criarActionDeGolpe(dadosGolpe, idSkill);
              atacante.action.alvo = alvo || alvos3[0];
