@@ -398,6 +398,39 @@ class Personagem {
         return this.moverPara(dx, dy, { forcar: false });
     }
 
+    // Reposicionamento INSTANTANEO (teleporte/warp canonico: DSceneMap.RandomWarp
+    // -> Character.CharLoc = loc + WarpNear). Nao anima Walk nem passa por OnWalk:
+    // o corpo simplesmente aparece no tile destino.
+    teleportarPara(x, y, opcoes = {}) {
+        const nx = Number(x), ny = Number(y);
+        if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;
+        this.gridX = nx;
+        this.gridY = ny;
+        this.pixelX = nx * 24;
+        this.pixelY = ny * 24;
+        this.destinoPixelX = this.pixelX;
+        this.destinoPixelY = this.pixelY;
+        this.estaAndando = false;
+        this.movendo = false;
+        this.viradaPendente = null;
+        this._investida = null;
+        this.rushPendente = null;
+        this.alturaVoo = 0;
+        this.tempoDescente = 0;
+        this.definirAnimacao('Idle', { loop: true });
+        if (opcoes && opcoes.semOnWalk === false) {
+            try {
+                if (window.statusEngine && typeof window.statusEngine.registrarMovimento === 'function') {
+                    window.statusEngine.registrarMovimento(this);
+                }
+                if (window.statusEngine && typeof window.statusEngine.aoMover === 'function') {
+                    window.statusEngine.aoMover(this);
+                }
+            } catch (_) {}
+        }
+        return true;
+    }
+
     iniciarInvestida(x, y, afterImage) {
         const nx = Number(x), ny = Number(y);
         if (!Number.isFinite(nx) || !Number.isFinite(ny)) return false;

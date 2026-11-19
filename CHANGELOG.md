@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-18) - Fase 3: ajustes pos-teste da 3a leva (Rest, Facade, Rollout/Ice Ball, Teleport)
+- `TipPowerEvent`/`DistanceDropEvent`: `calcularDanoDeStrike` agora aceita `{ origem }` e o dash (Rollout 205, Ice Ball 301) grava `rushPendente.strikeStartTile` antes de `iniciarInvestida`; a distancia passa a ser medida do tile de origem (`DSceneAction.PreProcessAction`), nao da posicao apos o rush. O leitor aceita tanto `{ x, y }` quanto `gridX/gridY` (o formato anterior zerava a origem e aplicava o multiplicador errado).
+- `RandomGroupWarpEvent` (Teleport 100): alvo e aliados do 3x3 usam `Personagem.teleportarPara`, reposicionamento instantaneo sem animacao `Walk`/`OnWalk`, como `Character.CharLoc = loc + WarpNear`; fallback para `moverPara` so se o metodo nao existir.
+- `Rest` (156) revalidado com a classe `Player` real nos dois caminhos do jogador (com e sem alvo na mira): troca o major anterior por `sleep`, restaura `MaxHP` e atualiza `heroiHP`/HUD.
+- `Facade` (263) revalidado: o poder dobra com qualquer status major; com `burn` o dano final fica ~1.33x por causa do `MultiplyCategoryEvent` 2/3 canonico do burn sobre o ataque fisico.
+- Validacao: `harness_leva3_fix.cjs` 26/26 (dash por distancia, teleporte instantaneo com aliado, Rest no fluxo real, Facade com/sem status); bateria de 25 harnesses sem regressao; `node --check` em `SkillLogic.js`, `entidades.js`, `battleEventHandlers.js` e `player.js`.
+
 ### Implementado (2026-11-18) - Fase 3: 3a leva de eventos de combate (WeightBasePower, StatusPower, MajorStatusPower, TipPower, DistanceDrop, Rest, CrashLand, HPActionCheck, RandomGroupWarp)
 - Fonte canonica: `PMDC/Dungeon/GameEffects/BattleEvent/{BasePowerBattleEvent.cs, DamageModBattleEvent.cs, StatusBattleEvent.cs, RecoilBattleEvent.cs, CancelBattleEvent.cs, DisplaceBattleEvent.cs}` e os JSONs de `Data/Skill/` (67, 447, 138, 265, 358, 419, 474, 839, 205, 301, 222, 263, 506, 844, 156, 187, 100, 26, 136, 853)
 - `tools/export_monster_weight.js` gera `data/monster_weight_data.js` (`window.MONSTER_WEIGHTS`) a partir de `Data/Monster/*.json` (`Object.Forms[0].Weight`, 1011 especies); `speciesData.pesoDeEspecie(nome)` expoe o peso normalizado (ex.: bulbasaur 6.9, snorlax 460, onix 210)

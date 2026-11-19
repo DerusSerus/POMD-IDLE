@@ -1504,8 +1504,13 @@
           logarCombate(` <b>${alvo.nome}</b> nao conseguiu se teletransportar!`);
           return { ok: false, motivo: 'sem_destino' };
         }
-        const ok = (typeof alvo.moverPara === 'function')
-          && alvo.moverPara(destino.x, destino.y, { forcar: true, semOnWalk: true });
+        // Warp canonico: reposicionamento INSTANTANEO (sem Walk e sem OnWalk).
+        const teleportar = (ator, para) => {
+          if (typeof ator.teleportarPara === 'function') return ator.teleportarPara(para.x, para.y, { semOnWalk: true });
+          if (typeof ator.moverPara === 'function') return ator.moverPara(para.x, para.y, { forcar: true, semOnWalk: true });
+          return false;
+        };
+        const ok = teleportar(alvo, destino);
         if (!ok) return { ok: false, motivo: 'warp_falhou' };
 
         // GetCharsInFillRect(startLoc, Rect.FromPointRadius(startLoc, 1)):
@@ -1526,8 +1531,7 @@
             continue;
           }
           const perto = vizinhoLivreDeWarp(mapa, alvo.gridX, alvo.gridY, c);
-          if (perto && typeof c.moverPara === 'function'
-            && c.moverPara(perto.x, perto.y, { forcar: true, semOnWalk: true })) extras++;
+          if (perto && teleportar(c, perto)) extras++;
         }
         return { ok: true, tile: destino, distancia, aliados: extras };
       });

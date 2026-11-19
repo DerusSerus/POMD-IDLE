@@ -247,7 +247,7 @@ class SkillLogicEngine {
  // golpe multi-hit — cada golpe tem sua própria rolagem (90..100) e seu
  // próprio multiplicador de efetividade.
  // =========================================================================
- calcularDanoDeStrike(atacante, dadosGolpe, alvo) {
+ calcularDanoDeStrike(atacante, dadosGolpe, alvo, opcoes = {}) {
   // Biding (Bide): se quem ataca tem o acumulado, injeta na ficha para este strike
   if (atacante && typeof atacante._bideDinamico === 'number' && atacante._bideDinamico > 0
       && String(dadosGolpe && dadosGolpe.internalName || '').toLowerCase() === 'bide') {
@@ -414,12 +414,17 @@ class SkillLogicEngine {
  }
  // TipPowerEvent / DistanceDropEvent (PMDC DamageModBattleEvent.cs): o dano e
  // multiplicado/dividido por 2 para cada SQM de distancia (GetClosestDist8),
- // a partir do 2o SQM (loop ii=1; ii<diff). Usa a distancia atual atacante->alvo
- // (o StrikeStartTile canonico; projetil nao desloca o usuario).
+ // a partir do 2o SQM (loop ii=1; ii<diff). A medida usa o StrikeStartTile
+ // canonico — o tile do usuario no INICIO da acao (DSceneAction.PreProcessAction),
+ // antes do corpo se deslocar no DashAction (Rollout/Ice Ball). Medi-la depois
+ // do rush zerava o multiplicador (atacante ja colado no alvo).
  let distMult = 1;
  if (powerMods && atacante && alvo && (powerMods.tipPower || powerMods.distanceDrop)) {
-  const dx = Math.abs((Number(atacante.gridX) || 0) - (Number(alvo.gridX) || 0));
-  const dy = Math.abs((Number(atacante.gridY) || 0) - (Number(alvo.gridY) || 0));
+  const origem = (opcoes && opcoes.origem) ? opcoes.origem : atacante;
+  const origemX = Number(origem.gridX != null ? origem.gridX : origem.x);
+  const origemY = Number(origem.gridY != null ? origem.gridY : origem.y);
+  const dx = Math.abs((Number.isFinite(origemX) ? origemX : 0) - (Number(alvo.gridX) || 0));
+  const dy = Math.abs((Number.isFinite(origemY) ? origemY : 0) - (Number(alvo.gridY) || 0));
   const diff = Math.max(1, Math.max(dx, dy));
   const passo = powerMods.tipPower ? 2 : 0.5;
   for (let i = 1; i < diff; i++) distMult *= passo;
@@ -1125,7 +1130,7 @@ class SkillLogicEngine {
  if (invest && invest.preActionsSound && window.audio && typeof window.audio.tocarSFX === "function") {
  window.audio.tocarSFX(invest.preActionsSound);
  }
- atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [] };
+ atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [], strikeStartTile: { x: atacante.gridX, y: atacante.gridY } };
  // SnapDashBackEvent (immobilized/ingrain, OnActions): DashAction.SnapBack = true
  // -> RecoilLoc = startLoc; o sprite avanca e volta, sem trocar de SQM.
  const snapBack = !!(window.statusEngine && typeof window.statusEngine.snapDashBack === 'function' && window.statusEngine.snapDashBack(atacante));
@@ -1447,7 +1452,7 @@ class SkillLogicEngine {
 
  // Fórmula canônica PMDO por alvo (DirectDamageBattleEvent DamageFormulaEvent).
  // Em golpes multi-hit cada strike refaz este cálculo individualmente.
- const danosPorAlvo = alvosAoE.map(t => this.calcularDanoDeStrike(atacante, dadosGolpe, t));
+ const danosPorAlvo = alvosAoE.map(t => this.calcularDanoDeStrike(atacante, dadosGolpe, t, opcoes));
  const danoFinal = danosPorAlvo[0] != null ? danosPorAlvo[0] : 1;
 
  // Registra o pendente no atacante para ser aplicado no hitFrame (mesma
@@ -1528,7 +1533,7 @@ class SkillLogicEngine {
  }
  if (!dadosGolpe) return false;
  const alvo = (rp.alvo && !rp.alvo.estaMorrendo) ? rp.alvo : null;
- return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true, tiles: Array.isArray(rp.tiles) ? rp.tiles : null });
+ return this._executarFinalDeGolpe(rp.idSkill, atacante, alvo, dadosGolpe, Array.isArray(rp.alvos) ? rp.alvos : null, { pularPreActionsSound: true, tiles: Array.isArray(rp.tiles) ? rp.tiles : null, origem: rp.strikeStartTile || null });
  }
 }
 

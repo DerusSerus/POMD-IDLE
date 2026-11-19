@@ -240,12 +240,12 @@ power que passam a ser lidos dos dados em vez de hardcode:
 | `WeightBasePowerEvent` | 67, 447 | beforeHits | `basePower` vem do peso do alvo (200:160, 100:120, 50:100, 25:80, 10:60, senao 40) |
 | `StatusPowerEvent` | 138, 265, 358, 419, 474, 839 | beforeHits/onActions | `Power *= 2` quando a fonte (`AffectTarget`) tem o `StatusID`; inclui volateis e `was_hurt_last_turn` via `foiAlvejado` |
 | `MajorStatusPowerEvent` | 263, 506, 844 | onActions/beforeHits | `Power *= Num / Den` com qualquer `MajorStatusState` na fonte, aplicado uma unica vez |
-| `TipPowerEvent` | 205, 301 | beforeHits | dobra o dano por SQM alem do primeiro (GetClosestDist8 entre atacante e alvo) |
-| `DistanceDropEvent` | 222 | beforeHits | divide por 2 por SQM alem do primeiro |
+| `TipPowerEvent` | 205, 301 | beforeHits | dobra o dano por SQM alem do primeiro, medindo do `StrikeStartTile` (tile do usuario antes do dash) |
+| `DistanceDropEvent` | 222 | beforeHits | divide por 2 por SQM alem do primeiro, tambem a partir do `StrikeStartTile` |
 | `RestEvent` | 156 | onHits | aplica `sleep` silencioso (status check antes), cura `MaxHP` cheio, registra `ctx.damageHealedTarget` |
 | `CrashLandEvent` | 26, 136, 853 | afterActions | `max(1, MaxHP / HPFraction)` se `ctx.acertos == 0`; bloqueado por Rock Head/Magic Guard |
 | `HPActionCheckEvent` | 187 | onActions | `ctx.cancelado` quando `HP <= MaxHP / HPFraction` (consome o turno, sem animar) |
-| `RandomGroupWarpEvent` | 100 | onHits | warpa o alvo para SQM conectado dentro de `Distance` (BFS 8-direcoes) e leva os aliados do 3x3 de origem (`WarpNear`); `AnchorState` bloqueia |
+| `RandomGroupWarpEvent` | 100 | onHits | reposiciona o alvo instantaneamente (`teleportarPara`) em SQM conectado dentro de `Distance` (BFS 8-direcoes) e leva os aliados do 3x3 de origem (`WarpNear`), sem animacao de caminhada; `AnchorState` bloqueia |
 
 **Modificadores de poder (data-driven):** `SkillLogic._modsDePoderDaSkill(ficha)` le
 `battle.events.beforeHits/onActions` direto da ficha (com cache `POWER_MODS_CACHE` por id e leitor
@@ -275,6 +275,23 @@ economia de dinheiro nem itens derrubados no recorte), `MirrorMoveEvent` e
 `CounterDisableBattleEvent` + status `cooldown` ficam para a Fase 5 se Gigaton Hammer 919 entrar no
 recorte. `SetAccuracyEvent` ja estava coberto por `climaEngine.modificadorAccuracy` (Blizzard 59,
 Thunder 87, Hurricane 542) e nao foi reimplementado.
+
+**Correcoes pos-teste no navegador (2026-11-18):**
+- **Rollout 205 / Ice Ball 301:** o `TipPowerEvent` media a distancia depois do dash, quando o corpo
+  ja estava colado no alvo. Agora `rushPendente.strikeStartTile` grava o tile de origem antes do rush
+  e `calcularDanoDeStrike(..., { origem })` mede dali (aceita tanto `{x,y}` quanto `gridX/gridY`),
+  reproduzindo o `StrikeStartTile` de `DSceneAction.PreProcessAction`.
+- **Teleport 100:** o warp usava `moverPara` (animacao `Walk` e `OnWalk`). `Personagem.teleportarPara`
+  reposiciona o corpo instantaneamente (grid, pixel, `destinoPixel`, Idle) e e usado tanto no alvo
+  quanto nos aliados 3x3, como `Character.CharLoc = loc + WarpNear`.
+- **Rest 156:** validado no fluxo completo do jogador (`calcularEExecutarAtaque` com e sem alvo),
+  com a classe `Player` real: remove o major anterior, aplica `sleep`, restaura `MaxHP` e atualiza
+  `heroiHP`/HUD.
+- **Facade 263:** o poder dobra com qualquer status major (canonico `MajorStatusPowerEvent` 2/1).
+  Com `burn`, o dano final fica ~1.33x porque o burn aplica o `MultiplyCategoryEvent` 2/3 ao ataque
+  fisico; com poison/paralysis o resultado se aproxima do dobro.
+- **Validacao:** `harness_leva3_fix.cjs` 26/26 (dash por distancia, teleporte instantaneo com aliado,
+  Rest no fluxo real e Facade com/sem status) e bateria de 25 harnesses sem regressao.
 
 ## 5) CritÃ©rios de validaÃ§Ã£o (por fase)
 - **Fase 1:** inimigos spawnados tÃªm `learnedSkillIds/equipadas/skillCharges` coerentes com espÃ©cie/nÃ­vel; PP inicial correto.
