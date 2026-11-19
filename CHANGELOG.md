@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Implementado (2026-11-18) - Fase 4 e Fase 5: selecao de alvo, posicionamento tatico e polimento de IA/moveset
+- `pokemonai.js`: inimigos passam a escolher alvo entre jogador e aliados vivos/visiveis (`obterAlvosAceitaveis`/`escolherAlvoFoe`), priorizando alvo atacavel agora, valor da acao, menor distancia e menor fracao de HP; alvos ocultos (`oculto`) e fora de visao/sala sao ignorados. `processarIAInimigo` registra `ultimoAlvoIA` e continua executando a tatica (Explore/Wait) mesmo sem alvo valido, em vez de travar no jogador fixo.
+- `turnos.js`: o turno FOE usa o `ultimoAlvoIA` decidido pela IA para executar a skill; se o jogador cair, o inimigo passa a atacar aliados vivos e a batalha continua. O alvo consumido e preservado para feedback/consistencia do turno.
+- `pokemonai.js`/`aiChoices.js`: `PrepareWithLeaderPlan` considera inimigos visiveis com prioridade para alvos atacaveis; `AIRangeCalculator` passa a ser exportado em `window` para habilitar o posicionamento por tile de ataque (fill range/best attack tile) usado pelo `AttackFoesPlan`; guarda de `canAttackTarget` no plano evita quebra quando o motor de escolha nao estiver disponivel.
+- `aiChoices.js`: moves de status sem ganho util (status ja ativo, estagio no limite etc.) retornam valor 0 para evitar spam improdutivo; `canAttackTarget` reconhece tambem ofensivas utilizaveis sem base power direto quando o valor da acao for positivo, ajudando na aproximacao/decisao.
+- `entidades.js`: ao aprender skills alem dos 4 slots, o moveset equipado faz rotacao (remove o mais antigo e equipa o recem-aprendido), mantendo os 4 golpes mais recentes do learnset/carga do monstro em vez de travar nos 4 primeiros.
+- `jogo.html`: cache-bust de `turnos.js`, `entidades.js`, `aiChoices.js` e `pokemonai.js` (`fase4_fase5`).
+- Validacao: `node --check` em `pokemonai.js`, `aiChoices.js`, `entidades.js` e `turnos.js`; harness dedicado de selecao de alvo/export/valor de status/rotacao de moveset com 8/8 assercoes.
+
 ### Corrigido (2026-11-18) - Fase 3: ajustes pos-teste da 3a leva (Rest, Facade, Rollout/Ice Ball, Teleport)
 - `TipPowerEvent`/`DistanceDropEvent`: `calcularDanoDeStrike` agora aceita `{ origem }` e o dash (Rollout 205, Ice Ball 301) grava `rushPendente.strikeStartTile` antes de `iniciarInvestida`; a distancia passa a ser medida do tile de origem (`DSceneAction.PreProcessAction`), nao da posicao apos o rush. O leitor aceita tanto `{ x, y }` quanto `gridX/gridY` (o formato anterior zerava a origem e aplicava o multiplicador errado).
 - `RandomGroupWarpEvent` (Teleport 100): alvo e aliados do 3x3 usam `Personagem.teleportarPara`, reposicionamento instantaneo sem animacao `Walk`/`OnWalk`, como `Character.CharLoc = loc + WarpNear`; fallback para `moverPara` so se o metodo nao existir.

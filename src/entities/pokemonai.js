@@ -558,14 +558,32 @@ class PrepareWithLeaderPlan {
  }
 
  _foeMaisProximo(ator, ai) {
-  let melhor = null, menor = Infinity;
+  const alvos = this._alvosFoesVisiveis(ator, ai);
+  return alvos.length ? alvos[0].alvo : null;
+ }
+
+ // Candidatos inimigos visiveis, ordenados por prioridade tatica:
+ // 1) atacavel agora por alguma skill ofensiva, 2) menor distancia.
+ _alvosFoesVisiveis(ator, ai) {
+  const lista = [];
   for (const foe of (window.listaInimigos || [])) {
    if (!foe || foe.estaMorrendo) continue;
-   const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, foe.gridX, foe.gridY);
-   if (d < menor) { menor = d; melhor = foe; }
+   if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, foe)) continue;
+   const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, foe.gridX, foe.gridY);
+   let atacavel = false;
+   try {
+    if (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, foe)) {
+     const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true };
+     const choice = window.AIChoiceEngine.escolher(4, ator, foe, ranges, !!ator.foiAlvejado);
+     atacavel = !!(choice && choice.skillId !== null && choice.skillId !== undefined);
+    }
+   } catch (_) { atacavel = false; }
+   lista.push({ alvo: foe, dist, atacavel: atacavel ? 1 : 0 });
   }
-  return melhor;
+  lista.sort((a, b) => (b.atacavel - a.atacavel) || (a.dist - b.dist));
+  return lista;
  }
+
 }
 
 class AITactic {
@@ -1030,52 +1048,120 @@ class PokemonAI {
  return null;
  }
 
+
+ obterAlvosAceitaveis(ator) {
+  const lider = window.player || this.player;
+  const ehFoe = this._ehFoe(ator);
+  const candidatos = ehFoe
+   ? [lider, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])]
+   : (Array.isArray(window.listaInimigos) ? window.listaInimigos : []);
+  const vivos = [];
+  for (const c of candidatos) {
+   if (!c || c === ator || c.estaMorrendo) continue;
+   if (ehFoe) {
+    if (c === lider && (Number(window.heroiHP) <= 0)) continue;
+    const oculto = c.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[c.statusAtual] && window.STATUS_PMDO[c.statusAtual].oculto;
+    if (oculto) continue;
+   }
+   if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, c)) continue;
+   vivos.push(c);
+  }
+  return vivos;
+ }
+
+ _ehFoe(ator) {
+  return Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
+ }
+
+ escolherAlvoFoe(ator) {
+  const alvos = this.obterAlvosAceitaveis(ator);
+  if (!alvos.length) return null;
+  const scored = [];
+  for (const alvo of alvos) {
+   const dist = this.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
+   let atacavel = 0;
+   let valor = 0;
+   try {
+    if (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
+     const tatica = ator.tatica || AITactic.WANDER_NORMAL;
+     const plano = (tatica && Array.isArray(tatica.planos)) ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
+     const pattern = plano ? Number(plano.attackPattern) : 2;
+     const ranges = { attackRange: plano ? (Number(plano.attackRange) || 0) : 0, statusRange: plano ? (Number(plano.statusRange) || 0) : 0, selfStatusRange: plano ? (Number(plano.selfStatusRange) || 0) : 0 };
+     const abandon = !!(plano && plano.abandonRangeOnHit && ator.foiAlvejado);
+     const choice = window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon);
+     if (choice && choice.skillId !== null && choice.skillId !== undefined) {
+      atacavel = 1;
+      valor = Number(choice.valor) || 0;
+     }
+    } else if (typeof window !== 'undefined' && window.AIChoiceEngine && window.AIChoiceEngine.canAttackTarget(ator, alvo)) {
+     atacavel = 0;
+     valor = 1;
+    }
+   } catch (_) { }
+   const hpFrac = (typeof alvo.obterVidaMaxima === 'function' && alvo.hpAtual !== undefined)
+    ? (Math.max(0, alvo.hpAtual) / Math.max(1, alvo.obterVidaMaxima())) : 1;
+   scored.push({ alvo, dist, atacavel, valor, hpFrac });
+  }
+  scored.sort((a, b) => {
+   if (b.atacavel !== a.atacavel) return b.atacavel - a.atacavel;
+   if (a.atacavel && b.valor !== a.valor) return b.valor - a.valor;
+   if (a.dist !== b.dist) return a.dist - b.dist;
+   return a.hpFrac - b.hpFrac;
+  });
+  return scored[0].alvo;
+ }
+
+ _aplicarAcaoIA(ator, acao) {
+  if (!ator || !acao) return;
+  if (acao.tipo === "ATTACK") {
+   ator.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
+   ator.ultimaAcaoIA = "ATTACK";
+   ator.ultimoAlvoIA = acao.alvo || null;
+   const dir = acao.direcao || (acao.alvo ? { dx: acao.alvo.gridX - ator.gridX, dy: acao.alvo.gridY - ator.gridY } : { dx: 0, dy: 0 });
+   ator.ultimaDirecaoIA = { dx: Number(dir.dx) || 0, dy: Number(dir.dy) || 0 };
+   if (dir && (dir.dx || dir.dy)) ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
+   return;
+  }
+  if (acao.tipo === "MOVE") {
+   if (ator.contaVinculo || ator.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(ator) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)))) return;
+   ator.atualizarDirecaoOlhar(acao.dx, acao.dy);
+   let dxPasso = Math.sign(acao.x - ator.gridX);
+   let dyPasso = Math.sign(acao.y - ator.gridY);
+   if (window.statusEngine && typeof window.statusEngine.embaralharPasso === 'function') {
+    const passo = window.statusEngine.embaralharPasso(ator, dxPasso, dyPasso);
+    dxPasso = passo.dx; dyPasso = passo.dy;
+   }
+   ator.atualizarDirecaoOlhar(dxPasso, dyPasso);
+   ator.definirDestinoGrid(ator.gridX + dxPasso, ator.gridY + dyPasso);
+   return;
+  }
+  ator.ultimaAcaoIA = null;
+ }
+
  processarIAInimigo(inimigo) {
- if (!inimigo || inimigo.estaMorrendo) return;
- // Dummy de teste (Sprite Substitute, "vida infinita"): permanece parado e
- // executa o Restore (id 105) todo turno com PP infinito. Usado para auditoria
- // de skills (VFX/dano/efetividade) sem precisar reiniciar a batalha.
- if (inimigo.dummyRestoreInfinito) {
- // Restore (id 105) executado pelo motor normal (VFX/eficÃ¡cia canÃ´nica)
- const motor = window.skillLogicEngine || window.skillLogic;
- if (motor && typeof motor.calcularEExecutarAtaque === 'function') {
- motor.calcularEExecutarAtaque(105, inimigo, inimigo);
- }
- return;
- }
- const alvo = window.player || this.player;
- if (!alvo || window.heroiHP <= 0) return;
- // CanÃ´nico ChargeOrReleaseEvent: o PokÃ©mon oculto nÃ£o pode ser atingido pelos inimigos.
- const alvoOculto = alvo.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[alvo.statusAtual] && window.STATUS_PMDO[alvo.statusAtual].oculto;
- if (alvoOculto) return;
+  if (!inimigo || inimigo.estaMorrendo) return;
+  // Dummy de teste (Sprite Substitute, "vida infinita"): permanece parado e
+  // executa o Restore (id 105) todo turno com PP infinito. Usado para auditoria
+  // de skills (VFX/dano/efetividade) sem precisar reiniciar a batalha.
+  if (inimigo.dummyRestoreInfinito) {
+   // Restore (id 105) executado pelo motor normal (VFX/eficacia canonica)
+   const motor = window.skillLogicEngine || window.skillLogic;
+   if (motor && typeof motor.calcularEExecutarAtaque === 'function') {
+    motor.calcularEExecutarAtaque(105, inimigo, inimigo);
+   }
+   return;
+  }
+  const alvo = this.escolherAlvoFoe(inimigo);
+  inimigo.ultimoAlvoIA = alvo || null;
 
- // Resolve a tÃ¡tica do monstro: WANDER_NORMAL (padrÃ£o) ou WANDER_DUMB
- const tatica = inimigo.tatica || AITactic.WANDER_NORMAL;
- const acao = tatica.processarTurno(inimigo, alvo, this);
+  // Resolve a tatica do monstro: WANDER_NORMAL (padrao) ou WANDER_DUMB.
+  // Sem alvo visivel, a tatica ainda roda para permitir Explore/Wait.
+  const tatica = inimigo.tatica || AITactic.WANDER_NORMAL;
+  const acao = tatica.processarTurno(inimigo, alvo, this);
+  this._aplicarAcaoIA(inimigo, acao);
+ }
 
- if (acao.tipo === "ATTACK") {
- // Skill escolhida pela IA (AttackPattern): o turno do NPC usa esta (fallback: sorteio)
- inimigo.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
- // Flag para o turnos.js saber que a IA decidiu atacar (independentemente da distância)
- inimigo.ultimaAcaoIA = "ATTACK";
- inimigo.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
- inimigo.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
- } else if (acao.tipo === "MOVE") {
-  if (inimigo.contaVinculo || inimigo.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(inimigo) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(inimigo)))) return; // Imobilizado: nao pode andar
- inimigo.atualizarDirecaoOlhar(acao.dx, acao.dy);
- // Confuso (MovementScrambleEvent): o passo vira erratico.
- let dxPasso = Math.sign(acao.x - inimigo.gridX);
- let dyPasso = Math.sign(acao.y - inimigo.gridY);
- if (window.statusEngine && typeof window.statusEngine.embaralharPasso === 'function') {
-  const passo = window.statusEngine.embaralharPasso(inimigo, dxPasso, dyPasso);
-  dxPasso = passo.dx; dyPasso = passo.dy;
- }
- inimigo.atualizarDirecaoOlhar(dxPasso, dyPasso);
- inimigo.definirDestinoGrid(inimigo.gridX + dxPasso, inimigo.gridY + dyPasso);
- } else if (acao.tipo === "WAIT") {
- // Repouso seguro sem interrupÃ§Ã£o de turnos
- }
- }
+
 
  // Aliado da equipe (DefaultAI stick_together): segue o lider e, sem passo
  // disponivel, ataca um inimigo alcancavel. Mesma API de acao do NPC.
@@ -1088,26 +1174,7 @@ class PokemonAI {
   if (!lider || window.heroiHP <= 0) return;
   const tatica = aliado.tatica || AITactic.STICK_TOGETHER;
   const acao = tatica.processarTurno(aliado, lider, this);
-
-  if (acao.tipo === "ATTACK") {
-   aliado.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
-   aliado.ultimaAcaoIA = "ATTACK";
-   aliado.ultimoAlvoIA = acao.alvo || null;
-   aliado.ultimaDirecaoIA = { dx: Number(acao.direcao && acao.direcao.dx) || 0, dy: Number(acao.direcao && acao.direcao.dy) || 0 };
-   if (acao.direcao) aliado.atualizarDirecaoOlhar(acao.direcao.dx, acao.direcao.dy);
-  } else if (acao.tipo === "MOVE") {
-   if (aliado.contaVinculo || aliado.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(aliado) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(aliado)))) return;
-   aliado.atualizarDirecaoOlhar(acao.dx, acao.dy);
-   // Confuso (MovementScrambleEvent): mesmo sorteio de [direcao, +45, -45].
-   let dxPasso = Math.sign(acao.x - aliado.gridX);
-   let dyPasso = Math.sign(acao.y - aliado.gridY);
-   if (window.statusEngine && typeof window.statusEngine.embaralharPasso === 'function') {
-    const passo = window.statusEngine.embaralharPasso(aliado, dxPasso, dyPasso);
-    dxPasso = passo.dx; dyPasso = passo.dy;
-   }
-   aliado.atualizarDirecaoOlhar(dxPasso, dyPasso);
-   aliado.definirDestinoGrid(aliado.gridX + dxPasso, aliado.gridY + dyPasso);
-  }
+  this._aplicarAcaoIA(aliado, acao);
  }
 }
 

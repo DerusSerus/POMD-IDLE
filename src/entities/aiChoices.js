@@ -234,8 +234,8 @@ class AIChoiceEngine {
         return false;
     }
 
-    // True se o ator possui alguma move de DANO DIRETO (Category != 3 e BP > 0)
-    // distribuida no ataque do alvo com range suficiente
+    // True se o ator possui alguma move ofensiva utilizavel contra o alvo
+    // (dano direto, dano fixo/percentual por efeito ou valor ofensivo > 0).
     static canAttackTarget(ator, alvo) {
         if (!ator || !alvo) return false;
         const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
@@ -245,10 +245,15 @@ class AIChoiceEngine {
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
+            const range = Math.max(1, Number(ficha.range) || 1);
+            if (range < dist) continue;
             const cat = AIChoiceEngine._catCode(ficha);
             const bp = Number(ficha.basePower) || 0;
-            const range = Math.max(1, Number(ficha.range) || 1);
-            if (cat !== AIChoiceEngine.CATEGORIA_STATUS && bp > 0 && range >= dist) return true;
+            if (cat !== AIChoiceEngine.CATEGORIA_STATUS && bp > 0) return true;
+            try {
+                const val = AIChoiceEngine.valorMove(ator, alvo, ficha, { attackRange: 0, statusRange: 0, selfStatusRange: 0 }, true, id);
+                if (val > 0 && cat !== AIChoiceEngine.CATEGORIA_STATUS) return true;
+            } catch (_) { }
         }
         return false;
     }
@@ -306,21 +311,21 @@ class AIChoiceEngine {
         }
 
         if (cat === AIChoiceEngine.CATEGORIA_STATUS || cat === 0) {
-            // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth);
-            // fallback 100 ao alcance se nao ha dados de efeito.
+            // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth).
+            // Sem ganho calculado (status ja ativo, estagio no limite etc.), peso 0 para evitar spam inutil.
             if (atacaFoe) {
                 if (!abandon && ranges.statusRange > 0 && dist > ranges.statusRange) return 0;
                 const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
                 if (valor > 0) return valor;
-                return 100;
+                return 0;
             }
             if (aliadoOuSelf) {
                 if (!abandon && ranges.selfStatusRange > 0 && dist > ranges.selfStatusRange) return 0;
                 const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
                 if (valor > 0) return valor;
-                return 100;
+                return 0;
             }
-            return 50;
+            return 0;
         }
         // Ofensiva: valores especiais por efeito (canonico GetTargetEffect: CutHPDamageEvent,
         // UserHPDamageEvent); depois, basePower * efetividade; range respeitado
@@ -511,4 +516,5 @@ class AIChoiceEngine {
 
 if (typeof window !== 'undefined') {
     window.AIChoiceEngine = AIChoiceEngine;
+    window.AIRangeCalculator = AIRangeCalculator;
 }

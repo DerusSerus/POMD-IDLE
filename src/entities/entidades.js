@@ -1547,6 +1547,7 @@ class InimigoSelvagem extends Personagem {
             if (maxima > 0) this.skillCharges[id] = maxima;
             const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
             if (slotLivre !== -1) this.equipadas[slotLivre] = id;
+            else { this.equipadas.shift(); this.equipadas.push(id); }
             ganhas.push({ ...entrada, id });
             if (!silencioso && window.hud && typeof window.hud.enviarMensagemLog === "function") {
                 window.hud.enviarMensagemLog(` <b>${this.nome}</b> aprendeu <span style="color:#8af4ff"><b>${this._nomeSkill(id).toUpperCase()}</b></span>!`);
@@ -1568,6 +1569,7 @@ class InimigoSelvagem extends Personagem {
             if (maxima > 0) this.skillCharges[id] = maxima;
             const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
             if (slotLivre !== -1) this.equipadas[slotLivre] = id;
+            else { this.equipadas.shift(); this.equipadas.push(id); }
             ganhas.push({ id });
             if (!silencioso && window.hud && typeof window.hud.enviarMensagemLog === "function") {
                 window.hud.enviarMensagemLog(` <b>${this.nome}</b> aprendeu <span style="color:#8af4ff"><b>${this._nomeSkill(id).toUpperCase()}</b></span>!`);

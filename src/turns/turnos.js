@@ -528,27 +528,31 @@ class TurnManager {
         acted = true;
         // Fase 2: nao sobrescrever uma acao ainda nao aplicada (OccupiedwithAction canonico).
         if (!ator.travadoNoAtaque && !ator.estaAndando && !(typeof ator.OccupiedwithAction === "function" && ator.OccupiedwithAction())) {
-          const heroi = window.player;
-          if (heroi && !heroi.estaMorrendo) {
-            // Se a IA decidiu ATTACK (independente da distância), executa o ataque;
-            // o motor de skills resolve alcance internamente (projetil a distância,
-            // investida dash etc.). Antes o código só atacava se o inimigo estivesse
-            // adjacente (dx<=1 && dy<=1) — bug que deixa inimigos a 2+ SQMs parados.
-            const iaDecidiuAtaque = ator.ultimaAcaoIA === "ATTACK";
-            const dx = Math.abs(heroi.gridX - ator.gridX), dy = Math.abs(heroi.gridY - ator.gridY);
+          const iaDecidiuAtaque = ator.ultimaAcaoIA === "ATTACK";
+          let alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo) ? ator.ultimoAlvoIA : null;
+          if (alvo && alvo === window.player && Number(window.heroiHP) <= 0) alvo = null;
+          if (!alvo) {
+            const heroi = window.player;
+            const aliadosVivos = (window.listaAliados || []).filter(a => a && !a.estaMorrendo);
+            if (heroi && !heroi.estaMorrendo) alvo = heroi;
+            else if (aliadosVivos.length) alvo = aliadosVivos[0];
+          }
+          if (alvo) {
+            const dx = Math.abs(alvo.gridX - ator.gridX), dy = Math.abs(alvo.gridY - ator.gridY);
             if (iaDecidiuAtaque || (dx <= 1 && dy <= 1)) {
-              this._performNpcMeleeAttack(ator, heroi);
+              this._performNpcMeleeAttack(ator, alvo);
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });
               this._monitorNpcCompletion(ator, { action: true, moved: false });
               ator.ultimaAcaoIA = null;
               ator.ultimaSkillIA = null;
+              ator.ultimoAlvoIA = alvo;
               return;
-            } else {
-              ator.ultimaAcaoIA = null;
-              ator.ultimaSkillIA = null;
             }
           }
+          if (!iaDecidiuAtaque) ator.ultimoAlvoIA = alvo || null;
+          ator.ultimaAcaoIA = null;
+          ator.ultimaSkillIA = null;
         }
       } else if (faction === TurnManager.Faction.FRIEND) {
         const heroi = window.player;
