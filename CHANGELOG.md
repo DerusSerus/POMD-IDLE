@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-20) - Geração procedural de armadilhas por andar (molde inspirado no PMDO)
+- `src/world/trapEngine.js`: implementa geração de `EffectTile`/armadilhas por andar com "molde" configurável (insp. `TileSpawnZoneStep`/`SpacedRoomSpawnStep`/`RandomRoomSpawnStep`/`AddSingleTrapStep` do PMDO): quantidade sorteada (`min`/`max`), pool de tipos com pesos, filtro de área (salas vs. incluir corredores/halls), espaçamento mínimo entre armadilhas no modo espaçado e passo extra opcional de `tile_wonder` (revelado por padrão). Mantém restrições de colocação (chão válido, sem escada/item/ator/armadilha, fora da sala/área de spawn e visão do líder).
+- `src/data/ZoneLoader.js`: adiciona `armadilhasDoAndar(zona, andar)` para leitura de configuração/molde opcional por zona/piso (`armadilhas`/`traps`/`spawnArmadilhas`) quando disponível nos dados, com normalização e fallback para `null`.
+- `src/world/trapEngine.js`: resolução de configuração por andar via `ZoneLoader.armadilhasDoAndar` (quando carregado) com fallback para molde padrão por andar (faixa e pool), preservando compatibilidade com a chamada existente.
+- `src/world/dungeon.js`: atualiza comentário/estado da estrutura de armadilhas para refletir a geração por andar via `TrapEngine`.
+- `jogo.html`: cache-bust de `trapEngine.js` (`20261120_trap_gen_molde`). Geração já acionada na criação do andar e na descida (`trapEngine.gerar(...)`).
+- Validação: `node --check src/world/trapEngine.js`, `node --check src/data/ZoneLoader.js`, `node --check src/world/dungeon.js`. Pendente validação no navegador (distribuição/visibilidade/ativação das armadilhas por andar).
+
 ### Ajustado (2026-11-20) - IA de aliado: movimento do FollowLeaderPlan para seguir o líder (aproximação canônica PMDC)
 - `src/entities/pokemonai.js` (`FollowLeaderPlan`): reimplementado o movimento de “ir atrás do líder” inspirado em `third_party/PMDC/PMDC/Dungeon/AI/FollowLeaderPlan.cs`.
   - Direção principal obtida pelo avanço em caminho A* até o tile do líder (tile do líder aceito como destino terminal, sem transitar por ele), com fallback para direção direta aproximada (`_dir8Aproximada`) quando não há caminho.
@@ -26,6 +34,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Mantém adjacência/`distanciaIdeal` (se definido e dentro da distância, cede para outros planos) e retorna `null` quando não há passo viável.
 - Cache-bust em `jogo.html`: `pokemonai.js` (`20261120_followleader_canonico`).
 - Validação: `node --check src/entities/pokemonai.js`. Pendente validação comportamental no navegador.
+
+### Alterado (2026-11-20) - Menu de item no chão (GROUND) com opções canônicas
+- `input/controles.js`: ao pressionar F sobre um item no chão, abre o menu GROUND do item (em vez de atacar diretamente); sem item no tile, mantém o ataque direcional.
+- `menuGround.js`: novo contexto `item_chao` com opções `Comer`, `Dar`, `Lançar` e `Largar`; `Comer` fica desativado para itens não comestíveis (ex.: Stick) e opções desativadas são exibidas esmaecidas e não selecionáveis; `Dar` permanece indisponível por enquanto com feedback.
+- `itensChao.js`: adiciona utilitários `obterItemEm`, `ehComestivel` e `removerDoChao` para suportar interação/menu do item no chão.
+- `jogo.html`: cache-bust de `menuGround.js`, `itensChao.js` e `controles.js` (`item_chao_opcoes` / `ground_item_menu`).
+- Validação: `node --check` em `src/world/itensChao.js`, `src/ui/menuGround.js` e `src/input/controles.js`. Pendente validação no navegador (`Ctrl+F5`).
+
+### Corrigido (2026-11-20) - Arremesso de item (Stick) sem visual e sem consumo de turno
+- `itensChao.js`: corrige `usarAmmoStick` para disparar o projétil corretamente via `effectManager.dispararArremesso` usando `spriteItem` (`Stick_Brown.png`) e callback `onLanding` (antes usava parâmetros incompatíveis, o que impedia o item de aparecer em voo e aplicava o efeito fora do fluxo de aterrissagem); o impacto/dano/flinch passa a ocorrer no pouso do arremesso, com guarda contra aplicação duplicada.
+- `input/controles.js`: ao usar item pela bolsa com sucesso (F/Enter), fecha o menu da bolsa e consome o turno do jogador (`registrarAcaoJogador(false, { walked: false, action: true })`), evitando uso sem avanço de turno.
+- `jogo.html`: cache-bust de `itensChao.js` e `controles.js` (`throw_fix`).
+- Validação: `node --check` em `src/world/itensChao.js`, `src/input/controles.js` e `src/effects/effectManager.js`. Pendente validação no navegador (`Ctrl+F5`).
 
 ### Corrigido (2026-11-20) - IA de aliado: uso restrito ao item equipado (held item)
 - `pokemonai.js`: `_tentarUsarItemTatico` deixa de consultar a bolsa compartilhada (`inventarioJogador`/`usarItemDoInventario`) e passa a considerar apenas `aliado.equipadoItem` (item equipado/segurado do proprio aliado), em conformidade com o comportamento de IA de aliado no PMDO; aliados sem item equipado utilizavel nao consomem itens da equipe.

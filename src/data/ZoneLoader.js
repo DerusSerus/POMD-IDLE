@@ -244,6 +244,39 @@ class ZoneLoader {
         }
         return this.sortearEspecie(zona);
     }
+
+    // Configuracao/molde de armadilhas do andar (insp. TileSpawnZoneStep do PMDO).
+    // Se a zona trouxer `armadilhas` (lista por piso ou objeto unico), normaliza
+    // e retorna a configuracao para o piso; caso contrario retorna null e o
+    // TrapEngine aplica seu molde padrao por andar.
+    armadilhasDoAndar(zona, andar) {
+        if (!zona) return null;
+        const fonte = zona.armadilhas || zona.traps || zona.spawnArmadilhas || null;
+        if (!fonte) return null;
+
+        const pisoAlvo = Math.max(0, (Number(andar) || 1) - 1);
+        let escolhido = null;
+
+        if (Array.isArray(fonte)) {
+            // Lista por piso: [{ piso, ...conf }] (ultimo piso <= alvo, como populacao/reposicao)
+            let cand = null;
+            for (const item of fonte) {
+                if (!item || typeof item !== 'object') continue;
+                const p = Number(item.piso);
+                if (!Number.isFinite(p)) { if (!cand) cand = item; continue; }
+                if (p <= pisoAlvo) cand = item; else break;
+            }
+            escolhido = cand || fonte[0] || null;
+            if (escolhido && escolhido.desativado === true) return { desativado: true };
+        } else if (typeof fonte === 'object') {
+            if (fonte.desativado === true) return { desativado: true };
+            escolhido = fonte;
+        }
+
+        if (!escolhido || typeof escolhido !== 'object') return null;
+        // Retorna copia rasa para o TrapEngine normalizar/consumir como molde.
+        return { ...escolhido };
+    }
 }
 
 window.zoneLoader = new ZoneLoader();

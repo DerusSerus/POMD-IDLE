@@ -80,60 +80,159 @@ class TrapEngine {
   }
 
   // ---------------------------------------------------------------------------
-  // GERACAO (TileSpawnZoneStep + SpacedRoomSpawnStep / AddSingleTrapStep)
-  // A quantidade por andar e definida pela zona no PMDO (RandRange). Aqui,
-  // sem o gerador de zona de tile step, usamos uma faixa fixa documentada:
-  // 4 a 6 armadilhas + 1 Tile Maravilhoso visivel, como no AddSingleTrapStep.
+  // GERACAO (insp. TileSpawnZoneStep / SpacedRoomSpawnStep / RandomRoomSpawnStep
+  // / AddSingleTrapStep do PMDO-RogueEssence):
+  //   - "Molde" por andar: quantidade (min/max), pool de tipos com pesos,
+  //     filtros de area (salas vs corredores/halls) e se adiciona tile_wonder.
+  //   - Colocacao aleatoria dentro dos tiles elegiveis (e, no modo "spaced",
+  //     com espacamento minimo entre armadilhas, como SpacedRoomSpawnStep).
+  // A configuracao vem de ZoneLoader.armadilhasDoAndar (quando disponivel),
+  // com fallback para um molde padrao por andar.
   // ---------------------------------------------------------------------------
-  gerar(mapa, andar = 1) {
+  gerar(mapa, andar = 1, configExterna = null) {
     if (!mapa || typeof mapa.definirArmadilha !== 'function') return 0;
-    const candidatos = this._candidatos(mapa);
-    if (!candidatos.length) {
+
+    const conf = this._resolverConfig(andar, configExterna);
+    if (!conf || conf.desativado) {
       this.sincronizarLista(mapa);
       return 0;
     }
-    this._embaralhar(candidatos);
 
-    const quantidade = 4 + Math.floor(Math.random() * 3); // 4..6
     let criadas = 0;
-    for (let i = 0; i < candidatos.length && criadas < quantidade; i++) {
-      const p = candidatos[i];
-      const id = this._sortearId();
-      if (mapa.definirArmadilha(p.x, p.y, id)) {
-        mapa.obterArmadilha(p.x, p.y).revelada = this.TIPOS[id].revealedInicial;
-        criadas++;
+    const passos = Array.isArray(conf.passos) && conf.passos.length ? conf.passos : [conf];
+
+    for (const passo of passos) {
+      const qtd = this._rolarQuantidade(passo);
+      if (qtd <= 0) continue;
+
+      const candidatos = this._candidatos(mapa, passo);
+      if (!candidatos.length) continue;
+      this._embaralhar(candidatos);
+
+      const spaced = !!passo.spaced;
+      const minDist = Number.isFinite(Number(passo.minDist)) ? Math.max(1, Number(passo.minDist)) : 2;
+      const colocadas = [];
+
+      for (let i = 0; i < candidatos.length && colocadas.length < qtd; i++) {
+        const p = candidatos[i];
+        if (mapa.obterArmadilha(p.x, p.y)) continue;
+        if (spaced && !this._respeitaEspacamento(p, colocadas, minDist)) continue;
+        const id = this._sortearId(passo.pool);
+        if (!id || !this.TIPOS[id]) continue;
+        if (mapa.definirArmadilha(p.x, p.y, id)) {
+          const t = mapa.obterArmadilha(p.x, p.y);
+          if (t) t.revelada = (passo.reveladaInicial != null) ? !!passo.reveladaInicial : !!this.TIPOS[id].revealedInicial;
+          colocadas.push(p);
+          criadas++;
+        }
       }
     }
 
-    // AddSingleTrapStep: Tile Maravilhoso nasce revelado por padrao. Pega o
-    // ultimo candidato ainda livre para nao colidir com uma armadilha comum.
-    for (let i = candidatos.length - 1; i >= 0; i--) {
-      const p = candidatos[i];
-      if (mapa.obterArmadilha(p.x, p.y)) continue;
-      if (mapa.definirArmadilha(p.x, p.y, 'tile_wonder')) {
-        mapa.obterArmadilha(p.x, p.y).revelada = true;
-        criadas++;
+    // Passo extra (AddSingleTrapStep): Tile Maravilhoso, tipicamente revelado.
+    if (conf.addWonder !== false) {
+      const candidatosWonder = this._candidatos(mapa, { includeHalls: false });
+      this._embaralhar(candidatosWonder);
+      for (let i = 0; i < candidatosWonder.length; i++) {
+        const p = candidatosWonder[i];
+        if (mapa.obterArmadilha(p.x, p.y)) continue;
+        const idWonder = (conf.wonderId && this.TIPOS[conf.wonderId]) ? conf.wonderId : 'tile_wonder';
+        if (mapa.definirArmadilha(p.x, p.y, idWonder)) {
+          const t = mapa.obterArmadilha(p.x, p.y);
+          if (t) t.revelada = (conf.wonderRevelada != null) ? !!conf.wonderRevelada : true;
+          criadas++;
+        }
+        break;
       }
-      break;
     }
 
     this.sincronizarLista(mapa);
     return criadas;
   }
 
-  _sortearId() {
-    const total = this.PESOS.reduce((s, e) => s + e[1], 0);
-    let rolagem = Math.random() * total;
-    for (const [id, peso] of this.PESOS) {
-      rolagem -= peso;
-      if (rolagem < 0) return id;
-    }
-    return this.PESOS[0][0];
+  _resolverConfig(andar, configExterna) {
+    if (configExterna && typeof configExterna === 'object') return configExterna;
+
+    // 1) Tenta molde do ZoneLoader (por zona/andar), se existir.
+    try {
+      const zl = window.zoneLoader;
+      if (zl && typeof zl.armadilhasDoAndar === 'function' && zl.dados) {
+        const zona = (typeof zl.zonaDoAndar === 'function') ? zl.zonaDoAndar(andar) : null;
+        const confZona = zl.armadilhasDoAndar(zona, andar);
+        if (confZona) return confZona;
+      }
+    } catch (_) {}
+
+    // 2) Fallback: molde padrao por andar (faixa e pool), em espirito dos
+    // passos de spawn procedurais do PMDO (quantidade sorteada + tabela).
+    const a = Math.max(1, Number(andar) || 1);
+    const baseMin = a <= 2 ? 2 : 3;
+    const baseMax = a <= 2 ? 4 : (a <= 10 ? 6 : 7);
+    return {
+      min: baseMin,
+      max: baseMax,
+      includeHalls: false,
+      spaced: true,
+      minDist: 2,
+      pool: this.PESOS,
+      addWonder: true
+    };
   }
 
-  // MapGenContext.canPlaceItemTile: terreno passavel, sem EffectTile, sem
-  // item, fora da sala/spawn do lider e fora da escada.
-  _candidatos(mapa) {
+  _rolarQuantidade(passo) {
+    const min = Math.max(0, Number(passo.min) || 0);
+    const max = Math.max(min, Number(passo.max != null ? passo.max : passo.min) || min);
+    if (min === max) return min;
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  _respeitaEspacamento(p, colocadas, minDist) {
+    for (let i = 0; i < colocadas.length; i++) {
+      const o = colocadas[i];
+      const dist = Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y));
+      if (dist < minDist) return false;
+    }
+    return true;
+  }
+
+  _tileDentroDeSala(mapa, x, y) {
+    const salas = (mapa && mapa.mapaAtual && Array.isArray(mapa.mapaAtual.salas)) ? mapa.mapaAtual.salas : [];
+    for (let i = 0; i < salas.length; i++) {
+      const s = salas[i];
+      if (x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) return true;
+    }
+    return false;
+  }
+
+  _sortearId(pool) {
+    const tabela = Array.isArray(pool) && pool.length ? pool : this.PESOS;
+    let total = 0;
+    for (let i = 0; i < tabela.length; i++) {
+      const e = tabela[i];
+      const w = Array.isArray(e) ? Number(e[1]) : Number(e && (e.rate ?? e.peso ?? e.weight ?? 1));
+      total += Math.max(0, Number.isFinite(w) ? w : 0);
+    }
+    if (total <= 0) {
+      const e0 = tabela[0];
+      return Array.isArray(e0) ? e0[0] : (e0 && (e0.id || e0.tile || e0.spawn));
+    }
+    let rolagem = Math.random() * total;
+    for (let i = 0; i < tabela.length; i++) {
+      const e = tabela[i];
+      const id = Array.isArray(e) ? e[0] : (e && (e.id || e.tile || e.spawn));
+      const w = Array.isArray(e) ? Number(e[1]) : Number(e && (e.rate ?? e.peso ?? e.weight ?? 1));
+      rolagem -= Math.max(0, Number.isFinite(w) ? w : 0);
+      if (rolagem < 0) return id;
+    }
+    const eF = tabela[0];
+    return Array.isArray(eF) ? eF[0] : (eF && (eF.id || eF.tile || eF.spawn));
+  }
+
+  // Candidatos de colocacao (insp. MapGenContext.canPlaceItemTile + filtros de sala/hall):
+  // terreno passavel, sem EffectTile, sem item, sem ator, fora da escada,
+  // fora da sala/spawn do lider e fora da visao do lider; e, se includeHalls
+  // for false (padrao em Spaced/RandomRoomSpawnStep de salas), restringe a tiles
+  // dentro de salas (corredores/halls sao chao fora de qualquer sala).
+  _candidatos(mapa, passo = {}) {
     const pontos = [];
     const lider = window.player;
     const spawn = (mapa.mapaAtual && mapa.mapaAtual.spawnLider) || null;
@@ -145,6 +244,9 @@ class TrapEngine {
       ? window.itensChaoManager.itens
       : (Array.isArray(window.listaItens) ? window.listaItens : []);
     for (const it of listaItens) itens.add(it.x + ',' + it.y);
+
+    const includeHalls = (passo.includeHalls === true);
+
     for (let y = 1; y < mapa.linhasGrid - 1; y++) {
       for (let x = 1; x < mapa.colunasGrid - 1; x++) {
         if (!mapa.isChao(x, y)) continue;
@@ -156,6 +258,7 @@ class TrapEngine {
         if (salaLider && x >= salaLider.x && x < salaLider.x + salaLider.w
           && y >= salaLider.y && y < salaLider.y + salaLider.h) continue;
         if (lider && Math.abs(x - lider.gridX) <= 9 && Math.abs(y - lider.gridY) <= 7) continue;
+        if (!includeHalls && !this._tileDentroDeSala(mapa, x, y)) continue;
         pontos.push({ x, y });
       }
     }

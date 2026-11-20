@@ -176,8 +176,9 @@ class DungeonManager {
  this.mapaAtual = null;
  this.matrizTiles = null;
  // Armadilhas (EffectTile do PMDO) por tile: chave "x,y" -> { id, revelada }.
- // O motor atual nao gera armadilhas nos andares; a estrutura existe para
- // SetTrapEvent/RemoveTrapEvent/RevealTrapEvent serem fieis quando surgirem.
+ // Geradas por andar via TrapEngine (molde por zona/piso quando disponivel,
+ // com fallback padrao), em espirito dos TileSpawnZoneStep do PMDO; a
+ // estrutura tambem atende SetTrapEvent/RemoveTrapEvent/RevealTrapEvent.
  this.armadilhas = new Map();
 
  // =========================================================================
