@@ -107,6 +107,13 @@ class DeveloperSandbox {
  // do spawn, mas move a entidade para window.listaAliados com a tatica
  // canonica stick_together (DefaultAI do PMDO).
  async adicionarAliado(nomeEspecie = "Bulbasaur", gridX = null, gridY = null, tatica = null, nivel = null) {
+ if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
+ const vivos = window.listaAliados.filter(a => a && !a.estaMorrendo);
+ const maxAliados = 3;
+ if (vivos.length >= maxAliados) {
+  this.enviarMensagemDevLog(` EQUIPE: limite de ${maxAliados} aliados atingido.`);
+  return null;
+ }
  const antes = Array.isArray(window.listaInimigos) ? window.listaInimigos.length : 0;
  const taticaAliado = tatica || (window.AITactic && window.AITactic.STICK_TOGETHER) || null;
  // O construtor de InimigoSelvagem so resolve tatica por STRING (AITactic.obter);
@@ -115,7 +122,6 @@ class DeveloperSandbox {
  const lista = window.listaInimigos || [];
  if (lista.length <= antes) return null;
  const aliado = lista.pop();
- if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
  aliado.ehInimigo = false;
  aliado.ehAliado = true;
  aliado.aliado = true;

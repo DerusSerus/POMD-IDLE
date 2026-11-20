@@ -315,11 +315,22 @@ class Personagem {
                 }
             } catch (_) {}
         }
-        // EXP ao abater: quando um INIMIGO cai, o líder ganha a expYield dele
-        if (this.ehInimigo === true && typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
+        // EXP ao abater: quando um INIMIGO cai, lider e aliados vivos ganham a expYield
+        if (this.ehInimigo === true) {
             const xp = Math.max(0, Number(this.expYield) || 10);
             if (xp > 0) {
-                try { window.player.ganharExp(xp); } catch (_) {}
+                try {
+                    if (typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
+                        window.player.ganharExp(xp);
+                    }
+                } catch (_) {}
+                try {
+                    const aliados = (typeof window !== 'undefined' && Array.isArray(window.listaAliados)) ? window.listaAliados : [];
+                    for (const a of aliados) {
+                        if (!a || a === this || a.estaMorrendo) continue;
+                        if (typeof a.ganharExp === 'function') a.ganharExp(xp);
+                    }
+                } catch (_) {}
             }
         }
         // O motor de turnos/respawn/IA detecta estaMorrendo para remover do mundo
@@ -1359,8 +1370,34 @@ class Personagem {
                 this._removidoDoMundo = true;
                 const LI = (typeof window !== 'undefined') ? window.listaInimigos : null;
                 const LA = (typeof window !== 'undefined') ? window.listaAliados : null;
+                let eraAliado = LA ? LA.indexOf(this) >= 0 : false;
                 let i = LI ? LI.indexOf(this) : -1; if (i >= 0) LI.splice(i, 1);
                 i = LA ? LA.indexOf(this) : -1; if (i >= 0) LA.splice(i, 1);
+                if (typeof window !== 'undefined') {
+                    try {
+                        if (window.alvoMiraAtual === this) {
+                            window.alvoMiraAtual = null;
+                            if (window.engineControles) window.engineControles.indiceAlvoMira = null;
+                        }
+                    } catch (_) {}
+                }
+                if (eraAliado && typeof window !== 'undefined') {
+                    try {
+                        if (window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+                            window.hud.enviarMensagemLog(` <b>${this.nome}</b> caiu em batalha e deixou a equipe!`);
+                        }
+                    } catch (_) {}
+                    try {
+                        const vivos = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+                        if (typeof window.indiceAliadoTaticaSelecionado === 'number' && window.indiceAliadoTaticaSelecionado >= vivos.length) {
+                            window.indiceAliadoTaticaSelecionado = Math.max(0, vivos.length - 1);
+                        }
+                        // Limpa referencias de alvo/IA para evitar foco em entidade removida
+                        for (const a of vivos) {
+                            if (a && a.ultimoAlvoIA === this) a.ultimoAlvoIA = null;
+                        }
+                    } catch (_) {}
+                }
             }
         }
     }
@@ -1427,6 +1464,8 @@ class InimigoSelvagem extends Personagem {
         this.defFisicaAlvo = statsSpawn ? statsSpawn.def : 10;
         this.defMagicaAlvo = statsSpawn ? statsSpawn.mdef : 10;
         this.expYield = (statsSpawn && statsSpawn.baseExpYield) ? statsSpawn.baseExpYield : 10;
+        this.expAtual = 0;
+        this.expProximoNivel = this.calcularExpNecessariaAliado(this.nivel);
         this.learnedSkillIds = [];
         this.equipadas = [null, null, null, null];
         this.skillCharges = {};
@@ -1639,6 +1678,86 @@ class InimigoSelvagem extends Personagem {
         const comPP = equipadas.filter(id => this._skillTemPP(id, this._fichaSkill(id)));
         const pool = comAlcance.length > 0 ? comAlcance : (comPP.length > 0 ? comPP : equipadas);
         return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    calcularExpNecessariaAliado(lv) {
+        const nivel = Math.max(1, Number(lv) || 1);
+        if (typeof window !== "undefined" && window.speciesData) {
+            if (window.speciesData.MAX_LEVEL && nivel >= window.speciesData.MAX_LEVEL) return Number.MAX_SAFE_INTEGER;
+            const alvo = window.speciesData.expNecessariaEspecie(this.nome, nivel);
+            if (alvo !== null && alvo !== undefined) return alvo;
+        }
+        return Math.floor(25 * nivel + Math.pow(nivel, 1.4));
+    }
+
+    restaurarCargas() {
+        for (const id of (this.learnedSkillIds || [])) {
+            const maxima = this._cargasMaxSkill(id);
+            if (maxima > 0) this.skillCharges[id] = maxima;
+        }
+    }
+
+    ganharExp(quantidade) {
+        const qtd = Math.max(0, Number(quantidade) || 0);
+        if (qtd <= 0) return;
+        if (this.ehInimigo && !this.ehAliado) return;
+        this.expAtual = Math.max(0, Number(this.expAtual) || 0) + qtd;
+        if (typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+            window.hud.enviarMensagemLog(` <b>${this.nome}</b> ganhou <span style="color:#00ffcc">${qtd} EXP</span>.`);
+        }
+        while (this.expAtual >= this.expProximoNivel) {
+            if (this.expProximoNivel === Number.MAX_SAFE_INTEGER) break;
+            this.expAtual -= this.expProximoNivel;
+            this.subirNivelAliado();
+        }
+        // PP canônico: descanso ao ganhar EXP/nível
+        this.restaurarCargas();
+    }
+
+    subirNivelAliado() {
+        const nivelAntes = this.nivel;
+        const baseHpAntes = this.vidaMaximaBase;
+        const atkFisAntes = this.atkFisicoUsuario;
+        const atkMagAntes = this.atkMagicoUsuario;
+        const defFisAntes = this.defFisicaAlvo;
+        const defMagAntes = this.defMagicaAlvo;
+
+        this.nivel = Math.max(1, Number(this.nivel) || 1) + 1;
+        this.expProximoNivel = this.calcularExpNecessariaAliado(this.nivel);
+
+        const novosStats = (typeof window !== "undefined" && window.speciesData)
+            ? window.speciesData.statsDeEspecie(this.nome, this.nivel)
+            : null;
+        if (novosStats) {
+            this.vidaMaximaBase = novosStats.hp;
+            this.atkFisicoUsuario = novosStats.atk;
+            this.atkMagicoUsuario = novosStats.matk;
+            this.defFisicaAlvo = novosStats.def;
+            this.defMagicaAlvo = novosStats.mdef;
+        } else {
+            this.vidaMaximaBase += 4;
+            this.atkFisicoUsuario += 2;
+            this.atkMagicoUsuario += 2;
+            this.defFisicaAlvo += 1;
+            this.defMagicaAlvo += 1;
+        }
+
+        const habilidadesGanhas = this.aprenderSkillsAteNivel(this.nivel);
+
+        // Recupera vida cheia ao subir de nivel
+        const hpMax = this.obterVidaMaxima();
+        this.hpAtual = hpMax;
+        this.hp = hpMax;
+
+        if (typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
+            window.hud.enviarMensagemLog(` <span style="color: #ffe67a; font-weight: bold;">LEVEL UP!</span> <b>${String(this.nome || "").toUpperCase()}</b> alcancou o <b>Nivel ${this.nivel}</b>! (+${this.vidaMaximaBase - baseHpAntes} HP, +${this.atkFisicoUsuario - atkFisAntes} ATK, +${this.defFisicaAlvo - defFisAntes} DEF)`);
+        }
+        if (habilidadesGanhas && habilidadesGanhas.length) {
+            const nomes = habilidadesGanhas.map(h => this._nomeSkill(h.id)).join(", ");
+            window.hud?.enviarMensagemLog(` <b>${this.nome}</b> aprendeu: ${nomes}`);
+        }
+        // Feedback sonoro discreto (compartilhado)
+        try { if (window.audio && typeof window.audio.tocar === "function") window.audio.tocar("levelUp"); } catch (_) {}
     }
 }
 

@@ -560,6 +560,15 @@ class TurnManager {
           const antes = { x: ator.gridX, y: ator.gridY };
           window.aiInimigo.processarIAAliado(ator);
           moved = !!ator.estaAndando || ator.gridX !== antes.x || ator.gridY !== antes.y;
+          if (ator.ultimaAcaoIA === "ITEM") {
+            ator.ultimaAcaoIA = null;
+            ator.ultimaSkillIA = null;
+            ator.ultimoItemIA = null;
+            this._waitKind = "npc_action";
+            this._finishActorTurn(ator, { action: true, walked: false });
+            this._monitorNpcCompletion(ator, { action: true, moved: false });
+            return;
+          }
           if (ator.ultimaAcaoIA === "ATTACK") {
             const alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo)
               ? ator.ultimoAlvoIA
@@ -569,6 +578,7 @@ class TurnManager {
               ator.ultimaAcaoIA = null;
               ator.ultimaSkillIA = null;
               ator.ultimoAlvoIA = null;
+              ator.ultimoItemIA = null;
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });
               this._monitorNpcCompletion(ator, { action: true, moved: false });

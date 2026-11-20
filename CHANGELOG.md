@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-20) - IA de aliado: uso restrito ao item equipado (held item)
+- `pokemonai.js`: `_tentarUsarItemTatico` deixa de consultar a bolsa compartilhada (`inventarioJogador`/`usarItemDoInventario`) e passa a considerar apenas `aliado.equipadoItem` (item equipado/segurado do proprio aliado), em conformidade com o comportamento de IA de aliado no PMDO; aliados sem item equipado utilizavel nao consomem itens da equipe.
+- `itensChao.js`: adiciona `usarItemEquipado(ator, idForcado)` e adapta `usarOrbRebound`/`usarAmmoStick` para atuar a partir do usuario aliado (consumindo o item equipado quando aplicavel), em vez de assumir sempre o lider/bolsa.
+- `pokemonai.js`: mantem o uso tatico com criterio anti-desperdicio para itens equipados suportados (`orb_rebound` apenas com pressao/protecao insuficiente no alcance; `ammo_stick` apenas com inimigo valido na linha de arremesso), consumindo o turno apenas em uso bem-sucedido.
+- `jogo.html`: cache-bust de `itensChao.js` e `pokemonai.js` (`item_equipado_aliado`).
+- Validacao: `node --check` em `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/entities/entidades.js`, `src/input/controles.js` e `src/turns/turnos.js`. Pendente validacao no navegador (`Ctrl+F5`).
+
 ### Implementado (2026-11-18) - Fase 4 e Fase 5: selecao de alvo, posicionamento tatico e polimento de IA/moveset
 - `pokemonai.js`: inimigos passam a escolher alvo entre jogador e aliados vivos/visiveis (`obterAlvosAceitaveis`/`escolherAlvoFoe`), priorizando alvo atacavel agora, valor da acao, menor distancia e menor fracao de HP; alvos ocultos (`oculto`) e fora de visao/sala sao ignorados. `processarIAInimigo` registra `ultimoAlvoIA` e continua executando a tatica (Explore/Wait) mesmo sem alvo valido, em vez de travar no jogador fixo.
 - `turnos.js`: o turno FOE usa o `ultimoAlvoIA` decidido pela IA para executar a skill; se o jogador cair, o inimigo passa a atacar aliados vivos e a batalha continua. O alvo consumido e preservado para feedback/consistencia do turno.

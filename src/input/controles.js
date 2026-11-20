@@ -209,6 +209,31 @@ class GerenciadorControles {
  }
 
  // =========================================================================
+ // TATICA DO ALIADO (troca em runtime, sem gastar turno): T seleciona aliado, Y troca tatica
+ // =========================================================================
+ if (!window.promptEscadaAtivo && (e.code === "KeyT" || e.code === "KeyY") && !e.altKey) {
+  e.preventDefault();
+  if (!window.listaAliados || !window.listaAliados.some(a => a && !a.estaMorrendo)) {
+   window.hud?.enviarMensagemLog(" Nenhum aliado na equipe para trocar tatica.");
+   return;
+  }
+  if (e.code === "KeyT") {
+   if (typeof window.selecionarProximoAliadoTatica === "function") {
+    window.selecionarProximoAliadoTatica();
+   } else if (typeof window.ciclarTaticaAliado === "function") {
+    window.ciclarTaticaAliado(1);
+   }
+  } else {
+   if (typeof window.ciclarTaticaAliado === "function") {
+    window.ciclarTaticaAliado(1);
+   } else {
+    window.hud?.enviarMensagemLog(" Sistema de tatica de aliado indisponivel.");
+   }
+  }
+  return;
+ }
+
+ // =========================================================================
  // PROMPT DA ESCADA (AskLeaderEvent do stairs_go_down.json):
  // F desce para o próximo andar; qualquer movimento cancela
  // (a escada continua no SQM — o líder pode voltar quando quiser)

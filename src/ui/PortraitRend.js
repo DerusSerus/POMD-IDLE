@@ -1,18 +1,93 @@
-// --- MOTOR ABSOLUTO DO CARD LATERAL ESQUERDO (PORTRAITREND.JS) ---
+// --- MOTOR DOS CARDS DE EQUIPE (LIDER + 3 ALIADOS) NA LATERAL ESQUERDA (PORTRAITREND.JS) ---
 class PortraitRenderer {
     constructor() {
-        // Injeta a estrutura de madeira clássica de Explorers of Sky na lateral esquerda
-        this.criarCardLiderNoDOM();
+        this.maxAliados = 3;
+        this.criarCardsEquipeNoDOM();
     }
 
+    // Compatibilidade com chamadas antigas
     criarCardLiderNoDOM() {
-        if (document.getElementById("painel-lider-pmd")) return;
+        this.criarCardsEquipeNoDOM();
+    }
 
-        let estilo = document.createElement("style");
-        estilo.id = "estilo-card-portatil-pmd";
-        estilo.innerHTML = `
-            /* CARD DA ESQUERDA: Moldura de madeira marrom escura clássica de Explorers of Sky */
-            #painel-lider-pmd {
+    _garantirColuna() {
+        let coluna = document.getElementById("coluna-cards-equipe");
+        if (coluna) return coluna;
+        coluna = document.createElement("div");
+        coluna.id = "coluna-cards-equipe";
+        const viewport = document.getElementById("viewport-principal");
+        if (viewport) {
+            viewport.insertBefore(coluna, viewport.firstChild);
+        } else if (document.body) {
+            document.body.appendChild(coluna);
+        }
+        return coluna;
+    }
+
+    _slotIds(i) {
+        return {
+            panel: `painel-aliado-${i}`,
+            canvas: `miniCanvasAvatar-aliado-${i}`,
+            name: `hud-aliado-nome-${i}`,
+            lv: `hud-aliado-lv-${i}`,
+            hpA: `hud-aliado-hp-atual-${i}`,
+            hpM: `hud-aliado-hp-max-${i}`,
+            barHp: `hud-aliado-barra-hp-fill-${i}`,
+            barExp: `hud-aliado-barra-exp-fill-${i}`,
+            expA: `hud-aliado-exp-atual-${i}`,
+            expM: `hud-aliado-exp-proximo-${i}`
+        };
+    }
+
+    _criarPainelAliado(coluna, i) {
+        const ids = this._slotIds(i);
+        if (document.getElementById(ids.panel)) return;
+        const painelAliado = document.createElement("div");
+        painelAliado.id = ids.panel;
+        painelAliado.className = "painel-membro-pmd painel-aliado-slot";
+        painelAliado.innerHTML = `
+            <div class="caixa-mini-avatar">
+                <canvas id="${ids.canvas}" class="miniCanvasAvatar" width="44" height="52"></canvas>
+            </div>
+            <div class="hud-bloco-textos">
+                <div class="hud-nome-poke" id="${ids.name}">---</div>
+                <div class="hud-stats-linha">
+                    <div class="hud-linha-hp">
+                        <span class="hud-rotulo-lv">Lv. <span id="${ids.lv}">-</span></span>
+                        <span><span class="hud-rotulo-hp">HP</span><span class="hud-hp-numeros"><span id="${ids.hpA}">0</span>/<span id="${ids.hpM}">0</span></span></span>
+                    </div>
+                    <div class="hud-barra" title="HP">
+                        <div class="hud-barra-fill hud-barra-hp" id="${ids.barHp}"></div>
+                    </div>
+                    <div class="hud-barra hud-barra-fina" title="EXP">
+                        <div class="hud-barra-fill hud-barra-exp" id="${ids.barExp}" style="width: 0%"></div>
+                    </div>
+                    <div class="hud-linha-exp">
+                        <span class="hud-rotulo-exp">EXP</span>
+                        <span class="hud-exp-numeros"><span id="${ids.expA}">0</span>/<span id="${ids.expM}">0</span></span>
+                    </div>
+                </div>
+            </div>
+        `;
+        coluna.appendChild(painelAliado);
+    }
+
+    criarCardsEquipeNoDOM() {
+        let estilo = document.getElementById("estilo-card-portatil-pmd");
+        if (!estilo) {
+            estilo = document.createElement("style");
+            estilo.id = "estilo-card-portatil-pmd";
+            document.head.appendChild(estilo);
+        }
+        estilo.textContent = `
+            /* Coluna de cards da equipe (lider + 3 aliados) */
+            #coluna-cards-equipe {
+                display: none;
+                flex-direction: column;
+                gap: 8px;
+                align-items: stretch;
+            }
+            .painel-membro-pmd {
                 width: 212px; min-height: 112px;
                 background: linear-gradient(145deg, rgba(22, 46, 68, 0.97), rgba(10, 24, 40, 0.97));
                 border: 3px solid #397b9d;
@@ -23,22 +98,21 @@ class PortraitRenderer {
                 display: flex; flex-direction: row; gap: 10px;
                 align-items: center; font-family: 'Press Start 2P', monospace;
                 color: #fff; box-shadow: inset 0 0 0 2px rgba(5, 16, 28, .8), -5px 5px 15px rgba(0,0,0,0.6);
-                text-shadow: 1.5px 1.5px #000; display: none;
+                text-shadow: 1.5px 1.5px #000;
+            }
+            .painel-aliado-slot.vazio {
+                opacity: 0.55;
             }
             .hud-bloco-textos { display: flex; flex-direction: column; gap: 4px; text-align: left; justify-content: center; flex: 1; min-width: 0; }
             .hud-nome-poke { font-size: 8.5px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .hud-stats-linha { font-size: 7.5px; color: #fff; display: flex; flex-direction: column; gap: 3px; }
             .hud-hp-numeros { color: #00ffcc; font-size: 8px; font-weight: bold; }
-
-            /* LINHA SUPERIOR: Nível (esquerda) + números de HP (direita) */
             .hud-linha-hp { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; gap: 6px; }
             .hud-rotulo-lv { white-space: nowrap; font-size: 10px; font-weight: bold; color: #ffe67a; text-shadow: 1px 1px #000; }
             .hud-linha-exp { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; margin-top: 1px; }
             .hud-rotulo-exp { color: #22c8e0; font-weight: bold; font-size: 6px; }
             .hud-exp-numeros { color: #8af4ff; font-size: 7px; font-weight: bold; }
             .hud-rotulo-hp { color: #ffcc00; font-weight: bold; font-size: 6px; margin-right: 3px; }
-
-            /* BARRAS HP / EXP — pixeladas, afundadas no card (estilo clássico) */
             .hud-barra {
                 position: relative; width: 100%; height: 8px;
                 background: rgba(0, 0, 0, 0.62);
@@ -47,30 +121,25 @@ class PortraitRenderer {
                 box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
             }
             .hud-barra-fina { height: 6px; }
-            .hud-barra-fill {
-                display: block; height: 100%; width: 100%;
-                transition: width 0.25s ease;
-            }
+            .hud-barra-fill { display: block; height: 100%; width: 100%; transition: width 0.25s ease; }
             .hud-barra-hp         { background: linear-gradient(180deg, #8aff9a 0%, #2fce52 45%, #17a03a 100%); }
             .hud-barra-hp.media   { background: linear-gradient(180deg, #ffe97c 0%, #f5c531 45%, #d69b18 100%); }
             .hud-barra-hp.baixa   { background: linear-gradient(180deg, #ff9c7c 0%, #f5433f 45%, #c0271f 100%); }
             .hud-barra-exp        { background: linear-gradient(180deg, #8af4ff 0%, #22c8e0 45%, #0f8aa6 100%); }
-            /* Linha de STATUS (fatia mínima do item 6) — só aparece quando o líder está envenenado */
             .hud-linha-status { display: none; flex-direction: row; justify-content: flex-start; align-items: center; margin-top: 2px; }
             .hud-status { display: inline-block; padding: 1px 6px; border-radius: 3px; background: #6b2f7a; color: #e9b3ff; font-size: 6px; font-weight: bold; letter-spacing: 1px; border: 1px solid #b466d6; }
             .hud-status.ativo { background: #7c1d1d; color: #ffd6d6; border-color: #ff5555; animation: pulso-veneno 1s infinite alternate; }
             @keyframes pulso-veneno { from { box-shadow: 0 0 2px #ff5555; } to { box-shadow: 0 0 8px #ff5555; } }
-
-            #caixa-mini-avatar { 
-                width: 44px; height: 52px; 
-                background: #ffebaa; 
+            .caixa-mini-avatar {
+                width: 44px; height: 52px;
+                background: #ffebaa;
                 box-sizing: border-box; display: flex;
                 align-items: center; justify-content: center;
-                position: relative; overflow: hidden; flex-shrink: 0; 
+                position: relative; overflow: hidden; flex-shrink: 0;
                 border-radius: 4px;
                 box-shadow: inset 0 0 0 2px #f8e0a0;
             }
-            #miniCanvasAvatar {
+            .miniCanvasAvatar {
                 width: 44px; height: 52px;
                 image-rendering: pixelated;
                 image-rendering: crisp-edges;
@@ -78,58 +147,110 @@ class PortraitRenderer {
                 margin: 0; padding: 0; border: none;
             }
         `;
-        document.head.appendChild(estilo);
 
-        let painel = document.createElement("div");
-        painel.id = "painel-lider-pmd";
-        painel.innerHTML = `
-            <div id="caixa-mini-avatar">
-                <canvas id="miniCanvasAvatar" width="44" height="52"></canvas>
-            </div>
-            <div class="hud-bloco-textos">
-                <div class="hud-nome-poke" id="hud-txt-nome">LÍDER</div>
-                <div class="hud-stats-linha">
-                    <div class="hud-linha-hp">
-                        <span class="hud-rotulo-lv">Lv. <span id="hud-txt-lv">0</span></span>
-                        <span><span class="hud-rotulo-hp">HP</span><span class="hud-hp-numeros"><span id="hud-txt-hp-atual">0</span>/<span id="hud-txt-hp-max">0</span></span></span>
-                    </div>
-                    <div class="hud-barra" title="HP">
-                        <div class="hud-barra-fill hud-barra-hp" id="hud-barra-hp-fill"></div>
-                    </div>
-                    <div class="hud-barra hud-barra-fina" title="EXP">
-                        <div class="hud-barra-fill hud-barra-exp" id="hud-barra-exp-fill" style="width: 0%"></div>
-                    </div>
-                    <div class="hud-linha-exp">
-                        <span class="hud-rotulo-exp">EXP</span>
-                        <span class="hud-exp-numeros"><span id="hud-txt-exp-atual">0</span>/<span id="hud-txt-exp-proximo">0</span></span>
-                    </div>
-                    <div class="hud-linha-status" id="hud-linha-status">
-                        <span class="hud-status" id="hud-status"></span>
+        const coluna = this._garantirColuna();
+
+        // Card do lider (IDs preservados para compatibilidade com HUD/jogo)
+        if (!document.getElementById("painel-lider-pmd")) {
+            const painel = document.createElement("div");
+            painel.id = "painel-lider-pmd";
+            painel.className = "painel-membro-pmd";
+            painel.style.display = "none";
+            painel.innerHTML = `
+                <div id="caixa-mini-avatar" class="caixa-mini-avatar">
+                    <canvas id="miniCanvasAvatar" class="miniCanvasAvatar" width="44" height="52"></canvas>
+                </div>
+                <div class="hud-bloco-textos">
+                    <div class="hud-nome-poke" id="hud-txt-nome">LIDER</div>
+                    <div class="hud-stats-linha">
+                        <div class="hud-linha-hp">
+                            <span class="hud-rotulo-lv">Lv. <span id="hud-txt-lv">0</span></span>
+                            <span><span class="hud-rotulo-hp">HP</span><span class="hud-hp-numeros"><span id="hud-txt-hp-atual">0</span>/<span id="hud-txt-hp-max">0</span></span></span>
+                        </div>
+                        <div class="hud-barra" title="HP">
+                            <div class="hud-barra-fill hud-barra-hp" id="hud-barra-hp-fill"></div>
+                        </div>
+                        <div class="hud-barra hud-barra-fina" title="EXP">
+                            <div class="hud-barra-fill hud-barra-exp" id="hud-barra-exp-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="hud-linha-exp">
+                            <span class="hud-rotulo-exp">EXP</span>
+                            <span class="hud-exp-numeros"><span id="hud-txt-exp-atual">0</span>/<span id="hud-txt-exp-proximo">0</span></span>
+                        </div>
+                        <div class="hud-linha-status" id="hud-linha-status">
+                            <span class="hud-status" id="hud-status"></span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        `;
+            `;
+            coluna.appendChild(painel);
+        }
 
-        let viewport = document.getElementById("viewport-principal");
-        if (viewport) {
-            viewport.insertBefore(painel, viewport.firstChild);
+        // 3 slots de aliados (predefinidos)
+        for (let i = 1; i <= this.maxAliados; i++) {
+            this._criarPainelAliado(coluna, i);
         }
     }
 
-    atualizarMiniaturaLider() {
-        if (!window.player || window.jogoIniciado === false) return;
+    _obterAliadosSlots() {
+        const lista = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+        const vivos = [];
+        for (let i = 0; i < lista.length; i++) {
+            const a = lista[i];
+            if (a && !a.estaMorrendo) vivos.push(a);
+        }
+        const slots = [null, null, null];
+        for (let i = 0; i < this.maxAliados; i++) slots[i] = vivos[i] || null;
+        return slots;
+    }
 
-        const miniCanvas = document.getElementById("miniCanvasAvatar");
+    _obterVidaAtual(entidade) {
+        if (!entidade) return 0;
+        if (typeof entidade.hpAtual === "number") return entidade.hpAtual;
+        if (typeof window !== "undefined" && entidade === window.player && typeof window.heroiHP === "number") return window.heroiHP;
+        if (typeof entidade._hpAtualDe === "function") return entidade._hpAtualDe(entidade);
+        return 0;
+    }
+
+    _limparRetrato(canvasId) {
+        const miniCanvas = document.getElementById(canvasId);
         const miniCtx = miniCanvas ? miniCanvas.getContext("2d") : null;
         if (!miniCtx) return;
+        if (miniCanvas.width !== 44 || miniCanvas.height !== 52) {
+            miniCanvas.width = 44;
+            miniCanvas.height = 52;
+        }
+        miniCtx.imageSmoothingEnabled = false;
+        miniCtx.clearRect(0, 0, 44, 52);
+        const gradienteAvatar = miniCtx.createLinearGradient(0, 0, 44, 52);
+        gradienteAvatar.addColorStop(0, "#ffebaa");
+        gradienteAvatar.addColorStop(1, "#ffb84d");
+        miniCtx.fillStyle = gradienteAvatar;
+        miniCtx.fillRect(0, 0, 44, 52);
+        miniCtx.strokeStyle = "#f8e0a0";
+        miniCtx.lineWidth = 2;
+        miniCtx.strokeRect(1, 1, 42, 50);
+    }
 
-        let heroi = window.player;
-        const folhaIdle = heroi.idleSheet || heroi.sheetAtual;
-        // As imagens são carregadas de forma assíncrona. Não deixe um retrato vazio
-        // interromper o loop principal antes de a spritesheet estar pronta.
-        if (!folhaIdle || !folhaIdle.complete || folhaIdle.naturalWidth === 0) return;
-        let fwReal = (heroi.config && heroi.config.Idle) ? heroi.config.Idle.width : 24;
-        let fhReal = (heroi.config && heroi.config.Idle) ? heroi.config.Idle.height : 32;
+    _desenharRetrato(canvasId, personagem) {
+        const miniCanvas = document.getElementById(canvasId);
+        const miniCtx = miniCanvas ? miniCanvas.getContext("2d") : null;
+        if (!miniCtx || !personagem) {
+            this._limparRetrato(canvasId);
+            return;
+        }
+
+        const cfg = (personagem.config && typeof personagem.config === "object") ? personagem.config : {};
+        const idleCfg = cfg.Idle || null;
+        const sheet = (personagem.animationSheets && (personagem.animationSheets.Idle || personagem.animationSheets.Walk || personagem.animationSheets.Attack))
+            || personagem.sheetAtual || null;
+        if (!sheet || !sheet.complete || sheet.naturalWidth === 0) {
+            this._limparRetrato(canvasId);
+            return;
+        }
+
+        const fwReal = Math.max(1, Math.trunc((idleCfg && idleCfg.width) || personagem.fw || 24));
+        const fhReal = Math.max(1, Math.trunc((idleCfg && idleCfg.height) || personagem.fh || 32));
 
         if (miniCanvas.width !== 44 || miniCanvas.height !== 52) {
             miniCanvas.width = 44;
@@ -139,32 +260,127 @@ class PortraitRenderer {
         miniCtx.imageSmoothingEnabled = false;
         miniCtx.clearRect(0, 0, 44, 52);
 
-        let gradienteAvatar = miniCtx.createLinearGradient(0, 0, 44, 52);
+        const gradienteAvatar = miniCtx.createLinearGradient(0, 0, 44, 52);
         gradienteAvatar.addColorStop(0, "#ffebaa");
         gradienteAvatar.addColorStop(1, "#ffb84d");
         miniCtx.fillStyle = gradienteAvatar;
         miniCtx.fillRect(0, 0, 44, 52);
 
-        let colunaFrame = heroi.coluna;
-        if (colunaFrame >= ((heroi.config && heroi.config.Idle) ? heroi.config.Idle.frames : 4)) {
-            colunaFrame = 0;
+        // Usa a pose Idle para evitar quebrar o recorte quando o personagem anda/ataca
+        // (sheet, tamanho de frame e coluna de outras animacoes diferem do Idle).
+        const emIdle = (personagem.acaoAtual === "Idle" && personagem.sheetAtual === sheet);
+        let colunaFrame = emIdle ? (personagem.coluna || 0) : 0;
+        const framesIdle = Math.max(1, (idleCfg && idleCfg.frames) ? idleCfg.frames : 1);
+        if (colunaFrame >= framesIdle) colunaFrame = 0;
+        const colunasDisp = Math.max(1, Math.floor(sheet.naturalWidth / fwReal));
+        colunaFrame = Math.max(0, Math.min(colunaFrame, colunasDisp - 1));
+
+        let linha = Number.isFinite(personagem.linha) ? Math.trunc(personagem.linha) : 0;
+        const linhasDisp = Math.max(1, Math.floor(sheet.naturalHeight / fhReal));
+        linha = Math.max(0, Math.min(linha, linhasDisp - 1));
+
+        const sx = colunaFrame * fwReal;
+        const sy = linha * fhReal;
+        const posX = (44 - fwReal) / 2;
+        const posY = (52 - fhReal) / 2;
+
+        try {
+            miniCtx.drawImage(
+                sheet,
+                sx, sy, fwReal, fhReal,
+                Math.floor(posX), Math.floor(posY), fwReal, fhReal
+            );
+        } catch (_) {
+            this._limparRetrato(canvasId);
+            miniCtx.strokeStyle = "#f8e0a0";
+            miniCtx.lineWidth = 2;
+            miniCtx.strokeRect(1, 1, 42, 50);
+            return;
         }
-
-        let sx = colunaFrame * fwReal;
-        let sy = 0 * fhReal; 
-
-        let posX = (44 - fwReal) / 2;
-        let posY = (52 - fhReal) / 2;
-
-        miniCtx.drawImage(
-            folhaIdle,
-            sx, sy, fwReal, fhReal,
-            Math.floor(posX), Math.floor(posY), fwReal, fhReal
-        );
 
         miniCtx.strokeStyle = "#f8e0a0";
         miniCtx.lineWidth = 2;
         miniCtx.strokeRect(1, 1, 42, 50);
+    }
+
+    _atualizarCardAliadoSlot(i, aliado) {
+        const ids = this._slotIds(i);
+        const painel = document.getElementById(ids.panel);
+        if (!painel) return;
+
+        if (!aliado) {
+            painel.classList.add("vazio");
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            setTxt(ids.name, "---");
+            setTxt(ids.lv, "-");
+            setTxt(ids.hpA, "0");
+            setTxt(ids.hpM, "0");
+            setTxt(ids.expA, "0");
+            setTxt(ids.expM, "0");
+            const barraHp = document.getElementById(ids.barHp);
+            if (barraHp) {
+                barraHp.style.width = "0%";
+                barraHp.classList.remove("media", "baixa");
+            }
+            const barraExp = document.getElementById(ids.barExp);
+            if (barraExp) barraExp.style.width = "0%";
+            this._limparRetrato(ids.canvas);
+            return;
+        }
+
+        painel.classList.remove("vazio");
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        const nome = String(aliado.nome || "ALIADO").toUpperCase();
+        const nivel = Math.max(1, Math.trunc(Number(aliado.nivel) || 1));
+        const hpMax = (typeof aliado.obterVidaMaxima === "function") ? aliado.obterVidaMaxima() : Math.max(1, Number(aliado.vidaMaximaBase) || 1);
+        const hpAtual = Math.max(0, Math.min(hpMax, Math.trunc(Number(this._obterVidaAtual(aliado)) || 0)));
+
+        setTxt(ids.name, nome);
+        setTxt(ids.lv, String(nivel));
+        setTxt(ids.hpA, String(hpAtual));
+        setTxt(ids.hpM, String(hpMax));
+
+        const barraHp = document.getElementById(ids.barHp);
+        if (barraHp) {
+            const pct = hpMax > 0 ? Math.max(0, Math.min(100, (hpAtual / hpMax) * 100)) : 0;
+            barraHp.style.width = pct + "%";
+            barraHp.classList.toggle("media", pct <= 50 && pct > 20);
+            barraHp.classList.toggle("baixa", pct <= 20);
+        }
+
+        const expAtual = Math.max(0, Math.trunc(Number(aliado.expAtual) || 0));
+        const expMax = Math.max(1, Math.trunc(Number(aliado.expProximoNivel) || 1));
+        const barraExp = document.getElementById(ids.barExp);
+        if (barraExp) {
+            const pctExp = expMax > 0 ? Math.max(0, Math.min(100, (expAtual / expMax) * 100)) : 0;
+            barraExp.style.width = pctExp + "%";
+        }
+        setTxt(ids.expA, String(expAtual));
+        setTxt(ids.expM, String(expMax));
+
+        this._desenharRetrato(ids.canvas, aliado);
+    }
+
+    atualizarMiniaturaLider() {
+        if (!window.jogoIniciado) return;
+
+        const coluna = document.getElementById("coluna-cards-equipe");
+        if (coluna) coluna.style.display = "flex";
+        const painelLider = document.getElementById("painel-lider-pmd");
+        if (painelLider) painelLider.style.display = "flex";
+
+        if (window.player) {
+            this._desenharRetrato("miniCanvasAvatar", window.player);
+            const nomeEl = document.getElementById("hud-txt-nome");
+            const lvEl = document.getElementById("hud-txt-lv");
+            if (nomeEl && window.player.nome) nomeEl.innerText = String(window.player.nome).toUpperCase();
+            if (lvEl && Number.isFinite(window.player.nivel)) lvEl.innerText = String(window.player.nivel);
+        }
+
+        const slots = this._obterAliadosSlots();
+        for (let i = 0; i < this.maxAliados; i++) {
+            this._atualizarCardAliadoSlot(i + 1, slots[i]);
+        }
     }
 }
 

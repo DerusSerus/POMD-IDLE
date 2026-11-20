@@ -66,6 +66,20 @@ function _estaAlinhado(ator, alvo) {
  return dx === 0 || dy === 0 || dx === dy;
 }
 
+// Direcao mais proxima entre as 8 (DirExt.ApproximateDir8 / GetClosestDir8).
+// Setores de ~22.5 graus: tan(22.5°) ~= 0.4142.
+function _dir8Aproximada(dx, dy) {
+ const adx = Math.abs(dx), ady = Math.abs(dy);
+ if (adx === 0 && ady === 0) return null;
+ let sx = dx === 0 ? 0 : (dx > 0 ? 1 : -1);
+ let sy = dy === 0 ? 0 : (dy > 0 ? 1 : -1);
+ if (adx !== 0 && ady !== 0) {
+  if (ady * 100 <= adx * 41) sy = 0;
+  else if (adx * 100 <= ady * 41) sx = 0;
+ }
+ return DIRECOES_PMD.find(d => d.x === sx && d.y === sy) || null;
+}
+
 // =========================================================================
 // PLANOS DE IA CANÃ”NICOS (PMDO / ROGUEESSENCE)
 // =========================================================================
@@ -269,25 +283,26 @@ class AttackFoesPlan {
 }
 class FollowLeaderPlan {
  constructor(config = {}) {
- this.distanciaIdeal = config.distanciaIdeal ?? 2;
+  this.distanciaIdeal = config.distanciaIdeal;
  }
 
- executar(ator, lider, ai) {
- if (!lider || lider === ator || !window.dungeon) return null;
- const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, lider.gridX, lider.gridY);
- if (dist > this.distanciaIdeal) {
- const passo = ai.calcularProximoPasso(ator, lider, 0);
- if (passo) {
- return {
- tipo: "MOVE",
- x: passo.x,
- y: passo.y,
- dx: passo.dx,
- dy: passo.dy
- };
- }
- }
- return null;
+ executar(ator, alvo, ai, extra) {
+  const lider = (extra && extra.lider) || alvo || (typeof window !== 'undefined' ? window.player : null);
+  if (!ator || !lider || lider === ator || !window.dungeon) return null;
+  if (ator.estaAndando || ator.movendo) return null;
+
+  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, lider.gridX, lider.gridY);
+  if (dist <= 1) return { tipo: "WAIT" };
+  if (typeof this.distanciaIdeal === 'number' && dist <= this.distanciaIdeal) return null;
+
+  // Segue por caminho no grid 8-vias (custo uniforme por turno), como no PMDC GetPaths/SelectChoiceFromPath.
+  // Em area aberta isso permite movimentos cardinais e diagonais conforme a geometria do caminho.
+  const passo = ai.calcularProximoPasso(ator, lider, 0);
+  if (passo) {
+   if (passo.x === lider.gridX && passo.y === lider.gridY) return { tipo: "WAIT" };
+   return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  }
+  return null;
  }
 }
 
@@ -522,29 +537,124 @@ class ThiefPlan {
 // TÃTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)
 // =========================================================================
 
-// PrepareWithLeaderPlan.cs:54-99 (tatica padrao stick_together do PMDO):
-// segue o lider; quando nao ha para onde avancar, ataca um inimigo alcancavel
-// a partir de onde esta (SmartAttack / AttackChoice 4, fallback StandardAttack).
+// AvoidPlan (PMDC/Dungeon/AI/AvoidPlan.cs - DumbAvoid):
+// Escolhe a direcao que maximiza a soma de distancias aos personagens a evitar.
+// AbortIfCornered=false (AvoidFoes/AvoidAll canônicos) => WAIT quando encurralado.
+class AvoidPlan {
+ constructor(config = {}) {
+  this.runFromAllies = !!config.runFromAllies;
+  this.runFromFoes = config.runFromFoes !== false;
+  this.abortIfCornered = !!config.abortIfCornered;
+ }
+
+ executar(ator, alvo, ai, extra) {
+  if (!ator || ator.estaMorrendo || !window.dungeon) return null;
+  if (ator.estaAndando || ator.movendo) return null;
+
+  const lider = (extra && extra.lider) || (typeof window !== 'undefined' ? window.player : null);
+  const atorEhInimigo = !!(ator.ehInimigo || (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)));
+
+  const aliadosDoAtor = [];
+  const inimigosDoAtor = [];
+  if (atorEhInimigo) {
+   if (Array.isArray(window.listaInimigos)) aliadosDoAtor.push(...window.listaInimigos);
+   if (lider) inimigosDoAtor.push(lider);
+   if (Array.isArray(window.listaAliados)) inimigosDoAtor.push(...window.listaAliados);
+  } else {
+   if (lider) aliadosDoAtor.push(lider);
+   if (Array.isArray(window.listaAliados)) aliadosDoAtor.push(...window.listaAliados);
+   if (Array.isArray(window.listaInimigos)) inimigosDoAtor.push(...window.listaInimigos);
+  }
+
+  const evitar = [];
+  const considerarLista = (lista, deveEvitar) => {
+   if (!deveEvitar) return;
+   for (const c of lista) {
+    if (!c || c === ator || c.estaMorrendo) continue;
+    if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, c)) continue;
+    evitar.push(c);
+   }
+  };
+  considerarLista(aliadosDoAtor, this.runFromAllies);
+  considerarLista(inimigosDoAtor, this.runFromFoes);
+
+  if (evitar.length === 0) return null;
+
+  const candidatos = [];
+  const posicoes = [{ x: ator.gridX, y: ator.gridY, dir: null }];
+  for (const dir of DIRECOES_PMD) posicoes.push({ x: ator.gridX + dir.x, y: ator.gridY + dir.y, dir });
+
+  for (const pos of posicoes) {
+   if (pos.dir) {
+    if (typeof window.dungeon.verificarChaoCaminhavel === 'function') {
+     if (!window.dungeon.verificarChaoCaminhavel(pos.x, pos.y, ator)) continue;
+    } else if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(pos.x, pos.y)) {
+     continue;
+    }
+    if (pos.dir.x !== 0 && pos.dir.y !== 0 && typeof window.dungeon.isChao === 'function') {
+     const parede1 = !window.dungeon.isChao(ator.gridX + pos.dir.x, ator.gridY);
+     const parede2 = !window.dungeon.isChao(ator.gridX, ator.gridY + pos.dir.y);
+     if (parede1 && parede2) continue;
+    }
+   }
+   let soma = 0;
+   for (const c of evitar) {
+    const dx = pos.x - c.gridX;
+    const dy = pos.y - c.gridY;
+    soma += Math.sqrt(dx * dx + dy * dy);
+   }
+   candidatos.push({ dir: pos.dir, soma });
+  }
+
+  if (candidatos.length === 0) {
+   return this.abortIfCornered ? null : { tipo: "WAIT" };
+  }
+
+  let melhorSoma = -Infinity;
+  for (const c of candidatos) if (c.soma > melhorSoma) melhorSoma = c.soma;
+  const melhores = candidatos.filter(c => c.soma === melhorSoma);
+  const escolhido = melhores[Math.floor(Math.random() * melhores.length)];
+  if (!escolhido || !escolhido.dir) {
+   return this.abortIfCornered ? null : { tipo: "WAIT" };
+  }
+  return { tipo: "MOVE", x: ator.gridX + escolhido.dir.x, y: ator.gridY + escolhido.dir.y, dx: escolhido.dir.x, dy: escolhido.dir.y };
+ }
+}
+
+class AvoidFoesPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: false, runFromFoes: true, abortIfCornered: false });
+ }
+}
+
+class AvoidAllPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: true, runFromFoes: true, abortIfCornered: false });
+ }
+}
+
+// PrepareWithLeaderPlan (PMDC): segue o lider; se nao pode avancar, ataca um inimigo de onde esta.
 class PrepareWithLeaderPlan {
  constructor(config = {}) {
-  this.follow = new FollowLeaderPlan({ distanciaIdeal: config.distanciaIdeal ?? 1 });
+  this.follow = new FollowLeaderPlan({ distanciaIdeal: config.distanciaIdeal });
   this.attackPattern = config.attackPattern ?? 4;
  }
 
- executar(ator, lider, ai) {
+ executar(ator, alvo, ai, extra) {
+  const lider = (extra && extra.lider) || alvo || (typeof window !== 'undefined' ? window.player : null);
   if (!lider) return null;
-  const seguir = this.follow.executar(ator, lider, ai);
-  if (seguir && seguir.tipo !== "WAIT") return seguir;
+  const baseAction = this.follow.executar(ator, lider, ai, extra);
+  if (baseAction && baseAction.tipo !== "WAIT") return baseAction;
 
   const foe = this._foeMaisProximo(ator, ai);
   if (foe && _mesmaSala(ator, foe) && _estaAlinhado(ator, foe)) {
    const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true };
    const escolher = (window.AIChoiceEngine && typeof window.AIChoiceEngine.escolher === 'function')
-     ? window.AIChoiceEngine.escolher.bind(window.AIChoiceEngine) : null;
+    ? window.AIChoiceEngine.escolher.bind(window.AIChoiceEngine) : null;
    const choice = escolher
-     ? (escolher(this.attackPattern, ator, foe, ranges, !!ator.foiAlvejado)
-        || escolher(0, ator, foe, ranges, !!ator.foiAlvejado))
-     : null;
+    ? (escolher(this.attackPattern, ator, foe, ranges, !!ator.foiAlvejado)
+       || escolher(0, ator, foe, ranges, !!ator.foiAlvejado))
+    : null;
    if (choice) {
     return {
      tipo: "ATTACK",
@@ -554,7 +664,8 @@ class PrepareWithLeaderPlan {
     };
    }
   }
-  return seguir || { tipo: "WAIT" };
+  // Canonico: retorna a acao base (WAIT quando adjacente/sem passo, ou null para seguir com outros planos).
+  return baseAction || null;
  }
 
  _foeMaisProximo(ator, ai) {
@@ -562,8 +673,6 @@ class PrepareWithLeaderPlan {
   return alvos.length ? alvos[0].alvo : null;
  }
 
- // Candidatos inimigos visiveis, ordenados por prioridade tatica:
- // 1) atacavel agora por alguma skill ofensiva, 2) menor distancia.
  _alvosFoesVisiveis(ator, ai) {
   const lista = [];
   for (const foe of (window.listaInimigos || [])) {
@@ -583,7 +692,6 @@ class PrepareWithLeaderPlan {
   lista.sort((a, b) => (b.atacavel - a.atacavel) || (a.dist - b.dist));
   return lista;
  }
-
 }
 
 class AITactic {
@@ -593,9 +701,9 @@ class AITactic {
  this.planos = planos;
  }
 
- processarTurno(ator, alvo, ai) {
+ processarTurno(ator, alvo, ai, extra) {
  for (const plano of this.planos) {
- const acao = plano.executar(ator, alvo, ai);
+ const acao = plano.executar(ator, alvo, ai, extra);
  if (acao) return acao;
  }
  return { tipo: "WAIT" };
@@ -616,13 +724,46 @@ AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
 ]);
 
 // stick_together.json: tatica padrao do aliado da equipe (DefaultAI do PMDO).
-// Ordem canonica: PrepareWithLeaderPlan -> AttackFoesPlan -> FindItemPlan ->
-// ExplorePlan -> WaitPlan.
+// Taticas atribuidas a aliados/equipe (Data/AI/*.json, PMDO 0.8.12).
 AITactic.STICK_TOGETHER = new AITactic("stick_together", "Stick Together", [
   new PrepareWithLeaderPlan({ attackPattern: 4 }),
-  new AttackFoesPlan({ attackPattern: 4, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
-  new FindItemPlan({ includeMoney: false }),
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new FindItemPlan({ includeMoney: true }),
   new ExplorePlan(),
+  new WaitPlan()
+]);
+
+AITactic.GO_AFTER_FOES = new AITactic("go_after_foes", "Go After Foes", [
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new FollowLeaderPlan(),
+  new FindItemPlan({ includeMoney: true }),
+  new ExplorePlan(),
+  new WaitPlan()
+]);
+
+AITactic.AVOID_TROUBLE = new AITactic("avoid_trouble", "Avoid Trouble", [
+  new AvoidFoesPlan(),
+  new FollowLeaderPlan(),
+  new FindItemPlan({ includeMoney: true }),
+  new ExplorePlan(),
+  new WaitPlan()
+]);
+
+AITactic.GET_AWAY = new AITactic("get_away", "Get Away", [
+  new AvoidAllPlan(),
+  new ExplorePlan(),
+  new WaitPlan()
+]);
+
+AITactic.SPLIT_UP = new AITactic("split_up", "Split Up", [
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new FindItemPlan({ includeMoney: true }),
+  new ExplorePlan(),
+  new WaitPlan()
+]);
+
+AITactic.WAIT_THERE = new AITactic("wait_there", "Wait There", [
+  new PreparePlan({ attackPattern: 4 }),
   new WaitPlan()
 ]);
 
@@ -718,13 +859,43 @@ AITactic.POR_ID = {
  thief: AITactic.THIEF,
  spam_attack: AITactic.SPAM_ATTACK,
  staged_boss: AITactic.STAGED_BOSS,
- stick_together: AITactic.STICK_TOGETHER
+ led_by_leader: AITactic.STICK_TOGETHER,
+ follow_leader: AITactic.STICK_TOGETHER,
+ stick_together: AITactic.STICK_TOGETHER,
+ go_after_foes: AITactic.GO_AFTER_FOES,
+ avoid_trouble: AITactic.AVOID_TROUBLE,
+ get_away: AITactic.GET_AWAY,
+ split_up: AITactic.SPLIT_UP,
+ wait_there: AITactic.WAIT_THERE
 };
 
-// Resolve a tÃ¡tica a partir do id usado no PMDO/zone_spawns. Desconhecida -> null
+// Resolve a tatica a partir do id usado no PMDO/zone_spawns. Desconhecida -> null
 AITactic.obter = function (id) {
  if (!id) return null;
  return AITactic.POR_ID[String(id).toLowerCase()] || null;
+};
+AITactic.obterPorId = AITactic.obter;
+
+// Taticas atribuidas a aliados (troca em runtime). Ordem estavel para ciclagem.
+AITactic.TATICAS_EQUIPE = [
+ { id: "stick_together", nome: "Fiquem juntos", tatica: AITactic.STICK_TOGETHER },
+ { id: "go_after_foes", nome: "Vao atras dos inimigos", tatica: AITactic.GO_AFTER_FOES },
+ { id: "avoid_trouble", nome: "Evitem problemas", tatica: AITactic.AVOID_TROUBLE },
+ { id: "get_away", nome: "Fujam", tatica: AITactic.GET_AWAY },
+ { id: "split_up", nome: "Separar", tatica: AITactic.SPLIT_UP },
+ { id: "wait_there", nome: "Esperem ai", tatica: AITactic.WAIT_THERE }
+];
+AITactic.obterTaticaEquipe = function (id) {
+ const key = String(id || "").toLowerCase();
+ return AITactic.TATICAS_EQUIPE.find(t => t.id === key) || AITactic.TATICAS_EQUIPE[0];
+};
+AITactic.ciclarTaticaEquipe = function (idAtual, delta) {
+ const dir = Number(delta) >= 0 ? 1 : -1;
+ const lista = AITactic.TATICAS_EQUIPE;
+ let idx = lista.findIndex(t => t.id === String(idAtual || "").toLowerCase());
+ if (idx < 0) idx = 0;
+ idx = (idx + dir + lista.length) % lista.length;
+ return lista[idx];
 };
 
 // =========================================================================
@@ -804,107 +975,139 @@ class PokemonAI {
  }
 
  buscarCaminhoBFS(origemX, origemY, alvosObjetivo, atorAtual) {
- if (!alvosObjetivo || alvosObjetivo.length === 0 || !window.dungeon) return null;
+  if (!window.dungeon || !alvosObjetivo || alvosObjetivo.length === 0) return null;
 
- // Dijkstra com custos de passo: reta = 1, diagonal = 2.5.
- // A diagonal deliberadamente custa mais do que duas casas ortogonais (2 SQMs),
- // entao o inimigo anda reto sempre que possivel e so usa a diagonal quando
- // nao ha caminho reto viavel.
- const CUSTO_DIAGONAL = 2.5;
- const custoPasso = (dx, dy) => (dx !== 0 && dy !== 0 ? CUSTO_DIAGONAL : 1);
+  // Caminho em grid 8-vias (PMD): cada passo custa 1 turno, reto ou diagonal.
+  // A* com heuristica Chebyshev e desempate euclidiano para trajetos mais diretos.
+  const custoPasso = () => 1;
 
- // Heap binaria minima por custo acumulado
- const heap = [];
- const heapPush = (no) => {
- heap.push(no);
- let i = heap.length - 1;
- while (i > 0) {
- const pai = (i - 1) >> 1;
- if (heap[pai].custo <= heap[i].custo) break;
- const tmp = heap[pai]; heap[pai] = heap[i]; heap[i] = tmp;
- i = pai;
+  const heuristicaMin = (x, y) => {
+   let m = Infinity;
+   for (let i = 0; i < alvosObjetivo.length; i++) {
+    const t = alvosObjetivo[i];
+    const d = Math.max(Math.abs(x - t.x), Math.abs(y - t.y));
+    if (d < m) m = d;
+    if (m === 0) return 0;
+   }
+   return m === Infinity ? 0 : m;
+  };
+  const heuristicaEuclMin = (x, y) => {
+   let m = Infinity;
+   for (let i = 0; i < alvosObjetivo.length; i++) {
+    const t = alvosObjetivo[i];
+    const dx = x - t.x, dy = y - t.y;
+    const d = dx * dx + dy * dy;
+    if (d < m) m = d;
+    if (m === 0) return 0;
+   }
+   return m === Infinity ? 0 : m;
+  };
+
+  const heap = [];
+  const heapPush = (no) => {
+   heap.push(no);
+   let i = heap.length - 1;
+   while (i > 0) {
+    const pai = (i - 1) >> 1;
+    const a = heap[i], b = heap[pai];
+    if (b.f < a.f || (b.f === a.f && (b.h < a.h || (b.h === a.h && b.he <= a.he)))) break;
+    heap[pai] = a; heap[i] = b;
+    i = pai;
+   }
+  };
+  const heapPop = () => {
+   if (heap.length === 0) return null;
+   const topo = heap[0];
+   const ultimo = heap.pop();
+   if (heap.length > 0) {
+    heap[0] = ultimo;
+    let i = 0;
+    for (;;) {
+     const esq = 2 * i + 1, dir = 2 * i + 2;
+     let menor = i;
+     if (esq < heap.length) {
+      const e = heap[esq], m = heap[menor];
+      if (e.f < m.f || (e.f === m.f && (e.h < m.h || (e.h === m.h && e.he < m.he)))) menor = esq;
+     }
+     if (dir < heap.length) {
+      const d = heap[dir], m = heap[menor];
+      if (d.f < m.f || (d.f === m.f && (d.h < m.h || (d.h === m.h && d.he < m.he)))) menor = dir;
+     }
+     if (menor === i) break;
+     const tmp = heap[menor]; heap[menor] = heap[i]; heap[i] = tmp;
+     i = menor;
+    }
+   }
+   return topo;
+  };
+
+  const alvosSet = new Set(alvosObjetivo.map(t => `${t.x},${t.y}`));
+  const chaveOrigem = `${origemX},${origemY}`;
+  if (alvosSet.has(chaveOrigem)) return [];
+
+  const h0 = heuristicaMin(origemX, origemY);
+  const he0 = heuristicaEuclMin(origemX, origemY);
+  const melhorCusto = new Map([[chaveOrigem, 0]]);
+  const predecessor = new Map();
+  heapPush({ x: origemX, y: origemY, g: 0, h: h0, he: he0, f: h0 });
+
+  let chaveAlcancada = null;
+  const maxIter = 1500;
+  let iter = 0;
+
+  while (heap.length > 0 && iter < maxIter) {
+   iter++;
+   const atual = heapPop();
+   if (!atual) break;
+   const chaveAtual = `${atual.x},${atual.y}`;
+   const gAtual = melhorCusto.get(chaveAtual);
+   if (gAtual !== undefined && atual.g > gAtual) continue;
+
+   if (alvosSet.has(chaveAtual)) {
+    chaveAlcancada = chaveAtual;
+    break;
+   }
+
+   for (const dir of DIRECOES_PMD) {
+    const nx = atual.x + dir.x;
+    const ny = atual.y + dir.y;
+    const chave = `${nx},${ny}`;
+    const novoG = atual.g + custoPasso(dir.x, dir.y);
+
+    if (novoG >= (melhorCusto.get(chave) ?? Infinity)) continue;
+    if (!window.dungeon.isChao(nx, ny)) continue;
+    if (window.player && nx === window.player.gridX && ny === window.player.gridY) continue;
+
+    const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, atorAtual) : null;
+    if (ocupante && !ocupante.estaMorrendo) continue;
+
+    if (dir.x !== 0 && dir.y !== 0) {
+     const parede1 = !window.dungeon.isChao(atual.x + dir.x, atual.y);
+     const parede2 = !window.dungeon.isChao(atual.x, atual.y + dir.y);
+     if (parede1 && parede2) continue;
+    }
+
+    const h = heuristicaMin(nx, ny);
+    const he = heuristicaEuclMin(nx, ny);
+    melhorCusto.set(chave, novoG);
+    predecessor.set(chave, { de: chaveAtual, passo: { x: nx, y: ny, dx: dir.x, dy: dir.y } });
+    heapPush({ x: nx, y: ny, g: novoG, h, he, f: novoG + h });
+   }
+  }
+
+  if (!chaveAlcancada) return null;
+
+  const caminho = [];
+  let cur = chaveAlcancada;
+  while (cur && cur !== chaveOrigem) {
+   const passo = predecessor.get(cur);
+   if (!passo) break;
+   caminho.unshift(passo.passo);
+   cur = passo.de;
+  }
+  return caminho;
  }
- };
- const heapPop = () => {
- if (heap.length === 0) return null;
- const topo = heap[0];
- const ultimo = heap.pop();
- if (heap.length > 0) {
- heap[0] = ultimo;
- let i = 0;
- for (;;) {
- const esq = 2 * i + 1, dir = 2 * i + 2;
- let menor = i;
- if (esq < heap.length && heap[esq].custo < heap[menor].custo) menor = esq;
- if (dir < heap.length && heap[dir].custo < heap[menor].custo) menor = dir;
- if (menor === i) break;
- const tmp = heap[menor]; heap[menor] = heap[i]; heap[i] = tmp;
- i = menor;
- }
- }
- return topo;
- };
 
- const alvosSet = new Set(alvosObjetivo.map(t => `${t.x},${t.y}`));
- if (alvosSet.has(`${origemX},${origemY}`)) {
- return [];
- }
-
- const melhorCusto = new Map([[`${origemX},${origemY}`, 0]]);
- const predecessor = new Map();
- heapPush({ x: origemX, y: origemY, custo: 0 });
-
- const maxPassos = 300;
- let passos = 0;
-
- while (heap.length > 0 && passos < maxPassos) {
- passos++;
- const atual = heapPop();
-
- const chaveAtual = `${atual.x},${atual.y}`;
- if (atual.custo > (melhorCusto.get(chaveAtual) ?? Infinity)) continue; // entrada velha do heap
-
- if (alvosSet.has(chaveAtual)) {
- // Reconstroi o caminho a partir dos predecessores
- const caminho = [];
- let cur = chaveAtual;
- while (predecessor.has(cur)) {
- const passo = predecessor.get(cur);
- caminho.push(passo.passo);
- cur = passo.de;
- }
- caminho.reverse();
- return caminho;
- }
-
- for (const dir of DIRECOES_PMD) {
- const nx = atual.x + dir.x;
- const ny = atual.y + dir.y;
- const chave = `${nx},${ny}`;
- const novoCusto = atual.custo + custoPasso(dir.x, dir.y);
-
- if (novoCusto >= (melhorCusto.get(chave) ?? Infinity)) continue;
- if (!window.dungeon.isChao(nx, ny)) continue;
-
- if (window.player && nx === window.player.gridX && ny === window.player.gridY) continue;
-
- const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, atorAtual) : null;
- if (ocupante && !ocupante.estaMorrendo) continue;
-
- if (dir.x !== 0 && dir.y !== 0) {
- const parede1 = !window.dungeon.isChao(atual.x + dir.x, atual.y);
- const parede2 = !window.dungeon.isChao(atual.x, atual.y + dir.y);
- if (parede1 && parede2) continue;
- }
-
- melhorCusto.set(chave, novoCusto);
- predecessor.set(chave, { de: chaveAtual, passo: { x: nx, y: ny, dx: dir.x, dy: dir.y } });
- heapPush({ x: nx, y: ny, custo: novoCusto });
- }
- }
-
- return null;
- }
 
  calcularProximoPasso(ator, alvo, positionPattern = 1) {
  if (!ator || !alvo || !window.dungeon) return null;
@@ -979,16 +1182,7 @@ class PokemonAI {
  }
  }
  if (candidatas.length > 0) {
- // Retas (custo 1) tÃªm preferÃªncia sobre diagonais (custo 2.5) dentro do mesmo Chebyshev
- const custoDe = (c) => (c.dx !== 0 && c.dy !== 0 ? 2.5 : 1);
- let menorCusto = Infinity;
- let retasOuBaratos = [];
- for (const c of candidatas) {
- const custo = custoDe(c);
- if (custo < menorCusto) { menorCusto = custo; retasOuBaratos = [c]; }
- else if (custo === menorCusto) { retasOuBaratos.push(c); }
- }
- melhorDirecao = retasOuBaratos[Math.floor(Math.random() * retasOuBaratos.length)];
+  melhorDirecao = candidatas[Math.floor(Math.random() * candidatas.length)];
  }
 
  // Fase 2: Se encurralado por aliados na frente, permite desvio lateral/contorno
@@ -1076,6 +1270,9 @@ class PokemonAI {
  escolherAlvoFoe(ator) {
   const alvos = this.obterAlvosAceitaveis(ator);
   if (!alvos.length) return null;
+  const lider = window.player || this.player;
+  const ehAliado = Array.isArray(window.listaAliados) && window.listaAliados.includes(ator);
+  const alvoLider = (typeof window !== 'undefined') ? window.alvoMiraAtual : null;
   const scored = [];
   for (const alvo of alvos) {
    const dist = this.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
@@ -1083,7 +1280,7 @@ class PokemonAI {
    let valor = 0;
    try {
     if (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
-     const tatica = ator.tatica || AITactic.WANDER_NORMAL;
+     const tatica = ator.tatica || AITactic.obter(ator.taticaId) || AITactic.WANDER_NORMAL;
      const plano = (tatica && Array.isArray(tatica.planos)) ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
      const pattern = plano ? Number(plano.attackPattern) : 2;
      const ranges = { attackRange: plano ? (Number(plano.attackRange) || 0) : 0, statusRange: plano ? (Number(plano.statusRange) || 0) : 0, selfStatusRange: plano ? (Number(plano.selfStatusRange) || 0) : 0 };
@@ -1098,12 +1295,29 @@ class PokemonAI {
      valor = 1;
     }
    } catch (_) { }
+   let coord = 0;
+   if (ehAliado) {
+    // Coordenacao: prioriza foco do lider e fogo concentrado da equipe.
+    if (alvoLider && alvo === alvoLider) coord += 120;
+    const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+    for (const outro of aliados) {
+     if (!outro || outro === ator || outro.estaMorrendo) continue;
+     if (outro.ultimoAlvoIA === alvo) coord += 35;
+    }
+    if (lider && !lider.estaMorrendo) {
+     const distLider = this.distanciaChebyshev(lider.gridX, lider.gridY, alvo.gridX, alvo.gridY);
+     if (distLider <= 1) coord += 40;
+     else if (distLider <= 3) coord += 15;
+    }
+    if (ator.ultimoAlvoIA && ator.ultimoAlvoIA === alvo && !alvo.estaMorrendo) coord += 20;
+   }
    const hpFrac = (typeof alvo.obterVidaMaxima === 'function' && alvo.hpAtual !== undefined)
     ? (Math.max(0, alvo.hpAtual) / Math.max(1, alvo.obterVidaMaxima())) : 1;
-   scored.push({ alvo, dist, atacavel, valor, hpFrac });
+   scored.push({ alvo, dist, atacavel, valor, coord, hpFrac });
   }
   scored.sort((a, b) => {
    if (b.atacavel !== a.atacavel) return b.atacavel - a.atacavel;
+   if (b.coord !== a.coord) return b.coord - a.coord;
    if (a.atacavel && b.valor !== a.valor) return b.valor - a.valor;
    if (a.dist !== b.dist) return a.dist - b.dist;
    return a.hpFrac - b.hpFrac;
@@ -1113,6 +1327,12 @@ class PokemonAI {
 
  _aplicarAcaoIA(ator, acao) {
   if (!ator || !acao) return;
+  if (acao.tipo === "ITEM") {
+   ator.ultimaAcaoIA = "ITEM";
+   ator.ultimaSkillIA = null;
+   ator.ultimoAlvoIA = acao.alvo || ator.ultimoAlvoIA || null;
+   return;
+  }
   if (acao.tipo === "ATTACK") {
    ator.ultimaSkillIA = (acao.skillId !== undefined && acao.skillId !== null) ? acao.skillId : null;
    ator.ultimaAcaoIA = "ATTACK";
@@ -1163,17 +1383,123 @@ class PokemonAI {
 
 
 
- // Aliado da equipe (DefaultAI stick_together): segue o lider e, sem passo
- // disponivel, ataca um inimigo alcancavel. Mesma API de acao do NPC.
+ _temStatusContraMiniCounter(ator) {
+  if (!ator) return false;
+  const st = String(ator.statusAtual || '').toLowerCase();
+  if (st === 'mini_counter') return true;
+  return !!(ator.volateis && (ator.volateis.mini_counter || ((Number(ator.volateis.mini_counterCounter) || 0) > 0)));
+ }
+
+ _hpFracao(ator) {
+  if (!ator) return 1;
+  const atual = (typeof ator._hpAtualDe === 'function') ? ator._hpAtualDe(ator) : (Number(ator.hpAtual) || Number(window.heroiHP) || 0);
+  const max = (typeof ator.obterVidaMaxima === 'function') ? ator.obterVidaMaxima() : Math.max(1, Number(ator.hpMaximo) || Number(ator.vidaMaximaBase) || 1);
+  return Math.max(0, atual) / Math.max(1, max);
+ }
+
+ _aliadosVivos() {
+  return Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+ }
+
+ _temAlvoNaLinhaArremesso(aliado) {
+  if (!aliado) return false;
+  let dx = 0, dy = 1;
+  if (typeof aliado.obterVetorFrente === 'function') {
+   const v = aliado.obterVetorFrente() || {};
+   dx = Math.sign(v.x || 0); dy = Math.sign(v.y || 0);
+  } else if (typeof aliado.vetorDoOlhar === 'function') {
+   const v = aliado.vetorDoOlhar() || {};
+   dx = Math.sign(v.dx || v.x || 0); dy = Math.sign(v.dy || v.y || 0);
+  } else {
+   dx = Math.sign(aliado.dirX || 0); dy = Math.sign(aliado.dirY || 0);
+  }
+  if (dx === 0 && dy === 0) dy = 1;
+  const alcanceMax = 10;
+  for (let i = 1; i <= alcanceMax; i++) {
+   const gx = (aliado.gridX || 0) + dx * i;
+   const gy = (aliado.gridY || 0) + dy * i;
+   if (window.dungeon && typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(gx, gy)) return false;
+   let ator = null;
+   if (window.dungeon && typeof window.dungeon.obterAtorEm === 'function') ator = window.dungeon.obterAtorEm(gx, gy);
+   if (!ator && Array.isArray(window.listaInimigos)) ator = window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
+   if (!ator && Array.isArray(window.listaAliados)) ator = window.listaAliados.find(e => e && e !== aliado && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
+   if (!ator && window.player && !window.player.estaMorrendo && window.player.gridX === gx && window.player.gridY === gy) ator = window.player;
+   if (ator) {
+    if (ator === aliado) continue;
+    const ehFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
+    return ehFoe; // anti-desperdicio: so arremessa se o primeiro atingido for inimigo
+   }
+  }
+  return false;
+ }
+
+ _tentarUsarItemTatico(aliado, lider, foe) {
+  if (!aliado || aliado.estaMorrendo) return null;
+  if (!window.itensChaoManager || typeof window.itensChaoManager.usarItemEquipado !== 'function') return null;
+  // PMDO: aliados usam apenas o item equipado/segurado por eles (nao a bolsa da equipe).
+  const itemId = String(aliado.equipadoItem || '');
+  if (!itemId) return null;
+
+  const taticaId = String(aliado.taticaId || (aliado.tatica && aliado.tatica.id) || 'stick_together').toLowerCase();
+  const cauteloso = taticaId === 'avoid_trouble' || taticaId === 'get_away' || taticaId === 'wait_there';
+  const hpAliado = this._hpFracao(aliado);
+  const inimigos = Array.isArray(window.listaInimigos) ? window.listaInimigos.filter(e => e && !e.estaMorrendo) : [];
+
+  if (itemId === 'orb_rebound') {
+   let inimigosProximos = 0;
+   for (const e of inimigos) {
+    const dA = this.distanciaChebyshev(aliado.gridX, aliado.gridY, e.gridX, e.gridY);
+    const dL = lider ? this.distanciaChebyshev(lider.gridX, lider.gridY, e.gridX, e.gridY) : 99;
+    if (dA <= 2 || dL <= 3) inimigosProximos++;
+   }
+   const protegidoAliado = this._temStatusContraMiniCounter(aliado);
+   const protegidoLider = this._temStatusContraMiniCounter(lider);
+   const semProtecaoUtil = !protegidoAliado || (lider && !protegidoLider && this.distanciaChebyshev(aliado.gridX, aliado.gridY, lider.gridX, lider.gridY) <= 5);
+   // Anti-desperdicio: usa o orbe equipado apenas com pressao real e sem protecao suficiente.
+   const valeOrb = semProtecaoUtil && (inimigosProximos >= 2 || (inimigosProximos >= 1 && (hpAliado <= 0.6 || (lider && this._hpFracao(lider) <= 0.6) || cauteloso)));
+   if (valeOrb) {
+    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId);
+    if (ok) return { tipo: 'ITEM', itemId: itemId };
+   }
+   return null;
+  }
+
+  if (itemId === 'ammo_stick') {
+   // Anti-desperdicio: arremessa o item equipado apenas se houver inimigo na linha e no alcance.
+   if (this._temAlvoNaLinhaArremesso(aliado)) {
+    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId);
+    if (ok) return { tipo: 'ITEM', itemId: itemId };
+   }
+   return null;
+  }
+
+  return null;
+ }
+
+
  processarIAAliado(aliado) {
   if (!aliado || aliado.estaMorrendo) return;
-  // OccupiedwithAction: um Walk em andamento nao pode ser reiniciado, senao
-  // o sprite salta entre SQMs (o destino e recalculado a partir do grid).
+  // OccupiedwithAction: um Walk em andamento nao pode ser reiniciado.
   if (aliado.estaAndando || aliado.movendo) return;
   const lider = window.player || this.player;
   if (!lider || window.heroiHP <= 0) return;
-  const tatica = aliado.tatica || AITactic.STICK_TOGETHER;
-  const acao = tatica.processarTurno(aliado, lider, this);
+  aliado.ultimaAcaoIA = null;
+  aliado.ultimaSkillIA = null;
+  aliado.ultimoItemIA = null;
+  const tatica = AITactic.obter(aliado.taticaId) || aliado.tatica || AITactic.STICK_TOGETHER;
+  aliado.tatica = tatica; // mantem objeto sincronizado com taticaId (troca em runtime)
+  const foe = this.escolherAlvoFoe(aliado);
+  aliado.ultimoAlvoIA = foe || null;
+
+  // Uso tatico de itens/orbes pela IA (consome turno ao usar com sucesso).
+  const itemAcao = this._tentarUsarItemTatico(aliado, lider, foe);
+  if (itemAcao) {
+   aliado.ultimoItemIA = itemAcao.itemId || null;
+   this._aplicarAcaoIA(aliado, itemAcao);
+   return;
+  }
+
+  const acao = tatica.processarTurno(aliado, foe, this, { lider, foe });
   this._aplicarAcaoIA(aliado, acao);
  }
 }
@@ -1181,6 +1507,9 @@ class PokemonAI {
 window.AttackFoesPlan = AttackFoesPlan;
 window.PrepareWithLeaderPlan = PrepareWithLeaderPlan;
 window.FollowLeaderPlan = FollowLeaderPlan;
+window.AvoidPlan = AvoidPlan;
+window.AvoidFoesPlan = AvoidFoesPlan;
+window.AvoidAllPlan = AvoidAllPlan;
 window.ExplorePlan = ExplorePlan;
 window.WaitPlan = WaitPlan;
 window.PreparePlan = PreparePlan;
@@ -1193,3 +1522,76 @@ window.FindItemPlan = FindItemPlan;
 window.ThiefPlan = ThiefPlan;
 window.AITactic = AITactic;
 window.PokemonAI = PokemonAI;
+
+// --- Troca de tatica em runtime por aliado (Ponto 4) ---
+(function registrarControleTaticaAliado() {
+ if (typeof window === 'undefined') return;
+ window.indiceAliadoTaticaSelecionado = 0;
+ window._aliadosVivosTatica = function () {
+  return Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+ };
+ window._obterAliadoTaticaAlvo = function () {
+  const vivos = window._aliadosVivosTatica();
+  if (!vivos.length) return null;
+  let idx = Number(window.indiceAliadoTaticaSelecionado) || 0;
+  if (idx < 0) idx = 0;
+  if (idx >= vivos.length) idx = vivos.length - 1;
+  window.indiceAliadoTaticaSelecionado = idx;
+  return vivos[idx];
+ };
+ window._nomeTaticaAliado = function (aliado) {
+  const id = aliado && (aliado.taticaId || (aliado.tatica && aliado.tatica.id)) || 'stick_together';
+  const info = (window.AITactic && typeof window.AITactic.obterTaticaEquipe === 'function')
+   ? window.AITactic.obterTaticaEquipe(id)
+   : null;
+  return info ? info.nome : String(id);
+ };
+ window.selecionarProximoAliadoTatica = function () {
+  const vivos = window._aliadosVivosTatica();
+  if (!vivos.length) {
+   window.hud?.enviarMensagemLog(' Nenhum aliado na equipe para selecionar tatica.');
+   return null;
+  }
+  window.indiceAliadoTaticaSelecionado = ((Number(window.indiceAliadoTaticaSelecionado) || 0) + 1) % vivos.length;
+  const alvo = vivos[window.indiceAliadoTaticaSelecionado];
+  window.hud?.enviarMensagemLog(` Tatica alvo: <b>${alvo.nome}</b> [${window._nomeTaticaAliado(alvo)}] (T: proximo aliado, Y: trocar tatica)`);
+  return alvo;
+ };
+ window.ciclarTaticaAliado = function (delta) {
+  const vivos = window._aliadosVivosTatica();
+  if (!vivos.length) {
+   window.hud?.enviarMensagemLog(' Nenhum aliado na equipe para trocar tatica.');
+   return null;
+  }
+  let idx = Number(window.indiceAliadoTaticaSelecionado) || 0;
+  if (idx < 0 || idx >= vivos.length) idx = 0;
+  window.indiceAliadoTaticaSelecionado = idx;
+  const alvo = vivos[idx];
+  const idAtual = alvo.taticaId || (alvo.tatica && alvo.tatica.id) || 'stick_together';
+  const prox = (window.AITactic && typeof window.AITactic.ciclarTaticaEquipe === 'function')
+   ? window.AITactic.ciclarTaticaEquipe(idAtual, delta)
+   : null;
+  if (!prox) return null;
+  alvo.taticaId = prox.id;
+  alvo.tatica = prox.tatica || (window.AITactic && window.AITactic.obter ? window.AITactic.obter(prox.id) : alvo.tatica);
+  alvo.ultimaAcaoIA = null;
+  window.hud?.enviarMensagemLog(` Tatica de <b>${alvo.nome}</b>: <b>${prox.nome}</b>`);
+  return prox;
+ };
+ window.definirTaticaAliado = function (alvoRef, taticaId) {
+  const vivos = window._aliadosVivosTatica();
+  let alvo = null;
+  if (typeof alvoRef === 'number') alvo = vivos[alvoRef] || null;
+  else if (typeof alvoRef === 'string') alvo = vivos.find(a => String(a.nome || '').toLowerCase() === alvoRef.toLowerCase()) || null;
+  else alvo = alvoRef || window._obterAliadoTaticaAlvo();
+  if (!alvo || alvo.estaMorrendo) return false;
+  const info = (window.AITactic && typeof window.AITactic.obterTaticaEquipe === 'function')
+   ? window.AITactic.obterTaticaEquipe(taticaId)
+   : null;
+  if (!info) return false;
+  alvo.taticaId = info.id;
+  alvo.tatica = info.tatica || (window.AITactic && window.AITactic.obter ? window.AITactic.obter(info.id) : alvo.tatica);
+  window.hud?.enviarMensagemLog(` Tatica de <b>${alvo.nome}</b>: <b>${info.nome}</b>`);
+  return true;
+ };
+})();

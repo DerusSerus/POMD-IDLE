@@ -308,6 +308,14 @@ var STATUS_PMDO = {
   volatil: true, quandoConta: "fimRodada", vinculoDestino: true, removeAoAndar: true,
   descPt: "Vinculo do Destino: o dano de golpes recebido pelo portador tambem atinge o alvo. Termina ao andar."
   },
+  // mini_counter (Rebound Orb): AfterBeingHits CounterCategoryEvent -> reflete o dano no atacante.
+  // Canonico PMDO 0.8.12 (Data/Status/mini_counter.json, Data/Item/orb_rebound.json): Counter 50.
+  mini_counter: {
+  id: "mini_counter", nomePt: "Mini-Contra-Ataque", nomeEn: "Mini-Counter",
+  icone: "", cor: "#7fc0ff",
+  major: false, counter: 50, tipoImune: [],
+  descPt: "Reflete o dano dos ataques recebidos de volta ao atacante. Expira apos 50 turnos."
+  },
   decoy: {
   id: "decoy", nomePt: "Isca", nomeEn: "Decoy",
   icone: "", cor: "#d0a0d0",
@@ -920,15 +928,41 @@ class StatusEngine {
  }
 
  // AfterBeingHits (canonico PMDC): enraged (OnHitEvent RequireDamage ->
- // StatusStackBattleEvent mod_attack +1) e destiny_bond (DestinyBondEvent ->
- // replica o dano no TargetChar). Apenas dano de golpe (opcoes.atacante);
+ // StatusStackBattleEvent mod_attack +1), destiny_bond (DestinyBondEvent ->
+ // replica o dano no TargetChar) e mini_counter (CounterCategoryEvent ->
+ // reflete o dano no atacante). Apenas dano de golpe (opcoes.atacante);
  // DoT de status/terreno nao dispara AfterBeingHits.
  aoReceberDano(entidade, qtd, opcoes = {}) {
   const dano = Math.max(0, Number(qtd) || 0);
   if (!entidade || entidade.estaMorrendo || dano <= 0) return;
   const vol = entidade.volateis;
-  if (!vol) return;
   const atacante = opcoes && opcoes.atacante ? opcoes.atacante : null;
+
+  // mini_counter (Rebound Orb): reflete o dano recebido de volta ao atacante.
+  // Canonico: Data/Status/mini_counter.json (CounterCategoryEvent Numerator/Denominator 1/1).
+  if (atacante && atacante !== entidade && !atacante.estaMorrendo && !window.__miniCounterEmAndamento) {
+   const temMiniCounter = entidade.statusAtual === 'mini_counter' || (vol && vol.mini_counter);
+   if (temMiniCounter) {
+    window.__miniCounterEmAndamento = true;
+    try {
+     window.hud?.enviarMensagemLog(`<b>${atacante.nome || 'Alvo'}</b> sofreu o dano refletido!`);
+     try {
+      if (window.effectManager && typeof window.effectManager.playEffect === 'function') {
+       const cx = Math.round((Number(atacante.pixelX) || 0) + 12);
+       const cy = Math.round((Number(atacante.pixelY) || 0) + 12);
+       window.effectManager.playEffect('Hit_Neutral', { x: cx, y: cy, dir: atacante.linha || 2, delay: 0 });
+      }
+     } catch (_) { }
+     if (typeof atacante.receberDano === 'function') {
+      atacante.receberDano(dano, {});
+     } else if (typeof atacante._setHP === 'function') {
+      atacante._setHP(atacante, Math.max(0, (atacante.hpAtual || 0) - dano));
+     }
+    } catch (_) { } finally { window.__miniCounterEmAndamento = false; }
+   }
+  }
+
+  if (!vol) return;
   if (!atacante) return;
   // enraged.json AfterBeingHits OnHitEvent (RequireDamage true, Chance 100)
   if (vol.enraged && window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
