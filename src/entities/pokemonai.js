@@ -217,6 +217,7 @@ class AttackFoesPlan {
      const ny = ator.gridY + dir.y;
      if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
      if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+     if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
      const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
      if (nd > melhorDist && nd <= alcanceAvoid) {
       melhorDist = nd;
@@ -255,7 +256,7 @@ class AttackFoesPlan {
     const melhorTile = window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
     if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
      // no locomotion tiles we cannot into (wall): fallback to straight chase
-     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function' || window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator)) {
+     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function' || (window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator) && !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(melhorTile.x, melhorTile.y)))) {
       const passo = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0);
       if (passo) {
        return { tipo: 'MOVE', x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
@@ -369,6 +370,9 @@ class FollowLeaderPlan {
  _podeMoverPara(ator, lider, nx, ny, dx, dy) {
   if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
   if (!window.dungeon.isChao(nx, ny)) return false;
+  // Evita armadilhas ja reveladas (visiveis): nao pisa nelas ao seguir o lider.
+  const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
+  if (trap && trap.revelada) return false;
   // Bloqueio por ator: ignora o próprio ator; o tile do líder é tratado como WAIT antes.
   const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
   if (ocupante && !ocupante.estaMorrendo) {
@@ -465,6 +469,9 @@ class FollowLeaderPlan {
 
     if (!ehLider) {
      if (!window.dungeon.isChao(nx, ny)) continue;
+     // Evita armadilhas ja reveladas no caminho ate o lider.
+     const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
+     if (trap && trap.revelada) continue;
      const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
      if (ocup && !ocup.estaMorrendo) continue;
     } else {
@@ -640,6 +647,7 @@ class RetreaterPlan {
  const ny = ator.gridY + dir.y;
  if (typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
  if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+ if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
  const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
  if (nd > melhorDist) { melhorDist = nd; melhores = [{ x: nx, y: ny, dx: dir.x, dy: dir.y }]; }
  else if (nd === melhorDist && melhorDist > dist) { melhores.push({ x: nx, y: ny, dx: dir.x, dy: dir.y }); }
@@ -720,6 +728,7 @@ class ThiefPlan {
       const nx = ator.gridX + dir.x;
       const ny = ator.gridY + dir.y;
       if (typeof window.dungeon.verificarChaoCaminhavel === 'function' && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+      if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
       let d = 0;
       for (const f of foes) { const dx = nx - f.gridX; const dy = ny - f.gridY; d += dx * dx + dy * dy; }
       if (d > melhor.dist) { melhor = { dist: d, dir }; alternativas = [dir]; }
@@ -787,6 +796,7 @@ class AvoidPlan {
    if (pos.dir) {
     if (typeof window.dungeon.verificarChaoCaminhavel === 'function') {
      if (!window.dungeon.verificarChaoCaminhavel(pos.x, pos.y, ator)) continue;
+     if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(pos.x, pos.y)) continue;
     } else if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(pos.x, pos.y)) {
      continue;
     }
@@ -1108,6 +1118,27 @@ class PokemonAI {
  console.log(" [IA PMD] Motor TÃ¡tico PMDO (Plans + Flanking BFS + 8 DireÃ§Ãµes) carregado.");
  }
 
+ // Evita pisar em armadilhas ja reveladas (visiveis/conhecidas). Armadilhas
+ // ocultas continuam elegiveis, pois a IA nao as "enxerga" como perigo.
+ tileBloqueadoPorArmadilhaRevelada(x, y) {
+  try {
+   const mapa = window.dungeon;
+   if (!mapa || typeof mapa.obterArmadilha !== 'function') return false;
+   const t = mapa.obterArmadilha(x, y);
+   return !!(t && t.revelada);
+  } catch (_) { return false; }
+ }
+
+ podePisarTileIA(x, y, ator) {
+  try {
+   const mapa = window.dungeon;
+   if (!mapa || typeof mapa.verificarChaoCaminhavel !== 'function') return false;
+   if (!mapa.verificarChaoCaminhavel(x, y, ator)) return false;
+   if (this.tileBloqueadoPorArmadilhaRevelada(x, y)) return false;
+   return true;
+  } catch (_) { return false; }
+ }
+
  distanciaChebyshev(x1, y1, x2, y2) {
  return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2));
  }
@@ -1368,6 +1399,7 @@ class PokemonAI {
  const py = ator.gridY + dir.y;
 
  if (!window.dungeon.verificarChaoCaminhavel(px, py, ator)) continue;
+ if (this.tileBloqueadoPorArmadilhaRevelada(px, py)) continue;
 
  const dCheb = this.distanciaChebyshev(px, py, alvo.gridX, alvo.gridY);
 
@@ -1394,6 +1426,7 @@ class PokemonAI {
  const py = ator.gridY + dir.y;
 
  if (!window.dungeon.verificarChaoCaminhavel(px, py, ator)) continue;
+ if (this.tileBloqueadoPorArmadilhaRevelada(px, py)) continue;
 
  const dEucl = this.distanciaEuclidianaSq(px, py, alvo.gridX, alvo.gridY);
  if (dEucl < menorEuclidGeral) {
@@ -1418,14 +1451,14 @@ class PokemonAI {
  const frenteX = ator.gridX + dirAtual.x;
  const frenteY = ator.gridY + dirAtual.y;
 
- if (Math.random() < 0.65 && window.dungeon.verificarChaoCaminhavel(frenteX, frenteY, ator)) {
+ if (Math.random() < 0.65 && window.dungeon.verificarChaoCaminhavel(frenteX, frenteY, ator) && !this.tileBloqueadoPorArmadilhaRevelada(frenteX, frenteY)) {
  return { x: frenteX, y: frenteY, dx: dirAtual.x, dy: dirAtual.y };
  }
 
  const direcoesLivres = DIRECOES_PMD.filter(d => {
  const sx = ator.gridX + d.x;
  const sy = ator.gridY + d.y;
- return window.dungeon.verificarChaoCaminhavel(sx, sy, ator);
+ return window.dungeon.verificarChaoCaminhavel(sx, sy, ator) && !this.tileBloqueadoPorArmadilhaRevelada(sx, sy);
  });
 
  if (direcoesLivres.length > 0) {

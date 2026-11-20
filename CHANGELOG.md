@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-20) - IA evita armadilhas reveladas
+- `src/entities/pokemonai.js`: IA passa a evitar pisar em armadilhas `revelada` (visíveis/conhecidas) ao calcular movimento/caminho; armadilhas ocultas permanecem elegíveis. Adiciona checagem de armadilha revelada em `FollowLeaderPlan` (passo e A* de seguimento do líder), em `calcularProximoPasso`/`obterPassoVadiagem` e nos planos de movimento/posicionamento (`AttackFoesPlan`, `RetreaterPlan`, `ThiefPlan`, `AvoidPlan`).
+- `jogo.html`: cache-bust de `pokemonai.js` (`20261120_evitar_trap_revelada`).
+- Validação: `node --check src/entities/pokemonai.js`. Pendente validação no navegador.
+
 ### Adicionado (2026-11-20) - Geração procedural de armadilhas por andar (molde inspirado no PMDO)
 - `src/world/trapEngine.js`: implementa geração de `EffectTile`/armadilhas por andar com "molde" configurável (insp. `TileSpawnZoneStep`/`SpacedRoomSpawnStep`/`RandomRoomSpawnStep`/`AddSingleTrapStep` do PMDO): quantidade sorteada (`min`/`max`), pool de tipos com pesos, filtro de área (salas vs. incluir corredores/halls), espaçamento mínimo entre armadilhas no modo espaçado e passo extra opcional de `tile_wonder` (revelado por padrão). Mantém restrições de colocação (chão válido, sem escada/item/ator/armadilha, fora da sala/área de spawn e visão do líder).
 - `src/data/ZoneLoader.js`: adiciona `armadilhasDoAndar(zona, andar)` para leitura de configuração/molde opcional por zona/piso (`armadilhas`/`traps`/`spawnArmadilhas`) quando disponível nos dados, com normalização e fallback para `null`.
@@ -34,6 +39,24 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - Mantém adjacência/`distanciaIdeal` (se definido e dentro da distância, cede para outros planos) e retorna `null` quando não há passo viável.
 - Cache-bust em `jogo.html`: `pokemonai.js` (`20261120_followleader_canonico`).
 - Validação: `node --check src/entities/pokemonai.js`. Pendente validação comportamental no navegador.
+
+### Alterado (2026-11-20) - Dar item da bolsa para aliado
+- `menuBolsa.js`/`controles.js`: a ação `Dar` no submenu da bolsa abre uma seleção de aliados vivos; confirmar entrega o item ao aliado (usa `equipadoItem`, respeitando que a IA usa apenas o item equipado) e consome turno apenas em sucesso. Se o aliado já segura um item, ocorre troca (item antigo volta para a bolsa); `Esc` volta do seletor de aliado para as ações.
+- `itensChao.js`: habilita `Dar` quando há aliados vivos, adiciona `darItemInventarioParaAliado` (remove da bolsa, entrega/troca no `equipadoItem` do aliado, registra log) e mantém bloqueios de segurança (inventário/aliado inválido, falha de troca).
+- `jogo.html`: cache-bust (`dar_aliado`).
+- Referência canônica consultada: scripts de menu/origem em `third_party/PMDOSetup/PMDO/Data/Script/origin/menu` (InventorySelectMenu/Team) e comportamento de item equipado (`equipadoItem`) usado pela IA; não havia implementação explícita de "Give item" de dungeon nesses scripts, então o fluxo foi implementado de forma consistente com o modelo de item segurado do projeto.
+- Validação: `node --check` em `src/ui/menuBolsa.js`, `src/world/itensChao.js` e `src/input/controles.js`. Pendente validação no navegador (`Ctrl+F5`).
+
+### Corrigido (2026-11-20) - Menu no chão apenas com bolsa cheia
+- `controles.js`: `F` sobre item no chão **não** abre mais o menu de ações do item quando a bolsa tem espaço (o item é coletado ao pisar/auto-pickup e `F` segue como ataque direcional). O menu GROUND do item só abre quando a **bolsa está cheia** (`item_cheio`, opções canônicas como Lançar/Substituir/Comer/Sair). O menu GROUND de **escada** e demais contextos permanecem inalterados.
+- `jogo.html`: cache-bust de `src/input/controles.js` (`dar_aliado_bolsa_cheia`). Validação: `node --check src/input/controles.js`. Pendente teste no navegador (`Ctrl+F5`).
+
+### Alterado (2026-11-20) - Submenu de ações do item na bolsa (inventário)
+- `menuBolsa.js`: ao confirmar um item da bolsa (Enter/F) abre um submenu de ações do item (estilo canônico), em vez de usar o item diretamente; Esc volta para a lista de itens e I/ESC fecha a bolsa quando fora do submenu.
+- Opções do submenu: `Comer`/`Usar` (conforme o item), `Dar`, `Lançar`, `Largar`; opções indisponíveis ficam desativadas (apagadas e não selecionáveis). Para itens não comestíveis (ex.: Stick/Graveto), `Comer` aparece desativado e `Lançar` habilitado quando aplicável (arremesso); itens utilizáveis não comestíveis exibem `Usar`.
+- `itensChao.js`: adiciona helpers de ações do inventário (`obterAcoesItemInventario`, `executarAcaoItemInventario`, `largarItemDoInventario`, `lancarItemDoInventario`, `podeComerInventario`/`podeUsarInventario`), com consumo de turno apenas em ação bem-sucedida e bloqueios básicos (ex.: não largar se já houver item no tile).
+- `controles.js` e `jogo.html`: navegação/confirmação do submenu da bolsa e cache-bust (`bolsa_acoes_item`).
+- Validação: `node --check` em `src/ui/menuBolsa.js`, `src/world/itensChao.js` e `src/input/controles.js`. Pendente validação no navegador (`Ctrl+F5`).
 
 ### Alterado (2026-11-20) - Menu de item no chão (GROUND) com opções canônicas
 - `input/controles.js`: ao pressionar F sobre um item no chão, abre o menu GROUND do item (em vez de atacar diretamente); sem item no tile, mantém o ataque direcional.
