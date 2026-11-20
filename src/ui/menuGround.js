@@ -44,34 +44,132 @@ class MenuGround extends window.MenuBolsa {
     // Abre o menu com as opções canônicas para o contexto atual
     //   contexto = 'escada'      → a lista canônica de stairs_go_down: [ PROCEDER, SAIR ]
     //   contexto = 'item_cheio'  → [ PICK UP ] (mesma moldura, a bolsa cheia bloqueou a coleta)
+    _opcaoDesativada(opt) {
+        return !!(opt && opt.desativado);
+    }
+
+    _ajustarCursorParaOpcaoValida(direcao = 1) {
+        if (!Array.isArray(this.opcoes) || !this.opcoes.length) {
+            this.cursor = 0;
+            return;
+        }
+        const total = this.opcoes.length;
+        let idx = Math.max(0, Math.min(this.cursor, total - 1));
+        if (!this._opcaoDesativada(this.opcoes[idx])) {
+            this.cursor = idx;
+            return;
+        }
+        const passo = direcao >= 0 ? 1 : -1;
+        for (let i = 0; i < total; i++) {
+            idx = (idx + passo + total) % total;
+            if (!this._opcaoDesativada(this.opcoes[idx])) {
+                this.cursor = idx;
+                return;
+            }
+        }
+        this.cursor = 0;
+    }
+
+    _garantirOffsetCursorVisivel() {
+        const MAX_VISIVEIS = 10;
+        if (typeof this._offset !== 'number') this._offset = 0;
+        if (this.cursor < this._offset) this._offset = this.cursor;
+        if (this.cursor >= this._offset + MAX_VISIVEIS) this._offset = this.cursor - MAX_VISIVEIS + 1;
+        const maxOffset = Math.max(0, this.opcoes.length - MAX_VISIVEIS);
+        this._offset = Math.max(0, Math.min(this._offset, maxOffset));
+    }
+
+    _opcaoDesativada(opt) {
+        return !!(opt && opt.desativado);
+    }
+
+    _ajustarCursorParaOpcaoValida(direcao = 1) {
+        if (!Array.isArray(this.opcoes) || !this.opcoes.length) {
+            this.cursor = 0;
+            return;
+        }
+        const total = this.opcoes.length;
+        let idx = Math.max(0, Math.min(this.cursor, total - 1));
+        if (!this._opcaoDesativada(this.opcoes[idx])) {
+            this.cursor = idx;
+            return;
+        }
+        const passo = direcao >= 0 ? 1 : -1;
+        for (let i = 0; i < total; i++) {
+            idx = (idx + passo + total) % total;
+            if (!this._opcaoDesativada(this.opcoes[idx])) {
+                this.cursor = idx;
+                return;
+            }
+        }
+        this.cursor = 0;
+    }
+
+    _garantirOffsetCursorVisivel() {
+        const MAX_VISIVEIS = 10;
+        if (typeof this._offset !== 'number') this._offset = 0;
+        if (this.cursor < this._offset) this._offset = this.cursor;
+        if (this.cursor >= this._offset + MAX_VISIVEIS) this._offset = this.cursor - MAX_VISIVEIS + 1;
+        const maxOffset = Math.max(0, this.opcoes.length - MAX_VISIVEIS);
+        this._offset = Math.max(0, Math.min(this._offset, maxOffset));
+    }
+
     abrir(contexto, item) {
+        this.aberto = true;
+        window.menuGroundAberto = true;
+        this.cursor = 0;
+        this._offset = 0;
+        this.contexto = contexto || 'escada';
+        this.cursorTick = 0;
+        this.bordaFlash = 0;
+        this.bordaEstilo = 0;
+        this._itemDoContexto = item || null;
+
         if (contexto === 'escada') {
-            // Nome/Descrição em flexibilidade ao dump canônico (stairs_go_down.json)
             this._tileInfo = {
                 titulo: 'Chão',
-                item: 'Stairs',
-                descricao: 'Stairs leading to the next floor. If you are on the final floor, you will escape from the dungeon.'
+                item: 'Escada',
+                descricao: 'Escada que leva para o próximo andar. Se estiver no andar final, você escapará da masmorra.'
             };
             this.opcoes = [
                 { rotulo: 'Proceder', acao: 'descer', destaque: true },
-                { rotulo: 'Sair',     acao: 'sair'                      }
+                { rotulo: 'Sair', acao: 'sair' }
             ];
-        } else if (contexto === 'item_cheio') {
-            const nome = (item && item.nome) ? item.nome : 'Item';
+        } else if (contexto === 'item_chao') {
+            const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
+            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const idItem = item && item.id ? String(item.id) : '';
+            const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.ehComestivel === 'function' && window.itensChaoManager.ehComestivel(idItem));
             this._tileInfo = {
                 titulo: 'Chão',
+                item: nome,
+                descricao: 'Escolha o que fazer com o item no chão.'
+            };
+            this.opcoes = [
+                { rotulo: 'Comer', acao: 'comer', desativado: !comestivel },
+                { rotulo: 'Dar', acao: 'dar', desativado: true },
+                { rotulo: 'Lançar', acao: 'lancar' },
+                { rotulo: 'Largar', acao: 'largar' }
+            ];
+        } else if (contexto === 'item_cheio') {
+            const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
+            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const idItem = item && item.id ? String(item.id) : '';
+            const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.ehComestivel === 'function' && window.itensChaoManager.ehComestivel(idItem));
+            this._tileInfo = {
+                titulo: 'Bolsa Cheia',
                 item: nome,
                 descricao: 'A bolsa está cheia - escolha o que fazer com o item no chão.'
             };
             this.opcoes = [
                 { rotulo: 'Lançar', acao: 'lancar', destaque: true },
                 { rotulo: 'Substituir', acao: 'substituir' },
-                { rotulo: 'Comer', acao: 'comer' },
+                { rotulo: 'Comer', acao: 'comer', desativado: !comestivel },
                 { rotulo: 'Sair', acao: 'sair' }
             ];
-            this._itemDoContexto = item || null;
         } else if (contexto === 'substituir') {
-            const nome = (item && item.nome) ? item.nome : 'Item';
+            const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
+            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
             this._tileInfo = {
                 titulo: 'Substituir',
                 item: nome,
@@ -82,25 +180,20 @@ class MenuGround extends window.MenuBolsa {
             const opcoes = [];
             for (let i = 0; i < bolsa.length; i++) {
                 const it = bolsa[i];
-                const qtd = Number(it.qtd) || 1;
+                const qtd = (it.qtd != null ? it.qtd : 1);
                 opcoes.push({ rotulo: getNome(it) + (qtd > 1 ? ' x' + qtd : ''), acao: 'trocar_' + i });
             }
             if (!opcoes.length) opcoes.push({ rotulo: '(bolsa vazia)', acao: 'voltar' });
             opcoes.push({ rotulo: 'Voltar', acao: 'voltar' });
             this.opcoes = opcoes;
-            this._itemDoContexto = item || null;
-            this._offset = 0;
         } else {
-            return;
+            this._tileInfo = { titulo: 'Chão', item: 'Nada', descricao: '' };
+            this.opcoes = [{ rotulo: 'Sair', acao: 'sair' }];
         }
-        this.contexto = contexto;
-        this.cursor = 0;
-        this._offset = 0;
-        this.aberto = true;
-        window.menuGroundAberto = true;
-        window.promptEscadaAtivo = false; // o menu substitui o prompt antigo
-    }
 
+        this._ajustarCursorParaOpcaoValida(1);
+        this._garantirOffsetCursorVisivel();
+    }
     fechar() {
         this.aberto = false;
         window.menuGroundAberto = false;
@@ -117,31 +210,31 @@ class MenuGround extends window.MenuBolsa {
     moverCursor(dx, dy) {
         if (!this.opcoes.length) return;
         const total = this.opcoes.length;
-        // W/S (cima/baixo) navegam entre as opcoes do submenu
         if (dy !== 0) {
-            this.cursor = ((this.cursor + dy) % total + total) % total;
-        } else if (dx !== 0) {
-            this.cursor = ((this.cursor + dx) % total + total) % total;
+            const passo = dy > 0 ? 1 : -1;
+            let tentativas = 0;
+            do {
+                this.cursor = (this.cursor + passo + total) % total;
+                tentativas++;
+            } while (this._opcaoDesativada(this.opcoes[this.cursor]) && tentativas < total);
         }
-        // Janela visivel acompanha o cursor (listas longas de substituicao)
-        if (typeof this._offset !== 'number') this._offset = 0;
-        const MAX_VISIVEIS = 10;
-        if (this.cursor >= this._offset + MAX_VISIVEIS) this._offset = this.cursor - MAX_VISIVEIS + 1;
-        if (this.cursor < this._offset) this._offset = this.cursor;
+        this._garantirOffsetCursorVisivel();
+        this.cursorTick = 0;
     }
 
     // ENTER/F: executa a ação da opção selecionada
     confirmar() {
         if (!this.aberto) return false;
         const opt = this.opcoes[this.cursor];
-        if (!opt) return false;
+        if (!opt || this._opcaoDesativada(opt)) return false;
 
         if (this.contexto === 'escada' && opt.acao === 'descer') {
             this.fechar();
             if (typeof window.descerAndar === 'function') window.descerAndar();
             return true;
         }
-        if (this.contexto === 'item_cheio' && opt.acao === 'lancar') {
+
+        if ((this.contexto === 'item_cheio' || this.contexto === 'item_chao') && opt.acao === 'lancar') {
             const item = this._itemDoContexto;
             const nome = (item && item.nome) ? item.nome : (item && item.id) || 'item';
             let sumiu = true;
@@ -152,20 +245,32 @@ class MenuGround extends window.MenuBolsa {
             this.fechar();
             return true;
         }
-        if (this.contexto === 'item_cheio' && opt.acao === 'substituir') {
-            this.abrir('substituir', this._itemDoContexto);
-            return true;
-        }
-        if (this.contexto === 'item_cheio' && opt.acao === 'comer') {
+
+        if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio') && opt.acao === 'comer') {
             const item = this._itemDoContexto;
             let comeu = false;
             if (window.itensChaoManager && typeof window.itensChaoManager.consumirItemDoChao === 'function') {
                 try { comeu = !!window.itensChaoManager.consumirItemDoChao(item); } catch (_) { comeu = false; }
             }
             if (comeu) this.fechar();
-            // se nao comeu, o menu permanece aberto (item continua no chao)
+            return !!comeu;
+        }
+
+        if (this.contexto === 'item_chao' && opt.acao === 'largar') {
+            this.fechar();
             return true;
         }
+
+        if (this.contexto === 'item_chao' && opt.acao === 'dar') {
+            window.hud?.enviarMensagemLog(' Ainda não é possível dar itens.');
+            return false;
+        }
+
+        if (this.contexto === 'item_cheio' && opt.acao === 'substituir') {
+            this.abrir('substituir', this._itemDoContexto);
+            return true;
+        }
+
         if (this.contexto === 'substituir' && typeof opt.acao === 'string' && opt.acao.indexOf('trocar_') === 0) {
             const idx = Number(opt.acao.split('_')[1]);
             const bolsa = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
@@ -184,17 +289,18 @@ class MenuGround extends window.MenuBolsa {
             this.fechar();
             return true;
         }
+
         if (this.contexto === 'substituir' && opt.acao === 'voltar') {
             this.abrir('item_cheio', this._itemDoContexto);
             return true;
         }
+
         if (opt.acao === 'sair') {
             this.fechar();
             return true;
         }
         return false;
     }
-
     // === Desenho (3 painéis 9-patch, moldura canônica do HUD da Bolsa) ===
     desenhar(ctx) {
         if (!this.aberto) return;
@@ -286,9 +392,14 @@ class MenuGround extends window.MenuBolsa {
                 ctx.fillRect(subX + 8, ry, subW - 16, rowH - 2);
             }
 
+            const desativado = !!opt.desativado;
             ctx.textAlign = "left";
             ctx.font = "11px 'Press Start 2P', monospace";
-            ctx.fillStyle = selecionado ? "#ffe67a" : "#FFFFFF"; // Proceder em amarelo (destaque)
+            if (desativado) {
+                ctx.fillStyle = selecionado ? "#8f8f8f" : "#666666";
+            } else {
+                ctx.fillStyle = selecionado ? "#ffe67a" : "#FFFFFF";
+            }
             const seta = selecionado ? "▶ " : "  ";
             ctx.fillText(seta + opt.rotulo, subX + 16, ry + rowH / 2);
 

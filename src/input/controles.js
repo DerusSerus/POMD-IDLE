@@ -169,13 +169,24 @@ class GerenciadorControles {
  // Canônico: F = Attack básico sempre; ALT + WASD dispara a skill do slot na hora.)
 
  // =========================================================================
- // MENU DE ITENS (BOLSA) — hotkey I abre/fecha; ESC fecha;
- // setas movem o cursor; com o menu aberto TODO o resto da entrada é bloqueado
+ // MENU DE ITENS (BOLSA) — hotkey I abre/fecha; ESC fecha/volta;
+ // setas movem o cursor; ENTER/F abre ações do item (canônico) ou confirma ação
  // =========================================================================
  if (window.menuBolsaAberto && window.menuBolsa) {
- if (chave === "i" || e.code === "KeyI" || e.key === "Escape") {
+ if (chave === "i" || e.code === "KeyI") {
  e.preventDefault();
  window.menuBolsa.alternar();
+ return;
+ }
+ if (e.key === "Escape" || e.code === "Escape") {
+ e.preventDefault();
+ if (window.menuBolsa.estaEmDarAliado && window.menuBolsa.estaEmDarAliado()) {
+ window.menuBolsa.fecharDarAliado();
+ } else if (window.menuBolsa.estaEmAcoesItem && window.menuBolsa.estaEmAcoesItem()) {
+ window.menuBolsa.fecharAcoesItem();
+ } else {
+ window.menuBolsa.alternar();
+ }
  return;
  }
  if (chave === "l" || e.code === "KeyL") {
@@ -185,11 +196,49 @@ class GerenciadorControles {
  }
  return;
  }
- // F ou ENTER usa o item selecionado (item 4 do ROADMAP: consumíveis básicos)
+ if (window.menuBolsa.estaEmDarAliado && window.menuBolsa.estaEmDarAliado()) {
+ if (teclaMovimento) {
+ e.preventDefault();
+ const dy = (chave === "w" || e.code === "KeyW" || e.code === "ArrowUp") ? -1 : (chave === "s" || e.code === "KeyS" || e.code === "ArrowDown") ? 1 : 0;
+ if (dy !== 0 && typeof window.menuBolsa.moverCursorDar === "function") {
+ window.menuBolsa.moverCursorDar(dy);
+ }
+ return;
+ }
  if (e.key === "Enter" || e.code === "Enter" || chave === "f" || e.code === "KeyF") {
  e.preventDefault();
- if (window.itensChaoManager && typeof window.itensChaoManager.usarItemSelecionado === "function") {
- window.itensChaoManager.usarItemSelecionado();
+ if (typeof window.menuBolsa.confirmarDarAliado === "function") {
+ window.menuBolsa.confirmarDarAliado();
+ }
+ return;
+ }
+ e.preventDefault();
+ return;
+ }
+ if (window.menuBolsa.estaEmAcoesItem && window.menuBolsa.estaEmAcoesItem()) {
+ if (teclaMovimento) {
+ e.preventDefault();
+ const dy = (chave === "w" || e.code === "KeyW" || e.code === "ArrowUp") ? -1 : (chave === "s" || e.code === "KeyS" || e.code === "ArrowDown") ? 1 : 0;
+ if (dy !== 0 && typeof window.menuBolsa.moverCursorAcaoItem === "function") {
+ window.menuBolsa.moverCursorAcaoItem(dy);
+ }
+ return;
+ }
+ if (e.key === "Enter" || e.code === "Enter" || chave === "f" || e.code === "KeyF") {
+ e.preventDefault();
+ if (typeof window.menuBolsa.confirmarAcaoItem === "function") {
+ window.menuBolsa.confirmarAcaoItem();
+ }
+ return;
+ }
+ e.preventDefault();
+ return;
+ }
+ // F ou ENTER abre o submenu de ações do item selecionado (canônico)
+ if (e.key === "Enter" || e.code === "Enter" || chave === "f" || e.code === "KeyF") {
+ e.preventDefault();
+ if (typeof window.menuBolsa.abrirAcoesItem === "function") {
+ window.menuBolsa.abrirAcoesItem();
  }
  return;
  }
@@ -207,6 +256,7 @@ class GerenciadorControles {
  if (window.menuBolsa) window.menuBolsa.alternar();
  return;
  }
+
 
  // =========================================================================
  // TATICA DO ALIADO (troca em runtime, sem gastar turno): T seleciona aliado, Y troca tatica
@@ -276,9 +326,22 @@ class GerenciadorControles {
 
  if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER" || !this.validarProntoParaAgir()) return;
 
- // F = ataque direcional (mantido — atalho canônico do PMDO para atacar na direção de olhar)
+ // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)
  if (chave === "f" || e.code === "KeyF") {
  e.preventDefault();
+ const itemChao = (window.itensChaoManager && window.player && typeof window.itensChaoManager.obterItemEm === "function")
+ ? window.itensChaoManager.obterItemEm(window.player.gridX, window.player.gridY)
+ : null;
+ if (itemChao && window.menuGround && typeof window.menuGround.abrir === "function") {
+ const cheio = typeof window.itensChaoManager.inventarioCheio === "function"
+ ? window.itensChaoManager.inventarioCheio()
+ : (Array.isArray(window.inventarioJogador) && window.menuBolsa && window.inventarioJogador.length >= (Number(window.menuBolsa.capacidade) || 20));
+ if (cheio) {
+ window.menuGround.abrir("item_cheio", itemChao);
+ return;
+ }
+ // Bolsa não cheia: item no chão é coletado ao pisar (auto-pickup); sem menu, F ataca
+ }
  this.executarAtaqueBasicoDirecional();
  return;
  }

@@ -63,6 +63,13 @@ class MenuBolsa {
         for (const item of (window.inventarioJogador || [])) {
             this._obterImgItem(item && item.sprite);
         }
+        this.modoAcaoItem = false;
+        this.acoesItem = [];
+        this.cursorAcaoItem = 0;
+        this.itemAcaoId = null;
+        this.modoDarAliado = false;
+        this.alvosDar = [];
+        this.cursorDar = 0;
         window.menuBolsaAberto = false;
     }
 
@@ -83,12 +90,14 @@ class MenuBolsa {
 
     alternar() {
         this.aberto = !this.aberto;
-        if (this.aberto) { this.cursor = 0; this.primeiraColuna = 0; }
+        if (this.aberto) { this.cursor = 0; this.primeiraColuna = 0; this.fecharAcoesItem(); }
+        else { this.fecharAcoesItem(); }
         window.menuBolsaAberto = this.aberto;
     }
 
     fechar() {
         this.aberto = false;
+        this.fecharAcoesItem();
         window.menuBolsaAberto = false;
     }
 
@@ -266,6 +275,148 @@ class MenuBolsa {
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#2fa84f";
         ctx.strokeRect(x + 1, y + 1, largura - 2, altura - 2);
+    }
+
+    estaEmAcoesItem() {
+        return !!(this.aberto && this.modoAcaoItem);
+    }
+
+    fecharAcoesItem() {
+        this.modoAcaoItem = false;
+        this.acoesItem = [];
+        this.cursorAcaoItem = 0;
+        this.itemAcaoId = null;
+        this.fecharDarAliado();
+    }
+
+    abrirAcoesItem() {
+        const item = this.itens[this.cursor];
+        if (!item || !item.id) return false;
+        const acoes = (window.itensChaoManager && typeof window.itensChaoManager.obterAcoesItemInventario === 'function')
+            ? window.itensChaoManager.obterAcoesItemInventario(item.id)
+            : [
+                { rotulo: 'Comer', acao: 'comer', desativado: true },
+                { rotulo: 'Dar', acao: 'dar', desativado: true },
+                { rotulo: 'Lançar', acao: 'lancar', desativado: true },
+                { rotulo: 'Largar', acao: 'largar', desativado: true }
+              ];
+        this.itemAcaoId = item.id;
+        this.acoesItem = Array.isArray(acoes) ? acoes : [];
+        this.cursorAcaoItem = 0;
+        this.modoAcaoItem = true;
+        this._ajustarCursorAcaoItem(1);
+        return true;
+    }
+
+    _opcaoAcaoDesativada(opt) {
+        return !!(opt && opt.desativado);
+    }
+
+    _ajustarCursorAcaoItem(direcao = 1) {
+        const total = this.acoesItem.length;
+        if (!total) { this.cursorAcaoItem = 0; return; }
+        let idx = Math.max(0, Math.min(this.cursorAcaoItem, total - 1));
+        if (!this._opcaoAcaoDesativada(this.acoesItem[idx])) { this.cursorAcaoItem = idx; return; }
+        const passo = direcao >= 0 ? 1 : -1;
+        for (let i = 0; i < total; i++) {
+            idx = (idx + passo + total) % total;
+            if (!this._opcaoAcaoDesativada(this.acoesItem[idx])) { this.cursorAcaoItem = idx; return; }
+        }
+        this.cursorAcaoItem = 0;
+    }
+
+    moverCursorAcaoItem(dy) {
+        const total = this.acoesItem.length;
+        if (!total) return;
+        const passo = dy > 0 ? 1 : -1;
+        let tentativas = 0;
+        do {
+            this.cursorAcaoItem = (this.cursorAcaoItem + passo + total) % total;
+            tentativas++;
+        } while (this._opcaoAcaoDesativada(this.acoesItem[this.cursorAcaoItem]) && tentativas < total);
+    }
+
+    confirmarAcaoItem() {
+        if (!this.modoAcaoItem) return false;
+        const opt = this.acoesItem[this.cursorAcaoItem];
+        if (!opt || this._opcaoAcaoDesativada(opt) || !this.itemAcaoId) return false;
+        if (opt.acao === 'dar') {
+            this.abrirDarAliado();
+            return false;
+        }
+        if (!window.itensChaoManager || typeof window.itensChaoManager.executarAcaoItemInventario !== 'function') return false;
+        const ok = !!window.itensChaoManager.executarAcaoItemInventario(this.itemAcaoId, opt.acao);
+        if (ok) {
+            this.fechar();
+            if (window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+                window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+            }
+            return true;
+        }
+        return false;
+    }
+
+    estaEmDarAliado() {
+        return !!(this.aberto && this.modoAcaoItem && this.modoDarAliado);
+    }
+
+    fecharDarAliado() {
+        this.modoDarAliado = false;
+        this.alvosDar = [];
+        this.cursorDar = 0;
+    }
+
+    _nomeItemCurto(id) {
+        if (window.itensChaoManager && typeof window.itensChaoManager._nomeItemUso === 'function') {
+            return window.itensChaoManager._nomeItemUso(id);
+        }
+        return String(id || '');
+    }
+
+    abrirDarAliado() {
+        if (!this.itemAcaoId) return false;
+        const vivos = (typeof window._aliadosVivosTatica === 'function')
+            ? window._aliadosVivosTatica()
+            : (Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : []);
+        if (!vivos.length) {
+            window.hud?.enviarMensagemLog(' Não há aliados para receber o item.');
+            return false;
+        }
+        this.alvosDar = vivos.map((aliado) => {
+            const equipado = aliado.equipadoItem ? String(aliado.equipadoItem) : null;
+            const sufixo = equipado ? (' [' + this._nomeItemCurto(equipado) + ']') : ' [vazio]';
+            return { rotulo: (aliado.nome || 'Aliado') + sufixo, aliado, desativado: false };
+        });
+        this.cursorDar = 0;
+        this.modoDarAliado = true;
+        return true;
+    }
+
+    moverCursorDar(dy) {
+        const total = this.alvosDar.length;
+        if (!total) return;
+        const passo = dy > 0 ? 1 : -1;
+        let tentativas = 0;
+        do {
+            this.cursorDar = (this.cursorDar + passo + total) % total;
+            tentativas++;
+        } while (this.alvosDar[this.cursorDar] && this.alvosDar[this.cursorDar].desativado && tentativas < total);
+    }
+
+    confirmarDarAliado() {
+        if (!this.estaEmDarAliado()) return false;
+        const alvo = this.alvosDar[this.cursorDar];
+        if (!alvo || alvo.desativado || !alvo.aliado || !this.itemAcaoId) return false;
+        if (!window.itensChaoManager || typeof window.itensChaoManager.darItemInventarioParaAliado !== 'function') return false;
+        const ok = !!window.itensChaoManager.darItemInventarioParaAliado(this.itemAcaoId, alvo.aliado);
+        if (ok) {
+            this.fechar();
+            if (window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+                window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+            }
+            return true;
+        }
+        return false;
     }
 
     desenhar(ctx) {
@@ -484,7 +635,119 @@ class MenuBolsa {
         ctx.textBaseline = "middle";
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = "#5f6b93";
-        ctx.fillText(`SETAS: CURSOR  ENTER: USAR  L: ${idiomaLabel}  I/ESC: FECHAR  COL ${colunaCursor}/${colunasTotais}`, x + largura / 2, y + altura - 12);
+        let textoRodape;
+        if (this.modoDarAliado) textoRodape = `SETAS: ALIADO  ENTER/F: DAR  ESC: VOLTAR  L: ${idiomaLabel}`;
+        else if (this.modoAcaoItem) textoRodape = `SETAS: NAVEGAR  ENTER/F: CONFIRMAR  ESC: VOLTAR  L: ${idiomaLabel}`;
+        else textoRodape = `SETAS: CURSOR  ENTER: ACOES  L: ${idiomaLabel}  I/ESC: FECHAR  COL ${colunaCursor}/${colunasTotais}`;
+        ctx.fillText(textoRodape, x + largura / 2, y + altura - 12);
+
+        // SUBMENU DE ACOES DO ITEM (ao confirmar item na bolsa)
+        if (this.modoAcaoItem && Array.isArray(this.acoesItem) && this.acoesItem.length) {
+            const subW = 190;
+            const rowH = 30;
+            const subH = 24 + this.acoesItem.length * rowH;
+            let subX = x + largura - 8;
+            let subY = y + 54;
+            if (subX + subW > larguraCanvas - 8) subX = Math.max(8, x - subW + 8);
+            if (subY + subH > alturaCanvas - 8) subY = Math.max(8, alturaCanvas - subH - 8);
+            if (pronto) {
+                ctx.globalAlpha = 0.92;
+                this.desenhar9Patch(ctx, this.img.bg, subX, subY, subW, subH, 0, 0);
+                ctx.globalAlpha = 1;
+            } else {
+                this.desenharJanelaFallback(ctx, subX, subY, subW, subH);
+            }
+            const listAY = subY + 12;
+            for (let i = 0; i < this.acoesItem.length; i++) {
+                const opt = this.acoesItem[i];
+                const ry = listAY + i * rowH;
+                const selecionado = i === this.cursorAcaoItem;
+                const desativado = !!opt.desativado;
+                if (selecionado) {
+                    ctx.fillStyle = "rgba(0, 255, 255, 0.14)";
+                    ctx.fillRect(subX + 8, ry, subW - 16, rowH - 2);
+                }
+                ctx.textAlign = "left";
+                ctx.textBaseline = "middle";
+                ctx.font = "11px 'Press Start 2P', monospace";
+                if (desativado) ctx.fillStyle = selecionado ? "#8f8f8f" : "#666666";
+                else ctx.fillStyle = selecionado ? "#ffe67a" : "#FFFFFF";
+                const seta = selecionado ? "> " : "  ";
+                ctx.fillText(seta + opt.rotulo, subX + 16, ry + rowH / 2);
+                if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
+                    if (pronto) {
+                        ctx.drawImage(this.img.cursor, 0, 0, 11, 11, subX + 2, ry + (rowH - 16) / 2, 16, 16);
+                    } else {
+                        ctx.fillStyle = "#00ffff";
+                        ctx.beginPath();
+                        ctx.moveTo(subX + 3, ry + rowH / 2 - 5);
+                        ctx.lineTo(subX + 12, ry + rowH / 2);
+                        ctx.lineTo(subX + 3, ry + rowH / 2 + 5);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            }
+            if (pronto) {
+                const origemX = this.bordaEstilo * 24;
+                const origemY = this.bordaFlash * 24;
+                this.desenhar9Patch(ctx, this.img.borda, subX, subY, subW, subH, origemX, origemY);
+            }
+
+            // SUBMENU DE SELECAO DE ALIADO (acao Dar)
+            if (this.modoDarAliado && Array.isArray(this.alvosDar) && this.alvosDar.length) {
+                const alvoW = 230;
+                const alvoH = 24 + this.alvosDar.length * rowH;
+                let alvoX = subX - alvoW + 6;
+                let alvoY = subY;
+                if (alvoX < 8) alvoX = subX + subW - 6;
+                if (alvoX + alvoW > larguraCanvas - 8) alvoX = Math.max(8, larguraCanvas - alvoW - 8);
+                if (alvoY + alvoH > alturaCanvas - 8) alvoY = Math.max(8, alturaCanvas - alvoH - 8);
+                if (pronto) {
+                    ctx.globalAlpha = 0.94;
+                    this.desenhar9Patch(ctx, this.img.bg, alvoX, alvoY, alvoW, alvoH, 0, 0);
+                    ctx.globalAlpha = 1;
+                } else {
+                    this.desenharJanelaFallback(ctx, alvoX, alvoY, alvoW, alvoH);
+                }
+                const alvoListY = alvoY + 12;
+                for (let i = 0; i < this.alvosDar.length; i++) {
+                    const alvo = this.alvosDar[i];
+                    const ry = alvoListY + i * rowH;
+                    const selecionado = i === this.cursorDar;
+                    const desativado = !!alvo.desativado;
+                    if (selecionado) {
+                        ctx.fillStyle = "rgba(0, 255, 255, 0.14)";
+                        ctx.fillRect(alvoX + 8, ry, alvoW - 16, rowH - 2);
+                    }
+                    ctx.textAlign = "left";
+                    ctx.textBaseline = "middle";
+                    ctx.font = "11px 'Press Start 2P', monospace";
+                    if (desativado) ctx.fillStyle = selecionado ? "#8f8f8f" : "#666666";
+                    else ctx.fillStyle = selecionado ? "#ffe67a" : "#FFFFFF";
+                    const seta = selecionado ? "> " : "  ";
+                    ctx.fillText(seta + (alvo.rotulo || 'Aliado'), alvoX + 16, ry + rowH / 2);
+                    if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
+                        if (pronto) {
+                            ctx.drawImage(this.img.cursor, 0, 0, 11, 11, alvoX + 2, ry + (rowH - 16) / 2, 16, 16);
+                        } else {
+                            ctx.fillStyle = "#00ffff";
+                            ctx.beginPath();
+                            ctx.moveTo(alvoX + 3, ry + rowH / 2 - 5);
+                            ctx.lineTo(alvoX + 12, ry + rowH / 2);
+                            ctx.lineTo(alvoX + 3, ry + rowH / 2 + 5);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
+                    }
+                }
+                if (pronto) {
+                    const origemX = this.bordaEstilo * 24;
+                    const origemY = this.bordaFlash * 24;
+                    this.desenhar9Patch(ctx, this.img.borda, alvoX, alvoY, alvoW, alvoH, origemX, origemY);
+                }
+            }
+        }
 
         // 2. BORDA por cima de tudo (MenuBase.Draw: MenuBorder DEPOIS dos elementos)
         if (pronto) {

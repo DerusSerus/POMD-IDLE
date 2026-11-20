@@ -208,6 +208,32 @@ constructor() {
  return true;
  }
 
+
+  obterItemEm(x, y) {
+    if (!Array.isArray(this.itens)) return null;
+    return this.itens.find(it => it && it.x === x && it.y === y) || null;
+  }
+
+  ehComestivel(id) {
+    return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[String(id || '')]);
+  }
+
+  removerDoChao(itemOuX, y) {
+    if (!Array.isArray(this.itens)) return false;
+    let idxItem = -1;
+    if (itemOuX && typeof itemOuX === 'object') {
+      idxItem = this.itens.indexOf(itemOuX);
+      if (idxItem === -1 && Number.isFinite(itemOuX.x) && Number.isFinite(itemOuX.y)) {
+        idxItem = this.itens.findIndex(it => it && it.x === itemOuX.x && it.y === itemOuX.y && (!itemOuX.id || it.id === itemOuX.id));
+      }
+    } else if (Number.isFinite(itemOuX) && Number.isFinite(y)) {
+      idxItem = this.itens.findIndex(it => it && it.x === itemOuX && it.y === y);
+    }
+    if (idxItem === -1) return false;
+    this.itens.splice(idxItem, 1);
+    return true;
+  }
+
  // Coleta item no tile (x,y), se houver â€” chamado ao lÃ­der aterrissar no SQM
  tentarColetarNo(x, y, opts = {}) {
  const idx = this.itens.findIndex(it => it.x === x && it.y === y);
@@ -573,6 +599,127 @@ constructor() {
  }
 
 // Chamado pela bolsa (ENTER) â€” usa o item selecionado no cursor
+
+  podeComerInventario(id) {
+    return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[String(id || '')]);
+  }
+
+  podeUsarInventario(id) {
+    const k = String(id || '');
+    if (!k) return false;
+    if (this.podeComerInventario(k)) return true;
+    return k === 'ammo_stick' || k === 'orb_rebound';
+  }
+
+  largarItemDoInventario(id) {
+    const k = String(id || '');
+    if (!k) return false;
+    const lider = window.player;
+    if (!lider) return false;
+    const tem = Array.isArray(window.inventarioJogador) && window.inventarioJogador.some(it => it && it.id === k);
+    if (!tem) return false;
+    const gx = lider.gridX, gy = lider.gridY;
+    if (typeof this.obterItemEm === 'function' && this.obterItemEm(gx, gy)) {
+      window.hud?.enviarMensagemLog(' Já há um item neste local.');
+      return false;
+    }
+    if (typeof this.largarItemNoChao !== 'function' || !this.largarItemNoChao(gx, gy, k)) {
+      window.hud?.enviarMensagemLog(' Não foi possível largar o item aqui.');
+      return false;
+    }
+    this.removerDoInventario(k, 1);
+    const nome = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(k) : k;
+    window.hud?.enviarMensagemLog(' <b>' + (lider.nome || 'Líder') + '</b> largou <b>' + nome + '</b> no chão.');
+    return true;
+  }
+
+  lancarItemDoInventario(id) {
+    const k = String(id || '');
+    if (!k) return false;
+    const lider = window.player;
+    if (!lider) return false;
+    if (k === 'ammo_stick') {
+      return this.usarAmmoStick(lider);
+    }
+    const nome = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(k) : k;
+    window.hud?.enviarMensagemLog(' <b>' + nome + '</b> não pode ser lançado agora.');
+    return false;
+  }
+
+  obterAcoesItemInventario(id) {
+    const k = String(id || '');
+    const comestivel = this.podeComerInventario(k);
+    const usavel = this.podeUsarInventario(k);
+    const temAliado = Array.isArray(window.listaAliados) && window.listaAliados.some(a => a && !a.estaMorrendo);
+    const acoes = [];
+    if (comestivel) {
+      acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: false });
+    } else if (usavel) {
+      acoes.push({ rotulo: 'Usar', acao: 'usar', desativado: false });
+    } else {
+      acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: true });
+    }
+    acoes.push({ rotulo: 'Dar', acao: 'dar', desativado: !temAliado });
+    acoes.push({ rotulo: 'Lançar', acao: 'lancar', desativado: !(k === 'ammo_stick') });
+    acoes.push({ rotulo: 'Largar', acao: 'largar', desativado: false });
+    return acoes;
+  }
+
+  darItemInventarioParaAliado(id, alvo) {
+    const k = String(id || '');
+    if (!k || !alvo || alvo.estaMorrendo) return false;
+    if (!Array.isArray(window.inventarioJogador) || !window.inventarioJogador.some(it => it && it.id === k)) return false;
+    const vivos = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+    if (!vivos.includes(alvo)) return false;
+    if (!this.removerDoInventario(k, 1)) return false;
+    const antigo = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
+    alvo.equipadoItem = k;
+    if (antigo) {
+      const devolvido = this.adicionarAoInventario(antigo, 1);
+      if (!devolvido) {
+        // reverte a troca se não houver espaço para o item antigo (improvável)
+        alvo.equipadoItem = antigo;
+        this.adicionarAoInventario(k, 1);
+        window.hud?.enviarMensagemLog(' Não foi possível trocar o item (bolsa cheia).');
+        return false;
+      }
+    }
+    const nomeItem = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(k) : k;
+    const nomeAlvo = alvo.nome || 'Aliado';
+    const nomeLider = (window.player && window.player.nome) ? window.player.nome : 'Líder';
+    if (antigo) {
+      const nomeAntigo = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(antigo) : antigo;
+      window.hud?.enviarMensagemLog(' <b>' + nomeLider + '</b> deu <b>' + nomeItem + '</b> para <b>' + nomeAlvo + '</b> e recebeu <b>' + nomeAntigo + '</b>.');
+    } else {
+      window.hud?.enviarMensagemLog(' <b>' + nomeLider + '</b> deu <b>' + nomeItem + '</b> para <b>' + nomeAlvo + '</b>.');
+    }
+    return true;
+  }
+
+  executarAcaoItemInventario(id, acao) {
+    const k = String(id || '');
+    const a = String(acao || '');
+    if (a === 'comer') {
+      if (!this.podeComerInventario(k)) return false;
+      return this.usarItemDoInventario(k);
+    }
+    if (a === 'usar') {
+      if (!this.podeUsarInventario(k) || this.podeComerInventario(k)) return false;
+      return this.usarItemDoInventario(k);
+    }
+    if (a === 'lancar') {
+      return this.lancarItemDoInventario(k);
+    }
+    if (a === 'largar') {
+      return this.largarItemDoInventario(k);
+    }
+    if (a === 'dar') {
+      window.hud?.enviarMensagemLog(' Selecione um aliado para receber o item.');
+      return false;
+    }
+    return false;
+  }
+
  usarItemSelecionado() {
  const bolsa = (typeof window !== "undefined") ? window.menuBolsa : null;
  const itens = bolsa && Array.isArray(bolsa.itens) ? bolsa.itens : (window.inventarioJogador || []);
@@ -680,7 +827,10 @@ constructor() {
     }
     const origem = { x: (usuario.pixelX || 0) + 12, y: (usuario.pixelY || 0) + 12 };
     const destino = { x: (tx || 0) * 24 + 12, y: (ty || 0) * 24 + 12 };
+    let aplicado = false;
     const aplicar = () => {
+      if (aplicado) return;
+      aplicado = true;
       if (alvo && !alvo.estaMorrendo) {
         const dano = 50;
         if (typeof alvo.receberDano === "function") {
@@ -700,7 +850,8 @@ constructor() {
     };
     if (window.effectManager && typeof window.effectManager.dispararArremesso === "function") {
       try {
-        window.effectManager.dispararArremesso(origem, destino, { sprite: "assets/itens/Stick_Brown.png", duracao: 220, onHit: aplicar });
+        const proj = window.effectManager.dispararArremesso(origem, destino, { spriteItem: "Stick_Brown.png", onLanding: aplicar });
+        if (!proj) aplicar();
       } catch (_) { aplicar(); }
     } else {
       aplicar();
