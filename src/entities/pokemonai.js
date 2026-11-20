@@ -295,14 +295,213 @@ class FollowLeaderPlan {
   if (dist <= 1) return { tipo: "WAIT" };
   if (typeof this.distanciaIdeal === 'number' && dist <= this.distanciaIdeal) return null;
 
-  // Segue por caminho no grid 8-vias (custo uniforme por turno), como no PMDC GetPaths/SelectChoiceFromPath.
-  // Em area aberta isso permite movimentos cardinais e diagonais conforme a geometria do caminho.
-  const passo = ai.calcularProximoPasso(ator, lider, 0);
-  if (passo) {
-   if (passo.x === lider.gridX && passo.y === lider.gridY) return { tipo: "WAIT" };
-   return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  // PMDC FollowLeaderPlan: gravita para o líder por caminho; direção vem do avanço no caminho
+  // (ou direta se não houver caminho útil) e tenta direções alternativas ao bloquear.
+  const dirCaminho = this._obterDirecaoParaLider(ator, lider, ai);
+  if (!dirCaminho) return null;
+
+  const tentativa = this._tentarDir(ator, lider, dirCaminho, ai);
+  if (tentativa) return tentativa;
+
+  if (dirCaminho.x !== 0 && dirCaminho.y !== 0) {
+   // Diagonal: tenta componentes separadas priorizando o eixo de maior distância.
+   const diffX = lider.gridX - ator.gridX;
+   const diffY = lider.gridY - ator.gridY;
+   const horiz = { x: dirCaminho.x, y: 0 };
+   const vert = { x: 0, y: dirCaminho.y };
+   const primeiro = (Math.abs(diffX) < Math.abs(diffY)) ? vert : horiz;
+   const segundo = (primeiro === vert) ? horiz : vert;
+   const t1 = this._tentarDir(ator, lider, primeiro, ai);
+   if (t1) return t1;
+   const t2 = this._tentarDir(ator, lider, segundo, ai);
+   if (t2) return t2;
+  } else {
+   // Cardinal: tenta offsets laterais (dir + 45° e dir - 45°).
+   const d1 = this._girarDir8(dirCaminho, 1);
+   const d2 = this._girarDir8(dirCaminho, -1);
+   if (d1) {
+    const t1 = this._tentarDir(ator, lider, d1, ai);
+    if (t1) return t1;
+   }
+   if (d2) {
+    const t2 = this._tentarDir(ator, lider, d2, ai);
+    if (t2) return t2;
+   }
   }
+
   return null;
+ }
+
+ _obterDirecaoParaLider(ator, lider, ai) {
+  const caminho = this._buscarCaminhoParaLider(ator, lider, ai);
+  if (caminho && caminho.length > 0) {
+   const passo = caminho[0];
+   const dx = Math.sign((passo.x - ator.gridX) || passo.dx || 0);
+   const dy = Math.sign((passo.y - ator.gridY) || passo.dy || 0);
+   if (dx !== 0 || dy !== 0) return { x: dx, y: dy };
+  }
+  // Fallback: direção direta ao líder (GetClosestDir8 aproximada)
+  if (typeof _dir8Aproximada === 'function') {
+   const d = _dir8Aproximada(lider.gridX - ator.gridX, lider.gridY - ator.gridY);
+   if (d) return { x: d.x, y: d.y };
+  }
+  const dx = Math.sign(lider.gridX - ator.gridX);
+  const dy = Math.sign(lider.gridY - ator.gridY);
+  if (dx === 0 && dy === 0) return null;
+  return { x: dx, y: dy };
+ }
+
+ _tentarDir(ator, lider, dir, ai) {
+  if (!dir) return null;
+  const dx = Math.sign(dir.x || 0);
+  const dy = Math.sign(dir.y || 0);
+  if (dx === 0 && dy === 0) return null;
+  const endX = ator.gridX + dx;
+  const endY = ator.gridY + dy;
+
+  // Não pisa no tile do líder: se o destino é o líder, espera.
+  if (endX === lider.gridX && endY === lider.gridY) return { tipo: "WAIT" };
+
+  if (!this._podeMoverPara(ator, lider, endX, endY, dx, dy)) return null;
+  return { tipo: "MOVE", x: endX, y: endY, dx, dy };
+ }
+
+ _podeMoverPara(ator, lider, nx, ny, dx, dy) {
+  if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
+  if (!window.dungeon.isChao(nx, ny)) return false;
+  // Bloqueio por ator: ignora o próprio ator; o tile do líder é tratado como WAIT antes.
+  const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
+  if (ocupante && !ocupante.estaMorrendo) {
+   // Permite apenas se for o próprio líder no destino (já tratado como WAIT), senão bloqueia.
+   if (!(lider && ocupante === lider && nx === lider.gridX && ny === lider.gridY)) return false;
+  }
+  // Evita "cortar quina" em diagonal quando ambos os lados adjacentes são parede.
+  if (dx !== 0 && dy !== 0) {
+   const parede1 = !window.dungeon.isChao(ator.gridX + dx, ator.gridY);
+   const parede2 = !window.dungeon.isChao(ator.gridX, ator.gridY + dy);
+   if (parede1 && parede2) return false;
+  }
+  return true;
+ }
+
+ _girarDir8(dir, passos) {
+  const dirs = [
+   { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
+   { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
+  ];
+  const idx = dirs.findIndex(d => d.x === dir.x && d.y === dir.y);
+  if (idx < 0) return null;
+  const n = dirs.length;
+  const ni = ((idx + passos) % n + n) % n;
+  return dirs[ni];
+ }
+
+ _buscarCaminhoParaLider(ator, lider, ai) {
+  // Caminho A* até o tile do líder; o tile do líder é aceito como objetivo (terminal),
+  // mas não como tile intermediário transitável (não pisamos nele).
+  if (!ator || !lider || !window.dungeon) return null;
+  const ox = ator.gridX, oy = ator.gridY;
+  const tx = lider.gridX, ty = lider.gridY;
+  if (ox === tx && oy === ty) return [];
+
+  const dirs = [
+   { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
+   { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
+  ];
+  const chave = (x, y) => `${x},${y}`;
+  const h = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty));
+  const he = (x, y) => { const dx = x - tx, dy = y - ty; return dx * dx + dy * dy; };
+
+  const heap = [];
+  const push = (no) => {
+   heap.push(no);
+   let i = heap.length - 1;
+   while (i > 0) {
+    const p = (i - 1) >> 1;
+    const a = heap[i], b = heap[p];
+    if (b.f < a.f || (b.f === a.f && (b.h < a.h || (b.h === a.h && b.he <= a.he)))) break;
+    heap[p] = a; heap[i] = b; i = p;
+   }
+  };
+  const pop = () => {
+   if (!heap.length) return null;
+   const top = heap[0];
+   const last = heap.pop();
+   if (heap.length) {
+    heap[0] = last;
+    let i = 0;
+    for (;;) {
+     const l = 2 * i + 1, r = 2 * i + 2; let m = i;
+     if (l < heap.length) { const e = heap[l], mm = heap[m]; if (e.f < mm.f || (e.f === mm.f && (e.h < mm.h || (e.h === mm.h && e.he < mm.he)))) m = l; }
+     if (r < heap.length) { const d = heap[r], mm = heap[m]; if (d.f < mm.f || (d.f === mm.f && (d.h < mm.h || (d.h === mm.h && d.he < mm.he)))) m = r; }
+     if (m === i) break;
+     const tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp; i = m;
+    }
+   }
+   return top;
+  };
+
+  const melhor = new Map([[chave(ox, oy), 0]]);
+  const prev = new Map();
+  push({ x: ox, y: oy, g: 0, h: h(ox, oy), he: he(ox, oy), f: h(ox, oy) });
+  let fim = null;
+  let iter = 0;
+  while (heap.length && iter < 1500) {
+   iter++;
+   const cur = pop();
+   if (!cur) break;
+   const ck = chave(cur.x, cur.y);
+   const bg = melhor.get(ck);
+   if (bg !== undefined && cur.g > bg) continue;
+   if (ck === chave(tx, ty)) { fim = ck; break; }
+
+   for (const dir of dirs) {
+    const nx = cur.x + dir.x;
+    const ny = cur.y + dir.y;
+    const nk = chave(nx, ny);
+    const ng = cur.g + 1;
+    if (ng >= (melhor.get(nk) ?? Infinity)) continue;
+    const ehLider = (nx === tx && ny === ty);
+
+    if (!ehLider) {
+     if (!window.dungeon.isChao(nx, ny)) continue;
+     const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
+     if (ocup && !ocup.estaMorrendo) continue;
+    } else {
+     // Permite o tile do líder como destino terminal (não intermediário válido para seguir adiante).
+     if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(nx, ny)) {
+      // ainda assim pode ser alcançável como alvo lógico; mas normalmente líder está em chão
+     }
+    }
+
+    if (dir.x !== 0 && dir.y !== 0) {
+     const parede1 = !window.dungeon.isChao(cur.x + dir.x, cur.y);
+     const parede2 = !window.dungeon.isChao(cur.x, cur.y + dir.y);
+     if (parede1 && parede2) continue;
+    }
+
+    melhor.set(nk, ng);
+    prev.set(nk, { de: ck, passo: { x: nx, y: ny, dx: dir.x, dy: dir.y } });
+    const nh = h(nx, ny), nhe = he(nx, ny);
+    push({ x: nx, y: ny, g: ng, h: nh, he: nhe, f: ng + nh });
+    if (ehLider) { /* será capturado ao expandir/retirar se for o melhor */ }
+   }
+  }
+
+  // Se não alcançou extraindo o líder, verifique se foi registrado (caso de heurística)
+  if (!fim && melhor.has(chave(tx, ty))) fim = chave(tx, ty);
+  if (!fim) return null;
+
+  const caminho = [];
+  let curK = fim;
+  let guard = 0;
+  while (curK && curK !== chave(ox, oy) && guard++ < 2000) {
+   const info = prev.get(curK);
+   if (!info) break;
+   caminho.unshift(info.passo);
+   curK = info.de;
+  }
+  return caminho;
  }
 }
 

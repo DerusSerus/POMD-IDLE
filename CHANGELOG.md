@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-20) - IA de aliado: movimento do FollowLeaderPlan para seguir o líder (aproximação canônica PMDC)
+- `src/entities/pokemonai.js` (`FollowLeaderPlan`): reimplementado o movimento de “ir atrás do líder” inspirado em `third_party/PMDC/PMDC/Dungeon/AI/FollowLeaderPlan.cs`.
+  - Direção principal obtida pelo avanço em caminho A* até o tile do líder (tile do líder aceito como destino terminal, sem transitar por ele), com fallback para direção direta aproximada (`_dir8Aproximada`) quando não há caminho.
+  - Tentativa de passo com validação de passabilidade (`_podeMoverPara`): chão livre, sem ocupar outro ator, bloqueio de “corte de quina” em diagonal e, se o destino for o tile do líder, retorna `WAIT` (não pisa no aliado/líder).
+  - Fallbacks de direção como no canônico: diagonal tenta componentes horizontal/vertical priorizando o eixo de maior distância; cardinal tenta offsets laterais adjacentes (`±45°`).
+  - Mantém adjacência/`distanciaIdeal` (se definido e dentro da distância, cede para outros planos) e retorna `null` quando não há passo viável.
+- Cache-bust em `jogo.html`: `pokemonai.js` (`20261120_followleader_canonico`).
+- Validação: `node --check src/entities/pokemonai.js`. Pendente validação comportamental no navegador.
+
 ### Corrigido (2026-11-20) - IA de aliado: uso restrito ao item equipado (held item)
 - `pokemonai.js`: `_tentarUsarItemTatico` deixa de consultar a bolsa compartilhada (`inventarioJogador`/`usarItemDoInventario`) e passa a considerar apenas `aliado.equipadoItem` (item equipado/segurado do proprio aliado), em conformidade com o comportamento de IA de aliado no PMDO; aliados sem item equipado utilizavel nao consomem itens da equipe.
 - `itensChao.js`: adiciona `usarItemEquipado(ator, idForcado)` e adapta `usarOrbRebound`/`usarAmmoStick` para atuar a partir do usuario aliado (consumindo o item equipado quando aplicavel), em vez de assumir sempre o lider/bolsa.
