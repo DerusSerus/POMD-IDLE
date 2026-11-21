@@ -1946,6 +1946,100 @@
               const a = ctx && ctx.atacante; const b = ctx && ctx.alvo; if (!a||!b) return {ok:false,motivo:'sem_alvo'};
               const va=a.velocidade; a.velocidade=b.velocidade; b.velocidade=va; return {ok:true};
             });
+
+            d.registrarHandler('PMDC.Dungeon.KnockOutNeededEvent', function (ctx, ev) {
+              // PMDC: so continua se o alvo foi nocauteado/condicao atendida. Fallback seguro.
+              const alvo = alvoPrincipal(ctx, ev);
+              const ok = !!(alvo && (alvo.estaMorrendo || (hpAtualDe(alvo) <= 0)));
+              if (!ok) { if (ctx) ctx.cancelado = true; return { ok:false, motivo:'ko_nao_ocorreu' }; }
+              return { ok:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.RepeatHitEvent', function (ctx) {
+              // Ja tratado inline em SkillLogic.calcularDanoDeStrike (REPEAT_HIT). No-op para evitar double-apply.
+              return { ok:false, noop:true, motivo:'inline_skilllogic' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.RandomWarpEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo || alvo.estaMorrendo) return { ok:false, motivo:'sem_alvo' };
+              const mapa = mapaDeJogo(); if (!mapa) return { ok:false, motivo:'sem_mapa' };
+              const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+              if (se && typeof se.temVolatil === 'function' && se.temVolatil(alvo, 'ingrain')) return { ok:false, motivo:'ancorado' };
+              const distancia = Math.max(1, Number(pick(ev,['Distance'],80)) || 80);
+              const inicio = { x:Number(alvo.gridX)||0, y:Number(alvo.gridY)||0 };
+              const destino = sortearTileDeWarp(mapa, inicio, distancia, alvo);
+              if (!destino) return { ok:false, motivo:'sem_destino' };
+              if (typeof alvo.teleportarPara === 'function') alvo.teleportarPara(destino.x, destino.y, { semOnWalk:true });
+              else if (typeof alvo.moverPara === 'function') alvo.moverPara(destino.x, destino.y, { forcar:true, semOnWalk:true });
+              else return { ok:false, motivo:'sem_movimento' };
+              return { ok:true, tile:destino };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.TransferStatusEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo; if (!user||!alvo) return {ok:false,motivo:'sem_alvo'};
+              const remove = !!pick(ev,['Remove'],true);
+              const statusId = pick(ev,['StatusID','Status'],null);
+              const se = (typeof window !== 'undefined') ? window.statusEngine : null; if (!se) return {ok:false,motivo:'sem_status_engine'};
+              const transferir = (id) => {
+                if (!id) return false;
+                const tem = (user.statusAtual === id) || (typeof se.temVolatil === 'function' && se.temVolatil(user, id));
+                if (!tem) return false;
+                if (typeof se.aplicarStatus === 'function') se.aplicarStatus(alvo, String(id), {});
+                if (remove && typeof se.removerStatus === 'function') se.removerStatus(user, String(id), { silencioso:true });
+                return true;
+              };
+              if (statusId) return { ok: transferir(String(statusId)), statusId };
+              // fallback: transfere status major atual
+              const major = user.statusAtual;
+              return { ok: transferir(major), statusId: major };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.ReflectStatsEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.alvo); const user = ctx && ctx.atacante;
+              if (!alvo || !user) return {ok:false,motivo:'sem_alvo'};
+              const sse = window.statStageEngine;
+              if (!sse || typeof sse.obterEstagio !== 'function' || typeof sse.definirEstagio !== 'function') return {ok:false,motivo:'sem_motor'};
+              const stats = ['atk','def','spAtk','spDef','accuracy','evasion','speed'];
+              for (const st of stats) {
+                const v = Number(sse.obterEstagio(user, st)) || 0;
+                if (v < 0) sse.definirEstagio(alvo, st, Math.min(6, Math.max(-6, (Number(sse.obterEstagio(alvo,st))||0) + (-v))));
+              }
+              return { ok:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.PowerTrickEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.atacante);
+              if (!alvo) return {ok:false,motivo:'sem_alvo'};
+              const a = alvo.atkFisicoUsuario; alvo.atkFisicoUsuario = alvo.defFisicaAlvo; alvo.defFisicaAlvo = a;
+              return { ok:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.ChangeToAbilityEvent', function (ctx, ev) {
+              // Habilidade do alvo muda; motor tem suporte parcial de intrinsic. Fallback seguro.
+              const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.alvo);
+              const ability = pick(ev,['AbilityID','Ability','ID'],null);
+              if (alvo && ability && typeof alvo.intrinsic !== 'undefined') { alvo.intrinsic = String(ability); return {ok:true, ability:String(ability), aproximacao:true}; }
+              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.ReflectAbilityEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (user && alvo && alvo.intrinsic) { user.intrinsic = alvo.intrinsic; return {ok:true, aproximacao:true}; }
+              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.SwapAbilityEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (user && alvo) { const t=user.intrinsic; user.intrinsic=alvo.intrinsic; alvo.intrinsic=t; return {ok:true, aproximacao:true}; }
+              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.FutureAttackEvent', function (ctx, ev) {
+              // Ataque atrasado: requer fila temporal de turnos; fallback seguro rastreavel.
+              if (ctx) ctx.futureAttackPendente = { ev, skillId: ctx.skillId, atacante: ctx.atacante, alvo: ctx.alvo };
+              return { ok:false, noop:true, motivo:'future_attack_pendente' };
+            });
             const NOOP_SEGURO = [
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
