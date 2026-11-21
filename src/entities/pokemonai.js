@@ -99,6 +99,8 @@ class AttackFoesPlan {
   this.statusRange = config.statusRange ?? 0;
   this.selfStatusRange = config.selfStatusRange ?? 0;
   this.abandonRangeOnHit = config.abandonRangeOnHit ?? true;
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  // Alcance maximo de uma skill ofensiva no moveset (ex.: String Shot range 6)
@@ -134,7 +136,7 @@ class AttackFoesPlan {
   } else if (ator._lastSeenTargetLoc) {
    // sem visao, sem chegar ainda: anda ate o ultimo local visto
    const alvoMemoria = { gridX: ator._lastSeenTargetLoc.x, gridY: ator._lastSeenTargetLoc.y, nome: "alvo", ehLider: false, estaMorrendo: false };
-   const passoMemo = ai.calcularProximoPasso(ator, alvoMemoria, 0);
+   const passoMemo = ai.calcularProximoPasso(ator, alvoMemoria, 0, this);
    if (passoMemo && passoMemo.x !== undefined && (passoMemo.x !== ator.gridX || passoMemo.y !== ator.gridY)) {
     return {
      tipo: "MOVE",
@@ -200,7 +202,7 @@ class AttackFoesPlan {
      skillId: choiceAgora.skillId
     };
    }
-   const passoAp = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
+   const passoAp = ai.calcularProximoPasso(ator, alvo, this.positionPattern, this);
    if (passoAp) {
     return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy, posicaoDesejada: { x: passoAp.x, y: passoAp.y } };
    }
@@ -223,11 +225,9 @@ class AttackFoesPlan {
     const hash = window.AIRangeCalculator.fillRangeTargets(ator, alvo);
     const melhorTile = window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
     if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
-     const caminhar = !window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function'
-      ? true
-      : (window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator) && !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(melhorTile.x, melhorTile.y)));
+     const caminhar = ai ? ai.podePisarTileIA(melhorTile.x, melhorTile.y, ator, this) : true;
      if (caminhar) {
-      const passoTile = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0);
+      const passoTile = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0, this);
       if (passoTile) return { tipo: 'MOVE', x: passoTile.x, y: passoTile.y, dx: passoTile.dx, dy: passoTile.dy, posicaoDesejada: { x: melhorTile.x, y: melhorTile.y } };
      }
     }
@@ -235,7 +235,7 @@ class AttackFoesPlan {
   }
 
   // Aproxima ate entrar em posicao de ataque (positionPattern orienta o pathfinding).
-  const passo = ai.calcularProximoPasso(ator, alvo, position);
+  const passo = ai.calcularProximoPasso(ator, alvo, position, this);
   if (passo) {
    return {
     tipo: "MOVE",
@@ -254,6 +254,8 @@ class AttackFoesPlan {
 class FollowLeaderPlan {
  constructor(config = {}) {
   this.distanciaIdeal = config.distanciaIdeal;
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  executar(ator, alvo, ai, extra) {
@@ -303,7 +305,7 @@ class FollowLeaderPlan {
  }
 
  _obterDirecaoParaLider(ator, lider, ai) {
-  const caminho = this._buscarCaminhoParaLider(ator, lider, ai);
+  const caminho = this._buscarCaminhoParaLider(ator, lider, ai, this);
   if (caminho && caminho.length > 0) {
    const passo = caminho[0];
    const dx = Math.sign((passo.x - ator.gridX) || passo.dx || 0);
@@ -332,11 +334,11 @@ class FollowLeaderPlan {
   // Não pisa no tile do líder: se o destino é o líder, espera.
   if (endX === lider.gridX && endY === lider.gridY) return { tipo: "WAIT" };
 
-  if (!this._podeMoverPara(ator, lider, endX, endY, dx, dy)) return null;
+  if (!this._podeMoverPara(ator, lider, endX, endY, dx, dy, ai)) return null;
   return { tipo: "MOVE", x: endX, y: endY, dx, dy };
  }
 
- _podeMoverPara(ator, lider, nx, ny, dx, dy) {
+ _podeMoverPara(ator, lider, nx, ny, dx, dy, ai = null) {
   if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
   if (!window.dungeon.isChao(nx, ny)) return false;
   // Evita armadilhas ja reveladas (visiveis): nao pisa nelas ao seguir o lider.
@@ -369,7 +371,7 @@ class FollowLeaderPlan {
   return dirs[ni];
  }
 
- _buscarCaminhoParaLider(ator, lider, ai) {
+ _buscarCaminhoParaLider(ator, lider, ai, plan = null) {
   // Caminho A* até o tile do líder; o tile do líder é aceito como objetivo (terminal),
   // mas não como tile intermediário transitável (não pisamos nele).
   if (!ator || !lider || !window.dungeon) return null;
@@ -437,13 +439,10 @@ class FollowLeaderPlan {
     const ehLider = (nx === tx && ny === ty);
 
     if (!ehLider) {
-     if (!window.dungeon.isChao(nx, ny)) continue;
-     // Evita armadilhas ja reveladas no caminho ate o lider.
-     const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
-     if (trap && trap.revelada) continue;
-     const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
-     if (ocup && !ocup.estaMorrendo) continue;
-    } else {
+      if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, plan)) continue;
+      const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
+      if (ocup && !ocup.estaMorrendo) continue;
+     } else {
      // Permite o tile do líder como destino terminal (não intermediário válido para seguir adiante).
      if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(nx, ny)) {
       // ainda assim pode ser alcançável como alvo lógico; mas normalmente líder está em chão
@@ -500,9 +499,13 @@ class ExplorePlan {
 }
 
 class WaitPlan {
- constructor() {}
+ constructor(config = {}) {
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
+ }
 
  executar(ator, alvo, ai) {
+  return { tipo: "WAIT" };
  return { tipo: "WAIT" };
  }
 }
@@ -579,6 +582,8 @@ class WaitUntilAttackedPlan {
 class WaitPeriodPlan {
  constructor(config = {}) {
   this.turns = Math.max(1, Number(config.turns) || 2);
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  executar(ator, alvo, ai) {
@@ -593,6 +598,8 @@ class WaitPeriodPlan {
 class StayInRangePlan {
  constructor(config = {}) {
   this.maxRange = Math.max(1, Number(config.maxRange) || 4);
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  _home(ator) {
@@ -611,13 +618,12 @@ class StayInRangePlan {
   if (!home) return null;
   const distHome = ai.distanciaChebyshev(ator.gridX, ator.gridY, home.x, home.y);
   if (distHome > this.maxRange) {
-   const passo = ai.calcularProximoPasso(ator, { gridX: home.x, gridY: home.y, estaMorrendo: false }, 1);
+   const passo = ai.calcularProximoPasso(ator, { gridX: home.x, gridY: home.y, estaMorrendo: false }, 1, this);
    if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
    let melhor = null, melhorD = Infinity;
    for (const dir of DIRECOES_PMD) {
     const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
-    if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
-    if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+    if (ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
     const nd = ai.distanciaChebyshev(nx, ny, home.x, home.y);
     if (nd < melhorD) { melhorD = nd; melhor = dir; }
    }
@@ -627,8 +633,7 @@ class StayInRangePlan {
   const candidatos = [];
   for (const dir of embaralharDirecoes(DIRECOES_PMD)) {
    const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
-   if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
-   if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+   if (ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
    if (ai.distanciaChebyshev(nx, ny, home.x, home.y) <= this.maxRange) candidatos.push(dir);
   }
   if (candidatos.length === 0) return null;
@@ -724,6 +729,8 @@ class StalkerPlan {
   this.statusIndex = String(config.statusIndex || "last_targeted_by");
   this.darkRange = Number(config.darkRange);
   if (!Number.isFinite(this.darkRange)) this.darkRange = 0;
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  _suspeito(ator) {
@@ -756,7 +763,7 @@ class StalkerPlan {
   const alvoStalk = this._alvoProximo(ator, ai, alcance);
   if (!alvoStalk) return { tipo: "WAIT" };
   if (ai.distanciaChebyshev(ator.gridX, ator.gridY, alvoStalk.gridX, alvoStalk.gridY) <= 1) return { tipo: "WAIT" };
-  const passo = ai.calcularProximoPasso(ator, alvoStalk, 1);
+  const passo = ai.calcularProximoPasso(ator, alvoStalk, 1, this);
   if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
   return { tipo: "WAIT" };
  }
@@ -768,6 +775,8 @@ class FleeStairsPlan {
   this.factor = Math.max(1, Number(config.factor) || 1);
   this.omniscient = !!config.omniscient;
   this.stairIds = Array.isArray(config.stairIds) ? config.stairIds.map(String) : (config.StairIds ? Array.from(config.StairIds).map(String) : null);
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  _visivel(ator, esc) {
@@ -809,7 +818,7 @@ class FleeStairsPlan {
   const esc = this._posEscada(ator);
   if (!esc) return null;
   if (ator.gridX === esc.x && ator.gridY === esc.y) return { tipo: "WAIT" };
-  const passo = ai.calcularProximoPasso(ator, { gridX: esc.x, gridY: esc.y, estaMorrendo: false }, 1);
+  const passo = ai.calcularProximoPasso(ator, { gridX: esc.x, gridY: esc.y, estaMorrendo: false }, 1, this);
   if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
   return null;
  }
@@ -848,6 +857,8 @@ class CultDancePlan {
  constructor(config = {}) {
   this.itemIndex = String((config && config.itemIndex) || "");
   this.statusIndex = String((config && config.statusIndex) || "last_targeted_by");
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  _itemAlvo() {
@@ -877,14 +888,13 @@ class CultDancePlan {
   const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, item.x, item.y);
   const dirs = embaralharDirecoes(DIRECOES_PMD);
   if (dist > 2) {
-   const passo = ai.calcularProximoPasso(ator, { gridX: item.x, gridY: item.y, estaMorrendo: false }, 1);
+   const passo = ai.calcularProximoPasso(ator, { gridX: item.x, gridY: item.y, estaMorrendo: false }, 1, this);
    if (passo && !(passo.x === item.x && passo.y === item.y)) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
   }
   for (const dir of dirs) {
    const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
    if (nx === item.x && ny === item.y) continue;
-   if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
-   if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+   if (ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
    const nd = ai.distanciaChebyshev(nx, ny, item.x, item.y);
    if (nd >= 1 && nd <= 2) return { tipo: "MOVE", x: nx, y: ny, dx: dir.x, dy: dir.y };
   }
@@ -953,9 +963,7 @@ class RetreaterPlan {
  for (const dir of DIRECOES_PMD) {
  const nx = ator.gridX + dir.x;
  const ny = ator.gridY + dir.y;
- if (typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
- if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
- if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+  if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
  const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
  if (nd > melhorDist) { melhorDist = nd; melhores = [{ x: nx, y: ny, dx: dir.x, dy: dir.y }]; }
  else if (nd === melhorDist && melhorDist > dist) { melhores.push({ x: nx, y: ny, dx: dir.x, dy: dir.y }); }
@@ -971,6 +979,8 @@ class RetreaterPlan {
 class FindItemPlan {
  constructor(config = {}) {
   this.includeMoney = !!(config && config.includeMoney);
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  executar(ator, alvo, ai) {
@@ -1005,7 +1015,7 @@ class FindItemPlan {
    return null;
   }
   // Caminha em dire��o ao item (reusa o BFS com alvo item-like)
-  const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0);
+  const passo = ai.calcularProximoPasso(ator, { gridX: alvoItem.x, gridY: alvoItem.y }, 0, this);
   if (passo) {
    return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
   }
@@ -1052,8 +1062,7 @@ class ThiefPlan {
     for (const dir of DIRECOES_PMD) {
       const nx = ator.gridX + dir.x;
       const ny = ator.gridY + dir.y;
-      if (typeof window.dungeon.verificarChaoCaminhavel === 'function' && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
-      if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+      if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
       let d = 0;
       for (const f of foes) { const dx = nx - f.gridX; const dy = ny - f.gridY; d += dx * dx + dy * dy; }
       if (d > melhorDist) { melhorDist = d; alternativas = [dir]; }
@@ -1118,9 +1127,8 @@ class AvoidPlan {
 
   for (const pos of posicoes) {
    if (pos.dir) {
-    if (typeof window.dungeon.verificarChaoCaminhavel === 'function') {
-     if (!window.dungeon.verificarChaoCaminhavel(pos.x, pos.y, ator)) continue;
-     if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(pos.x, pos.y)) continue;
+    if (ai && ai.podePisarTileIA) {
+     if (!ai.podePisarTileIA(pos.x, pos.y, ator, this)) continue;
     } else if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(pos.x, pos.y)) {
      continue;
     }
@@ -1605,27 +1613,51 @@ class PokemonAI {
  this.isLider = isLider;
  console.log(" [IA PMD] Motor TÃ¡tico PMDO (Plans + Flanking BFS + 8 DireÃ§Ãµes) carregado.");
  }
+  _mobilityFlagsDeTile(x, y) {
+   try {
+    const mapa = window.dungeon;
+    if (!mapa) return 0;
+    // Extensao futura: terrenos agua/lava/void podem expor mobility/blockType.
+    if (typeof mapa.obterMobilityTile === 'function') return Number(mapa.obterMobilityTile(x, y)) || 0;
+    if (typeof mapa.obterTipoTerreno === 'function') {
+     const t = String(mapa.obterTipoTerreno(x, y) || '').toLowerCase();
+     if (t === 'water' || t === 'agua') return 2;
+     if (t === 'lava') return 4;
+     if (t === 'abyss' || t === 'void') return 8;
+    }
+    const tile = (typeof mapa.getTile === 'function') ? mapa.getTile(x, y) : null;
+    if (tile) {
+     const data = tile.terrainData || tile.data || tile;
+     const bt = Number(data.blockType ?? data.BlockType ?? data.mobility ?? data.Mobility ?? 0);
+     if (Number.isFinite(bt) && bt > 0) return bt;
+    }
+   } catch (_) {}
+   return 0; // passable/floor default
+  }
 
- // Evita pisar em armadilhas ja reveladas (visiveis/conhecidas). Armadilhas
- // ocultas continuam elegiveis, pois a IA nao as "enxerga" como perigo.
- tileBloqueadoPorArmadilhaRevelada(x, y) {
-  try {
-   const mapa = window.dungeon;
-   if (!mapa || typeof mapa.obterArmadilha !== 'function') return false;
-   const t = mapa.obterArmadilha(x, y);
-   return !!(t && t.revelada);
-  } catch (_) { return false; }
- }
+  tileBloqueadoPorRestricaoMobility(x, y, ator, plan) {
+   try {
+    if (!plan) return false;
+    const restritos = Number(plan.restrictedMobilityTypes ?? plan.RestrictedMobilityTypes ?? 0) || 0;
+    const restringePassavel = !!(plan.restrictMobilityPassable ?? plan.RestrictMobilityPassable);
+    if (!restritos && !restringePassavel) return false;
+    const mob = this._mobilityFlagsDeTile(x, y);
+    if (restritos && (mob & restritos) !== 0) return true;
+    if (restringePassavel && mob === 0) return true;
+   } catch (_) {}
+   return false;
+  }
 
- podePisarTileIA(x, y, ator) {
-  try {
-   const mapa = window.dungeon;
-   if (!mapa || typeof mapa.verificarChaoCaminhavel !== 'function') return false;
-   if (!mapa.verificarChaoCaminhavel(x, y, ator)) return false;
-   if (this.tileBloqueadoPorArmadilhaRevelada(x, y)) return false;
-   return true;
-  } catch (_) { return false; }
- }
+  podePisarTileIA(x, y, ator, plan = null) {
+   try {
+    const mapa = window.dungeon;
+    if (!mapa || typeof mapa.verificarChaoCaminhavel !== 'function') return false;
+    if (!mapa.verificarChaoCaminhavel(x, y, ator)) return false;
+    if (this.tileBloqueadoPorArmadilhaRevelada(x, y)) return false;
+    if (this.tileBloqueadoPorRestricaoMobility(x, y, ator, plan)) return false;
+    return true;
+   } catch (_) { return false; }
+  }
 
  distanciaChebyshev(x1, y1, x2, y2) {
  return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2));
@@ -1651,7 +1683,7 @@ class PokemonAI {
  return 0;
  }
 
- obterTilesAdjacentesLivres(alvo, atorAtual) {
+ obterTilesAdjacentesLivres(alvo, atorAtual, plan = null) {
  if (!alvo || !window.dungeon) return [];
  const livres = [];
 
@@ -1659,9 +1691,8 @@ class PokemonAI {
  const tx = alvo.gridX + dir.x;
  const ty = alvo.gridY + dir.y;
 
- if (!window.dungeon.isChao(tx, ty)) continue;
-
- const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(tx, ty, atorAtual) : null;
+  if (!this.podePisarTileIA(tx, ty, atorAtual, plan)) continue;
+  const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(tx, ty, atorAtual) : null;
  if (!ocupante) {
  livres.push({ x: tx, y: ty, dist: this.distanciaEuclidianaSq(atorAtual.gridX, atorAtual.gridY, tx, ty) });
  }
@@ -1670,7 +1701,7 @@ class PokemonAI {
  return livres.sort((a, b) => a.dist - b.dist);
  }
 
- obterTilesDistanciaLivres(alvo, raio, atorAtual) {
+ obterTilesDistanciaLivres(alvo, raio, atorAtual, plan = null) {
  if (!alvo || !window.dungeon) return [];
  const livres = [];
 
@@ -1680,9 +1711,8 @@ class PokemonAI {
  const tx = alvo.gridX + dx;
  const ty = alvo.gridY + dy;
 
- if (!window.dungeon.isChao(tx, ty)) continue;
-
- const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(tx, ty, atorAtual) : null;
+  if (!this.podePisarTileIA(tx, ty, atorAtual, plan)) continue;
+  const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(tx, ty, atorAtual) : null;
  if (!ocupante) {
  livres.push({ x: tx, y: ty, dist: this.distanciaEuclidianaSq(atorAtual.gridX, atorAtual.gridY, tx, ty) });
  }
@@ -1692,7 +1722,7 @@ class PokemonAI {
  return livres.sort((a, b) => a.dist - b.dist);
  }
 
- buscarCaminhoBFS(origemX, origemY, alvosObjetivo, atorAtual) {
+ buscarCaminhoBFS(origemX, origemY, alvosObjetivo, atorAtual, plan = null) {
   if (!window.dungeon || !alvosObjetivo || alvosObjetivo.length === 0) return null;
 
   // Caminho em grid 8-vias (PMD): cada passo custa 1 turno, reto ou diagonal.
@@ -1827,16 +1857,16 @@ class PokemonAI {
  }
 
 
- calcularProximoPasso(ator, alvo, positionPattern = 1) {
+ calcularProximoPasso(ator, alvo, positionPattern = 1, plan = null) {
  if (!ator || !alvo || !window.dungeon) return null;
 
  const dist = this.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
  if (dist <= 1) return null;
 
  // Anel 1: 8 casas adjacentes ao redor do alvo
- const alvosAdjacentes = this.obterTilesAdjacentesLivres(alvo, ator);
+ const alvosAdjacentes = this.obterTilesAdjacentesLivres(alvo, ator, plan);
  if (alvosAdjacentes.length > 0) {
- const caminho = this.buscarCaminhoBFS(ator.gridX, ator.gridY, alvosAdjacentes, ator);
+ const caminho = this.buscarCaminhoBFS(ator.gridX, ator.gridY, alvosAdjacentes, ator, plan);
  if (caminho && caminho.length > 0) {
  return {
  x: caminho[0].x,
@@ -1848,9 +1878,9 @@ class PokemonAI {
  }
 
  // Anel 2: Se adjacÃªncias estiverem bloqueadas/ocupadas, busca posiÃ§Ã£o a 2 SQMs
- const anel2 = this.obterTilesDistanciaLivres(alvo, 2, ator);
+ const anel2 = this.obterTilesDistanciaLivres(alvo, 2, ator, plan);
  if (anel2.length > 0) {
- const caminho2 = this.buscarCaminhoBFS(ator.gridX, ator.gridY, anel2, ator);
+ const caminho2 = this.buscarCaminhoBFS(ator.gridX, ator.gridY, anel2, ator, plan);
  if (caminho2 && caminho2.length > 0) {
  return {
  x: caminho2[0].x,
@@ -1862,9 +1892,9 @@ class PokemonAI {
  }
 
  // Anel 3: Se atÃ© o 2Âº anel estiver congestionado por aliados, busca posiÃ§Ã£o a 3 SQMs
- const anel3 = this.obterTilesDistanciaLivres(alvo, 3, ator);
+ const anel3 = this.obterTilesDistanciaLivres(alvo, 3, ator, plan);
  if (anel3.length > 0) {
- const caminho3 = this.buscarCaminhoBFS(ator.gridX, ator.gridY, anel3, ator);
+ const caminho3 = this.buscarCaminhoBFS(ator.gridX, ator.gridY, anel3, ator, plan);
  if (caminho3 && caminho3.length > 0) {
  return {
  x: caminho3[0].x,
@@ -1886,8 +1916,7 @@ class PokemonAI {
  const px = ator.gridX + dir.x;
  const py = ator.gridY + dir.y;
 
- if (!window.dungeon.verificarChaoCaminhavel(px, py, ator)) continue;
- if (this.tileBloqueadoPorArmadilhaRevelada(px, py)) continue;
+  if (!this.podePisarTileIA(px, py, ator, plan)) continue;
 
  const dCheb = this.distanciaChebyshev(px, py, alvo.gridX, alvo.gridY);
 
@@ -1913,8 +1942,7 @@ class PokemonAI {
  const px = ator.gridX + dir.x;
  const py = ator.gridY + dir.y;
 
- if (!window.dungeon.verificarChaoCaminhavel(px, py, ator)) continue;
- if (this.tileBloqueadoPorArmadilhaRevelada(px, py)) continue;
+  if (!this.podePisarTileIA(px, py, ator, plan)) continue;
 
  const dEucl = this.distanciaEuclidianaSq(px, py, alvo.gridX, alvo.gridY);
  if (dEucl < menorEuclidGeral) {
@@ -1932,21 +1960,21 @@ class PokemonAI {
  return melhorDirecao;
  }
 
- obterPassoVadiagem(ator) {
+ obterPassoVadiagem(ator, plan = null) {
  if (!ator || !window.dungeon) return null;
 
  const dirAtual = DIRECOES_PMD[ator.linha] || DIRECOES_PMD[0];
  const frenteX = ator.gridX + dirAtual.x;
  const frenteY = ator.gridY + dirAtual.y;
 
- if (Math.random() < 0.65 && window.dungeon.verificarChaoCaminhavel(frenteX, frenteY, ator) && !this.tileBloqueadoPorArmadilhaRevelada(frenteX, frenteY)) {
+ if (Math.random() < 0.65 && this.podePisarTileIA(frenteX, frenteY, ator, plan)) {
  return { x: frenteX, y: frenteY, dx: dirAtual.x, dy: dirAtual.y };
  }
 
  const direcoesLivres = DIRECOES_PMD.filter(d => {
  const sx = ator.gridX + d.x;
  const sy = ator.gridY + d.y;
- return window.dungeon.verificarChaoCaminhavel(sx, sy, ator) && !this.tileBloqueadoPorArmadilhaRevelada(sx, sy);
+ return this.podePisarTileIA(sx, sy, ator, plan);
  });
 
  if (direcoesLivres.length > 0) {

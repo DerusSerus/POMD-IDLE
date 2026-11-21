@@ -64,12 +64,22 @@ class RegenManager {
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
  return efetivoLider;
  }
- const atualInimigo = Math.max(0, Number(alvo.hp) || 0);
- const maxInimigo = Number(alvo.hpMaximo) || atualInimigo;
- if (atualInimigo >= maxInimigo || atualInimigo <= 0) return 0;
+ const maxEnt = (typeof alvo.obterVidaMaxima === "function")
+ ? alvo.obterVidaMaxima()
+ : (Number(alvo.hpMaximo) || Number(alvo.vidaMaximaBase) || 0);
+ const atualEnt = (typeof alvo._hpAtualDe === "function")
+ ? alvo._hpAtualDe(alvo)
+ : Math.max(0, Number(alvo.hpAtual ?? alvo.hp) || 0);
+ if (maxEnt <= 0 || atualEnt >= maxEnt || atualEnt <= 0) return 0;
  const efetivo = this._curarComVeneno(alvo, bruto);
  if (efetivo <= 0) return 0;
- alvo.hp = Math.min(maxInimigo, atualInimigo + efetivo);
+ const novo = Math.min(maxEnt, atualEnt + efetivo);
+ if (typeof alvo._setHP === "function") alvo._setHP(alvo, novo);
+ else {
+ alvo.hp = novo;
+ if (typeof alvo.hpAtual === "number") alvo.hpAtual = novo;
+ }
+ if (typeof alvo.hpMaximo === "number") alvo.hpMaximo = Math.max(alvo.hpMaximo, maxEnt);
  return efetivo;
  }
 
@@ -77,8 +87,17 @@ class RegenManager {
  aplicarRegeneracaoRodada(opcoes = {}) {
  if (this.estaEmCombate()) return 0;
  let total = 0;
- const alvos = [window.player || window.player, ...(window.listaInimigos || [])].filter(a => a && !a.estaMorrendo);
- for (const alvo of alvos) total += this.aplicarRegeneracao(alvo, opcoes);
+ const alvos = [
+ window.player,
+ ...(Array.isArray(window.listaAliados) ? window.listaAliados : []),
+ ...(Array.isArray(window.listaInimigos) ? window.listaInimigos : [])
+ ].filter(a => a && !a.estaMorrendo);
+ const vistos = new Set();
+ for (const alvo of alvos) {
+ if (vistos.has(alvo)) continue;
+ vistos.add(alvo);
+ total += this.aplicarRegeneracao(alvo, opcoes);
+ }
  return total;
  }
 }

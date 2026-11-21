@@ -1691,40 +1691,72 @@ class InimigoSelvagem extends Personagem {
             return !(r && r.pode === false);
         });
         if (equipadas.length === 0) return 0;
+
+        const tatica = this.tatica;
+        const plano = (tatica && Array.isArray(tatica.planos))
+            ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
+        const pattern = plano ? Number(plano.attackPattern) : 2;
+        const ranges = {
+            attackRange: plano ? (Number(plano.attackRange) || 0) : 0,
+            statusRange: plano ? (Number(plano.statusRange) || 0) : 0,
+            selfStatusRange: plano ? (Number(plano.selfStatusRange) || 0) : 0
+        };
+        const abandon = !!(plano && plano.abandonRangeOnHit && this.foiAlvejado);
+        const distAlvo = alvo
+            ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
+            : 1;
+
+        // Gate canônico de range (PMDC AIPlan.cs): self-buff/status/ataque só considerados
+        // quando o oponente mais próximo está dentro do range configurado, salvo AbandonRangeOnHit.
+        const bloqueadoPorRangeTatica = (ficha) => {
+            if (abandon || !ficha) return false;
+            const align = Number(ficha.targetAlignments) || 4;
+            const cat = (ficha.category && (ficha.category.code !== undefined ? ficha.category.code : ficha.category)) || 0;
+            const miraFoe = (align & 4) !== 0;
+            const aliadoOuSelf = !miraFoe;
+            if (aliadoOuSelf) {
+                if (ranges.selfStatusRange > 0 && distAlvo > ranges.selfStatusRange) return true;
+                return false;
+            }
+            if (cat === 3) {
+                if (ranges.statusRange > 0 && distAlvo > ranges.statusRange) return true;
+                return false;
+            }
+            if (ranges.attackRange > 0 && distAlvo > ranges.attackRange) return true;
+            return false;
+        };
+
         if (typeof window !== 'undefined' && window.AIChoiceEngine
             && typeof window.AIChoiceEngine.escolher === 'function') {
-            const tatica = this.tatica;
-            const plano = (tatica && Array.isArray(tatica.planos))
-                ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
-            const pattern = plano ? Number(plano.attackPattern) : 2;
-            const ranges = {
-                attackRange: plano ? (Number(plano.attackRange) || 0) : 0,
-                statusRange: plano ? (Number(plano.statusRange) || 0) : 0,
-                selfStatusRange: plano ? (Number(plano.selfStatusRange) || 0) : 0
-            };
-            const abandon = !!(plano && plano.abandonRangeOnHit && this.foiAlvejado);
             const escolha = window.AIChoiceEngine.escolher(pattern, this, alvo, ranges, abandon);
             if (escolha && escolha.skillId !== null && escolha.skillId !== undefined) return escolha.skillId;
         }
-        // Fallback: prefere skills utilizaveis agora no alvo; senao qualquer skill com PP
+
+        // Fallback: prefere skills utilizáveis agora no alvo; respeita gates de range da tática.
         if (alvo && typeof window !== 'undefined' && window.AIChoiceEngine && typeof window.AIChoiceEngine.podeAtingirAgora === 'function') {
             const usaveisAgora = equipadas.filter(id => {
                 const f = this._fichaSkill(id);
                 if (!f || !this._skillTemPP(id, f)) return false;
+                if (bloqueadoPorRangeTatica(f)) return false;
                 try { return !!window.AIChoiceEngine.podeAtingirAgora(this, alvo, f, id); } catch (_) { return false; }
             });
             if (usaveisAgora.length > 0) return usaveisAgora[Math.floor(Math.random() * usaveisAgora.length)];
         }
-        const dist = alvo
-            ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
-            : 1;
+
         const comAlcance = equipadas.filter(id => {
             const f = this._fichaSkill(id);
-            return f && Number(f.range) >= dist && this._skillTemPP(id, f);
+            if (!f || !this._skillTemPP(id, f)) return false;
+            if (bloqueadoPorRangeTatica(f)) return false;
+            return Number(f.range) >= distAlvo;
         });
-        const comPP = equipadas.filter(id => this._skillTemPP(id, this._fichaSkill(id)));
-        const pool = comAlcance.length > 0 ? comAlcance : (comPP.length > 0 ? comPP : equipadas);
-        return pool[Math.floor(Math.random() * pool.length)];
+        const comPP = equipadas.filter(id => {
+            const f = this._fichaSkill(id);
+            if (!f || !this._skillTemPP(id, f)) return false;
+            return !bloqueadoPorRangeTatica(f);
+        });
+        const pool = comAlcance.length > 0 ? comAlcance : (comPP.length > 0 ? comPP : equipadas.filter(id => this._skillTemPP(id, this._fichaSkill(id))));
+        if (pool.length > 0) return pool[Math.floor(Math.random() * pool.length)];
+        return 0;
     }
 
     calcularExpNecessariaAliado(lv) {

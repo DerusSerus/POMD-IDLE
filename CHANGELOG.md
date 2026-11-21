@@ -58,8 +58,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido (2026-11-20) - SelfStatusRange canônico no wander_normal
 - `src/entities/pokemonai.js`: `AITactic.WANDER_NORMAL` (AttackFoesPlan) passa a usar `statusRange: 0` e `selfStatusRange: 4`, conforme `Data/AI/wander_normal.json` do PMDO (v0.8.12) e semântica do PMDC (`SelfStatusRange`: self-buffs só considerados quando há oponente dentro do alcance configurado, salvo `AbandonRangeOnHit`). Corrige uso de skills de auto-buff (ex.: Harden em Metapod/Kakuna) quando o líder/oponente está longe.
-- `jogo.html`: cache-bust de `pokemonai.js` (`20261120_selfstatusrange_canonico`).
-- Validação: `node --check src/entities/pokemonai.js`. Pendente validação no navegador.
+- `src/entities/entidades.js`: `_escolherSkillDeCombate` agora respeita gates de range da tática (self/status/attack range, incluindo `selfStatusRange`) também nos fallbacks, evitando que self-buffs como Harden sejam escolhidos quando o oponente está fora do range canônico.
+- `jogo.html`: cache-bust de `pokemonai.js` (`20261120_selfstatusrange_canonico`) e `entidades.js` (`20261120_selfstatusrange_fallback`).
+- Validação: `node --check src/entities/pokemonai.js src/entities/entidades.js`. Pendente validação no navegador.
+
+### Ajustado (2026-11-21) - Paridade IA: mobilidade restrita e gates de planos
+- `src/entities/pokemonai.js`: planos/pathing respeitam `restrictedMobilityTypes`/`restrictMobilityPassable` (PMDC `AIPlan`) quando presentes; `podePisarTileIA` centraliza chão caminhável, armadilha revelada e restrição de mobilidade (fallback para terrenos futuros `water/lava/abyss/void`/`mobility`/`blockType`). `ExplorePlan`, `WaitPlan`, `FollowLeaderPlan`, `StayInRangePlan`, `StalkerPlan`, `FleeStairsPlan`, `CultDancePlan`, `FindItemPlan`, `RetreaterPlan`, `ThiefPlan`, `AvoidPlan`, `AttackFoesPlan` e BFS/A* passam o plano ativo. `ThiefPlan` foge só com item diferente do original; `FleeStairsPlan` aceita `stairIds/omniscient` e usa escada conhecida com visibilidade sala/LoS (aprox.); `WaitUntilMapStatusPlan` usa `mapStatus.isStatusAtivo/obterId`.
+- `src/world/mapStatus.js`: API `isStatusAtivo(id)` e `obterId()` para gates de IA/map status.
+- `jogo.html`: cache-bust `pokemonai.js?v=20261121_ia_paridade_mobilidade`.
+- Limitações: sem infra real de thief/loja-economia/missão-resgate/luz por tile/âncora `evo_moon_stone`/rotas dedicadas; `PreBuffPlan`/`LeadSkillPlan` seguem aproximações conservadoras. Pendente validação no navegador (`Ctrl+F5`).
+
+### Ajustado (2026-11-21) - Regeneração fora de combate também para aliados
+- `src/combat/regen.js`: `aplicarRegeneracaoRodada` passa a incluir `window.listaAliados` (além de líder e inimigos), com deduplicação de alvos. A aplicação em entidades não-player foi tornada genérica (`obterVidaMaxima`/`_hpAtualDe`/`_setHP`/`hpAtual`/`hp`), preservando o gate canônico de fora de combate (`estaEmCombate` / sem inimigos no raio 5 do líder) e o tick 1/16 HP.
+- `jogo.html`: cache-bust de `regen.js` (`20261121_regen_aliado`).
+- Validação: `node --check src/combat/regen.js`. Pendente validação no navegador.
 ### Alterado (2026-11-20) - Fase 4 da IA tática de inimigos (seleção de skill, alvo e posicionamento)
 - `src/entities/aiChoices.js`: filtros de uso de skill consideram bloqueios de status/PP e acerto real no alvo/alcance (`podeAtingirAgora`, geometria via `hitboxEngine`/`attackArea`), evitam fogo amigo em área, expõem potencial ofensivo utilizável (`hasOffensivePotential`, `canUseAnyMoveNow`) e mantêm fallback de ataque básico apenas quando válido.
 - `src/entities/pokemonai.js`: `AttackFoesPlan` prioriza skill utilizável no turno (dano/status conforme avaliação), posiciona por `AIRangeCalculator.fillRangeTargets`/`bestAttackTile` quando precisa alinhar/entrar em alcance (melee/ranged/linha/área) e aproxima como fallback; escolha de alvo pondera acerto imediato, valor e potencial ofensivo. `PreparePlan`, `PrepareWithLeaderPlan`, `SpamAttackPlan` e seleção de alvos de aliados passam a usar a decisão tática; ações propagam `skillId`, alvo, direção e `posicaoDesejada` para execução no turno.
