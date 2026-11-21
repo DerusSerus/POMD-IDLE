@@ -1692,10 +1692,13 @@ class InimigoSelvagem extends Personagem {
     // Fallback: sorteio entre as skills que alcancam o alvo (AttackPattern 2).
     _escolherSkillDeCombate(alvo) {
         const equipadasTodas = (this.equipadas || []).filter(e => e !== null && e !== undefined).map(Number);
-        // Fase 3: taunted/encore/disable selam a escolha (TauntEvent/MoveLockEvent/DisableEvent)
+        // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
         const equipadas = equipadasTodas.filter(id => {
-            if (typeof window === 'undefined' || !window.statusEngine
-                || typeof window.statusEngine.podeUsarSkill !== 'function') return true;
+            if (typeof window !== 'undefined' && window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') {
+                const r = window.skillSchema.podeUsarSkill(this, id);
+                return !!(r && r.pode !== false && r.ok !== false);
+            }
+            if (typeof window === 'undefined' || !window.statusEngine || typeof window.statusEngine.podeUsarSkill !== 'function') return true;
             const r = window.statusEngine.podeUsarSkill(this, id);
             return !(r && r.pode === false);
         });

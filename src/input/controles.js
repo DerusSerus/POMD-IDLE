@@ -582,17 +582,27 @@ class GerenciadorControles {
   }
   }
 
- // Fase 3: taunted/encore/disable - o golpe selado nao dispara e o turno passa
- if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === "function") {
-  const uso = window.statusEngine.podeUsarSkill(window.player, Number(idSkill) || 0);
-  if (uso && uso.pode === false) {
-  if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
-  else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
-  else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
-  window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
-  return;
+  // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
+  if (window.skillSchema && typeof window.skillSchema.podeUsarSkill === "function") {
+   const uso = window.skillSchema.podeUsarSkill(window.player, Number(idSkill) || 0, { ignoraPP: false });
+   if (uso && uso.pode === false) {
+    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
+    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
+    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
+    else if (uso.motivo === "sem_pp") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> nao tem PP para esse golpe!`);
+    window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
+    return;
+   }
+  } else if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === "function") {
+   const uso = window.statusEngine.podeUsarSkill(window.player, Number(idSkill) || 0);
+   if (uso && uso.pode === false) {
+    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
+    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
+    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
+    window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
+    return;
+   }
   }
- }
 
  // Direção do olhar (vetor 8 vias) — mesmo que o DevTool; consistente com `vetorDoOlhar` em attackArea.js
  const dirOlhar = (window.vetorDoOlhar || (() => ({ dx: 0, dy: 1 })))(window.player.linha);

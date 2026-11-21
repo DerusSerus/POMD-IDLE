@@ -225,8 +225,11 @@ class AIChoiceEngine {
     // Fase 3: consulta o statusEngine (TauntEvent/MoveLockEvent/DisableEvent).
     static _bloqueadoPorVolatil(ator, id) {
         try {
-            if (typeof window !== 'undefined' && window.statusEngine
-                && typeof window.statusEngine.podeUsarSkill === 'function') {
+            if (typeof window !== 'undefined' && window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') {
+                const r = window.skillSchema.podeUsarSkill(ator, id);
+                return !!(r && (r.pode === false || r.ok === false));
+            }
+            if (typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.podeUsarSkill === 'function') {
                 const r = window.statusEngine.podeUsarSkill(ator, id);
                 return !!(r && r.pode === false);
             }
@@ -266,10 +269,6 @@ class AIChoiceEngine {
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
-            if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
-                if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
-            } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0
-                       && (Number(ficha.charges) || 0) > 0) continue;
             const range = Math.max(1, Number(ficha.range) || 1);
             if (range < dist) continue;
             const align = Number(ficha.targetAlignments) || 4;
@@ -522,13 +521,8 @@ class AIChoiceEngine {
         for (const id of equipadas) {
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
-            // Fase 3: taunted/encore/disable filtram a escolha (TauntEvent/MoveLockEvent/DisableEvent)
+            // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
-            // Fase 1: inimigo tambem respeita PP (Character.cs LoseSkillCharges).
-            if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
-                if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
-            } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0
-                       && (Number(ficha.charges) || 0) > 0) continue;
             if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;
             const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
             if (valor > 0) candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });

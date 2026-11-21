@@ -385,19 +385,34 @@
   function skillUsavelPorAtacante(atacante, idSkill, opcoes) {
     const id = toInt(idSkill, 0);
     const ficha = obter(id);
-    if (!ficha) return { ok: false, motivo: 'inexistente', ficha: null };
+    if (!ficha) return { ok: false, pode: false, motivo: 'inexistente', ficha: null };
     const opts = opcoes && typeof opcoes === 'object' ? opcoes : {};
     // Metronome/teste e PP infinito: ignora consumo/cheque de PP
     const ignoraPP = !!opts.ignoraPP || (typeof window !== 'undefined' && window.useMetronome) || !!(atacante && atacante.ppInfinito);
     let atuais = null;
     if (!ignoraPP && atacante && atacante.skillCharges && typeof atacante.skillCharges === 'object') {
       if (atacante.skillCharges[id] !== undefined) atuais = atacante.skillCharges[id];
-      else atuais = toInt(ficha.charges, 0); // ainda não inicializado => assume cheio
+      else atuais = toInt(ficha.charges, 0); // ainda nao inicializado => assume cheio
     }
-    // Instância futura: atacante.skillInstances?.[id] ou similar
+    // Instancia futura: atacante.skillInstances?.[id] ou similar
     const inst = (atacante && atacante.skillInstances && atacante.skillInstances[id]) ? atacante.skillInstances[id] : null;
     const res = skillUsavelPorFicha(ficha, ignoraPP ? null : atuais, inst);
-    return { ...res, ficha, id, cargasAtuais: atuais };
+    return { ...res, pode: !!res.ok, ficha, id, cargasAtuais: atuais };
+  }
+
+  // Fase 1: regra unica de usabilidade (schema + statusEngine/volateis).
+  function podeUsarSkill(atacante, idSkill, opcoes) {
+    const opts = opcoes && typeof opcoes === 'object' ? opcoes : {};
+    const id = toInt(idSkill, 0);
+    const base = skillUsavelPorAtacante(atacante, id, opts);
+    if (!base.ok) return base;
+    if (!opts.ignorarStatus && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.podeUsarSkill === 'function') {
+      try {
+        const st = window.statusEngine.podeUsarSkill(atacante, id) || {};
+        if (st.pode === false) return { ...base, ok: false, pode: false, motivo: st.motivo || 'status' };
+      } catch (_) {}
+    }
+    return base;
   }
 
   function obterAlinhamentoExplosao(ficha) {
@@ -436,6 +451,7 @@
     obterFxEmitter,
     skillUsavelPorFicha,
     skillUsavelPorAtacante,
+    podeUsarSkill,
     categoriaInfo,
     obterTargetAlignments,
     alinhamentoPermite,

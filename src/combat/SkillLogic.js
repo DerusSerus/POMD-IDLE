@@ -850,62 +850,64 @@ class SkillLogicEngine {
   });
  if (!bloqueio.pode) return false;
  }
- // Fase 3: taunted (TauntEvent) / encore (MoveLockEvent LockOthers) / disable
- // (DisableEvent) selam a escolha do golpe. Canonicamente o move selado nao dispara.
- if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === "function") {
-  const uso = window.statusEngine.podeUsarSkill(atacante, idSkill);
-  if (uso && uso.pode === false) {
-   if (!(opcoes && opcoes.silencioso)) {
-    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta provocado e so pode atacar!`);
-    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta preso no Encore!`);
-    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> teve esse golpe desabilitado!`);
-   }
-   return false;
+  // CONSULTA DE SINCRO: Puxa os dados puros do arquivo SkillData.js
+  if (!window.skillDataBank) {
+  console.error(" Erro Critico: O arquivo 'SkillData.js' nao foi carregado na memoria.");
+  return false;
   }
- }
 
- // CONSULTA DE SINCRO: Puxa os dados puros do arquivo SkillData.js
- if (!window.skillDataBank) {
- console.error(" Erro CrÃ­tico: O arquivo 'SkillData.js' nÃ£o foi carregado na memÃ³ria.");
- return false;
- }
- 
- let dadosGolpe = window.skillDataBank.obterFichaTecnica(idSkill);
- if (!dadosGolpe) {
- console.warn(`? Golpe com ID ${idSkill} nÃ£o foi encontrado no banco de dados SkillData.js.`);
- return false;
- }
-
- // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): o OnActions roda
- // ANTES de resolver alcance/area e troca a ficha pelo StackPair do stack atual.
- // Sem isso o range base (1) descartaria o alvo do Spit Up mesmo com 2/3 stacks.
- dadosGolpe = this._aplicarStackPairPreAcao(atacante, dadosGolpe);
-
- // Disponibilidade canÃ´nica (Fase 1): unifica flags de ficha/instÃ¢ncia e estado de PP.
- if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
-  const disp = window.skillSchema.skillUsavelPorAtacante(atacante, idSkill, { ignoraPP: !!(opcoes && opcoes.pularCustoPP) });
-  if (!disp.ok) {
-   if (disp.motivo !== 'sem_pp' && atacante && atacante.ehLider && typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
-    const fichaD = disp.ficha || dadosGolpe;
-    const nomeSkill = String((fichaD && (fichaD.nomePt || fichaD.nome)) || idSkill).toUpperCase();
-    const mapaMotivo = { nao_lancada: 'indisponÃ­vel', desabilitada: 'desabilitada', selada: 'selada', inexistente: 'indisponÃ­vel' };
-    const motivo = mapaMotivo[disp.motivo] || 'indisponÃ­vel';
-    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} estÃ¡ ${motivo}!`);
-   }
-   // 'sem_pp' serÃ¡ reportado pelo _cobrarCargas para manter mensagem canÃ´nica existente
-   if (disp.motivo !== 'sem_pp') return false;
+  let dadosGolpe = window.skillDataBank.obterFichaTecnica(idSkill);
+  if (!dadosGolpe) {
+  console.warn(`? Golpe com ID ${idSkill} nao foi encontrado no banco de dados SkillData.js.`);
+  return false;
   }
- } else {
-  if (dadosGolpe.isReleased === false || dadosGolpe.enabled === false || dadosGolpe.sealed === true) {
-   if (atacante && atacante.ehLider && typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
-    const nomeSkill = String(dadosGolpe.nomePt || dadosGolpe.nome || idSkill).toUpperCase();
-    const motivo = dadosGolpe.sealed === true ? 'selada' : (dadosGolpe.enabled === false ? 'desabilitada' : 'indisponÃ­vel');
-    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} estÃ¡ ${motivo}!`);
-   }
-   return false;
-  }
- }
 
+  // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): o OnActions roda
+  // ANTES de resolver alcance/area e troca a ficha pelo StackPair do stack atual.
+  // Sem isso o range base (1) descartaria o alvo do Spit Up mesmo com 2/3 stacks.
+  dadosGolpe = this._aplicarStackPairPreAcao(atacante, dadosGolpe);
+
+  // Fase 1: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP).
+  const ignorarPP = !!(opcoes && opcoes.pularCustoPP);
+  if (window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') {
+   const disp = window.skillSchema.podeUsarSkill(atacante, idSkill, { ignoraPP: ignorarPP });
+   if (!disp.ok) {
+    if (!(opcoes && opcoes.silencioso)) {
+     if (disp.motivo === 'taunted') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta provocado e so pode atacar!`);
+     else if (disp.motivo === 'encore') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta preso no Encore!`);
+     else if (disp.motivo === 'disable') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> teve esse golpe desabilitado!`);
+     else if (disp.motivo !== 'sem_pp' && atacante && atacante.ehLider && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+      const fichaD = disp.ficha || dadosGolpe;
+      const nomeSkill = String((fichaD && (fichaD.nomePt || fichaD.nome)) || idSkill).toUpperCase();
+      const mapaMotivo = { nao_lancada: 'indisponivel', desabilitada: 'desabilitada', selada: 'selada', inexistente: 'indisponivel' };
+      const motivo = mapaMotivo[disp.motivo] || 'indisponivel';
+      window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} esta ${motivo}!`);
+     }
+    }
+    // 'sem_pp' continua sendo reportado pelo _cobrarCargas para manter mensagem canonica existente
+    if (disp.motivo !== 'sem_pp') return false;
+   }
+  } else {
+   if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === 'function') {
+    const uso = window.statusEngine.podeUsarSkill(atacante, idSkill);
+    if (uso && uso.pode === false) {
+     if (!(opcoes && opcoes.silencioso)) {
+      if (uso.motivo === 'taunted') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta provocado e so pode atacar!`);
+      else if (uso.motivo === 'encore') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta preso no Encore!`);
+      else if (uso.motivo === 'disable') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> teve esse golpe desabilitado!`);
+     }
+     return false;
+    }
+   }
+   if (dadosGolpe.isReleased === false || dadosGolpe.enabled === false || dadosGolpe.sealed === true) {
+    if (atacante && atacante.ehLider && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+     const nomeSkill = String(dadosGolpe.nomePt || dadosGolpe.nome || idSkill).toUpperCase();
+     const motivo = dadosGolpe.sealed === true ? 'selada' : (dadosGolpe.enabled === false ? 'desabilitada' : 'indisponivel');
+     window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} esta ${motivo}!`);
+    }
+    return false;
+   }
+  }
 
  // Fase 5 (onda 1): hooks iniciais do pipeline de eventos de batalha.
  // Antes da resoluÃ§Ã£o de alvo/execuÃ§Ã£o principal; fallback seguro se sem eventos/dispatcher.
