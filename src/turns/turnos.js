@@ -953,6 +953,9 @@ class TurnManager {
         this.ensureTurnProps(ator);
         window.statusEngine.tickFimDaRodada(ator);
         if (window.mapStatus && typeof window.mapStatus.tickAlvo === "function") window.mapStatus.tickAlvo(ator);
+        if (ator === (window.player || window.player) && window.shopSystem && typeof window.shopSystem.tickFimRodada === 'function') {
+          try { window.shopSystem.tickFimRodada(); } catch (_) {}
+        }
         if (window.statStageEngine && typeof window.statStageEngine.tickVelocidade === "function") {
           // mod_speed.json canônico: CountDownState 20 — o estágio de Velocidade dura 20 turnos de mapa
           try { window.statStageEngine.tickVelocidade(ator); } catch (_) { /* silencioso */ }

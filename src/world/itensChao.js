@@ -241,20 +241,46 @@ constructor() {
  const item = this.itens[idx];
  const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
  const nome = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id;
+ const shop = window.shopSystem;
+ const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
+ if (emLoja && !shop.thief) {
+   const preco = Math.max(0, Number(item.price || item.shopPrice) || 0);
+   if (preco > 0 && (Math.max(0, Number(window.ouro) || 0) < preco)) {
+     if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
+       window.hud.enviarMensagemLog(` Voc? precisa de <b style="color:#ffd700">${preco}</b> ouro para comprar <b>${nome}</b>.`);
+     }
+     if (!opts.naoAbrirMenu && window.menuGround && typeof window.menuGround.abrir === "function") {
+       window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: preco });
+     }
+     return false;
+   }
+ }
  const adicionado = this.adicionarAoInventario(item.id, 1);
  if (!adicionado) {
  if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
- window.hud.enviarMensagemLog(` A bolsa estÃ¡ cheia! NÃ£o foi possÃ­vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
+ window.hud.enviarMensagemLog(` A bolsa est? cheia! N?o foi poss?vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
  }
- // Abre o menu contextual (bolsa cheia) com a opÃ§Ã£o "PICK UP"
  if (!opts.naoAbrirMenu && window.menuGround && typeof window.menuGround.abrir === "function") {
- window.menuGround.abrir('item_cheio', { id: item.id, x, y, nome });
+ window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
  }
- return false; // item permanece no chÃ£o
+ return false;
+ }
+ if (emLoja && !shop.thief) {
+   const res = shop.cobrarItemColetado(item, x, y);
+   if (!res.ok) {
+     const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+     const idxInv = inv.findIndex(s => String(s) === String(item.id));
+     if (idxInv >= 0) inv.splice(idxInv, 1);
+     if (window.hud) window.hud.enviarMensagemLog(` N?o foi poss?vel comprar <b>${nome}</b>.`);
+     return false;
+   }
  }
  this.itens.splice(idx, 1);
+ if (emLoja) try { shop.limparRegistroItem(x, y); } catch (_) {}
  if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
- window.hud.enviarMensagemLog(` Coletou <b>${nome}</b>.`);
+   if (!(emLoja && !shop.thief && Number(item.price || item.shopPrice) > 0)) {
+     window.hud.enviarMensagemLog(` Coletou <b>${nome}</b>.`);
+   }
  }
  return true;
  }

@@ -54,6 +54,13 @@ class MapStatusEngine {
 
  // Aplica (ou estende) o clima — GiveMapStatusEvent canônico
  aplicar(id, turnos) {
+  if (id === 'thief' || id === 'shopping' || id === 'shop_security') {
+   this.id = id;
+   this.turns = (turnos != null) ? Math.max(1, turnos | 0) : 9999;
+   this.ultimaRodada = (typeof window !== 'undefined' && window.turnos) ? window.turnos.numeroRodada : 1;
+   this._tickCounter = 0;
+   return;
+  }
  const total = Math.max(1, Number(turnos) || MAP_STATUS_TURNOS_PADRAO);
  // Toggle (Trick/Wonder/Magic Room): reaplicar desliga. As salas não têm
  // MapWeatherState, então não podem passar por limpar() (que é o Defog).

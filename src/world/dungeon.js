@@ -689,6 +689,7 @@ class DungeonManager {
  }
  }
  this._desenharEscada(ctx);
+ this._desenharLoja(ctx);
  ctx.restore();
  return;
  }
@@ -754,3 +755,25 @@ class DungeonManager {
 // Injeção automática da engine
 window.dungeon = new DungeonManager();
 window.DungeonManager = DungeonManager;
+
+// Overlay simples de loja (aproxima??o de area_shop)
+DungeonManager.prototype._desenharLoja = function(ctx) {
+  try {
+    const shop = window.shopSystem;
+    if (!shop || !shop.ativa || !shop.tiles) return;
+    const tb = this.tamanhoBloco;
+    ctx.save();
+    ctx.fillStyle = shop.thief ? 'rgba(140,30,30,0.18)' : 'rgba(80,180,255,0.12)';
+    for (const k of shop.tiles) {
+      const [x,y] = k.split(',').map(Number);
+      ctx.fillRect(x*tb, y*tb, tb, tb);
+    }
+    ctx.strokeStyle = shop.thief ? 'rgba(255,90,90,0.35)' : 'rgba(120,220,255,0.28)';
+    ctx.lineWidth = 1;
+    for (const k of shop.tiles) {
+      const [x,y] = k.split(',').map(Number);
+      ctx.strokeRect(x*tb+0.5, y*tb+0.5, tb-1, tb-1);
+    }
+    ctx.restore();
+  } catch (_) {}
+};

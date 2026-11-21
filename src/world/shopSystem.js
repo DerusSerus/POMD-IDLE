@@ -1,0 +1,373 @@
+// Sistema de loja (inspiração canônica PMDO/PMDC: ShopStep, shop_security/shopping/thief,
+// InitShopPriceEvent, EndShopEvent, ThiefCheck/ShopCheckout/SetShopkeeperHostile).
+// Implementação mínima viável para o motor atual (single-map, sem EffectTile engine completo).
+(function () {
+  'use strict';
+
+  const SHOP_TILE = 'area_shop';
+  const SECURITY = 'shop_security';
+  const SHOPPING = 'shopping';
+  const THIEF = 'thief';
+
+  function precoItem(id) {
+    const tabela = (typeof window !== 'undefined' && window.PRECOS_ITENS_PMDO) || null;
+    const p = tabela && Object.prototype.hasOwnProperty.call(tabela, id) ? Number(tabela[id]) : 0;
+    return Number.isFinite(p) && p > 0 ? Math.floor(p) : 0;
+  }
+
+  function nomeItem(id) {
+    const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+    return db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || id) : id;
+  }
+
+  function log(msg) {
+    try { if (window.hud && typeof window.hud.enviarMensagemLog === 'function') window.hud.enviarMensagemLog(msg); } catch (_) {}
+  }
+
+  function obterOuro() { return Math.max(0, Number(window.ouro) || 0); }
+  function definirOuro(v) {
+    window.ouro = Math.max(0, Math.floor(Number(v) || 0));
+    const el = document.getElementById('txt-ouro');
+    if (el) el.innerText = String(window.ouro);
+  }
+  function adicionarOuro(delta) { definirOuro(obterOuro() + Number(delta || 0)); }
+
+  class ShopSystem {
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.ativa = false;
+      this.tiles = new Set(); // "x,y"
+      this.itens = new Map(); // key "x,y" -> {id, x, y, price, original}
+      this.amount = 0; // ShopPriceState.Amount (total original na loja)
+      this.cart = 0;   // ShopPriceState.Cart (valor fora do tapete devido ao jogador)
+      this.securityId = SECURITY;
+      this.shopping = false;
+      this.thief = false;
+      this.shopkeeperUid = null;
+      this.guardsSpawned = 0;
+      this.maxGuards = 40;
+      this.spawnPeriod = 10;
+      this.spawnCounter = 0;
+      this.greetingDone = false;
+      this.suspectWarned = false;
+    }
+
+    chave(x, y) { return `${x},${y}`; }
+
+    ehTileLoja(x, y) {
+      return this.ativa && !this.thief && this.tiles.has(this.chave(x, y));
+    }
+
+    ehAreaLoja(x, y) {
+      return this.ativa && this.tiles.has(this.chave(x, y));
+    }
+
+    obterItemLoja(x, y) {
+      if (!this.ativa) return null;
+      return this.itens.get(this.chave(x, y)) || null;
+    }
+
+    registrarItemLoja(item, x, y, price) {
+      if (!item || !this.ativa) return;
+      const p = Math.max(0, Math.floor(Number(price) || precoItem(item.id)));
+      item.price = p;
+      item.shopPrice = p;
+      item.shopOriginal = true;
+      this.itens.set(this.chave(x, y), { id: item.id, x, y, price: p, original: true });
+    }
+
+    limparRegistroItem(x, y) {
+      this.itens.delete(this.chave(x, y));
+    }
+
+    recalcularAmount() {
+      let total = 0;
+      for (const info of this.itens.values()) {
+        if (!info) continue;
+        if (this.tiles.has(this.chave(info.x, info.y))) total += Math.max(0, Number(info.price) || 0);
+      }
+      this.amount = total;
+      if (this.cart > this.amount) this.cart = this.amount;
+      return this.amount;
+    }
+
+    getCartPrice() {
+      // PMDO: preço = Amount - soma de itens com preço ainda sobre o tapete.
+      let onMat = 0;
+      for (const info of this.itens.values()) {
+        if (!info) continue;
+        if (this.tiles.has(this.chave(info.x, info.y))) onMat += Math.max(0, Number(info.price) || 0);
+      }
+      return Math.max(0, this.amount - onMat);
+    }
+
+    getSellPrice() {
+      // PMDO: itens sem preço colocados no tapete valem preço de venda.
+      let total = 0;
+      if (!window.itensChaoManager || !Array.isArray(window.itensChaoManager.itens)) return 0;
+      for (const item of window.itensChaoManager.itens) {
+        if (!item) continue;
+        if (Number(item.price) > 0) continue;
+        if (!this.tiles.has(this.chave(item.x, item.y))) continue;
+        const p = precoItem(item.id);
+        total += Math.floor(p / 2); // aproximação: sell = 50% do preço
+      }
+      return Math.max(0, total);
+    }
+
+    marcarThief(reason) {
+      if (!this.ativa || this.thief) return;
+      this.thief = true;
+      this.shopping = false;
+      this.spawnCounter = 0;
+      log(` <b style="color:#ff6666">Ladrão!</b> Você saiu da loja sem pagar${reason ? ` (${reason})` : ''}.`);
+      this._hostilizarLojista();
+      this._spawnGuardasIniciais();
+      // expõe status para IA/plano
+      try { window.mapStatus?.aplicar?.(THIEF, 9999); } catch (_) {}
+    }
+
+    podeSairComItem(item) {
+      if (!this.ativa || this.thief) return true;
+      const p = Math.max(0, Number(item?.price || item?.shopPrice) || 0);
+      return p <= 0;
+    }
+
+    cobrarItemColetado(item, x, y) {
+      if (!this.ativa || this.thief) return { ok: true, pago: 0 };
+      const p = Math.max(0, Number(item?.price || item?.shopPrice) || 0);
+      if (p <= 0) return { ok: true, pago: 0 };
+      if (obterOuro() < p) return { ok: false, pago: 0, preco: p };
+      adicionarOuro(-p);
+      this.limparRegistroItem(x, y);
+      this.cart = Math.max(0, this.getCartPrice());
+      this.amount = Math.max(0, this.amount - p);
+      log(` Comprou <b>${nomeItem(item.id)}</b> por <b style="color:#ffd700">${p}</b> ouro.`);
+      return { ok: true, pago: p };
+    }
+
+    tentarPagarCarrinho() {
+      if (!this.ativa || this.thief) return { ok: true, pago: 0 };
+      const price = this.getCartPrice();
+      const sell = this.getSellPrice();
+      if (price <= 0 && sell <= 0) return { ok: true, pago: 0 };
+      if (sell > 0) {
+        // vende itens no tapete sem preço
+        if (window.itensChaoManager && Array.isArray(window.itensChaoManager.itens)) {
+          const restantes = [];
+          for (const item of window.itensChaoManager.itens) {
+            if (!item) continue;
+            const noMat = this.tiles.has(this.chave(item.x, item.y));
+            if (noMat && !(Number(item.price) > 0)) {
+              const p = precoItem(item.id);
+              const ganho = Math.floor(p / 2);
+              adicionarOuro(ganho);
+              this.amount += ganho; // aproximação de contabilidade
+              log(` Vendeu <b>${nomeItem(item.id)}</b> por <b style="color:#ffd700">${ganho}</b> ouro.`);
+              continue;
+            }
+            restantes.push(item);
+          }
+          window.itensChaoManager.itens = restantes;
+          window.itensNoChao = restantes;
+          window.listaItens = restantes;
+        }
+      }
+      const due = this.getCartPrice();
+      if (due > 0) {
+        if (obterOuro() < due) {
+          log(` Você não tem ouro suficiente para pagar <b style="color:#ffd700">${due}</b>.`);
+          return { ok: false, devido: due };
+        }
+        adicionarOuro(-due);
+        // limpa preços dos itens que saíram do tapete
+        for (const [k, info] of Array.from(this.itens.entries())) {
+          if (!this.tiles.has(k)) this.itens.delete(k);
+        }
+        if (window.itensChaoManager && Array.isArray(window.itensChaoManager.itens)) {
+          for (const item of window.itensChaoManager.itens) {
+            if (Number(item.price) > 0 && !this.tiles.has(this.chave(item.x, item.y))) item.price = 0;
+          }
+        }
+        this.recalcularAmount();
+        this.cart = 0;
+        log(` Pagou <b style="color:#ffd700">${due}</b> ouro pela compra.`);
+      }
+      this.shopping = false;
+      try { window.mapStatus?.limpar?.(); } catch (_) {}
+      return { ok: true, pago: due };
+    }
+
+    onLiderMove(x, y) {
+      if (!this.ativa) return;
+      const noMat = this.tiles.has(this.chave(x, y));
+      if (this.thief) return;
+      if (noMat) {
+        if (!this.shopping) {
+          this.shopping = true;
+          if (!this.greetingDone) {
+            this.greetingDone = true;
+            log(` <b style="color:#ffd700">Loja Kecleon:</b> Bem-vindo! Leve o que quiser, mas pague antes de sair.`);
+          }
+          try { window.mapStatus?.aplicar?.(SHOPPING, 9999); } catch (_) {}
+        }
+      } else {
+        const price = this.getCartPrice();
+        if (this.shopping && price > 0) {
+          // saiu sem pagar com itens do carrinho: roubo
+          this.marcarThief('saída sem pagar');
+        } else if (this.shopping) {
+          this.shopping = false;
+          try { window.mapStatus?.limpar?.(); } catch (_) {}
+        }
+      }
+    }
+
+    tickFimRodada() {
+      if (!this.ativa || !this.thief) return;
+      this.spawnCounter++;
+      if (this.spawnCounter < this.spawnPeriod) return;
+      this.spawnCounter = 0;
+      this._spawnGuarda();
+    }
+
+    _hostilizarLojista() {
+      const sk = this._obterLojista();
+      if (!sk) return;
+      sk.ehInimigo = true;
+      sk.ehAliado = false;
+      sk.team = 'enemy';
+      sk.taticaId = 'shopkeeper';
+      if (window.AITactic && typeof window.AITactic.obter === 'function') sk.tatica = window.AITactic.obter('shopkeeper');
+      if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(sk)) window.listaInimigos.push(sk);
+      if (Array.isArray(window.listaAliados)) window.listaAliados = window.listaAliados.filter(a => a !== sk);
+    }
+
+    _obterLojista() {
+      const todos = [...(Array.isArray(window.listaInimigos) ? window.listaInimigos : []), ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+      return todos.find(a => a && !a.estaMorrendo && (a._shopkeeper || a.nome === 'Kecleon')) || null;
+    }
+
+    _spawnGuardasIniciais() {
+      for (let i = 0; i < 6; i++) this._spawnGuarda();
+      this._spawnGuardaNaEscada();
+    }
+
+    _spawnGuardaNaEscada() {
+      const esc = window.dungeon?.mapaAtual?.escada;
+      if (!esc) return;
+      this._spawnGuardasNoLocal(esc.x, esc.y);
+    }
+
+    _spawnGuarda() {
+      if (this.guardsSpawned >= this.maxGuards) return;
+      const tiles = this._tilesLivres();
+      if (!tiles.length) return;
+      const t = tiles[Math.floor(Math.random() * tiles.length)];
+      this._spawnGuardasNoLocal(t.x, t.y);
+    }
+
+    _tilesLivres() {
+      const out = [];
+      const mapa = window.dungeon?.mapaAtual;
+      if (!mapa) return out;
+      for (let y = 0; y < mapa.altura; y++) {
+        for (let x = 0; x < mapa.largura; x++) {
+          if (!window.dungeon.isChao(x, y)) continue;
+          if (window.dungeon.obterAtorEm(x, y)) continue;
+          out.push({ x, y });
+        }
+      }
+      return out;
+    }
+
+    async _spawnGuardasNoLocal(x, y) {
+      if (this.guardsSpawned >= this.maxGuards) return;
+      if (!window.dungeon || !window.dungeon.isChao(x, y)) return;
+      if (window.dungeon.obterAtorEm(x, y)) return;
+      try {
+        const xml = await window.animDataLoader?.carregar('Kecleon');
+        const g = new InimigoSelvagem(x, y, 'Kecleon', window.andarAtual || 1, xml || null);
+        g._shopGuard = true;
+        g.taticaId = 'shopkeeper';
+        if (window.AITactic && typeof window.AITactic.obter === 'function') g.tatica = window.AITactic.obter('shopkeeper');
+        window.listaInimigos.push(g);
+        this.guardsSpawned++;
+      } catch (_) {}
+    }
+
+    gerarLojaNoAndar(andar, mapa) {
+      this.reset();
+      // Loja rara e simples: apenas alguns andares, sala válida.
+      const chance = andar >= 2 ? 0.22 : 0;
+      if (Math.random() > chance) return false;
+      if (!mapa || !Array.isArray(mapa.salas) || !mapa.salas.length) return false;
+      const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5);
+      if (!salas.length) return false;
+      const sala = salas[Math.floor(Math.random() * salas.length)];
+      const pad = 1;
+      const x0 = sala.x + pad, y0 = sala.y + pad;
+      const x1 = sala.x + sala.w - pad, y1 = sala.y + sala.h - pad;
+      if (x1 - x0 < 3 || y1 - y0 < 3) return false;
+      this.ativa = true;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) this.tiles.add(this.chave(x, y));
+      // itens de loja
+      const pool = this._poolItensLoja();
+      const spots = [];
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) spots.push({ x, y });
+      this._embaralhar(spots);
+      const qtd = Math.min(spots.length - 1, 4 + Math.floor(Math.random() * 4));
+      for (let i = 0; i < qtd; i++) {
+        const pos = spots[i];
+        const id = pool[Math.floor(Math.random() * pool.length)];
+        const item = { id, sprite: (window.ITENS_PMDO?.[id]?.sprite) || '', x: pos.x, y: pos.y, gridX: pos.x, gridY: pos.y };
+        const price = precoItem(id);
+        if (price <= 0) continue;
+        this.registrarItemLoja(item, pos.x, pos.y, price);
+        window.itensChaoManager?.itens?.push(item);
+      }
+      this.recalcularAmount();
+      // lojista
+      const centro = spots[qtd] || { x: Math.floor((x0 + x1) / 2), y: Math.floor((y0 + y1) / 2) };
+      this._spawnLojista(centro.x, centro.y);
+      log(` <b style="color:#ffd700">Uma loja Kecleon</b> apareceu neste andar!`);
+      return true;
+    }
+
+    _poolItensLoja() {
+      const comuns = ['berry_oran','berry_sitrus','berry_leppa','food_apple','food_apple_big','seed_reviver','seed_blast','seed_sleep','orb_escape','wand_pounce','wand_slow','herb_mental'];
+      return comuns.filter(id => precoItem(id) > 0 && window.ITENS_PMDO?.[id]);
+    }
+
+    async _spawnLojista(x, y) {
+      try {
+        const xml = await window.animDataLoader?.carregar('Kecleon');
+        const sk = new InimigoSelvagem(x, y, 'Kecleon', window.andarAtual || 1, xml || null);
+        sk._shopkeeper = true;
+        sk.ehInimigo = false;
+        sk.ehAliado = false;
+        sk.team = 'shop';
+        sk.taticaId = 'shopkeeper';
+        if (window.AITactic && typeof window.AITactic.obter === 'function') sk.tatica = window.AITactic.obter('shopkeeper');
+        // adiciona como NPC neutro: listaAliados? não; manter em listaInimigos seria hostil. Usar listaAliados sem ser aliado de combate é arriscado.
+        // Abordagem mínima: colocar em listaInimigos mas com ehInimigo false e IA que não ataca até thief; ajustamos combate/AI para respeitar.
+        window.listaInimigos.push(sk);
+        this.shopkeeperUid = sk.uid || null;
+      } catch (_) {}
+    }
+
+    _embaralhar(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+  }
+
+  window.ShopSystem = ShopSystem;
+  window.shopSystem = new ShopSystem();
+})();

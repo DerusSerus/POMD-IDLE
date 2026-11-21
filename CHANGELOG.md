@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-21) - Parametros de skills Fase 5 parcial (battle events/BEFORE_HITS) (commit 523a64b)
+- `src/combat/battleEventHandlers.js`: adicionados handlers canonicos/fallback seguros (PMDC/RogueEssence) para eventos faltantes de maior impacto: `StatusNeededEvent`, `WeatherRequiredEvent`, `DistanceOnlyEvent`, `FlipCategoryEvent`, `HiddenPowerEvent`, `ItemPowerEvent`, `StatusPowerEvent`, `MajorStatusPowerEvent`, `HPBasePowerEvent`, `WeightBasePowerEvent`, `BrineEvent`, `AcrobaticEvent`, `RevengeEvent`, `TipPowerEvent`, `DistanceDropEvent`, `AllyBasePowerEvent`, `SpeedPowerEvent`, `WeightCrushBasePowerEvent`. Eventos complexos/raros sem suporte completo recebem fallback seguro rastreavel (`noop`, `fallback_seguro_pendente`) para reduzir `semHandlerPorTipo` sem quebrar combate.
+- `src/combat/SkillLogic.js`: dispatch de `BEFORE_HITS` em `calcularDanoDeStrike`, permitindo que handlers ajustem `basePower`/cancelamento de acerto por contexto; guardas `basePowerInline`/`hpBasePowerInline` evitam dupla aplicacao com modificadores ja tratados inline.
+- Limitacoes: `SkillLogic` ainda nao despacha `ON_HITS`/`AFTER_ACTIONS`/`ELEMENT_EFFECTS` em todos os pontos; varios handlers de base power so afetam dano real quando o fluxo consumir `ctx.basePower`/fase correspondente. Faltam handlers completos para parte dos 69 eventos ausentes identificados no inventario (ex.: PP/Stat/PrevHit base power, Repeat/Strike, Switcher/Warp, SwapStats, Ability/Item events complexos). Validacao: `node --check src/combat/battleEventHandlers.js src/combat/SkillLogic.js`.
+
+
 ﻿### Adicionado (2026-11-20) - Táticas/planos de IA canônicos faltantes (PMDO 0.8.12/PMDC, aproximações fiéis)
 - `src/entities/pokemonai.js`: adicionadas/compostas táticas e planos canônicos faltantes com integração ao motor existente (`AITactic`/`processarTurno`, `AIChoiceEngine`, `AttackFoesPlan`/Explore/Follow): `wander_smart`, `slow_wander`, `patrol`, `slow_patrol`, `fleeing`, `fleeing_legendary`, `super_flee_stairs`, `lurker`, `stalker`, `loot_guard`, `mission_target`, `lead_boss`, `boss` (separada de `staged_boss`), `shuckle`, `tit_for_tat`, `shopkeeper`, `moon_dance`. Novos planos: `WaitPeriodPlan` (`turnos.numeroRodada % Turns == 0`), `StayInRangePlan` (âncora `_iaHomeGrid`, MAX_RANGE 4), `AvoidFoesCornerPlan`/`AvoidAlliesPlan`, `PreBuffPlan`/`LeadSkillPlan` (aproximações por `last_used_move_slot`/slot utilizável), `StalkerPlan` (suspeita por `last_targeted_by`/dano; DarkRange), `FleeStairsPlan` (`window.escadaGrid`/`dungeon.mapaAtual.escada`, HP*Factor<MaxHP), `WaitUntilMapStatusPlan` (aproximação: só bloqueia se `mapStatus`/flag existir; sem suporte real de `thief` não trava), `CultDancePlan` (aproximação: orbita item `evo_moon_stone` se existir no chão; sem item/infra cai para planos seguintes).
 - `src/entities/pokemonai.js`: `WaitUntilAttackedPlan` agora distingue `last_targeted_by` (`foiAlvejado`) de `was_hurt_last_turn` (`_foiFeridoUltimoTurno`) para `tit_for_tat`.
@@ -25,6 +31,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/turns/turnos.js`: rotação de dano por turno no fim da rodada (`_foiFeridoUltimoTurno = _foiFeridoNesteTurno; _foiFeridoNesteTurno = false`), preservando `foiAlvejado` como `last_targeted_by` sticky.
 - `jogo.html`: cache-bust atualizado para `turnos.js`, `entidades.js` e `pokemonai.js`.
 - Limitações/aproximações: `shopkeeper` sem economia/loja real; `mission_target`/`loot_guard` sem missão/resgate completo; `CultDancePlan` depende de item-âncora; `WaitUntilMapStatusPlan` depende de suporte de `mapStatus`/flag (`thief` não implementado); `PreBuffPlan`/`LeadSkillPlan` são aproximações conservadoras (sem classe C# local no third_party); mobilidade restrita secundária de `mission_target/super_flee_stairs` não modelada totalmente.
+
+### Adicionado (2026-11-21) - Loja can?nica m?nima vi?vel (PMDO/PMDC, aproxima??o)
+- `src/world/shopSystem.js` (novo): sistema m?nimo de loja inspirado em `ShopStep.cs`, `shop_security.json`/`shopping.json`/`thief.json`, `InitShopPriceEvent`/`EndShopEvent` e scripts `ThiefCheck`/`ShopCheckout`/`SetShopkeeperHostile`. Mant?m ?rea de loja, itens com pre?o, carrinho (`amount/cart`), compra ao coletar, detec??o de sa?da sem pagar, estado `thief`, hostiliza??o do lojista Kecleon e spawn de guardas Kecleon.
+- `src/data/precosItensPmdo.js` (novo, gerado): tabela de pre?os can?nicos `Price>0` extra?da de `third_party/PMDOSetup/PMDO/Data/Item/*.json` (2438 itens).
+- `src/world/dungeon.js`: overlay visual simples da ?rea da loja sobre o piso (`_desenharLoja`), aproximando `area_shop` enquanto n?o h? EffectTile engine completa.
+- `src/world/itensChao.js`: coleta em tile de loja verifica ouro/pre?o, cobra compra, abre contexto `item_loja` quando aplic?vel e preserva rollback em falha.
+- `src/entities/entidades.js`: l?der notifica `shopSystem.onLiderMove` ap?s pickup/movimento para integrar entrada/sa?da da ?rea de loja.
+- `src/turns/turnos.js`: tick de fim de rodada chama `shopSystem.tickFimRodada` para spawn peri?dico de guardas durante `thief`.
+- `src/entities/pokemonai.js`: lojista Kecleon n?o ? tratado como inimigo antes de `thief` (aproxima??o para NPC de loja no motor atual).
+- `src/ui/menuGround.js`: novo contexto `item_loja` com op??o de compra e exibi??o de pre?o.
+- `src/ui/hud.js`: HUD mostra carrinho da loja quando ativo.
+- `src/world/mapStatus.js`: aceita estados simples `shop_security`/`shopping`/`thief` para integra??o com IA/UI m?nima.
+- `jogo.html`: wiring/cache-bust dos novos scripts e gera??o da loja ap?s spawn de itens/armadilhas ao iniciar/descer andar.
+- **Limita??es/aproxima??es**: sem EffectTile `area_shop` real no motor de tiles; sem `ShopStep` completo/temas de cat?logo PMDO; checkout autom?tico simplificado (compra imediata ao coletar; sa?da sem pagar marca `thief`); venda limitada/indireta; sem di?logo completo de lojista/menus de compra-venda can?nicos; guardas usam spawn simplificado de Kecleon; sem persist?ncia completa de `ShopSecurityState/MapIndexState`; valida??o manual no navegador pendente (`Ctrl+F5`).
 
 ### Corrigido (2026-11-20) - HP do líder dessincronizado em cura/dreno (Leech Seed)
 - Corrigida dessincronia entre `window.heroiHP` (HUD/global) e `hpAtual`/`hp` do líder que podia fazer curas e drenagens (ex.: Leech Seed curando o usuário) recalcularem o HP a partir de um valor stale/incorreto, resultando em queda abrupta de vida em situações intermitentes (inclusive após reviver/restaurar estado).

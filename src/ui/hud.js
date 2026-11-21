@@ -228,8 +228,8 @@ class HUDManager {
  const distancia = Math.hypot(inimigo.gridX - atorLider.gridX, inimigo.gridY - atorLider.gridY);
  if (distancia > ALCANCE_VISAO_MIRA) continue;
 
- // Vida do ator: nossas entidades usam hpAtual + obterVidaMaxima() (API canônica).
- // Em inimigos/leader não existe 'hp'/'hpMaximo' legados  a barra ficava quebrada (NaN).
+ // Vida do ator: nossas entidades usam hpAtual + obterVidaMaxima() (API canï¿½nica).
+ // Em inimigos/leader nï¿½o existe 'hp'/'hpMaximo' legados  a barra ficava quebrada (NaN).
  const hpAtual = Math.max(0, Number(
  typeof inimigo.hpAtual === 'number'
  ? inimigo.hpAtual
@@ -298,7 +298,8 @@ class HUDManager {
  const def = window.MAP_STATUS_DEF ? window.MAP_STATUS_DEF[window.mapStatus.id] : null;
  textoClima = `${def ? def.icone : ''} ${def ? def.nomePt.toUpperCase() : window.mapStatus.id.toUpperCase()} (${window.mapStatus.turns})`;
  }
- let stringStatus = `MOEDAS OURO: ${moedasOuro}`;
+ let carrinho = (window.shopSystem && window.shopSystem.ativa && !window.shopSystem.thief) ? window.shopSystem.getCartPrice() : 0;
+  let stringStatus = carrinho > 0 ? `OURO: ${moedasOuro}  CARRINHO: ${carrinho}` : `MOEDAS OURO: ${moedasOuro}`;
  ctx.font = "bold 9px 'Press Start 2P', monospace";
  ctx.textBaseline = "middle";
  ctx.textAlign = "left";

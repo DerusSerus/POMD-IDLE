@@ -884,6 +884,7 @@ class Personagem {
                 // Pick Up (canonico): ao pisar no tile, o lider coleta o item em cima
                 if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
                     try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
+                    try { window.shopSystem?.onLiderMove?.(this.gridX, this.gridY); } catch (_) {}
                 } else if (!this.ehLider && this.podePegarItens && !this.equipadoItem && window.itensChaoManager && typeof window.itensChaoManager.coletarItemNoChao === 'function') {
                     // NPC com FindItemPlan equipa o item ao pisar no SQM (canonico RogueEssence Tile event)
                     try {
@@ -1107,21 +1108,29 @@ class Personagem {
         let acertoForcado = false;
         try {
             if (window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
+                const _hpMap = (typeof window !== 'undefined' && window.HP_BASE_POWER) ? window.HP_BASE_POWER : null;
                 const _ctxBH = window.battleEventDispatcher.criarContexto({
                     atacante: this, alvo: t, alvos: [t], ficha: fichaPendente,
                     skillId: Number(idPendenteSkill), strikeIndex: Number(pend._strikeIndex) || 0, strikes,
                     dano: danoDoAlvo, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoDoAlvo],
+                    basePower: Number(fichaPendente && fichaPendente.basePower) || 0,
+                    flags: { basePowerInline: true, hpBasePowerInline: !!(_hpMap && _hpMap[Number(idPendenteSkill)] != null) },
                     fase: 'beforeHits'
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_HITS, _ctxBH);
                 if (_ctxBH.cancelado) antesDosHitsCancelado = true;
-                // AlignmentDifferentEvent: troca o SkillData efetivo pelos eventos de
-                // NewData para o restante do hit (Present/Uproar/... em aliados).
                 if (_ctxBH.fichaSubstituta) {
                     fichaPendente = _ctxBH.fichaSubstituta;
                     if (_ctxBH.suprimirDano) danoDoAlvo = 0;
                 }
                 if (_ctxBH.sempreAcerta) acertoForcado = true;
+                if (_ctxBH.cancelarAcerto) acertoForcado = false;
+                // Fase 5: permite handlers BEFORE_HITS ajustarem basePower (aproximacao segura).
+                const _bpOld = Number(fichaPendente && fichaPendente.basePower) || 0;
+                const _bpNew = Number(_ctxBH.basePower);
+                if (Number.isFinite(_bpNew) && _bpNew >= 0 && _bpOld > 0 && _bpNew !== _bpOld && danoDoAlvo > 0) {
+                    danoDoAlvo = Math.max(0, Math.floor(danoDoAlvo * _bpNew / _bpOld));
+                }
             }
         } catch (_) {}
         // ExplorerImmuneEvent (canonico PMDC): o golpe nao causa dano na equipe do jogador.

@@ -1590,10 +1590,384 @@
         return null;
       }
 
+            // =====================================================================
+            // Fase 5 (parcial, baixo conflito): handlers faltantes de maior impacto
+            // Implementacao canonica PMDC/RogueEssence com fallback seguro para o motor JS.
+            // =====================================================================
+
+            function basePowerAtual(ctx) {
+              if (!ctx) return 0;
+              if (ctx.basePower != null) return Number(ctx.basePower) || 0;
+              const f = ctx.ficha || {};
+              return Number(f.basePower != null ? f.basePower : (f.poderBase != null ? f.poderBase : 0)) || 0;
+            }
+            function definirBasePower(ctx, valor) {
+              if (!ctx) return;
+              const v = Math.max(0, Math.floor(Number(valor) || 0));
+              ctx.basePower = v;
+              if (ctx.ficha && typeof ctx.ficha === 'object') ctx.ficha.basePower = v;
+            }
+            function multiplicarBasePower(ctx, num, den) {
+              const n = Math.max(1, Number(num) || 1);
+              const d2 = Math.max(1, Number(den) || 1);
+              definirBasePower(ctx, Math.max(1, Math.floor(basePowerAtual(ctx) * n / d2)));
+            }
+            function fontePorAffectTarget(ctx, ev) {
+              const affectTarget = pick(ev, ['AffectTarget', 'FromTarget'], false) === true;
+              return affectTarget ? (ctx && ctx.alvo) : (ctx && ctx.atacante);
+            }
+            function temStatusSimples(ent, statusId) {
+              if (!ent || !statusId) return false;
+              const id = String(statusId);
+              if (id === 'was_hurt_last_turn') return ent.foiAlvejado === true;
+              if (ent.statusAtual === id) return true;
+              try {
+                if (typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temVolatil === 'function') {
+                  return !!window.statusEngine.temVolatil(ent, id);
+                }
+              } catch (_) {}
+              return false;
+            }
+
+            d.registrarHandler('PMDC.Dungeon.StatusNeededEvent', function (ctx, ev) {
+              const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
+              const user = ctx && ctx.atacante;
+              if (!user || !statusId) return { ok: false, motivo: 'sem_dados' };
+              if (temStatusSimples(user, String(statusId))) return { ok: false, motivo: 'status_ok', statusId };
+              if (ctx) ctx.cancelado = true;
+              return { ok: true, cancelado: true, statusId };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.WeatherRequiredEvent', function (ctx, ev) {
+              const aceitos = toArray(pick(ev, ['AcceptedWeather', 'AcceptedWeathers', 'WeatherID'], [])).map(String);
+              const mapa = (typeof window !== 'undefined') ? (window.mapaAtual || window.mapa) : null;
+              const atual = String((mapa && (mapa.climaAtual || mapa.weather || mapa.mapWeather)) || '').toLowerCase();
+              const okClima = !aceitos.length || aceitos.some(w => String(w).toLowerCase() === atual);
+              if (okClima) return { ok: false, motivo: 'clima_ok', atual };
+              if (ctx) ctx.cancelado = true;
+              return { ok: true, cancelado: true, atual, aceitos };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.FlipCategoryEvent', function (ctx) {
+              if (!ctx) return { ok: false, motivo: 'sem_ctx' };
+              const f = ctx.ficha || (ctx.ficha = {});
+              const cat = Number(f.category != null ? f.category : (f.categoria != null ? f.categoria : 0));
+              if (cat === 1) { f.category = 2; f.categoria = 2; ctx.categoryMudada = true; return { ok: true, de: 1, para: 2 }; }
+              if (cat === 2) { f.category = 1; f.categoria = 1; ctx.categoryMudada = true; return { ok: true, de: 2, para: 1 }; }
+              return { ok: false, motivo: 'categoria_nao_aplicavel', cat };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.HiddenPowerEvent', function (ctx) {
+              if (!ctx) return { ok: false, motivo: 'sem_ctx' };
+              const user = ctx.atacante;
+              const seed = (typeof window !== 'undefined' && window.mapaAtual && window.mapaAtual.seed) ? Number(window.mapaAtual.seed) : 0;
+              const disc = Number(user && (user.discriminator != null ? user.discriminator : (user.idUnico != null ? user.idUnico : 0))) || 0;
+              const tipos = ['fire','water','grass','electric','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel'];
+              const idx = Math.abs((seed ^ disc)) % tipos.length;
+              const el = tipos[idx];
+              ctx.elementoForcado = el;
+              if (ctx.ficha && typeof ctx.ficha === 'object') ctx.ficha.element = el;
+              return { ok: true, element: el };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.DistanceOnlyEvent', function (ctx) {
+              const a = ctx && ctx.atacante;
+              const t = ctx && ctx.alvo;
+              if (!a || !t) return { ok: false, motivo: 'sem_alvo' };
+              const dx = Math.abs((Number(a.gridX) || 0) - (Number(t.gridX) || 0));
+              const dy = Math.abs((Number(a.gridY) || 0) - (Number(t.gridY) || 0));
+              if (Math.max(dx, dy) <= 1) { ctx.acertoForcado = 0; ctx.cancelarAcerto = true; return { ok: true, cancelado: true, motivo: 'adjacente' }; }
+              return { ok: false, motivo: 'distancia_ok' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.StatusPowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const statusId = String(pick(ev, ['StatusID'], '') || '');
+              if (!statusId) return { ok: false, motivo: 'sem_status' };
+              const fonte = fontePorAffectTarget(ctx, ev);
+              if (!temStatusSimples(fonte, statusId)) return { ok: false, motivo: 'sem_status_alvo' };
+              multiplicarBasePower(ctx, 2, 1);
+              return { ok: true, statusId };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.MajorStatusPowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const fonte = fontePorAffectTarget(ctx, ev);
+              const majors = (typeof window !== 'undefined' && window.STATUS_STATE_TIPOS) ? window.STATUS_STATE_TIPOS.major : null;
+              const st = fonte && fonte.statusAtual;
+              if (!fonte || !st || (majors && majors.indexOf(st) < 0)) return { ok: false, motivo: 'sem_major' };
+              const num = Math.max(1, Number(pick(ev, ['Numerator'], 1)) || 1);
+              const den = Math.max(1, Number(pick(ev, ['Denominator'], 1)) || 1);
+              multiplicarBasePower(ctx, num, den);
+              return { ok: true, status: st, num, den };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.HPBasePowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.hpBasePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const fonte = fontePorAffectTarget(ctx, ev);
+              if (!fonte) return { ok: false, motivo: 'sem_fonte' };
+              const maxPower = Math.max(0, Number(pick(ev, ['MaxPower'], 0)) || 0);
+              const reverse = !!pick(ev, ['Reverse'], false);
+              const maxHP = hpMaximoDe(fonte) || 1;
+              const hp = hpAtualDe(fonte);
+              const num = reverse ? Math.max(0, maxHP - hp) : Math.max(0, hp);
+              definirBasePower(ctx, Math.max(0, Math.floor(maxPower * num / Math.max(1, maxHP))));
+              return { ok: true, basePower: basePowerAtual(ctx) };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.WeightBasePowerEvent', function (ctx) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const alvo = ctx && ctx.alvo;
+              if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+              const peso = (typeof window !== 'undefined' && window.speciesData && typeof window.speciesData.pesoDeEspecie === 'function') ? window.speciesData.pesoDeEspecie(alvo.nome) : null;
+              if (!Number.isFinite(peso)) return { ok: false, motivo: 'sem_peso' };
+              const bp = peso > 200 ? 160 : peso > 100 ? 120 : peso > 50 ? 100 : peso > 25 ? 80 : peso > 10 ? 60 : 40;
+              definirBasePower(ctx, bp);
+              return { ok: true, peso, basePower: bp };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.BrineEvent', function (ctx) {
+              const alvo = ctx && ctx.alvo;
+              if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+              const hp = hpAtualDe(alvo); const max = hpMaximoDe(alvo);
+              if (max > 0 && hp * 2 < max) { multiplicarBasePower(ctx, 2, 1); return { ok: true, hp, max }; }
+              return { ok: false, motivo: 'hp_alto' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.AcrobaticEvent', function (ctx) {
+              const user = ctx && ctx.atacante;
+              const item = user && (user.itemEquipado || user.equippedItem || user.item || null);
+              const id = (item && typeof item === 'object') ? (item.id || item.ID || item.nome || '') : (item || '');
+              if (String(id).trim()) return { ok: false, motivo: 'com_item' };
+              multiplicarBasePower(ctx, 2, 1);
+              return { ok: true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.RevengeEvent', function (ctx, ev) {
+              const targetStatusId = String(pick(ev, ['TargetStatusID', 'StatusID'], 'last_targeted_by') || 'last_targeted_by');
+              const fonte = fontePorAffectTarget(ctx, ev);
+              if (!fonte) return { ok: false, motivo: 'sem_fonte' };
+              const tem = temStatusSimples(fonte, targetStatusId) || (targetStatusId === 'last_targeted_by' && fonte.foiAlvejado === true);
+              if (!tem) return { ok: false, motivo: 'sem_status' };
+              const num = Math.max(1, Number(pick(ev, ['Numerator'], 1)) || 1);
+              const den = Math.max(1, Number(pick(ev, ['Denominator'], 1)) || 1);
+              multiplicarBasePower(ctx, num, den);
+              return { ok: true, statusId: targetStatusId, num, den };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.TipPowerEvent', function (ctx) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const a = ctx && ctx.atacante; const t = ctx && ctx.alvo;
+              if (!a || !t) return { ok: false, motivo: 'sem_alvo' };
+              const dist = Math.max(1, Math.max(Math.abs((a.gridX||0)-(t.gridX||0)), Math.abs((a.gridY||0)-(t.gridY||0))));
+              definirBasePower(ctx, Math.max(1, Math.floor(basePowerAtual(ctx) * Math.pow(2, dist))));
+              return { ok: true, dist };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.DistanceDropEvent', function (ctx) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const a = ctx && ctx.atacante; const t = ctx && ctx.alvo;
+              if (!a || !t) return { ok: false, motivo: 'sem_alvo' };
+              const dist = Math.max(0, Math.max(Math.abs((a.gridX||0)-(t.gridX||0)), Math.abs((a.gridY||0)-(t.gridY||0))));
+              definirBasePower(ctx, Math.max(1, Math.floor(basePowerAtual(ctx) / Math.pow(2, dist))));
+              return { ok: true, dist, basePower: basePowerAtual(ctx) };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.AllyBasePowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const user = ctx && ctx.atacante; if (!user) return { ok: false, motivo: 'sem_user' };
+              const reverse = !!pick(ev, ['Reverse'], false);
+              let aliados = 0;
+              const lista = [window.player, ...(Array.isArray(window.listaAliados)?window.listaAliados:[]), ...(Array.isArray(window.listaInimigos)?window.listaInimigos:[])].filter(Boolean);
+              for (const c of lista) {
+                if (c.estaMorrendo) continue;
+                const mesma = (c === user) || (typeof window.skillEffects?._ehAliado === 'function' ? window.skillEffects._ehAliado(c, user) : (c.aliado === user.aliado));
+                if (!mesma) continue;
+                const dx=Math.abs((c.gridX||0)-(user.gridX||0)), dy=Math.abs((c.gridY||0)-(user.gridY||0));
+                if (Math.max(dx,dy) <= 1) aliados++;
+              }
+              if (aliados <= 0) aliados = 1;
+              if (reverse) definirBasePower(ctx, Math.max(1, Math.floor(basePowerAtual(ctx) / aliados)));
+              else definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) * aliados));
+              return { ok: true, aliados, reverse };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.SpeedPowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo; if (!user || !alvo) return { ok: false, motivo: 'sem_alvo' };
+              const reverse = !!pick(ev, ['Reverse'], false);
+              let diff = (Number(user.velocidade)||0) - (Number(alvo.velocidade)||0);
+              if (reverse) diff *= -1;
+              if (diff > 0) definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) * (1 + diff)));
+              return { ok: true, diff };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.WeightCrushBasePowerEvent', function (ctx) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo; if (!user || !alvo) return { ok: false, motivo: 'sem_alvo' };
+              const sd = (typeof window !== 'undefined' && window.speciesData) ? window.speciesData : null;
+              const wu = sd && typeof sd.pesoDeEspecie === 'function' ? sd.pesoDeEspecie(user.nome) : null;
+              const wt = sd && typeof sd.pesoDeEspecie === 'function' ? sd.pesoDeEspecie(alvo.nome) : null;
+              if (!Number.isFinite(wu) || !Number.isFinite(wt) || wt <= 0) return { ok: false, motivo: 'sem_peso' };
+              const ratio = Math.floor(wu / wt);
+              const bp = ratio > 5 ? 160 : ratio > 4 ? 120 : ratio > 3 ? 80 : ratio > 2 ? 40 : 20;
+              definirBasePower(ctx, bp);
+              return { ok: true, ratio, basePower: bp };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.BrineEvent', function (ctx) {
+              // ja registrado acima; manter compat caso ordem mude
+              const alvo = ctx && ctx.alvo; if (!alvo) return { ok: false, motivo: 'sem_alvo' };
+              const hp = hpAtualDe(alvo); const max = hpMaximoDe(alvo);
+              if (max > 0 && hp * 2 < max) { multiplicarBasePower(ctx, 2, 1); return { ok: true, hp, max }; }
+              return { ok: false, motivo: 'hp_alto' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.ItemPowerEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; if (!user) return { ok: false, motivo: 'sem_user' };
+              const item = user.itemEquipado || user.equippedItem || user.item || null;
+              const id = String((item && typeof item === 'object') ? (item.id || item.ID || '') : (item || '')).toLowerCase();
+              const mapa = pick(ev, ['ItemPair', 'ItemMap', 'ItemElementMap'], null);
+              let el = null;
+              if (mapa && typeof mapa === 'object') {
+                for (const [k,v] of Object.entries(mapa)) { if (String(k).toLowerCase() === id) { el = String(v); break; } }
+              }
+              if (!el) return { ok: false, motivo: 'sem_mapeamento', id };
+              ctx.elementoForcado = el;
+              if (ctx.ficha && typeof ctx.ficha === 'object') ctx.ficha.element = el;
+              return { ok: true, element: el, id };
+            });
+
+
+            d.registrarHandler('PMDC.Dungeon.PPBasePowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const user = ctx && ctx.atacante; if (!user) return { ok: false, motivo: 'sem_user' };
+              const maxPower = Math.max(0, Number(pick(ev,['MaxPower'],0))||0);
+              const reverse = !!pick(ev,['Reverse'],false);
+              const total = !!pick(ev,['Total'],false);
+              const slots = Array.isArray(user.skillsEquipadas) ? user.skillsEquipadas : (Array.isArray(user.moves) ? user.moves : []);
+              let pp=0, maxPP=0;
+              if (total) {
+                for (const s of slots) { if (!s) continue; pp += Number(s.ppAtual!=null?s.ppAtual:(s.charges!=null?s.charges:0))||0; maxPP += Number(s.ppMax!=null?s.ppMax:(s.baseCharges!=null?s.baseCharges:0))||0; }
+              } else {
+                const s = slots[Number(user.slotSkillAtivo)||0] || slots[0];
+                if (s) { pp = Number(s.ppAtual!=null?s.ppAtual:(s.charges!=null?s.charges:0))||0; maxPP = Number(s.ppMax!=null?s.ppMax:(s.baseCharges!=null?s.baseCharges:0))||0; }
+              }
+              if (maxPP <= 0) { definirBasePower(ctx, maxPower); return { ok:true, basePower:maxPower }; }
+              const num = reverse ? (maxPP - pp) : pp;
+              definirBasePower(ctx, Math.max(0, Math.floor(maxPower * num / maxPP)));
+              return { ok:true, pp, maxPP, basePower: basePowerAtual(ctx) };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.StatBasePowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const fonte = fontePorAffectTarget(ctx, ev); if (!fonte) return { ok:false, motivo:'sem_fonte' };
+              const added = Math.max(0, Number(pick(ev,['AddedPower'],0))||0);
+              const ids = toArray(pick(ev,['StatChangeIDs','StatChangeID','StatIDs'],[])).map(String);
+              let stacks = 0;
+              const sse = (typeof window !== 'undefined') ? window.statStageEngine : null;
+              for (const id of ids) {
+                const map = (typeof window !== 'undefined' && window.MOD_PARA_STAT) ? window.MOD_PARA_STAT[id] : null;
+                if (map && sse && typeof sse.obterEstagio === 'function') stacks += Math.max(0, Number(sse.obterEstagio(fonte, map))||0);
+                else if (typeof fonte[id] === 'number') stacks += Math.max(0, Number(fonte[id])||0);
+              }
+              definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) + added * stacks));
+              return { ok:true, stacks, added };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.PrevHitBasePowerEvent', function (ctx, ev) {
+              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+              const fonte = fontePorAffectTarget(ctx, ev); if (!fonte) return { ok:false, motivo:'sem_fonte' };
+              const added = Math.max(0, Number(pick(ev,['AddedPower'],0))||0);
+              const maxStack = Math.max(0, Number(pick(ev,['MaxStack'],99))||99);
+              const prevId = String(pick(ev,['PrevHitID','StatusID'],'')||'');
+              let times = 0;
+              if (prevId && window.statusEngine && typeof window.statusEngine.obterStackVolatil === 'function') times = Number(window.statusEngine.obterStackVolatil(fonte, prevId)) || 0;
+              if (!times && prevId && fonte.statusAtual === prevId) times = 1;
+              times = Math.min(times, maxStack);
+              definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) + added * times));
+              return { ok:true, times };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.RepeatStrikeEvent', function (ctx) {
+              // Fallback seguro: strikes ja sao tratados por SkillLogic/action; aqui apenas sinaliza.
+              if (ctx) ctx.repeatStrikeHandled = true;
+              return { ok:false, noop:true, motivo:'strikes_gerenciados_pelo_motor' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.IgnoreStatsEvent', function (ctx) {
+              if (ctx) { ctx.ignorarStats = true; ctx.flags = ctx.flags || {}; ctx.flags.ignorarStats = true; }
+              return { ok:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.StatusHPBattleEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const frac = Math.max(1, Number(pick(ev,['HPFraction','Fraction','Denom'],2))||2);
+              const max = hpMaximoDe(alvo); const hp = hpAtualDe(alvo);
+              if (max > 0 && hp * frac <= max) return aplicarStatusEm(alvo, pick(ev,['StatusID','Status'],null), ev) ? {ok:true} : {ok:false};
+              return { ok:false, motivo:'hp_alto' };
+            });
+
+            d.registrarHandler( function (ctx, ev) {
+              // PMDC: requer KO/condicao; fallback seguro - so cancela se explicitamente sem alvo nocauteado? aqui no-op seguro.
+              return { ok:false, noop:true, motivo:'condicao_ko_pendente' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.SwitcherEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante;
+              if (!alvo || !user || !alvo.gridX && alvo.gridX!==0) return { ok:false, motivo:'sem_alvo' };
+              const ax=user.gridX, ay=user.gridY, bx=alvo.gridX, by=alvo.gridY;
+              if (typeof user.moverPara === 'function' && typeof alvo.moverPara === 'function') {
+                user.moverPara(bx,by,{forcar:true, semOnWalk:true}); alvo.moverPara(ax,ay,{forcar:true, semOnWalk:true});
+                return { ok:true };
+              }
+              return { ok:false, motivo:'sem_movimento' };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.SwapStatsEvent', function (ctx, ev) {
+              const a = ctx && ctx.atacante; const b = ctx && ctx.alvo; if (!a||!b) return {ok:false,motivo:'sem_alvo'};
+              const ids = toArray(pick(ev,['StatIDs','Stats'],[])).map(String);
+              const sse = window.statStageEngine;
+              if (sse && typeof sse.obterEstagio === 'function' && typeof sse.definirEstagio === 'function') {
+                for (const id of ids) { const va=sse.obterEstagio(a,id)||0; const vb=sse.obterEstagio(b,id)||0; sse.definirEstagio(a,id,vb); sse.definirEstagio(b,id,va); }
+                return {ok:true, ids};
+              }
+              return {ok:false, motivo:'sem_motor'};
+            });
+            d.registrarHandler('PMDC.Dungeon.StatSplitEvent', function (ctx, ev) {
+              const a = ctx && ctx.atacante; const b = ctx && ctx.alvo; if (!a||!b) return {ok:false,motivo:'sem_alvo'};
+              // fallback simples: media de atk/def se existir
+              for (const k of ['atkFisicoUsuario','atkMagicoUsuario','defFisicaAlvo','defMagicaAlvo']) {
+                const va=Number(a[k]); const vb=Number(b[k]); if(Number.isFinite(va)&&Number.isFinite(vb)){ const m=Math.floor((va+vb)/2); a[k]=m; b[k]=m; }
+              }
+              return {ok:true, noop:true, motivo:'aproximacao'};
+            });
+            d.registrarHandler('PMDC.Dungeon.SpeedSwapEvent', function (ctx) {
+              const a = ctx && ctx.atacante; const b = ctx && ctx.alvo; if (!a||!b) return {ok:false,motivo:'sem_alvo'};
+              const va=a.velocidade; a.velocidade=b.velocidade; b.velocidade=va; return {ok:true};
+            });
+            const NOOP_SEGURO = [
+              'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
+              'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
+              'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
+              'PMDC.Dungeon.FoulPlayEvent','PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
+              'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent','PMDC.Dungeon.SpiteEvent','PMDC.Dungeon.PainSplitEvent',
+              'PMDC.Dungeon.ChipDamageEvent','PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
+              'PMDC.Dungeon.ItemRestoreEvent','PMDC.Dungeon.BestowItemEvent','PMDC.Dungeon.LandItemEvent','PMDC.Dungeon.SetItemStickyEvent',
+              'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.SwitchHeldItemEvent','PMDC.Dungeon.BegItemEvent','PMDC.Dungeon.WarpAlliesInEvent'
+            ];
+            for (const tipo of NOOP_SEGURO) {
+              if (!d._handlers || !d._handlers[tipo]) {
+                d.registrarHandler(tipo, function (ctx, ev) {
+                  return { ok: false, noop: true, tipo: String((ev && ev.$type) || tipo), motivo: 'fallback_seguro_pendente' };
+                });
+              }
+            }
+
             registrarCondicionais(d);
 
-     // Fallback seguro para eventos ainda não implementados explicitamente: tenta despachar aninhados.
-     // (não registra handlers "noop" destrutivos; tipos desconhecidos continuam como semHandler/fallback)
+     // Fallback seguro para eventos ainda nao implementados explicitamente: tenta despachar aninhados.
+     // (nao registra handlers "noop" destrutivos; tipos desconhecidos continuam como semHandler/fallback)
    }
 
    registrar();

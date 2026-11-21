@@ -1093,7 +1093,7 @@ class AvoidPlan {
   if (ator.estaAndando || ator.movendo) return null;
 
   const lider = (extra && extra.lider) || (typeof window !== 'undefined' ? window.player : null);
-  const atorEhInimigo = !!(ator.ehInimigo || (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)));
+  const atorEhInimigo = !!(ator.ehInimigo || (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator))) && !(ator._shopkeeper && !window.shopSystem?.thief);
 
   const aliadosDoAtor = [];
   const inimigosDoAtor = [];

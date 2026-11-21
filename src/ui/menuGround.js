@@ -151,20 +151,30 @@ class MenuGround extends window.MenuBolsa {
                 { rotulo: 'Lançar', acao: 'lancar' },
                 { rotulo: 'Largar', acao: 'largar' }
             ];
+                } else if (contexto === 'item_loja') {
+            const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
+            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const preco = Math.max(0, Number(item?.price || item?.shopPrice) || 0);
+            this._tileInfo = {
+                titulo: 'Loja',
+                item: nome,
+                descricao: preco > 0 ? `Item ? venda por ${preco} ouro. Pague antes de sair da loja.` : 'Item da loja.'
+            };
+            this.opcoes = [
+                { rotulo: `Comprar (${preco})`, acao: 'pegar', destaque: true, desativado: preco <= 0 },
+                { rotulo: 'Sair', acao: 'sair' }
+            ];
         } else if (contexto === 'item_cheio') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
             const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
-            const idItem = item && item.id ? String(item.id) : '';
-            const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.ehComestivel === 'function' && window.itensChaoManager.ehComestivel(idItem));
             this._tileInfo = {
                 titulo: 'Bolsa Cheia',
                 item: nome,
-                descricao: 'A bolsa está cheia - escolha o que fazer com o item no chão.'
+                descricao: 'A bolsa est? cheia - escolha o que fazer com o item no ch?o.'
             };
             this.opcoes = [
-                { rotulo: 'Lançar', acao: 'lancar', destaque: true },
+                { rotulo: 'Lan?ar', acao: 'lancar', destaque: true },
                 { rotulo: 'Substituir', acao: 'substituir' },
-                { rotulo: 'Comer', acao: 'comer', desativado: !comestivel },
                 { rotulo: 'Sair', acao: 'sair' }
             ];
         } else if (contexto === 'substituir') {
@@ -244,6 +254,18 @@ class MenuGround extends window.MenuBolsa {
             window.hud?.enviarMensagemLog(` <b>${nome}</b> foi lançado fora da masmorra${sumiu ? '.' : '!'}`);
             this.fechar();
             return true;
+        }
+
+        if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio' || this.contexto === 'item_loja') && opt.acao === 'pegar') {
+            const item = this._itemDoContexto;
+            let pegou = false;
+            if (window.itensChaoManager && typeof window.itensChaoManager.tentarPegarNoChao === 'function') {
+                try { pegou = !!window.itensChaoManager.tentarPegarNoChao(item); } catch (_) { pegou = false; }
+            } else if (window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function' && item) {
+                try { pegou = !!window.itensChaoManager.tentarColetarNo(item.x, item.y, { naoAbrirMenu: true }); } catch (_) { pegou = false; }
+            }
+            if (pegou) this.fechar();
+            return !!pegou;
         }
 
         if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio') && opt.acao === 'comer') {

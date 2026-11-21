@@ -324,6 +324,7 @@ class SkillLogicEngine {
     }
    }
   }
+
  if (!atacante || !dadosGolpe || !alvo) return 0;
  // CanÃ´nico (PMDC DirectDamageBattleEvent): o dano da fÃ³rmula sÃ³ existe quando
  // a skill tem DamageFormulaEvent. Skills de dano fixo (Sonic Boom/Night Shade/
