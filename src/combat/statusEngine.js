@@ -1153,20 +1153,26 @@ class StatusEngine {
   // Fonte de verdade do HP: hpAtual (Personagem). heroiHP/hp ficam de espelho
   // para o HUD e para o codigo legado, sempre sincronizados.
   const maxHP = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima() : (alvo.hpMaximo || 45);
-  const atual = (typeof alvo._hpAtualDe === "function")
+  let atual = (typeof alvo._hpAtualDe === "function")
     ? Math.max(0, Number(alvo._hpAtualDe(alvo)) || 0)
     : Math.max(0, Number(alvo.hpAtual) || Number(alvo.hp) || 0);
+  // Defesa contra dessincronia do líder (ex.: revive/restauração parcial):
+  // evita curar "a partir de 0" quando o HUD/global ainda tem HP válido.
+  if (typeof window !== "undefined" && alvo === window.player && typeof window.heroiHP === "number" && !alvo.estaMorrendo) {
+    const g = Math.max(0, Number(window.heroiHP) || 0);
+    if (g > atual) atual = g;
+  }
   if (atual >= maxHP) return 0;
   const novo = Math.min(maxHP, atual + efetivo);
   const aplicado = novo - atual;
   if (aplicado <= 0) return 0;
   if (typeof alvo._setHP === "function") {
-    try { alvo._setHP(alvo, novo); } catch (_) { alvo.hpAtual = novo; }
+    try { alvo._setHP(alvo, novo); } catch (_) { alvo.hpAtual = novo; alvo.hp = novo; if (typeof window !== "undefined" && alvo === window.player) window.heroiHP = novo; }
   } else {
     alvo.hpAtual = novo;
+    alvo.hp = novo;
+    if (typeof window !== "undefined" && alvo === window.player) window.heroiHP = novo;
   }
-  alvo.hp = novo;
-  if (typeof window !== "undefined" && alvo === window.player) window.heroiHP = novo;
   if (typeof window !== "undefined") {
     let ancora = null;
     try {

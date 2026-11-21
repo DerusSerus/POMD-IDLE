@@ -73,7 +73,7 @@ class AIRangeCalculator {
             if (!ficha) continue;
             const align = Number(ficha.targetAlignments) || 4;
             if ((align & 4) === 0) continue; // move nao atinge foes
-            if (!AIChoiceEngine.canHitTarget(ator, alvo, ficha)) continue;
+            if (!AIRangeCalculator.canHitTarget(ator, alvo, ficha)) continue;
 
             const range = Math.max(1, Number(ficha.range) || 1);
             const tipo = String(ficha.hitboxType || '');
@@ -234,19 +234,16 @@ class AIChoiceEngine {
         return false;
     }
 
-    // True se o ator possui alguma move ofensiva utilizavel contra o alvo
-    // (dano direto, dano fixo/percentual por efeito ou valor ofensivo > 0).
+    // True se o ator possui alguma move ofensiva utilizavel AGORA contra o alvo.
     static canAttackTarget(ator, alvo) {
         if (!ator || !alvo) return false;
         const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
             .filter(e => e !== null && e !== undefined).map(Number);
-        const dist = AIChoiceEngine.distancia(ator, alvo);
         for (const id of equipadas) {
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
-            const range = Math.max(1, Number(ficha.range) || 1);
-            if (range < dist) continue;
+            if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;
             const cat = AIChoiceEngine._catCode(ficha);
             const bp = Number(ficha.basePower) || 0;
             if (cat !== AIChoiceEngine.CATEGORIA_STATUS && bp > 0) return true;
@@ -256,6 +253,47 @@ class AIChoiceEngine {
             } catch (_) { }
         }
         return false;
+    }
+
+    // Potencial ofensivo: existe move ofensiva usavel (PP/status ok) cujo alcance cobre a distancia atual,
+    // mesmo que exija reposicionamento/alinhamento para acertar neste turno.
+    static hasOffensivePotential(ator, alvo) {
+        if (!ator || !alvo) return false;
+        const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+            .filter(e => e !== null && e !== undefined).map(Number);
+        const dist = AIChoiceEngine.distancia(ator, alvo);
+        for (const id of equipadas) {
+            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
+            const ficha = AIChoiceEngine._ficha(id);
+            if (!ficha) continue;
+            if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
+                if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+            } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0
+                       && (Number(ficha.charges) || 0) > 0) continue;
+            const range = Math.max(1, Number(ficha.range) || 1);
+            if (range < dist) continue;
+            const align = Number(ficha.targetAlignments) || 4;
+            if ((align & 4) === 0) continue;
+            const cat = AIChoiceEngine._catCode(ficha);
+            const bp = Number(ficha.basePower) || 0;
+            if (cat !== AIChoiceEngine.CATEGORIA_STATUS && bp > 0) return true;
+            try {
+                const val = AIChoiceEngine.valorMove(ator, alvo, ficha, { attackRange: 0, statusRange: 0, selfStatusRange: 0 }, true, id);
+                if (val > 0) return true;
+            } catch (_) { }
+        }
+        // ataque basico sempre potencialmente disponivel em alcance curto
+        if (dist <= 1) return true;
+        return false;
+    }
+
+    // True se existe alguma move (incluindo status util) utilizavel agora contra o alvo.
+    static canUseAnyMoveNow(ator, alvo, ranges, abandon) {
+        if (!ator || !alvo) return false;
+        try {
+            const choice = AIChoiceEngine.escolher(4, ator, alvo, ranges || { attackRange: 0, statusRange: 0, selfStatusRange: 0 }, !!abandon);
+            return !!(choice && choice.skillId !== null && choice.skillId !== undefined);
+        } catch (_) { return false; }
     }
 
     static _ficha(id) {
@@ -347,14 +385,20 @@ class AIChoiceEngine {
         if (bp <= 0) return 0;
 
         // B10 (AoE no peso): recusa o golpe se atingir aliado do ator/ou a si mesmo
-        if (typeof window !== 'undefined' && window.attackArea && typeof window.attackArea.obterAlvosAfetados === 'function') {
+        const motorArea = (typeof window !== 'undefined') ? (window.attackArea || window.hitboxEngine) : null;
+        if (motorArea && typeof motorArea.obterAlvosAfetados === 'function') {
             try {
-                const atingidos = window.attackArea.obterAlvosAfetados(ator, alvo, ficha) || [];
+                const atingidos = motorArea.obterAlvosAfetados(ator, alvo, ficha) || [];
                 let afetoAliado = 0;
                 for (const d of atingidos) {
                     if (!d) continue;
                     if (d === ator) afetoAliado++;
-                    else if (d !== alvo && !d.ehLider) afetoAliado++;
+                    else if (d !== alvo) {
+                        // aliado do ator na mesma faccao (evita friendly fire)
+                        const atorEhFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
+                        const dEhFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(d);
+                        if (atorEhFoe === dEhFoe) afetoAliado++;
+                    }
                 }
                 if (afetoAliado > 0) return 0;
             } catch (_) { /* silencioso: usa peso base */ }
@@ -440,6 +484,36 @@ class AIChoiceEngine {
     }
 
     // Escolhe ação de acordo com AttackPattern (DumbAttack/RandomAttack/StatusAttack/SmartAttack)
+    // Verifica se a skill pode atingir o alvo a partir da posicao atual (geometria/hitbox/direcao).
+    static podeAtingirAgora(ator, alvo, ficha, id) {
+        if (!ator || !alvo || !ficha) return false;
+        const range = Math.max(1, Number(ficha.range) || 1);
+        const dist = AIChoiceEngine.distancia(ator, alvo);
+        const align = Number(ficha.targetAlignments) || 4;
+        // Moves que nao miram inimigos (self/aliado): usaveis no lugar; valor/range de status e tratado em valorMove.
+        if ((align & 4) === 0) {
+            return true;
+        }
+        if (dist > range) return false;
+        const motor = (typeof window !== 'undefined') ? (window.hitboxEngine || window.attackArea) : null;
+        if (motor && typeof motor.obterAlvosAfetados === 'function') {
+            try {
+                const atingidos = motor.obterAlvosAfetados(ator, alvo, ficha) || [];
+                if (atingidos.indexOf(alvo) >= 0) return true;
+                return false;
+            } catch (_) { /* fallback abaixo */ }
+        }
+        // Fallback conservador: exige alinhamento em 8 vias para skills direcionais/lineares
+        const tipo = String(ficha.hitboxType || '');
+        const linear = (tipo === 'ProjectileAction' || tipo === 'DashAction' || tipo === 'WaveMotionAction' || tipo === 'ThrowAction' || tipo === 'AttackAction');
+        if (linear) {
+            const dx = Math.abs(alvo.gridX - ator.gridX);
+            const dy = Math.abs(alvo.gridY - ator.gridY);
+            return dx === 0 || dy === 0 || dx === dy;
+        }
+        return dist <= range;
+    }
+
     static escolher(pattern, ator, alvo, ranges, abandon) {
         ranges = ranges || { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
         const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
@@ -455,16 +529,19 @@ class AIChoiceEngine {
                 if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
             } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0
                        && (Number(ficha.charges) || 0) > 0) continue;
-            const range = Math.max(1, Number(ficha.range) || 1);
-            if (AIChoiceEngine.distancia(ator, alvo) > range) continue;
+            if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;
             const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
             if (valor > 0) candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
         }
 
-        // Ataque básico (id 0) sempre disponível com alcance: linha base de fallback
+        // Ataque básico (id 0) sempre disponível com alcance/alinhamento: linha base de fallback
         const dist = AIChoiceEngine.distancia(ator, alvo);
-        if (dist <= 1 || dist <= 2) {
-            const fichaAtk = AIChoiceEngine._ficha(0);
+        const fichaAtk = AIChoiceEngine._ficha(0);
+        if (fichaAtk && AIChoiceEngine.podeAtingirAgora(ator, alvo, fichaAtk, 0)) {
+            const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon, 0);
+            candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
+        } else if (dist <= 1) {
+            // fallback extremo: adjacente mas geometria estranha; permite ataque basico
             const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon, 0);
             candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
         }

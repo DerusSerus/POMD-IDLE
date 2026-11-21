@@ -99,13 +99,12 @@ class TurnManager {
   }
 
   _podeAvancoRapidoGlobal() {
-    // Inspirado no PMDO: fora de perigo imediato/combate vis?vel, o fluxo anda livremente.
-    // "Perto mas n?o t?o perto" ainda permite avan?o r?pido; sem inimigos por perto, acelera totalmente.
+    // Inspirado no PMDO: fora de perigo imediato/combate visível, o fluxo anda livremente.
     const heroi = window.player;
     if (!heroi || heroi.estaMorrendo) return false;
     if (Array.isArray(window.listaInimigos) && window.listaInimigos.some(e => e && !e.estaMorrendo && (e.travadoNoAtaque || e.acaoAtual === "Attack"))) return false;
     const menor = this._menorDistInimigoAoPlayer();
-    return menor > 2; // sem inimigo adjacente/muito pr?ximo
+    return !Number.isFinite(menor) || menor > 2; // sem inimigo adjacente/muito próximo
   }
 
   _semInimigosPorPerto() {
@@ -139,8 +138,9 @@ class TurnManager {
     ator.estaAndando = false;
   }
 
-  mudarEstado(novoEstado, msgDebug) {
+  mudarEstado(novoEstado, msgDebug, opts = {}) {
     this.estadoAtual = novoEstado;
+    if (opts && opts.silent) return;
     const tier = this.turnState?.currentOrder?.turnTier ?? 0;
     const fac = this.turnState?.currentOrder?.faction ?? 0;
     const idx = this.turnState?.currentOrder?.turnIndex ?? 0;
@@ -412,12 +412,40 @@ class TurnManager {
     return null;
   }
 
-  _syncStateWithCurrentActor(ator = this.getCurrentTurnChar()) {
-    if (!ator) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", "Sem ator eleg?vel"); return; }
+  _syncStateWithCurrentActor(ator = this.getCurrentTurnChar(), opts = {}) {
+    const silent = !!(opts && opts.silent);
+    if (!ator) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", "Sem ator eleg?vel", { silent }); return; }
     const faction = this.getFactionOfActor(ator);
-    if (faction === TurnManager.Faction.PLAYER) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", `${ator.nome || "Player"} pronto`); }
-    else if (faction === TurnManager.Faction.FRIEND) this.mudarEstado("EXECUTANDO_ALIADOS", `${ator.nome || "Aliado"} agindo`);
-    else this.mudarEstado("EXECUTANDO_INIMIGOS", `${ator.nome || "Inimigo"} agindo`);
+    if (faction === TurnManager.Faction.PLAYER) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", `${ator.nome || "Player"} pronto`, { silent }); }
+    else if (faction === TurnManager.Faction.FRIEND) this.mudarEstado("EXECUTANDO_ALIADOS", `${ator.nome || "Aliado"} agindo`, { silent });
+    else this.mudarEstado("EXECUTANDO_INIMIGOS", `${ator.nome || "Inimigo"} agindo`, { silent });
+  }
+
+  _contextoFastBatchNpc() {
+    // Canônico (PMDO): fora de perigo/combate/relevância, movimentos/esperas triviais
+    // resolvem em lote no mesmo ciclo; pausa só para jogador ou ação/efeito relevante.
+    if (this._waitingActor) return false;
+    if (!this._podeAvancoRapidoGlobal()) return false;
+    return true;
+  }
+
+  _npcTemAcaoOuResolucaoPendente(ator) {
+    if (!ator) return false;
+    const pendente = !!(ator && ((typeof ator.temResolucaoAcaoPendente === 'function' ? ator.temResolucaoAcaoPendente() : ((Number(ator._resolucoesAcaoPendentes) || 0) > 0)) || (ator.action && !ator.action.aplicado)));
+    return pendente || !!ator.travadoNoAtaque || ator.acaoAtual === "Attack" || Number.isFinite(ator.acaoChargePendente) || !!ator.rushPendente;
+  }
+
+  _concluirNpcImediato(ator, info = {}) {
+    const moved = !!info.moved;
+    const aliado = this._ehAliado(ator);
+    // Movimento puro: inimigo pode ser snapado; aliado mantém walk visual (sem snap).
+    if (moved && !aliado) this._snapMovimentoAtor(ator);
+    // Limpa estado de espera/monitoramento: turno já foi consumido e concluído logicamente.
+    this._waitingActor = null;
+    this._waitKind = null;
+    this._waitTicks = 0;
+    this._npcActionStarted = false;
+    this._waitSince = 0;
   }
 
   registrarAcaoJogador(atacou, opts = {}) {
@@ -461,7 +489,11 @@ class TurnManager {
       if (!p) { self._afterPlayerActionResolved(); return; }
       const andando = !!p.estaAndando;
       const distPx = Math.abs((p.pixelX || 0) - (p.destinoPixelX || 0)) + Math.abs((p.pixelY || 0) - (p.destinoPixelY || 0));
-      if (!andando && distPx <= 1.5) { setTimeout(() => self._afterPlayerActionResolved(), self._podeAvancoRapidoGlobal() ? 0 : 40); return; }
+      if (!andando && distPx <= 1.5) {
+        const rapido = self._semInimigosPorPerto() || self._podeAvancoRapidoGlobal();
+        setTimeout(() => self._afterPlayerActionResolved(), rapido ? 0 : 30);
+        return;
+      }
       if (self._waitTicks > 240) { p.pixelX = p.destinoPixelX; p.pixelY = p.destinoPixelY; p.estaAndando = false; self._afterPlayerActionResolved(); return; }
       requestAnimationFrame(step);
     }
@@ -472,13 +504,25 @@ class TurnManager {
     const self = this;
     function step() {
       self._waitTicks++;
-      if (self._waitTicks < 6) { requestAnimationFrame(step); return; }
+      if (self._waitTicks < 3) { requestAnimationFrame(step); return; }
       const p = window.player;
-      const playerLivre = !p || p.animacaoConcluida || p.acaoAtual === "Idle" || !p.travadoNoAtaque;
+      const acaoPendente = !!(p && ((typeof p.temResolucaoAcaoPendente === 'function' ? p.temResolucaoAcaoPendente() : ((Number(p._resolucoesAcaoPendentes) || 0) > 0)) || (p.action && !p.action.aplicado)));
+      const playerLivre = !p || (
+        (p.animacaoConcluida || p.acaoAtual === "Idle" || !p.travadoNoAtaque)
+        && !acaoPendente
+      );
       const alvo = p ? p.alvoParaDarDano : null;
       const alvoEmHurt = alvo && (alvo.acaoAtual === "Hurt" || alvo.acaoAtual === "Pain") && !alvo.animacaoConcluida && !alvo.estaMorrendo;
-      if (playerLivre && !alvoEmHurt) setTimeout(() => self._afterPlayerActionResolved(), self._podeAvancoRapidoGlobal() ? 0 : 120);
+      if (playerLivre && !alvoEmHurt) {
+        const rapido = self._semInimigosPorPerto() || self._podeAvancoRapidoGlobal();
+        setTimeout(() => self._afterPlayerActionResolved(), rapido ? 0 : 30);
+      } else if (self._waitTicks > 600 && !playerEmHurtSafe()) { self._afterPlayerActionResolved(); }
       else requestAnimationFrame(step);
+
+      function playerEmHurtSafe() {
+        const pl = window.player;
+        return pl && (pl.acaoAtual === "Hurt" || pl.acaoAtual === "Pain") && !pl.animacaoConcluida && !pl.estaMorrendo;
+      }
     }
     requestAnimationFrame(step);
   }
@@ -497,7 +541,8 @@ class TurnManager {
     return true;
   }
 
-  _startNpcAction(ator) {
+  _startNpcAction(ator, opts = {}) {
+    const tentarImediato = !!(opts && opts.immediate) && this._contextoFastBatchNpc();
     this.ensureTurnProps(ator);
     this._waitingActor = ator; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = Date.now();
 
@@ -509,13 +554,18 @@ class TurnManager {
       this._waitKind = "npc_action";
       this._finishActorTurn(ator, { action: true, walked: false });
       this._monitorNpcCompletion(ator, { action: true, moved: false });
-      return;
+      return { completed: false, needsWait: true, action: true, moved: false };
     }
 
     if (!this._actorCanActNow(ator)) {
+      // Turno consumido sem iniciar ação de combate; pode concluir imediatamente em contexto seguro.
       this._finishActorTurn(ator, { action: true, walked: false, blocked: true });
-      setTimeout(() => this.processNext(), this._podeAvancoRapidoGlobal() ? 0 : 80);
-      return;
+      if (tentarImediato) {
+        this._concluirNpcImediato(ator, { moved: false, blocked: true });
+        return { completed: true, needsWait: false, action: true, moved: false, blocked: true };
+      }
+      setTimeout(() => this.processNext(), (this._semInimigosPorPerto() || this._podeAvancoRapidoGlobal()) ? 0 : 60);
+      return { completed: false, needsWait: true, action: true, moved: false, blocked: true };
     }
 
     const faction = this.getFactionOfActor(ator);
@@ -547,7 +597,7 @@ class TurnManager {
               ator.ultimaAcaoIA = null;
               ator.ultimaSkillIA = null;
               ator.ultimoAlvoIA = alvo;
-              return;
+              return { completed: false, needsWait: true, action: true, moved: false, attack: true };
             }
           }
           if (!iaDecidiuAtaque) ator.ultimoAlvoIA = alvo || null;
@@ -567,7 +617,7 @@ class TurnManager {
             this._waitKind = "npc_action";
             this._finishActorTurn(ator, { action: true, walked: false });
             this._monitorNpcCompletion(ator, { action: true, moved: false });
-            return;
+            return { completed: false, needsWait: true, action: true, moved: false, item: true };
           }
           if (ator.ultimaAcaoIA === "ATTACK") {
             const alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo)
@@ -582,7 +632,7 @@ class TurnManager {
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });
               this._monitorNpcCompletion(ator, { action: true, moved: false });
-              return;
+              return { completed: false, needsWait: true, action: true, moved: false, attack: true };
             }
             ator.ultimaAcaoIA = null;
             ator.ultimoAlvoIA = null;
@@ -599,7 +649,16 @@ class TurnManager {
 
     this._waitKind = moved ? "npc_move" : "npc_action";
     this._finishActorTurn(ator, { action: !!acted, walked: !!moved });
+
+    // Canônico (fast-batch): movimento/espera sem skill/ataque e sem resolução pendente
+    // conclui no mesmo ciclo quando seguro; não entra em monitor/raf/timeout por ator.
+    if (tentarImediato && !this._npcTemAcaoOuResolucaoPendente(ator)) {
+      this._concluirNpcImediato(ator, { moved: !!moved, action: !!acted });
+      return { completed: true, needsWait: false, action: !!acted, moved: !!moved, trivial: true };
+    }
+
     this._monitorNpcCompletion(ator, { action: !!acted, moved: !!moved });
+    return { completed: false, needsWait: true, action: !!acted, moved: !!moved };
   }
 
   _performNpcMeleeAttack(inimigo, alvo) {
@@ -678,48 +737,67 @@ class TurnManager {
     // Aliado continua relevante mesmo sem inimigos por perto: ele anda na tela.
     const relevante = semPerto ? aliado : this._npcEhRelevanteVisualmente(ator, { action: !moved });
 
+    const resolucaoPendenteAgora = () => !!(ator && ((typeof ator.temResolucaoAcaoPendente === 'function' ? ator.temResolucaoAcaoPendente() : ((Number(ator._resolucoesAcaoPendentes) || 0) > 0)) || (ator.action && !ator.action.aplicado)));
+    const acaoCombateAgora = () => !!(emChargeAgora() || emDashAgora() || resolucaoPendenteAgora() || ator?.travadoNoAtaque || ator?.acaoAtual === "Attack" || ator?.rushPendente);
+
     function delayNext() {
-      if (aliado) return moved ? 60 : 90;
+      if (aliado) {
+        if (semPerto) return 0;
+        return moved ? 30 : 40;
+      }
       if (semPerto || (rapidoGlobal && !relevante)) return 0;
-      if (moved) return relevante ? 60 : 0;
-      return relevante ? 90 : 0;
+      if (moved) return relevante ? 40 : 0;
+      return relevante ? 60 : 0;
     }
     function done() {
       self._waitingActor = null; self._waitKind = null; self._waitTicks = 0; self._npcActionStarted = false; self._waitSince = 0;
       const d = delayNext();
-      // sempre deferir para evitar reentr?ncia em processNext (_processing guard)
+      // sempre deferir para evitar reentrância em processNext (_processing guard)
       setTimeout(() => self.processNext(), d > 0 ? d : 0);
     }
 
-    // Aliado: o Walk dele anima em paralelo (atualizarEAnimar). Nao segurar a
-    // rodada e nao teleportar o sprite; o guard de "ocupado" fica no
-    // processarIAAliado para nao reiniciar o passo no meio.
-    if (aliado) { done(); return; }
+    // Aliado: manter o walk animado em paralelo (sem snap), mas NUNCA liberar o turno
+    // antes da resolução completa de ataques/projéteis/hits (ex.: String Shot).
+    // Movimento/wait sem ação de combate: conclui imediatamente (turno rápido).
+    if (aliado && moved && !acaoCombateAgora()) { done(); return; }
+    if (aliado && !moved && !acaoCombateAgora()) { done(); return; }
 
-    // Sem inimigos por perto ou contexto totalmente r?pido/distante: resolve imediatamente
-    if (!aliado && (semPerto || (rapidoGlobal && !relevante))) {
+    // Movimento puro (sem skill/ataque/resolução pendente): fora de combate/ameaça imediata
+    // o turno deve passar em milissegundos, como no PMDO (não há motivo para animar a caminhada).
+    // "Líder em combate/ameaça imediata" => rapidoGlobal falso (inimigo muito próximo ou atacando).
+    if (!aliado && moved && !acaoCombateAgora() && (semPerto || rapidoGlobal)) {
+      this._snapMovimentoAtor(ator);
+      done();
+      return;
+    }
+
+    // Sem inimigos por perto ou contexto rápido/distante: resolve imediatamente,
+    // exceto quando ainda há resolução de ação/hit pendente.
+    if (!aliado && !acaoCombateAgora() && (semPerto || (rapidoGlobal && !relevante))) {
       if (moved) this._snapMovimentoAtor(ator);
       done();
       return;
     }
 
-    // Fora de foco: n?o desperdi?ar tempo
-    if (!aliado && moved && !relevante) {
+    // Fora de foco: não desperdiçar tempo, desde que não haja combate/resolução pendente.
+    if (!aliado && !acaoCombateAgora() && moved && !relevante) {
       this._snapMovimentoAtor(ator);
       done();
       return;
     }
-    if (!moved && !relevante && !emCharge && !emDash && !ator?.travadoNoAtaque && ator?.acaoAtual !== "Attack") {
+    if (!aliado && !acaoCombateAgora() && !moved && !relevante) {
       done();
       return;
     }
 
     let finished = false;
     const safeDone = () => { if (finished) return; finished = true; done(); };
+    const hardTimeoutMs = (relevante || emCharge || emDash || aliado || acaoCombateAgora()) ? 4000 : 300;
     const hardTimeout = setTimeout(() => {
-      if (moved) self._snapMovimentoAtor(ator);
+      // fallback de segurança: não prender turno indefinidamente, mas nunca snapar aliado em movimento
+      if (moved && !aliado) self._snapMovimentoAtor(ator);
       safeDone();
-    }, (relevante || emCharge || emDash) ? 2200 : 300);
+    }, hardTimeoutMs);
 
     function step() {
       if (finished) return;
@@ -728,29 +806,54 @@ class TurnManager {
 
       const player = window.player;
       const playerEmHurt = player && (player.acaoAtual === "Hurt" || player.acaoAtual === "Pain") && !player.animacaoConcluida && window.heroiHP > 0;
+      const pendenteAgora = resolucaoPendenteAgora();
+      const chargeAgora = emChargeAgora();
+      const dashAgora = emDashAgora();
 
       if (moved) {
         const andando = !!ator.estaAndando;
         const distPx = Math.abs((ator.pixelX || 0) - (ator.destinoPixelX || 0)) + Math.abs((ator.pixelY || 0) - (ator.destinoPixelY || 0));
-        if (!andando && distPx <= 1.5) { clearTimeout(hardTimeout); safeDone(); return; }
-        // acelera se sair de relev?ncia ou se estiver em modo r?pido sem risco visual
-        // (aliado fica de fora: o passo dele e sempre animado, nunca snapado)
-        if (!aliado && ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 20))) {
+        const movimentoLogicoConcluido = !andando && distPx <= 1.5;
+        const semResolucaoCombate = !pendenteAgora && !chargeAgora && !dashAgora && !(ator.action && !ator.action.aplicado);
+        const rapidoSeguro = self._semInimigosPorPerto() || self._podeAvancoRapidoGlobal();
+
+        if (movimentoLogicoConcluido && semResolucaoCombate) {
+          clearTimeout(hardTimeout); safeDone(); return;
+        }
+
+        // Movimento puro sem combate: resolver rápido (milissegundos) quando seguro, como no PMDO.
+        // Aliado não é snapado para não teleportar visualmente; inimigo pode ser snapado.
+        if (semResolucaoCombate && rapidoSeguro) {
+          if (!aliado) self._snapMovimentoAtor(ator);
+          clearTimeout(hardTimeout); safeDone(); return;
+        }
+
+        // acelera se sair de relevância em contexto seguro (aliado nunca é snapado)
+        if (!aliado && semResolucaoCombate && ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 4))) {
           self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
         }
-        if (self._waitTicks > 180) { self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return; }
+        if (!aliado && semResolucaoCombate && self._waitTicks > 30) {
+          self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
+        }
+        if (self._waitTicks > 4000) { if (!aliado) self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return; }
         requestAnimationFrame(step); return;
       }
 
-      if (ator.travadoNoAtaque || ator.acaoAtual === "Attack" || emCharge || emDash) self._npcActionStarted = true;
-      const atacanteLivre = !emChargeAgora() && !emDashAgora() && !ator.rushPendente && (
+      if (ator.travadoNoAtaque || ator.acaoAtual === "Attack" || chargeAgora || dashAgora || pendenteAgora) self._npcActionStarted = true;
+      const acaoAplicadaOuInexistente = !(ator.action && !ator.action.aplicado);
+      const atacanteLivre = !chargeAgora && !dashAgora && !ator.rushPendente && !pendenteAgora && acaoAplicadaOuInexistente && (
         (self._npcActionStarted && (ator.animacaoConcluida || ator.acaoAtual === "Idle"))
         || (!ator.travadoNoAtaque && (ator.acaoAtual === "Idle" || ator.acaoAtual === "Walk" || ator.acaoAtual === undefined || ator.acaoAtual === null) && self._waitTicks > 4));
 
-      // Se o player n?o est? sofrendo hit, mesmo a??es "relevantes" n?o devem segurar o loop por muito tempo fora de combate direto
+      // Se o player não está sofrendo hit, ações relevantes podem concluir assim que
+      // a animação e TODA a resolução do efeito (projétil/hit/onLanding) terminarem.
       if (atacanteLivre && !playerEmHurt) { clearTimeout(hardTimeout); safeDone(); return; }
-      if (!playerEmHurt && self._podeAvancoRapidoGlobal() && self._waitTicks > 30) { clearTimeout(hardTimeout); safeDone(); return; }
-      if (self._waitTicks > (relevante ? 240 : 120)) { clearTimeout(hardTimeout); safeDone(); return; }
+      // Fora de perigo/próximo seguro, acelerar a progressão assim que a ação/efeito terminar.
+      if (!playerEmHurt && !pendenteAgora && acaoAplicadaOuInexistente && self._podeAvancoRapidoGlobal() && self._waitTicks > (semPerto ? 0 : 6)) { clearTimeout(hardTimeout); safeDone(); return; }
+      // Timeout de segurança para ações sem resolução pendente explícita; com resolução
+      // pendente, aguardar mais (projéteis/arremessos podem demorar a pousar).
+      if (!pendenteAgora && acaoAplicadaOuInexistente && self._waitTicks > (semPerto ? 20 : (relevante ? 120 : 60))) { clearTimeout(hardTimeout); safeDone(); return; }
+      if (self._waitTicks > 4000) { clearTimeout(hardTimeout); safeDone(); return; }
       requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
@@ -781,12 +884,47 @@ class TurnManager {
           return;
         }
       }
-      const ator = this.moveToUsableTurn();
-      if (!ator) return;
-      const faction = this.getFactionOfActor(ator);
-      if (faction === TurnManager.Faction.PLAYER) { this._syncStateWithCurrentActor(ator); return; }
-      this._syncStateWithCurrentActor(ator);
-      this._startNpcAction(ator);
+
+      let guard = 0;
+      let resolveuRapido = 0;
+      while (guard++ < 500) {
+        const ator = this.moveToUsableTurn();
+        if (!ator) return;
+
+        const faction = this.getFactionOfActor(ator);
+        if (faction === TurnManager.Faction.PLAYER) {
+          this._syncStateWithCurrentActor(ator, { silent: resolveuRapido > 0 });
+          return;
+        }
+
+        const podeBatch = this._contextoFastBatchNpc();
+        if (!podeBatch) {
+          this._syncStateWithCurrentActor(ator);
+          this._startNpcAction(ator, { immediate: false });
+          return;
+        }
+
+        // Fast-batch canônico: resolve movimento/espera trivial de NPCs no mesmo ciclo,
+        // sem monitor/RAF/setTimeout por ator. Para ao encontrar ação que exige espera
+        // (skill/ataque/projétil/resolução pendente/charge/dash) ou ao chegar no jogador.
+        this._syncStateWithCurrentActor(ator, { silent: true });
+        const res = this._startNpcAction(ator, { immediate: true });
+        if (!res || !res.completed) {
+          // Entrou no fluxo normal de espera/monitoramento para este ator.
+          return;
+        }
+        resolveuRapido++;
+
+        // Segurança: cede ao event loop periodicamente para não travar o frame
+        // caso haja muitos atores; o próximo tick continua o avanço rápido se ainda seguro.
+        if (resolveuRapido % 40 === 0) {
+          setTimeout(() => this.processNext(), 0);
+          return;
+        }
+      }
+
+      // Limite de segurança atingido: continua de forma assíncrona.
+      setTimeout(() => this.processNext(), 0);
     } finally {
       this._processing = false;
     }

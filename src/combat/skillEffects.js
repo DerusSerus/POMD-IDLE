@@ -24,9 +24,10 @@ class SkillEffectsEngine {
  if (typeof alvo._hpAtualDe === 'function') {
   try { return Math.max(0, Number(alvo._hpAtualDe(alvo)) || 0); } catch (_) {}
  }
- if (typeof alvo.hpAtual === 'number') return Math.max(0, Number(alvo.hpAtual) || 0);
  if (typeof window !== 'undefined' && alvo === window.player && typeof window.heroiHP === 'number') return Math.max(0, Number(window.heroiHP) || 0);
- return Math.max(0, Number(alvo.hp) || 0);
+ if (typeof alvo.hpAtual === 'number') return Math.max(0, Number(alvo.hpAtual) || 0);
+ if (typeof alvo.hp === 'number') return Math.max(0, Number(alvo.hp) || 0);
+ return 0;
  }
 
  _setHP(alvo, valor) {

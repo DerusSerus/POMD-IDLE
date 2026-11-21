@@ -1,4 +1,4 @@
-// --- MOTOR DE MATEMÁTICA E LÓGICA TÁTICA DE COMBATE PMD (SKILLLOGICJS) ---
+﻿// --- MOTOR DE MATEMÃTICA E LÃ“GICA TÃTICA DE COMBATE PMD (SKILLLOGICJS) ---
  // RepeatHitEvent (canon PMDC, DamageModBattleEvent): antes do hit, o dano do
  // movimento e multiplicado por min(Maximum, Denominator + repeticoes) / Denominator.
  // repeticoes = usos consecutivos do MESMO golpe (Attack basico quebra a cadeia).
@@ -18,7 +18,7 @@
  //   - DistanceDropEvent      (Magnitude 222): dano /2 por SQM de distancia
  const POWER_MODS_CACHE = new Map();
 
- // Atraso do dano pelo actionFx MoveTo: quando a ação visual cai sobre o alvo,
+ // Atraso do dano pelo actionFx MoveTo: quando a aÃ§Ã£o visual cai sobre o alvo,
  // o golpe atinge no fim do trajeto (lingerStart + moveTime) ou, sem MoveTo, no fim do LagBehindTime (ex.: Healing Wish 30t).
  function _atrasoMoveToDe(idSkill) {
  if (typeof window === 'undefined' || !window.SKILLS_EMITTER_FX) return 0;
@@ -36,7 +36,7 @@
  // Devolve os ticks relativos ao INICIO da acao. No motor a pose comeca no mesmo
  // instante da chamada, entao a fila de strikes (que so anda apos ActionPassed)
  // precisa somar o OnIntro (introTicks) para que o hit caia no instante canonico.
- // delayExplosao: ExplodeFX.Delay do dump — tempo entre o inicio da explosao
+ // delayExplosao: ExplodeFX.Delay do dump â€” tempo entre o inicio da explosao
  // (projetil comecando a cair) e o hit real dos OnHits (Healing Wish = 24).
  function _tempoCanonicoDeSkill(idSkill, dadosGolpe) {
   const fx = (typeof window !== 'undefined' && window.SKILLS_EMITTER_FX)
@@ -129,7 +129,7 @@
 
 class SkillLogicEngine {
  constructor() {
- console.log(" [SKILL LOGIC] Motor matemático de combate inicializado com sucesso.");
+ console.log(" [SKILL LOGIC] Motor matemÃ¡tico de combate inicializado com sucesso.");
  }
 
  // PP canonico (RogueEssence Character.cs, LoseSkillCharges): desconta 1 carga
@@ -142,25 +142,25 @@ class SkillLogicEngine {
  // Dummy de teste com PP infinito (ferramenta de auditoria de skills)
  if (atacante.ppInfinito) return { esgotada: false };
  const id = Number(idSkill) || 0;
- if (id === 0) return { esgotada: false }; // Attack básico: carga ilimitada
+ if (id === 0) return { esgotada: false }; // Attack bÃ¡sico: carga ilimitada
  const ficha = dadosGolpe || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function"
   ? window.skillDataBank.obterFichaTecnica(id) : null);
  const maxima = ficha ? Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0 : 0;
- if (maxima === 0) return { esgotada: false }; // 0 PP na ficha = não consome
+ if (maxima === 0) return { esgotada: false }; // 0 PP na ficha = nÃ£o consome
  if (!atacante.skillCharges || typeof atacante.skillCharges !== "object") {
  atacante.skillCharges = {};
  }
  if (atacante.skillCharges[id] === undefined) atacante.skillCharges[id] = maxima;
  if (atacante.skillCharges[id] <= 0) {
  const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
- window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> está sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
+ window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> estÃ¡ sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
  return { bloqueada: true, esgotada: true };
  }
  atacante.skillCharges[id]--;
  return { esgotada: false };
  }
 
- // Pose canônica de CharAnimProcess (poses de processo sem ActionType):
+ // Pose canÃ´nica de CharAnimProcess (poses de processo sem ActionType):
  // Process=0 ? Charge | Process=1 ? Swing | Process=2 ? Hop.
  // Fallback: CharAnimFrameType normal do golpe.
  _definirAnimacaoDeGolpe(atacante, dadosGolpe) {
@@ -241,11 +241,11 @@ class SkillLogicEngine {
  }
 
  // =========================================================================
- // DANO CANÔNICO DE UM GOLPE CONTRA UM ALVO
+ // DANO CANÃ”NICO DE UM GOLPE CONTRA UM ALVO
  // (PMDO: DirectDamageBattleEvent / DamageFormulaEvent)
  // Usado na montagem do action e recalculado a cada strike de um
- // golpe multi-hit — cada golpe tem sua própria rolagem (90..100) e seu
- // próprio multiplicador de efetividade.
+ // golpe multi-hit â€” cada golpe tem sua prÃ³pria rolagem (90..100) e seu
+ // prÃ³prio multiplicador de efetividade.
  // =========================================================================
  calcularDanoDeStrike(atacante, dadosGolpe, alvo, opcoes = {}) {
   // Biding (Bide): se quem ataca tem o acumulado, injeta na ficha para este strike
@@ -272,7 +272,7 @@ class SkillLogicEngine {
   }
   // Eventos canonicos de base power (PMDC BasePowerBattleEvent.cs) declarados
   // no dump para a skill. Sao lidos uma unica vez por id e aplicados antes da
-  // guarda de basePower 0 — Low Kick/Grass Knot tem Power 0 no dump e o
+  // guarda de basePower 0 â€” Low Kick/Grass Knot tem Power 0 no dump e o
   // WeightBasePowerEvent define o poder efetivo.
   const powerMods = this._modsDePoderDaSkill(dadosGolpe);
   if (powerMods) {
@@ -325,11 +325,11 @@ class SkillLogicEngine {
    }
   }
  if (!atacante || !dadosGolpe || !alvo) return 0;
- // Canônico (PMDC DirectDamageBattleEvent): o dano da fórmula só existe quando
+ // CanÃ´nico (PMDC DirectDamageBattleEvent): o dano da fÃ³rmula sÃ³ existe quando
  // a skill tem DamageFormulaEvent. Skills de dano fixo (Sonic Boom/Night Shade/
- // OHKO/Endeavor...) têm basePower 0 no dump e entregam o dano por um evento
- // direto no OnHits; sem esta guarda o pipeline somaria 1 de dano mínimo e
- // duplicaria o efeito. Bide dinâmico passa basePower > 0, então segue normal.
+ // OHKO/Endeavor...) tÃªm basePower 0 no dump e entregam o dano por um evento
+ // direto no OnHits; sem esta guarda o pipeline somaria 1 de dano mÃ­nimo e
+ // duplicaria o efeito. Bide dinÃ¢mico passa basePower > 0, entÃ£o segue normal.
  if ((Number(dadosGolpe.basePower) || 0) <= 0) {
   window.ultimoMultiplicadorCombate = 1.0;
   window.ultimoCriticoCombate = false;
@@ -346,7 +346,7 @@ class SkillLogicEngine {
  if (!window.combate || typeof window.combate.calcularDanoFinal !== "function") return 1;
  const elementoPt = (typeof window.elementoSkillParaPt === "function") ? window.elementoSkillParaPt(dadosGolpe.element) : "NORMAL";
  // elementEffects do dump (SKILLS_BATTLE_DATA): TypeAddEvent adiciona elementos ao
- // cálculo de efetividade; TypeSuperEvent trata elementos como super-efetivos (×2)
+ // cÃ¡lculo de efetividade; TypeSuperEvent trata elementos como super-efetivos (Ã—2)
  const eeArray = (dadosGolpe && dadosGolpe.battle && dadosGolpe.battle.events && Array.isArray(dadosGolpe.battle.events.elementEffects))
   ? dadosGolpe.battle.events.elementEffects : [];
  const tipoExtraAtaque = eeArray
@@ -390,7 +390,7 @@ class SkillLogicEngine {
   const dadosId = Number((dadosGolpe && dadosGolpe.id != null) ? dadosGolpe.id : -1);
 
   // CutHPDamageEvent (Self-Destruct 120, Explosion 153, Super Fang 162): o FX
-  // aplica o dano como metade da vida atual do alvo — não usa a fórmula de dano comum.
+  // aplica o dano como metade da vida atual do alvo â€” nÃ£o usa a fÃ³rmula de dano comum.
   if (dadosId === 120 || dadosId === 153 || dadosId === 162) {
   window.ultimoMultiplicadorCombate = 1.0;
   window.ultimoCriticoCombate = false;
@@ -400,7 +400,7 @@ class SkillLogicEngine {
   const fx = window.SKILLS_EMITTER_FX[String(dadosId)];
   if (fx && fx.critBoost) pack.critBoost = fx.critBoost;
   }
-  // Focus Energy (id 116): aplica +2 de critBoost enquanto o status está ativo (canon PMDC).
+  // Focus Energy (id 116): aplica +2 de critBoost enquanto o status estÃ¡ ativo (canon PMDC).
   if (atacante && atacante.statusAtual === 'focus_energy') {
   pack.critBoost = (pack.critBoost || 0) + 2;
   }
@@ -415,7 +415,7 @@ class SkillLogicEngine {
  // TipPowerEvent / DistanceDropEvent (PMDC DamageModBattleEvent.cs): o dano e
  // multiplicado/dividido por 2 para cada SQM de distancia (GetClosestDist8),
  // a partir do 2o SQM (loop ii=1; ii<diff). A medida usa o StrikeStartTile
- // canonico — o tile do usuario no INICIO da acao (DSceneAction.PreProcessAction),
+ // canonico â€” o tile do usuario no INICIO da acao (DSceneAction.PreProcessAction),
  // antes do corpo se deslocar no DashAction (Rollout/Ice Ball). Medi-la depois
  // do rush zerava o multiplicador (atacante ja colado no alvo).
  let distMult = 1;
@@ -439,17 +439,17 @@ class SkillLogicEngine {
  }
 
  // =====================================================================
- // PRECISÃO DE UM STRIKE (motor de acerto — 2026-11-14)
+ // PRECISÃƒO DE UM STRIKE (motor de acerto â€” 2026-11-14)
  // Base: HitRate da ficha (do dump). Blizzard/Hurricane/Thunder (SetAccuracyEvent):
- // o clima do andar sobrescreve (WeatherNeededEvent canônico):
- // - sob o clima certo o acerto é certo; sob Sol cai para 50%.
+ // o clima do andar sobrescreve (WeatherNeededEvent canÃ´nico):
+ // - sob o clima certo o acerto Ã© certo; sob Sol cai para 50%.
  //
  // Retorna 1..100 (ou >100 para "acerto certo", sempre passa na rolagem).
  // =====================================================================
  calcularPrecisaoEfetiva(atacante, alvo, ficha) {
  const id = Number((ficha && ficha.id) != null ? ficha.id : -1);
  if (id === 0) return 101; // Attack basico: sempre acerta
- // No Guard (canônico SureShotEvent, BeforeHittings/BeforeBeingHits): ambos acertam sempre
+ // No Guard (canÃ´nico SureShotEvent, BeforeHittings/BeforeBeingHits): ambos acertam sempre
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) {
  return 101;
  }
@@ -469,11 +469,11 @@ class SkillLogicEngine {
  return Number.isFinite(h) && h > 0 ? h : 100;
  }
 
- // Multi-hit: reaplica a pose de ataque no início de cada strike (2..N),
- // mantendo o atacante travado e dando o ritmo contínuo do golpe.
- // Projétil comum: o VFX é disparado à parte por `dispararVfxDeStrike`, no
- // início de TODOS os strikes (inclusive o primeiro), para o tempo de voo ser
- // igual. Arremesso (ThrowAction): do 2o strike em diante o próprio reapply
+ // Multi-hit: reaplica a pose de ataque no inÃ­cio de cada strike (2..N),
+ // mantendo o atacante travado e dando o ritmo contÃ­nuo do golpe.
+ // ProjÃ©til comum: o VFX Ã© disparado Ã  parte por `dispararVfxDeStrike`, no
+ // inÃ­cio de TODOS os strikes (inclusive o primeiro), para o tempo de voo ser
+ // igual. Arremesso (ThrowAction): do 2o strike em diante o prÃ³prio reapply
  // roda a pose Rotate e rearma o arco; o 1o strike sai por dispararVfxDeStrike.
  reaplicarPoseDeStrike(atacante, idSkill, alvo = null) {
  if (!atacante || atacante.estaMorrendo) return false;
@@ -490,9 +490,9 @@ class SkillLogicEngine {
  const strikes = Math.max(1, Number(dadosGolpe.strikes) || 1);
  const ehArremesso = String(dadosGolpe.hitboxType || '') === 'ThrowAction';
  // Arremesso multi-hit (Bone Rush, Barrage): a cada strike o corpo roda na
- // pose Rotate (42) e o objeto é rearmado em arco até o alvo. O dano e o
+ // pose Rotate (42) e o objeto Ã© rearmado em arco atÃ© o alvo. O dano e o
  // HitFX continuam esperando a aterrissagem (Fase B de entidades.js), que
- // mede o voo com ticksDeArremesso — o disparo daqui não aplica dano.
+ // mede o voo com ticksDeArremesso â€” o disparo daqui nÃ£o aplica dano.
  if (ehArremesso && strikes > 1) {
  let iniciou = false;
  if (typeof atacante.definirAnimacao === 'function') {
@@ -508,11 +508,11 @@ class SkillLogicEngine {
  return iniciou;
  }
 
- // Projétil multi-hit (Bullet Seed, Pin Missile, Spike Cannon, Rock Blast,
- // Icicle Spear): dispara a rajada do atacante no início do strike. O dano
- // fica para a chegada do projétil (Fase B em entidades.js), então todas as
- // rajadas têm o mesmo tempo natural de voo e impacto.
- // ThrowAction (Barrage): cada strike dispara o próprio arremesso em arco.
+ // ProjÃ©til multi-hit (Bullet Seed, Pin Missile, Spike Cannon, Rock Blast,
+ // Icicle Spear): dispara a rajada do atacante no inÃ­cio do strike. O dano
+ // fica para a chegada do projÃ©til (Fase B em entidades.js), entÃ£o todas as
+ // rajadas tÃªm o mesmo tempo natural de voo e impacto.
+ // ThrowAction (Barrage): cada strike dispara o prÃ³prio arremesso em arco.
  dispararVfxDeStrike(atacante, idSkill, alvo = null) {
  if (!atacante || atacante.estaMorrendo) return false;
  if (!alvo || alvo.estaMorrendo) return false;
@@ -523,39 +523,39 @@ class SkillLogicEngine {
  if (!dadosGolpe) return false;
  const tipoHitbox = String(dadosGolpe.hitboxType);
  if (tipoHitbox !== "ProjectileAction" && tipoHitbox !== "ThrowAction") return false;
- // Arremesso: projétil em arco até o alvo (o dano da Fase B espera a aterrissagem)
+ // Arremesso: projÃ©til em arco atÃ© o alvo (o dano da Fase B espera a aterrissagem)
  if (tipoHitbox === "ThrowAction") {
  const arremesso = this._dispararArremessoDeGolpe(idSkill, atacante, alvo, dadosGolpe);
  if (window.effectManager && typeof window.effectManager.playSkillVfx === "function") {
- // Som do arremesso: o VFX parabólico já foi disparado acima, então o stream
- // reto é pulado para não duplicar o projétil na tela.
+ // Som do arremesso: o VFX parabÃ³lico jÃ¡ foi disparado acima, entÃ£o o stream
+ // reto Ã© pulado para nÃ£o duplicar o projÃ©til na tela.
  window.effectManager.playSkillVfx(Number(idSkill), atacante, alvo, { somenteStream: true, pularStream: true });
  }
  return Boolean(arremesso);
  }
  if (window.effectManager && typeof window.effectManager.playSkillVfx === "function") {
- // Somente a rajada: pose/PreActions já rodaram no início da ação, e repetir
- // a explosão/preActions a cada strike poluiria a tela e o áudio.
+ // Somente a rajada: pose/PreActions jÃ¡ rodaram no inÃ­cio da aÃ§Ã£o, e repetir
+ // a explosÃ£o/preActions a cada strike poluiria a tela e o Ã¡udio.
  window.effectManager.playSkillVfx(Number(idSkill), atacante, alvo, { somenteStream: true });
  }
  return true;
  }
 
  // =========================================================================
- // ARREMESSO CANÔNICO (ThrowAction / arremesso de item)
- // O objeto sai do caster, descreve o arco parabólico e só entrega o dano,
+ // ARREMESSO CANÃ”NICO (ThrowAction / arremesso de item)
+ // O objeto sai do caster, descreve o arco parabÃ³lico e sÃ³ entrega o dano,
  // o HitFX e os efeitos de status no instante da aterrissagem (onLanding).
- // Este é o mesmo motor que o arremesso de itens usará no futuro.
+ // Este Ã© o mesmo motor que o arremesso de itens usarÃ¡ no futuro.
  // =========================================================================
  _cfgProjetilArremesso(idSkill, dadosGolpe) {
  const id = Number(idSkill) || 0;
- // Sprite de item declarado na própria ficha (futuro arremesso de itens / skills que
- // lançam uma sprite de assets/itens sem partícula equivalente).
+ // Sprite de item declarado na prÃ³pria ficha (futuro arremesso de itens / skills que
+ // lanÃ§am uma sprite de assets/itens sem partÃ­cula equivalente).
  const spriteFicha = dadosGolpe && (dadosGolpe.spriteItem || dadosGolpe.arremessoSprite || dadosGolpe.itemSprite);
  if (spriteFicha) return { spriteItem: String(spriteFicha) };
- // Objeto arremessado por skill: o dump do PMDO não carrega o sprite do item no
- // ThrowAction (ele vem do GraphicsParams do item no jogo original), então as
- // skills de dano têm o projétil canônico mapeado aqui.
+ // Objeto arremessado por skill: o dump do PMDO nÃ£o carrega o sprite do item no
+ // ThrowAction (ele vem do GraphicsParams do item no jogo original), entÃ£o as
+ // skills de dano tÃªm o projÃ©til canÃ´nico mapeado aqui.
  const curados = {
  73: "Seed_RSE",             // Leech Seed
  84: "Light_Ball_Yellow",   // Thunder Shock
@@ -573,7 +573,7 @@ class SkillLogicEngine {
  166: "Emote_Notice",       // Sketch
  180: "Shadow_Ball",        // Spite
  188: "Mud_Bomb_Ball",      // Sludge Bomb
- 198: "Bonemarang",          // Bone Rush (arremessa o osso em arco até o alvo)
+ 198: "Bonemarang",          // Bone Rush (arremessa o osso em arco atÃ© o alvo)
  207: "Emote_Angry",        // Swagger
  213: "Captivate_Heart",    // Attract
  217: "Egg_Bomb_Egg",       // Present
@@ -620,7 +620,7 @@ class SkillLogicEngine {
  870: "Flower_Trick_Bomb"   // Flower Trick
  };
  if (curados[id]) return { animIndex: curados[id], girar: id === 443 ? false : true };
- // Dados de FX da skill (stream/emissor de ação ou explosão) quando existirem
+ // Dados de FX da skill (stream/emissor de aÃ§Ã£o ou explosÃ£o) quando existirem
  const tabela = (typeof window !== "undefined" && window.SKILLS_EMITTER_FX) ? window.SKILLS_EMITTER_FX : null;
  const fx = tabela ? tabela[String(id)] : null;
  if (fx) {
@@ -634,12 +634,12 @@ class SkillLogicEngine {
  }
  for (const em of candidatos) {
  if (!em || !em.animIndex) continue;
- // Não usa o estalo de impacto (HitFX) como objeto arremessado
+ // NÃ£o usa o estalo de impacto (HitFX) como objeto arremessado
  if (/(^|_)Hit($|_)/i.test(String(em.animIndex))) continue;
  return { animIndex: String(em.animIndex), frameTime: em.frameTime };
  }
  }
- // Fallback por elemento do golpe (partículas do projeto)
+ // Fallback por elemento do golpe (partÃ­culas do projeto)
  const porElemento = {
  rock: "Rock_Pieces",
  ground: "Mud_Bomb_Ball",
@@ -658,7 +658,7 @@ class SkillLogicEngine {
  };
  const elemento = String((dadosGolpe && dadosGolpe.element) || "").toLowerCase();
  if (porElemento[elemento]) return { animIndex: porElemento[elemento] };
- // Golpes de status sem projétil próprio: usa o brilho genérico em vez de uma pedra.
+ // Golpes de status sem projÃ©til prÃ³prio: usa o brilho genÃ©rico em vez de uma pedra.
  if (Number(dadosGolpe && dadosGolpe.category) === 3) return { animIndex: "Sparkle_RSE" };
  return { animIndex: "Rock_Pieces" };
  }
@@ -666,43 +666,60 @@ class SkillLogicEngine {
  // Dispara o arremesso até o alvo (ou até o fim do Range na direção do olhar,
  // quando não há alvo) e devolve a instância criada no effectManager.
  _dispararArremessoDeGolpe(idSkill, atacante, alvo, dadosGolpe, opcoes = {}) {
- if (!window.effectManager || typeof window.effectManager.dispararArremesso !== "function") return null;
- if (!atacante || atacante.estaMorrendo) return null;
- const cfg = this._cfgProjetilArremesso(idSkill, dadosGolpe);
- const ax = Number.isFinite(atacante.pixelX) ? atacante.pixelX + 12 : 12;
- const ay = Number.isFinite(atacante.pixelY) ? atacante.pixelY + 12 : 12;
- let tx, ty;
- if (alvo && Number.isFinite(alvo.pixelX) && Number.isFinite(alvo.pixelY)) {
- tx = alvo.pixelX + 12;
- ty = alvo.pixelY + 12;
- } else {
- const range = Math.max(1, Number(dadosGolpe && dadosGolpe.range) || 1);
- const veter = (typeof window.vetorDoOlhar === "function")
- ? window.vetorDoOlhar(atacante.linha)
- : { dx: 1, dy: 0 };
- const gx = atacante.gridX + (Number(veter.dx) || 0) * range;
- const gy = atacante.gridY + (Number(veter.dy) || 0) * range;
- tx = gx * 24 + 12;
- ty = gy * 24 + 12;
- }
- // O objeto sai da frente do corpo (6 px na direção do alvo), como o SetupEmit do PMDO.
- // Magnet Bomb (443): o objeto nasce E termina no target (canonico do PMDO).
- let origem;
- if (Number(idSkill) === 443) {
+  if (!window.effectManager || typeof window.effectManager.dispararArremesso !== "function") return null;
+  if (!atacante || atacante.estaMorrendo) return null;
+  const cfg = this._cfgProjetilArremesso(idSkill, dadosGolpe);
+  const ax = Number.isFinite(atacante.pixelX) ? atacante.pixelX + 12 : 12;
+  const ay = Number.isFinite(atacante.pixelY) ? atacante.pixelY + 12 : 12;
+  let tx, ty;
+  if (alvo && Number.isFinite(alvo.pixelX) && Number.isFinite(alvo.pixelY)) {
+   tx = alvo.pixelX + 12;
+   ty = alvo.pixelY + 12;
+  } else {
+   const range = Math.max(1, Number(dadosGolpe && dadosGolpe.range) || 1);
+   const veter = (typeof window.vetorDoOlhar === "function")
+    ? window.vetorDoOlhar(atacante.linha)
+    : { dx: 1, dy: 0 };
+   const gx = atacante.gridX + (Number(veter.dx) || 0) * range;
+   const gy = atacante.gridY + (Number(veter.dy) || 0) * range;
+   tx = gx * 24 + 12;
+   ty = gy * 24 + 12;
+  }
+  // Magnet Bomb (443): o objeto nasce E termina no target (canonico do PMDO).
+  // Demais arremessos saem da frente do corpo (6 px na direção do alvo), como o SetupEmit do PMDO.
+  let origem;
+  if (Number(idSkill) === 443) {
    origem = { x: tx, y: ty };
- } else {
-   // O objeto sai da frente do corpo (6 px na direcao do alvo), como o SetupEmit do PMDO.
+  } else {
    const angulo = Math.atan2(ty - ay, tx - ax);
    origem = { x: ax + Math.cos(angulo) * 6, y: ay + Math.sin(angulo) * 6 };
- }
- return window.effectManager.dispararArremesso(origem, { x: tx, y: ty }, {
- animIndex: cfg.animIndex,
- spriteItem: cfg.spriteItem || null,
- arcHeight: (cfg.arcHeight != null) ? cfg.arcHeight : 32,
- girar: cfg.girar !== false,
- frameTime: cfg.frameTime,
- onLanding: opcoes.onLanding || null
- });
+  }
+  const onLandingOriginal = (typeof opcoes.onLanding === "function") ? opcoes.onLanding : null;
+  const podeRastrear = !!(atacante && typeof atacante.iniciarResolucaoAcaoPendente === "function" && typeof atacante.concluirResolucaoAcaoPendente === "function");
+  let pendenciaRegistrada = false;
+  const onLandingRastreado = () => {
+   try {
+    if (onLandingOriginal) onLandingOriginal();
+   } finally {
+    if (pendenciaRegistrada) atacante.concluirResolucaoAcaoPendente();
+   }
+  };
+  if (podeRastrear) {
+   atacante.iniciarResolucaoAcaoPendente();
+   pendenciaRegistrada = true;
+  }
+  const arremesso = window.effectManager.dispararArremesso(origem, { x: tx, y: ty }, {
+   animIndex: cfg.animIndex,
+   spriteItem: cfg.spriteItem || null,
+   arcHeight: (cfg.arcHeight != null) ? cfg.arcHeight : 32,
+   girar: cfg.girar !== false,
+   frameTime: cfg.frameTime,
+   onLanding: onLandingRastreado
+  });
+  if (!arremesso && pendenciaRegistrada) {
+   atacante.concluirResolucaoAcaoPendente();
+  }
+  return arremesso;
  }
 
  // StatusStackDifferentEvent (PMDC ReplaceEffectBattleEvent.cs): le o StackPair do
@@ -740,8 +757,8 @@ class SkillLogicEngine {
  };
  }
 
- // Arremesso de acerto único: agenda o dano/HitFX/status para a aterrissagem.
- // O atrasoDanoTicks fica como fallback caso o callback não seja executado.
+ // Arremesso de acerto Ãºnico: agenda o dano/HitFX/status para a aterrissagem.
+ // O atrasoDanoTicks fica como fallback caso o callback nÃ£o seja executado.
  // dispararExplosaoNoImpacto=true: aciona playSkillExplosao no momento da aterrissagem,
  // sincronizndo a explosao visual com o objeto chegar no alvo (ThrowAction canonico).
  _prepararArremessoPendente(idSkill, atacante, alvo, dadosGolpe, action, dispararExplosaoNoImpacto = false) {
@@ -764,7 +781,7 @@ class SkillLogicEngine {
  return arremesso;
  }
 
- // Multi-hit: mensagem final da sequência no HUD (somente se houve 2+ acertos).
+ // Multi-hit: mensagem final da sequÃªncia no HUD (somente se houve 2+ acertos).
  registrarFimMultiStrike(atacante, acertos) {
  const total = Math.max(0, Number(acertos) || 0);
  if (!atacante || total <= 1) return;
@@ -774,8 +791,8 @@ class SkillLogicEngine {
 
  // =========================================================================
  // Helpers de tipo (STAB / matchup): unificam os dois formatos de combatente
- // Jogador: tiposElementais: ["PLANTA","VENENOSO"] (PT maiúsculo)
- // Inimigo: tipoElemental / tipoElemental2 ("NENHUM" quando não há segundo)
+ // Jogador: tiposElementais: ["PLANTA","VENENOSO"] (PT maiÃºsculo)
+ // Inimigo: tipoElemental / tipoElemental2 ("NENHUM" quando nÃ£o hÃ¡ segundo)
  // =========================================================================
  _tiposDoCombatente(e) {
  if (!e) return [];
@@ -794,8 +811,8 @@ class SkillLogicEngine {
  return this._tiposDoCombatente(e)[1] || "NENHUM";
  }
 
- // Aliado vivo (mesma facção do ator) à frente dele na direção de olhar.
- // Retorna null quando não há nenhum (ou apenas o próprio ator).
+ // Aliado vivo (mesma facÃ§Ã£o do ator) Ã  frente dele na direÃ§Ã£o de olhar.
+ // Retorna null quando nÃ£o hÃ¡ nenhum (ou apenas o prÃ³prio ator).
  _aliadoNaVisao(ator) {
  if (!ator) return null;
  const veter = (typeof window.vetorDoOlhar === 'function') ? window.vetorDoOlhar(ator.linha) : { dx: 0, dy: 1 };
@@ -816,13 +833,13 @@ class SkillLogicEngine {
  }
 
  // =========================================================================
- // MOTOR MATEMÁTICO: Processa alcances, linhas de visão e fórmulas de dano
+ // MOTOR MATEMÃTICO: Processa alcances, linhas de visÃ£o e fÃ³rmulas de dano
  // =========================================================================
  calcularEExecutarAtaque(idSkill, atacante, alvo, opcoes = {}) {
  if (!atacante || atacante.estaMorrendo) return false;
 
- // PMDO: SleepEvent / FreezeEvent / ParalysisEvent bloqueiam a ação antes de qualquer coisa
- // (BeforeActions). O "FORCED_SLOT" (forced charge) está fora do escopo — não há charges.
+ // PMDO: SleepEvent / FreezeEvent / ParalysisEvent bloqueiam a aÃ§Ã£o antes de qualquer coisa
+ // (BeforeActions). O "FORCED_SLOT" (forced charge) estÃ¡ fora do escopo â€” nÃ£o hÃ¡ charges.
  if (window.statusEngine && typeof window.statusEngine.podeAgir === "function") {
   const ctxPoke = CONTEXT_STATES[Number(idSkill)] || null;
   const bloqueio = window.statusEngine.podeAgir(atacante, {
@@ -848,13 +865,13 @@ class SkillLogicEngine {
 
  // CONSULTA DE SINCRO: Puxa os dados puros do arquivo SkillData.js
  if (!window.skillDataBank) {
- console.error(" Erro Crítico: O arquivo 'SkillData.js' não foi carregado na memória.");
+ console.error(" Erro CrÃ­tico: O arquivo 'SkillData.js' nÃ£o foi carregado na memÃ³ria.");
  return false;
  }
  
  let dadosGolpe = window.skillDataBank.obterFichaTecnica(idSkill);
  if (!dadosGolpe) {
- console.warn(`? Golpe com ID ${idSkill} não foi encontrado no banco de dados SkillData.js.`);
+ console.warn(`? Golpe com ID ${idSkill} nÃ£o foi encontrado no banco de dados SkillData.js.`);
  return false;
  }
 
@@ -863,26 +880,26 @@ class SkillLogicEngine {
  // Sem isso o range base (1) descartaria o alvo do Spit Up mesmo com 2/3 stacks.
  dadosGolpe = this._aplicarStackPairPreAcao(atacante, dadosGolpe);
 
- // Disponibilidade canônica (Fase 1): unifica flags de ficha/instância e estado de PP.
+ // Disponibilidade canÃ´nica (Fase 1): unifica flags de ficha/instÃ¢ncia e estado de PP.
  if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
   const disp = window.skillSchema.skillUsavelPorAtacante(atacante, idSkill, { ignoraPP: !!(opcoes && opcoes.pularCustoPP) });
   if (!disp.ok) {
    if (disp.motivo !== 'sem_pp' && atacante && atacante.ehLider && typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
     const fichaD = disp.ficha || dadosGolpe;
     const nomeSkill = String((fichaD && (fichaD.nomePt || fichaD.nome)) || idSkill).toUpperCase();
-    const mapaMotivo = { nao_lancada: 'indisponível', desabilitada: 'desabilitada', selada: 'selada', inexistente: 'indisponível' };
-    const motivo = mapaMotivo[disp.motivo] || 'indisponível';
-    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} está ${motivo}!`);
+    const mapaMotivo = { nao_lancada: 'indisponÃ­vel', desabilitada: 'desabilitada', selada: 'selada', inexistente: 'indisponÃ­vel' };
+    const motivo = mapaMotivo[disp.motivo] || 'indisponÃ­vel';
+    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} estÃ¡ ${motivo}!`);
    }
-   // 'sem_pp' será reportado pelo _cobrarCargas para manter mensagem canônica existente
+   // 'sem_pp' serÃ¡ reportado pelo _cobrarCargas para manter mensagem canÃ´nica existente
    if (disp.motivo !== 'sem_pp') return false;
   }
  } else {
   if (dadosGolpe.isReleased === false || dadosGolpe.enabled === false || dadosGolpe.sealed === true) {
    if (atacante && atacante.ehLider && typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
     const nomeSkill = String(dadosGolpe.nomePt || dadosGolpe.nome || idSkill).toUpperCase();
-    const motivo = dadosGolpe.sealed === true ? 'selada' : (dadosGolpe.enabled === false ? 'desabilitada' : 'indisponível');
-    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} está ${motivo}!`);
+    const motivo = dadosGolpe.sealed === true ? 'selada' : (dadosGolpe.enabled === false ? 'desabilitada' : 'indisponÃ­vel');
+    window.hud.enviarMensagemLog(` <b>${String(atacante.nome || '').toUpperCase()}</b>: ${nomeSkill} estÃ¡ ${motivo}!`);
    }
    return false;
   }
@@ -890,7 +907,7 @@ class SkillLogicEngine {
 
 
  // Fase 5 (onda 1): hooks iniciais do pipeline de eventos de batalha.
- // Antes da resolução de alvo/execução principal; fallback seguro se sem eventos/dispatcher.
+ // Antes da resoluÃ§Ã£o de alvo/execuÃ§Ã£o principal; fallback seguro se sem eventos/dispatcher.
  if (typeof window !== 'undefined' && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === 'function') {
   const _ctxBattle = window.battleEventDispatcher.criarContexto({ atacante, alvo, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe.strikes) || 1 });
   window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_TRY_ACTIONS, _ctxBattle);
@@ -899,9 +916,9 @@ class SkillLogicEngine {
  }
 
  // =====================================================================
- // MIRA CANÔNICA POR FACÇÃO (TargetAlignments do golpe) - Fase 2
- // Bitmask: 1=self, 2=aliado (mesma facção, excl. self), 4=oponente.
- // Resolve o alvo primário conforme alinhamento/facção sem quebrar o ataque "no ar".
+ // MIRA CANÃ”NICA POR FACÃ‡ÃƒO (TargetAlignments do golpe) - Fase 2
+ // Bitmask: 1=self, 2=aliado (mesma facÃ§Ã£o, excl. self), 4=oponente.
+ // Resolve o alvo primÃ¡rio conforme alinhamento/facÃ§Ã£o sem quebrar o ataque "no ar".
  // =====================================================================
  const faDados = (window.skillSchema && typeof window.skillSchema.obterTargetAlignments === 'function')
   ? window.skillSchema.obterTargetAlignments(dadosGolpe)
@@ -928,7 +945,7 @@ class SkillLogicEngine {
    const aliadoNaVisao = this._aliadoNaVisao(atacante);
    alvo = aliadoNaVisao || ((faDados & 1) !== 0 ? atacante : null);
   } else if ((faDados & 4) !== 0) {
-   // Mantém alvo nulo/atual inválido como "sem alvo direto" (ataque no ar/AoE conforme hitbox)
+   // MantÃ©m alvo nulo/atual invÃ¡lido como "sem alvo direto" (ataque no ar/AoE conforme hitbox)
    if (alvo === atacante || (alvo && ehMembroFac(alvo, facAtacante))) alvo = null;
   } else if ((faDados & 1) !== 0) {
    alvo = atacante;
@@ -938,15 +955,15 @@ class SkillLogicEngine {
  }
 
  // =========================================================================
- // SEM BLOQUEIO DE ALCANCE (canônico PMDO):
- // Apertar F (ou ALT + direção) dispara o golpe SEMPRE — a ação acontece
+ // SEM BLOQUEIO DE ALCANCE (canÃ´nico PMDO):
+ // Apertar F (ou ALT + direÃ§Ã£o) dispara o golpe SEMPRE â€” a aÃ§Ã£o acontece
  // (VFX, pose, PP), nem que o inimigo esteja longe demais para ser atingido.
- // Se o alvo estiver além do range do golpe, o golpe passa no ar e ninguém
- // é atingido — mas a ação consome a vez como uma ação normal de ataque.
+ // Se o alvo estiver alÃ©m do range do golpe, o golpe passa no ar e ninguÃ©m
+ // Ã© atingido â€” mas a aÃ§Ã£o consome a vez como uma aÃ§Ã£o normal de ataque.
  // =========================================================================
  // Follow Me / Decoy (BeforeExplosions DrawAttackEvent): o alvo do golpe e
  // trocado pelo portador do status que chamou a atencao (raio do JSON). O
- // canônico reancora a explosao no tile do portador ANTES do hitbox, entao o
+ // canÃ´nico reancora a explosao no tile do portador ANTES do hitbox, entao o
  // redirecionamento vem antes da checagem de alcance.
  if (alvo && alvo !== atacante && window.statusEngine && typeof window.statusEngine.redirecionarAlvo === 'function') {
   try {
@@ -958,14 +975,14 @@ class SkillLogicEngine {
  if (alvo && alvo !== atacante) {
  const dx = Math.abs(atacante.gridX - alvo.gridX);
  const dy = Math.abs(atacante.gridY - alvo.gridY);
- const distânciaCalculada = Math.max(dx, dy);
- if (distânciaCalculada > dadosGolpe.range) {
- // Fora do range do golpe: não toca o alvo, mas o golpe executa na direção (atacar o ar)
+ const distanciaCalculada = Math.max(dx, dy);
+ if (distanciaCalculada > dadosGolpe.range) {
+ // Fora do range do golpe: nÃ£o toca o alvo, mas o golpe executa na direÃ§Ã£o (atacar o ar)
  alvo = null;
  }
  }
 
- // PP canônico: ÚNICO limitador permitido — sem PP, a skill não dispara.
+ // PP canÃ´nico: ÃšNICO limitador permitido â€” sem PP, a skill nÃ£o dispara.
  const cobranca = (opcoes && opcoes.pularCustoPP) ? { bloqueada: false } : this._cobrarCargas(atacante, idSkill, dadosGolpe);
  if (cobranca && cobranca.bloqueada) return false;
 
@@ -994,16 +1011,16 @@ class SkillLogicEngine {
  const fichaCand = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function")
  ? window.skillDataBank.obterFichaTecnica(Number(sid)) : null;
  const poder = fichaCand ? (Number(fichaCand.basePower) || 0) : 0;
- // Empate de poder: preferir a skill aprendida por último (que, no learnset, é a mais forte)
+ // Empate de poder: preferir a skill aprendida por Ãºltimo (que, no learnset, Ã© a mais forte)
   if (poder > melhorPoder) { melhorPoder = poder; melhorId = Number(sid); } else if (poder === melhorPoder) { melhorId = Number(sid); }
  }
  if (melhorId < 0 || melhorPoder <= 0) {
- if (atacante.ehLider) window.hud?.enviarMensagemLog(`<b>${String(atacante.nome || "").toUpperCase()}</b> não conseguiu emitir um golpe dormindo!`);
+ if (atacante.ehLider) window.hud?.enviarMensagemLog(`<b>${String(atacante.nome || "").toUpperCase()}</b> nÃ£o conseguiu emitir um golpe dormindo!`);
  return true; // consome o turno, mas sem efeito
  }
  return this.calcularEExecutarAtaque(melhorId, atacante, alvo, { pularCustoPP: true, ignoraSleep: true, ignoraFreeze: true });
  }
- // Bide (id 117, canonico: BideOrReleaseEvent — charges ou unleash):
+ // Bide (id 117, canonico: BideOrReleaseEvent â€” charges ou unleash):
  if (Number(idSkill) === 117 && atacante) {
   const nomeCamp = String(atacante.nome || '').toUpperCase();
   if (atacante.acumulaBiding) {
@@ -1053,12 +1070,12 @@ class SkillLogicEngine {
  })();
  if (chargeInfo && chargeInfo.chargeStatus && window.statusEngine && typeof window.statusEngine.temStatus === "function") {
    if (!window.statusEngine.temStatus(atacante, chargeInfo.chargeStatus)) {
-       // Composição especial do charge: APENAS para Razor Wind (id 13):
-       //   Turno 1 (charge): pose Rotate (AnimData do Pokémon; actionType 42),
-       //     animação finita. Quando a pose termina, atualizarEAnimar troca
+       // ComposiÃ§Ã£o especial do charge: APENAS para Razor Wind (id 13):
+       //   Turno 1 (charge): pose Rotate (AnimData do PokÃ©mon; actionType 42),
+       //     animaÃ§Ã£o finita. Quando a pose termina, atualizarEAnimar troca
        //     para a pose Charge (actionType 6) em loop.
-       //   Turno 2 (release): pose Shoot (SpAttack/Charge→Shoot) com FX Razor_Wind.
-       //   Demais charges (Solar Beam, Fly, etc.) vão direto para pose Charge loop.
+       //   Turno 2 (release): pose Shoot (SpAttack/Chargeâ†’Shoot) com FX Razor_Wind.
+       //   Demais charges (Solar Beam, Fly, etc.) vÃ£o direto para pose Charge loop.
        const PRE_CHARGE_POSE = (Number(idSkill) === 13 ? 42 : null);
        const CHARGE_POSE = Number(chargeInfo.chargePose) || 6;
        if (PRE_CHARGE_POSE != null) {
@@ -1071,14 +1088,14 @@ class SkillLogicEngine {
          }
          atacante._chargePoseAlvoCharge = CHARGE_POSE;
          atacante.pendenteChargeFx = chargeInfo;
-         // Fase 5 (onda 4): ON_ACTIONS no início do turno de carga (charge).
+         // Fase 5 (onda 4): ON_ACTIONS no inÃ­cio do turno de carga (charge).
          if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
            const _ctxOAC = window.battleEventDispatcher.criarContexto({ atacante, alvo, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1, flags: { chargeStart: true } });
            window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAC);
          }
          return true;
        }
-       // Caminho padrão (não Razor Wind): pose Charge loop direto
+       // Caminho padrÃ£o (nÃ£o Razor Wind): pose Charge loop direto
        atacante.acaoChargeStatus = chargeInfo.chargeStatus;
        atacante.acaoChargePendente = Number(idSkill);
        atacante._chargePoseDefinida = CHARGE_POSE;
@@ -1087,7 +1104,7 @@ class SkillLogicEngine {
          try { atacante.definirAnimacaoParaGolpe(CHARGE_POSE, { loop: true }); } catch (e) { /* tolera ausencia da pose */ }
        }
        atacante.pendenteChargeFx = chargeInfo;
-       // Fase 5 (onda 4): ON_ACTIONS no início do turno de carga (charge).
+       // Fase 5 (onda 4): ON_ACTIONS no inÃ­cio do turno de carga (charge).
        if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
          const _ctxOAC2 = window.battleEventDispatcher.criarContexto({ atacante, alvo, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe && dadosGolpe.strikes) || 1, flags: { chargeStart: true } });
          window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_ACTIONS, _ctxOAC2);
@@ -1098,10 +1115,10 @@ class SkillLogicEngine {
  }
 
  // BRANCH INVESTIDA (DashAction): o corpo se desloca ANTES do golpe acertar.
- // Pose, matemática de dano e VFX disparam na ATERRISSAGEM (atraso pelo rush).
+ // Pose, matemÃ¡tica de dano e VFX disparam na ATERRISSAGEM (atraso pelo rush).
  // A ROM sempre anima o rush (BeginAction), mesmo no ar; aqui mantemos a
- // mesma regra. Se o corpo não pode andar nem 1 SQM (parede ou bloqueio
- // logo à frente), cai no fluxo normal (ataque no lugar). Com alvo adjacente
+ // mesma regra. Se o corpo nÃ£o pode andar nem 1 SQM (parede ou bloqueio
+ // logo Ã  frente), cai no fluxo normal (ataque no lugar). Com alvo adjacente
  // (passos=0) o corpo nao muda de SQM, mas o rush animado ainda avanca ate o
  // alvo e recua (RecoilLoc canonico do DashAction).
  // =====================================================================
@@ -1109,8 +1126,8 @@ class SkillLogicEngine {
  const dadosRota = { ...dadosGolpe, id: Number(idSkill) };
  const rota = window.calcularRotaDash(atacante, alvo, dadosRota);
  const alvosRota = (rota && Array.isArray(rota.alvos)) ? rota.alvos.filter(a => a && !a.estaMorrendo) : [];
- // PMDO: o rush só começa quando há pelo menos um alvo no caminho (U-Turn/Bullet Punch sem alvo = fica parado)
- // Sem isto, o U-Turn avançando até o alcance mesmo sem alvo terminaria com o líder se movendo por nada
+ // PMDO: o rush sÃ³ comeÃ§a quando hÃ¡ pelo menos um alvo no caminho (U-Turn/Bullet Punch sem alvo = fica parado)
+ // Sem isto, o U-Turn avanÃ§ando atÃ© o alcance mesmo sem alvo terminaria com o lÃ­der se movendo por nada
  if (rota && alvosRota.length > 0 && (rota.passos > 0 || typeof atacante.iniciarLungeVisual === "function")) {
   // Fase 5 (onda 4): ON_ACTIONS ao confirmar investida (dash).
   if (typeof window !== "undefined" && window.battleEventDispatcher && typeof window.battleEventDispatcher.despacharFase === "function") {
@@ -1122,8 +1139,8 @@ class SkillLogicEngine {
      return true;
     }
   }
- // PreActions canônico (Sound tocado no INÍCIO da investida, Delay 0 —
- // ex.: Quick Attack toca DUN_Move_Start; Tackle não tem e fica mudo, como na ROM)
+ // PreActions canÃ´nico (Sound tocado no INÃCIO da investida, Delay 0 â€”
+ // ex.: Quick Attack toca DUN_Move_Start; Tackle nÃ£o tem e fica mudo, como na ROM)
  const invest = (typeof window !== "undefined" && typeof window.dadosInvestidaDeSkill === "function")
  ? window.dadosInvestidaDeSkill(Number(idSkill))
  : null;
@@ -1144,12 +1161,12 @@ class SkillLogicEngine {
  const contato = rota.tileFinal || rota.tileContato;
  atacante.iniciarLungeVisual(contato.x, contato.y, invest ? invest.afterImage : null);
  }
- return true; // a ação consome o turno; dano/pose aplicados na aterrissagem
+ return true; // a aÃ§Ã£o consome o turno; dano/pose aplicados na aterrissagem
  }
  }
 
         // Habilidades de ESTADO (categoria 3): mesmo pipeline, mas dano 0.
-        // Skills de dano sem alvo direto: se for AoE, resolve alvos pela área; se houver acerto, segue para cálculo de dano.
+        // Skills de dano sem alvo direto: se for AoE, resolve alvos pela Ã¡rea; se houver acerto, segue para cÃ¡lculo de dano.
         const ehStatus = Number(dadosGolpe.category) === 3;
         const ehAoECand = !!(window.hitboxEngine && typeof window.hitboxEngine.ehAoE === "function" && window.hitboxEngine.ehAoE(dadosGolpe));
         if (!ehStatus && !alvo && ehAoECand) {
@@ -1171,7 +1188,7 @@ class SkillLogicEngine {
             let alvos3 = ehAoECand
                 ? window.hitboxEngine.obterAlvosAfetados(atacante, alvo, dadosGolpe)
                 : (alvo ? [alvo] : []);
-            // SelfAction (ou targetAlignments Self puro): afeta SEMPRE o usuário
+            // SelfAction (ou targetAlignments Self puro): afeta SEMPRE o usuÃ¡rio
             if (dadosGolpe.hitboxType === 'SelfAction' || (Number(dadosGolpe.targetAlignments) || 0) === 1) {
                 alvos3 = [atacante];
             }
@@ -1187,7 +1204,7 @@ class SkillLogicEngine {
                  // mas nao causa dano (nao ha alvo) e o turno e consumido como no ataque ao vento.
                  atacante.alvoParaDarDano = null;
                  alvos3 = [];
-                 // Nao da early return - segue com o bloco padrao (anima��o + VFX + AfterActions).
+                 // Nao da early return - segue com o bloco padrao (animaï¿½ï¿½o + VFX + AfterActions).
              }
              atacante.alvoParaDarDano = alvo || alvos3[0];
              let animacaoIniciada = false;
@@ -1236,7 +1253,7 @@ class SkillLogicEngine {
              atacante.action.speed = tempoStatus.speed;
              atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : tempoStatus.introTicks + tempoStatus.lagBehind);
              if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
-             // ThrowAction de status: arremessa até o alvo e só aplica o efeito na aterrissagem
+             // ThrowAction de status: arremessa atÃ© o alvo e sÃ³ aplica o efeito na aterrissagem
              const arremessoStatus = String(dadosGolpe.hitboxType) === 'ThrowAction';
              if (arremessoStatus) {
                  this._prepararArremessoPendente(idSkill, atacante, alvo || alvos3[0], dadosGolpe, atacante.action, true);
@@ -1254,17 +1271,17 @@ class SkillLogicEngine {
 
 
   
-// FINAL DO GOLPE (pose + matemática de dano + action + VFX)
- // Extraído de calcularEExecutarAtaque para ser reusado na ATERRISSAGEM da
- // investida (DashAction). alvosPreCalculados congela a rota do rush —
- // recalcular no tile de chegada devolveria uma rota errada (o atacante já
+// FINAL DO GOLPE (pose + matemÃ¡tica de dano + action + VFX)
+ // ExtraÃ­do de calcularEExecutarAtaque para ser reusado na ATERRISSAGEM da
+ // investida (DashAction). alvosPreCalculados congela a rota do rush â€”
+ // recalcular no tile de chegada devolveria uma rota errada (o atacante jÃ¡
  // se deslocou).
  // =====================================================================
  // =====================================================================
- // FASE 4 — TILES ATINGIDOS (canonico RogueEssence)
+ // FASE 4 â€” TILES ATINGIDOS (canonico RogueEssence)
  // BattleContext.TargetTileWithExplosion dispara DungeonScene.BeforeExplosion
  // e ReleaseExplosion; cada tile coberto chama ProcessHitLoc (com personagem
- // elegivel) ou ProcessHitTile, e ambos executam Character.HitTile — a lista
+ // elegivel) ou ProcessHitTile, e ambos executam Character.HitTile â€” a lista
  // OnHitTiles da skill. Aqui os eventos sao despachados por tile com
  // ctx.tile = {x,y} (TargetTile do BattleContext).
  // =====================================================================
@@ -1365,7 +1382,7 @@ class SkillLogicEngine {
  _executarFinalDeGolpe(idSkill, atacante, alvo, dadosGolpe, alvosPreCalculados, opcoes = {}) {
  if (!atacante || atacante.estaMorrendo) return false;
  // Spit Up (PMDC StackPair): exige stockpile acumulado. Substitui range e basePower
- // da ficha pelo valor din�mico do dump (1->2/BP80, 2->3/BP80, 3->4/BP80).
+ // da ficha pelo valor dinï¿½mico do dump (1->2/BP80, 2->3/BP80, 3->4/BP80).
  if (Number(idSkill) === 255) {
   const stk = Math.max(0, Math.floor(Number(atacante && atacante.stockpileCount) || 0));
   if (stk === 0) {
@@ -1381,7 +1398,7 @@ class SkillLogicEngine {
   };
  }
  // CharAnimFrameType vem dos dados do golpe do PMDODump. O personagem
- // resolve esse tipo para uma animação que exista no seu AnimData.
+ // resolve esse tipo para uma animaÃ§Ã£o que exista no seu AnimData.
  let animacaoIniciada = false;
  if (typeof atacante.definirAnimacaoParaGolpe === "function") {
  animacaoIniciada = this._definirAnimacaoDeGolpe(atacante, dadosGolpe);
@@ -1390,8 +1407,8 @@ class SkillLogicEngine {
  }
  atacante.travadoNoAtaque = Boolean(animacaoIniciada);
 
- // 3. MATEMÁTICA DE DANO & ÁREA (canônico PMDO):
- // Área resolvida pelo HitboxEngine — cobre todos os alvos afetados pela habilidade
+ // 3. MATEMÃTICA DE DANO & ÃREA (canÃ´nico PMDO):
+ // Ãrea resolvida pelo HitboxEngine â€” cobre todos os alvos afetados pela habilidade
  const ehAoE = !!(window.hitboxEngine && typeof window.hitboxEngine.ehAoE === "function" && window.hitboxEngine.ehAoE(dadosGolpe));
  const alvosHitbox = Array.isArray(alvosPreCalculados)
  ? alvosPreCalculados.filter(a => a && !a.estaMorrendo)
@@ -1409,9 +1426,9 @@ class SkillLogicEngine {
  if (alvosAoE.length > 0) {
  atacante.alvoParaDarDano = alvo || alvosAoE[0];
 
- // Fila de tiles (canônico RogueEssence): quando a skill tem Speed (tiles/seg),
- // a área se expande do Origin — os alvos são ordenados do mais próximo ao mais
- // distante. O atraso por tile é (distância * FPS / Speed) + LagBehindTime.
+ // Fila de tiles (canÃ´nico RogueEssence): quando a skill tem Speed (tiles/seg),
+ // a Ã¡rea se expande do Origin â€” os alvos sÃ£o ordenados do mais prÃ³ximo ao mais
+ // distante. O atraso por tile Ã© (distÃ¢ncia * FPS / Speed) + LagBehindTime.
  const FXskill = (typeof window !== 'undefined' && window.SKILLS_EMITTER_FX) ? window.SKILLS_EMITTER_FX[String(idSkill)] : null;
  // ExplosionData.Speed (tiles/seg) governa a expansao quando ha explosao.
  const expCanonica = (dadosGolpe && dadosGolpe.explosion && Number(dadosGolpe.explosion.range) > 0)
@@ -1420,7 +1437,7 @@ class SkillLogicEngine {
  ? Math.max(0, Number(expCanonica.speed) || 0)
  : Math.max(0, Number(FXskill && FXskill.speed) || 0);
  const lagBehind = Math.max(0, Number(FXskill && FXskill.lagBehind) || 0);
- // OnIntro canônico: soma dos Delay das PreActions — o golpe só chega após o
+ // OnIntro canÃ´nico: soma dos Delay das PreActions â€” o golpe sÃ³ chega apÃ³s o
  // wind-up; a cura/dano acompanha esse atraso (PMDO espera o yield do OnIntro
  // antes de ReleaseHitboxes).
  const introTicks = (FXskill && Array.isArray(FXskill.preActions))
@@ -1437,8 +1454,8 @@ class SkillLogicEngine {
  });
 
  // CharAnimProcess Process=2 (Sky Drop): o(s) alvo(s) sobem ao ar no Idle
- // junto com o salto do atacante e descem rápido (voo). Fall-back silencioso
- // caso o alvo não tenha a rotina de voo.
+ // junto com o salto do atacante e descem rÃ¡pido (voo). Fall-back silencioso
+ // caso o alvo nÃ£o tenha a rotina de voo.
  if (dadosGolpe && String(dadosGolpe.actionProcess) === '2') {
  for (const alvoVoo of alvosAoE) {
  if (alvoVoo && typeof alvoVoo.iniciarVooProcess === "function" && !alvoVoo.estaMorrendo) {
@@ -1447,16 +1464,16 @@ class SkillLogicEngine {
  }
  }
 
- // Strikes canônicos do PMDO (multi-hit): 1 = golpe de acerto único.
+ // Strikes canÃ´nicos do PMDO (multi-hit): 1 = golpe de acerto Ãºnico.
  const strikes = Math.max(1, Number(dadosGolpe.strikes) || 1);
 
- // Fórmula canônica PMDO por alvo (DirectDamageBattleEvent DamageFormulaEvent).
- // Em golpes multi-hit cada strike refaz este cálculo individualmente.
+ // FÃ³rmula canÃ´nica PMDO por alvo (DirectDamageBattleEvent DamageFormulaEvent).
+ // Em golpes multi-hit cada strike refaz este cÃ¡lculo individualmente.
  const danosPorAlvo = alvosAoE.map(t => this.calcularDanoDeStrike(atacante, dadosGolpe, t, opcoes));
  const danoFinal = danosPorAlvo[0] != null ? danosPorAlvo[0] : 1;
 
  // Registra o pendente no atacante para ser aplicado no hitFrame (mesma
- // máquina de estados do `dispararAtaque`).
+ // mÃ¡quina de estados do `dispararAtaque`).
  atacante.danoPendenteParaAplicar = danoFinal;
  const statusExtra = (window.SKILLS_STATUSES && window.SKILLS_STATUSES[String(idSkill)]) || null;
  const elementoSkill = dadosGolpe && dadosGolpe.element ? dadosGolpe.element : null;
@@ -1473,33 +1490,33 @@ class SkillLogicEngine {
  atacante.action.speed = speed;
  atacante.action.atrasoPorAlvo = atrasoPorAlvo;
  // ExplosionData.ExplodeFX.Delay: quando a explosao tem projetil caindo, o hit
- // real acontece so no pouso — a fila dispara o VFX da explosao antes e espera
+ // real acontece so no pouso â€” a fila dispara o VFX da explosao antes e espera
  // esse tanto de ticks para resolver cura/dano/HitFX.
  atacante.action.delayExplosao = _tempoCanonicoDeSkill(idSkill, dadosGolpe).delayExplosao;
 
- // THROW (arremesso): o projétil sobe em arco e o dano/HitFX só caem no
- // onLanding. Em multi-hit (Barrage), cada strike dispara o próprio arremesso
+ // THROW (arremesso): o projÃ©til sobe em arco e o dano/HitFX sÃ³ caem no
+ // onLanding. Em multi-hit (Barrage), cada strike dispara o prÃ³prio arremesso
  // em dispararVfxDeStrike e a Fase B de entidades.js espera o voo.
  const ehArremesso = String(dadosGolpe.hitboxType || '') === 'ThrowAction';
  if (ehArremesso && strikes <= 1) {
- // dispararExplosaoNoImpacto=true: a explosão da skill NAO dispara no playSkillVfx
- // — fica agendada para o onLanding (quando o objeto chega ao alvo).
+ // dispararExplosaoNoImpacto=true: a explosÃ£o da skill NAO dispara no playSkillVfx
+ // â€” fica agendada para o onLanding (quando o objeto chega ao alvo).
  this._prepararArremessoPendente(idSkill, atacante, alvo || alvosAoE[0], dadosGolpe, atacante.action, true);
  }
 
- // Cospe a mensagem tipográfica de madeira, indicando quantos alvos foram atingidos se AoE
- // Mensagem de área lapidada (sem tag de alvos)
+ // Cospe a mensagem tipogrÃ¡fica de madeira, indicando quantos alvos foram atingidos se AoE
+ // Mensagem de Ã¡rea lapidada (sem tag de alvos)
  if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
 
- // 4.5 EFEITOS (VFX) — associa o golpe ao particle/som do PMDO (data/skills_fx_data.js)
- // Projéteis multi-hit: a rajada inicial sai sem stream/som de tiro; cada
- // strike dispara a própria rajada (dispararVfxDeStrike) e o dano espera o voo.
- // A explosão toca por alvo na fila de strikes (entidades.js → 3.7, análogo ao
- // TargetTileWithExplosion do ROM: uma explosão por tile/alvo atingido).
+ // 4.5 EFEITOS (VFX) â€” associa o golpe ao particle/som do PMDO (data/skills_fx_data.js)
+ // ProjÃ©teis multi-hit: a rajada inicial sai sem stream/som de tiro; cada
+ // strike dispara a prÃ³pria rajada (dispararVfxDeStrike) e o dano espera o voo.
+ // A explosÃ£o toca por alvo na fila de strikes (entidades.js â†’ 3.7, anÃ¡logo ao
+ // TargetTileWithExplosion do ROM: uma explosÃ£o por tile/alvo atingido).
  // Aqui apenas impedimos que o playSkillVfx dispare o bloco global 3.
  const opcoesVfx = { ...(opcoes || {}), pularExplosao: true };
- // ThrowAction: o projétil visual é o arremesso parabólico (não usa stream reto).
- // A explosão também NAO dispara agora — será disparada no onLanding pelo
+ // ThrowAction: o projÃ©til visual Ã© o arremesso parabÃ³lico (nÃ£o usa stream reto).
+ // A explosÃ£o tambÃ©m NAO dispara agora â€” serÃ¡ disparada no onLanding pelo
  // _prepararArremessoPendente, via playSkillExplosao.
  if (ehArremesso) { opcoesVfx.pularStream = true; opcoesVfx.pularExplosao = true; }
  if (strikes > 1 && String(dadosGolpe.hitboxType) === 'ProjectileAction') {
@@ -1512,15 +1529,15 @@ class SkillLogicEngine {
  return true;
  }
 
- // Fallback: sem alvos — erra o alcance (não acontece no destino atual, mas defensivo)
+ // Fallback: sem alvos â€” erra o alcance (nÃ£o acontece no destino atual, mas defensivo)
  return false;
  }
 
  // =========================================================================
  // ATERRISSAGEM DA INVESTIDA (DashAction): chamada por entidades.js quando o
- // rush físico termina (bloco de chegada em atualizarEAnimar). Dispara a pose
- // do golpe, a matemática de dano e o VFX, congelando a rota calculada antes
- // do rush (os tiles do caminho não são recalculados na aterrissagem).
+ // rush fÃ­sico termina (bloco de chegada em atualizarEAnimar). Dispara a pose
+ // do golpe, a matemÃ¡tica de dano e o VFX, congelando a rota calculada antes
+ // do rush (os tiles do caminho nÃ£o sÃ£o recalculados na aterrissagem).
  // =========================================================================
  _finalizarInvestida(atacante) {
  if (!atacante) return false;
@@ -1537,8 +1554,8 @@ class SkillLogicEngine {
  }
 }
 
-// Vincula o motor lógico no escopo global
-// Mapas canônicos expostos para turnos/entidades (AddContextStateEvent, RepeatHitEvent)
+// Vincula o motor lÃ³gico no escopo global
+// Mapas canÃ´nicos expostos para turnos/entidades (AddContextStateEvent, RepeatHitEvent)
 window.REPEAT_HIT = REPEAT_HIT;
 window.CONTEXT_STATES = CONTEXT_STATES;
 window.HP_BASE_POWER = HP_BASE_POWER;

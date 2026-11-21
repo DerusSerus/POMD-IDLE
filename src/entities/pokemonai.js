@@ -170,9 +170,10 @@ class AttackFoesPlan {
    ? window.statusEngine.naoPodeAndar(ator)
    : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)));
 
-  // CantWalk (canônico: usa move no lugar de andar)
-  if (cantWalk && typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
-   const choice = window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon);
+  // CantWalk (canônico: usa move no lugar de andar) - tenta qualquer move utilizavel agora
+  if (cantWalk) {
+   const choice = (typeof window !== 'undefined' && window.AIChoiceEngine)
+    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
    if (choice) return {
     tipo: "ATTACK",
     alvo: alvo,
@@ -182,99 +183,67 @@ class AttackFoesPlan {
    return null;
   }
 
-  // Sem move ofensivo direta ao alcance do alvo: NAO ataca spam de debuffs que nunca termina.
-  // Deixa o plano continuar para o passo de aproximacao (MOVE) ate entrar no range da move direta.
-  const temMoveOfensiva = AIChoiceEngine.canAttackTarget(ator, alvo);
-  if (!temMoveOfensiva) {
-   // Aproximacao direta; usa posicionamento (nao topa ataque)
+  const temPotencialOfensivo = !!(window.AIChoiceEngine && typeof window.AIChoiceEngine.hasOffensivePotential === 'function'
+    ? window.AIChoiceEngine.hasOffensivePotential(ator, alvo)
+    : window.AIChoiceEngine && window.AIChoiceEngine.canAttackTarget(ator, alvo));
+  // Tenta usar move utilizavel agora (ofensiva ou status util) antes de se mover.
+  const choiceAgora = (typeof window !== 'undefined' && window.AIChoiceEngine)
+   ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
+
+  // Sem potencial ofensivo alcancavel: prioriza aproximacao/reposicionamento; evita spam inutil de debuffs.
+  if (!temPotencialOfensivo) {
+   if (choiceAgora) {
+    return {
+     tipo: "ATTACK",
+     alvo: alvo,
+     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+     skillId: choiceAgora.skillId
+    };
+   }
    const passoAp = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
    if (passoAp) {
-    return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy };
+    return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy, posicaoDesejada: { x: passoAp.x, y: passoAp.y } };
    }
    return null;
   }
-  // Tenta usar move (com os range/alinhamento canonicos) antes de se mover
-  const choiceAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo))
-   ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
-  if (choiceAtaque) {
+  const position = Number(this.positionPattern) || 1;
+  // Se pode atacar agora, prioriza o ataque (evita desperdic ar turno de acerto valido).
+  if (choiceAgora) {
    return {
     tipo: "ATTACK",
     alvo: alvo,
     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
-    skillId: choiceAtaque.skillId
+    skillId: choiceAgora.skillId
    };
   }
-  const position = Number(this.positionPattern) || 1;
-  if (position >= 2) {
-   // Avoid (can�nico "move as far as possible within range"): se ja esta dentro
-   // do alcance maximo mas perto demais, recua para o tile livre mais longe possivel
-   // (mantendo-se ao alcance); senao, aproxima ate entrar no alcance.
-   const alcanceAvoid = Math.max(1, Number(alcance) || 1);
-   if (dist < alcanceAvoid) {
-    let melhor = null, melhorDist = dist;
-    for (const dir of DIRECOES_PMD) {
-     const nx = ator.gridX + dir.x;
-     const ny = ator.gridY + dir.y;
-     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function') continue;
-     if (!window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
-     if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
-     const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
-     if (nd > melhorDist && nd <= alcanceAvoid) {
-      melhorDist = nd;
-      melhor = { x: nx, y: ny, dx: dir.x, dy: dir.y };
-     }
-    }
-    if (melhor) {
-     return {
-      tipo: "MOVE",
-      x: melhor.x,
-      y: melhor.y,
-      dx: melhor.dx,
-      dy: melhor.dy
-     };
-    }
-   }
-   // Fora do alcance: aproxima
-   const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
-   if (passo) {
-    return {
-     tipo: "MOVE",
-     x: passo.x,
-     y: passo.y,
-     dx: passo.dx,
-     dy: passo.dy
-    };
-   }
-   return null;
-  }
-  // Se o alvo nao esta em alinhamento/alcance ainda, aproxima-se buscando
-  // o tile onde a habilidade pode ser usada com maior valor (canonico FillRangeTargets).
-  const tentativaAtacar = this.positionPattern < 2; // Approach/Close tenta posicionar melhor antes de atacar
-  if (tentativaAtacar && typeof window !== 'undefined' && window.AIRangeCalculator && !_estaAlinhado(ator, alvo)) {
+
+  // Sem ataque utilizavel agora: posiciona para viabilizar skill (linha/alcance/area) ou aproxima.
+  if (typeof window !== 'undefined' && window.AIRangeCalculator) {
    try {
     const hash = window.AIRangeCalculator.fillRangeTargets(ator, alvo);
     const melhorTile = window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
     if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
-     // no locomotion tiles we cannot into (wall): fallback to straight chase
-     if (!window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function' || (window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator) && !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(melhorTile.x, melhorTile.y)))) {
-      const passo = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0);
-      if (passo) {
-       return { tipo: 'MOVE', x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
-      }
+     const caminhar = !window.dungeon || typeof window.dungeon.verificarChaoCaminhavel !== 'function'
+      ? true
+      : (window.dungeon.verificarChaoCaminhavel(melhorTile.x, melhorTile.y, ator) && !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(melhorTile.x, melhorTile.y)));
+     if (caminhar) {
+      const passoTile = ai.calcularProximoPasso(ator, { gridX: melhorTile.x, gridY: melhorTile.y, nome: 'tile', estaMorrendo: false }, 0);
+      if (passoTile) return { tipo: 'MOVE', x: passoTile.x, y: passoTile.y, dx: passoTile.dx, dy: passoTile.dy, posicaoDesejada: { x: melhorTile.x, y: melhorTile.y } };
      }
     }
    } catch (_) { /* silencioso: usa comportamento atual */ }
   }
 
-  // Approach/Close: aproxima ate entrar no alcance do moveset e entao ataca
-  const passo = ai.calcularProximoPasso(ator, alvo, this.positionPattern);
+  // Aproxima ate entrar em posicao de ataque (positionPattern orienta o pathfinding).
+  const passo = ai.calcularProximoPasso(ator, alvo, position);
   if (passo) {
    return {
     tipo: "MOVE",
     x: passo.x,
     y: passo.y,
     dx: passo.dx,
-    dy: passo.dy
+    dy: passo.dy,
+    posicaoDesejada: { x: passo.x, y: passo.y }
    };
   }
   return null;
@@ -542,8 +511,8 @@ class WaitPlan {
 // PLANOS ADICIONAIS (PMDO / PMDC - Data/AI/*.json)
 // =========================================================================
 
-// PreparePlan (turret.json / wait_attack.json): o monstro permanece IMOvel e
-// so ataca quando o alvo entra no alcance do moveset (AttackPattern aleatÃ³rio).
+// PreparePlan (turret.json / wait_attack.json): o monstro permanece imo vel e
+// so ataca quando consegue acertar o alvo a partir da posicao atual.
 class PreparePlan {
  constructor(config = {}) {
  this.attackPattern = config.attackPattern ?? 2;
@@ -552,14 +521,16 @@ class PreparePlan {
  executar(ator, alvo, ai) {
  if (!alvo) return null;
  if (!_mesmaSala(ator, alvo)) return { tipo: "WAIT" };
- const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
- const alcance = Math.max(1, AttackFoesPlan._rangeAtaqueOfensiva(ator));
- if (dist <= alcance) {
- return {
- tipo: "ATTACK",
- alvo: alvo,
- direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
- };
+ const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
+ const choice = (typeof window !== 'undefined' && window.AIChoiceEngine)
+  ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, !!ator.foiAlvejado) : null;
+ if (choice) {
+  return {
+   tipo: "ATTACK",
+   alvo: alvo,
+   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+   skillId: choice.skillId
+  };
  }
  return { tipo: "WAIT" };
  }
@@ -595,7 +566,7 @@ class WaitUntilAttackedPlan {
  }
 }
 
-// SpamAttackPlan (spam_attack.json / moon_dance.json): usa a primeira skill disponivel no moveset.
+// SpamAttackPlan (spam_attack.json / moon_dance.json): prioriza a primeira skill do moveset que pode ser usada agora.
 class SpamAttackPlan extends WaitPlan {
  constructor() { super(); }
 
@@ -604,11 +575,23 @@ class SpamAttackPlan extends WaitPlan {
   const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
    .filter(e => e !== null && e !== undefined).map(Number);
   if (equipadas.length === 0) return null;
+  let skillId = equipadas[0];
+  if (typeof window !== 'undefined' && window.AIChoiceEngine) {
+   for (const id of equipadas) {
+    const ficha = window.AIChoiceEngine._ficha(id);
+    if (!ficha) continue;
+    if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
+    if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
+     if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+    } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+    if (window.AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) { skillId = id; break; }
+   }
+  }
   return {
    tipo: "ATTACK",
    alvo: alvo,
    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
-   skillId: equipadas[0]
+   skillId: skillId
   };
  }
 }
@@ -856,7 +839,7 @@ class PrepareWithLeaderPlan {
   if (baseAction && baseAction.tipo !== "WAIT") return baseAction;
 
   const foe = this._foeMaisProximo(ator, ai);
-  if (foe && _mesmaSala(ator, foe) && _estaAlinhado(ator, foe)) {
+  if (foe && _mesmaSala(ator, foe)) {
    const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true };
    const escolher = (window.AIChoiceEngine && typeof window.AIChoiceEngine.escolher === 'function')
     ? window.AIChoiceEngine.escolher.bind(window.AIChoiceEngine) : null;
@@ -890,7 +873,7 @@ class PrepareWithLeaderPlan {
    const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, foe.gridX, foe.gridY);
    let atacavel = false;
    try {
-    if (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, foe)) {
+    if (typeof window !== 'undefined' && window.AIChoiceEngine) {
      const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true };
      const choice = window.AIChoiceEngine.escolher(4, ator, foe, ranges, !!ator.foiAlvejado);
      atacavel = !!(choice && choice.skillId !== null && choice.skillId !== undefined);
@@ -1510,8 +1493,9 @@ class PokemonAI {
    const dist = this.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
    let atacavel = 0;
    let valor = 0;
+   let potencial = 0;
    try {
-    if (typeof window !== 'undefined' && window.AIChoiceEngine && _estaAlinhado(ator, alvo)) {
+    if (typeof window !== 'undefined' && window.AIChoiceEngine) {
      const tatica = ator.tatica || AITactic.obter(ator.taticaId) || AITactic.WANDER_NORMAL;
      const plano = (tatica && Array.isArray(tatica.planos)) ? tatica.planos.find(p => p && p.attackPattern !== undefined) : null;
      const pattern = plano ? Number(plano.attackPattern) : 2;
@@ -1522,9 +1506,10 @@ class PokemonAI {
       atacavel = 1;
       valor = Number(choice.valor) || 0;
      }
-    } else if (typeof window !== 'undefined' && window.AIChoiceEngine && window.AIChoiceEngine.canAttackTarget(ator, alvo)) {
-     atacavel = 0;
-     valor = 1;
+     if (!atacavel) {
+      if (window.AIChoiceEngine.hasOffensivePotential && window.AIChoiceEngine.hasOffensivePotential(ator, alvo)) potencial = 1;
+      else if (window.AIChoiceEngine.canAttackTarget && window.AIChoiceEngine.canAttackTarget(ator, alvo)) potencial = 1;
+     }
     }
    } catch (_) { }
    let coord = 0;
@@ -1545,12 +1530,13 @@ class PokemonAI {
    }
    const hpFrac = (typeof alvo.obterVidaMaxima === 'function' && alvo.hpAtual !== undefined)
     ? (Math.max(0, alvo.hpAtual) / Math.max(1, alvo.obterVidaMaxima())) : 1;
-   scored.push({ alvo, dist, atacavel, valor, coord, hpFrac });
+   scored.push({ alvo, dist, atacavel, valor, potencial, coord, hpFrac });
   }
   scored.sort((a, b) => {
    if (b.atacavel !== a.atacavel) return b.atacavel - a.atacavel;
-   if (b.coord !== a.coord) return b.coord - a.coord;
    if (a.atacavel && b.valor !== a.valor) return b.valor - a.valor;
+   if (b.coord !== a.coord) return b.coord - a.coord;
+   if (b.potencial !== a.potencial) return b.potencial - a.potencial;
    if (a.dist !== b.dist) return a.dist - b.dist;
    return a.hpFrac - b.hpFrac;
   });
@@ -1563,6 +1549,7 @@ class PokemonAI {
    ator.ultimaAcaoIA = "ITEM";
    ator.ultimaSkillIA = null;
    ator.ultimoAlvoIA = acao.alvo || ator.ultimoAlvoIA || null;
+   ator.ultimaPosicaoDesejadaIA = null;
    return;
   }
   if (acao.tipo === "ATTACK") {
@@ -1571,10 +1558,15 @@ class PokemonAI {
    ator.ultimoAlvoIA = acao.alvo || null;
    const dir = acao.direcao || (acao.alvo ? { dx: acao.alvo.gridX - ator.gridX, dy: acao.alvo.gridY - ator.gridY } : { dx: 0, dy: 0 });
    ator.ultimaDirecaoIA = { dx: Number(dir.dx) || 0, dy: Number(dir.dy) || 0 };
+   ator.ultimaPosicaoDesejadaIA = acao.posicaoDesejada || null;
    if (dir && (dir.dx || dir.dy)) ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
    return;
   }
   if (acao.tipo === "MOVE") {
+   ator.ultimaAcaoIA = "MOVE";
+   ator.ultimaSkillIA = null;
+   ator.ultimoAlvoIA = acao.alvo || ator.ultimoAlvoIA || null;
+   ator.ultimaPosicaoDesejadaIA = acao.posicaoDesejada || (acao.x !== undefined && acao.y !== undefined ? { x: acao.x, y: acao.y } : null);
    if (ator.contaVinculo || ator.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(ator) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)))) return;
    ator.atualizarDirecaoOlhar(acao.dx, acao.dy);
    let dxPasso = Math.sign(acao.x - ator.gridX);
@@ -1587,7 +1579,9 @@ class PokemonAI {
    ator.definirDestinoGrid(ator.gridX + dxPasso, ator.gridY + dyPasso);
    return;
   }
-  ator.ultimaAcaoIA = null;
+  ator.ultimaAcaoIA = "WAIT";
+  ator.ultimaSkillIA = null;
+  ator.ultimaPosicaoDesejadaIA = null;
  }
 
  processarIAInimigo(inimigo) {

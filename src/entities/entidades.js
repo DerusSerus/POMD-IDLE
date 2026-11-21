@@ -112,6 +112,7 @@ class Personagem {
         // Ataque pendente (fase 1; virá a ser a CombatAction na reconstrução)
         this.action = null;
         this.pendenteOcultoCharge = null;
+        this._resolucoesAcaoPendentes = 0;
         // CharAction atual: sempre existe exatamente uma (canônico)
         this.currentAction = null;
         this.maxFrames = 1;
@@ -137,6 +138,25 @@ class Personagem {
         if (!copia) return nome;
         const nomeBase = this._nomeConfigurado(copia);
         return nomeBase ? this._resolverNomeArquivo(nomeBase, visitados) : nome;
+    }
+
+    // ------------------------------------------------------------------------
+    // Resolução assíncrona de ação (projétil/arremesso em voo, onLanding, etc.)
+    // Mantém o turno preso até o impacto/efeito concluir, sem travar a animação.
+    // ------------------------------------------------------------------------
+    iniciarResolucaoAcaoPendente() {
+        this._resolucoesAcaoPendentes = Math.max(0, Number(this._resolucoesAcaoPendentes) || 0) + 1;
+        return this._resolucoesAcaoPendentes;
+    }
+
+    concluirResolucaoAcaoPendente() {
+        const atual = Math.max(0, Number(this._resolucoesAcaoPendentes) || 0);
+        this._resolucoesAcaoPendentes = Math.max(0, atual - 1);
+        return this._resolucoesAcaoPendentes;
+    }
+
+    temResolucaoAcaoPendente() {
+        return (Math.max(0, Number(this._resolucoesAcaoPendentes) || 0)) > 0;
     }
 
     // ------------------------------------------------------------------------
@@ -205,15 +225,27 @@ class Personagem {
 
     _hpAtualDe(ent) {
         if (!ent) return 0;
-        if (typeof ent.hpAtual === 'number') return ent.hpAtual;
-        if (typeof window !== 'undefined' && ent === window.player && typeof window.heroiHP === 'number') return window.heroiHP;
+        // Para o líder, window.heroiHP é o espelho canônico usado pelo HUD/IA.
+        // Se hpAtual/hp dessincronizarem (ex.: revive/restauração parcial), preferir
+        // o valor global coerente para evitar leituras erradas (cura/dreno a partir de 0).
+        if (typeof window !== 'undefined' && ent === window.player && typeof window.heroiHP === 'number') {
+            const g = Math.max(0, Number(window.heroiHP) || 0);
+            if (typeof ent.hpAtual === 'number' && ent.hpAtual !== g) {
+                // sincroniza espelhos sem alterar lógica de morte já aplicada
+                ent.hpAtual = g;
+                ent.hp = g;
+            }
+            return g;
+        }
+        if (typeof ent.hpAtual === 'number') return Math.max(0, Number(ent.hpAtual) || 0);
+        if (typeof ent.hp === 'number') return Math.max(0, Number(ent.hp) || 0);
         return 0;
     }
 
     _setHP(ent, valor) {
         if (!ent) return;
         const v = Math.max(0, Math.min(this.obterVidaMaxima(), Math.trunc(Number(valor) || 0)));
-        // hpAtual e a fonte de verdade; heroiHP (HUD) e hp (codigo legado de
+        // hpAtual e a fonte de verdade interna; heroiHP (HUD) e hp (codigo legado de
         // statusEngine/skillEffects) ficam sempre espelhados no mesmo valor.
         ent.hpAtual = v;
         ent.hp = v;
@@ -297,6 +329,7 @@ class Personagem {
         try { if (typeof this.definirAnimacao === 'function') this.definirAnimacao(animMorte, { loop: false }); } catch (_) {}
         this.travadoNoAtaque = false;
         this.action = null;
+        this._resolucoesAcaoPendentes = 0;
         this.movendo = false;
         this.estaAndando = false;
         this.alturaVoo = 0;
@@ -1667,10 +1700,18 @@ class InimigoSelvagem extends Personagem {
             const escolha = window.AIChoiceEngine.escolher(pattern, this, alvo, ranges, abandon);
             if (escolha && escolha.skillId !== null && escolha.skillId !== undefined) return escolha.skillId;
         }
+        // Fallback: prefere skills utilizaveis agora no alvo; senao qualquer skill com PP
+        if (alvo && typeof window !== 'undefined' && window.AIChoiceEngine && typeof window.AIChoiceEngine.podeAtingirAgora === 'function') {
+            const usaveisAgora = equipadas.filter(id => {
+                const f = this._fichaSkill(id);
+                if (!f || !this._skillTemPP(id, f)) return false;
+                try { return !!window.AIChoiceEngine.podeAtingirAgora(this, alvo, f, id); } catch (_) { return false; }
+            });
+            if (usaveisAgora.length > 0) return usaveisAgora[Math.floor(Math.random() * usaveisAgora.length)];
+        }
         const dist = alvo
             ? Math.max(Math.abs(alvo.gridX - this.gridX), Math.abs(alvo.gridY - this.gridY))
             : 1;
-        // Candidatas: as que alcancam o alvo (ex.: String Shot range 6)
         const comAlcance = equipadas.filter(id => {
             const f = this._fichaSkill(id);
             return f && Number(f.range) >= dist && this._skillTemPP(id, f);

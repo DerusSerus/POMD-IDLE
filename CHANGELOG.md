@@ -18,6 +18,41 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-20) - HP do líder dessincronizado em cura/dreno (Leech Seed)
+- Corrigida dessincronia entre `window.heroiHP` (HUD/global) e `hpAtual`/`hp` do líder que podia fazer curas e drenagens (ex.: Leech Seed curando o usuário) recalcularem o HP a partir de um valor stale/incorreto, resultando em queda abrupta de vida em situações intermitentes (inclusive após reviver/restaurar estado).
+- `src/entities/entidades.js`: `_hpAtualDe` passa a priorizar o espelho canônico do líder (`window.heroiHP`) e ressincroniza `hpAtual`/`hp` quando há divergência; `_setHP` mantém o espelhamento consistente.
+- `src/entities/player.js`: `receberDano` passa a descontar dano a partir do HP canônico atual (`_hpAtualDe`) em vez de subtrair diretamente de um espelho possivelmente stale.
+- `src/combat/statusEngine.js`: `curarAlvo` aplica defesa contra leitura stale do HP do líder antes de calcular/aplicar a cura.
+- `src/combat/skillEffects.js`: leitura/escrita de HP alinhadas ao valor canônico do líder.
+- `jogo.html`: cache-bust de `statusEngine.js`, `skillEffects.js`, `entidades.js` e `player.js`.
+- Validação: `node --check` em `src/entities/entidades.js`, `src/entities/player.js`, `src/combat/statusEngine.js`, `src/combat/skillEffects.js`. Pendente validação no navegador (`Ctrl+F5`) no cenário reportado (Leech Seed com HP baixo, inclusive após reviver).
+- `src/turns/turnos.js`: correção de compatibilidade na checagem de resoluções de ação pendentes (`_temResolucaoAcaoPendente` -> `temResolucaoAcaoPendente` com fallback) para evitar erro em runtime durante monitoramento de conclusão de turno/NPC. Validação: `node --check src/turns/turnos.js`.
+- `src/entities/aiChoices.js`: correção em `AIRangeCalculator.fillRangeTargets` (chamada incorreta `AIChoiceEngine.canHitTarget` -> `AIRangeCalculator.canHitTarget`) que impedia o cálculo de tiles de posicionamento tático. Validação: `node --check src/entities/aiChoices.js`.
+- `jogo.html`: cache-bust atualizado para `turnos.js` e `aiChoices.js` (`v=20261120_fase4_teste_fix`).
+
+### Corrigido (2026-11-20) - Turno aguarda resolução completa de ataques/projéteis
+- `src/entities/entidades.js`: adiciona rastreamento de resoluções assíncronas de ação no ator (`_resolucoesAcaoPendentes`, `iniciarResolucaoAcaoPendente`/`concluirResolucaoAcaoPendente`/`temResolucaoAcaoPendente`), com inicialização e limpeza no ciclo de vida, para que o turno só avance quando impactos/efeitos em voo concluírem.
+- `src/combat/SkillLogic.js`: `_dispararArremessoDeGolpe` passa a registrar pendência ao disparar arremesso/projétil e a concluir no `onLanding` (com `finally` e fallback se o disparo falhar), mantendo sincronizado o encerramento do efeito com a aterrissagem.
+- `src/turns/turnos.js`: conclusão de turno de NPCs/aliados e do jogador passa a considerar ação de combate/projétil pendente (`action` não aplicada, `travadoNoAtaque`, animação/estado de ataque, charge/dash e resoluções assíncronas). Aliados não liberam mais o turno imediatamente quando há ataque/efeito pendente (ex.: projétil como String Shot), aguardando o impacto antes do próximo ator agir, sem snap do walk do aliado quando não aplicável e com fallback de segurança contra travas.
+- `jogo.html`: cache-bust de `SkillLogic.js`, `turnos.js` e `entidades.js` (`20261120_turno_resolucao_acao`).
+- Validação: `node --check` em `src/entities/entidades.js`, `src/combat/SkillLogic.js` e `src/turns/turnos.js`. Pendente validação no navegador (`Ctrl+F5`) para projéteis/arremessos (aliado e inimigo), multi-hit, *miss*, *charge/dash* e ausência de regressões/travas de turno e animação.
+
+### Ajustado (2026-11-20) - Ritmo de turnos mais rápido sem inimigos por perto
+- `src/turns/turnos.js`: acelera o avanço de turnos fora de perigo e, em especial, movimentos puros de NPCs (andar sem usar skill/ataque e sem resolução pendente): conclui em milissegundos (snap imediato de inimigos quando seguro; aliados avançam o turno sem snap visual). Ações/skills, projéteis/hits em resolução, charge/dash e situações de ameaça imediata continuam aguardando a conclusão correta.
+- `jogo.html`: cache-bust de `turnos.js` (`20261120_turno_andar_ms`).
+- Validação: `node --check src/turns/turnos.js`. Pendente validação no navegador (`Ctrl+F5`) para fluidez fora de combate e ausência de regressões na resolução de ataques/projéteis.
+
+### Ajustado (2026-11-20) - Turnos de movimento puro em lote (fast-batch canônico)
+- `src/turns/turnos.js`: fora de perigo/ameaça imediata (`_podeAvancoRapidoGlobal`), turnos de NPC que resultam em movimento/espera trivial (sem skill/ataque, sem `action` pendente, sem `travadoNoAtaque`, sem charge/dash e sem resolução assíncrona/projétil) passam a ser resolvidos em lote no mesmo ciclo (`processNext`), sem monitor/RAF/`setTimeout` por ator e sem spam de log por ator, aproximando o ritmo do PMDO/RogueEssence. O lote para e volta ao fluxo normal ao chegar no turno do jogador ou ao encontrar ação/efeito que exija espera; fechamento de rodada, tiers/facções e consumo de turno preservados.
+- `jogo.html`: cache-bust de `turnos.js` (`20261120_turno_batch_ms`).
+- Validação: `node --check src/turns/turnos.js`. Playwright (B1F, Bulbasaur, 5 inimigos + 1 aliado, sem inimigos por perto/ameaça, só wait/andar, 10 ciclos, rodadas 1→11): ciclo médio **~11,44 ms** (mín. 2,1 ms, máx. 17,8 ms), **60/60 turnos de NPC** concluídos em lote/imediato (0 em espera/monitor), todos triviais (movimento/espera sem ação pendente), sem erros de console. Validação em navegador real pelo usuário ainda recomendada, inclusive para cenários com skill/projétil/combate.
+### Alterado (2026-11-20) - Fase 4 da IA tática de inimigos (seleção de skill, alvo e posicionamento)
+- `src/entities/aiChoices.js`: filtros de uso de skill consideram bloqueios de status/PP e acerto real no alvo/alcance (`podeAtingirAgora`, geometria via `hitboxEngine`/`attackArea`), evitam fogo amigo em área, expõem potencial ofensivo utilizável (`hasOffensivePotential`, `canUseAnyMoveNow`) e mantêm fallback de ataque básico apenas quando válido.
+- `src/entities/pokemonai.js`: `AttackFoesPlan` prioriza skill utilizável no turno (dano/status conforme avaliação), posiciona por `AIRangeCalculator.fillRangeTargets`/`bestAttackTile` quando precisa alinhar/entrar em alcance (melee/ranged/linha/área) e aproxima como fallback; escolha de alvo pondera acerto imediato, valor e potencial ofensivo. `PreparePlan`, `PrepareWithLeaderPlan`, `SpamAttackPlan` e seleção de alvos de aliados passam a usar a decisão tática; ações propagam `skillId`, alvo, direção e `posicaoDesejada` para execução no turno.
+- `src/entities/entidades.js`: fallback de `_escolherSkillDeCombate` prefere skills utilizáveis no alvo no momento.
+- `jogo.html`: cache-bust de `entidades.js`, `aiChoices.js` e `pokemonai.js` (`20261120_fase4_ia_tatica`).
+- Validação: `node --check` em `src/entities/aiChoices.js`, `src/entities/pokemonai.js`, `src/entities/entidades.js` e `jogo.html`. Pendente validação manual no navegador (`Ctrl+F5`) para comportamento tático, posicionamento e ausência de regressões/travas de turno.
+
 ### Ajustado (2026-11-20) - IA evita armadilhas reveladas
 - `src/entities/pokemonai.js`: IA passa a evitar pisar em armadilhas `revelada` (visíveis/conhecidas) ao calcular movimento/caminho; armadilhas ocultas permanecem elegíveis. Adiciona checagem de armadilha revelada em `FollowLeaderPlan` (passo e A* de seguimento do líder), em `calcularProximoPasso`/`obterPassoVadiagem` e nos planos de movimento/posicionamento (`AttackFoesPlan`, `RetreaterPlan`, `ThiefPlan`, `AvoidPlan`).
 - `jogo.html`: cache-bust de `pokemonai.js` (`20261120_evitar_trap_revelada`).
