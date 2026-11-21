@@ -19,6 +19,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Não Lançado] - 2026-11-16
 
 
+
+### Ajustado (2026-11-21) - Auditoria Fase 3/4 (hitbox/explosao, parcial)
+- `src/combat/skillSchema.js`: normalizacao passa a preservar `wide`, `linger`, `hitOffset` e `snapBack` do hitbox full (Fase 3).
+- Auditoria: `attackArea.js`/SkillLogic ja cobrem boa parte de TargetAlignments, Area/Projectile/Dash/Throw/Offset, rays/boomerang/stopAtHit/stopAtWall/wideAngle/lagBehind, ExplosionData range/speed/hitTiles/targetAlignments e ON_HIT_TILES/BEFORE_EXPLOSIONS. Faltam fidelidade completa de timing/FX/TileEmitter/PreActions/ActionFX/HitOffset em todos os subtipos e bateria de cenarios.
 ### Ajustado (2026-11-21) - Parametros de skills Fase 1 (usabilidade canonica unica)
 - `src/combat/skillSchema.js`: adicionada `podeUsarSkill` unificada (enabled/sealed/released/PP + volateis taunt/encore/disable via statusEngine), com retorno `ok/pode/motivo`.
 - `src/combat/SkillLogic.js`, `src/input/controles.js`, `src/entities/entidades.js`, `src/entities/aiChoices.js`: passaram a usar a checagem unificada para gate de uso/seleção de skill.

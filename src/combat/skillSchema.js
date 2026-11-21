@@ -188,6 +188,10 @@
       if (hitbox.stopAtWall == null && full.stopAtWall != null) hitbox.stopAtWall = !!full.stopAtWall;
       if (hitbox.rays == null && full.rays != null) hitbox.rays = toInt(full.rays, null);
       if (full.boomerang != null) hitbox.boomerang = !!full.boomerang;
+      if (full.wide != null) hitbox.wide = !!full.wide;
+      if (full.linger != null) hitbox.linger = toInt(full.linger, null);
+      if (full.hitOffset != null) hitbox.hitOffset = full.hitOffset;
+      if (full.snapBack != null) hitbox.snapBack = !!full.snapBack;
       hitbox.explosion = hitbox.explosion || (full.hasExplosion ? { hasExplosion: true } : null);
     }
 
