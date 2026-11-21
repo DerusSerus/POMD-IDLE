@@ -438,8 +438,14 @@ class TurnManager {
   _concluirNpcImediato(ator, info = {}) {
     const moved = !!info.moved;
     const aliado = this._ehAliado(ator);
-    // Movimento puro: inimigo pode ser snapado; aliado mantém walk visual (sem snap).
-    if (moved && !aliado) this._snapMovimentoAtor(ator);
+    // Movimento puro sem combate: turno concluído logicamente em lote (rápido).
+    // - Aliado: nunca snapado (walk visual em paralelo).
+    // - Inimigo visível/relevante: mantém animação de walk em paralelo (não segura o turno).
+    // - Inimigo fora de relevância visual: snap imediato para não gastar tempo com animação oculta.
+    if (moved && !aliado) {
+      const relevante = this._npcEhRelevanteVisualmente(ator, { action: false });
+      if (!relevante) this._snapMovimentoAtor(ator);
+    }
     // Limpa estado de espera/monitoramento: turno já foi consumido e concluído logicamente.
     this._waitingActor = null;
     this._waitKind = null;
@@ -763,10 +769,10 @@ class TurnManager {
     if (aliado && !moved && !acaoCombateAgora()) { done(); return; }
 
     // Movimento puro (sem skill/ataque/resolução pendente): fora de combate/ameaça imediata
-    // o turno deve passar em milissegundos, como no PMDO (não há motivo para animar a caminhada).
-    // "Líder em combate/ameaça imediata" => rapidoGlobal falso (inimigo muito próximo ou atacando).
+    // o turno deve passar em milissegundos (lógico), como no PMDO. A animação de walk pode
+    // continuar em paralelo quando o inimigo é visível/relevante; fora de relevância, faz snap.
     if (!aliado && moved && !acaoCombateAgora() && (semPerto || rapidoGlobal)) {
-      this._snapMovimentoAtor(ator);
+      if (!relevante) this._snapMovimentoAtor(ator);
       done();
       return;
     }
@@ -794,8 +800,8 @@ class TurnManager {
     const safeDone = () => { if (finished) return; finished = true; done(); };
     const hardTimeoutMs = (relevante || emCharge || emDash || aliado || acaoCombateAgora()) ? 4000 : 300;
     const hardTimeout = setTimeout(() => {
-      // fallback de segurança: não prender turno indefinidamente, mas nunca snapar aliado em movimento
-      if (moved && !aliado) self._snapMovimentoAtor(ator);
+      // fallback de segurança: não prender turno indefinidamente; aliado e inimigo visível mantêm walk visual
+      if (moved && !aliado && !self._npcEhRelevanteVisualmente(ator, { action: false })) self._snapMovimentoAtor(ator);
       safeDone();
     }, hardTimeoutMs);
 
@@ -822,18 +828,20 @@ class TurnManager {
         }
 
         // Movimento puro sem combate: resolver rápido (milissegundos) quando seguro, como no PMDO.
-        // Aliado não é snapado para não teleportar visualmente; inimigo pode ser snapado.
+        // Turno conclui na hora; a animação de walk continua em paralelo se o inimigo for visível/relevante.
+        // Snap apenas para inimigos fora de relevância visual (aliado nunca é snapado).
         if (semResolucaoCombate && rapidoSeguro) {
-          if (!aliado) self._snapMovimentoAtor(ator);
+          if (!aliado && !self._npcEhRelevanteVisualmente(ator, { action: false })) self._snapMovimentoAtor(ator);
           clearTimeout(hardTimeout); safeDone(); return;
         }
 
         // acelera se sair de relevância em contexto seguro (aliado nunca é snapado)
-        if (!aliado && semResolucaoCombate && ((!self._npcEhRelevanteVisualmente(ator, { action: false }) && self._podeAvancoRapidoGlobal()) || (self._podeAvancoRapidoGlobal() && self._waitTicks > 4))) {
+        if (!aliado && semResolucaoCombate && !self._npcEhRelevanteVisualmente(ator, { action: false }) && (self._podeAvancoRapidoGlobal() || self._waitTicks > 4)) {
           self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
         }
         if (!aliado && semResolucaoCombate && self._waitTicks > 30) {
-          self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return;
+          if (!self._npcEhRelevanteVisualmente(ator, { action: false })) self._snapMovimentoAtor(ator);
+          clearTimeout(hardTimeout); safeDone(); return;
         }
         if (self._waitTicks > 4000) { if (!aliado) self._snapMovimentoAtor(ator); clearTimeout(hardTimeout); safeDone(); return; }
         requestAnimationFrame(step); return;
@@ -954,6 +962,10 @@ class TurnManager {
           if (cfg && cfg.everyTurn) { ator._repeticaoSkill = 0; ator._ultimaSkillRepetida = null; }
         }
         ator._usouSkillNestaRodada = false;
+        // Rotação canônica de dano por turno: was_hurt_last_turn (tit_for_tat).
+        // last_targeted_by (foiAlvejado) permanece "sticky" até lógica específica consumir/resetar.
+        ator._foiFeridoUltimoTurno = !!ator._foiFeridoNesteTurno;
+        ator._foiFeridoNesteTurno = false;
       }
     }
 

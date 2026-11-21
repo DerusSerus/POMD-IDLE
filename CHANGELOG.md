@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 
@@ -17,6 +17,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+
+﻿### Adicionado (2026-11-20) - Táticas/planos de IA canônicos faltantes (PMDO 0.8.12/PMDC, aproximações fiéis)
+- `src/entities/pokemonai.js`: adicionadas/compostas táticas e planos canônicos faltantes com integração ao motor existente (`AITactic`/`processarTurno`, `AIChoiceEngine`, `AttackFoesPlan`/Explore/Follow): `wander_smart`, `slow_wander`, `patrol`, `slow_patrol`, `fleeing`, `fleeing_legendary`, `super_flee_stairs`, `lurker`, `stalker`, `loot_guard`, `mission_target`, `lead_boss`, `boss` (separada de `staged_boss`), `shuckle`, `tit_for_tat`, `shopkeeper`, `moon_dance`. Novos planos: `WaitPeriodPlan` (`turnos.numeroRodada % Turns == 0`), `StayInRangePlan` (âncora `_iaHomeGrid`, MAX_RANGE 4), `AvoidFoesCornerPlan`/`AvoidAlliesPlan`, `PreBuffPlan`/`LeadSkillPlan` (aproximações por `last_used_move_slot`/slot utilizável), `StalkerPlan` (suspeita por `last_targeted_by`/dano; DarkRange), `FleeStairsPlan` (`window.escadaGrid`/`dungeon.mapaAtual.escada`, HP*Factor<MaxHP), `WaitUntilMapStatusPlan` (aproximação: só bloqueia se `mapStatus`/flag existir; sem suporte real de `thief` não trava), `CultDancePlan` (aproximação: orbita item `evo_moon_stone` se existir no chão; sem item/infra cai para planos seguintes).
+- `src/entities/pokemonai.js`: `WaitUntilAttackedPlan` agora distingue `last_targeted_by` (`foiAlvejado`) de `was_hurt_last_turn` (`_foiFeridoUltimoTurno`) para `tit_for_tat`.
+- `src/entities/entidades.js`: inicializa âncora/flags canônicas de IA (`_iaHomeGrid`, `_foiFeridoNesteTurno`, `_foiFeridoUltimoTurno`, `_ultimoSlotUsado`); `receberDano` marca `_foiFeridoNesteTurno`.
+- `src/turns/turnos.js`: rotação de dano por turno no fim da rodada (`_foiFeridoUltimoTurno = _foiFeridoNesteTurno; _foiFeridoNesteTurno = false`), preservando `foiAlvejado` como `last_targeted_by` sticky.
+- `jogo.html`: cache-bust atualizado para `turnos.js`, `entidades.js` e `pokemonai.js`.
+- Limitações/aproximações: `shopkeeper` sem economia/loja real; `mission_target`/`loot_guard` sem missão/resgate completo; `CultDancePlan` depende de item-âncora; `WaitUntilMapStatusPlan` depende de suporte de `mapStatus`/flag (`thief` não implementado); `PreBuffPlan`/`LeadSkillPlan` são aproximações conservadoras (sem classe C# local no third_party); mobilidade restrita secundária de `mission_target/super_flee_stairs` não modelada totalmente.
 
 ### Corrigido (2026-11-20) - HP do líder dessincronizado em cura/dreno (Leech Seed)
 - Corrigida dessincronia entre `window.heroiHP` (HUD/global) e `hpAtual`/`hp` do líder que podia fazer curas e drenagens (ex.: Leech Seed curando o usuário) recalcularem o HP a partir de um valor stale/incorreto, resultando em queda abrupta de vida em situações intermitentes (inclusive após reviver/restaurar estado).
@@ -46,6 +54,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/turns/turnos.js`: fora de perigo/ameaça imediata (`_podeAvancoRapidoGlobal`), turnos de NPC que resultam em movimento/espera trivial (sem skill/ataque, sem `action` pendente, sem `travadoNoAtaque`, sem charge/dash e sem resolução assíncrona/projétil) passam a ser resolvidos em lote no mesmo ciclo (`processNext`), sem monitor/RAF/`setTimeout` por ator e sem spam de log por ator, aproximando o ritmo do PMDO/RogueEssence. O lote para e volta ao fluxo normal ao chegar no turno do jogador ou ao encontrar ação/efeito que exija espera; fechamento de rodada, tiers/facções e consumo de turno preservados.
 - `jogo.html`: cache-bust de `turnos.js` (`20261120_turno_batch_ms`).
 - Validação: `node --check src/turns/turnos.js`. Playwright (B1F, Bulbasaur, 5 inimigos + 1 aliado, sem inimigos por perto/ameaça, só wait/andar, 10 ciclos, rodadas 1→11): ciclo médio **~11,44 ms** (mín. 2,1 ms, máx. 17,8 ms), **60/60 turnos de NPC** concluídos em lote/imediato (0 em espera/monitor), todos triviais (movimento/espera sem ação pendente), sem erros de console. Validação em navegador real pelo usuário ainda recomendada, inclusive para cenários com skill/projétil/combate.
+- **Correção visual (2026-11-20):** inimigos visíveis/relevantes (`_npcEhRelevanteVisualmente`) não são mais *snapados* em movimentos puros concluídos em lote/rápido — o turno avança logicamente em milissegundos, mas a animação de walk é preservada em paralelo (snap mantido apenas para inimigos fora de relevância visual e nunca para aliados). `jogo.html` cache-bust `turnos.js?v=20261120_turno_batch_walkvis`. Pendente validação visual no navegador.
+
+### Corrigido (2026-11-20) - SelfStatusRange canônico no wander_normal
+- `src/entities/pokemonai.js`: `AITactic.WANDER_NORMAL` (AttackFoesPlan) passa a usar `statusRange: 0` e `selfStatusRange: 4`, conforme `Data/AI/wander_normal.json` do PMDO (v0.8.12) e semântica do PMDC (`SelfStatusRange`: self-buffs só considerados quando há oponente dentro do alcance configurado, salvo `AbandonRangeOnHit`). Corrige uso de skills de auto-buff (ex.: Harden em Metapod/Kakuna) quando o líder/oponente está longe.
+- `jogo.html`: cache-bust de `pokemonai.js` (`20261120_selfstatusrange_canonico`).
+- Validação: `node --check src/entities/pokemonai.js`. Pendente validação no navegador.
 ### Alterado (2026-11-20) - Fase 4 da IA tática de inimigos (seleção de skill, alvo e posicionamento)
 - `src/entities/aiChoices.js`: filtros de uso de skill consideram bloqueios de status/PP e acerto real no alvo/alcance (`podeAtingirAgora`, geometria via `hitboxEngine`/`attackArea`), evitam fogo amigo em área, expõem potencial ofensivo utilizável (`hasOffensivePotential`, `canUseAnyMoveNow`) e mantêm fallback de ataque básico apenas quando válido.
 - `src/entities/pokemonai.js`: `AttackFoesPlan` prioriza skill utilizável no turno (dano/status conforme avaliação), posiciona por `AIRangeCalculator.fillRangeTargets`/`bestAttackTile` quando precisa alinhar/entrar em alcance (melee/ranged/linha/área) e aproxima como fallback; escolha de alvo pondera acerto imediato, valor e potencial ofensivo. `PreparePlan`, `PrepareWithLeaderPlan`, `SpamAttackPlan` e seleção de alvos de aliados passam a usar a decisão tática; ações propagam `skillId`, alvo, direção e `posicaoDesejada` para execução no turno.

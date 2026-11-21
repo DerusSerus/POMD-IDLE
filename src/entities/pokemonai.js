@@ -554,18 +554,313 @@ class ExploreIfSeenPlan {
  }
 }
 
-// WaitUntilAttackedPlan (weird_tree.json, StatusIndex "last_targeted_by"):
-// o monstro espera IMOvel atÃ© ser alvo de um ataque; depois libera os prÃ³ximos
-// planos (AttackFoesPlan) para agir.
+// WaitUntilAttackedPlan (PMDC: StatusIndex). Suporta:
+// - last_targeted_by: foi alvo/atingido por ataque (foiAlvejado) - weird_tree.
+// - was_hurt_last_turn: sofreu dano no turno anterior - tit_for_tat.
 class WaitUntilAttackedPlan {
- constructor() {}
+ constructor(config = {}) {
+  const status = (config && typeof config === "object") ? config.statusIndex : config;
+  this.statusIndex = String(status || "last_targeted_by");
+ }
 
  executar(ator, alvo, ai) {
- if (ator && ator.foiAlvejado) return null;
- return { tipo: "WAIT" };
+  if (!ator) return { tipo: "WAIT" };
+  if (this.statusIndex === "was_hurt_last_turn") {
+   if (ator._foiFeridoUltimoTurno) return null;
+   return { tipo: "WAIT" };
+  }
+  // last_targeted_by (padrao/canonico)
+  if (ator.foiAlvejado) return null;
+  return { tipo: "WAIT" };
  }
 }
 
+// WaitPeriodPlan (PMDC): age quando rodada % Turns == 0; caso contrario espera.
+class WaitPeriodPlan {
+ constructor(config = {}) {
+  this.turns = Math.max(1, Number(config.turns) || 2);
+ }
+
+ executar(ator, alvo, ai) {
+  const rodada = (typeof window !== "undefined" && window.turnos && Number.isFinite(Number(window.turnos.numeroRodada)))
+   ? Number(window.turnos.numeroRodada) : 0;
+  if (rodada % this.turns === 0) return null;
+  return { tipo: "WAIT" };
+ }
+}
+
+// StayInRangePlan (PMDC): mantem-se dentro de MAX_RANGE (4) da ancora/home.
+class StayInRangePlan {
+ constructor(config = {}) {
+  this.maxRange = Math.max(1, Number(config.maxRange) || 4);
+ }
+
+ _home(ator) {
+  if (ator && ator._iaHomeGrid && Number.isFinite(ator._iaHomeGrid.x) && Number.isFinite(ator._iaHomeGrid.y)) return ator._iaHomeGrid;
+  if (ator) {
+   ator._iaHomeGrid = { x: ator.gridX, y: ator.gridY };
+   return ator._iaHomeGrid;
+  }
+  return null;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
+  if (ator.estaAndando || ator.movendo) return null;
+  const home = this._home(ator);
+  if (!home) return null;
+  const distHome = ai.distanciaChebyshev(ator.gridX, ator.gridY, home.x, home.y);
+  if (distHome > this.maxRange) {
+   const passo = ai.calcularProximoPasso(ator, { gridX: home.x, gridY: home.y, estaMorrendo: false }, 1);
+   if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+   let melhor = null, melhorD = Infinity;
+   for (const dir of DIRECOES_PMD) {
+    const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
+    if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+    if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+    const nd = ai.distanciaChebyshev(nx, ny, home.x, home.y);
+    if (nd < melhorD) { melhorD = nd; melhor = dir; }
+   }
+   if (melhor) return { tipo: "MOVE", x: ator.gridX + melhor.x, y: ator.gridY + melhor.y, dx: melhor.x, dy: melhor.y };
+   return null;
+  }
+  const candidatos = [];
+  for (const dir of embaralharDirecoes(DIRECOES_PMD)) {
+   const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
+   if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+   if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+   if (ai.distanciaChebyshev(nx, ny, home.x, home.y) <= this.maxRange) candidatos.push(dir);
+  }
+  if (candidatos.length === 0) return null;
+  const d = candidatos[Math.floor(Math.random() * candidatos.length)];
+  return { tipo: "MOVE", x: ator.gridX + d.x, y: ator.gridY + d.y, dx: d.x, dy: d.y };
+ }
+}
+
+// PreBuffPlan (aproximacao canonica): prepara buff/status antes de engajar.
+class PreBuffPlan {
+ constructor(config = {}) {
+  this.attackPattern = config.attackPattern ?? 4;
+  this.firstMoveStatus = config.firstMoveStatus || "last_used_move_slot";
+ }
+
+ _escolherSlotBuff(ator, alvo) {
+  if (!ator || typeof window === "undefined" || !window.AIChoiceEngine) return null;
+  const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+   .map((id, idx) => ({ id, idx })).filter(e => e.id !== null && e.id !== undefined);
+  if (equipadas.length === 0) return null;
+  const preferIdx = (ator._ultimoSlotUsado != null && Number.isFinite(Number(ator._ultimoSlotUsado))) ? Number(ator._ultimoSlotUsado) : 0;
+  const ordem = [];
+  const pushIdx = (i) => { const e = equipadas.find(x => x.idx === i); if (e) ordem.push(e); };
+  pushIdx(preferIdx);
+  for (const e of equipadas) if (!ordem.includes(e)) ordem.push(e);
+  for (const e of ordem) {
+   const id = Number(e.id);
+   const ficha = window.AIChoiceEngine._ficha(id);
+   if (!ficha) continue;
+   if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
+   if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
+    if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+   } else if (ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+   const align = Number(ficha.targetAlignments) || 4;
+   const cat = window.AIChoiceEngine._catCode(ficha);
+   if (cat === window.AIChoiceEngine.CATEGORIA_STATUS && (align & 3) !== 0) {
+    if (!alvo || window.AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) return id;
+   }
+  }
+  for (const e of ordem) {
+   const id = Number(e.id);
+   const ficha = window.AIChoiceEngine._ficha(id);
+   if (!ficha) continue;
+   if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
+   if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
+    if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+   } else if (ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+   if ((Number(ficha.targetAlignments) || 4) & 3) return id;
+  }
+  return null;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!ator) return null;
+  if (alvo && !_mesmaSala(ator, alvo)) return null;
+  if (ator._preBuffFeito) return null;
+  const skillId = this._escolherSlotBuff(ator, alvo);
+  if (skillId === null || skillId === undefined) return null;
+  ator._preBuffFeito = true;
+  return {
+   tipo: "ATTACK",
+   alvo: alvo || ator,
+   skillId,
+   direcao: alvo ? { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY } : { dx: 0, dy: 1 }
+  };
+ }
+}
+
+// LeadSkillPlan (aproximacao canonica): lidera com skill prioritaria (last_used_move_slot/slot inicial).
+class LeadSkillPlan extends PreBuffPlan {
+ constructor(config = {}) { super(config); }
+ executar(ator, alvo, ai) {
+  if (!ator) return null;
+  if (ator._leadSkillFeito) return null;
+  const skillId = this._escolherSlotBuff(ator, alvo);
+  if (skillId === null || skillId === undefined) return null;
+  const ficha = (typeof window !== "undefined" && window.AIChoiceEngine) ? window.AIChoiceEngine._ficha(skillId) : null;
+  const align = ficha ? (Number(ficha.targetAlignments) || 4) : 4;
+  if ((align & 4) !== 0 && (!alvo || !_mesmaSala(ator, alvo))) return null;
+  ator._leadSkillFeito = true;
+  return {
+   tipo: "ATTACK",
+   alvo: ((align & 4) !== 0 ? (alvo || ator) : ator),
+   skillId,
+   direcao: (alvo && (align & 4) !== 0) ? { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY } : { dx: 0, dy: 1 }
+  };
+ }
+}
+
+// StalkerPlan (aproximacao PMDC sem mapa de luz): persegue quando suspeito ou dentro de DarkRange.
+class StalkerPlan {
+ constructor(config = {}) {
+  this.statusIndex = String(config.statusIndex || "last_targeted_by");
+  this.darkRange = Number(config.darkRange);
+  if (!Number.isFinite(this.darkRange)) this.darkRange = 0;
+ }
+
+ _suspeito(ator) {
+  if (!ator) return false;
+  if (this.statusIndex === "was_hurt_last_turn") return !!ator._foiFeridoUltimoTurno || !!ator._foiFeridoNesteTurno;
+  return !!ator.foiAlvejado || !!ator._foiFeridoUltimoTurno || !!ator._foiFeridoNesteTurno;
+ }
+
+ _alvoProximo(ator, ai, alcanceMax) {
+  let melhor = null, melhorD = Infinity;
+  const candidatos = [];
+  if (typeof window !== "undefined") {
+   if (window.player && !window.player.estaMorrendo) candidatos.push(window.player);
+   if (Array.isArray(window.listaAliados)) for (const a of window.listaAliados) if (a && !a.estaMorrendo) candidatos.push(a);
+  }
+  for (const c of candidatos) {
+   const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, c.gridX, c.gridY);
+   if (d < melhorD) { melhorD = d; melhor = c; }
+  }
+  if (!melhor) return null;
+  if (alcanceMax >= 0 && melhorD > alcanceMax) return null;
+  return melhor;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
+  if (ator.estaAndando || ator.movendo) return null;
+  const suspeito = this._suspeito(ator);
+  const alcance = suspeito ? 80 : this.darkRange;
+  const alvoStalk = this._alvoProximo(ator, ai, alcance);
+  if (!alvoStalk) return { tipo: "WAIT" };
+  if (ai.distanciaChebyshev(ator.gridX, ator.gridY, alvoStalk.gridX, alvoStalk.gridY) <= 1) return { tipo: "WAIT" };
+  const passo = ai.calcularProximoPasso(ator, alvoStalk, 1);
+  if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  return { tipo: "WAIT" };
+ }
+}
+
+// FleeStairsPlan (PMDC): foge para escadas quando HP*Factor < MaxHP.
+class FleeStairsPlan {
+ constructor(config = {}) {
+  this.factor = Math.max(1, Number(config.factor) || 1);
+  this.omniscient = !!config.omniscient;
+ }
+
+ _posEscada() {
+  if (typeof window === "undefined") return null;
+  if (window.escadaGrid && Number.isFinite(window.escadaGrid.x) && Number.isFinite(window.escadaGrid.y)) return window.escadaGrid;
+  const m = window.dungeon && window.dungeon.mapaAtual;
+  if (m && m.escada && Number.isFinite(m.escada.x) && Number.isFinite(m.escada.y)) return m.escada;
+  return null;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!ator || !ai || ator.estaMorrendo) return null;
+  if (ator.estaAndando || ator.movendo) return null;
+  const max = (typeof ator.obterVidaMaxima === "function") ? ator.obterVidaMaxima() : Math.max(1, Number(ator.hpMaximo) || 1);
+  const hp = Number(ator.hpAtual) || 0;
+  if (hp * this.factor >= max) return null;
+  const esc = this._posEscada();
+  if (!esc) return null;
+  if (ator.gridX === esc.x && ator.gridY === esc.y) return { tipo: "WAIT" };
+  const passo = ai.calcularProximoPasso(ator, { gridX: esc.x, gridY: esc.y, estaMorrendo: false }, 1);
+  if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  return null;
+ }
+}
+
+// WaitUntilMapStatusPlan (PMDC): espera map status (ex.: thief). Aproximacao:
+// so bloqueia se houver suporte ativo; sem suporte nao trava a IA.
+class WaitUntilMapStatusPlan {
+ constructor(config = {}) {
+  this.statusIndex = String((config && config.statusIndex) || "");
+ }
+
+ _ativo() {
+  if (!this.statusIndex || typeof window === "undefined") return false;
+  if (window.mapStatus && String(window.mapStatus.id || "") === this.statusIndex) return true;
+  if (window.mapStatusFlags && window.mapStatusFlags[this.statusIndex]) return true;
+  return false;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!this._ativo()) return null;
+  return { tipo: "WAIT" };
+ }
+}
+
+// CultDancePlan (PMDC): danca ao redor de item-ancora (evo_moon_stone) ate
+// aliado ser alvejado ou item sumir. Aproximacao: sem item/infra, libera planos seguintes.
+class CultDancePlan {
+ constructor(config = {}) {
+  this.itemIndex = String((config && config.itemIndex) || "");
+  this.statusIndex = String((config && config.statusIndex) || "last_targeted_by");
+ }
+
+ _itemAlvo() {
+  if (!this.itemIndex || typeof window === "undefined") return null;
+  const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
+  for (const it of itens) {
+   if (!it) continue;
+   if (String(it.id) === this.itemIndex) return it;
+  }
+  return null;
+ }
+
+ _aliadoAlvejado(ator) {
+  const checar = (c) => {
+   if (!c || c === ator) return false;
+   if (this.statusIndex === "was_hurt_last_turn") return !!c._foiFeridoUltimoTurno || !!c._foiFeridoNesteTurno;
+   return !!c.foiAlvejado || !!c._foiFeridoUltimoTurno || !!c._foiFeridoNesteTurno;
+  };
+  if (typeof window !== "undefined" && Array.isArray(window.listaInimigos)) for (const e of window.listaInimigos) if (checar(e)) return true;
+  return false;
+ }
+
+ executar(ator, alvo, ai) {
+  if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
+  const item = this._itemAlvo();
+  if (!item || this._aliadoAlvejado(ator)) return null;
+  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, item.x, item.y);
+  const dirs = embaralharDirecoes(DIRECOES_PMD);
+  if (dist > 2) {
+   const passo = ai.calcularProximoPasso(ator, { gridX: item.x, gridY: item.y, estaMorrendo: false }, 1);
+   if (passo && !(passo.x === item.x && passo.y === item.y)) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  }
+  for (const dir of dirs) {
+   const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
+   if (nx === item.x && ny === item.y) continue;
+   if (typeof window.dungeon.verificarChaoCaminhavel === "function" && !window.dungeon.verificarChaoCaminhavel(nx, ny, ator)) continue;
+   if (ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
+   const nd = ai.distanciaChebyshev(nx, ny, item.x, item.y);
+   if (nd >= 1 && nd <= 2) return { tipo: "MOVE", x: nx, y: ny, dx: dir.x, dy: dir.y };
+  }
+  return { tipo: "WAIT" };
+ }
+}
 // SpamAttackPlan (spam_attack.json / moon_dance.json): prioriza a primeira skill do moveset que pode ser usada agora.
 class SpamAttackPlan extends WaitPlan {
  constructor() { super(); }
@@ -825,6 +1120,21 @@ class AvoidAllPlan extends AvoidPlan {
  }
 }
 
+
+// AvoidFoesCornerPlan (PMDC: AvoidFoesAbortPlan com AbortIfCornered=true).
+class AvoidFoesCornerPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: false, runFromFoes: true, abortIfCornered: true });
+ }
+}
+
+// AvoidAlliesPlan (PMDC): evita aliados da mesma faccao.
+class AvoidAlliesPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: true, runFromFoes: false, abortIfCornered: false });
+ }
+}
+
 // PrepareWithLeaderPlan (PMDC): segue o lider; se nao pode avancar, ataca um inimigo de onde esta.
 class PrepareWithLeaderPlan {
  constructor(config = {}) {
@@ -909,8 +1219,10 @@ AITactic.WANDER_DUMB = new AITactic("wander_dumb", "Dumb Wander", [
  new WaitPlan()
 ]);
 
+// Canônico PMDO (Data/AI/wander_normal.json): SelfStatusRange 4 — self-buffs (ex.: Harden)
+// só são considerados quando há oponente próximo (<= 4) ou após ser alvejado (AbandonRangeOnHit).
 AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -999,7 +1311,7 @@ AITactic.RETREATER_ITEMLESS = AITactic.RETREATER;
 // sÃ³ revida depois de ser alvejado por um ataque.
 AITactic.WEIRD_TREE = new AITactic("weird_tree", "Weird Tree", [
  new ExploreIfSeenPlan({ negate: true }),
- new WaitUntilAttackedPlan(),
+ new WaitUntilAttackedPlan({ statusIndex: 'last_targeted_by' }),
  new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
  new WaitPlan()
 ]);
@@ -1036,11 +1348,158 @@ AITactic.STAGED_BOSS = new AITactic("staged_boss", "Staged Boss", [
  new WaitPlan()
 ]);
 
+// boss.json: boss genérico (diferente de staged_boss) — ataca/segue/explora/espera.
+AITactic.BOSS = new AITactic("boss", "Boss", [
+ new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.WANDER_SMART = new AITactic("wander_smart", "Smart Wander", [
+ new PreBuffPlan({ attackPattern: 4, firstMoveStatus: 'last_used_move_slot' }),
+ new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.SLOW_WANDER = new AITactic("slow_wander", "Slow Wander", [
+ new WaitPeriodPlan({ turns: 2 }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.PATROL = new AITactic("patrol", "Patrol", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new StayInRangePlan({ maxRange: 4 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.SLOW_PATROL = new AITactic("slow_patrol", "Slow Patrol", [
+ new WaitPeriodPlan({ turns: 2 }),
+ new StayInRangePlan({ maxRange: 4 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.FLEEING = new AITactic("fleeing", "Fleeing", [
+ new AvoidFoesCornerPlan(),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.FLEEING_LEGENDARY = new AITactic("fleeing_legendary", "Fleeing Legendary", [
+ new FleeStairsPlan({ factor: 2, omniscient: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.SUPER_FLEE_STAIRS = new AITactic("super_flee_stairs", "Super Flee Stairs", [
+ new FleeStairsPlan({ factor: 1, omniscient: false }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.LURKER = new AITactic("lurker", "Lurker", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new StalkerPlan({ statusIndex: 'last_targeted_by', darkRange: 0 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+AITactic.STALKER = new AITactic("stalker", "Stalker", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new StalkerPlan({ statusIndex: 'last_targeted_by', darkRange: 10 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// loot_guard.json (canônico): sem FindItemPlan; guarda loot/posição.
+AITactic.LOOT_GUARD = new AITactic("loot_guard", "Loot Guard", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// mission_target.json (canônico): espera em períodos e vagueia; restrição de mobilidade
+// secundária não modelada totalmente — aproximação fiel de comportamento.
+AITactic.MISSION_TARGET = new AITactic("mission_target", "Mission Target", [
+ new WaitPeriodPlan({ turns: 2 }),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// lead_boss.json: LeadSkillPlan + BossPlan + WaitPlan.
+AITactic.LEAD_BOSS = new AITactic("lead_boss", "Lead Boss", [
+ new LeadSkillPlan({ firstMoveStatus: 'last_used_move_slot' }),
+ new BossPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true }),
+ new WaitPlan()
+]);
+
+// shuckle.json: espera status thief (aproximação), lidera skill, ataca, evita aliados, explora.
+AITactic.SHUCKLE = new AITactic("shuckle", "Shuckle", [
+ new WaitUntilMapStatusPlan({ statusIndex: 'thief' }),
+ new LeadSkillPlan({ firstMoveStatus: 'last_used_move_slot' }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new AvoidAlliesPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// tit_for_tat.json: só revida após ser ferido no turno anterior (was_hurt_last_turn).
+AITactic.TIT_FOR_TAT = new AITactic("tit_for_tat", "Tit for Tat", [
+ new WaitUntilAttackedPlan({ statusIndex: 'was_hurt_last_turn' }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new WaitPlan()
+]);
+
+// shopkeeper.json: aproximação (sem economia/loja). Mantém gatilho thief defensivo,
+// pre-buff e ataque/evita aliados.
+AITactic.SHOPKEEPER = new AITactic("shopkeeper", "Shopkeeper", [
+ new WaitUntilMapStatusPlan({ statusIndex: 'thief' }),
+ new PreBuffPlan({ firstMoveStatus: 'last_used_move_slot' }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new AvoidAlliesPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
+// moon_dance.json: CultDancePlan ao redor de evo_moon_stone; sem item, cai para ataque normal.
+AITactic.MOON_DANCE = new AITactic("moon_dance", "Moon Dance", [
+ new CultDancePlan({ itemIndex: 'evo_moon_stone', statusIndex: 'last_targeted_by' }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+
 AITactic.POR_ID = {
  wander_normal: AITactic.WANDER_NORMAL,
  wander_normal_itemless: AITactic.WANDER_NORMAL,
  wander_dumb: AITactic.WANDER_DUMB,
  wander_dumb_itemless: AITactic.WANDER_DUMB,
+ wander_smart: AITactic.WANDER_SMART,
+ slow_wander: AITactic.SLOW_WANDER,
+ patrol: AITactic.PATROL,
+ slow_patrol: AITactic.SLOW_PATROL,
+ fleeing: AITactic.FLEEING,
+ fleeing_legendary: AITactic.FLEEING_LEGENDARY,
+ super_flee_stairs: AITactic.SUPER_FLEE_STAIRS,
+ lurker: AITactic.LURKER,
+ stalker: AITactic.STALKER,
+ loot_guard: AITactic.LOOT_GUARD,
+ mission_target: AITactic.MISSION_TARGET,
+ lead_boss: AITactic.LEAD_BOSS,
+ boss: AITactic.BOSS,
+ shuckle: AITactic.SHUCKLE,
+ tit_for_tat: AITactic.TIT_FOR_TAT,
+ shopkeeper: AITactic.SHOPKEEPER,
+ moon_dance: AITactic.MOON_DANCE,
  wait_and_see: AITactic.WAIT_AND_SEE,
  turret: AITactic.TURRET,
  wait_attack: AITactic.WAIT_ATTACK,

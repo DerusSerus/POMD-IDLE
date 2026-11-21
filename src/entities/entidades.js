@@ -260,7 +260,8 @@ class Personagem {
     // InflictDamage can�nico: hp<0 = dano infinito; endure segura em 1 HP
     receberDano(qtd, opcoes) {
         if (this.estaMorrendo || this.dead) return;
-        this.foiAlvejado = true; // WaitUntilAttackedPlan (weird_tree)
+        this.foiAlvejado = true; // WaitUntilAttackedPlan / last_targeted_by (weird_tree)
+        this._foiFeridoNesteTurno = true; // was_hurt_last_turn (tit_for_tat)
         const danoQueVeio = Number(qtd);
         const infinito = Number.isFinite(danoQueVeio) ? (danoQueVeio < 0) : false;
         const dano = infinito ? this.obterVidaMaxima() : Math.max(0, Math.trunc(danoQueVeio || 0));
@@ -1541,6 +1542,11 @@ class InimigoSelvagem extends Personagem {
         // Marca de "foi alvo de um ataque" (PMDO: StatusIndex last_targeted_by).
         // Usada pelo WaitUntilAttackedPlan (weird_tree): sÃ³ revida apÃ³s ser atingido.
         this.foiAlvejado = false;
+        // Garante âncora/flags de IA no spawn real do inimigo (base usa x,y do construtor).
+        this._iaHomeGrid = { x: this.gridX, y: this.gridY };
+        this._foiFeridoNesteTurno = false;
+        this._foiFeridoUltimoTurno = false;
+        this._ultimoSlotUsado = null;
         // TÃ¡tica de IA do spawn (data/zone_spawns.json, ex.: wander_dumb, turret).
         // Resolvida pelo registro canÃ´nico AITactic.obter; desconhecida -> padrao.
         this.taticaId = tatica ? String(tatica) : null;
