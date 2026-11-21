@@ -155,6 +155,14 @@ class MapStatusEngine {
  return false;
  }
 
+
+ isStatusAtivo(id) {
+  if (!id) return !!this.id;
+  return String(this.id || '') === String(id);
+ }
+
+ obterId() { return this.id || null; }
+
  // Defog (Clear): RemoveWeather/ReplaceStatusGroupEvent(MapWeatherState) remove
  // apenas clima e terrenos. Gravity e as Rooms não têm MapWeatherState e ficam.
  limpar() {

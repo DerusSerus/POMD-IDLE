@@ -767,23 +767,46 @@ class FleeStairsPlan {
  constructor(config = {}) {
   this.factor = Math.max(1, Number(config.factor) || 1);
   this.omniscient = !!config.omniscient;
+  this.stairIds = Array.isArray(config.stairIds) ? config.stairIds.map(String) : (config.StairIds ? Array.from(config.StairIds).map(String) : null);
  }
 
- _posEscada() {
-  if (typeof window === "undefined") return null;
-  if (window.escadaGrid && Number.isFinite(window.escadaGrid.x) && Number.isFinite(window.escadaGrid.y)) return window.escadaGrid;
+ _visivel(ator, esc) {
+  if (this.omniscient) return true;
+  if (!ator || !window.dungeon) return true;
+  try {
+   if (typeof window.dungeon.obterSalaEm === 'function') {
+    const sa = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
+    const se = window.dungeon.obterSalaEm(esc.x, esc.y);
+    if (sa && se && sa === se) return true;
+   }
+   if (typeof _temLinhaDeVisao === 'function' && _temLinhaDeVisao(window.dungeon, ator.gridX, ator.gridY, esc.x, esc.y)) return true;
+  } catch (_) {}
+  // Sem sight-map dedicado no motor: escada do andar atual e tratada como conhecida (aprox.).
+  return true;
+ }
+
+ _posEscada(ator) {
+  if (typeof window === 'undefined') return null;
+  const cand = [];
+  if (window.escadaGrid && Number.isFinite(window.escadaGrid.x) && Number.isFinite(window.escadaGrid.y)) cand.push({ x: window.escadaGrid.x, y: window.escadaGrid.y });
   const m = window.dungeon && window.dungeon.mapaAtual;
-  if (m && m.escada && Number.isFinite(m.escada.x) && Number.isFinite(m.escada.y)) return m.escada;
+  if (m && m.escada && Number.isFinite(m.escada.x) && Number.isFinite(m.escada.y)) {
+   const e = m.escada;
+   if (!cand.some(c => c.x === e.x && c.y === e.y)) cand.push({ x: e.x, y: e.y });
+  }
+  for (const esc of cand) {
+   if (this._visivel(ator, esc)) return esc;
+  }
   return null;
  }
 
  executar(ator, alvo, ai) {
   if (!ator || !ai || ator.estaMorrendo) return null;
   if (ator.estaAndando || ator.movendo) return null;
-  const max = (typeof ator.obterVidaMaxima === "function") ? ator.obterVidaMaxima() : Math.max(1, Number(ator.hpMaximo) || 1);
+  const max = (typeof ator.obterVidaMaxima === 'function') ? ator.obterVidaMaxima() : Math.max(1, Number(ator.hpMaximo) || 1);
   const hp = Number(ator.hpAtual) || 0;
   if (hp * this.factor >= max) return null;
-  const esc = this._posEscada();
+  const esc = this._posEscada(ator);
   if (!esc) return null;
   if (ator.gridX === esc.x && ator.gridY === esc.y) return { tipo: "WAIT" };
   const passo = ai.calcularProximoPasso(ator, { gridX: esc.x, gridY: esc.y, estaMorrendo: false }, 1);
@@ -793,16 +816,23 @@ class FleeStairsPlan {
 }
 
 // WaitUntilMapStatusPlan (PMDC): espera map status (ex.: thief). Aproximacao:
-// so bloqueia se houver suporte ativo; sem suporte nao trava a IA.
+// suporta window.mapStatus.id (incl. generico via aplicar, ex.: thief), flags e API eventual.
+// Sem suporte real do status no motor, nao trava a IA.
 class WaitUntilMapStatusPlan {
  constructor(config = {}) {
   this.statusIndex = String((config && config.statusIndex) || "");
  }
 
  _ativo() {
-  if (!this.statusIndex || typeof window === "undefined") return false;
-  if (window.mapStatus && String(window.mapStatus.id || "") === this.statusIndex) return true;
-  if (window.mapStatusFlags && window.mapStatusFlags[this.statusIndex]) return true;
+  if (!this.statusIndex || typeof window === 'undefined') return false;
+  const id = this.statusIndex;
+  if (window.mapStatus) {
+   if (String(window.mapStatus.id || "") === id) return true;
+   if (typeof window.mapStatus.isStatusAtivo === 'function' && window.mapStatus.isStatusAtivo(id)) return true;
+   if (typeof window.mapStatus.obterId === 'function' && String(window.mapStatus.obterId() || "") === id) return true;
+  }
+  if (window.mapStatusFlags && window.mapStatusFlags[id]) return true;
+  if (window.mapStatusAtivo && String(window.mapStatusAtivo) === id) return true;
   return false;
  }
 
@@ -991,16 +1021,33 @@ class ThiefPlan {
   constructor(config = {}) {
     this.factor = config && config.factor != null ? Number(config.factor) : 0;
   }
+
+  _origItem(ator) {
+    if (!ator) return "";
+    if (ator._thiefOrigItem === undefined) {
+      const eq = (ator.equipadoItem != null && ator.equipadoItem !== "") ? String(ator.equipadoItem) : "";
+      ator._thiefOrigItem = eq;
+    }
+    return String(ator._thiefOrigItem || "");
+  }
+
+  _temItemRoubado(ator) {
+    const atual = (ator && ator.equipadoItem != null && ator.equipadoItem !== "") ? String(ator.equipadoItem) : "";
+    if (!atual) return false;
+    return atual !== this._origItem(ator);
+  }
+
   executar(ator, alvo, ai) {
     if (!ator || ator.estaMorrendo || !window.dungeon) return null;
-    if (!ator.equipadoItem) return null; // sem item: nenhuma fuga a executar
+    // Canonico (PMDC ThiefPlan): foge usando Avoid se carrega item diferente do original.
+    if (!this._temItemRoubado(ator)) return null;
     const foes = [];
     const linhaDeVisao = (x1, y1, x2, y2) => (typeof _temLinhaDeVisao === 'function' ? _temLinhaDeVisao(window.dungeon, x1, y1, x2, y2) : true);
     const considera = (ent) => { if (ent && !ent.estaMorrendo && linhaDeVisao(ator.gridX, ator.gridY, ent.gridX, ent.gridY)) foes.push(ent); };
     if (window.player && !window.player.estaMorrendo) considera(window.player);
     for (const al of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) considera(al);
-    if (foes.length === 0) return null; // ninguem nos vigiando: sem fuga
-    let melhor = { dist: -1, dir: null };
+    if (foes.length === 0) return null;
+    let melhorDist = -1;
     let alternativas = [];
     for (const dir of DIRECOES_PMD) {
       const nx = ator.gridX + dir.x;
@@ -1009,15 +1056,14 @@ class ThiefPlan {
       if (ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny)) continue;
       let d = 0;
       for (const f of foes) { const dx = nx - f.gridX; const dy = ny - f.gridY; d += dx * dx + dy * dy; }
-      if (d > melhor.dist) { melhor = { dist: d, dir }; alternativas = [dir]; }
-      else if (d === melhor.dist) { alternativas.push(dir); }
+      if (d > melhorDist) { melhorDist = d; alternativas = [dir]; }
+      else if (d === melhorDist) { alternativas.push(dir); }
     }
-    if (alternativas.length === 0) return null; // sem direcao viavel (AbortIfCornered)
+    if (alternativas.length === 0) return null;
     const escolhido = alternativas[Math.floor(Math.random() * alternativas.length)];
     return { tipo: "MOVE", x: ator.gridX + escolhido.x, y: ator.gridY + escolhido.y, dx: escolhido.x, dy: escolhido.y };
   }
 }
-
 
 // =========================================================================
 // TÃTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)
