@@ -398,8 +398,24 @@ class HitboxEngine {
  case HITBOX_TYPES.THROW:
  // ThrowAction: trajetória reta até o primeiro alvo/parede, respeitando Range.
  return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range);
- case HITBOX_TYPES.WAVE:
- return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ case HITBOX_TYPES.WAVE: {
+ const baseWave = this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+ if (ficha && ficha.wide) {
+  const v = vetorDoOlhar(atacante && atacante.linha);
+  const px = -v.dy, py = v.dx;
+  const extra = [];
+  for (const a of baseWave) {
+   for (const c of candidatos) {
+    if (!c || c.estaMorrendo) continue;
+    if ((c.gridX === a.gridX + px && c.gridY === a.gridY + py) || (c.gridX === a.gridX - px && c.gridY === a.gridY - py)) {
+     if (!baseWave.includes(c) && !extra.includes(c)) extra.push(c);
+    }
+   }
+  }
+  return baseWave.concat(extra);
+ }
+ return baseWave;
+}
  case HITBOX_TYPES.DASH: {
  // Investida física: rota à frente (1..Range) com parada/atravessia conforme dados canônicos.
  const rota = calcularRotaDash(atacante, alvoPrincipal, ficha);

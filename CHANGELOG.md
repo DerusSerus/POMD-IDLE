@@ -20,6 +20,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 
 
+
+### Ajustado (2026-11-21) - Fase 3 hitbox (Wave wide, parcial)
+- `src/combat/attackArea.js`: WaveMotionAction com `wide` agora aplica aproximacao de area lateral (alvos/tiles adjacentes perpendiculares) em obterAlvosAfetados e tilesDoHitbox.
+- `jogo.html`: cache-bust de `attackArea.js`.
 ### Ajustado (2026-11-21) - Auditoria Fase 3/4 (hitbox/explosao, parcial)
 - `src/combat/skillSchema.js`: normalizacao passa a preservar `wide`, `linger`, `hitOffset` e `snapBack` do hitbox full (Fase 3).
 - Auditoria: `attackArea.js`/SkillLogic ja cobrem boa parte de TargetAlignments, Area/Projectile/Dash/Throw/Offset, rays/boomerang/stopAtHit/stopAtWall/wideAngle/lagBehind, ExplosionData range/speed/hitTiles/targetAlignments e ON_HIT_TILES/BEFORE_EXPLOSIONS. Faltam fidelidade completa de timing/FX/TileEmitter/PreActions/ActionFX/HitOffset em todos os subtipos e bateria de cenarios.
