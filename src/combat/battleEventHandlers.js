@@ -2055,8 +2055,9 @@
               const pierceEnemies = !!pick(ev,['PierceEnemies','StopAtHit'], true);
               const pierceWalls = !!pick(ev,['PierceWalls','StopAtWall'], true);
               if (ctx) {
-                if (pierceEnemies) { ctx.stopAtHit = true; if (ctx.dadosGolpe) ctx.dadosGolpe.stopAtHit = true; }
-                if (pierceWalls) { ctx.stopAtWall = true; if (ctx.dadosGolpe) ctx.dadosGolpe.stopAtWall = true; }
+                ctx.hitboxOverrides = ctx.hitboxOverrides && typeof ctx.hitboxOverrides === 'object' ? ctx.hitboxOverrides : {};
+                if (pierceEnemies) { ctx.hitboxOverrides.stopAtHit = true; ctx.stopAtHit = true; }
+                if (pierceWalls) { ctx.hitboxOverrides.stopAtWall = true; ctx.stopAtWall = true; }
               }
               return { ok:true, pierceEnemies, pierceWalls };
             });
