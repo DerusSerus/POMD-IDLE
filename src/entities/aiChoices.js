@@ -419,7 +419,15 @@ class AIChoiceEngine {
                 if (afetoAliado > 0) return 0;
             } catch (_) { /* silencioso: usa peso base */ }
         }
-        return Math.max(1, Math.floor(bp * mult));
+        // Fase 7: dano esperado inclui precisão, STAB e strikes (aprox. leve).
+        let acc = Number(ficha.hitRate ?? ficha.accuracy);
+        if (!Number.isFinite(acc) || acc < 0) acc = 100;
+        acc = Math.max(0.5, Math.min(1, acc / 100));
+        const strikes = Math.max(1, Math.min(5, Number(ficha.strikes) || 1));
+        const moveEl = String((ficha.element || ficha.tipo || '')).toUpperCase();
+        const tiposAtor = Array.isArray(ator?.tiposElementais) ? ator.tiposElementais.map(t => String(t).toUpperCase()) : [];
+        const stab = (moveEl && tiposAtor.includes(moveEl)) ? 1.5 : 1;
+        return Math.max(1, Math.floor(bp * mult * acc * stab * strikes));
     }
 
     // Escolhe uma dir8 dir (Dir8 como os 0-7 do PMDO) que o motor entende:

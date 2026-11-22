@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 7 (IA dano esperado)
+- `src/entities/aiChoices.js`: pontuação ofensiva inclui precisão, STAB e strikes (aprox. leve) além de BP*efetividade.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fases 6/7 atualizadas.
+- `jogo.html`: cache-bust `aiChoices.js`.
+- Validação: `node --check` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 6 (BattleFX delay/AbsoluteDelay em intro/hit/explosion intro)
 - `src/effects/effectManager.js`: `introFx` e `explosion.introFx` respeitam `delay/absoluteDelay` com acumulação segura; `hitFx` aplica `delay/absoluteDelay` sobre `lagBehind`.
 - `jogo.html`: cache-bust `effectManager.js`.
