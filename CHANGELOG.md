@@ -69,6 +69,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `NatureMoveEvent` aproximado - seleciona move por TerrainPair/NaturePair e usa ctx.invokedMoveId.
 - Fase 5: `HeldItemMoveEvent` aproximado - move item equipado para ctx.item e desequipa usuário.
 - Fase 5: `SkyDropStatusBattleEvent` aproximado - aplica status principal e alternativo via aplicarStatusEm.
+- Fase 5: `MimicBattleEvent` aproximado - copia último move do alvo para slot atual do usuário.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

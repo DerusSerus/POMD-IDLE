@@ -2544,6 +2544,20 @@
               if (ok && alt) ok = aplicarStatusEm(alvo, alt, ev) || ok;
               return { ok, statusId, alt, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.MimicBattleEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const moveId = alvo._ultimaSkillUsada ?? alvo._ultimoMovimento ?? null;
+              if (moveId == null) return { ok:false, noop:true, motivo:'sem_last_move' };
+              const slot = Number(user._ultimoSlotUsado);
+              if (Number.isFinite(slot) && slot >= 0 && Array.isArray(user.equipadas)) {
+                user.equipadas[slot] = Number(moveId);
+                if (user.skillInstances) user.skillInstances[moveId] = { ...(user.skillInstances[moveId]||{}), mimicked:true };
+                return { ok:true, moveId:Number(moveId), slot, aproximacao:true };
+              }
+              return { ok:false, noop:true, motivo:'sem_slot' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2555,7 +2569,7 @@
 
             const NOOP_SEGURO = [
               
-              'PMDC.Dungeon.MimicBattleEvent',
+              
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent',
               
               'PMDC.Dungeon.ChargeCustomEvent',
