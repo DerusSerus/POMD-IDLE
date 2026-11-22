@@ -13,6 +13,30 @@ class GerenciadorItensChao {
  medicine_full_heal:{ tipo: "full_heal" },
  berry_leppa: { tipo: "pp", valor: 10 }
  };
+
+  // Sementes (PMDO: EdibleState/SeedState, UsageType 4 - comer ou lançar).
+  // Efeitos implementados de forma pragmática; casos complexos usam fallback seguro.
+  static EFEITOS_SEMENTES = {
+    seed_sleep:      { tipo: "status", status: "sleep" },
+    seed_blinker:    { tipo: "status", status: "blinker" },
+    seed_decoy:      { tipo: "status", status: "decoy" },
+    seed_ice:        { tipo: "status", status: "freeze" },
+    seed_vile:       { tipo: "stat", mudancas: [{ stat: "def", delta: -6 }, { stat: "spDef", delta: -6 }] },
+    seed_doom:       { tipo: "level", delta: -1 },
+    seed_joy:        { tipo: "level", delta: 1 },
+    seed_golden:     { tipo: "level", delta: 1 },
+    seed_warp:       { tipo: "warp", modo: "random" },
+    seed_pure:       { tipo: "warp", modo: "stairs" },
+    seed_hunger:     { tipo: "mensagem", msg: "sentiu muita fome" },
+    seed_blast:      { tipo: "mensagem", msg: "causou uma explosão" },
+    seed_ban:        { tipo: "mensagem", msg: "teve um golpe selado" },
+    seed_last_chance:{ tipo: "mensagem", msg: "entrou em Última Chance" },
+    seed_plain:      { tipo: "mensagem", msg: "não sentiu nada de especial" },
+    seed_reviver:    { tipo: "mensagem", msg: "sentiu um poder revigorante" },
+    seed_spreader:   { tipo: "mensagem", msg: "sentiu o efeito se espalhar" },
+    seed_training:   { tipo: "mensagem", msg: "sentiu vontade de treinar" },
+    seed_vanish:     { tipo: "mensagem", msg: "ficou invisível por um instante" }
+  };
 constructor() {
  this.itens = [];
  this.imgCache = {};
@@ -575,7 +599,9 @@ constructor() {
  }
  // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
   // Itens lançáveis / orbes
-  if (this.podeLancarInventario(id)) {
+  // Ammo: "Usar" arremessa. Sementes são comestíveis e também lançáveis - comer é tratado abaixo;
+  // lançar sementes usa lancarItemDoInventario/executarAcaoItemInventario(acao='lancar').
+  if (this.podeLancarInventario(id) && !this._ehSemente(id)) {
     return this.usarItemArremessado(lider, id);
   }
   if (id === "orb_rebound") {
@@ -585,9 +611,19 @@ constructor() {
     return this._usarTM(lider, id, nome);
   }
 
+ // Sementes: comer aplica efeito no próprio usuário (PMDO: EdibleState/SeedState).
+ if (this._ehSemente(id)) {
+  const r = this._aplicarEfeitoSemente(id, lider, {});
+  if (r && r.ok) {
+   this.removerDoInventario(id, 1);
+   return true;
+  }
+  return false;
+ }
+
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
  if (!efeitos) {
- window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda nÃ£o pode ser usado (chuveirinho futuro do item 12).`);
+ window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não pode ser usado.`);
  return false;
  }
  if (efeitos.tipo === "cura") {
@@ -770,16 +806,111 @@ constructor() {
 
 // Chamado pela bolsa (ENTER) â€” usa o item selecionado no cursor
 
+  _ehSemente(id) {
+    const k = String(id || '');
+    return k.startsWith('seed_');
+  }
+
+  _aplicarEfeitoSemente(id, alvo, opcoes = {}) {
+    const k = String(id || '');
+    const def = (GerenciadorItensChao.EFEITOS_SEMENTES || {})[k];
+    const nomeItem = this._nomeItemUso(k);
+    const nomeAlvo = (alvo && alvo.nome) ? alvo.nome : 'Pokémon';
+    const silencioso = !!opcoes.silencioso;
+    const log = (msg) => { if (!silencioso) window.hud?.enviarMensagemLog(msg); };
+    if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'alvo_invalido' };
+    if (!def) {
+      log(` <b>${nomeAlvo}</b> comeu <b>${nomeItem}</b>, mas nada aconteceu.`);
+      return { ok: true, aplicado: false };
+    }
+    if (def.tipo === 'status') {
+      const st = String(def.status || '');
+      if (window.statusEngine && typeof window.statusEngine.aplicarStatus === 'function') {
+        const r = window.statusEngine.aplicarStatus(alvo, st, { silencioso: false });
+        if (!r || r.ok === false) log(` <b>${nomeAlvo}</b> não foi afetado por <b>${nomeItem}</b>.`);
+      } else {
+        alvo.statusAtual = st;
+        log(` <b>${nomeAlvo}</b> foi afetado por <b>${nomeItem}</b>.`);
+      }
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'stat') {
+      const mudancas = Array.isArray(def.mudancas) ? def.mudancas : [];
+      if (window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
+        for (const m of mudancas) {
+          try { window.statStageEngine.aplicarEstagio(alvo, m.stat, m.delta, { silencioso: false }); } catch (_) {}
+        }
+      } else {
+        log(` <b>${nomeAlvo}</b> sentiu os atributos mudarem com <b>${nomeItem}</b>.`);
+      }
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'level') {
+      const delta = Number(def.delta || 0);
+      if (delta > 0 && typeof alvo.ganharExperiencia === 'function' && typeof alvo.obterExpParaProximoNivel === 'function') {
+        // aproximação: sobe 1 nível dando EXP necessária
+        try {
+          const falta = Math.max(1, (alvo.obterExpParaProximoNivel() || 1) - (alvo.experiencia || 0));
+          alvo.ganharExperiencia(falta);
+          log(` <b>${nomeAlvo}</b> subiu de nível com <b>${nomeItem}</b>!`);
+        } catch (_) { log(` <b>${nomeAlvo}</b> sentiu o poder de <b>${nomeItem}</b>.`); }
+      } else if (delta < 0) {
+        if (Number.isFinite(alvo.nivel) && alvo.nivel > 1) {
+          alvo.nivel = Math.max(1, alvo.nivel - 1);
+          if (typeof alvo._recalcularStatsPorNivel === 'function') { try { alvo._recalcularStatsPorNivel(); } catch (_) {} }
+          log(` <b>${nomeAlvo}</b> perdeu um nível por causa de <b>${nomeItem}</b>!`);
+        } else {
+          log(` <b>${nomeAlvo}</b> resistiu ao efeito de <b>${nomeItem}</b>.`);
+        }
+      }
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'warp') {
+      if (def.modo === 'stairs' && window.dungeon && window.dungeon.escada) {
+        const e = window.dungeon.escada;
+        if (Number.isFinite(e.x) && Number.isFinite(e.y)) {
+          alvo.gridX = e.x; alvo.gridY = e.y;
+          if (Number.isFinite(alvo.x)) alvo.x = e.x * 24;
+          if (Number.isFinite(alvo.y)) alvo.y = e.y * 24;
+          log(` <b>${nomeAlvo}</b> foi levado até a escada por <b>${nomeItem}</b>!`);
+          return { ok: true, aplicado: true };
+        }
+      }
+      // warp aleatório simples
+      if (window.dungeon && typeof window.dungeon.isChao === 'function') {
+        for (let t = 0; t < 120; t++) {
+          const rx = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.largura) || 20));
+          const ry = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.altura) || 20));
+          if (window.dungeon.isChao(rx, ry) && !(window.dungeon.ehEscada && window.dungeon.ehEscada(rx, ry))) {
+            alvo.gridX = rx; alvo.gridY = ry;
+            if (Number.isFinite(alvo.x)) alvo.x = rx * 24;
+            if (Number.isFinite(alvo.y)) alvo.y = ry * 24;
+            log(` <b>${nomeAlvo}</b> foi teletransportado por <b>${nomeItem}</b>!`);
+            return { ok: true, aplicado: true };
+          }
+        }
+      }
+      log(` <b>${nomeAlvo}</b> não conseguiu se teletransportar com <b>${nomeItem}</b>.`);
+      return { ok: true, aplicado: false };
+    }
+    log(` <b>${nomeAlvo}</b> usou <b>${nomeItem}</b>: ${def.msg || 'efeito aplicado'}.`);
+    return { ok: true, aplicado: true };
+  }
+
   podeComerInventario(id) {
-    return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[String(id || '')]);
+    const k = String(id || '');
+    if (!k) return false;
+    if (this._ehSemente(k)) return true;
+    return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[k]);
   }
 
   podeLancarInventario(id) {
     const k = String(id || '');
     if (!k) return false;
-    // Ammo/arremessáveis canônicos (PMDO: AmmoState/UsageType Throw). Apricorns e outros
-    // itens jogáveis ficam fora por enquanto (recrutamento/efeitos específicos).
-    return k.startsWith('ammo_');
+    // Ammo e sementes podem ser lançadas (PMDO: ammo throw; seeds Eat/Throw).
+    if (k.startsWith('ammo_')) return true;
+    if (this._ehSemente(k)) return true;
+    return false;
   }
 
   podeUsarInventario(id) {
@@ -1018,19 +1149,25 @@ constructor() {
       if (aplicado) return;
       aplicado = true;
       if (alvo && !alvo.estaMorrendo) {
-        const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
-        if (typeof alvo.receberDano === "function") {
-          try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
-            if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+        if (this._ehSemente(id)) {
+          // PMDO: seed arremessada aplica efeito no alvo.
+          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
+          try { this._aplicarEfeitoSemente(id, alvo, {}); } catch (_) {}
+        } else {
+          const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
+          if (typeof alvo.receberDano === "function") {
+            try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
+              if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+            }
+          } else if (typeof alvo._setHP === "function") {
+            alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
           }
-        } else if (typeof alvo._setHP === "function") {
-          alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+          // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
+          if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
+            try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
+          }
+          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
         }
-        // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
-        if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
-          try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
-        }
-        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
       } else {
         window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas não acertou nada.`);
       }

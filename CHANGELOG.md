@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-22) - Sementes comestíveis e arremessáveis
+- `src/world/itensChao.js`: sementes (`seed_*`) agora são **comestíveis e lançáveis** (PMDO: EdibleState/SeedState, UsageType 4). `podeComerInventario`/`podeLancarInventario` reconhecem sementes.
+- Efeitos de sementes implementados (mapeamento pragmático): status (sleep/blinker/decoy/freeze), stat drops (vile: def/spDef -6), level +/- (doom/joy/golden), warp (warp/pure), e fallback seguro com mensagem para sementes complexas (blast/ban/last_chance/plain/reviver/spreader/training/vanish/hunger).
+- Arremesso de semente aplica o efeito no alvo; comer aplica no usuário. Ammo continua sendo arremessado pelo "Usar".
+- `jogo.html`: cache-bust `itensChao.js?v=20261122_throw_seed`.
+- Validação: `node --check src/world/itensChao.js`; smoke headless 19 sementes (comer/lançar/efeitos sleep+vile) OK.
+
 ### Adicionado/Alterado (2026-11-22) - Itens arremessáveis (ammo) e remoção de Potion
 - `src/world/itensChao.js`: `podeLancarInventario()` habilita lançamento para itens `ammo_*` (canônico PMDO: AmmoState/UsageType Throw). `obterAcoesItemInventario`/`lancarItemDoInventario` agora habilitam e executam "Lançar" para qualquer ammo, não só `ammo_stick`.
 - `src/world/itensChao.js`: `usarItemArremessado()` generaliza `usarAmmoStick` (sprite do item, consumo inventário/equipado, dano aproximado BasePower 50 + flinch como fallback seguro PMDO). Mantida compatibilidade com `usarAmmoStick`.
