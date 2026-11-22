@@ -43,6 +43,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 1: `SkillLogic._cobrarCargas` sincroniza `skillCharges/skillInstances`; player/entidades/itensChao sincronizam cargas em instâncias; gate unificado já cobre Enabled/Sealed/PP/voláteis.
 - Fase 3/5: `SkillLogic` aplica `ctx.hitboxOverrides` (ex.: NoPierceEvent) no cálculo de hitbox/AoE sem mutar ficha compartilhada.
 - Fase 3: `attackArea.calcularRotaDash` respeita overrides de `stopAtHit/stopAtWall/wideAngle` da ficha/hitbox.
+- Fase 5: handlers aproximados para Drop/Knock/Steal/DestroyItemEvent usando `equipadoItem` e `itensChaoManager.largarItemNoChao`.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

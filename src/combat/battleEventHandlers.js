@@ -2068,6 +2068,36 @@
               else if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * num / den; }
               return { ok:true, num, den, aproximacao:'basePower_ou_danoMult' };
             });
+
+            function _pegarItemEquipado(ent){ return ent && ent.equipadoItem ? String(ent.equipadoItem) : null; }
+            function _removerItemEquipado(ent){ if(!ent) return null; const id=_pegarItemEquipado(ent); if(id){ ent.equipadoItem=null; } return id; }
+            d.registrarHandler('PMDC.Dungeon.DropItemEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              if(!id) return { ok:false, motivo:'sem_item' };
+              const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
+              return { ok:true, item:id, aproximacao:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.KnockItemEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              if(!id) return { ok:false, motivo:'sem_item' };
+              const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
+              return { ok:true, item:id, aproximacao:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.StealItemEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante; const id=_removerItemEquipado(alvo);
+              if(!id) return { ok:false, motivo:'sem_item' };
+              if(user && !user.equipadoItem) { user.equipadoItem = id; return { ok:true, item:id, roubado:true, aproximacao:true }; }
+              const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
+              return { ok:true, item:id, roubado:false, aproximacao:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.DestroyItemEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              if(!id) return { ok:false, motivo:'sem_item' };
+              return { ok:true, item:id, destruido:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2078,7 +2108,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.DropItemEvent','PMDC.Dungeon.StealItemEvent','PMDC.Dungeon.KnockItemEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SkyDropStatusBattleEvent','PMDC.Dungeon.DestroyItemEvent',
+              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
