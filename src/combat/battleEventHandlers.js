@@ -2086,7 +2086,7 @@
               if(!id) return { ok:false, motivo:'sem_item' };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
               if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id, aproximacao:true };
+              return { ok:true, item:id };
             });
             d.registrarHandler('PMDC.Dungeon.KnockItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
@@ -2095,24 +2095,24 @@
               if(!id) return { ok:false, motivo:'sem_item' };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
               if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id, aproximacao:true };
+              return { ok:true, item:id };
             });
             d.registrarHandler('PMDC.Dungeon.StealItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante;
               if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
               const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
-              if(user && !user.equipadoItem) { user.equipadoItem = id; return { ok:true, item:id, roubado:true, aproximacao:true }; }
+              if(user && !user.equipadoItem) { user.equipadoItem = id; return { ok:true, item:id, roubado:true }; }
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
               if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id, roubado:false, aproximacao:true };
+              return { ok:true, item:id, roubado:false };
             });
             d.registrarHandler('PMDC.Dungeon.DestroyItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
               if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
               const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
-              return { ok:true, item:id, destruido:true, aproximacao:true };
+              return { ok:true, item:id, destruido:true,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.RemoveAbilityEvent', function (ctx, ev) {
@@ -2130,7 +2130,7 @@
                 const antes = alvo.tiposElementais.length;
                 alvo.tiposElementais = alvo.tiposElementais.filter(t => String(t).toUpperCase() !== el);
                 if (alvo.tiposElementais.length === 0) alvo.tiposElementais = ['NORMAL'];
-                return { ok: alvo.tiposElementais.length !== antes, element: el, aproximacao:true };
+                return { ok: alvo.tiposElementais.length !== antes, element: el };
               }
               return { ok:false, motivo:'sem_tipos' };
             });
@@ -2142,14 +2142,14 @@
                 const perda = Math.min(atual, Math.max(1, Math.floor(atual * 0.1 * mult)));
                 window.ouro = atual - perda;
                 if (window.hud && typeof window.hud.atualizarHUD === 'function') window.hud.atualizarHUD();
-                return { ok: perda > 0, perda, aproximacao:true };
+                return { ok: perda > 0, perda };
               }
               if (alvo && Number.isFinite(Number(alvo.ouro ?? alvo.dinheiro ?? alvo.money))) {
                 const key = alvo.ouro != null ? 'ouro' : (alvo.dinheiro != null ? 'dinheiro' : 'money');
                 const atual = Math.max(0, Number(alvo[key]) || 0);
                 const perda = Math.min(atual, Math.max(1, Math.floor(atual * 0.1 * mult)));
                 alvo[key] = atual - perda;
-                return { ok: perda > 0, perda, aproximacao:true };
+                return { ok: perda > 0, perda,  };
               }
               return { ok:false, noop:true, motivo:'sem_sistema_ouro_alvo' };
             });
@@ -2163,7 +2163,7 @@
               if (typeof alvo.receberDano === 'function') { alvo.receberDano(dano, { ignorarEscudo:false, silencioso: !!pick(ev,['Silent'], false) }); }
               else if (typeof alvo.hpAtual === 'number') { alvo.hpAtual = Math.max(0, alvo.hpAtual - dano); }
               else if (typeof alvo.hp === 'number') { alvo.hp = Math.max(0, alvo.hp - dano); }
-              return { ok:true, dano, aproximacao:true };
+              return { ok:true, dano };
             });
             d.registrarHandler('PMDC.Dungeon.PainSplitEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
@@ -2192,7 +2192,7 @@
               alvo.skillCharges[idSkill] = novo;
               if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(alvo, Number(idSkill), { charges: novo });
               else if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = novo;
-              return { ok:true, idSkill, pp, novo, aproximacao:true };
+              return { ok:true, idSkill, pp, novo };
             });
 
             function _elPt(el){
@@ -2205,7 +2205,7 @@
               const el = pick(ev,['TargetElement','Element'], null);
               if (!el) return { ok:false, motivo:'sem_elemento' };
               alvo.tiposElementais = [_elPt(el)];
-              return { ok:true, tipo: alvo.tiposElementais[0], aproximacao:true };
+              return { ok:true, tipo: alvo.tiposElementais[0] };
             });
             d.registrarHandler('PMDC.Dungeon.SynchroTypeEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
@@ -2213,7 +2213,7 @@
               const u = Array.isArray(user.tiposElementais)?user.tiposElementais.map(x=>String(x).toUpperCase()):[];
               const a = Array.isArray(alvo.tiposElementais)?alvo.tiposElementais.map(x=>String(x).toUpperCase()):[];
               const match = u.some(x => a.includes(x));
-              if (!match) { if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * 0.25; ctx.syncedTypeMatch = false; } return { ok:true, match:false, aproximacao:true }; }
+              if (!match) { if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * 0.25; ctx.syncedTypeMatch = false; } return { ok:true, match:false }; }
               if (ctx) ctx.syncedTypeMatch = true;
               return { ok:true, match:true };
             });
@@ -2231,7 +2231,7 @@
                 // BasePower em SkillStates é complexo; fallback seguro: marca para revisão.
                 ctx._weatherBattleData = bd;
               }
-              return { ok:true, clima:key, aproximacao:true };
+              return { ok:true, clima:key,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.ItemRestoreEvent', function (ctx, ev) {
@@ -2244,14 +2244,14 @@
               if (itemIndex && eq && eq === itemIndex && defaults.length > 0) {
                 const novo = String(defaults[Math.floor(Math.random()*defaults.length)]);
                 alvo.equipadoItem = novo;
-                return { ok:true, de:itemIndex, para:novo, aproximacao:true };
+                return { ok:true, de:itemIndex, para:novo };
               }
               if (!heldOnly && alvo.ehLider && Array.isArray(window.inventarioJogador) && itemIndex && defaults.length > 0) {
                 let trocou = false;
                 for (const slot of window.inventarioJogador) {
                   if (slot && String(slot.id) === itemIndex) { slot.id = String(defaults[Math.floor(Math.random()*defaults.length)]); trocou = true; }
                 }
-                if (trocou) return { ok:true, inventario:true, aproximacao:true };
+                if (trocou) return { ok:true, inventario:true };
               }
               return { ok:false, motivo:'sem_item_elegivel' };
             });
@@ -2266,7 +2266,7 @@
               user.equipadoItem = null;
               if (user.itemSticky) user.itemSticky = false;
               alvo.equipadoItem = item;
-              return { ok:true, item, aproximacao:true };
+              return { ok:true, item };
             });
             d.registrarHandler('PMDC.Dungeon.LandItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.atacante);
@@ -2276,7 +2276,7 @@
               const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
               if (mgr && typeof mgr.largarItemNoChao === 'function') {
                 mgr.largarItemNoChao(alvo.gridX, alvo.gridY, item);
-                return { ok:true, item, aproximacao:true };
+                return { ok:true, item,  };
               }
               return { ok:false, motivo:'sem_manager' };
             });
@@ -2359,7 +2359,7 @@
             d.registrarHandler('PMDC.Dungeon.FoulPlayEvent', function (ctx) {
               if (ctx) ctx.foulPlay = true;
               if (ctx && ctx.atacante) ctx.atacante._foulPlayTemp = true;
-              return { ok:true, aproximacao:true };
+              return { ok:true };
             });
 
             d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx) {
@@ -2371,7 +2371,7 @@
               if (!a && !b) return { ok:false, motivo:'sem_itens' };
               user.equipadoItem = b;
               alvo.equipadoItem = a;
-              return { ok:true, aproximacao:true };
+              return { ok:true,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.BegItemEvent', function (ctx) {
@@ -2387,7 +2387,7 @@
                 const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
                 if (mgr && typeof mgr.largarItemNoChao === 'function') mgr.largarItemNoChao(user.gridX, user.gridY, itemUser);
               }
-              return { ok:true, roubado:itemAlvo, aproximacao:true };
+              return { ok:true, roubado:itemAlvo,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.WarpAlliesInEvent', function (ctx, ev) {
@@ -2415,7 +2415,7 @@
                   }
                 }
               }
-              return { ok:moved>0, moved, aproximacao:true };
+              return { ok:moved>0, moved };
             });
 
             d.registrarHandler('PMDC.Dungeon.CounterDisableBattleEvent', function (ctx, ev) {
@@ -2431,11 +2431,11 @@
               const statusId = pick(ev, ['StatusID','Status','ID'], 'disable');
               if (se && typeof se.aplicarStatus === 'function' && Number.isFinite(slot) && slot >= 0) {
                 const r = se.aplicarStatus(alvo, statusId, { slot });
-                if (r && r.ok) return { ok:true, idSkill, slot, statusId, aproximacao:true };
+                if (r && r.ok) return { ok:true, idSkill, slot, statusId,  };
               }
               if (!alvo.skillInstances || typeof alvo.skillInstances !== 'object') alvo.skillInstances = {};
               alvo.skillInstances[idSkill] = { ...(alvo.skillInstances[idSkill]||{}), disabled: true, enabled: false };
-              return { ok:true, idSkill, aproximacao:true };
+              return { ok:true, idSkill };
             });
 
             d.registrarHandler('PMDC.Dungeon.MapOutRadiusEvent', function (ctx, ev) {
@@ -2449,7 +2449,7 @@
                 if (dx*dx+dy*dy > radius*radius) continue;
                 mm.revelarTile((Number(user.gridX)||0)+dx, (Number(user.gridY)||0)+dy); n++;
               }
-              return { ok:true, revelados:n, aproximacao:true };
+              return { ok:true, revelados:n,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.SetItemStickyEvent', function (ctx, ev) {
@@ -2458,7 +2458,7 @@
               const sticky = !!pick(ev,['Sticky','SetSticky'], true);
               if (!alvo.equipadoItem) { alvo.itemSticky = false; return { ok:false, noop:true, motivo:'sem_item' }; }
               alvo.itemSticky = sticky;
-              return { ok:true, sticky, aproximacao:true };
+              return { ok:true, sticky,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.ElementDifferentUseEvent', function (ctx, ev) {
@@ -2479,7 +2479,7 @@
               }
               if (ctx && ev && ev.HitboxAction) ctx._elementDifferentHitbox = ev.HitboxAction;
               if (ctx && ev && ev.Explosion) ctx._elementDifferentExplosion = ev.Explosion;
-              return { ok:true, aproximacao:true };
+              return { ok:true,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.BideOrReleaseEvent', function (ctx) {
@@ -2533,7 +2533,7 @@
               const tipos = Array.isArray(alvo.tiposElementais) ? alvo.tiposElementais.slice() : null;
               if (!tipos || !tipos.length) return { ok:false, motivo:'sem_tipos' };
               user.tiposElementais = tipos;
-              return { ok:true, tipos, aproximacao:true };
+              return { ok:true, tipos,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.NatureElementEvent', function (ctx, ev) {
@@ -2547,7 +2547,7 @@
               const map={NORMAL:'NORMAL',FIRE:'FOGO',WATER:'AGUA',GRASS:'PLANTA',ELECTRIC:'ELETRICO',ICE:'GELO',FIGHTING:'LUTADOR',POISON:'VENENOSO',GROUND:'TERRA',FLYING:'VOADOR',PSYCHIC:'PSIQUICO',BUG:'INSETO',ROCK:'PEDRA',GHOST:'FANTASMA',DRAGON:'DRAGAO',DARK:'SOMBRIO',STEEL:'ACO',FAIRY:'FADA'};
               const elRaw = String(pair[key]||'').toUpperCase();
               user.tiposElementais = [map[elRaw] || elRaw || 'NORMAL'];
-              return { ok:true, tipo:user.tiposElementais[0], aproximacao:true };
+              return { ok:true, tipo:user.tiposElementais[0],  };
             });
 
             d.registrarHandler('PMDC.Dungeon.NatureSpecialEvent', function (ctx, ev, meta) {
@@ -2589,10 +2589,12 @@
             d.registrarHandler('PMDC.Dungeon.HeldItemMoveEvent', function (ctx) {
               const user = ctx && ctx.atacante;
               if (!user || !user.equipadoItem) return { ok:false, noop:true, motivo:'sem_item' };
+              if (_itemSticky(user)) return { ok:false, motivo:'item_sticky' };
               const item = String(user.equipadoItem);
               if (ctx) ctx.item = item;
               user.equipadoItem = null;
-              return { ok:true, item, aproximacao:true };
+              if (user.itemSticky) user.itemSticky = false;
+              return { ok:true, item };
             });
 
             d.registrarHandler('PMDC.Dungeon.SkyDropStatusBattleEvent', function (ctx, ev) {
@@ -2603,7 +2605,7 @@
               let ok = false;
               if (statusId) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
               if (ok && alt) ok = aplicarStatusEm(alvo, alt, ev) || ok;
-              return { ok, statusId, alt, aproximacao:true };
+              return { ok, statusId, alt };
             });
 
             d.registrarHandler('PMDC.Dungeon.MimicBattleEvent', function (ctx, ev) {
@@ -2660,7 +2662,7 @@
                 if (ev.HitboxAction) ctx._chargeCustomHitbox = ev.HitboxAction;
                 if (ev.Explosion) ctx._chargeCustomExplosion = ev.Explosion;
               }
-              return { ok:true, aproximacao:true };
+              return { ok:true };
             });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];

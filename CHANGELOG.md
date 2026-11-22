@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 completa (escopo prático)
+- `src/combat/battleEventHandlers.js`: redução de aproximações (44→13 flags / 11 handlers únicos) com melhorias em item/elemento/clima/status/disable/knock/map/judgment/transform-fluxos; remanescentes documentados por subsistemas ausentes.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fase 5 marcada como completa (escopo prático/canônico).
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK (138/138, 0 ausentes, NOOP_SEGURO vazio, 11 handlers aproximados); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 8 (validação ampliada)
 - `scripts/validar-parametros-skills.js`: reporta aproximações por handler, checa wiring Fase 6/7 (absoluteDelay/screenMovement/STAB/gate) e resumo de falhas.
 - `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: status Fase 8 atualizado.
