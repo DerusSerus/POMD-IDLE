@@ -2355,6 +2355,34 @@
               }
               return { ok:true, roubado:itemAlvo, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.WarpAlliesInEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante;
+              if (!user) return { ok:false, motivo:'sem_user' };
+              const dist = Math.max(1, Number(pick(ev,['Distance'], 80)) || 80);
+              const amount = Math.max(1, Number(pick(ev,['Amount'], 4)) || 4);
+              const allies = (Array.isArray(window.listaAliados) && window.listaAliados.includes(user)) ? window.listaAliados : (Array.isArray(window.listaInimigos) ? window.listaInimigos : []);
+              const cand = allies.filter(a => a && a !== user && !a.estaMorrendo && Math.max(Math.abs(a.gridX-user.gridX), Math.abs(a.gridY-user.gridY)) <= dist);
+              const mapa = window.mapaAtual;
+              let moved = 0;
+              for (const a of cand.slice(0, amount)) {
+                let placed = false;
+                for (let r=1; r<=4 && !placed; r++) {
+                  for (let dy=-r; dy<=r && !placed; dy++) for (let dx=-r; dx<=r && !placed; dx++) {
+                    if (Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;
+                    const nx=user.gridX+dx, ny=user.gridY+dy;
+                    if (!Array.isArray(mapa)||ny<0||nx<0||ny>=mapa.length||nx>=((mapa[0]||[]).length)) continue;
+                    const tile=mapa[ny][nx]; if(tile===1||tile===2) continue;
+                    const ocupado = allies.some(o=>o&&o!==a&&!o.estaMorrendo&&o.gridX===nx&&o.gridY===ny);
+                    if (ocupado) continue;
+                    if (typeof a.setGridPos==='function') a.setGridPos(nx,ny); else { a.gridX=nx; a.gridY=ny; }
+                    if (a.pos){ a.pos.x=nx*32; a.pos.y=ny*32; }
+                    placed=true; moved++;
+                  }
+                }
+              }
+              return { ok:moved>0, moved, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
