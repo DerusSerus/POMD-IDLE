@@ -47,6 +47,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: semântica aproximada para RemoveAbilityEvent, RemoveElementEvent e KnockMoneyEvent (safe fallback quando sem suporte).
 - Fase 5: semântica aproximada para ChipDamageEvent, PainSplitEvent e SpiteEvent.
 - Fase 5: semântica aproximada para ChangeToElementEvent, SynchroTypeEvent, WeatherDifferentEvent, SwitcherEvent, RandomWarpEvent, SpeedSwapEvent e SwapAbilityEvent (fallbacks seguros).
+- Fase 5: semântica aproximada para ItemRestoreEvent, BestowItemEvent e LandItemEvent (equipado/inventário/chão, com guards).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
