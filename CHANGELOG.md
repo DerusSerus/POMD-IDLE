@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-22) - Orbes e Varinhas (base utilizável)
+- `src/world/itensChao.js`: `orb_*` e `wand_*` reconhecidos como itens de **Usar** (não comestíveis, não duplicam Lançar). Adicionados handlers `usarOrb`, `usarWand`, resolução de alvos por TargetAlignments/range e mapeamento pragmático de efeitos.
+- **Orbes com efeito mapeado**: petrify, slumber, totter, freeze, foe_hold, slow, halving, one_shot, spurn, stayaway, all_aim, all_dodge, endure, invisify, mobile, pierce, mirror, all_protect, cleanse (escape/sem efeito seguro: não consome).
+- **Varinhas com efeito mapeado**: fear, slow, totter, vanish, warp, whirlwind, lob. Demais wands/orbes sem mapeamento retornam mensagem segura e não consomem.
+- `jogo.html`: cache-bust `itensChao.js?v=20261122_orb_wand`.
+- Validação: `node --check src/world/itensChao.js`; smoke headless orb_petrify (paralyze área) e wand_fear (flinch no alvo) OK.
+
 ### Adicionado/Ajustado (2026-11-22) - Sementes e ações de item
 - `itensChao.js`: menu de ações evita redundância - ammo/arremessáveis simples mostram **Lançar** (não "Usar" duplicado); "Usar" fica para itens como orbes/TMs/wands; comestíveis mostram **Comer**.
 

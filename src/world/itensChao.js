@@ -607,6 +607,12 @@ constructor() {
   if (id === "orb_rebound") {
     return this.usarOrbRebound(lider);
   }
+  if (String(id||'').startsWith('orb_')) {
+    return this.usarOrb(String(id||''), lider);
+  }
+  if (String(id||'').startsWith('wand_')) {
+    return this.usarWand(String(id||''), lider);
+  }
   if (id.startsWith('tm_')) {
     return this._usarTM(lider, id, nome);
   }
@@ -918,6 +924,8 @@ constructor() {
     if (!k) return false;
     if (this.podeComerInventario(k)) return true;
     if (this.podeLancarInventario(k)) return true;
+    if (k.startsWith('orb_')) return true;
+    if (k.startsWith('wand_')) return true;
     return k === 'orb_rebound';
   }
 
@@ -1108,6 +1116,221 @@ constructor() {
   }
 
   // Stick (ammo_stick): arremesso em linha reta na direcao do olhar, dano 50 + flinch (canonico UseEvent)
+
+  _alvosOrbWand(usuario, alvoTipo, alcance) {
+    const r = Math.max(0, Number(alcance || 0));
+    const ux = usuario?.gridX || 0, uy = usuario?.gridY || 0;
+    const vivos = (arr) => (Array.isArray(arr) ? arr.filter(a => a && !a.estaMorrendo) : []);
+    const inimigos = vivos(window.listaInimigos);
+    const aliados = vivos(window.listaAliados);
+    const equipe = [window.player, ...aliados].filter(a => a && !a.estaMorrendo);
+    const dist = (a) => Math.max(Math.abs((a.gridX||0)-ux), Math.abs((a.gridY||0)-uy));
+    // TargetAlignments: 1=self,2=ally,3=team,4=enemy,6=ally+enemy,7=all
+    if (alvoTipo === 1) return [usuario].filter(Boolean);
+    if (alvoTipo === 2) return aliados.filter(a => dist(a) <= r);
+    if (alvoTipo === 3) return equipe.filter(a => dist(a) <= r);
+    if (alvoTipo === 4) return inimigos.filter(a => dist(a) <= r);
+    if (alvoTipo === 6) return [...aliados, ...inimigos].filter(a => dist(a) <= r);
+    if (alvoTipo === 7) return [...equipe, ...inimigos].filter(a => a !== usuario && dist(a) <= r);
+    return inimigos.filter(a => dist(a) <= r);
+  }
+
+  _aplicarEfeitoOrbWand(id, usuario, alvo, efeito) {
+    const t = String(efeito?.t || '');
+    const nomeAlvo = alvo?.nome || 'alvo';
+    const nomeItem = this._nomeItemUso(id);
+    if (!alvo || alvo.estaMorrendo) return false;
+    if (t === 'StatusBattleEvent' || t === 'StatusStateBattleEvent') {
+      const st = String(efeito.StatusID || '');
+      if (st && window.statusEngine?.aplicarStatus) {
+        window.statusEngine.aplicarStatus(alvo, st, { silencioso: false });
+        return true;
+      }
+    }
+    if (t === 'StatusStackBattleEvent') {
+      const st = String(efeito.StatusID || '');
+      const stack = Number(efeito.Stack || 0);
+      if (st && window.statStageEngine?.aplicarEstagio) {
+        // map mod_speed/mod_evasion/mod_accuracy/mod_attack etc
+        const map = { mod_speed:'speed', mod_evasion:'evasion', mod_accuracy:'accuracy', mod_attack:'atk', mod_defense:'def', mod_special_attack:'spAtk', mod_special_defense:'spDef' };
+        const stat = map[st] || st.replace('mod_','');
+        window.statStageEngine.aplicarEstagio(alvo, stat, stack, { silencioso: false });
+        return true;
+      }
+      if (st && window.statusEngine?.aplicarStatus) {
+        window.statusEngine.aplicarStatus(alvo, st, { silencioso: false });
+        return true;
+      }
+    }
+    if (t === 'CutHPDamageEvent') {
+      const frac = Math.max(1, Number(efeito.HPFraction || 2));
+      const dano = Math.max(1, Math.floor((alvo.hpAtual || alvo.hp || 1) / frac));
+      if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: usuario, contact: false });
+      else if (typeof alvo._setHP === 'function') alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+      return true;
+    }
+    if (t === 'OHKODamageEvent') {
+      const dano = Math.max(1, Number(alvo.hpAtual || alvo.hp || 1));
+      if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: usuario, contact: false });
+      else if (typeof alvo._setHP === 'function') alvo._setHP(alvo, 0);
+      return true;
+    }
+    if (t === 'DamageFormulaEvent') {
+      const dano = 30;
+      if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: usuario, contact: false });
+      else if (typeof alvo._setHP === 'function') alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+      return true;
+    }
+    if (t === 'RandomWarpEvent' || t === 'WarpToEndEvent' || t === 'WarpHereEvent') {
+      this._aplicarEfeitoSemente(t === 'WarpToEndEvent' ? 'seed_pure' : 'seed_warp', alvo, { silencioso: false });
+      return true;
+    }
+    if (t === 'KnockBackEvent') {
+      const distKB = Math.max(1, Number(efeito.Distance || 4));
+      const dx = Math.sign((alvo.gridX||0) - (usuario.gridX||0));
+      const dy = Math.sign((alvo.gridY||0) - (usuario.gridY||0));
+      let nx = alvo.gridX||0, ny = alvo.gridY||0;
+      for (let s=0;s<distKB;s++) {
+        const tx=nx+dx, ty=ny+dy;
+        if (window.dungeon?.isChao && !window.dungeon.isChao(tx,ty)) break;
+        if (window.dungeon?.obterAtorEm && window.dungeon.obterAtorEm(tx,ty)) break;
+        nx=tx; ny=ty;
+      }
+      alvo.gridX=nx; alvo.gridY=ny; if (Number.isFinite(alvo.x)) alvo.x=nx*24; if (Number.isFinite(alvo.y)) alvo.y=ny*24;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> foi arremessado por <b>${nomeItem}</b>!`);
+      return true;
+    }
+    return false;
+  }
+
+  _efeitosItemMagico(id) {
+    // Mapeamento pragmático por ID (baseado em dados PMDO). Fallback seguro para não implementados.
+    const M = {
+      orb_petrify:      [{t:'StatusStateBattleEvent',StatusID:'paralyze'}],
+      orb_slumber:      [{t:'StatusStateBattleEvent',StatusID:'sleep'}],
+      orb_totter:       [{t:'StatusStateBattleEvent',StatusID:'confuse'}],
+      orb_freeze:       [{t:'StatusStateBattleEvent',StatusID:'freeze'}],
+      orb_foe_hold:     [{t:'StatusStateBattleEvent',StatusID:'immobilized'}],
+      orb_slow:         [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
+      orb_halving:      [{t:'CutHPDamageEvent',HPFraction:2}],
+      orb_one_shot:     [{t:'OHKODamageEvent'}],
+      orb_spurn:        [{t:'RandomWarpEvent'}],
+      orb_stayaway:     [{t:'StatusStateBattleEvent',StatusID:'sleep'},{t:'WarpToEndEvent'}],
+      orb_all_aim:      [{t:'StatusBattleEvent',StatusID:'sure_shot'}],
+      orb_all_dodge:    [{t:'StatusStackBattleEvent',StatusID:'mod_evasion',Stack:6}],
+      orb_endure:       [{t:'StatusStateBattleEvent',StatusID:'endure'}],
+      orb_invisify:     [{t:'StatusBattleEvent',StatusID:'invisible'}],
+      orb_mobile:       [{t:'StatusBattleEvent',StatusID:'super_mobile'}],
+      orb_pierce:       [{t:'StatusBattleEvent',StatusID:'pierce'}],
+      orb_mirror:       [{t:'StatusStateBattleEvent',StatusID:'magic_coat'}],
+      orb_all_protect:  [{t:'StatusStateBattleEvent',StatusID:'all_protect'}],
+      orb_cleanse:      [{t:'CleanseTeamEvent'}],
+      orb_escape:       [{t:'ExitDungeonEvent'}],
+      wand_fear:        [{t:'StatusStateBattleEvent',StatusID:'flinch'}],
+      wand_slow:        [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
+      wand_totter:      [{t:'StatusStateBattleEvent',StatusID:'confuse'}],
+      wand_vanish:      [{t:'StatusBattleEvent',StatusID:'invisible'}],
+      wand_warp:        [{t:'RandomWarpEvent'}],
+      wand_whirlwind:   [{t:'KnockBackEvent',Distance:8}],
+      wand_lob:         [{t:'DamageFormulaEvent'}],
+    };
+    return M[String(id||'')] || null;
+  }
+
+  _metaItemMagico(id) {
+    // alvoTipo/range simplificados do PMDO
+    const META = {
+      orb_petrify:{alvo:4,range:5}, orb_slumber:{alvo:4,range:5}, orb_totter:{alvo:4,range:5}, orb_freeze:{alvo:4,range:5},
+      orb_foe_hold:{alvo:4,range:5}, orb_slow:{alvo:4,range:5}, orb_halving:{alvo:4,range:5}, orb_one_shot:{alvo:4,range:5},
+      orb_spurn:{alvo:4,range:5}, orb_stayaway:{alvo:4,range:5}, orb_all_aim:{alvo:3,range:5}, orb_all_dodge:{alvo:3,range:5},
+      orb_endure:{alvo:3,range:5}, orb_invisify:{alvo:3,range:5}, orb_mobile:{alvo:3,range:5}, orb_pierce:{alvo:3,range:5},
+      orb_mirror:{alvo:3,range:5}, orb_all_protect:{alvo:3,range:5}, orb_cleanse:{alvo:3,range:5}, orb_escape:{alvo:1,range:0},
+      wand_fear:{alvo:7,range:80,wand:true}, wand_slow:{alvo:7,range:80,wand:true}, wand_totter:{alvo:7,range:80,wand:true},
+      wand_vanish:{alvo:7,range:80,wand:true}, wand_warp:{alvo:7,range:80,wand:true}, wand_whirlwind:{alvo:7,range:80,wand:true},
+      wand_lob:{alvo:7,range:80,wand:true},
+    };
+    return META[String(id||'')] || (String(id||'').startsWith('wand_') ? {alvo:7,range:80,wand:true} : {alvo:4,range:5,wand:false});
+  }
+
+  usarWand(id, usuario) {
+    const k = String(id||'');
+    if (!usuario) return false;
+    const nome = this._nomeItemUso(k);
+    const meta = this._metaItemMagico(k);
+    const efeitos = this._efeitosItemMagico(k);
+    // mira na direção frontal (como wands PMDO: projectile)
+    let dx=0,dy=1; if (typeof usuario.obterVetorFrente==='function') { const v=usuario.obterVetorFrente()||{}; dx=Math.sign(v.x||0); dy=Math.sign(v.y||0); }
+    if (dx===0 && dy===0) dy=1;
+    let alvo=null; let tx=usuario.gridX, ty=usuario.gridY;
+    const alcanceMax = Math.min(12, Math.max(1, Number(meta.range||80)));
+    for (let i=1;i<=alcanceMax;i++){
+      const gx=(usuario.gridX||0)+dx*i, gy=(usuario.gridY||0)+dy*i; tx=gx; ty=gy;
+      if (window.dungeon?.isChao && !window.dungeon.isChao(gx,gy)) break;
+      const ator = window.dungeon?.obterAtorEm ? window.dungeon.obterAtorEm(gx,gy) : null;
+      if (ator && ator!==usuario && !ator.estaMorrendo) { alvo=ator; break; }
+    }
+    const aplicar = () => {
+      if (alvo && !alvo.estaMorrendo && efeitos) {
+        let ok=false;
+        for (const ef of efeitos) { try { ok = this._aplicarEfeitoOrbWand(k, usuario, alvo, ef) || ok; } catch(_){} }
+        if (!ok) window.hud?.enviarMensagemLog(` <b>${nome}</b> não teve efeito em <b>${alvo.nome||'alvo'}</b>.`);
+      } else if (alvo && !alvo.estaMorrendo) {
+        window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado.`);
+        return false;
+      } else {
+        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> agitou <b>${nome}</b>, mas não acertou nada.`);
+      }
+      return true;
+    };
+    const origem={x:(usuario.pixelX||0)+12,y:(usuario.pixelY||0)+12}; const destino={x:(tx||0)*24+12,y:(ty||0)*24+12};
+    let aplicado=false; const once=()=>{ if(aplicado) return true; aplicado=true; const r=aplicar(); return r; };
+    if (window.effectManager?.dispararArremesso) {
+      try { const proj=window.effectManager.dispararArremesso(origem,destino,{spriteItem:((window.ITENS_PMDO?.[k]?.sprite)||'Wand_Blue')+'.png', onLanding:()=>{ once(); }}); if(!proj) once(); } catch(_) { once(); }
+    } else { once(); }
+    if (aplicado === false) return false;
+    // se não implementado e sem alvo, não consome? já retornou false no aplicar quando não implementado com alvo; aqui consumimos em uso válido
+    if (!efeitos && !alvo) { /* não consome em falha sem alvo? melhor consumir para ser consistente */ }
+    if (!efeitos && alvo) return false;
+    this.removerDoInventario(k,1);
+    window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>.`);
+    return true;
+  }
+
+  usarOrb(id, usuario) {
+    const k = String(id||'');
+    if (!usuario) return false;
+    if (k === 'orb_rebound') return this.usarOrbRebound(usuario);
+    const nome = this._nomeItemUso(k);
+    const meta = this._metaItemMagico(k);
+    const efeitos = this._efeitosItemMagico(k);
+    if (!efeitos) {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado.`);
+      return false;
+    }
+    // casos especiais simples
+    if (efeitos.some(e=>e.t==='ExitDungeonEvent')) {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado neste modo.`);
+      return false;
+    }
+    if (efeitos.some(e=>e.t==='CleanseTeamEvent')) {
+      const equipe=[window.player,...(Array.isArray(window.listaAliados)?window.listaAliados:[])].filter(a=>a&&!a.estaMorrendo);
+      for (const a of equipe) {
+        if (window.statusEngine?.limparStatusNegativos) window.statusEngine.limparStatusNegativos(a);
+        else if (a.statusAtual) { if (window.statusEngine?.removerStatus) window.statusEngine.removerStatus(a,a.statusAtual,{silencioso:true}); else a.statusAtual=null; }
+      }
+      this.removerDoInventario(k,1);
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e purificou a equipe!`);
+      return true;
+    }
+    const alvos = this._alvosOrbWand(usuario, meta.alvo, meta.range);
+    let ok=false;
+    for (const alvo of alvos) for (const ef of efeitos) { try { ok=this._aplicarEfeitoOrbWand(k,usuario,alvo,ef)||ok; } catch(_){} }
+    if (!ok && alvos.length===0) { window.hud?.enviarMensagemLog(` <b>${nome}</b> não encontrou alvos.`); return false; }
+    this.removerDoInventario(k,1);
+    window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
+    return true;
+  }
+
   usarItemArremessado(usuario, idItem, opcoes = {}) {
     if (!usuario) return false;
     const id = String(idItem || opcoes.id || "ammo_stick");
