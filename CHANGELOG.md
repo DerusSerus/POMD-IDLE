@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fases 6/7/8 completas (escopo prático)
+- **Fase 6:** TileEmitter best-effort em `playSkillTileFx`; HitCharAction/AbsoluteDelay/timing já integrados; limitações visuais por cenário documentadas.
+- **Fase 7:** heurística leve de conservação de PP na seleção de skills; gates/posicionamento/geometria já integrados; limitações de calibração por cenário documentadas.
+- **Fase 8:** `scripts/smoke-fase8-browser.js` adicionado; relatório auto de cobertura e validação estática mantidos.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fases 6/7/8 marcadas completas (escopo prático/canônico).
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK (Falhas: 0); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 8 (relatório auto de cobertura)
 - `scripts/validar-parametros-skills.js`: gera `docs/RELATORIO-COBERTURA-FASE8-AUTO.md`.
 - Relatório de cobertura atual registrado (138 tipos, 0 ausentes, 11 handlers aproximados, falhas 0).

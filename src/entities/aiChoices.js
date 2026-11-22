@@ -550,8 +550,18 @@ class AIChoiceEngine {
             // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;
-            const valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
-            if (valor > 0) candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
+            let valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
+            if (valor > 0) {
+                // Fase 7: heuristica leve de conservacao de PP.
+                let ppRatio = 1;
+                try {
+                    const sc = ator && ator.skillCharges ? Number(ator.skillCharges[id]) : NaN;
+                    const maxPP = Number(ficha.charges) || 0;
+                    if (Number.isFinite(sc) && maxPP > 0) ppRatio = Math.max(0.1, Math.min(1, sc / maxPP));
+                } catch (_) {}
+                valor = valor * (0.85 + 0.15 * ppRatio);
+                candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
+            }
         }
 
         // Ataque básico (id 0) sempre disponível com alcance/alinhamento: linha base de fallback
