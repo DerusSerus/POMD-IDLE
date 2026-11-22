@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-22) - Orbes de chão/utilidade e Pounce Wand
+- `src/world/itensChao.js`: orbes de chão/utilidade implementadas (aproximação pragmática): `orb_trap_see` (revela armadilhas), `orb_trapbust` (remove armadilhas), `orb_luminous`/`orb_scanner` (revela layout do andar), `orb_trawl` (puxa itens), `orb_rollcall` (reúne aliados), `orb_weather` (clima aleatório, aproximação), `orb_invert` (limpa status de mapa, aproximação).
+- `wand_pounce`: teleporta usuário para perto do alvo atingido.
+- Fallback seguro/não implementado: `orb_escape`, `orb_fill_in`, `orb_one_room`.
+- Validação: `node --check src/world/itensChao.js`; smoke headless floor orbs/pounce OK; `tools/test_itens_headless.cjs` passou.
+
 ### Adicionado (2026-11-22) - Orbes e Varinhas (base utilizável)
 - `src/world/itensChao.js`: `orb_*` e `wand_*` reconhecidos como itens de **Usar** (não comestíveis, não duplicam Lançar). Adicionados handlers `usarOrb`, `usarWand`, resolução de alvos por TargetAlignments/range e mapeamento pragmático de efeitos.
 - **Orbes com efeito mapeado**: petrify, slumber, totter, freeze, foe_hold, slow, halving, one_shot, spurn, stayaway, all_aim, all_dodge, endure, invisify, mobile, pierce, mirror, all_protect, cleanse (escape/sem efeito seguro: não consome).

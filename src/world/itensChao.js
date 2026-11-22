@@ -1200,6 +1200,26 @@ constructor() {
       window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> foi arremessado por <b>${nomeItem}</b>!`);
       return true;
     }
+    if (t === 'PounceEvent') {
+      // Pounce Wand: teleporta usuário para perto do alvo atingido.
+      const ax = alvo.gridX||0, ay = alvo.gridY||0;
+      const candidatos = [[ax-1,ay],[ax+1,ay],[ax,ay-1],[ax,ay+1],[ax-1,ay-1],[ax+1,ay-1],[ax-1,ay+1],[ax+1,ay+1]];
+      let dest = null;
+      for (const [cx,cy] of candidatos) {
+        if (window.dungeon?.isChao && !window.dungeon.isChao(cx,cy)) continue;
+        if (window.dungeon?.obterAtorEm && window.dungeon.obterAtorEm(cx,cy)) continue;
+        dest = {x:cx,y:cy}; break;
+      }
+      if (!dest && window.dungeon?.isChao && window.dungeon.isChao(ax,ay) && (!window.dungeon?.obterAtorEm || !window.dungeon.obterAtorEm(ax,ay))) dest={x:ax,y:ay};
+      if (dest) {
+        usuario.gridX=dest.x; usuario.gridY=dest.y;
+        if (Number.isFinite(usuario.x)) usuario.x=dest.x*24;
+        if (Number.isFinite(usuario.y)) usuario.y=dest.y*24;
+        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> saltou até <b>${nomeAlvo}</b>!`);
+        return true;
+      }
+      return false;
+    }
     return false;
   }
 
@@ -1226,6 +1246,17 @@ constructor() {
       orb_all_protect:  [{t:'StatusStateBattleEvent',StatusID:'all_protect'}],
       orb_cleanse:      [{t:'CleanseTeamEvent'}],
       orb_escape:       [{t:'ExitDungeonEvent'}],
+      // Orbes de chão/utilidade
+      orb_trap_see:     [{t:'RevealTrapsEvent'}],
+      orb_trapbust:     [{t:'RemoveTrapsEvent'}],
+      orb_scanner:      [{t:'RevealFloorEvent'}],
+      orb_luminous:     [{t:'RevealFloorEvent'}],
+      orb_trawl:        [{t:'TrawlEvent'}],
+      orb_rollcall:     [{t:'WarpAlliesToUserEvent'}],
+      orb_weather:      [{t:'RandomWeatherEvent'}],
+      orb_invert:       [{t:'InvertMapEvent'}],
+      orb_fill_in:      [{t:'FillInEvent'}],
+      orb_one_room:     [{t:'OneRoomEvent'}],
       wand_fear:        [{t:'StatusStateBattleEvent',StatusID:'flinch'}],
       wand_slow:        [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
       wand_totter:      [{t:'StatusStateBattleEvent',StatusID:'confuse'}],
@@ -1233,6 +1264,7 @@ constructor() {
       wand_warp:        [{t:'RandomWarpEvent'}],
       wand_whirlwind:   [{t:'KnockBackEvent',Distance:8}],
       wand_lob:         [{t:'DamageFormulaEvent'}],
+      wand_pounce:      [{t:'PounceEvent'}],
     };
     return M[String(id||'')] || null;
   }
@@ -1245,11 +1277,107 @@ constructor() {
       orb_spurn:{alvo:4,range:5}, orb_stayaway:{alvo:4,range:5}, orb_all_aim:{alvo:3,range:5}, orb_all_dodge:{alvo:3,range:5},
       orb_endure:{alvo:3,range:5}, orb_invisify:{alvo:3,range:5}, orb_mobile:{alvo:3,range:5}, orb_pierce:{alvo:3,range:5},
       orb_mirror:{alvo:3,range:5}, orb_all_protect:{alvo:3,range:5}, orb_cleanse:{alvo:3,range:5}, orb_escape:{alvo:1,range:0},
+      orb_trap_see:{alvo:0,range:80}, orb_trapbust:{alvo:0,range:80}, orb_scanner:{alvo:0,range:80}, orb_luminous:{alvo:0,range:80},
+      orb_trawl:{alvo:0,range:80}, orb_rollcall:{alvo:0,range:80}, orb_weather:{alvo:0,range:80}, orb_invert:{alvo:0,range:80},
+      orb_fill_in:{alvo:0,range:80}, orb_one_room:{alvo:0,range:80},
       wand_fear:{alvo:7,range:80,wand:true}, wand_slow:{alvo:7,range:80,wand:true}, wand_totter:{alvo:7,range:80,wand:true},
       wand_vanish:{alvo:7,range:80,wand:true}, wand_warp:{alvo:7,range:80,wand:true}, wand_whirlwind:{alvo:7,range:80,wand:true},
-      wand_lob:{alvo:7,range:80,wand:true},
+      wand_lob:{alvo:7,range:80,wand:true}, wand_pounce:{alvo:7,range:80,wand:true},
     };
     return META[String(id||'')] || (String(id||'').startsWith('wand_') ? {alvo:7,range:80,wand:true} : {alvo:4,range:5,wand:false});
+  }
+
+  _aplicarEfeitoChaoOrb(id, usuario, ef) {
+    const t = String(ef?.t || '');
+    const nome = this._nomeItemUso(id);
+    const map = window.dungeon?.mapaAtual;
+    if (t === 'RevealTrapsEvent') {
+      let n=0;
+      const traps = window.dungeon?.armadilhas;
+      if (traps && typeof traps.forEach === 'function') {
+        traps.forEach((tr, key) => { if (tr && !tr.revelada) { tr.revelada=true; n++; } });
+      }
+      if (window.trapEngine?.sincronizarLista) try { window.trapEngine.sincronizarLista(window.dungeon); } catch(_){}
+      window.hud?.enviarMensagemLog(n>0 ? ` Armadilhas reveladas: ${n}.` : ' Nenhuma armadilha oculta encontrada.');
+      return true;
+    }
+    if (t === 'RemoveTrapsEvent') {
+      let n=0;
+      const traps = window.dungeon?.armadilhas;
+      if (traps && typeof traps.forEach === 'function') {
+        const keys=[]; traps.forEach((_,k)=>keys.push(k));
+        for (const k of keys) { if (window.dungeon.removerArmadilha) { const [x,y]=k.split(',').map(Number); if (window.dungeon.removerArmadilha(x,y)) n++; } else { traps.delete(k); n++; } }
+      }
+      if (window.trapEngine?.sincronizarLista) try { window.trapEngine.sincronizarLista(window.dungeon); } catch(_){}
+      window.hud?.enviarMensagemLog(n>0 ? ` Armadilhas destruídas: ${n}.` : ' Nenhuma armadilha para destruir.');
+      return true;
+    }
+    if (t === 'RevealFloorEvent') {
+      if (map && window.miniMap?.revelar) {
+        for (let y=0;y<(map.altura||0);y++) for (let x=0;x<(map.largura||0);x++) {
+          if (window.dungeon.isChao(x,y)) window.miniMap.revelar(x,y);
+        }
+      }
+      window.hud?.enviarMensagemLog(' O layout do andar foi revelado!');
+      return true;
+    }
+    if (t === 'TrawlEvent') {
+      const itens = window.itensChaoManager?.itens || window.itensNoChao || [];
+      const px=usuario.gridX||0, py=usuario.gridY||0;
+      let n=0;
+      for (const it of itens) {
+        if (!it || it.coletado) continue;
+        // move para perto do jogador em um tile livre
+        let colocado=false;
+        for (let r=1;r<=4 && !colocado;r++) {
+          for (let dx=-r;dx<=r && !colocado;dx++) for (let dy=-r;dy<=r && !colocado;dy++) {
+            if (Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;
+            const nx=px+dx, ny=py+dy;
+            if (!window.dungeon?.isChao(nx,ny)) continue;
+            if (window.dungeon?.ehEscada && window.dungeon.ehEscada(nx,ny)) continue;
+            if (itens.some(o=>o!==it && !o.coletado && o.gridX===nx && o.gridY===ny)) continue;
+            it.gridX=nx; it.gridY=ny; it.x=nx; it.y=ny; n++; colocado=true;
+          }
+        }
+      }
+      window.hud?.enviarMensagemLog(n>0 ? ` Itens puxados: ${n}.` : ' Nenhum item para puxar.');
+      return true;
+    }
+    if (t === 'WarpAlliesToUserEvent') {
+      const aliados = (Array.isArray(window.listaAliados)?window.listaAliados:[]).filter(a=>a&&!a.estaMorrendo);
+      const px=usuario.gridX||0, py=usuario.gridY||0;
+      let n=0;
+      for (const a of aliados) {
+        let colocado=false;
+        for (let r=1;r<=4 && !colocado;r++) {
+          for (let dx=-r;dx<=r && !colocado;dx++) for (let dy=-r;dy<=r && !colocado;dy++) {
+            if (Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;
+            const nx=px+dx, ny=py+dy;
+            if (!window.dungeon?.isChao(nx,ny)) continue;
+            if (window.dungeon?.obterAtorEm && window.dungeon.obterAtorEm(nx,ny)) continue;
+            a.gridX=nx; a.gridY=ny; if(Number.isFinite(a.x)) a.x=nx*24; if(Number.isFinite(a.y)) a.y=ny*24; n++; colocado=true;
+          }
+        }
+      }
+      window.hud?.enviarMensagemLog(n>0 ? ` Aliados reunidos: ${n}.` : ' Nenhum aliado para reunir.');
+      return true;
+    }
+    if (t === 'RandomWeatherEvent') {
+      const climas = ['sunny','rain','sandstorm','hail','fog','snow'];
+      const pick = climas[Math.floor(Math.random()*climas.length)];
+      if (window.mapStatus?.aplicar) { window.mapStatus.aplicar(pick, 50); window.hud?.enviarMensagemLog(` O clima mudou!`); return true; }
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> não conseguiu mudar o clima.`);
+      return false;
+    }
+    if (t === 'InvertMapEvent') {
+      if (window.mapStatus?.limpar) { window.mapStatus.limpar(); window.hud?.enviarMensagemLog(' O status do mapa foi invertido/limpo.'); return true; }
+      return false;
+    }
+    if (t === 'FillInEvent' || t === 'OneRoomEvent') {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado neste modo.`);
+      return false;
+    }
+    return false;
   }
 
   usarWand(id, usuario) {
@@ -1322,6 +1450,18 @@ constructor() {
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e purificou a equipe!`);
       return true;
     }
+    // Efeitos de chão/utilidade
+    const temChao = efeitos.some(e=>['RevealTrapsEvent','RemoveTrapsEvent','RevealFloorEvent','TrawlEvent','WarpAlliesToUserEvent','RandomWeatherEvent','InvertMapEvent','FillInEvent','OneRoomEvent'].includes(e.t));
+    if (temChao) {
+      let ok=false;
+      for (const ef of efeitos) {
+        try { ok = this._aplicarEfeitoChaoOrb(k, usuario, ef) || ok; } catch (_) {}
+      }
+      if (!ok) return false;
+      this.removerDoInventario(k,1);
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
+      return true;
+    }
     const alvos = this._alvosOrbWand(usuario, meta.alvo, meta.range);
     let ok=false;
     for (const alvo of alvos) for (const ef of efeitos) { try { ok=this._aplicarEfeitoOrbWand(k,usuario,alvo,ef)||ok; } catch(_){} }
@@ -1330,6 +1470,7 @@ constructor() {
     window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
     return true;
   }
+
 
   usarItemArremessado(usuario, idItem, opcoes = {}) {
     if (!usuario) return false;
