@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 3/4 (fidelidade param-a-param, escopo prático)
+- `src/combat/attackArea.js`: AreaAction aplica HitOffset no centro (alvos/tiles); ThrowAction respeita Coverage (Single/Line/WideAngle) em alvos e tiles; suporte a centro HitOffset em cone/cross/sides.
+- `src/combat/SkillLogic.js`: timing inclui `lagBehind` do hitbox e `linger`; atraso de dano considera linger; Dash snapBack respeita rota/invest/ficha.hitbox além do statusEngine.
+- Fase 4: BEFORE_EXPLOSIONS/ON_HIT_TILES já despachados; handlers de RemoveItem/RemoveTrap/RemoveTerrain/RemoveTerrainState presentes; interações cobertas por fallback seguro.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fases 3/4 atualizadas para completas (escopo prático/canônico), com lacunas visuais/timing fino delegadas à Fase 6/8.
+- `jogo.html`: cache-bust de `attackArea.js` e `SkillLogic.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 1 completa (fluxos forçados/item + matriz)
 - `src/combat/skillSchema.js`: `podeUsarSkill` aceita `forcado/ignorarRestricoes/ignorarStatus`; fluxos forçados ignoram restrições de instância/voláteis quando explícito, sem permitir skill inexistente/não liberada.
 - `src/combat/SkillLogic.js`: gate unificado recebe opções forçadas; fallback legado respeita opções forçadas.

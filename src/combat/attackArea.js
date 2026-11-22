@@ -385,30 +385,30 @@ class HitboxEngine {
 
  switch (tipo) {
  case HITBOX_TYPES.AREA:
-  // AreaAction canonico (AreaLimit): 0=Full, 1=Cone, 2=Cross, 3=Sides
-  {
-   const hitAreaA = this._hitAreaCanonico(ficha);
-   // PMDO canonico: para HitTiles=false, a lista de alvos e determinada por TargetAlignments
-   // (IsTargeted), nao pela direcao de olhar; a direcao serve apenas para ordenar por distancia.
-   // Antes: _linhaAteAlvo filtrava por quem estivesse a frente, impedindo skills de aliados com
-   // Range>1 de encontrar o alvo. Agora: respeita alignment (inclusive para Range>1).
-   if (!ficha.hitTiles) {
-    if (range > 1) return this._areaAoRedor(atacante, null, candidatos, range);
-    if (alvoPrincipal && candidatos.includes(alvoPrincipal)) return [alvoPrincipal];
-    return candidatos.slice(0, 1);
+   // AreaAction canonico (AreaLimit): 0=Full, 1=Cone, 2=Cross, 3=Sides
+   {
+    const hitAreaA = this._hitAreaCanonico(ficha);
+    const hoA = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+    const hax = hoA ? Number(hoA.x ?? hoA.X ?? 0) : 0;
+    const hay = hoA ? Number(hoA.y ?? hoA.Y ?? 0) : 0;
+    const centroA = (hax !== 0 || hay !== 0) ? { x: (Number(atacante.gridX)||0) + hax, y: (Number(atacante.gridY)||0) + hay } : null;
+    if (!ficha.hitTiles) {
+     if (range > 1) return this._areaAoRedor(atacante, null, candidatos, range, centroA);
+     if (alvoPrincipal && candidatos.includes(alvoPrincipal)) return [alvoPrincipal];
+     return candidatos.slice(0, 1);
+    }
+    if (hitAreaA === 1) return this._areaCone(atacante, candidatos, range, centroA);
+    if (hitAreaA === 2) return this._areaCross(atacante, candidatos, range, centroA);
+    if (hitAreaA === 3) return this._areaSides(atacante, candidatos, range, centroA);
+    return this._areaAoRedor(atacante, null, candidatos, range, centroA);
    }
-   if (hitAreaA === 1) return this._areaCone(atacante, candidatos, range);
-   if (hitAreaA === 2) return this._areaCross(atacante, candidatos, range);
-   if (hitAreaA === 3) return this._areaSides(atacante, candidatos, range);
-   return this._areaAoRedor(atacante, null, candidatos, range); // Fallback: Full (canonico AreaLimit.Full)
-  }
  case HITBOX_TYPES.PROJECTILE:
  // ProjectileAction canonico: 1 a 8 raios a partir da direcao do ator, cada um com
  // StopAtHit/StopAtWall do dump; Boomerang percorre ida e volta (nao para no alvo).
  return this._alvosProjetil(atacante, alvoPrincipal, candidatos, range, ficha);
  case HITBOX_TYPES.THROW:
  // ThrowAction: trajetória reta até o primeiro alvo/parede, respeitando Range.
- return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range);
+ return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range, ficha);
  case HITBOX_TYPES.WAVE: {
  const baseWave = this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
  if (ficha && ficha.wide) {
@@ -486,13 +486,15 @@ class HitboxEngine {
  _cross(ax, ay, bx, by) { return ax * by - ay * bx; }
 
  // AreaLimit.Cone canonico (IsInSquareHitbox): cone de 90� conica (cone1=dir+1, cone2=dir-1)
- _areaCone(atacante, vivos, range) {
+ _areaCone(atacante, vivos, range, centroOpcional) {
+  const cx = (centroOpcional && Number.isFinite(centroOpcional.x)) ? centroOpcional.x : atacante.gridX;
+  const cy = (centroOpcional && Number.isFinite(centroOpcional.y)) ? centroOpcional.y : atacante.gridY;
   const linha = Number(atacante.linha) | 0;
   const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
   const cone1 = DIR8((linha + 1) & 7);
   const cone2 = DIR8((linha + 7) & 7);
-  const ortho1 = { x: -cone2.x, y: -cone2.y }; // ortho1 = -cone2
-  const ortho2 = { x: cone1.x, y: cone1.y };   // ortho2 = cone1
+  const ortho1 = { x: -cone2.x, y: -cone2.y };
+  const ortho2 = { x: cone1.x, y: cone1.y };
   const r = Math.max(0, Number(range) || 1);
   const lista = [];
   for (let dy = -r; dy <= r; dy++) {
@@ -502,35 +504,39 @@ class HitboxEngine {
     const dot1 = dx * ortho1.x + dy * ortho1.y;
     const dot2 = dx * ortho2.x + dy * ortho2.y;
     if (dot1 > 0 || dot2 < 0) continue;
-    for (const e of vivos) if (e.gridX === atacante.gridX + dx && e.gridY === atacante.gridY + dy) lista.push(e);
+    for (const e of vivos) if (e.gridX === cx + dx && e.gridY === cy + dy) lista.push(e);
    }
   }
   return lista;
  }
 
- _areaCross(atacante, vivos, range) {
+ _areaCross(atacante, vivos, range, centroOpcional) {
+  const cx = (centroOpcional && Number.isFinite(centroOpcional.x)) ? centroOpcional.x : atacante.gridX;
+  const cy = (centroOpcional && Number.isFinite(centroOpcional.y)) ? centroOpcional.y : atacante.gridY;
   const r = Math.max(0, Number(range) || 1);
   const lista = [];
   for (let i = -r; i <= r; i++) {
    if (!_inCircleRange(i, 0, range * 2)) continue;
    for (const e of vivos) {
-    if (e.gridX === atacante.gridX + i && e.gridY === atacante.gridY) lista.push(e);
-    else if (e.gridX === atacante.gridX && e.gridY === atacante.gridY + i) lista.push(e);
+    if (e.gridX === cx + i && e.gridY === cy) lista.push(e);
+    else if (e.gridX === cx && e.gridY === cy + i) lista.push(e);
    }
   }
   return lista;
  }
 
- _areaSides(atacante, vivos, range) {
+ _areaSides(atacante, vivos, range, centroOpcional) {
+  const cx = (centroOpcional && Number.isFinite(centroOpcional.x)) ? centroOpcional.x : atacante.gridX;
+  const cy = (centroOpcional && Number.isFinite(centroOpcional.y)) ? centroOpcional.y : atacante.gridY;
   const dir = vetorDoOlhar(atacante.linha);
   const r = Math.max(0, Number(range) || 1);
   const lista = [];
-  const px = -dir.dy, py = dir.dx; // perpendicular ao olhar
+  const px = -dir.dy, py = dir.dx;
   for (let i = -r; i <= r; i++) {
    if (!_inCircleRange(i * px, i * py, range * 2)) continue;
    if (i === 0) continue;
    for (const e of vivos) {
-    if (e.gridX === atacante.gridX + i * px && e.gridY === atacante.gridY + i * py) lista.push(e);
+    if (e.gridX === cx + i * px && e.gridY === cy + i * py) lista.push(e);
    }
   }
   return lista;
@@ -622,24 +628,43 @@ class HitboxEngine {
  // Trajetória do ThrowAction: reta do caster na direção do alvo (ou do olhar, quando
  // não há alvo). Para no PRIMEIRO personagem vivo do caminho ou na parede, dentro do
  // Range. Devolve o alvo atingido (no máximo 1) ou lista vazia.
- _linhaArremesso(atacante, alvo, vivos, range) {
+ _linhaArremesso(atacante, alvo, vivos, range, ficha) {
  if (!atacante) return [];
  const mesmaSQM = Boolean(alvo && alvo !== atacante && alvo.gridX === atacante.gridX && alvo.gridY === atacante.gridY);
  if (mesmaSQM) return [alvo];
-  const vetor = vetorDoOlhar(atacante.linha); // canonico: ThrowAction sai pela direcao do olhar do ator
- const dx = Number(vetor.dx) || 0;
- const dy = Number(vetor.dy) || 0;
- if (dx === 0 && dy === 0) return [];
+ const coverageRaw = (ficha && (ficha.coverage != null ? ficha.coverage : (ficha.hitbox && ficha.hitbox.coverage != null ? ficha.hitbox.coverage : 1)));
+ const coverage = Number.isFinite(Number(coverageRaw)) ? Number(coverageRaw) : 1; // 0=Single,1=Line,2=WideAngle
+ // Single: apenas tile alvo (se elegivel e no alcance)
+ if (coverage === 0) {
+  if (alvo && vivos.includes(alvo)) {
+   const dist = Math.max(Math.abs(alvo.gridX - atacante.gridX), Math.abs(alvo.gridY - atacante.gridY));
+   if (dist <= range) return [alvo];
+  }
+  return [];
+ }
+ const dirs = [];
+ const baseDir = vetorDoOlhar(atacante.linha);
+ dirs.push(baseDir);
+ if (coverage === 2) { // WideAngle: inclui diagonais adjacentes a direcao
+  const l = (Number(atacante.linha) + 1) & 7;
+  const r = (Number(atacante.linha) + 7) & 7;
+  const dl = vetorDoOlhar(l), dr = vetorDoOlhar(r);
+  dirs.push(dl, dr);
+ }
  const isChao = (x, y) => {
- if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
- return !!window.dungeon.isChao(x, y);
+  if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
+  return !!window.dungeon.isChao(x, y);
  };
- for (let i = 1; i <= range; i++) {
- const x = atacante.gridX + dx * i;
- const y = atacante.gridY + dy * i;
- if (!isChao(x, y)) break; // parede/terreno bloqueado: o arremesso cai antes
- const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
- if (personagem) return [personagem]; // para no primeiro alvo atingido
+ for (const d of dirs) {
+  const dx = Number(d.dx) || 0, dy = Number(d.dy) || 0;
+  if (dx === 0 && dy === 0) continue;
+  for (let i = 1; i <= range; i++) {
+   const x = atacante.gridX + dx * i;
+   const y = atacante.gridY + dy * i;
+   if (!isChao(x, y)) break;
+   const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
+   if (personagem) return [personagem];
+  }
  }
  return [];
  }
@@ -845,7 +870,10 @@ class HitboxEngine {
   switch (tipo) {
    case HITBOX_TYPES.AREA: {
     const hitAreaA = this._hitAreaCanonico(ficha);
-    const centro = { x: atacante.gridX, y: atacante.gridY };
+    const hoA = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+    const hax = hoA ? Number(hoA.x ?? hoA.X ?? 0) : 0;
+    const hay = hoA ? Number(hoA.y ?? hoA.Y ?? 0) : 0;
+    const centro = (hax !== 0 || hay !== 0) ? { x: (Number(atacante.gridX)||0) + hax, y: (Number(atacante.gridY)||0) + hay } : { x: atacante.gridX, y: atacante.gridY };
     if (hitAreaA === 1) {
      const r = Math.max(0, Number(range) || 1);
      const DIR8 = k => (k===0?{x:0,y:1}:k===1?{x:1,y:1}:k===2?{x:1,y:0}:k===3?{x:1,y:-1}:k===4?{x:0,y:-1}:k===5?{x:-1,y:-1}:k===6?{x:-1,y:0}:{x:-1,y:1});
@@ -924,19 +952,32 @@ class HitboxEngine {
    case HITBOX_TYPES.THROW: {
     const mesmaSQM = Boolean(alvoPrincipal && alvoPrincipal !== atacante && alvoPrincipal.gridX === atacante.gridX && alvoPrincipal.gridY === atacante.gridY);
     if (mesmaSQM) return [{ x: atacante.gridX, y: atacante.gridY }];
-    const out = [];
-    const dx = Number(v.dx) || 0;
-    const dy = Number(v.dy) || 0;
-    if (dx === 0 && dy === 0) return out;
-    for (let i = 1; i <= range; i++) {
-     const x = atacante.gridX + dx * i;
-     const y = atacante.gridY + dy * i;
-     if (!this._chaoDaExplosao(x, y)) break;
-     out.push({ x, y });
-     const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
-     if (personagem) break;
+    const coverageRaw = (ficha && (ficha.coverage != null ? ficha.coverage : (ficha.hitbox && ficha.hitbox.coverage != null ? ficha.hitbox.coverage : 1)));
+    const coverage = Number.isFinite(Number(coverageRaw)) ? Number(coverageRaw) : 1;
+    if (coverage === 0) {
+     if (alvoPrincipal) {
+      const dist = Math.max(Math.abs(alvoPrincipal.gridX - atacante.gridX), Math.abs(alvoPrincipal.gridY - atacante.gridY));
+      if (dist <= range) return [{ x: alvoPrincipal.gridX, y: alvoPrincipal.gridY }];
+     }
+     return [];
     }
-    return out;
+    const dirs = [v];
+    if (coverage === 2) { const l=(Number(atacante.linha)+1)&7; const r2=(Number(atacante.linha)+7)&7; dirs.push(vetorDoOlhar(l), vetorDoOlhar(r2)); }
+    for (const d of dirs) {
+     const out = [];
+     const dx = Number(d.dx) || 0, dy = Number(d.dy) || 0;
+     if (dx === 0 && dy === 0) continue;
+     for (let i = 1; i <= range; i++) {
+      const x = atacante.gridX + dx * i;
+      const y = atacante.gridY + dy * i;
+      if (!this._chaoDaExplosao(x, y)) break;
+      out.push({ x, y });
+      const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
+      if (personagem) break;
+     }
+     if (out.length) return out;
+    }
+    return [];
    }
    case HITBOX_TYPES.SELF:
     return [{ x: atacante.gridX, y: atacante.gridY }];

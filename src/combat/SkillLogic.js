@@ -48,7 +48,10 @@
   const expFx = (fx && fx.explosion) ? fx.explosion : null;
   const speed = Math.max(0, Number(expFicha && expFicha.speed) || Number(expFx && expFx.speed)
    || Number(fx && fx.speed) || 0);
-  const lagBehind = Math.max(0, Number(fx && fx.lagBehind) || 0);
+  const lagBehind = Math.max(0,
+    Number(fx && fx.lagBehind) || 0,
+    Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.lagBehind) || 0,
+    Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.LagBehindTime) || 0);
   const preTicks = (fx && Array.isArray(fx.preActions))
    ? fx.preActions.reduce((s, p) => s + Math.max(0, Number(p && p.delay) || 0), 0)
    : 0;
@@ -56,6 +59,10 @@
     Number(fx && fx.actionFxDelay) || 0,
     Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.actionFxDelay) || 0,
     Number(dadosGolpe && dadosGolpe.actionFxDelay) || 0);
+  const linger = Math.max(0,
+    Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.linger) || 0,
+    Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.Linger) || 0,
+    Number(fx && fx.linger) || 0);
   const introTicks = preTicks + actionFxDelay;
   // Emitters da explosao: ficha usa `emitter` (array) e `explodeFX.anim`;
   // o dump usa `emitters` e `anim`.
@@ -75,7 +82,7 @@
    const queda = emittersExp.reduce((s, m) => Math.max(s, Math.max(0, Number(m && m.moveTime) || 0)), 0);
    delayExplosao = t2 > 0 ? t2 : queda;
   }
-  return { introTicks, lagBehind, speed, delayExplosao, actionFxDelay };
+  return { introTicks, lagBehind, speed, delayExplosao, actionFxDelay, linger };
 
  }
 
@@ -1201,8 +1208,9 @@ class SkillLogicEngine {
  atacante.rushPendente = { idSkill: Number(idSkill), alvo, alvos: alvosRota, tiles: Array.isArray(rota.tiles) ? rota.tiles.slice() : [], strikeStartTile: { x: atacante.gridX, y: atacante.gridY } };
  // SnapDashBackEvent (immobilized/ingrain, OnActions): DashAction.SnapBack = true
  // -> RecoilLoc = startLoc; o sprite avanca e volta, sem trocar de SQM.
- const snapBack = !!(window.statusEngine && typeof window.statusEngine.snapDashBack === 'function' && window.statusEngine.snapDashBack(atacante));
- if (!snapBack && rota.passos > 0 && typeof atacante.iniciarInvestida === "function") {
+ const snapBack = !!((window.statusEngine && typeof window.statusEngine.snapDashBack === 'function' && window.statusEngine.snapDashBack(atacante))
+    || (rota && rota.snapBack) || (invest && invest.snapBack) || (dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.snapBack));
+  if (!snapBack && rota.passos > 0 && typeof atacante.iniciarInvestida === "function") {
  // Alvo a 2+ SQM: o corpo avanca ate a ultima SQM livre (RecoilLoc) e bate.
  atacante.iniciarInvestida(rota.tileFinal.x, rota.tileFinal.y, invest ? invest.afterImage : null);
  } else {
@@ -1302,7 +1310,7 @@ class SkillLogicEngine {
              // (cura/status/HitFX) so cai quando o projetil pousa (Healing Wish = 24).
              atacante.action.delayExplosao = tempoStatus.delayExplosao;
              atacante.action.speed = tempoStatus.speed;
-             atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : tempoStatus.introTicks + tempoStatus.lagBehind);
+             atacante.action.atrasoDanoTicks = (Number(idSkill) === 449 ? 120 : tempoStatus.introTicks + tempoStatus.lagBehind + (tempoStatus.linger || 0));
              if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
              // ThrowAction de status: arremessa atÃ© o alvo e sÃ³ aplica o efeito na aterrissagem
              const arremessoStatus = String(dadosGolpe.hitboxType) === 'ThrowAction';
