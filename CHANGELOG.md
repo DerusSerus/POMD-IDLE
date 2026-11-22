@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 6 (BattleFX delay/AbsoluteDelay em intro/hit/explosion intro)
+- `src/effects/effectManager.js`: `introFx` e `explosion.introFx` respeitam `delay/absoluteDelay` com acumulação segura; `hitFx` aplica `delay/absoluteDelay` sobre `lagBehind`.
+- `jogo.html`: cache-bust `effectManager.js`.
+- Validação: `node --check` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 6 (BattleFX AbsoluteDelay)
 - `src/effects/effectManager.js`: PreActions e ActionFX respeitam `absoluteDelay` (offset absoluto vs relativo); ActionFX screenMovement/sound/emitters agendados pelo delay calculado.
 - `tools/export_emitter_fx.js`: exporta `absoluteDelay` em PreActions.

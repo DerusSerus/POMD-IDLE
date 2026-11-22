@@ -1645,12 +1645,16 @@ class EffectManager {
                         // 0.5 IntroFX canónico (Data.IntroFX do dump): FX de ABERTURA do golpe —
             // toca no início da ação, antes dos PreActions (o wind-up do ataque).
             if (Array.isArray(skill.introFx) && skill.introFx.length) {
+                let tIntro = 0;
                 for (const sec of skill.introFx) {
                     const d = Math.max(0, Number(sec && sec.delay) || 0);
-                    if (sec && sec.sound) this._agendar(d, () => this._tocarSfx(sec.sound));
+                    const abs = !!(sec && sec.absoluteDelay);
+                    const tSec = abs ? d : (tIntro + d);
+                    if (sec && sec.sound) this._agendar(tSec, () => this._tocarSfx(sec.sound));
                     if (sec && Array.isArray(sec.emitters) && sec.emitters.length) {
-                        this._dispararListEmitters(sec.emitters, positions, d);
+                        this._dispararListEmitters(sec.emitters, positions, tSec);
                     }
+                    tIntro = abs ? Math.max(tIntro, d) : (tIntro + d);
                 }
             }
 
@@ -1816,12 +1820,16 @@ class EffectManager {
             const dst = { x: positions.dstPos.x, y: positions.dstPos.y, dir: positions.dstPos.dir };
             this._agendar(0, () => this._dispararEmitter(explosion.anim, dst));
         }
+        let tExIntro = 0;
         for (const fx of (explosion.introFx || [])) {
             const d = Math.max(0, Number(fx.delay) || 0);
-            if (fx.sound) this._agendar(d, () => this._tocarSfx(fx.sound));
+            const abs = !!fx.absoluteDelay;
+            const tFx = abs ? d : (tExIntro + d);
+            if (fx.sound) this._agendar(tFx, () => this._tocarSfx(fx.sound));
             if (Array.isArray(fx.emitters) && fx.emitters.length) {
-                this._dispararListEmitters(fx.emitters, positions, d);
+                this._dispararListEmitters(fx.emitters, positions, tFx);
             }
+            tExIntro = abs ? Math.max(tExIntro, d) : (tExIntro + d);
         }
         if (explosion.areaFx && Array.isArray(explosion.areaFx.anims) && explosion.areaFx.anims.length) {
             // Centro da explosao = ponto de impacto (dstPos): sem alvo, toca no SQM a frente
@@ -1895,7 +1903,9 @@ class EffectManager {
             const skill = this._skillsEmitterFx && this._skillsEmitterFx[String(idSkill)];
             if (!skill || !skill.hitFx) return;
             // LagBehindTime canônico: o hitbox demora esse tanto de ticks para liberar.
-            const lag = (opcoes && opcoes.semLag) ? 0 : Math.max(0, Math.floor(skill.lagBehind || 0));
+            const lagBase = (opcoes && opcoes.semLag) ? 0 : Math.max(0, Math.floor(skill.lagBehind || 0));
+            const hitFxDelay = Math.max(0, Number(skill.hitFx.delay) || 0);
+            const lag = skill.hitFx.absoluteDelay ? hitFxDelay : (lagBase + hitFxDelay);
             if (skill.hitFx.sound) this._agendar(lag, () => this._tocarSfx(skill.hitFx.sound));
             const atacantePos = atacante
                 ? { x: (atacante.pixelX || 0) + 12, y: (atacante.pixelY || 0) + 12, dir: Number.isFinite(atacante.linha) ? atacante.linha : 2 }
