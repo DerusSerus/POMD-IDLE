@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (KnockMoneyEvent)
+- `src/combat/battleEventHandlers.js`: `KnockMoneyEvent` também tenta reduzir dinheiro em alvo não-líder quando campos `ouro/dinheiro/money` existem; líder continua usando `window.ouro`.
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK (138/138, 44 aproximações); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 (Mimic/Sketch)
 - `src/combat/battleEventHandlers.js`: `MimicBattleEvent` e `SketchBattleEvent` sincronizam PP/instância via `definirSlotSkill` ao copiar move.
 - `jogo.html`: cache-bust `battleEventHandlers.js`.

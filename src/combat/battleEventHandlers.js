@@ -2136,6 +2136,13 @@
                 if (window.hud && typeof window.hud.atualizarHUD === 'function') window.hud.atualizarHUD();
                 return { ok: perda > 0, perda, aproximacao:true };
               }
+              if (alvo && Number.isFinite(Number(alvo.ouro ?? alvo.dinheiro ?? alvo.money))) {
+                const key = alvo.ouro != null ? 'ouro' : (alvo.dinheiro != null ? 'dinheiro' : 'money');
+                const atual = Math.max(0, Number(alvo[key]) || 0);
+                const perda = Math.min(atual, Math.max(1, Math.floor(atual * 0.1 * mult)));
+                alvo[key] = atual - perda;
+                return { ok: perda > 0, perda, aproximacao:true };
+              }
               return { ok:false, noop:true, motivo:'sem_sistema_ouro_alvo' };
             });
 
