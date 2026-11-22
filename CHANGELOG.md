@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (Bestow/LandItem)
+- `src/combat/battleEventHandlers.js`: `BestowItemEvent` respeita `itemSticky` do usuário e limpa flag ao transferir; `LandItemEvent` mantido com fallback seguro.
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK (138/138, 43 aproximações); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 (CounterDisableBattleEvent)
 - `src/combat/battleEventHandlers.js`: `CounterDisableBattleEvent` tenta `statusEngine.aplicarStatus(disable, {slot})` antes do fallback por instância.
 - `jogo.html`: cache-bust `battleEventHandlers.js`.

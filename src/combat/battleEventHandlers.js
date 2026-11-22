@@ -2240,10 +2240,13 @@
             d.registrarHandler('PMDC.Dungeon.BestowItemEvent', function (ctx, ev) {
               const user = ctx && ctx.atacante; const alvo = alvoPrincipal(ctx, ev);
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              if (_itemSticky(user)) return { ok:false, motivo:'item_sticky' };
               const item = user.equipadoItem ? String(user.equipadoItem) : null;
               if (!item) return { ok:false, motivo:'sem_item' };
               if (alvo.equipadoItem) return { ok:false, motivo:'alvo_ocupado' };
-              user.equipadoItem = null; alvo.equipadoItem = item;
+              user.equipadoItem = null;
+              if (user.itemSticky) user.itemSticky = false;
+              alvo.equipadoItem = item;
               return { ok:true, item, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.LandItemEvent', function (ctx, ev) {
