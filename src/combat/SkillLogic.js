@@ -49,9 +49,14 @@
   const speed = Math.max(0, Number(expFicha && expFicha.speed) || Number(expFx && expFx.speed)
    || Number(fx && fx.speed) || 0);
   const lagBehind = Math.max(0, Number(fx && fx.lagBehind) || 0);
-  const introTicks = (fx && Array.isArray(fx.preActions))
+  const preTicks = (fx && Array.isArray(fx.preActions))
    ? fx.preActions.reduce((s, p) => s + Math.max(0, Number(p && p.delay) || 0), 0)
    : 0;
+  const actionFxDelay = Math.max(0,
+    Number(fx && fx.actionFxDelay) || 0,
+    Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.actionFxDelay) || 0,
+    Number(dadosGolpe && dadosGolpe.actionFxDelay) || 0);
+  const introTicks = preTicks + actionFxDelay;
   // Emitters da explosao: ficha usa `emitter` (array) e `explodeFX.anim`;
   // o dump usa `emitters` e `anim`.
   const emittersExp = [];
@@ -65,12 +70,13 @@
   const temQueda = emittersExp.some(m => m && m.emitterType === 'MoveTo'
    && Number(m.heightStart) > Number(m.heightEnd));
   if (temQueda) {
-   const t = Math.max(0, Number(expFx && expFx.emittersDelay)
+   const t2 = Math.max(0, Number(expFx && expFx.emittersDelay)
     || Number(expFicha && expFicha.emittersDelay) || 0);
    const queda = emittersExp.reduce((s, m) => Math.max(s, Math.max(0, Number(m && m.moveTime) || 0)), 0);
-   delayExplosao = t > 0 ? t : queda;
+   delayExplosao = t2 > 0 ? t2 : queda;
   }
-  return { introTicks, lagBehind, speed, delayExplosao };
+  return { introTicks, lagBehind, speed, delayExplosao, actionFxDelay };
+
  }
 
  // HPBasePowerEvent (canon PMDC, BasePowerBattleEvent.cs - HPBasePowerEvent):
@@ -1443,9 +1449,14 @@ class SkillLogicEngine {
  // OnIntro canÃ´nico: soma dos Delay das PreActions â€” o golpe sÃ³ chega apÃ³s o
  // wind-up; a cura/dano acompanha esse atraso (PMDO espera o yield do OnIntro
  // antes de ReleaseHitboxes).
- const introTicks = (FXskill && Array.isArray(FXskill.preActions))
+ const preTicks = (FXskill && Array.isArray(FXskill.preActions))
   ? FXskill.preActions.reduce((s, p) => s + Math.max(0, Number(p && p.delay) || 0), 0)
   : 0;
+ const actionFxDelay = Math.max(0,
+  Number(FXskill && FXskill.actionFxDelay) || 0,
+  Number(dadosGolpe && dadosGolpe.hitbox && dadosGolpe.hitbox.actionFxDelay) || 0,
+  Number(dadosGolpe && dadosGolpe.actionFxDelay) || 0);
+ const introTicks = preTicks + actionFxDelay;
  if (speed > 0 && alvosAoE.length > 1) {
   const ox = atacante.gridX, oy = atacante.gridY;
   alvosAoE.sort((a, b) =>

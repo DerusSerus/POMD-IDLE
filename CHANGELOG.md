@@ -38,6 +38,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/combat/skillSchema.js`: adicionados helpers `obterSlotSkill`/`definirSlotSkill` (modelo incremental SkillNum/Charges/Enabled/Sealed por instância).
 - `src/entities/player.js`, `src/entities/entidades.js`: inicializam `skillInstances`.
 - `src/combat/battleEventDispatcher.js`: `relatorioCobertura()` para telemetria de handlers/fallbacks (Fase 8).
+- `src/combat/SkillLogic.js`: `actionFxDelay` (hitbox/fx) somado ao intro timing canonico (aproximacao segura).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
