@@ -68,6 +68,9 @@ class SkillWheelUI extends window.MenuBolsa {
         const nome = vazio ? '???' : String(this._nomeSkill(id)).toUpperCase();
         const pp   = vazio ? '—'   : this._pp(id);
         const pronto = this.imagensProntas();
+        const lider = window.player || window.player;
+        const uso = (!vazio && lider && window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') ? window.skillSchema.podeUsarSkill(lider, Number(id)||0, { ignoraPP:false }) : { ok:true, pode:true };
+        const unusable = !vazio && !(uso && uso.pode !== false && uso.ok !== false);
 
         // Moldura 9-patch do menuBolsa (a MESMA moldura do HUD da Bolsa): translúcida
         if (pronto) {
@@ -99,14 +102,19 @@ class SkillWheelUI extends window.MenuBolsa {
         const posNomeX = x + 46;
         ctx.fillStyle = "#3e5a78";
         ctx.fillText(this.truncarTexto ? this.truncarTexto(ctx, nome, 112) : nome.slice(0, 18), posNomeX + 1, y + 22);
-        ctx.fillStyle = vazio ? "#5f6b93" : "#FFFFFF";
+        ctx.fillStyle = vazio ? "#5f6b93" : (unusable ? "#ff9999" : "#FFFFFF");
         ctx.fillText(this.truncarTexto ? this.truncarTexto(ctx, nome, 112) : nome.slice(0, 18), posNomeX, y + 21);
 
         // PP à direita
         ctx.textAlign = "right";
         ctx.font = "10px 'Press Start 2P', monospace";
-        ctx.fillStyle = vazio ? "#5f6b93" : "#8af4ff";
-        ctx.fillText(pp, x + w - 12, y + 21);
+        let rotuloPp = pp;
+        if (unusable && uso && uso.motivo && uso.motivo !== 'sem_pp') {
+          const mapa = { selada:'SEL', desabilitada:'OFF', nao_lancada:'N/A', taunted:'TAUNT', encore:'ENC', disable:'DIS' };
+          rotuloPp = mapa[uso.motivo] || 'BLOQ';
+        }
+        ctx.fillStyle = vazio ? "#5f6b93" : (unusable ? "#ff8888" : "#8af4ff");
+        ctx.fillText(rotuloPp, x + w - 12, y + 21);
 
         // Linha 2: "● TIPO" com a cor canônica do elemento
         const cxTraco = x + 20;

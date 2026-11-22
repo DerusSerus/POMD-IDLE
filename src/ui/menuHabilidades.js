@@ -100,6 +100,12 @@ class MenuHabilidades {
  return { left: atual === undefined ? max : atual, max };
  }
 
+  _usabilidade(id) {
+  const player = this._player();
+  if (!player || !window.skillSchema || typeof window.skillSchema.podeUsarSkill !== 'function') return { ok: true, pode: true };
+  return window.skillSchema.podeUsarSkill(player, Number(id) || 0, { ignoraPP: false });
+  }
+
  alternar() {
  this.aberto = !this.aberto;
  if (this.aberto) {
@@ -356,15 +362,22 @@ class MenuHabilidades {
  const id = equipadas[i];
  if (id !== null && id !== undefined) {
  // Nome da skill
- ctx.fillStyle = selecionado ? "#FFFFFF" : "#cfcfcf";
  const nome = this._nomeDe(id);
  const carga = this._cargasDe(id);
+ const uso = this._usabilidade(id);
  const cargaTexto = carga.max === 0 ? "∞" : `${carga.left}/${carga.max}`;
- ctx.fillText(this._truncar(ctx, nome, 118), equipX + 36, ry + rowH / 2 + 1);
- // PP à direita
+ const unusable = !(uso && uso.pode !== false && uso.ok !== false);
+ ctx.fillStyle = selecionado ? "#FFFFFF" : (unusable ? "#ff9999" : "#cfcfcf");
+ ctx.fillText(this._truncar(ctx, nome, 108), equipX + 36, ry + rowH / 2 + 1);
+ // PP/estado à direita
  ctx.textAlign = "right";
- ctx.fillStyle = (carga.max > 0 && carga.left === 0) ? "#ff8888" : "#8af4ff";
- ctx.fillText(cargaTexto, equipX + painelLargura - 10, ry + rowH / 2 + 1);
+ let rotuloDir = cargaTexto;
+ if (unusable && uso && uso.motivo && uso.motivo !== 'sem_pp') {
+   const mapa = { selada:'SEL', desabilitada:'OFF', nao_lancada:'N/A', taunted:'TAUNT', encore:'ENC', disable:'DIS' };
+   rotuloDir = mapa[uso.motivo] || 'BLOQ';
+ }
+ ctx.fillStyle = unusable ? "#ff8888" : "#8af4ff";
+ ctx.fillText(rotuloDir, equipX + painelLargura - 10, ry + rowH / 2 + 1);
  ctx.textAlign = "left";
  } else {
  ctx.fillStyle = "#5f5f5f";
