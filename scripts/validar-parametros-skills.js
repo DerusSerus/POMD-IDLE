@@ -36,4 +36,15 @@ for (const fn of ['podeUsarSkill','obterSlotSkill','definirSlotSkill','normaliza
 }
 const disp = read('src/combat/battleEventDispatcher.js');
 ok(disp.includes('relatorioCobertura'), 'dispatcher tem relatorioCobertura');
+
+const noopSeguro = (handlersSrc.match(/const NOOP_SEGURO = \[([\s\S]*?)\];/)||['',''])[1];
+const noopCount = (noopSeguro.match(/'[^']+'/g)||[]).length;
+ok(noopCount === 0, `NOOP_SEGURO vazio (${noopCount} entradas)`);
+
+const approx = (handlersSrc.match(/aproximacao:true/g)||[]).length;
+ok(approx >= 0, `handlers com aproximacao:true: ${approx}`);
+
+const sl = read('src/combat/SkillLogic.js');
+ok(sl.includes('invokedMoveId'), 'SkillLogic consome invokedMoveId');
+ok(sl.includes('_elementDifferentData') || sl.includes('_chargeCustomData'), 'SkillLogic consome dados alternativos de contexto');
 console.log('Concluido.');

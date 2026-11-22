@@ -2602,17 +2602,7 @@
               return { ok:false, noop:true, motivo:'sem_dispatcher' };
             });
 
-            const NOOP_SEGURO = [
-              
-              
-              
-              
-              
-              
-              
-              
-              'PMDC.Dungeon.WarpAlliesInEvent'
-            ];
+            const NOOP_SEGURO = [];
             for (const tipo of NOOP_SEGURO) {
               if (!d._handlers || !d._handlers[tipo]) {
                 d.registrarHandler(tipo, function (ctx, ev) {
