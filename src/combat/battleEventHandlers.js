@@ -2396,6 +2396,20 @@
               alvo.skillInstances[idSkill] = { ...(alvo.skillInstances[idSkill]||{}), disabled: true, enabled: false };
               return { ok:true, idSkill, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.MapOutRadiusEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante;
+              if (!user) return { ok:false, motivo:'sem_user' };
+              const radius = Math.max(1, Math.min(80, Number(pick(ev,['Radius'], 10)) || 10));
+              const mm = (typeof window !== 'undefined') ? window.minimap : null;
+              if (!mm || typeof mm.revelarTile !== 'function') return { ok:false, noop:true, motivo:'sem_minimap' };
+              let n=0;
+              for (let dy=-radius; dy<=radius; dy++) for (let dx=-radius; dx<=radius; dx++) {
+                if (dx*dx+dy*dy > radius*radius) continue;
+                mm.revelarTile((Number(user.gridX)||0)+dx, (Number(user.gridY)||0)+dy); n++;
+              }
+              return { ok:true, revelados:n, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2412,7 +2426,7 @@
               'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
-              'PMDC.Dungeon.MapOutRadiusEvent',
+              
               'PMDC.Dungeon.SetItemStickyEvent',
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'
             ];
