@@ -419,6 +419,46 @@
     return base;
   }
 
+  // Fase 1: modelo runtime de slot (SkillNum/Charges/Enabled/Sealed) - incremental.
+  function obterSlotSkill(atacante, idSkill) {
+    const id = toInt(idSkill, 0);
+    const ficha = obter(id);
+    const inst = (atacante && atacante.skillInstances && atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object')
+      ? atacante.skillInstances[id] : null;
+    const max = ficha ? toInt(ficha.charges != null ? ficha.charges : ficha.baseCharges, 0) : 0;
+    const charges = (atacante && atacante.skillCharges && atacante.skillCharges[id] !== undefined)
+      ? toInt(atacante.skillCharges[id], 0)
+      : (inst && inst.charges !== undefined ? toInt(inst.charges, 0) : max);
+    return {
+      skillNum: id,
+      charges,
+      maxCharges: max,
+      enabled: inst && inst.enabled !== undefined ? !!inst.enabled : (ficha ? ficha.enabled !== false : true),
+      sealed: inst && inst.sealed !== undefined ? !!inst.sealed : (ficha ? ficha.sealed === true : false),
+      released: ficha ? (ficha.isReleased !== false) : false,
+      instance: inst
+    };
+  }
+
+  function definirSlotSkill(atacante, idSkill, patch) {
+    const id = toInt(idSkill, 0);
+    if (!atacante || !id) return null;
+    if (!atacante.skillInstances || typeof atacante.skillInstances !== 'object') atacante.skillInstances = {};
+    const atual = (atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object') ? atacante.skillInstances[id] : {};
+    const p = patch && typeof patch === 'object' ? patch : {};
+    const next = { ...atual };
+    if (p.enabled !== undefined) next.enabled = !!p.enabled;
+    if (p.sealed !== undefined) next.sealed = !!p.sealed;
+    if (p.charges !== undefined) {
+      const c = Math.max(0, toInt(p.charges, 0));
+      next.charges = c;
+      if (!atacante.skillCharges || typeof atacante.skillCharges !== 'object') atacante.skillCharges = {};
+      atacante.skillCharges[id] = c;
+    }
+    atacante.skillInstances[id] = next;
+    return obterSlotSkill(atacante, id);
+  }
+
   function obterAlinhamentoExplosao(ficha) {
     if (!ficha) return 4;
     const exp = ficha.explosion || (ficha.canon && ficha.canon.explosion) || null;
@@ -456,6 +496,8 @@
     skillUsavelPorFicha,
     skillUsavelPorAtacante,
     podeUsarSkill,
+    obterSlotSkill,
+    definirSlotSkill,
     categoriaInfo,
     obterTargetAlignments,
     alinhamentoPermite,

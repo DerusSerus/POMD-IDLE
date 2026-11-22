@@ -34,6 +34,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados.
 
+### Ajustado (2026-11-21) - Fase 1/8 (slots runtime e telemetria)
+- `src/combat/skillSchema.js`: adicionados helpers `obterSlotSkill`/`definirSlotSkill` (modelo incremental SkillNum/Charges/Enabled/Sealed por instância).
+- `src/entities/player.js`, `src/entities/entidades.js`: inicializam `skillInstances`.
+- `src/combat/battleEventDispatcher.js`: `relatorioCobertura()` para telemetria de handlers/fallbacks (Fase 8).
+- `jogo.html`: cache-busts atualizados.
+- Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-21) - Parametros de skills Fase 5 parcial (battle events/BEFORE_HITS) (commit e9da862)
 - `src/combat/battleEventHandlers.js`: adicionados handlers canonicos/fallback seguros (PMDC/RogueEssence) para eventos faltantes de maior impacto: `StatusNeededEvent`, `WeatherRequiredEvent`, `DistanceOnlyEvent`, `FlipCategoryEvent`, `HiddenPowerEvent`, `ItemPowerEvent`, `StatusPowerEvent`, `MajorStatusPowerEvent`, `HPBasePowerEvent`, `WeightBasePowerEvent`, `BrineEvent`, `AcrobaticEvent`, `RevengeEvent`, `TipPowerEvent`, `DistanceDropEvent`, `AllyBasePowerEvent`, `SpeedPowerEvent`, `WeightCrushBasePowerEvent`. Eventos complexos/raros sem suporte completo recebem fallback seguro rastreavel (`noop`, `fallback_seguro_pendente`) para reduzir `semHandlerPorTipo` sem quebrar combate.
 - `src/combat/SkillLogic.js`: dispatch de `BEFORE_HITS` em `calcularDanoDeStrike`, permitindo que handlers ajustem `basePower`/cancelamento de acerto por contexto; guardas `basePowerInline`/`hpBasePowerInline` evitam dupla aplicacao com modificadores ja tratados inline.

@@ -264,6 +264,11 @@
      despacharAninhados,
      obterStats,
      zerarStats,
+     relatorioCobertura() {
+       const s = obterStats();
+       const tipos = Object.entries(s.semHandlerPorTipo || {}).sort((a,b)=>b[1]-a[1]);
+       return { ...s, topSemHandler: tipos.slice(0,30), totalTiposSemHandler: tipos.length };
+     },
      _stats: stats
    };
  })();

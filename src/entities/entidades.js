@@ -1512,6 +1512,7 @@ class InimigoSelvagem extends Personagem {
         this.learnedSkillIds = [];
         this.equipadas = [null, null, null, null];
         this.skillCharges = {};
+ this.skillInstances = {}; // Fase 1: { [skillId]: { enabled, sealed, charges } }
         // Skills especificas do spawn (data/zone_spawns.json, campo "SpecifiedSkills" do PMDO)
         // quando definido, o monstro nasce SO com essas skills, ignorando o learnset de nivel.
         this.specifiedSkills = Array.isArray(specifiedSkills) && specifiedSkills.length

@@ -63,6 +63,7 @@ class Player extends Personagem {
  this.learnedSkillIds = [];
  this.equipadas = new Array(4).fill(null);
  this.skillCharges = {};
+ this.skillInstances = {}; // Fase 1: { [skillId]: { enabled, sealed, charges } }
  this._construirLearnsetInicial();
 
  window.heroiHP = this.obterVidaMaxima();
