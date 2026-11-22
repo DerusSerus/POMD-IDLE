@@ -60,6 +60,7 @@ class Personagem {
         this.turnUsed = false;
         this.turnWait = 0;
         this.movementSpeed = 0;
+        this.velocidade = 10;
         // HP vivo
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
@@ -1524,6 +1525,7 @@ class InimigoSelvagem extends Personagem {
         this.vidaMaximaBase = statsSpawn ? statsSpawn.hp : 20;
         this.vidaMaximaExtra = 0;
         this.atkFisicoUsuario = statsSpawn ? statsSpawn.atk : 10;
+        this.velocidade = statsSpawn ? (Number(statsSpawn.speed)||10) : 10;
         this.atkMagicoUsuario = statsSpawn ? statsSpawn.matk : 10;
         this.defFisicaAlvo = statsSpawn ? statsSpawn.def : 10;
         this.defMagicaAlvo = statsSpawn ? statsSpawn.mdef : 10;
@@ -1845,6 +1847,7 @@ class InimigoSelvagem extends Personagem {
         if (novosStats) {
             this.vidaMaximaBase = novosStats.hp;
             this.atkFisicoUsuario = novosStats.atk;
+            this.velocidade = novosStats.speed != null ? Number(novosStats.speed) : (this.velocidade||10);
             this.atkMagicoUsuario = novosStats.matk;
             this.defFisicaAlvo = novosStats.def;
             this.defMagicaAlvo = novosStats.mdef;

@@ -1601,10 +1601,11 @@ constructor() {
         } else if (st==='spDef') {
           if (typeof lider.defMagicaAlvo==='number') { lider.defMagicaAlvo += delta; teveEfeito=true; }
         } else if (st==='speed') {
-          // Sem campo de velocidade base dedicado: fallback pragmático em estágio.
-          if (window.statStageEngine?.aplicarEstagio) { window.statStageEngine.aplicarEstagio(lider, 'speed', 2, {silencioso:false}); teveEfeito=true; }
+          // PMDO VitaminEvent(Stat.Speed,4): aumento permanente de Speed.
+          if (typeof lider.velocidade === 'number') { lider.velocidade += delta; teveEfeito=true; }
+          else { lider.velocidade = 10 + delta; teveEfeito=true; }
         }
-        if (teveEfeito && st !== 'hp' && st !== 'speed') {
+        if (teveEfeito && st !== 'hp') {
           const nomes={atk:'Ataque',def:'Defesa',spAtk:'Ataque Especial',spDef:'Defesa Especial',speed:'Velocidade'};
           window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> teve ${nomes[st]||st} aumentado permanentemente!`);
         } else if (!teveEfeito) {

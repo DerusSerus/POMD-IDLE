@@ -38,6 +38,7 @@ class Player extends Personagem {
  this.atkMagicoUsuario = statsIniciais ? statsIniciais.matk : 20;
  this.defFisicaAlvo = statsIniciais ? statsIniciais.def : 15;
  this.defMagicaAlvo = statsIniciais ? statsIniciais.mdef : 16;
+ this.velocidade = statsIniciais ? (Number(statsIniciais.speed) || 10) : 10;
 
  // --- STATUS (item 6, canônico PMDO) ---
  // Campos crus na entidade para o StatusEngine (src/combat/statusEngine.js).
@@ -231,6 +232,7 @@ class Player extends Personagem {
  this.atkMagicoUsuario = novosStats.matk;
  this.defFisicaAlvo = novosStats.def;
  this.defMagicaAlvo = novosStats.mdef;
+ this.velocidade = novosStats.speed != null ? Number(novosStats.speed) : (this.velocidade||10);
  } else {
  this.vidaMaximaBase += 4;
  this.atkFisicoUsuario += 2;

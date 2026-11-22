@@ -18,7 +18,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 ### Corrigido (2026-11-22) - Vitaminas com aumento permanente
-- `src/world/itensChao.js`: `boost_*` (Calcium/Protein/Iron/Zinc/Carbos/HP Up/Nectar) agora aplicam aumento permanente de stat base (+4, aproximação PMDO VitaminEvent), em vez de stage temporário. Velocidade mantém fallback pragmático em stage (sem campo de velocidade base dedicado).
+- `src/world/itensChao.js`: `boost_*` (Calcium/Protein/Iron/Zinc/Carbos/HP Up/Nectar) agora aplicam aumento permanente de stat base (+4, aproximação PMDO VitaminEvent), em vez de stage temporário.
+- `src/entities/player.js`, `src/entities/entidades.js`: campo `velocidade` (stat Speed base) inicializado/recalculado por espécie/nível; Carbos aumenta `velocidade` permanentemente (+4), canônico `VitaminEvent(Stat.Speed,4)`. 
 
 
 ### Adicionado (2026-11-22) - Itens faltantes: consumíveis genéricos, caixas, TMs, equipáveis, apricorns, elixires
