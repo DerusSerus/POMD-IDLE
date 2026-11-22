@@ -215,6 +215,7 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
         const emitters = [...walkEmitters(pa.Emitter)].filter(Boolean);
         preActions.push({
             delay: (pa.Delay ?? 0) | 0,
+            absoluteDelay: !!pa.AbsoluteDelay,
             sound: pa.Sound || null,
             emitters
         });
@@ -273,6 +274,7 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
         const chEmitters = chActionFx ? [...walkEmitters(chActionFx.Emitter || [])].filter(Boolean) : [];
         const chPreActions = (chb.PreActions || []).map(pa => ({
             delay: (pa.Delay ?? 0) | 0,
+            absoluteDelay: !!pa.AbsoluteDelay,
             sound: pa.Sound || null,
             emitters: [...walkEmitters(pa.Emitter || [])].filter(Boolean)
         })).filter(pa => pa.sound || pa.emitters.length);

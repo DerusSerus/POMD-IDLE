@@ -1175,26 +1175,28 @@ class EffectManager {
         for (const pre of (preActions || [])) {
             if (!pre) continue;
             const delay = Math.max(0, Number(pre.delay) || 0);
+            const abs = !!pre.absoluteDelay;
             // pularSom: o som de partida já tocou no início da investida (DashAction) —
             // o VFX do hit não repete (os emitters do PreActions continuam ativos)
-            if (pre.sound && !pularSom) this._agendar(t, () => this._tocarSfx(pre.sound));
+            const tPre = abs ? delay : t;
+            if (pre.sound && !pularSom) this._agendar(tPre, () => this._tocarSfx(pre.sound));
             for (const em of (pre.emitters || [])) {
                 if (!em || !em.animIndex) continue;
                 // Canônico: PreActions com FiniteOverlayEmitter cobrem a tela inteira — dispatcha para overlayFX
                 if (em.overlay && em.overlay.isOverlay) {
-                    this._agendar(t, () => this._dispararOverlay(em, positions.atacante));
+                    this._agendar(tPre, () => this._dispararOverlay(em, positions.atacante));
                     continue;
                 }
                 // Canônico FiniteGatherEmitter (Hidden Power, Recover, Stockpile...): convergem no alvo.
-                if (em.gather) { this._dispararGather(em, positions.dstPos, positions.srcPos, t); continue; }
+                if (em.gather) { this._dispararGather(em, positions.dstPos, positions.srcPos, tPre); continue; }
                 // Canônico: respeita o field useDest do emitter — true = caster (srcPos), false/omitido = alvo (Origin)
                 // PreActions acontecem na fase de preparo, enquanto a acao prepara:
                 // useDest=false/indefinido = Origin (o ATOR); useDest=true = Destination
                 // (onde a explosao vai acontecer - unico caso no dump: Boomburst 586).
                 const pos = em.useDest === true ? positions.dstPos : positions.srcPos;
-                this._agendar(t, () => this._dispararEmitter(em, pos));
+                this._agendar(tPre, () => this._dispararEmitter(em, pos));
             }
-            t += delay;
+            t = abs ? Math.max(t, delay) : (t + delay);
         }
         return t;
     }
@@ -1660,16 +1662,17 @@ class EffectManager {
             // dois duplica o audio. So usa o caminho do intro quando nao ha sound.
             if (skill.sfx && !(skill.actionFx && skill.actionFx.sound) && !opcoes.pularSonsDeTiro) this._agendar(introTicks, () => this._tocarSfx(skill.sfx));
 
-            // 1.5 ActionFX - FX da própria ação (Delay relativo AO FIM do OnIntro)
+                        // 1.5 ActionFX - FX da propria acao (Delay relativo ao fim do OnIntro, ou AbsoluteDelay a partir do inicio da acao).
             if (skill.actionFx) {
+                const afxBase = skill.actionFx.absoluteDelay ? 0 : (introTicks + ticksAtePassedVfx);
+                const afxDelay = afxBase + Math.max(0, Number(skill.actionFx.delay) || 0);
                 // ScreenMovement canonico (ex.: Earthquake): a tela treme durante a propria acao, nao so na explosao.
                 if (skill.actionFx.screenMovement) {
-                    this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0, Number(skill.actionFx.screenMovement.minShake) || 0);
+                    this._agendar(afxDelay, () => this.acionarShake(Number(skill.actionFx.screenMovement.maxShake) || 0, Number(skill.actionFx.screenMovement.maxShakeTime) || 0, Number(skill.actionFx.screenMovement.minShake) || 0));
                 }
-                if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(introTicks + ticksAtePassedVfx + (skill.actionFx.delay || 0), () => this._tocarSfx(skill.actionFx.sound));
+                if (skill.actionFx.sound && !opcoes.pularSonsDeTiro) this._agendar(afxDelay, () => this._tocarSfx(skill.actionFx.sound));
                 if (Array.isArray(skill.actionFx.emitters) && skill.actionFx.emitters.length) {
-                    const afxDelay = introTicks + ticksAtePassedVfx + (skill.actionFx.delay || 0);
-                    // Judgment (449): sprite sobre o caster, próxima à mão na pose Shoot
+                    // Judgment (449): sprite sobre o caster, proxima a mao na pose Shoot
                     if (Number(idSkill) === 449) {
                         const d = Number.isFinite(dir) ? dir : 2;
                         const offs = [
@@ -1681,7 +1684,7 @@ class EffectManager {
                         this._dispararListEmitters(skill.actionFx.emitters, { srcPos: srcCaster, dstPos: srcCaster, atacante }, afxDelay);
                     } else {
                         // Stomp (23), Hammer Arm (359), Crush Grip (462) e Gigaton Hammer (893)
-                        // têm ActionFX MoveTo descendente. O PassEmitter canônico emite no
+                        // tem ActionFX MoveTo descendente. O PassEmitter canonico emite no
                         // caster; pela regra do dono do jogo a queda vai para o tile do alvo.
                         const temQueda = skill.actionFx.emitters.some(em => em && em.emitterType === 'MoveTo'
                             && Number.isFinite(Number(em.heightStart)) && Number.isFinite(Number(em.heightEnd))
@@ -1691,7 +1694,7 @@ class EffectManager {
                 }
             }
 
-            // 2. Stream (projétil/tiro) — começa ao fim do OnIntro.
+// 2. Stream (projétil/tiro) — começa ao fim do OnIntro.
             // Aromatherapy usa a queda tripla sobre o caster (referencia visual do
             // dono), nao o stream generico de projectile do dump.
             if (Number(idSkill) === 312 && !opcoes.pularStream) this._dispararAromatherapyPetalas(srcPos, introTicks);
