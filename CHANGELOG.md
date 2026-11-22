@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado/Alterado (2026-11-22) - Itens arremessáveis (ammo) e remoção de Potion
+- `src/world/itensChao.js`: `podeLancarInventario()` habilita lançamento para itens `ammo_*` (canônico PMDO: AmmoState/UsageType Throw). `obterAcoesItemInventario`/`lancarItemDoInventario` agora habilitam e executam "Lançar" para qualquer ammo, não só `ammo_stick`.
+- `src/world/itensChao.js`: `usarItemArremessado()` generaliza `usarAmmoStick` (sprite do item, consumo inventário/equipado, dano aproximado BasePower 50 + flinch como fallback seguro PMDO). Mantida compatibilidade com `usarAmmoStick`.
+- Removida `medicine_potion` dos efeitos consumíveis/TABELA de chão (`itensChao.js`), do teste headless e de `tools/traducoes_itens_pt.json`.
+- Limitação: sementes/orbes/wands/apricorns e outros itens jogáveis canônicos ainda não têm semântica completa de arremesso/efeito ao acertar alvo.
+- Validação: `node --check src/world/itensChao.js`; `node tools/test_itens_headless.cjs` (passou); smoke headless de ammo (9 tipos lançáveis, consumo/dano ok).
+
 ### Adicionado (2026-11-22) - Roadmap IQ / IQ Skills
 - `ROADMAP.md`: novo item **8. Implementação de IQ / IQ Skills** (L), com explicação de IQ, ganho por Gummis/Nectar/Wonder Gummi/IQ Booster/Spinda Café, exemplos de IQ Skills (Grupo C/Charmander), impacto em jogador vs IA/aliado, contexto de Sentry Duty e plano de implementação por fases; numeração dos itens seguintes ajustada.
 

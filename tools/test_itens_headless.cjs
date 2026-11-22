@@ -56,7 +56,7 @@ const assertFile = (rel, msg) => {
 // ---------- 1. Drop table: todas as entradas existem em ITENS_PMDO com sprite no disco ----------
 load('src/world/itensChao.js');
 const dropTable = window.itensChaoManager.dropTable;
-assert(dropTable.length === 9, 'Drop table com 9 entradas (item 4 + extra manual berry_pecha + fullheal/lum)');
+assert(dropTable.length === 8, 'Drop table com 8 entradas (item 4 + extra manual berry_pecha + fullheal/lum, potion removida)');
 for (const entry of dropTable) {
     const db = window.ITENS_PMDO && window.ITENS_PMDO[entry.id];
     assert(!!db, `Drop table: ${entry.id} existe no dataset ITENS_PMDO`);
@@ -127,12 +127,6 @@ window.heroiHP = maxHP;
 window.inventarioJogador = [{ id: 'berry_oran', sprite: 'Berry_Oran', qtd: 1 }];
 assert(window.itensChaoManager.usarItemDoInventario('berry_oran') === false, 'Oran com HP cheio não consome');
 assert(window.inventarioJogador.length === 1, 'Oran permaneceu na bolsa');
-
-// 4c. Potion: cura completa
-window.heroiHP = 10;
-window.inventarioJogador = [{ id: 'medicine_potion', sprite: 'Medicine_Green', qtd: 1 }];
-assert(window.itensChaoManager.usarItemDoInventario('medicine_potion') === true, 'Poção consumida');
-assert(window.heroiHP === maxHP, 'Poção curou tudo');
 
 // 4d. Leppa: restaura 10 PP da skill com mais falta
 p.skillCharges[33] = 5; // Tackle(22)

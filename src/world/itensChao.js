@@ -9,7 +9,6 @@ class GerenciadorItensChao {
  berry_sitrus: { tipo: "cura", valor: 60 },
  berry_pecha: { tipo: "veneno" },
  berry_lum: { tipo: "stat_all" },
- medicine_potion: { tipo: "cura", valor: Infinity },
  food_apple_golden: { tipo: "cura", valor: Infinity },
  medicine_full_heal:{ tipo: "full_heal" },
  berry_leppa: { tipo: "pp", valor: 10 }
@@ -53,7 +52,6 @@ constructor() {
  this.dropTable = [
  { id: "berry_oran", nome: "Fruta Laran", peso: 25 },
  { id: "food_apple", nome: "Maca", peso: 20 },
- { id: "medicine_potion", nome: "Pocao", peso: 16 },
  { id: "berry_sitrus", nome: "Fruta Citrica", peso: 15 },
  { id: "berry_leppa", nome: "Fruta Leppa", peso: 12 },
  { id: "berry_pecha", nome: "Fruta Pecha", peso: 12 },
@@ -556,7 +554,7 @@ constructor() {
     if (String(ator.equipadoItem || "") !== id) return false;
     if (ator.statusAtual === "paralyze") return false;
     if (id === "orb_rebound") return this.usarOrbRebound(ator, { consumirEquipado: true });
-    if (id === "ammo_stick") return this.usarAmmoStick(ator, { consumirEquipado: true });
+    if (this.podeLancarInventario(id)) return this.usarItemArremessado(ator, id, { consumirEquipado: true });
     return false;
   }
 
@@ -576,9 +574,9 @@ constructor() {
  return false;
  }
  // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
-  // Itens lancaveis / orbes
-  if (id === "ammo_stick") {
-    return this.usarAmmoStick(lider);
+  // Itens lançáveis / orbes
+  if (this.podeLancarInventario(id)) {
+    return this.usarItemArremessado(lider, id);
   }
   if (id === "orb_rebound") {
     return this.usarOrbRebound(lider);
@@ -776,11 +774,20 @@ constructor() {
     return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[String(id || '')]);
   }
 
+  podeLancarInventario(id) {
+    const k = String(id || '');
+    if (!k) return false;
+    // Ammo/arremessáveis canônicos (PMDO: AmmoState/UsageType Throw). Apricorns e outros
+    // itens jogáveis ficam fora por enquanto (recrutamento/efeitos específicos).
+    return k.startsWith('ammo_');
+  }
+
   podeUsarInventario(id) {
     const k = String(id || '');
     if (!k) return false;
     if (this.podeComerInventario(k)) return true;
-    return k === 'ammo_stick' || k === 'orb_rebound';
+    if (this.podeLancarInventario(k)) return true;
+    return k === 'orb_rebound';
   }
 
   largarItemDoInventario(id) {
@@ -810,8 +817,8 @@ constructor() {
     if (!k) return false;
     const lider = window.player;
     if (!lider) return false;
-    if (k === 'ammo_stick') {
-      return this.usarAmmoStick(lider);
+    if (this.podeLancarInventario(k)) {
+      return this.usarItemArremessado(lider, k);
     }
     const nome = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(k) : k;
     window.hud?.enviarMensagemLog(' <b>' + nome + '</b> não pode ser lançado agora.');
@@ -823,6 +830,7 @@ constructor() {
     const comestivel = this.podeComerInventario(k);
     const usavel = this.podeUsarInventario(k);
     const temAliado = Array.isArray(window.listaAliados) && window.listaAliados.some(a => a && !a.estaMorrendo);
+    const podeLancar = this.podeLancarInventario(k);
     const acoes = [];
     if (comestivel) {
       acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: false });
@@ -832,7 +840,7 @@ constructor() {
       acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: true });
     }
     acoes.push({ rotulo: 'Dar', acao: 'dar', desativado: !temAliado });
-    acoes.push({ rotulo: 'Lançar', acao: 'lancar', desativado: !(k === 'ammo_stick') });
+    acoes.push({ rotulo: 'Lançar', acao: 'lancar', desativado: !podeLancar });
     acoes.push({ rotulo: 'Largar', acao: 'largar', desativado: false });
     return acoes;
   }
@@ -967,9 +975,13 @@ constructor() {
   }
 
   // Stick (ammo_stick): arremesso em linha reta na direcao do olhar, dano 50 + flinch (canonico UseEvent)
-  usarAmmoStick(usuario, opcoes = {}) {
+  usarItemArremessado(usuario, idItem, opcoes = {}) {
     if (!usuario) return false;
-    const nome = this._nomeItemUso("ammo_stick");
+    const id = String(idItem || opcoes.id || "ammo_stick");
+    if (!this.podeLancarInventario(id)) return false;
+    const nome = this._nomeItemUso(id);
+    const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+    const spriteItem = (db && db.sprite) ? String(db.sprite).trim() : "Stick_Brown";
     let dx = 0, dy = 1;
     if (typeof usuario.obterVetorFrente === "function") {
       const v = usuario.obterVetorFrente() || {};
@@ -990,7 +1002,9 @@ constructor() {
       tx = gx; ty = gy;
       if (window.dungeon && typeof window.dungeon.isChao === "function" && !window.dungeon.isChao(gx, gy)) break;
       let ator = null;
-      if (window.dungeon && typeof window.dungeon.obterAtorEm === "function") ator = window.dungeon.obterAtorEm(gx, gy);
+      if (window.dungeon && typeof window.dungeon.obterAtorEm === "function") {
+        try { ator = window.dungeon.obterAtorEm(gx, gy); } catch (_) { ator = null; }
+      }
       if (ator && ator !== usuario && !ator.estaMorrendo) { alvo = ator; break; }
       if (!alvo && Array.isArray(window.listaInimigos)) alvo = window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
       if (!alvo && Array.isArray(window.listaAliados)) alvo = window.listaAliados.find(e => e && e !== usuario && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
@@ -1004,7 +1018,7 @@ constructor() {
       if (aplicado) return;
       aplicado = true;
       if (alvo && !alvo.estaMorrendo) {
-        const dano = 50;
+        const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
         if (typeof alvo.receberDano === "function") {
           try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
             if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
@@ -1012,30 +1026,35 @@ constructor() {
         } else if (typeof alvo._setHP === "function") {
           alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
         }
+        // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
         if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
           try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
         }
         window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
       } else {
-        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas nao acertou nada.`);
+        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas não acertou nada.`);
       }
     };
     if (window.effectManager && typeof window.effectManager.dispararArremesso === "function") {
       try {
-        const proj = window.effectManager.dispararArremesso(origem, destino, { spriteItem: "Stick_Brown.png", onLanding: aplicar });
+        const proj = window.effectManager.dispararArremesso(origem, destino, { spriteItem: spriteItem.endsWith('.png') ? spriteItem : spriteItem + '.png', onLanding: aplicar });
         if (!proj) aplicar();
       } catch (_) { aplicar(); }
     } else {
       aplicar();
     }
     if (opcoes && opcoes.consumirEquipado) {
-      if (String(usuario.equipadoItem || "") === "ammo_stick") usuario.equipadoItem = null;
+      if (String(usuario.equipadoItem || "") === id) usuario.equipadoItem = null;
     } else {
-      this.removerDoInventario("ammo_stick", 1);
+      this.removerDoInventario(id, 1);
     }
     return true;
   }
 
+  // Compatibilidade: código antigo pode chamar usarAmmoStick
+  usarAmmoStick(usuario, opcoes = {}) {
+    return this.usarItemArremessado(usuario, "ammo_stick", opcoes);
+  }
 
  desenhar(ctx) {
  if (!this.itens.length) return;
