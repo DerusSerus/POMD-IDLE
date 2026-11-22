@@ -2249,6 +2249,58 @@
               }
               return { ok:false, motivo:'sem_manager' };
             });
+
+            function _obterFichaSkill(id){
+              const n=Number(id);
+              if(!Number.isFinite(n)||n<=0) return null;
+              if(window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica==='function') return window.skillDataBank.obterFichaTecnica(n);
+              return null;
+            }
+            function _tentarInvocarMove(ctx, moveId){
+              const id=Number(moveId);
+              if(!Number.isFinite(id)||id<=0) return { ok:false, motivo:'move_invalido' };
+              const ficha=_obterFichaSkill(id);
+              if(ctx){ ctx.invokedMoveId=id; if(ficha) ctx.invokedFicha=ficha; }
+              return { ok:true, invokedMove:id, aproximacao:true };
+            }
+            d.registrarHandler('PMDC.Dungeon.StrongestMoveEvent', function (ctx) {
+              const alvo = ctx && ctx.alvo;
+              const skills = Array.isArray(alvo && alvo.equipadas) ? alvo.equipadas : [];
+              let best=null, bestPow=-999;
+              for (const sid of skills){
+                const f=_obterFichaSkill(sid); if(!f) continue;
+                const cat=Number(f.category);
+                const pow = (cat===3) ? -1 : (Number(f.basePower)||0);
+                if(pow>bestPow){ bestPow=pow; best=Number(sid); }
+              }
+              if(best==null) return { ok:false, motivo:'sem_move' };
+              return _tentarInvocarMove(ctx,best);
+            });
+            d.registrarHandler('PMDC.Dungeon.RandomMoveEvent', function (ctx) {
+              const bank = (typeof window!=='undefined') ? window.skillDataBank : null;
+              const lista = bank && (bank.lista || bank.skills || bank._lista);
+              if(Array.isArray(lista) && lista.length){
+                const ids = lista.map(s=>Number(s && (s.id??s.IndexNum))).filter(n=>Number.isFinite(n)&&n>0);
+                if(ids.length) return _tentarInvocarMove(ctx, ids[Math.floor(Math.random()*ids.length)]);
+              }
+              // fallback: usa move aleatório do atacante
+              const user=ctx&&ctx.atacante; const skills=Array.isArray(user&&user.equipadas)?user.equipadas.filter(x=>Number(x)>0):[];
+              if(skills.length) return _tentarInvocarMove(ctx, skills[Math.floor(Math.random()*skills.length)]);
+              return { ok:false, motivo:'sem_lista' };
+            });
+            d.registrarHandler('PMDC.Dungeon.MirrorMoveEvent', function (ctx, ev) {
+              const alvo = ctx && ctx.alvo;
+              const statusId = String(pick(ev,['MoveStatusID','StatusID'], '')||'');
+              let moveId = null;
+              if (alvo && window.statusEngine && typeof window.statusEngine.obterStatus === 'function' && statusId) {
+                const st = window.statusEngine.obterStatus(alvo, statusId);
+                const stId = st && (st.idSkill ?? st.moveId ?? st.id ?? st.ID);
+                if (stId != null) moveId = stId;
+              }
+              if (moveId == null && alvo) moveId = alvo._ultimaSkillUsada ?? alvo._ultimoMovimento ?? null;
+              if (moveId == null) return { ok:false, noop:true, motivo:'sem_last_move' };
+              return _tentarInvocarMove(ctx, moveId);
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2260,7 +2312,7 @@
 
             const NOOP_SEGURO = [
               'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
-              'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
+              'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.FoulPlayEvent','PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
