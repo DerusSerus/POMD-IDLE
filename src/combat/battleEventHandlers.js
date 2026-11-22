@@ -2440,6 +2440,19 @@
               if (ctx && ev && ev.Explosion) ctx._elementDifferentExplosion = ev.Explosion;
               return { ok:true, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.BideOrReleaseEvent', function (ctx) {
+              const user = ctx && ctx.atacante;
+              if (!user) return { ok:false, motivo:'sem_user' };
+              if (!user.acumulaBiding) {
+                user.acumulaBiding = { hp: 0, restante: 2 };
+                if (ctx) { ctx.bideCharging = true; }
+                return { ok:true, charging:true, aproximacao:true };
+              }
+              // já acumulando - release é tratado pelo fluxo especial de Bide/SkillLogic
+              if (ctx) ctx.bideRelease = true;
+              return { ok:true, release:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2455,7 +2468,7 @@
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
-              'PMDC.Dungeon.BideOrReleaseEvent',
+              
               
               
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'
