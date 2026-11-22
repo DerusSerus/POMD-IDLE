@@ -2167,6 +2167,44 @@
               if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = alvo.skillCharges[idSkill];
               return { ok:true, idSkill, pp, aproximacao:true };
             });
+
+            function _elPt(el){
+              const m={normal:'NORMAL',fire:'FOGO',water:'AGUA',grass:'PLANTA',electric:'ELETRICO',ice:'GELO',fighting:'LUTADOR',poison:'VENENOSO',ground:'TERRA',flying:'VOADOR',psychic:'PSIQUICO',bug:'INSETO',rock:'PEDRA',ghost:'FANTASMA',dragon:'DRAGAO',dark:'SOMBRIO',steel:'ACO',fairy:'FADA'};
+              const k=String(el||'').toLowerCase(); return m[k] || String(el||'').toUpperCase();
+            }
+            d.registrarHandler('PMDC.Dungeon.ChangeToElementEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const el = pick(ev,['TargetElement','Element'], null);
+              if (!el) return { ok:false, motivo:'sem_elemento' };
+              alvo.tiposElementais = [_elPt(el)];
+              return { ok:true, tipo: alvo.tiposElementais[0], aproximacao:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.SynchroTypeEvent', function (ctx) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const u = Array.isArray(user.tiposElementais)?user.tiposElementais.map(x=>String(x).toUpperCase()):[];
+              const a = Array.isArray(alvo.tiposElementais)?alvo.tiposElementais.map(x=>String(x).toUpperCase()):[];
+              const match = u.some(x => a.includes(x));
+              if (!match) { if (ctx) ctx.danoMult = (Number(ctx.danoMult)||1) * 0.25; return { ok:true, match:false, aproximacao:true }; }
+              return { ok:true, match:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.WeatherDifferentEvent', function (ctx, ev) {
+              const mapa = ev && ev.WeatherPair && typeof ev.WeatherPair === 'object' ? ev.WeatherPair : null;
+              if (!mapa) return { ok:false, motivo:'sem_weatherpair' };
+              const clima = (typeof window !== 'undefined' && window.mapStatus && window.mapStatus.id) ? String(window.mapStatus.id) : ((typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get==='function') ? String(window.climaEngine.get()||'') : '');
+              const key = Object.keys(mapa).find(k => String(k).toLowerCase() === clima.toLowerCase() || clima.toLowerCase().includes(String(k).toLowerCase()));
+              if (!key) return { ok:false, motivo:'clima_diferente' };
+              const bd = mapa[key] || {};
+              if (ctx && bd && typeof bd === 'object') {
+                if (bd.Element) ctx.elemento = bd.Element;
+                if (bd.HitRate != null) ctx.hitRate = bd.HitRate;
+                if (bd.Category != null) ctx.categoria = bd.Category;
+                // BasePower em SkillStates é complexo; fallback seguro: marca para revisão.
+                ctx._weatherBattleData = bd;
+              }
+              return { ok:true, clima:key, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2180,7 +2218,7 @@
               'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
-              'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
+              'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.FoulPlayEvent','PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
               'PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
