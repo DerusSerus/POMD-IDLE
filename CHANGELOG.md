@@ -17,6 +17,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+### Ajustado (2026-11-22) - Moeda no chão sem balão de valor
+- `src/world/itensChao.js`: removido o balão/quantidade desenhado sobre moedas (`Money`) no chão; a coleta continua funcionando.
+
 ### Corrigido (2026-11-22) - Nome da Fruta Oran
 - `src/data/itensPmdo.js` e `src/world/itensChao.js`: `berry_oran` renomeada de "Fruta Laran" para "Fruta Oran".
 

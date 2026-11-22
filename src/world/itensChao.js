@@ -1578,15 +1578,6 @@ constructor() {
  ctx.fillStyle = item.isMoney ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.25)";
  ctx.fillRect(dx, dy, 16, 16);
  }
- if (item.isMoney && item.amount) {
-   ctx.fillStyle = "rgba(0,0,0,0.55)";
-   ctx.fillRect(dx-1, dy-6, 18, 8);
-   ctx.fillStyle = "#ffd700";
-   ctx.font = "7px monospace";
-   ctx.textAlign = "center";
-   ctx.fillText(String(item.amount), dx+8, dy+1);
-   ctx.textAlign = "left";
- }
  }
  ctx.restore();
  }
