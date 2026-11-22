@@ -2329,6 +2329,17 @@
               if (ctx && ctx.atacante) ctx.atacante._foulPlayTemp = true;
               return { ok:true, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const a = user.equipadoItem ? String(user.equipadoItem) : null;
+              const b = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
+              if (!a && !b) return { ok:false, motivo:'sem_itens' };
+              user.equipadoItem = b;
+              alvo.equipadoItem = a;
+              return { ok:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2347,7 +2358,7 @@
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
               'PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
               'PMDC.Dungeon.SetItemStickyEvent',
-              'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.SwitchHeldItemEvent','PMDC.Dungeon.BegItemEvent','PMDC.Dungeon.WarpAlliesInEvent'
+              'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.BegItemEvent','PMDC.Dungeon.WarpAlliesInEvent'
             ];
             for (const tipo of NOOP_SEGURO) {
               if (!d._handlers || !d._handlers[tipo]) {
