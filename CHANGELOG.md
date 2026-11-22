@@ -42,6 +42,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/combat/battleEventHandlers.js`: GroupEvent despacha BaseEvents; 14 tipos ausentes receberam fallback seguro; semântica real adicionada para SetAccuracyEvent, SingleStrikeEvent, NoPierceEvent e MultiplyDamageEvent (aproximação segura). Script `scripts/validar-parametros-skills.js` (138/138 tipos Event registrados).
 - Fase 1: `SkillLogic._cobrarCargas` sincroniza `skillCharges/skillInstances`; player/entidades/itensChao sincronizam cargas em instâncias; gate unificado já cobre Enabled/Sealed/PP/voláteis.
 - Fase 3/5: `SkillLogic` aplica `ctx.hitboxOverrides` (ex.: NoPierceEvent) no cálculo de hitbox/AoE sem mutar ficha compartilhada.
+- Fase 3: `attackArea.calcularRotaDash` respeita overrides de `stopAtHit/stopAtWall/wideAngle` da ficha/hitbox.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

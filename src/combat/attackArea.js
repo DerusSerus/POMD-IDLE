@@ -180,6 +180,14 @@ function calcularRotaDash(atacante, alvo, ficha) {
  const range = Math.max(1, Number(ficha && ficha.range) || 1);
  const idSkill = (ficha && ficha.id != null) ? Number(ficha.id) : 0;
  const invest = dadosInvestidaDeSkill(idSkill);
+  // Fase 3: overrides de hitbox/ficha (ex.: NoPierceEvent) têm precedência sobre tabela estática.
+  const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : null;
+  if (ficha && ficha.stopAtHit != null) invest.stopAtHit = !!ficha.stopAtHit;
+  if (ficha && ficha.stopAtWall != null) invest.stopAtWall = !!ficha.stopAtWall;
+  if (hb && hb.stopAtHit != null) invest.stopAtHit = !!hb.stopAtHit;
+  if (hb && hb.stopAtWall != null) invest.stopAtWall = !!hb.stopAtWall;
+  if (ficha && ficha.wideAngle != null) invest.wideAngle = Number(ficha.wideAngle) || 0;
+  if (hb && hb.wideAngle != null) invest.wideAngle = Number(hb.wideAngle) || 0;
  const sx = atacante.gridX, sy = atacante.gridY;
  // A rota deve usar os candidatos da FACAO DO ATACANTE (TargetAlignments).
  // `alvosVivos()` so devolve inimigos: com um inimigo atacando, o dash
