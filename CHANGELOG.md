@@ -17,6 +17,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+### Corrigido (2026-11-22) - IA parada por verificação de armadilha
+- src/entities/pokemonai.js: corrigido podePisarTileIA() que chamava 	ileBloqueadoPorArmadilhaRevelada() inexistente; o 	ry/catch fazia todos os tiles serem tratados como não pisáveis, impedindo ExplorePlan/vadiagem e fazendo inimigos caírem em WAIT. Adicionado método 	ileBloqueadoPorArmadilhaRevelada() para bloquear apenas armadilhas reveladas/visíveis/expostas.
+- jogo.html: cache-bust de pokemonai.js atualizado para carregar a correção.
+
 ### Ajustado (2026-11-22) - Moeda no chão sem balão de valor
 - `src/world/itensChao.js`: removido o balão/quantidade desenhado sobre moedas (`Money`) no chão; a coleta continua funcionando.
 

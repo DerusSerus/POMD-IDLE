@@ -1648,6 +1648,15 @@ class PokemonAI {
    return false;
   }
 
+  tileBloqueadoPorArmadilhaRevelada(x, y) {
+   try {
+    const mapa = window.dungeon;
+    const trap = mapa && typeof mapa.obterArmadilha === 'function' ? mapa.obterArmadilha(x, y) : null;
+    if (trap && (trap.revelada || trap.visivel || trap.exposta)) return true;
+   } catch (_) {}
+   return false;
+  }
+
   podePisarTileIA(x, y, ator, plan = null) {
    try {
     const mapa = window.dungeon;
