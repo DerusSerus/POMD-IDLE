@@ -18,6 +18,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-22) - Roadmap IQ / IQ Skills
+- `ROADMAP.md`: novo item **8. Implementação de IQ / IQ Skills** (L), com explicação de IQ, ganho por Gummis/Nectar/Wonder Gummi/IQ Booster/Spinda Café, exemplos de IQ Skills (Grupo C/Charmander), impacto em jogador vs IA/aliado, contexto de Sentry Duty e plano de implementação por fases; numeração dos itens seguintes ajustada.
+
 ### Adicionado (2026-11-22) - Tema do dungeon na HUD externa
 - `src/world/dungeon.js`: `_aplicarPaletaHUDExterna` extrai paleta do tema aplicado e define CSS vars (`--hud-*`) no `documentElement`, sincronizando a HUD/layout fora do canvas com o tema do andar; fallback `_classico` restaura defaults.
 - `jogo.html`: CSS vars/defaults e overrides para body, h1, canvas, log, faixa-comandos, minimap e painel externo; cache-bust de `dungeon.js`.

@@ -84,14 +84,15 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | |
 | 6 | Save / Load (localStorage) | M | |
 | 7 | Inventário completo + consumíveis variados | M-L | |
-| 8 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | |
-| 9 | Recrutamento de monstros | L | |
-| 10 | Evolução | L | |
-| 11 | Dinheiro + loja no mapa | L | |
-| 12 | Missões de resgate | L | |
-| 13 | Boss floors | L | |
-| 14 | ️ Modo Ground (história) | XL | |
-| 15 | Multijogador | XL | |
+| 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | |
+| 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | |
+| 10 | Recrutamento de monstros | L | |
+| 11 | Evolução | L | |
+| 12 | Dinheiro + loja no mapa | L | |
+| 13 | Missões de resgate | L | |
+| 14 | Boss floors | L | |
+| 15 | ️ Modo Ground (história) | XL | |
+| 16 | Multijogador | XL | |
 
 ---
 
@@ -163,7 +164,52 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 
 ### FASE 4 — Combate Avançado & Meta-Jogo (esforço grande)
 
-#### 8. Refinamento TOTAL das Skills no canônico PMDO — L
+#### 8. Implementação de IQ / IQ Skills — L
+
+**Objetivo:** adicionar o IQ como progressão paralela ao nível, baseada em Gummis/itens e desbloqueio de IQ Skills passivas, no espírito do PMD Explorers/PMDO.
+
+**O que é IQ (Inteligência):**
+- **Progressão do Pokémon**, separada de nível/EXP e separada de Ability/Habilidade.
+- **Sobe principalmente comendo Gummis**. Em Explorers, o ganho depende da afinidade de tipo com o Gummi; Wonder Gummi dá ganho fixo alto.
+- **Desbloqueia IQ Skills**: passivas em faixas de IQ, definidas por **grupo de IQ** da espécie.
+- **Normalmente cumulativo**: o valor de IQ sobe e não diminui; as IQ Skills aprendidas normalmente podem ser ligadas/desligadas no menu (exceto casos específicos do canônico).
+
+**Exemplos (PMD Explorers, Charmander = Grupo C):**
+- IQ 1: Item Catcher, Course Checker.
+- IQ 25: Status Checker.
+- IQ 100: Brick-Tough (+10 HP).
+- IQ 130: Power Pitcher.
+- IQ 200: Exp. Go-Getter (aliado prioriza alvo com mais EXP).
+- IQ 220: Aggressor (sobe Atk/SpA, desce Def/SpD).
+- IQ 570: No-Charger.
+
+**Para quem afeta:**
+- **Pokémon em si**: várias skills funcionam mesmo no líder controlado pelo jogador (ex.: Brick-Tough, Nonsleeper, Power Pitcher).
+- **Aliado/IA**: várias skills mudam decisão automática (ex.: Course Checker, Status Checker, Exp. Go-Getter).
+- **Líder/equipe**: algumas skills têm efeito de líder/equipe conforme canônico.
+
+**Outras formas de ganhar IQ (Explorers of Sky, referência):**
+- **Wonder Gummi**: ganho fixo alto.
+- **Nectar**: item que aumenta IQ ao comer (pode aparecer em baús de tesouro, recompensas como Sentry Duty, Honey Gather/baús, Wonder Mail/eventos).
+- **Bebidas do Spinda’s Café/Juice Bar Nectar**: podem dar IQ conforme item/resultado.
+- **Gravelyrock**: caso especial para Bonsly/Sudowoodo.
+- **IQ Booster** (held item): +1 IQ em certos andares/dungeons ao avançar.
+
+**Sentry Duty (contexto):** minigame do Spinda’s Café onde o jogador identifica Pokémon pelas pegadas; dá recompensas por pontuação, podendo incluir Nectar.
+
+**O que fazer (POMD IDLE):**
+- Modelar `iq`, `iqGroup` e IQ Skills desbloqueadas/ativas por Pokémon.
+- Adicionar consumo de Gummis/Nectar/Wonder Gummi e aplicação de ganho de IQ por afinidade de tipo.
+- Criar registro de IQ Groups/Skills (fonte canônica PMDO/RogueEssence antes de implementar).
+- Hookar IQ Skills em eventos: movimento, armadilha, item, turno, combate, mira da IA, EXP/alvo, arremesso.
+- UI: menu de IQ/skills, toggle, feedback de ganho.
+- Itens: integrar `gummi_*`, `nectar`, `iq_booster`/equivalentes ao inventário e spawn.
+
+**Canônico:** `RogueEssence`/PMDO (confirmar nomes/estrutura exata: IQ/IQ Skills/AutoSkill/SharedSkill conforme versão); dados locais de itens `gummi_*.json`, itens relacionados; referências clássicas PMD Explorers para comportamento esperado.
+**Arquivos prováveis:** `src/entities/player.js`, `src/entities/entidades.js`, `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/combat/*`, novo `src/data/iqData.js` ou equivalente, UI de menu.
+**Dependências:** inventário/consumíveis; útil ter aliados/IA e fome/itens maduros. Pode ser implementado em fases (primeiro Gummis + IQ + poucas skills).
+
+#### 9. Refinamento TOTAL das Skills no canônico PMDO — L
 
 ** Objetivo:** levar as **643 skills** do IDLE à paridade absoluta com o ROM do PMDO — nenhum erro de dado, nenhuma sprite quebrada, nenhuma camada de VFX faltando. Skill por skill até o fim, sem nenhuma exceção.
 
@@ -189,24 +235,24 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **️ Arquivos:** `tools/audit_visual.js`, `tools/render_visual_report.js`, `tools/extract_fx_assets.cjs`, `src/combat/SkillLogic.js`, `src/combat/skillEffects.js`, `src/combat/attackArea.js`, `src/effects/effectManager.js`, `data/skills_emitter_fx_data.js`, `assets/particle/`, `assets/statusico/`, `RELATORIO-SKILLS-2026-11-12.md`, `RELATORIO-VISUAL-SKILLS-2026-11-12.md`
 ** Dependências:** nenhuma — o trabalho é de fechamento de paridade. **Esforço L (várias sessões: 643 skills × ~1,5 min + correções de assets/motor).**
 
-#### 9. Recrutamento de Monstros — L
+#### 10. Recrutamento de Monstros — L
 ** O que fazer:** após derrotar mob, chance de recrutar (dependente de nível/amizade); vira aliado com stats reais; limite de tamanho de equipe; UI da equipe.
 ** Canônico:** `RogueEssence/Dungeon/Team.cs` completo, `LevelGen/Spawning/MultiTeamSpawner/` (GitHub).
 
-#### 10. Evolução — L
+#### 11. Evolução — L
 ** O que fazer:** `PromoteBranch` por espécie (níveis/itens de gatilho), troca de forma + sprites (AnimData da evolução já carregável pelo `AnimDataLoader`!), evento visual no `tile_evo`. **Para o IDLE, evolução automática é um dos maiores atrativos de progressão.**
 ** Canônico:** `RogueEssence/Data/PromoteBranch.cs` + `CharData.Promote()` (GitHub) · `evo_*.json` + `Data/Tile/tile_evo.json` (local).
 ** Dependências:** stats reais (já concluído) — forte.
 
-#### 11. Dinheiro + Loja no Mapa — L
+#### 12. Dinheiro + Loja no Mapa — L
 ** O que fazer:** spawn de poeira de ouro (`MoneySpawn.cs`), contador, tile de loja (`area_shop.json`) com estoque e compra.
 ** Canônico:** `RogueEssence/LevelGen/Spawning/MoneyDivSpawner.cs` (GitHub) · `Data/Tile/area_shop.json` + `loot_*.json` (local).
 
-#### 12. Missões de Resgate — L
+#### 13. Missões de Resgate — L
 ** O que fazer:** gerar missão (Pokémon alvo + andar), marcador `tile_rescue`, recompensa.
 ** Canônico:** pasta `RogueEssence/Data/Rescue/` (GitHub) · `Data/Tile/tile_rescue.json` (local).
 
-#### 13. Boss Floors — L
+#### 14. Boss Floors — L
 ** O que fazer:** andar especial a cada N andares com boss (HP alto, IA SmartAttack, arena), tela de vitória de zona.
 ** Canônico:** `Data/Tile/tile_boss.json` (local) + lógica de boss em `DungeonScene.cs` (GitHub).
 
@@ -214,10 +260,10 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 
 ### FASE 5 — Expansões de Motor (projetos longos)
 
-#### 14. ️ Modo Ground (História) — XL
+#### 15. ️ Modo Ground (História) — XL
 O PMDO tem a pasta `Ground/` inteira (cidades, NPCs, cutscenes) com datasets em `Data/Ground/`. Para um jogo IDLE de masmorra, é o maior investimento com menor retorno tático — recomendo apenas como visão longa.
 
-#### 15. Multijogador — XL
+#### 16. Multijogador — XL
 A pasta `Network/` do RogueEssence implementa coop online (o PMDO é multijogador por natureza). Escopo de engine própria; fora do foco IDLE atual.
 
 ---
