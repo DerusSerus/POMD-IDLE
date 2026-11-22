@@ -17,6 +17,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+### Corrigido (2026-11-22) - Nome da Fruta Oran
+- `src/data/itensPmdo.js` e `src/world/itensChao.js`: `berry_oran` renomeada de "Fruta Laran" para "Fruta Oran".
+
 
 ### Adicionado (2026-11-22) - Orbes de chão/utilidade e Pounce Wand
 - `src/world/itensChao.js`: orbes de chão/utilidade implementadas (aproximação pragmática): `orb_trap_see` (revela armadilhas), `orb_trapbust` (remove armadilhas), `orb_luminous`/`orb_scanner` (revela layout do andar), `orb_trawl` (puxa itens), `orb_rollcall` (reúne aliados), `orb_weather` (clima aleatório, aproximação), `orb_invert` (limpa status de mapa, aproximação).

@@ -74,7 +74,7 @@ constructor() {
  // berry_lum: cura QUALQUER status; medicine_full_heal: cura HP total + qualquer status.
  // O conjunto dÃ¡ ao jogador controlo sobre estes efeitos do mapa.
  this.dropTable = [
- { id: "berry_oran", nome: "Fruta Laran", peso: 25 },
+ { id: "berry_oran", nome: "Fruta Oran", peso: 25 },
  { id: "food_apple", nome: "Maca", peso: 20 },
  { id: "berry_sitrus", nome: "Fruta Citrica", peso: 15 },
  { id: "berry_leppa", nome: "Fruta Leppa", peso: 12 },
