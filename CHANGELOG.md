@@ -66,6 +66,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `ReflectElementEvent` aproximado - usuário adota tipos elementais do alvo.
 - Fase 5: `NatureElementEvent` aproximado - altera tipo do usuário conforme TerrainPair/map status.
 - Fase 5: `NatureSpecialEvent` aproximado - seleciona evento por TerrainPair/NaturePair e despacha via aplicarUmEvento.
+- Fase 5: `NatureMoveEvent` aproximado - seleciona move por TerrainPair/NaturePair e usa ctx.invokedMoveId.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
