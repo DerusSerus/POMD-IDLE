@@ -1582,11 +1582,35 @@ constructor() {
       } else if (tipo === 'remove_status') {
         const st=String(e.status||''); if (st && window.statusEngine?.removerStatus) { window.statusEngine.removerStatus(lider, st, {silencioso:false}); teveEfeito=true; }
       } else if (tipo === 'vitamin') {
+        // PMDO VitaminEvent: aumento permanente de stat (BoostedStat + Change). Aproximação: +4 no stat base.
         const map={boost_protein:'atk',boost_iron:'def',boost_calcium:'spAtk',boost_zinc:'spDef',boost_carbos:'speed',boost_hp_up:'hp',boost_nectar:'spAtk'};
         const st=map[k];
-        if (st==='hp') { if(typeof lider.vidaMaximaBase==='number') lider.vidaMaximaBase+=5; window.heroiHP=Math.min((lider.obterVidaMaxima?lider.obterVidaMaxima():9999), (Number(window.heroiHP)||0)+5); window.hud?.atualizarHPDisplay?.(); teveEfeito=true; }
-        else if (st && window.statStageEngine?.aplicarEstagio) { window.statStageEngine.aplicarEstagio(lider, st, 2, {silencioso:false}); teveEfeito=true; }
-        else { window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> sentiu-se mais forte com <b>${nome}</b>.`); teveEfeito=true; }
+        const delta = Math.max(1, Number(e.valor||4));
+        if (st==='hp') {
+          if (typeof lider.vidaMaximaBase==='number') lider.vidaMaximaBase += delta;
+          if (Number.isFinite(window.heroiHP)) window.heroiHP = Math.min((lider.obterVidaMaxima?lider.obterVidaMaxima():9999), window.heroiHP + delta);
+          window.hud?.atualizarHPDisplay?.();
+          window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> teve o HP máximo aumentado permanentemente!`);
+          teveEfeito=true;
+        } else if (st==='atk') {
+          if (typeof lider.atkFisicoUsuario==='number') { lider.atkFisicoUsuario += delta; teveEfeito=true; }
+        } else if (st==='def') {
+          if (typeof lider.defFisicaAlvo==='number') { lider.defFisicaAlvo += delta; teveEfeito=true; }
+        } else if (st==='spAtk') {
+          if (typeof lider.atkMagicoUsuario==='number') { lider.atkMagicoUsuario += delta; teveEfeito=true; }
+        } else if (st==='spDef') {
+          if (typeof lider.defMagicaAlvo==='number') { lider.defMagicaAlvo += delta; teveEfeito=true; }
+        } else if (st==='speed') {
+          // Sem campo de velocidade base dedicado: fallback pragmático em estágio.
+          if (window.statStageEngine?.aplicarEstagio) { window.statStageEngine.aplicarEstagio(lider, 'speed', 2, {silencioso:false}); teveEfeito=true; }
+        }
+        if (teveEfeito && st !== 'hp' && st !== 'speed') {
+          const nomes={atk:'Ataque',def:'Defesa',spAtk:'Ataque Especial',spDef:'Defesa Especial',speed:'Velocidade'};
+          window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> teve ${nomes[st]||st} aumentado permanentemente!`);
+        } else if (!teveEfeito) {
+          window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> sentiu-se mais forte com <b>${nome}</b>.`);
+          teveEfeito=true;
+        }
       } else if (tipo === 'gummi') {
         if (typeof lider.ganharExperiencia==='function') { lider.ganharExperiencia(25); teveEfeito=true; }
         window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> comeu <b>${nome}</b>. (IQ/Gummi completo ainda não implementado)`);
