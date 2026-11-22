@@ -2474,6 +2474,20 @@
               user.tiposElementais = tipos;
               return { ok:true, tipos, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.NatureElementEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante;
+              if (!user) return { ok:false, motivo:'sem_user' };
+              const pair = ev && ev.TerrainPair && typeof ev.TerrainPair === 'object' ? ev.TerrainPair : null;
+              if (!pair) return { ok:false, motivo:'sem_terrainpair' };
+              const clima = (typeof window !== 'undefined' && window.mapStatus && window.mapStatus.id) ? String(window.mapStatus.id) : ((typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get==='function') ? String(window.climaEngine.get()||'') : '');
+              const key = Object.keys(pair).find(k => String(k).toLowerCase() === clima.toLowerCase() || (clima && clima.toLowerCase().includes(String(k).toLowerCase())));
+              if (!key) return { ok:false, motivo:'sem_clima' };
+              const map={NORMAL:'NORMAL',FIRE:'FOGO',WATER:'AGUA',GRASS:'PLANTA',ELECTRIC:'ELETRICO',ICE:'GELO',FIGHTING:'LUTADOR',POISON:'VENENOSO',GROUND:'TERRA',FLYING:'VOADOR',PSYCHIC:'PSIQUICO',BUG:'INSETO',ROCK:'PEDRA',GHOST:'FANTASMA',DRAGON:'DRAGAO',DARK:'SOMBRIO',STEEL:'ACO',FAIRY:'FADA'};
+              const elRaw = String(pair[key]||'').toUpperCase();
+              user.tiposElementais = [map[elRaw] || elRaw || 'NORMAL'];
+              return { ok:true, tipo:user.tiposElementais[0], aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2486,7 +2500,7 @@
             const NOOP_SEGURO = [
               'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MimicBattleEvent',
-              'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
+              'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent',
               
               'PMDC.Dungeon.ChargeCustomEvent',
               
