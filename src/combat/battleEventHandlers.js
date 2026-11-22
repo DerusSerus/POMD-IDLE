@@ -2419,6 +2419,27 @@
               alvo.itemSticky = sticky;
               return { ok:true, sticky, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.ElementDifferentUseEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante;
+              if (!user) return { ok:false, motivo:'sem_user' };
+              const elRaw = String(pick(ev,['Element'], '')||'');
+              const elUp = elRaw.toUpperCase();
+              const map={NORMAL:'NORMAL',FIRE:'FOGO',WATER:'AGUA',GRASS:'PLANTA',ELECTRIC:'ELETRICO',ICE:'GELO',FIGHTING:'LUTADOR',POISON:'VENENOSO',GROUND:'TERRA',FLYING:'VOADOR',PSYCHIC:'PSIQUICO',BUG:'INSETO',ROCK:'PEDRA',GHOST:'FANTASMA',DRAGON:'DRAGAO',DARK:'SOMBRIO',STEEL:'ACO',FAIRY:'FADA'};
+              const elPt = map[elUp] || elUp;
+              const tipos = Array.isArray(user.tiposElementais) ? user.tiposElementais.map(x=>String(x).toUpperCase()) : [];
+              if (!elUp || (!tipos.includes(elUp) && !tipos.includes(elPt))) return { ok:false, motivo:'tipo_diferente' };
+              const nd = ev && ev.NewData && typeof ev.NewData==='object' ? ev.NewData : null;
+              if (ctx && nd) {
+                if (nd.Element) ctx.elemento = nd.Element;
+                if (nd.HitRate != null) ctx.hitRate = nd.HitRate;
+                if (nd.Category != null) ctx.categoria = nd.Category;
+                ctx._elementDifferentData = nd;
+              }
+              if (ctx && ev && ev.HitboxAction) ctx._elementDifferentHitbox = ev.HitboxAction;
+              if (ctx && ev && ev.Explosion) ctx._elementDifferentExplosion = ev.Explosion;
+              return { ok:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2434,7 +2455,7 @@
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
-              'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
+              'PMDC.Dungeon.BideOrReleaseEvent',
               
               
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'

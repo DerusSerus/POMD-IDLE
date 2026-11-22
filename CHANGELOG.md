@@ -60,6 +60,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `CounterDisableBattleEvent` aproximado - desabilita último slot/skill usado no alvo via `skillInstances`.
 - Fase 5: `MapOutRadiusEvent` aproximado - revela tiles no minimap dentro do raio.
 - Fase 5: `SetItemStickyEvent` aproximado - marca `itemSticky` no alvo quando há item equipado.
+- Fase 5: `ElementDifferentUseEvent` aproximado - aplica NewData/Hitbox/Explosion no contexto quando o usuário tem o elemento.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
