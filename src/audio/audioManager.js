@@ -7,17 +7,17 @@
 //   assets/music/          â†’ BGMs em loop
 //
 // ESTRATÃ‰GIA DE CARREGAMENTO (3 fases):
-//   Fase 1 â€” PÃ¡gina carrega: fetch() imediato â†’ _rawBuffers (ArrayBuffer bruto)
-//   Fase 2 â€” 1Âª interaÃ§Ã£o : cria AudioContext â†’ decodifica _rawBuffers â†’ _buffers
-//   Fase 3 â€” tocar()      : usa AudioContext se disponÃ­vel, senÃ£o new Audio() fallback
+//   Fase 1 â€” Página carrega: fetch() imediato â†’ _rawBuffers (ArrayBuffer bruto)
+//   Fase 2 â€” 1ª interação : cria AudioContext â†’ decodifica _rawBuffers â†’ _buffers
+//   Fase 3 â€” tocar()      : usa AudioContext se disponível, senão new Audio() fallback
 //            (new Audio() chamado dentro do handler de evento = seguro contra autoplay)
 // =============================================================================
 
 class AudioManager {
     constructor() {
-        // â”€â”€â”€ CATÃLOGO COMPLETO (ponta-da-bala) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // â”€â”€â”€ CATÁLOGO COMPLETO (ponta-da-bala) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         // Todos os sons mapeados com seus caminhos relativos ao projeto.
-        // Apenas os sons com `ativo: true` sÃ£o prÃ©-carregados agora.
+        // Apenas os sons com `ativo: true` são pré-carregados agora.
         // Para ativar um som futuro: mude `ativo: false` para `ativo: true`.
         this._catalogo = {
 
@@ -64,17 +64,17 @@ class AudioManager {
             alternar:        { src: "assets/sound/Menu/Toggle.ogg",                  ativo: false },
         };
 
-        // â”€â”€â”€ CATÃLOGO BGM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // â”€â”€â”€ CATÁLOGO BGM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         this._catalogoBGM = {
             dungeon:     { src: "assets/music/Ambush Forest.ogg",  ativo: true  },
             bossBattle:  { src: "assets/music/Boss Battle.ogg",    ativo: false },
             monsterHouse:{ src: "assets/music/Monster House.ogg",  ativo: false },
         };
 
-        // â”€â”€â”€ FASE 1: ArrayBuffers brutos (carregados antes de qualquer interaÃ§Ã£o)
-        this._rawBuffers = {};  // chave â†’ ArrayBuffer (prÃ©-carregado via fetch)
+        // â”€â”€â”€ FASE 1: ArrayBuffers brutos (carregados antes de qualquer interação)
+        this._rawBuffers = {};  // chave â†’ ArrayBuffer (pré-carregado via fetch)
 
-        // â”€â”€â”€ FASE 2: AudioBuffers decodificados (prontos apÃ³s 1Âª interaÃ§Ã£o)
+        // â”€â”€â”€ FASE 2: AudioBuffers decodificados (prontos após 1ª interação)
         this._buffers = {};     // chave â†’ AudioBuffer (Web Audio API)
 
         // â”€â”€â”€ Web Audio API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -90,17 +90,17 @@ class AudioManager {
         this._habilitado  = true;
         this._volumeSFX   = 0.8;
         this._volumeBGM   = 0.5;
-        this._ctxPronto   = false;  // true apÃ³s AudioContext criado e buffers decodificados
+        this._ctxPronto   = false;  // true após AudioContext criado e buffers decodificados
 
-        // FASE 1: inicia fetch imediatamente (nÃ£o precisa de interaÃ§Ã£o do usuÃ¡rio)
+        // FASE 1: inicia fetch imediatamente (não precisa de interação do usuário)
         this._preCarregarRaw();
 
-        // Aguarda 1Âª interaÃ§Ã£o para criar o AudioContext e decodificar buffers
+        // Aguarda 1ª interação para criar o AudioContext e decodificar buffers
         this._registrarDesbloqueio();
     }
 
     // =========================================================================
-    // FASE 1 â€” PrÃ©-carregar ArrayBuffers brutos (antes de qualquer interaÃ§Ã£o)
+    // FASE 1 â€” Pré-carregar ArrayBuffers brutos (antes de qualquer interação)
     // =========================================================================
     _preCarregarRaw() {
         for (const [chave, cfg] of Object.entries(this._catalogo)) {
@@ -112,16 +112,16 @@ class AudioManager {
                 })
                 .then(ab => {
                     this._rawBuffers[chave] = ab;
-                    // Se o AudioContext jÃ¡ foi criado (interaÃ§Ã£o antes do fetch terminar),
+                    // Se o AudioContext já foi criado (interação antes do fetch terminar),
                     // decodifica este buffer imediatamente
                     if (this._ctx) this._decodificarBuffer(chave, ab);
                 })
-                .catch(e => console.warn(`[AudioManager] Falha ao prÃ©-carregar "${chave}":`, e));
+                .catch(e => console.warn(`[AudioManager] Falha ao pré-carregar "${chave}":`, e));
         }
     }
 
     // =========================================================================
-    // FASE 2 â€” Desbloqueio: cria AudioContext na 1Âª interaÃ§Ã£o do usuÃ¡rio
+    // FASE 2 â€” Desbloqueio: cria AudioContext na 1ª interação do usuário
     // =========================================================================
     _registrarDesbloqueio() {
         const desbloquear = () => {
@@ -150,33 +150,33 @@ class AudioManager {
 
             if (this._ctx.state === "suspended") this._ctx.resume();
 
-            // Decodifica todos os buffers brutos que jÃ¡ chegaram
+            // Decodifica todos os buffers brutos que já chegaram
             for (const [chave, ab] of Object.entries(this._rawBuffers)) {
                 this._decodificarBuffer(chave, ab);
             }
-            // Cria Blob URLs para reproduÃ§Ã£o confiÃ¡vel fora de user events
+            // Cria Blob URLs para reprodução confiável fora de user events
             this._criarBlobURLs();
         } catch(e) {
-            console.warn("[AudioManager] Web Audio API indisponÃ­vel:", e);
+            console.warn("[AudioManager] Web Audio API indisponível:", e);
         }
     }
 
     _decodificarBuffer(chave, arrayBuffer) {
         if (!this._ctx) return;
-        // decodeAudioData consome o ArrayBuffer; precisamos de uma cÃ³pia
+        // decodeAudioData consome o ArrayBuffer; precisamos de uma cópia
         this._ctx.decodeAudioData(arrayBuffer.slice(0))
             .then(buf => { this._buffers[chave] = buf; })
             .catch(e => console.warn(`[AudioManager] Falha ao decodificar "${chave}":`, e));
     }
 
     // =========================================================================
-    // Pool de Blob URLs â€” criado apÃ³s 1Âª interaÃ§Ã£o com os ArrayBuffers prÃ©-carregados
-    // Permite reproduÃ§Ã£o confiÃ¡vel de qualquer contexto (game loop, setTimeout, etc.)
+    // Pool de Blob URLs â€” criado após 1ª interação com os ArrayBuffers pré-carregados
+    // Permite reprodução confiável de qualquer contexto (game loop, setTimeout, etc.)
     // =========================================================================
     _criarBlobURLs() {
         this._blobURLs = this._blobURLs || {};
         for (const [chave, ab] of Object.entries(this._rawBuffers)) {
-            if (this._blobURLs[chave]) continue; // jÃ¡ criado anteriormente
+            if (this._blobURLs[chave]) continue; // já criado anteriormente
             try {
                 const blob = new Blob([ab.slice(0)], { type: "audio/ogg; codecs=vorbis" });
                 this._blobURLs[chave] = URL.createObjectURL(blob);
@@ -191,10 +191,10 @@ class AudioManager {
     // =========================================================================
 
     // =========================================================================
-    // SFX dinÃ¢mico (efeitos de golpes do PMDO) â€” cache sob medida, fallback silencioso
+    // SFX dinâmico (efeitos de golpes do PMDO) â€” cache sob medida, fallback silencioso
     // =========================================================================
     _decodeSFX(arrayBuffer) {
-        if (!this._ctx) return Promise.reject(new Error("AudioContext indisponÃ­vel"));
+        if (!this._ctx) return Promise.reject(new Error("AudioContext indisponível"));
         return this._ctx.decodeAudioData(arrayBuffer.slice(0));
     }
 
@@ -203,7 +203,7 @@ class AudioManager {
 
         const caminho = "assets/sound/Battle/" + nome + ".ogg";
 
-        // Caminho 1: AudioBuffer jÃ¡ decodificado
+        // Caminho 1: AudioBuffer já decodificado
         if (this._ctx) {
             if (this._buffers[caminho]) {
                 try {
@@ -225,7 +225,7 @@ class AudioManager {
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
                 .then(ab => this._decodeSFX(ab))
                 .then(buf => { this._buffers[caminho] = buf; })
-                .catch(e => { console.warn(`[AudioManager] SFX nÃ£o carregado: ${caminho}`, e); })
+                .catch(e => { console.warn(`[AudioManager] SFX não carregado: ${caminho}`, e); })
                 .finally(() => { delete this._bufLoading[caminho]; });
             this._bufLoading[caminho] = promise;
             return;
@@ -240,13 +240,13 @@ class AudioManager {
     }
 
     /**
-     * Toca um SFX pelo nome do catÃ¡logo.
+     * Toca um SFX pelo nome do catálogo.
      *
-     * Hierarquia de reproduÃ§Ã£o:
+     * Hierarquia de reprodução:
      *   1. AudioContext + AudioBuffer  â†’ ideal, sem bloqueio de autoplay
      *   2. AudioContext sem buffer     â†’ tenta novamente em 150ms (buffer decodificando)
-     *   3. Sem AudioContext            â†’ new Audio() direto (seguro pois estÃ¡ dentro
-     *                                    do handler de evento keydown/click do usuÃ¡rio)
+     *   3. Sem AudioContext            â†’ new Audio() direto (seguro pois está dentro
+     *                                    do handler de evento keydown/click do usuário)
      *
      * @param {string} chave â€” nome do som (ex: "ataque", "hitNeutro")
      */
@@ -259,7 +259,7 @@ class AudioManager {
             return;
         }
 
-        // Caminho 1: WebAudio com AudioBuffer decodificado â€” menor latÃªncia (ideal)
+        // Caminho 1: WebAudio com AudioBuffer decodificado â€” menor latência (ideal)
         if (this._ctx && this._buffers[chave]) {
             if (this._ctx.state === "suspended") this._ctx.resume();
             try {
@@ -272,7 +272,7 @@ class AudioManager {
         }
 
         // Caminho 2: Blob URL pronto â€” funciona de qualquer contexto (game loop, setTimeout)
-        // sem nova requisiÃ§Ã£o de rede (dados jÃ¡ em memÃ³ria do fetch prÃ©-carregado)
+        // sem nova requisição de rede (dados já em memória do fetch pré-carregado)
         const blobURL = this._blobURLs?.[chave];
         if (blobURL) {
             const a = new Audio(blobURL);
@@ -281,7 +281,7 @@ class AudioManager {
             return;
         }
 
-        // Caminho 3: rawBuffer existe mas blobURL ainda nÃ£o criado â€” cria agora e toca
+        // Caminho 3: rawBuffer existe mas blobURL ainda não criado â€” cria agora e toca
         if (this._rawBuffers[chave]) {
             this._criarBlobURLs();
             const url = this._blobURLs?.[chave];
@@ -293,7 +293,7 @@ class AudioManager {
             }
         }
 
-        // Caminho 4: fallback final â€” new Audio() com src original (vÃ¡lido em user events)
+        // Caminho 4: fallback final â€” new Audio() com src original (válido em user events)
         try {
             const a = new Audio(cfg.src);
             a.volume = this._volumeSFX;
@@ -313,11 +313,11 @@ class AudioManager {
     }
 
     // =========================================================================
-    // BGM â€” HTMLAudioElement com loop (mais simples e confiÃ¡vel para faixas longas)
+    // BGM â€” HTMLAudioElement com loop (mais simples e confiável para faixas longas)
     // =========================================================================
 
     /**
-     * Inicia uma BGM em loop. Troca suavemente se jÃ¡ houver uma tocando.
+     * Inicia uma BGM em loop. Troca suavemente se já houver uma tocando.
      * @param {string} chave â€” chave do _catalogoBGM (ex: "dungeon", "bossBattle")
      */
     tocarBGM(chave) {
@@ -342,14 +342,14 @@ class AudioManager {
 
     /**
      * Toca uma BGM pelo NOME DO ARQUIVO (assets/music/<nome>) â€” usada para a
-     * mÃºsica temÃ¡tica de cada andar (mapa Zone â†’ Music do PMDO: data/tema_musicas.json).
-     * MantÃ©m o fade-out da BGM atual antes de iniciar a nova.
+     * música temática de cada andar (mapa Zone â†’ Music do PMDO: data/tema_musicas.json).
+     * Mantém o fade-out da BGM atual antes de iniciar a nova.
      * @param {string} nomeArquivo â€” ex: "Ambush Forest.ogg"
      */
     tocarBGMPorArquivo(nomeArquivo) {
         if (!this._habilitado || !nomeArquivo) return;
         const chave = "_tema:" + nomeArquivo;
-        if (this._bgmChave === chave) return; // jÃ¡ estÃ¡ tocando este tema
+        if (this._bgmChave === chave) return; // já está tocando este tema
 
         this.pararBGM();
 
@@ -357,12 +357,12 @@ class AudioManager {
         const bgm = new Audio(src);
         bgm.loop   = true;
         bgm.volume = this._volumeBGM;
-        bgm.play().catch(e => console.warn(`[AudioManager] BGM do tema "${nomeArquivo}" nÃ£o tocou:`, e));
+        bgm.play().catch(e => console.warn(`[AudioManager] BGM do tema "${nomeArquivo}" não tocou:`, e));
         this._bgmAudio = bgm;
         this._bgmChave = chave;
     }
 
-    /** Para a BGM com fade suave (padrÃ£o: 500ms). */
+    /** Para a BGM com fade suave (padrão: 500ms). */
     pararBGM(fadeMs = 500) {
         if (!this._bgmAudio) return;
         const alvo = this._bgmAudio;
@@ -396,5 +396,5 @@ class AudioManager {
     }
 }
 
-// InstÃ¢ncia global â€” acessÃ­vel de qualquer mÃ³dulo do jogo via window.audio
+// Instância global â€” acessível de qualquer módulo do jogo via window.audio
 window.audio = new AudioManager();
