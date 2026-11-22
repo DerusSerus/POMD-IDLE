@@ -37,6 +37,9 @@ class GerenciadorItensChao {
     seed_training:   { tipo: "mensagem", msg: "sentiu vontade de treinar" },
     seed_vanish:     { tipo: "mensagem", msg: "ficou invisível por um instante" }
   };
+
+  static EFEITOS_GENERICOS = {"berry_apicot":[{"tipo":"stage","stat":"spDef","delta":6}],"berry_babiri":[{"tipo":"element"}],"berry_charti":[{"tipo":"element"}],"berry_chilan":[{"tipo":"element"}],"berry_chople":[{"tipo":"element"}],"berry_coba":[{"tipo":"element"}],"berry_colbur":[{"tipo":"element"}],"berry_enigma":[{"tipo":"status","status":"weakness_drain"}],"berry_ganlon":[{"tipo":"stage","stat":"def","delta":6}],"berry_haban":[{"tipo":"element"}],"berry_jaboca":[{"tipo":"status","status":"area_counter"}],"berry_kasib":[{"tipo":"element"}],"berry_kebia":[{"tipo":"element"}],"berry_leppa":[{"tipo":"pp","valor":100}],"berry_liechi":[{"tipo":"stage","stat":"atk","delta":6}],"berry_lum":[{"tipo":"full_heal"}],"berry_micle":[{"tipo":"stage","stat":"accuracy","delta":6}],"berry_occa":[{"tipo":"element"}],"berry_oran":[{"tipo":"cura","valor":9999}],"berry_passho":[{"tipo":"element"}],"berry_payapa":[{"tipo":"element"}],"berry_petaya":[{"tipo":"stage","stat":"spAtk","delta":6}],"berry_rindo":[{"tipo":"element"}],"berry_roseli":[{"tipo":"element"}],"berry_rowap":[{"tipo":"status","status":"area_counter"}],"berry_salac":[{"tipo":"stage","stat":"speed","delta":3}],"berry_shuca":[{"tipo":"element"}],"berry_sitrus":[{"tipo":"status","status":"regeneration"}],"berry_starf":[{"tipo":"stage","stat":"speed","delta":2},{"tipo":"stage","stat":"atk","delta":2},{"tipo":"stage","stat":"def","delta":2},{"tipo":"stage","stat":"spAtk","delta":2},{"tipo":"stage","stat":"spDef","delta":2}],"berry_tanga":[{"tipo":"element"}],"berry_wacan":[{"tipo":"element"}],"berry_yache":[{"tipo":"element"}],"boost_calcium":[{"tipo":"vitamin"}],"boost_carbos":[{"tipo":"vitamin"}],"boost_hp_up":[{"tipo":"vitamin"}],"boost_iron":[{"tipo":"vitamin"}],"boost_nectar":[{"tipo":"vitamin"}],"boost_protein":[{"tipo":"vitamin"}],"boost_zinc":[{"tipo":"vitamin"}],"food_apple":[{"tipo":"cura","valor":15}],"food_apple_big":[{"tipo":"cura","valor":60}],"food_apple_golden":[{"tipo":"cura","valor":9999}],"food_apple_huge":[{"tipo":"cura","valor":100}],"food_apple_perfect":[{"tipo":"cura","valor":120}],"food_banana":[{"tipo":"cura","valor":20}],"food_banana_big":[{"tipo":"cura","valor":50}],"food_banana_golden":[{"tipo":"cura","valor":9999}],"food_chestnut":[{"tipo":"cura","valor":30}],"food_grimy":[{"tipo":"cura","valor":15},{"tipo":"mensagem","msg":"tinha um gosto horrÝvel"}],"gummi_black":[{"tipo":"gummi"}],"gummi_blue":[{"tipo":"gummi"}],"gummi_brown":[{"tipo":"gummi"}],"gummi_clear":[{"tipo":"gummi"}],"gummi_foul":[{"tipo":"level","delta":1}],"gummi_gold":[{"tipo":"gummi"}],"gummi_grass":[{"tipo":"gummi"}],"gummi_gray":[{"tipo":"gummi"}],"gummi_green":[{"tipo":"gummi"}],"gummi_magenta":[{"tipo":"gummi"}],"gummi_orange":[{"tipo":"gummi"}],"gummi_pink":[{"tipo":"gummi"}],"gummi_purple":[{"tipo":"gummi"}],"gummi_red":[{"tipo":"gummi"}],"gummi_royal":[{"tipo":"gummi"}],"gummi_silver":[{"tipo":"gummi"}],"gummi_sky":[{"tipo":"gummi"}],"gummi_white":[{"tipo":"gummi"}],"gummi_wonder":[{"tipo":"vitamin"},{"tipo":"cura","valor":20}],"gummi_yellow":[{"tipo":"gummi"}],"herb_mental":[{"tipo":"remove_status","status":"taunted"},{"tipo":"remove_status","status":"encore"},{"tipo":"remove_status","status":"torment"},{"tipo":"remove_status","status":"disable"},{"tipo":"status","status":"mental_charged"}],"herb_power":[{"tipo":"status","status":"power_charged"}],"herb_white":[{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"status","status":"stat_charged"}],"medicine_amber_tear":[{"tipo":"status","status":"recruit_boost"}],"medicine_dire_hit":[{"tipo":"status","status":"focus_energy"}],"medicine_elixir":[{"tipo":"pp","valor":10}],"medicine_full_heal":[{"tipo":"full_heal"}],"medicine_full_restore":[{"tipo":"cura","valor":9999},{"tipo":"full_heal"}],"medicine_guard_spec":[{"tipo":"status","status":"mist"}],"medicine_max_elixir":[{"tipo":"pp","valor":100}],"medicine_max_potion":[{"tipo":"cura","valor":9999}],"medicine_potion":[{"tipo":"cura","valor":9999}],"medicine_x_accuracy":[{"tipo":"stage","stat":"accuracy","delta":2}],"medicine_x_attack":[{"tipo":"stage","stat":"atk","delta":2}],"medicine_x_defense":[{"tipo":"stage","stat":"def","delta":2}],"medicine_x_speed":[{"tipo":"stage","stat":"speed","delta":2}],"medicine_x_sp_atk":[{"tipo":"stage","stat":"spAtk","delta":2}],"medicine_x_sp_def":[{"tipo":"stage","stat":"spDef","delta":2}],"elixir":[{"tipo":"pp","valor":10}],"max_elixir":[{"tipo":"pp","valor":100}]};
+
 constructor() {
  this.itens = [];
  this.imgCache = {};
@@ -616,6 +619,19 @@ constructor() {
   if (id.startsWith('tm_')) {
     return this._usarTM(lider, id, nome);
   }
+  if (id.startsWith('box_')) {
+    return this._usarBox(lider, id, nome);
+  }
+  if (id.startsWith('machine_')) {
+    window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de máquina ainda não implementado.`);
+    return false;
+  }
+  if (id.startsWith('apricorn_')) {
+    return this.usarItemArremessado(lider, id);
+  }
+  if (this._ehItemEquipavel(id) || id === 'egg_mystery' || id === 'empty') {
+    return this._usarItemEquipavel(lider, id, nome);
+  }
 
  // Sementes: comer aplica efeito no próprio usuário (PMDO: EdibleState/SeedState).
  if (this._ehSemente(id)) {
@@ -629,8 +645,12 @@ constructor() {
 
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
  if (!efeitos) {
- window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não pode ser usado.`);
- return false;
+  if (this._ehConsumivelGenerico(id) || GerenciadorItensChao.EFEITOS_GENERICOS?.[id]) {
+    const rg = this._usarConsumivelGenerico(id, lider, nome);
+    if (rg) return true;
+  }
+  window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não pode ser usado.`);
+  return false;
  }
  if (efeitos.tipo === "cura") {
  const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : Number(window.heroiHP);
@@ -903,11 +923,27 @@ constructor() {
     return { ok: true, aplicado: true };
   }
 
+  _ehConsumivelGenerico(id) {
+    const k = String(id || '');
+    if (!k) return false;
+    // Categorias com uso simples (comer/usar) - fallback seguro para itens não mapeados.
+    return /^(berry_|food_|herb_|gummi_|boost_|medicine_|elixir)/.test(k);
+  }
+
+  _ehItemEquipavel(id) {
+    const k = String(id || '');
+    return /^(held_|xcl_|evo_|machine_|key_|loot_|lost_)/.test(k);
+  }
+
   podeComerInventario(id) {
     const k = String(id || '');
     if (!k) return false;
     if (this._ehSemente(k)) return true;
-    return !!(GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[k]);
+    if (GerenciadorItensChao.EFEITOS_CONSUMIVEIS && GerenciadorItensChao.EFEITOS_CONSUMIVEIS[k]) return true;
+    // PMDO: berries/food/herb/gummi/boost/alguns medicines são comestíveis/bebíveis.
+    if (/^(berry_|food_|herb_|gummi_|boost_)/.test(k)) return true;
+    if (k.startsWith('medicine_') && ['medicine_amber_tear'].includes(k)) return true;
+    return false;
   }
 
   podeLancarInventario(id) {
@@ -916,6 +952,7 @@ constructor() {
     // Ammo e sementes podem ser lançadas (PMDO: ammo throw; seeds Eat/Throw).
     if (k.startsWith('ammo_')) return true;
     if (this._ehSemente(k)) return true;
+    if (k.startsWith('apricorn_')) return true;
     return false;
   }
 
@@ -926,7 +963,15 @@ constructor() {
     if (this.podeLancarInventario(k)) return true;
     if (k.startsWith('orb_')) return true;
     if (k.startsWith('wand_')) return true;
-    return k === 'orb_rebound';
+    if (k.startsWith('tm_')) return true;
+    if (k.startsWith('medicine_')) return true;
+    if (k.startsWith('box_')) return true;
+    if (k.startsWith('apricorn_')) return true;
+    if (k.startsWith('machine_')) return true;
+    if (k === 'orb_rebound') return true;
+    // Itens equipáveis/quest: permitem "Usar" para mensagem/equipar seguro
+    if (this._ehItemEquipavel(k) || k === 'egg_mystery' || k === 'empty') return true;
+    return false;
   }
 
   largarItemDoInventario(id) {
@@ -1472,6 +1517,133 @@ constructor() {
   }
 
 
+  _usarConsumivelGenerico(id, lider, nome) {
+    const k = String(id||'');
+    const fx = (GerenciadorItensChao.EFEITOS_GENERICOS||{})[k];
+    if (!fx || !Array.isArray(fx) || fx.length===0) {
+      if (/^(gummi_)/.test(k)) { window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de IQ ainda não implementado.`); return false; }
+      if (/^(berry_|food_|herb_|boost_|medicine_|elixir)/.test(k)) {
+        window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b>.`); this.removerDoInventario(k,1); return true;
+      }
+      return false;
+    }
+    let consumiu = true;
+    let teveEfeito = false;
+    for (const e of fx) {
+      const tipo = e.tipo;
+      if (tipo === 'cura') {
+        const max = (typeof lider.obterVidaMaxima === 'function') ? lider.obterVidaMaxima() : (lider.vidaMaximaBase||45);
+        const atual = Number.isFinite(window.heroiHP) ? window.heroiHP : (lider.hpAtual||max);
+        if (atual >= max) { if (fx.length===1) consumiu = false; continue; }
+        const val = (e.valor >= 9999) ? max : Math.max(1, Number(e.valor||20));
+        window.heroiHP = Math.min(max, atual + val);
+        if (typeof lider._atualizarBadgeVida === 'function') lider._atualizarBadgeVida();
+        window.hud?.atualizarHPDisplay?.();
+        teveEfeito = true;
+      } else if (tipo === 'pp') {
+        const val = Math.max(1, Number(e.valor||10));
+        let okpp=false;
+        if (Array.isArray(lider.moveSlots)) {
+          for (const s of lider.moveSlots) { if (!s) continue; const m=Number(s.maxPP||0), c=Number(s.pp??m); if (c<m) { s.pp=Math.min(m,c+val); okpp=true; } }
+        }
+        if (lider.skillCharges && typeof lider.skillCharges==='object') {
+          for (const sk in lider.skillCharges) { const c=Number(lider.skillCharges[sk]||0); const m=Number((lider.skillMaxCharges||{})[sk]||c+val); if (c<m) { lider.skillCharges[sk]=Math.min(m,c+val); okpp=true; } }
+        }
+        if (okpp) teveEfeito=true; else if (fx.length===1) consumiu=false;
+      } else if (tipo === 'full_heal') {
+        if (lider.statusAtual) {
+          if (window.statusEngine?.removerStatus) window.statusEngine.removerStatus(lider, lider.statusAtual, {silencioso:false});
+          else { lider.statusAtual=null; lider.statusCount=0; }
+          if (typeof lider._atualizarBadgeStatus==='function') lider._atualizarBadgeStatus();
+          teveEfeito=true;
+        } else if (fx.length===1) consumiu=false;
+      } else if (tipo === 'status') {
+        const st = String(e.status||'');
+        if (st && window.statusEngine?.aplicarStatus) { window.statusEngine.aplicarStatus(lider, st, {silencioso:false}); teveEfeito=true; }
+        else if (st) { lider.statusAtual=st; teveEfeito=true; }
+      } else if (tipo === 'stage') {
+        if (window.statStageEngine?.aplicarEstagio) { window.statStageEngine.aplicarEstagio(lider, e.stat, e.delta, {silencioso:false}); teveEfeito=true; }
+      } else if (tipo === 'reset_neg_stats') {
+        if (window.statStageEngine?.resetar) { window.statStageEngine.resetar(lider); teveEfeito=true; }
+        else if (lider.stages) { for (const k2 in lider.stages) if (lider.stages[k2]<0) lider.stages[k2]=0; teveEfeito=true; }
+      } else if (tipo === 'remove_status') {
+        const st=String(e.status||''); if (st && window.statusEngine?.removerStatus) { window.statusEngine.removerStatus(lider, st, {silencioso:false}); teveEfeito=true; }
+      } else if (tipo === 'vitamin') {
+        const map={boost_protein:'atk',boost_iron:'def',boost_calcium:'spAtk',boost_zinc:'spDef',boost_carbos:'speed',boost_hp_up:'hp',boost_nectar:'spAtk'};
+        const st=map[k];
+        if (st==='hp') { if(typeof lider.vidaMaximaBase==='number') lider.vidaMaximaBase+=5; window.heroiHP=Math.min((lider.obterVidaMaxima?lider.obterVidaMaxima():9999), (Number(window.heroiHP)||0)+5); window.hud?.atualizarHPDisplay?.(); teveEfeito=true; }
+        else if (st && window.statStageEngine?.aplicarEstagio) { window.statStageEngine.aplicarEstagio(lider, st, 2, {silencioso:false}); teveEfeito=true; }
+        else { window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> sentiu-se mais forte com <b>${nome}</b>.`); teveEfeito=true; }
+      } else if (tipo === 'gummi') {
+        if (typeof lider.ganharExperiencia==='function') { lider.ganharExperiencia(25); teveEfeito=true; }
+        window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> comeu <b>${nome}</b>. (IQ/Gummi completo ainda não implementado)`);
+      } else if (tipo === 'level') {
+        const delta=Number(e.delta||1);
+        if (delta>0 && typeof lider.ganharExperiencia==='function' && typeof lider.obterExpParaProximoNivel==='function') {
+          const falta=Math.max(1,(lider.obterExpParaProximoNivel()||1)-(lider.experiencia||0)); lider.ganharExperiencia(falta); teveEfeito=true;
+        } else if (delta<0 && Number.isFinite(lider.nivel) && lider.nivel>1) { lider.nivel=Math.max(1,lider.nivel-1); teveEfeito=true; }
+      } else if (tipo === 'element') {
+        window.hud?.enviarMensagemLog(` <b>${nome}</b>: mudança de tipo ainda não implementada.`); teveEfeito=true;
+      } else if (tipo === 'mensagem') {
+        window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ${e.msg||'usou o item'}.`); teveEfeito=true;
+      }
+    }
+    if (!teveEfeito && !consumiu) {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> não teria efeito agora.`);
+      return false;
+    }
+    if (teveEfeito) {
+      this.removerDoInventario(k,1);
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b>.`);
+      return true;
+    }
+    return false;
+  }
+
+  _usarBox(lider, id, nome) {
+    if (!lider) return false;
+    const pool = [];
+    const db = window.ITENS_PMDO || {};
+    for (const k in db) {
+      if (!k) continue;
+      if (/^(berry_|seed_|medicine_|food_|herb_|gummi_|boost_|orb_|wand_|ammo_)/.test(k)) pool.push(k);
+    }
+    const fallback = ['berry_oran','berry_sitrus','seed_reviver','seed_blast','food_apple','orb_escape','ammo_stick'];
+    const src = pool.length ? pool : fallback;
+    const qtd = 1 + (Math.random() < 0.25 ? 1 : 0);
+    const ganhos = [];
+    for (let n=0; n<qtd; n++) {
+      const pick = src[Math.floor(Math.random()*src.length)];
+      if (pick) { this.adicionarAoInventario(pick, 1); ganhos.push(this._nomeItemUso(pick)); }
+    }
+    this.removerDoInventario(id, 1);
+    const lista = ganhos.length ? ganhos.join(', ') : 'nada';
+    window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> abriu <b>${nome}</b> e encontrou: <b>${lista}</b>!`);
+    return true;
+  }
+
+  _usarItemEquipavel(lider, id, nome) {
+    if (!lider) return false;
+    const k = String(id||'');
+    if (k === 'egg_mystery' || k === 'empty') {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> não pode ser usado agora.`);
+      return false;
+    }
+    if (!Object.prototype.hasOwnProperty.call(lider, 'equipadoItem')) lider.equipadoItem = null;
+    const antigo = lider.equipadoItem ? String(lider.equipadoItem) : null;
+    if (antigo === k) {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b> já está equipado.`);
+      return false;
+    }
+    if (!this.removerDoInventario(k, 1)) return false;
+    lider.equipadoItem = k;
+    if (antigo) this.adicionarAoInventario(antigo, 1);
+    const nomeAntigo = antigo ? this._nomeItemUso(antigo) : null;
+    if (nomeAntigo) window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> equipou <b>${nome}</b> e guardou <b>${nomeAntigo}</b>.`);
+    else window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> equipou <b>${nome}</b>.`);
+    return true;
+  }
+
   usarItemArremessado(usuario, idItem, opcoes = {}) {
     if (!usuario) return false;
     const id = String(idItem || opcoes.id || "ammo_stick");
@@ -1519,6 +1691,8 @@ constructor() {
           // PMDO: seed arremessada aplica efeito no alvo.
           window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
           try { this._aplicarEfeitoSemente(id, alvo, {}); } catch (_) {}
+        } else if (String(id).startsWith('apricorn_')) {
+          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>, mas o recrutamento ainda não está implementado.`);
         } else {
           const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
           if (typeof alvo.receberDano === "function") {

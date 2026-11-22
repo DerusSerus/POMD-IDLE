@@ -17,6 +17,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+
+### Adicionado (2026-11-22) - Itens faltantes: consumíveis genéricos, caixas, TMs, equipáveis, apricorns, elixires
+- `src/world/itensChao.js`: cobertura pragmática para itens que antes retornavam "ainda não pode ser usado".
+- Consumíveis genéricos (`berry_`, `food_`, `herb_`, `gummi_`, `boost_`, `medicine_`, `elixir`): `EFEITOS_GENERICOS` gerado dos dados PMDO (cura, PP, full heal, status, stages, vitamina, gummi/EXP aproximado, level). Fallback seguro consome com mensagem quando sem efeito mapeado.
+- `box_*`: abre e dá 1-2 itens aleatórios (pool pragmático). `tm_*`: usa `_usarTM` existente. `apricorn_*`: arremessável com mensagem segura (recrutamento não implementado). `machine_*`: mensagem segura. `held_`/`xcl_`/`evo_`/`key_`/`loot_`/`lost_`/`egg_mystery`/`empty`: equipar/usar seguro (aproximação).
+- `elixir`/`max_elixir` adicionados aos efeitos genéricos de PP.
+- Validação: `node --check src/world/itensChao.js`; smoke headless (box, held equip, apricorn, berry genérica) OK.
 ### Corrigido (2026-11-22) - IA parada por verificação de armadilha
 - src/entities/pokemonai.js: corrigido podePisarTileIA() que chamava 	ileBloqueadoPorArmadilhaRevelada() inexistente; o 	ry/catch fazia todos os tiles serem tratados como não pisáveis, impedindo ExplorePlan/vadiagem e fazendo inimigos caírem em WAIT. Adicionado método 	ileBloqueadoPorArmadilhaRevelada() para bloquear apenas armadilhas reveladas/visíveis/expostas.
 - jogo.html: cache-bust de pokemonai.js atualizado para carregar a correção.
