@@ -2301,6 +2301,28 @@
               if (moveId == null) return { ok:false, noop:true, motivo:'sem_last_move' };
               return _tentarInvocarMove(ctx, moveId);
             });
+
+            d.registrarHandler('PMDC.Dungeon.UseFoeItemEvent', function (ctx, ev) {
+              const user = ctx && ctx.atacante; const alvo = alvoPrincipal(ctx, ev);
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const affectTarget = !!pick(ev,['AffectTarget'], true);
+              const holder = affectTarget ? alvo : user;
+              const actor = affectTarget ? user : alvo;
+              const itemId = holder && holder.equipadoItem ? String(holder.equipadoItem) : null;
+              if (!itemId) return { ok:false, noop:true, motivo:'sem_item' };
+              const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
+              if (mgr && typeof mgr.usarItemEquipado === 'function') {
+                const prev = actor.equipadoItem;
+                actor.equipadoItem = itemId;
+                let ok = false;
+                try { ok = !!mgr.usarItemEquipado(actor, itemId); } catch (_) { ok = false; }
+                // se falhou, restaura; se consumiu, o manager pode ter limpado - respeita estado atual
+                if (!ok) actor.equipadoItem = prev;
+                else if (affectTarget && holder === alvo && alvo.equipadoItem === itemId) alvo.equipadoItem = null;
+                return { ok, item:itemId, aproximacao:true };
+              }
+              return { ok:false, noop:true, motivo:'sem_manager' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2311,7 +2333,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
+              'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
