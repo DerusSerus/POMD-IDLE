@@ -932,7 +932,7 @@ constructor() {
 
   _ehItemEquipavel(id) {
     const k = String(id || '');
-    return /^(held_|xcl_|evo_|machine_|key_|loot_|lost_)/.test(k);
+    return /^(held_|xcl_|evo_|machine_|key_|loot_|lost_)/.test(k) || k === 'key';
   }
 
   podeComerInventario(id) {
@@ -1097,6 +1097,19 @@ constructor() {
  const item = itens[cursor];
  if (!item) return false;
  return this.usarItemDoInventario(item.id);
+ }
+
+ spawnEspecificoAoLadoDoLider(id) {
+ const db = (typeof window !== 'undefined' && window.ITENS_PMDO) ? window.ITENS_PMDO[id] : null;
+ if (!db) return null;
+ const tile = this._acharTileAoLadoDoLider();
+ if (!tile) return null;
+ const sprite = db.sprite || "";
+ if (!sprite) return null;
+ const item = { id, sprite, x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y };
+ this.itens.push(item);
+ const nome = (db.nomePt && db.nomePt.trim()) || db.nomeEn || id;
+ return { item, nome };
  }
 
  spawnAleatorioAoLadoDoLider() {
