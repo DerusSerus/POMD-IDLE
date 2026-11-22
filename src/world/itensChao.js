@@ -51,16 +51,91 @@ constructor() {
  // berry_lum: cura QUALQUER status; medicine_full_heal: cura HP total + qualquer status.
  // O conjunto dÃ¡ ao jogador controlo sobre estes efeitos do mapa.
  this.dropTable = [
- { id: "berry_oran", nome: "Fruta Laran", peso: 25, cura: 30 },
- { id: "food_apple", nome: "MaÃ§Ã£", peso: 20, cura: 15 },
- { id: "medicine_potion", nome: "PoÃ§Ã£o", peso: 16, cura: 0, curaCompleta: true },
- { id: "berry_sitrus", nome: "Fruta CÃ­trica",peso: 15, cura: 60 },
- { id: "berry_leppa", nome: "Fruta Leppa", peso: 12, pp: true },
- { id: "berry_pecha", nome: "Fruta Pecha", peso: 12, status: "poison" },
- { id: "berry_lum", nome: "Fruta Lum", peso: 10, status: "all" },
- { id: "medicine_full_heal", nome: "Cura Total", peso: 2, status: "all", curaCompleta: true },
- { id: "food_apple_golden",nome: "MaÃ§Ã£ Dourada", peso: 2, curaCompleta: true }
+ { id: "berry_oran", nome: "Fruta Laran", peso: 25 },
+ { id: "food_apple", nome: "Maca", peso: 20 },
+ { id: "medicine_potion", nome: "Pocao", peso: 16 },
+ { id: "berry_sitrus", nome: "Fruta Citrica", peso: 15 },
+ { id: "berry_leppa", nome: "Fruta Leppa", peso: 12 },
+ { id: "berry_pecha", nome: "Fruta Pecha", peso: 12 },
+ { id: "berry_lum", nome: "Fruta Lum", peso: 10 },
+ { id: "medicine_full_heal", nome: "Cura Total", peso: 2 },
+ { id: "food_apple_golden", nome: "Maca Dourada", peso: 2 }
  ];
+ }
+
+ _randInt(min, max) {
+  const a = Math.floor(Number(min) || 0); const b = Math.floor(Number(max) || 0);
+  const lo = Math.min(a,b), hi = Math.max(a,b);
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+ }
+ _pesoRange(nodes, piso) {
+  for (const n of (Array.isArray(nodes)?nodes:[])) {
+    const r = n && n.range ? n.range : (n && n.Range ? n.Range : n);
+    const min = Number(r?.min ?? r?.Min ?? 0), max = Number(r?.max ?? r?.Max ?? 9999);
+    if (piso >= min && piso <= max) return Math.max(0, Number(n?.rate ?? n?.Item ?? n?.value ?? 0) || 0);
+  }
+  return 0;
+ }
+ _sortearPonderado(lista, getPeso) {
+  const arr = Array.isArray(lista)?lista:[]; let total=0;
+  const pesos = arr.map(it => { const p=Math.max(0, Number(getPeso(it))||0); total+=p; return p; });
+  if (total<=0) return null;
+  let r=Math.random()*total;
+  for (let i=0;i<arr.length;i++){ r-=pesos[i]; if(r<=0) return arr[i]; }
+  return arr[arr.length-1]||null;
+ }
+ _obterSpawnCanonico(andarAtual) {
+  try {
+    const andar=Math.max(1, Number(andarAtual)||1), piso=andar-1;
+    const zl=window.zoneLoader; if(!zl) return null;
+    const zona = typeof zl.zonaDoAndar==='function' ? zl.zonaDoAndar(andar) : null;
+    const sp = typeof zl.itemSpawnsDoAndar==='function' ? zl.itemSpawnsDoAndar(zona, andar) : null;
+    if(!sp || !sp.itemStep || !sp.itemStep.cats) return null;
+    return { zona, piso, sp };
+  } catch(_) { return null; }
+ }
+ _itemValidoParaSpawn(id) {
+  if(!id || id==='empty' || id==='money') return false;
+  const it = (window.ITENS_PMDO||{})[id];
+  return !!(it && it.sprite && String(it.sprite).trim()!=='');
+ }
+ _sortearItemCanonico(cats, piso) {
+  const entradas = Object.entries(cats||{}).map(([cat,data]) => ({cat,data,pesoCat:this._pesoRange(data?.rates,piso)}))
+    .filter(e => e.pesoCat>0 && Array.isArray(e.data?.items) && e.data.items.length);
+  const catEscolhida = this._sortearPonderado(entradas, e=>e.pesoCat);
+  if(!catEscolhida) return null;
+  const itensValidos = catEscolhida.data.items.filter(it => {
+    const min=Number(it?.min ?? 0), max=Number(it?.max ?? 9999);
+    return piso>=min && piso<=max && this._itemValidoParaSpawn(it.id);
+  });
+  const escolhido = this._sortearPonderado(itensValidos, it=>it.rate);
+  if(!escolhido) return null;
+  return { id:String(escolhido.id), amount:Math.max(0, Number(escolhido.amount)||0), cat:catEscolhida.cat };
+ }
+ _calcularQtdItensCanonica(piso, cats) {
+  const nCats = Object.keys(cats||{}).length;
+  const base = 4 + Math.floor(piso / 3);
+  const bonus = Math.min(3, Math.floor(nCats / 4));
+  return Math.max(3, Math.min(10, base + bonus));
+ }
+ _spawnMoneyCanonico(moneyStep, piso) {
+  if(!moneyStep) return [];
+  const start=this._randInt(moneyStep.startMin,moneyStep.startMax);
+  const add=this._randInt(moneyStep.addMin,moneyStep.addMax);
+  let total=Math.max(0, start + add*piso);
+  const divMin=Math.max(1, Number(moneyStep.divMin)||2);
+  const divMax=Math.max(divMin, Number(moneyStep.divMax)||5);
+  const piles=this._randInt(divMin, divMax);
+  const out=[]; let restante=total;
+  for(let i=0;i<piles;i++){
+    const left=piles-i; const avg=Math.max(1, Math.floor(restante/left));
+    const variacao=Math.max(1, Math.floor(avg*0.35));
+    let amt = (i===piles-1) ? restante : this._randInt(Math.max(1,avg-variacao), avg+variacao);
+    amt = Math.max(1, Math.min(restante, amt)); restante -= amt;
+    out.push({ id:'money', isMoney:true, amount:amt, sprite:'Money_Yellow', nome:'Poke' });
+    if(restante<=0) break;
+  }
+  return out;
  }
 
  _garantirPool() {
@@ -91,48 +166,64 @@ constructor() {
  window.listaItens = this.itens;
  }
 
- // Sorteia uma entrada da drop table ponderada (apenas entradas Released com sprite no dataset)
+ // Sorteia uma entrada da drop table ponderada (fallback local)
  _sortearDrop() {
  const db = window.ITENS_PMDO || {};
- const pool = this.dropTable.filter(e => {
- const it = db[e.id];
- return !!(it && it.sprite && String(it.sprite).trim() !== "");
- });
- let total = 0;
- for (const e of pool) total += e.peso;
- if (total <= 0) return null;
- let r = Math.random() * total;
- for (const e of pool) {
- r -= e.peso;
- if (r <= 0) return e;
- }
- return pool[pool.length - 1];
+ const pool = this.dropTable.filter(e => { const it = db[e.id]; return !!(it && it.sprite && String(it.sprite).trim() !== ''); });
+ return this._sortearPonderado(pool, e => e.peso);
  }
 
- // Popula o andar com itens no chÃ£o (item 4): 4 a 7 itens, escalando com a profundidade.
- // Limpa os itens do andar anterior (coordenadas absolutas nÃ£o valem troca de mapa).
+ // Popula o andar com itens no ch?o.
+ // Can?nico (PMDO): ItemSpawnZoneStep define categorias/rates por piso; MoneySpawnZoneStep define dinheiro.
+ // Aproxima??o: usa data/item_spawns.json gerado do PMDO; se ausente, usa dropTable local.
  spawnDoAndar(andarAtual = window.andarAtual || 1) {
  this.limpar();
- const qtd = 4 + Math.min(3, Math.floor((Math.max(1, Number(andarAtual) || 1) - 1) / 2));
+ const andar = Math.max(1, Number(andarAtual) || 1);
+ const canon = this._obterSpawnCanonico(andar);
  let colocados = 0, tentativas = 0;
- while (colocados < qtd && tentativas < 200) {
- tentativas++;
- const tile = this._acharTileAleatorioDoChao();
- if (!tile) break;
- const entrada = this._sortearDrop();
- if (!entrada) break;
- const db = window.ITENS_PMDO[entrada.id];
- const item = {
- id: entrada.id,
- sprite: (db && db.sprite) || "",
- x: tile.x, y: tile.y,
- gridX: tile.x, gridY: tile.y // minimap lÃª gridX/gridY
+
+ const colocar = (itemBase) => {
+  for (let t = 0; t < 120; t++) {
+    const tile = this._acharTileAleatorioDoChao();
+    if (!tile) return false;
+    const item = Object.assign({ x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y }, itemBase);
+    this.itens.push(item);
+    colocados++;
+    return true;
+  }
+  return false;
  };
- this.itens.push(item);
- colocados++;
+
+ if (canon && canon.sp && canon.sp.itemStep) {
+  const piso = canon.piso;
+  const cats = canon.sp.itemStep.cats || {};
+  const qtd = this._calcularQtdItensCanonica(piso, cats);
+  while (colocados < qtd && tentativas < 400) {
+    tentativas++;
+    const entrada = this._sortearItemCanonico(cats, piso);
+    if (!entrada) break;
+    const db = window.ITENS_PMDO[entrada.id] || {};
+    colocar({ id: entrada.id, sprite: db.sprite || '', amount: entrada.amount || 0, catSpawn: entrada.cat });
+  }
+  // Dinheiro (PMDO MoneySpawnZoneStep + TerminalSpawnStep MoneyDivSpawner) - aproxima??o em pilhas no ch?o.
+  const piles = this._spawnMoneyCanonico(canon.sp.moneyStep, piso);
+  for (const p of piles) {
+    if (tentativas++ > 500) break;
+    colocar(p);
+  }
+ } else {
+  const qtd = 4 + Math.min(3, Math.floor((andar - 1) / 2));
+  while (colocados < qtd && tentativas < 200) {
+    tentativas++;
+    const entrada = this._sortearDrop();
+    if (!entrada) break;
+    const db = window.ITENS_PMDO[entrada.id] || {};
+    colocar({ id: entrada.id, sprite: db.sprite || '', amount: 0 });
+  }
  }
+
  if (window.hud && colocados > 0) {
- window.hud.enviarMensagemLog(` <b>${colocados} ${colocados === 1 ? "item" : "itens"}</b> no chÃ£o deste andar!`);
+  window.hud.enviarMensagemLog(` <b>${colocados} ${colocados === 1 ? 'item' : 'itens'}</b> no ch?o deste andar!`);
  }
  return colocados;
  }
@@ -234,53 +325,53 @@ constructor() {
     return true;
   }
 
- // Coleta item no tile (x,y), se houver â€” chamado ao lÃ­der aterrissar no SQM
+ // Coleta item no tile (x,y), se houver. Chamado ao l?der aterrissar no SQM.
  tentarColetarNo(x, y, opts = {}) {
  const idx = this.itens.findIndex(it => it.x === x && it.y === y);
  if (idx === -1) return false;
  const item = this.itens[idx];
  const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
- const nome = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id;
+ const nome = (item.isMoney || item.id === 'money') ? (Math.max(1, Number(item.amount)||0) + ' Poke') : (db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id);
  const shop = window.shopSystem;
  const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
+
+ if (item.isMoney || item.id === 'money') {
+   const amt = Math.max(1, Number(item.amount) || 0);
+   window.ouro = Math.max(0, Math.floor(Number(window.ouro) || 0) + amt);
+   const el = document.getElementById('txt-ouro'); if (el) el.innerText = String(window.ouro);
+   this.itens.splice(idx, 1);
+   window.hud?.enviarMensagemLog?.(` Pegou <b style="color:#ffd700">${amt}</b> Poke!`);
+   return true;
+ }
+
  if (emLoja && !shop.thief) {
    const preco = Math.max(0, Number(item.price || item.shopPrice) || 0);
    if (preco > 0 && (Math.max(0, Number(window.ouro) || 0) < preco)) {
-     if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
-       window.hud.enviarMensagemLog(` Voc? precisa de <b style="color:#ffd700">${preco}</b> ouro para comprar <b>${nome}</b>.`);
-     }
-     if (!opts.naoAbrirMenu && window.menuGround && typeof window.menuGround.abrir === "function") {
-       window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: preco });
-     }
+     window.hud?.enviarMensagemLog?.(` Voc? precisa de <b style="color:#ffd700">${preco}</b> ouro para comprar <b>${nome}</b>.`);
+     if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: preco });
      return false;
    }
  }
  const adicionado = this.adicionarAoInventario(item.id, 1);
  if (!adicionado) {
- if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
- window.hud.enviarMensagemLog(` A bolsa est? cheia! N?o foi poss?vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
- }
- if (!opts.naoAbrirMenu && window.menuGround && typeof window.menuGround.abrir === "function") {
- window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
- }
+ window.hud?.enviarMensagemLog?.(` A bolsa est? cheia! N?o foi poss?vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
+ if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
  return false;
  }
  if (emLoja && !shop.thief) {
    const res = shop.cobrarItemColetado(item, x, y);
    if (!res.ok) {
      const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
-     const idxInv = inv.findIndex(s => String(s) === String(item.id));
-     if (idxInv >= 0) inv.splice(idxInv, 1);
-     if (window.hud) window.hud.enviarMensagemLog(` N?o foi poss?vel comprar <b>${nome}</b>.`);
+     const idxInv = inv.findIndex(s => s && String(s.id || s) === String(item.id));
+     if (idxInv >= 0) { const s0=inv[idxInv]; if(s0 && (s0.qtd||1)>1) s0.qtd=(s0.qtd||1)-1; else inv.splice(idxInv,1); }
+     window.hud?.enviarMensagemLog?.(` N?o foi poss?vel comprar <b>${nome}</b>.`);
      return false;
    }
  }
  this.itens.splice(idx, 1);
  if (emLoja) try { shop.limparRegistroItem(x, y); } catch (_) {}
- if (window.hud && typeof window.hud.enviarMensagemLog === "function") {
-   if (!(emLoja && !shop.thief && Number(item.price || item.shopPrice) > 0)) {
-     window.hud.enviarMensagemLog(` Coletou <b>${nome}</b>.`);
-   }
+ if (!(emLoja && !shop.thief && Number(item.price || item.shopPrice) > 0)) {
+   window.hud?.enviarMensagemLog?.(` Coletou <b>${nome}</b>.`);
  }
  return true;
  }
@@ -955,7 +1046,6 @@ constructor() {
  const img = this._obterImg(item.sprite);
  const dx = item.x * tb + Math.floor((tb - 16) / 2);
  const dy = item.y * tb + Math.floor((tb - 16) / 2);
- // Sombra suave sob o item para legibilidade
  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
  ctx.beginPath();
  ctx.ellipse(dx + 8, dy + 14, 7, 3, 0, 0, Math.PI * 2);
@@ -963,8 +1053,17 @@ constructor() {
  if (img && img.complete && img.naturalWidth > 0) {
  ctx.drawImage(img, dx, dy, 16, 16);
  } else {
- ctx.fillStyle = "rgba(255,255,255,0.25)";
+ ctx.fillStyle = item.isMoney ? "rgba(255,215,0,0.55)" : "rgba(255,255,255,0.25)";
  ctx.fillRect(dx, dy, 16, 16);
+ }
+ if (item.isMoney && item.amount) {
+   ctx.fillStyle = "rgba(0,0,0,0.55)";
+   ctx.fillRect(dx-1, dy-6, 18, 8);
+   ctx.fillStyle = "#ffd700";
+   ctx.font = "7px monospace";
+   ctx.textAlign = "center";
+   ctx.fillText(String(item.amount), dx+8, dy+1);
+   ctx.textAlign = "left";
  }
  }
  ctx.restore();

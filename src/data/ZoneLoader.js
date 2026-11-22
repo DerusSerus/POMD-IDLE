@@ -37,9 +37,27 @@ class ZoneLoader {
             this.dados = await resposta.json();
         } catch (e) {
             this.erro = e;
-            console.error('[ZoneLoader] Não consegui ler data/zone_spawns.json:', e);
+            console.error('[ZoneLoader] N?o consegui ler data/zone_spawns.json:', e);
         }
+        // Carrega spawns de itens/dinheiro (PMDO ItemSpawnZoneStep/MoneySpawnZoneStep) em paralelo best-effort.
+        try { await this._lerItemSpawns(); } catch (_) {}
         return this.dados;
+    }
+
+    async _lerItemSpawns() {
+        if (this.itemSpawns) return this.itemSpawns;
+        if (!this.carregandoItemSpawns) {
+            this.carregandoItemSpawns = fetch('data/item_spawns.json')
+                .then(r => (r.ok ? r.json() : null))
+                .catch(() => null)
+                .then(j => {
+                    const mapa = {};
+                    for (const z of (j && j.zonas) || []) mapa[z.id] = z;
+                    this.itemSpawns = { bruto: j || null, porZona: mapa };
+                    return this.itemSpawns;
+                });
+        }
+        return this.carregandoItemSpawns;
     }
 
     _estaAtiva(entrada) {
@@ -276,6 +294,18 @@ class ZoneLoader {
         if (!escolhido || typeof escolhido !== 'object') return null;
         // Retorna copia rasa para o TrapEngine normalizar/consumir como molde.
         return { ...escolhido };
+    }
+
+    // Spawns de itens/dinheiro do andar (can?nico PMDO: ItemSpawnZoneStep + MoneySpawnZoneStep).
+    // Retorna null se dados ainda n?o carregados/ausentes para a zona.
+    itemSpawnsDoAndar(zona, andar) {
+        if (!zona || !this.itemSpawns || !this.itemSpawns.porZona) return null;
+        const z = this.itemSpawns.porZona[zona.id];
+        if (!z) return null;
+        const piso = Math.max(0, (Number(andar) || 1) - 1);
+        const itemStep = Array.isArray(z.itemSteps) && z.itemSteps.length ? z.itemSteps[0] : null;
+        const moneyStep = Array.isArray(z.moneySteps) && z.moneySteps.length ? z.moneySteps[0] : null;
+        return { zonaId: z.id, piso, itemStep, moneyStep };
     }
 }
 

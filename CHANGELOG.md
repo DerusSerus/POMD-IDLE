@@ -227,6 +227,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `jogo.html`: cache-bust atualizado para `turnos.js`, `entidades.js` e `pokemonai.js`.
 - Limitações/aproximações: `shopkeeper` sem economia/loja real; `mission_target`/`loot_guard` sem missão/resgate completo; `CultDancePlan` depende de item-âncora; `WaitUntilMapStatusPlan` depende de suporte de `mapStatus`/flag (`thief` não implementado); `PreBuffPlan`/`LeadSkillPlan` são aproximações conservadoras (sem classe C# local no third_party); mobilidade restrita secundária de `mission_target/super_flee_stairs` não modelada totalmente.
 
+### Ajustado (2026-11-22) - Drop de itens no ch?o mais robusto (PMDO, aproxima??o)
+- `scripts/gerar_item_spawns.cjs` + `data/item_spawns.json`: extra??o can?nica de `ItemSpawnZoneStep`/`MoneySpawnZoneStep`/`TerminalSpawnStep(MoneyDivSpawner)` dos `Data/Zone` do PMDO (48 zonas), com categorias/rates/faixas por piso e par?metros de dinheiro.
+- `src/data/ZoneLoader.js`: carrega `data/item_spawns.json` em best-effort e exp?e `itemSpawnsDoAndar(zona, andar)`.
+- `src/world/itensChao.js`: `spawnDoAndar` usa spawn can?nico por zona/piso quando dispon?vel; fallback local mant?m compatibilidade. Itens sorteados por categoria/rate/faixa de piso; dinheiro spawna como pilhas `Money_Yellow` no ch?o e ? coletado ao pisar (+Poke, atualiza HUD). Render mostra valor das pilhas.
+- `jogo.html`: cache-bust `ZoneLoader.js` e `itensChao.js`.
+- Valida??o: `node --check` OK; `node tools/test_itens_headless.cjs` OK (fallback compat?vel). **Aproxima??o:** DueSpawnStep/RandomSpawnStep/TerminalSpawnStep de coloca??o por sala/conectividade n?o reproduzidos 1:1; quantidade alvo e pilhas de dinheiro s?o heur?sticas jog?veis; ModStates de dinheiro ignorados.
+
 ### Ajustado (2026-11-22) - Loja (B1F, tapete can?nico e NPC teste SpriteCollab)
 - `src/world/shopSystem.js`: loja pode aparecer no andar 1 (`andar >= 1`, chance 22%) para facilitar testes; lojista usa fallback priorizando `Ditto` do SpriteCollab (`SpriteCollab/sprite/0132`) quando Kecleon n?o tem asset local, mantendo flags `_shopkeeper/team/taticaId` (teste visual; can?nico final deve usar Kecleon real).
 - `src/world/dungeon.js`: overlay da loja agora desenha `assets/object/Tile_Shop.png` (tapete `area_shop`, refer?ncia PMDO `Data/Tile/area_shop.json`/`ShopStep.cs`) com fallback visual.
