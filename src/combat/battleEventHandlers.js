@@ -2533,6 +2533,17 @@
               user.equipadoItem = null;
               return { ok:true, item, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.SkyDropStatusBattleEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const statusId = pick(ev,['StatusID','Status'], null);
+              const alt = pick(ev,['AltStatusID','AltStatus'], null);
+              let ok = false;
+              if (statusId) ok = aplicarStatusEm(alvo, statusId, ev) || ok;
+              if (ok && alt) ok = aplicarStatusEm(alvo, alt, ev) || ok;
+              return { ok, statusId, alt, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2543,7 +2554,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.SkyDropStatusBattleEvent',
+              
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent',
               
