@@ -2129,6 +2129,44 @@
               }
               return { ok:false, noop:true, motivo:'sem_sistema_ouro_alvo' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.ChipDamageEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const frac = Math.max(1, Number(pick(ev,['HPFraction'], 8)) || 8);
+              const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (Number(alvo.hpMax)||Number(alvo.maxHP)||1);
+              const dano = Math.max(1, Math.floor(max / frac));
+              if (typeof alvo.receberDano === 'function') { alvo.receberDano(dano, { ignorarEscudo:false }); }
+              else if (typeof alvo.hpAtual === 'number') { alvo.hpAtual = Math.max(0, alvo.hpAtual - dano); }
+              return { ok:true, dano, aproximacao:true };
+            });
+            d.registrarHandler('PMDC.Dungeon.PainSplitEvent', function (ctx) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const hpU = Number(user.hpAtual)||0; const hpA = Number(alvo.hpAtual)||0;
+              const maxU = (typeof user.obterVidaMaxima==='function')?user.obterVidaMaxima():(Number(user.hpMax)||1);
+              const maxA = (typeof alvo.obterVidaMaxima==='function')?alvo.obterVidaMaxima():(Number(alvo.hpMax)||1);
+              const media = Math.floor((hpU + hpA) / 2);
+              user.hpAtual = Math.max(1, Math.min(maxU, media));
+              alvo.hpAtual = Math.max(1, Math.min(maxA, media));
+              return { ok:true, hp: media };
+            });
+            d.registrarHandler('PMDC.Dungeon.SpiteEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const pp = Math.max(1, Number(pick(ev,['PP'], 4)) || 4);
+              const slot = Number(alvo._ultimoSlotUsado);
+              let idSkill = null;
+              if (Number.isFinite(slot) && slot >= 0 && Array.isArray(alvo.equipadas)) idSkill = alvo.equipadas[slot];
+              if (idSkill == null) idSkill = alvo._ultimaSkillUsada;
+              if (idSkill == null) return { ok:false, motivo:'sem_slot' };
+              if (!alvo.skillCharges || typeof alvo.skillCharges !== 'object') alvo.skillCharges = {};
+              const atual = Number(alvo.skillCharges[idSkill]);
+              if (!Number.isFinite(atual)) return { ok:false, motivo:'sem_pp' };
+              alvo.skillCharges[idSkill] = Math.max(0, atual - pp);
+              if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = alvo.skillCharges[idSkill];
+              return { ok:true, idSkill, pp, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2144,8 +2182,8 @@
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.FoulPlayEvent','PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
-              'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent','PMDC.Dungeon.SpiteEvent','PMDC.Dungeon.PainSplitEvent',
-              'PMDC.Dungeon.ChipDamageEvent','PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
+              'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
+              'PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
               'PMDC.Dungeon.ItemRestoreEvent','PMDC.Dungeon.BestowItemEvent','PMDC.Dungeon.LandItemEvent','PMDC.Dungeon.SetItemStickyEvent',
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.SwitchHeldItemEvent','PMDC.Dungeon.BegItemEvent','PMDC.Dungeon.WarpAlliesInEvent'
             ];
