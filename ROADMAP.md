@@ -75,24 +75,24 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 
 ## 2. Índice Ranqueado por Esforço (resumo executivo)
 
-| # | Implementação | Esforço | Valor p/ o IDLE |
+| # | Implementação | Esforço | Status |
 |---|---|---|---|
-| 1 | Emotes de IA ("!" ao notar) | S | |
-| 2 | Fome / barriga | S | |
-| 3 | Armadilhas boas e ruins | M | |
-| 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | |
-| 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | |
-| 6 | Save / Load (localStorage) | M | |
-| 7 | Inventário completo + consumíveis variados | M-L | |
-| 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | |
-| 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | |
-| 10 | Recrutamento de monstros | L | |
-| 11 | Evolução | L | |
-| 12 | Dinheiro + loja no mapa | L | |
-| 13 | Missões de resgate | L | |
-| 14 | Boss floors | L | |
-| 15 | ️ Modo Ground (história) | XL | |
-| 16 | Multijogador | XL | |
+| 1 | Emotes de IA ("!" ao notar) | S | ⬜ Pendente |
+| 2 | Fome / barriga | S | ⬜ Pendente |
+| 3 | Armadilhas boas e ruins | M | ⬜ Pendente |
+| 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ⬜ Pendente |
+| 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ⬜ Pendente |
+| 6 | Save / Load (localStorage) | M | ⬜ Pendente |
+| 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
+| 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | ⬜ Pendente |
+| 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | 🟡 Em andamento |
+| 10 | Recrutamento de monstros | L | ⬜ Pendente |
+| 11 | Evolução | L | ⬜ Pendente |
+| 12 | Dinheiro + loja no mapa | L | 🟡 Parcial |
+| 13 | Missões de resgate | L | ⬜ Pendente |
+| 14 | Boss floors | L | ⬜ Pendente |
+| 15 | ️ Modo Ground (história) | XL | ⬜ Pendente |
+| 16 | Multijogador | XL | ⬜ Pendente |
 
 ---
 
@@ -154,7 +154,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **️ Arquivos:** novo `src/core/save.js`, `jogo.html` (tela de seleção).
 ** Dependências:** quanto mais tarde, mais coisas para salvar — implementar cedo e estender.
 
-#### 7. Inventário Completo + Consumíveis Variados — M-L
+#### 7. Inventário Completo + Consumíveis Variados — M-L — 🟡 Parcial
 ** Objetivo:** expandir o pickup existente para inventário de 20 itens com menu (usar/jogar/definir atalho), cobrindo orbes, sementes, elixires de PP.
 ** Canônico:** `RogueEssence/Dungeon/Characters/InvSlot.cs`, `InvItem.cs` + `Menu/` (menus de item) (GitHub) · categorias do `Data/Item/` (local).
 **️ Arquivos:** `src/entities/itens.js`, novo `src/ui/menuItens.js`, `src/input/controles.js`.
@@ -209,7 +209,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **Arquivos prováveis:** `src/entities/player.js`, `src/entities/entidades.js`, `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/combat/*`, novo `src/data/iqData.js` ou equivalente, UI de menu.
 **Dependências:** inventário/consumíveis; útil ter aliados/IA e fome/itens maduros. Pode ser implementado em fases (primeiro Gummis + IQ + poucas skills).
 
-#### 9. Refinamento TOTAL das Skills no canônico PMDO — L
+#### 9. Refinamento TOTAL das Skills no canônico PMDO — L — 🟡 Em andamento
 
 ** Objetivo:** levar as **643 skills** do IDLE à paridade absoluta com o ROM do PMDO — nenhum erro de dado, nenhuma sprite quebrada, nenhuma camada de VFX faltando. Skill por skill até o fim, sem nenhuma exceção.
 
@@ -244,7 +244,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 ** Canônico:** `RogueEssence/Data/PromoteBranch.cs` + `CharData.Promote()` (GitHub) · `evo_*.json` + `Data/Tile/tile_evo.json` (local).
 ** Dependências:** stats reais (já concluído) — forte.
 
-#### 12. Dinheiro + Loja no Mapa — L
+#### 12. Dinheiro + Loja no Mapa — L — 🟡 Parcial
 ** O que fazer:** spawn de poeira de ouro (`MoneySpawn.cs`), contador, tile de loja (`area_shop.json`) com estoque e compra.
 ** Canônico:** `RogueEssence/LevelGen/Spawning/MoneyDivSpawner.cs` (GitHub) · `Data/Tile/area_shop.json` + `loot_*.json` (local).
 
