@@ -73,6 +73,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `SketchBattleEvent` aproximado - copia último move do alvo para slot atual do usuário (marcado sketched).
 - Fase 5: `TransformEvent` aproximado - copia tipos/sprite/nome de referência do alvo (aproximação segura).
 - Fase 5: `ChargeCustomEvent` aproximado - registra dados alternativos de carga no contexto.
+- Fase 5: `SkillLogic` consome dados alternativos de contexto (Weather/ElementDifferent/ChargeCustom) para element/category/hitRate/basePower/hitbox/explosion.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

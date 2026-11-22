@@ -941,6 +941,26 @@ class SkillLogicEngine {
     _ctxBattle.ficha = invFicha;
    }
   }
+  // Fase 5 (aprox): dados alternativos de eventos (Weather/ElementDifferent/ChargeCustom).
+  const _altData = _ctxBattle._elementDifferentData || _ctxBattle._chargeCustomData || _ctxBattle._weatherBattleData || null;
+  if (_altData && typeof _altData === 'object') {
+   const nd = { ...dadosGolpe };
+   if (_altData.Element) nd.element = _altData.Element;
+   if (_altData.Category != null) nd.category = _altData.Category;
+   if (_altData.HitRate != null) nd.hitRate = _altData.HitRate;
+   const bp = _altData.SkillStates && _altData.SkillStates.BasePowerState ? _altData.SkillStates.BasePowerState.Power : null;
+   if (Number.isFinite(Number(bp))) nd.basePower = Number(bp);
+   dadosGolpe = nd;
+  }
+  const _altHit = _ctxBattle._elementDifferentHitbox || _ctxBattle._chargeCustomHitbox || null;
+  if (_altHit && typeof _altHit === 'object') {
+   const h = _altHit;
+   dadosGolpe = { ...dadosGolpe, hitbox: { ...(dadosGolpe.hitbox||{}), ...h }, range: (h.Range != null ? h.Range : (h.range != null ? h.range : dadosGolpe.range)) };
+  }
+  const _altExp = _ctxBattle._elementDifferentExplosion || _ctxBattle._chargeCustomExplosion || null;
+  if (_altExp && typeof _altExp === 'object') {
+   dadosGolpe = { ...dadosGolpe, explosion: { ...(dadosGolpe.explosion||{}), ..._altExp } };
+  }
  } else if (atacante) {
   atacante._hitboxOverridesTemp = null;
  }
