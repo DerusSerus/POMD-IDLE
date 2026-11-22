@@ -2595,7 +2595,11 @@
               const slot = Number(user._ultimoSlotUsado);
               if (Number.isFinite(slot) && slot >= 0 && Array.isArray(user.equipadas)) {
                 user.equipadas[slot] = Number(moveId);
-                if (user.skillInstances) user.skillInstances[moveId] = { ...(user.skillInstances[moveId]||{}), mimicked:true };
+                const ficha = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica==='function') ? window.skillDataBank.obterFichaTecnica(Number(moveId)) : null;
+                const maxPP = ficha ? (Number(ficha.charges)||0) : 0;
+                if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(user, Number(moveId), { charges: maxPP, enabled: true, sealed: false });
+                if (!user.skillInstances) user.skillInstances = {};
+                user.skillInstances[Number(moveId)] = { ...(user.skillInstances[Number(moveId)]||{}), mimicked:true };
                 return { ok:true, moveId:Number(moveId), slot, aproximacao:true };
               }
               return { ok:false, noop:true, motivo:'sem_slot' };
@@ -2609,7 +2613,11 @@
               const slot = Number(user._ultimoSlotUsado);
               if (Number.isFinite(slot) && slot >= 0 && Array.isArray(user.equipadas)) {
                 user.equipadas[slot] = Number(moveId);
-                if (user.skillInstances) user.skillInstances[moveId] = { ...(user.skillInstances[moveId]||{}), sketched:true };
+                const ficha = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica==='function') ? window.skillDataBank.obterFichaTecnica(Number(moveId)) : null;
+                const maxPP = ficha ? (Number(ficha.charges)||0) : 0;
+                if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(user, Number(moveId), { charges: maxPP, enabled: true, sealed: false });
+                if (!user.skillInstances) user.skillInstances = {};
+                user.skillInstances[Number(moveId)] = { ...(user.skillInstances[Number(moveId)]||{}), sketched:true };
                 return { ok:true, moveId:Number(moveId), slot, aproximacao:true };
               }
               return { ok:false, noop:true, motivo:'sem_slot' };
