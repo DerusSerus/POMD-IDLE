@@ -450,17 +450,24 @@ class HitboxEngine {
  // SelfAction: afeta o usuário quando permitido pelo alinhamento
  return candidatos.includes(atacante) ? [atacante] : [atacante];
  case HITBOX_TYPES.OFFSET: {
-  // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area
-  const hitAreaO = this._hitAreaCanonico(ficha);
-  let centro = null;
-  if (!alvoPrincipal) {
-   const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
-   const passo = Math.max(1, Math.min(range, 1));
-   centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
-  } else {
-   centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
-  }
-  if (hitAreaO === 0) return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+   // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area
+   const hitAreaO = this._hitAreaCanonico(ficha);
+   const hoO = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+   const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
+   const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
+   let centro = null;
+   if (!alvoPrincipal) {
+    if (hox !== 0 || hoy !== 0) {
+     centro = { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy };
+    } else {
+     const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
+     const passo = Math.max(1, Math.min(range, 1));
+     centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
+    }
+   } else {
+    centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
+   }
+   if (hitAreaO === 0) return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
   if (hitAreaO === 1) return this._offsetSides(centro.x, centro.y, candidatos, vetorDoOlhar(atacante.linha));
   if (hitAreaO === 2) return this._offsetCross(centro.x, centro.y, candidatos);
   if (hitAreaO === 3) return this._offsetAreaAll(centro.x, centro.y, candidatos);
