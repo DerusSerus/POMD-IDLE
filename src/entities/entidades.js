@@ -288,12 +288,18 @@ class Personagem {
         try {
             if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') {
                 const hca = opcoes && opcoes.hitCharAction;
-                let pose = 'Hurt';
+                let tratado = false;
                 if (hca && typeof hca === 'object') {
-                    if (hca.noHurt || hca.process === -1) pose = null;
-                    else if (typeof hca.anim === 'string' && hca.anim) pose = hca.anim;
+                    if (hca.noHurt || hca.Process === -1 || hca.process === -1) { tratado = true; }
+                    else if (Number.isFinite(Number(hca.ActionType ?? hca.actionType))) {
+                        this.definirAnimacaoParaGolpe(Number(hca.ActionType ?? hca.actionType), { loop: false });
+                        tratado = true;
+                    } else if (typeof hca.anim === 'string' && hca.anim) {
+                        this.definirAnimacao(hca.anim, { loop: false });
+                        tratado = true;
+                    }
                 }
-                if (pose) this.definirAnimacao(pose, { loop: false });
+                if (!tratado) this.definirAnimacao('Hurt', { loop: false });
             }
         } catch (_) {}
         // N�mero flutuante de dano sobre a cabe�a (vermelho)
