@@ -2410,6 +2410,15 @@
               }
               return { ok:true, revelados:n, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.SetItemStickyEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const sticky = !!pick(ev,['Sticky','SetSticky'], true);
+              if (!alvo.equipadoItem) return { ok:false, noop:true, motivo:'sem_item' };
+              alvo.itemSticky = sticky;
+              return { ok:true, sticky, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2427,7 +2436,7 @@
               'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
               
-              'PMDC.Dungeon.SetItemStickyEvent',
+              
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'
             ];
             for (const tipo of NOOP_SEGURO) {
