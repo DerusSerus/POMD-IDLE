@@ -260,7 +260,10 @@ function calcularRotaDash(atacante, alvo, ficha) {
  tiles: tilesPercorridos,
  tileContato: tileContato || { x: fx, y: fy },
  tileFinal: { x: fx, y: fy },
- parada
+ parada,
+  lagBehindTime: invest.lagBehindTime || 0,
+  snapBack: !!invest.snapBack,
+  wideAngle: invest.wideAngle || 0
  };
 }
 
@@ -429,11 +432,21 @@ class HitboxEngine {
  const rota = calcularRotaDash(atacante, alvoPrincipal, ficha);
  return rota.alvos.filter(a => candidatos.includes(a));
  }
- case HITBOX_TYPES.ATTACK:
- // AttackAction: alvo frontal (ou linha frontal curta quando range>1/hitTiles indicam expansão)
- if (range > 1 && ficha.hitTiles) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
- return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
- case HITBOX_TYPES.SELF:
+ case HITBOX_TYPES.ATTACK: {
+  // AttackAction: alvo frontal (ou linha frontal curta quando range>1/hitTiles indicam expansao)
+  if (range > 1 && ficha.hitTiles) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
+  const ho = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+  const hx = ho ? Number(ho.x ?? ho.X ?? 0) : 0;
+  const hy = ho ? Number(ho.y ?? ho.Y ?? 0) : 0;
+  if (hx !== 0 || hy !== 0) {
+    const tx = (Number(atacante.gridX)||0) + hx;
+    const ty = (Number(atacante.gridY)||0) + hy;
+    const hit = candidatos.find(c => c && !c.estaMorrendo && c.gridX === tx && c.gridY === ty);
+    return hit ? [hit] : [];
+  }
+  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
+  }
+  case HITBOX_TYPES.SELF:
  // SelfAction: afeta o usuário quando permitido pelo alinhamento
  return candidatos.includes(atacante) ? [atacante] : [atacante];
  case HITBOX_TYPES.OFFSET: {
