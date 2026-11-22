@@ -11,7 +11,7 @@
 - **Fase 2:** majoritariamente coberta - TargetAlignments/alinhamento de explosão usados em schema/SkillLogic/attackArea; auditoria de bordas ainda pendente.
 - **Fase 3:** parcial - Attack/Area/Offset/Projectile/Dash/Self/Wave/Throw cobertos; rays/boomerang/stopAtHit/stopAtWall/wideAngle/lagBehind/burstTiles/hitArea/coverage/offsetArea; Wave wide aproximado; schema preserva wide/linger/hitOffset/snapBack. Pendente: fidelidade completa de TileEmitter/PreActions/ActionFX/HitOffset/LagBehindTime por subtipo, Wide/Linger/SnapBack/Coverage canônicos e timing por Speed.
 - **Fase 4:** parcial - ExplosionData range/speed/hitTiles/targetAlignments/FX normalizados; aplicarExplosao/tilesDaExplosao; BEFORE_EXPLOSIONS/ON_HIT_TILES despachados. Pendente: paridade fina e interações tile/item/trap/terrain por cenário.
-- **Fase 5:** parcial - 122/122 tipos com handler registrado (parte semântica, parte fallback/noop/aproximação rastreável). Pendente: semântica real para handlers complexos/fallback, wiring ponta a ponta e priorização por telemetria runtime.
+- **Fase 5:** parcial - 138/138 tipos $type Event/BattleEvent registrados por filtro estático (`scripts/validar-parametros-skills.js`); parte com semântica, parte fallback/noop/aproximação rastreável. Pendente: semântica real para handlers complexos/fallback, wiring ponta a ponta e priorização por telemetria runtime.
 - **Fase 6:** pendente - BattleFX/emitters/poses/GFXParams completos.
 - **Fase 7:** parcial - IA usa gate unificado de usabilidade e considera range/alinhamento/dano/estado em partes; pendente consumo completo de geometria/friendly-fire/PP/estados.
 - **Fase 8:** pendente - bateria de regressão/cobertura por cenário e skill, instrumentação de fallback.

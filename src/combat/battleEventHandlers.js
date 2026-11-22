@@ -2040,7 +2040,17 @@
               if (ctx) ctx.futureAttackPendente = { ev, skillId: ctx.skillId, atacante: ctx.atacante, alvo: ctx.alvo };
               return { ok:false, noop:true, motivo:'future_attack_pendente' };
             });
+            d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
+              const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
+              if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
+              if (d && typeof d.despacharAninhados === 'function') {
+                try { d.despacharAninhados(base, ctx, ev); return { ok:true, count: base.length }; } catch (_) {}
+              }
+              return { ok:false, noop:true, motivo:'sem_dispatcher' };
+            });
+
             const NOOP_SEGURO = [
+              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.SetAccuracyEvent','PMDC.Dungeon.DropItemEvent','PMDC.Dungeon.MultiplyDamageEvent','PMDC.Dungeon.StealItemEvent','PMDC.Dungeon.KnockItemEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SingleStrikeEvent','PMDC.Dungeon.NoPierceEvent','PMDC.Dungeon.SkyDropStatusBattleEvent','PMDC.Dungeon.DestroyItemEvent',
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
