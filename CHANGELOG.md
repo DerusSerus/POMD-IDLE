@@ -65,6 +65,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `PrepareJudgmentEvent/PassJudgmentEvent` aproximados (sem sistema de placas; contexto seguro).
 - Fase 5: `ReflectElementEvent` aproximado - usuário adota tipos elementais do alvo.
 - Fase 5: `NatureElementEvent` aproximado - altera tipo do usuário conforme TerrainPair/map status.
+- Fase 5: `NatureSpecialEvent` aproximado - seleciona evento por TerrainPair/NaturePair e despacha via aplicarUmEvento.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

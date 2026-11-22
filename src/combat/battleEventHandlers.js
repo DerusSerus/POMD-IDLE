@@ -2488,6 +2488,24 @@
               user.tiposElementais = [map[elRaw] || elRaw || 'NORMAL'];
               return { ok:true, tipo:user.tiposElementais[0], aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.NatureSpecialEvent', function (ctx, ev, meta) {
+              const pair = ev && ev.TerrainPair && typeof ev.TerrainPair === 'object' ? ev.TerrainPair : null;
+              const nature = ev && ev.NaturePair && typeof ev.NaturePair === 'object' ? ev.NaturePair : null;
+              const clima = (typeof window !== 'undefined' && window.mapStatus && window.mapStatus.id) ? String(window.mapStatus.id) : ((typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get==='function') ? String(window.climaEngine.get()||'') : '');
+              if (pair) {
+                const key = Object.keys(pair).find(k => String(k).toLowerCase() === clima.toLowerCase() || (clima && clima.toLowerCase().includes(String(k).toLowerCase())));
+                if (key && pair[key]) return aplicarUmEvento(ctx, { ...ev, BaseEvents: [pair[key]] }, meta);
+              }
+              if (nature) {
+                const user = ctx && ctx.atacante;
+                const tipos = Array.isArray(user && user.tiposElementais) ? user.tiposElementais : [];
+                for (const k of Object.keys(nature)) {
+                  if (tipos.some(tp => String(tp).toUpperCase() === String(k).toUpperCase())) return aplicarUmEvento(ctx, { ...ev, BaseEvents: [nature[k]] }, meta);
+                }
+              }
+              return { ok:false, noop:true, motivo:'sem_match_nature' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2498,7 +2516,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
+              'PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent',
               
