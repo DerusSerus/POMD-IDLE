@@ -2465,6 +2465,15 @@
               if (Array.isArray(j) && j[idx]) { if (ctx) ctx.elemento = j[idx]; return { ok:true, elemento:j[idx], aproximacao:true }; }
               return { ok:false, noop:true, motivo:'sem_judgment_context' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.ReflectElementEvent', function (ctx) {
+              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
+              if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const tipos = Array.isArray(alvo.tiposElementais) ? alvo.tiposElementais.slice() : null;
+              if (!tipos || !tipos.length) return { ok:false, motivo:'sem_tipos' };
+              user.tiposElementais = tipos;
+              return { ok:true, tipos, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2478,7 +2487,7 @@
               'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
-              'PMDC.Dungeon.ReflectElementEvent',
+              
               'PMDC.Dungeon.ChargeCustomEvent',
               
               
