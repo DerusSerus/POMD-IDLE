@@ -2323,6 +2323,12 @@
               }
               return { ok:false, noop:true, motivo:'sem_manager' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.FoulPlayEvent', function (ctx) {
+              if (ctx) ctx.foulPlay = true;
+              if (ctx && ctx.atacante) ctx.atacante._foulPlayTemp = true;
+              return { ok:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2337,7 +2343,7 @@
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
-              'PMDC.Dungeon.FoulPlayEvent','PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
+              'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
               'PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
               'PMDC.Dungeon.SetItemStickyEvent',

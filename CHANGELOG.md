@@ -53,6 +53,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 7: `aiChoices.valorMove` agora penaliza friendly-fire também em moves de status que atingem inimigos (retorna 0 se AoE atingir aliado).
 - Fase 5: `SkillLogic` consome `ctx.invokedMoveId/invokedFicha` (aprox.) para trocar a skill durante o pipeline; PP já cobrada da skill original (limitação documentada).
 - Fase 5: `UseFoeItemEvent` aproximado via `itensChaoManager.usarItemEquipado` com guarda/restauração de item equipado.
+- Fase 5: `FoulPlayEvent` aproximado - usa Atk/SpAtk e estágios do alvo no cálculo de dano (flag temporária limpa por strike).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

@@ -418,6 +418,7 @@ class SkillLogicEngine {
   pack.critBoost = (pack.critBoost || 0) + 2;
   }
   const resultado = window.combate.calcularDanoFinal(pack);
+  if (atacante) atacante._foulPlayTemp = false;
  // RepeatHitEvent: dano *= min(max, denom + repeticoes) / denom.
  let repeatMult = 1;
  const repCfg = REPEAT_HIT[dadosId];
