@@ -39,7 +39,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/entities/player.js`, `src/entities/entidades.js`: inicializam `skillInstances`.
 - `src/combat/battleEventDispatcher.js`: `relatorioCobertura()` para telemetria de handlers/fallbacks (Fase 8).
 - `src/combat/SkillLogic.js`: `actionFxDelay` (hitbox/fx) somado ao intro timing canonico (aproximacao segura).
-- `src/combat/battleEventHandlers.js`: GroupEvent despacha BaseEvents; 14 tipos de evento ausentes no filtro passaram a ter fallback seguro. Script `scripts/validar-parametros-skills.js` adicionado (138/138 tipos Event registrados).
+- `src/combat/battleEventHandlers.js`: GroupEvent despacha BaseEvents; 14 tipos ausentes receberam fallback seguro; semântica real adicionada para SetAccuracyEvent, SingleStrikeEvent, NoPierceEvent e MultiplyDamageEvent (aproximação segura). Script `scripts/validar-parametros-skills.js` (138/138 tipos Event registrados).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

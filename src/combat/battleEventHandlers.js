@@ -2040,6 +2040,33 @@
               if (ctx) ctx.futureAttackPendente = { ev, skillId: ctx.skillId, atacante: ctx.atacante, alvo: ctx.alvo };
               return { ok:false, noop:true, motivo:'future_attack_pendente' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.SetAccuracyEvent', function (ctx, ev) {
+              const acc = Math.max(-1, Number(pick(ev,['Accuracy'], -1)));
+              if (ctx) { ctx.accuracy = acc; ctx.hitRate = acc; if (ctx.dadosGolpe) ctx.dadosGolpe.hitRate = acc; }
+              return { ok:true, accuracy: acc };
+            });
+            d.registrarHandler('PMDC.Dungeon.SingleStrikeEvent', function (ctx) {
+              const feitos = Number(ctx && (ctx.strikesFeitos ?? ctx.strikesMade ?? ctx.strikeIndex) || 0);
+              if (feitos <= 0 && ctx) { ctx.strikes = 1; ctx.strikesTotal = 1; }
+              return { ok:true, strikes: ctx ? ctx.strikes : undefined };
+            });
+            d.registrarHandler('PMDC.Dungeon.NoPierceEvent', function (ctx, ev) {
+              const pierceEnemies = !!pick(ev,['PierceEnemies','StopAtHit'], true);
+              const pierceWalls = !!pick(ev,['PierceWalls','StopAtWall'], true);
+              if (ctx) {
+                if (pierceEnemies) { ctx.stopAtHit = true; if (ctx.dadosGolpe) ctx.dadosGolpe.stopAtHit = true; }
+                if (pierceWalls) { ctx.stopAtWall = true; if (ctx.dadosGolpe) ctx.dadosGolpe.stopAtWall = true; }
+              }
+              return { ok:true, pierceEnemies, pierceWalls };
+            });
+            d.registrarHandler('PMDC.Dungeon.MultiplyDamageEvent', function (ctx, ev) {
+              const num = Math.max(1, Number(pick(ev,['Numerator'],1)) || 1);
+              const den = Math.max(1, Number(pick(ev,['Denominator'],1)) || 1);
+              if (typeof multiplicarBasePower === 'function') multiplicarBasePower(ctx, num, den);
+              else if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * num / den; }
+              return { ok:true, num, den, aproximacao:'basePower_ou_danoMult' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2050,7 +2077,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.SetAccuracyEvent','PMDC.Dungeon.DropItemEvent','PMDC.Dungeon.MultiplyDamageEvent','PMDC.Dungeon.StealItemEvent','PMDC.Dungeon.KnockItemEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SingleStrikeEvent','PMDC.Dungeon.NoPierceEvent','PMDC.Dungeon.SkyDropStatusBattleEvent','PMDC.Dungeon.DestroyItemEvent',
+              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.DropItemEvent','PMDC.Dungeon.StealItemEvent','PMDC.Dungeon.KnockItemEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SkyDropStatusBattleEvent','PMDC.Dungeon.DestroyItemEvent',
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',
