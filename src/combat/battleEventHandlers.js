@@ -2016,23 +2016,30 @@
             });
 
             d.registrarHandler('PMDC.Dungeon.ChangeToAbilityEvent', function (ctx, ev) {
-              // Habilidade do alvo muda; motor tem suporte parcial de intrinsic. Fallback seguro.
               const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.alvo);
               const ability = pick(ev,['AbilityID','Ability','ID'],null);
-              if (alvo && ability && typeof alvo.intrinsic !== 'undefined') { alvo.intrinsic = String(ability); return {ok:true, ability:String(ability), aproximacao:true}; }
-              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+              if (!alvo || !ability) return { ok:false, noop:true, motivo:'sem_alvo_ou_habilidade' };
+              const a = String(ability);
+              alvo.intrinsic = a; if ('ability' in alvo) alvo.ability = a; if ('habilidade' in alvo) alvo.habilidade = a;
+              return { ok:true, ability:a, aproximacao:true };
             });
 
             d.registrarHandler('PMDC.Dungeon.ReflectAbilityEvent', function (ctx, ev) {
-              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
-              if (user && alvo && alvo.intrinsic) { user.intrinsic = alvo.intrinsic; return {ok:true, aproximacao:true}; }
-              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+              const user = ctx && ctx.atacante; const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.alvo);
+              const a = alvo && (alvo.intrinsic ?? alvo.ability ?? alvo.habilidade);
+              if (!user || !a) return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+              const s = String(a); user.intrinsic = s; if ('ability' in user) user.ability = s; if ('habilidade' in user) user.habilidade = s;
+              return { ok:true, ability:s, aproximacao:true };
             });
 
             d.registrarHandler('PMDC.Dungeon.SwapAbilityEvent', function (ctx, ev) {
-              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
-              if (user && alvo) { const t=user.intrinsic; user.intrinsic=alvo.intrinsic; alvo.intrinsic=t; return {ok:true, aproximacao:true}; }
-              return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+              const user = ctx && ctx.atacante; const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.alvo);
+              if (!user || !alvo) return { ok:false, noop:true, motivo:'habilidade_nao_suportada' };
+              const a=user.intrinsic ?? user.ability ?? user.habilidade; const b=alvo.intrinsic ?? alvo.ability ?? alvo.habilidade;
+              user.intrinsic=b; alvo.intrinsic=a;
+              if ('ability' in user) user.ability=b; if ('ability' in alvo) alvo.ability=a;
+              if ('habilidade' in user) user.habilidade=b; if ('habilidade' in alvo) alvo.habilidade=a;
+              return { ok:true, aproximacao:true };
             });
 
             d.registrarHandler('PMDC.Dungeon.FutureAttackEvent', function (ctx, ev) {
@@ -2111,8 +2118,9 @@
             d.registrarHandler('PMDC.Dungeon.RemoveAbilityEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
-              if (alvo.intrinsic) { const antiga = alvo.intrinsic; alvo.intrinsic = null; return { ok:true, removida: antiga, aproximacao:true }; }
-              return { ok:false, motivo:'sem_intrinsic' };
+              const antiga = alvo.intrinsic ?? alvo.ability ?? alvo.habilidade ?? null;
+              alvo.intrinsic = null; if ('ability' in alvo) alvo.ability = null; if ('habilidade' in alvo) alvo.habilidade = null;
+              return { ok: !!antiga, removida: antiga, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.RemoveElementEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);

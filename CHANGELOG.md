@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (habilidades: change/reflect/swap/remove)
+- `src/combat/battleEventHandlers.js`: ChangeTo/Reflect/Swap/RemoveAbilityEvent sincronizam `intrinsic/ability/habilidade` e usam fallback seguro de alvo.
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 (SpiteEvent)
 - `src/combat/battleEventHandlers.js`: `SpiteEvent` sincroniza PP via `skillSchema.definirSlotSkill` quando disponível.
 - `jogo.html`: cache-bust `battleEventHandlers.js`.
