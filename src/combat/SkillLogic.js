@@ -927,7 +927,10 @@ class SkillLogicEngine {
   const _ctxBattle = window.battleEventDispatcher.criarContexto({ atacante, alvo, ficha: dadosGolpe, skillId: Number(idSkill), strikes: Number(dadosGolpe.strikes) || 1 });
   window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_TRY_ACTIONS, _ctxBattle);
   if (!_ctxBattle.cancelado) window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_ACTIONS, _ctxBattle);
-  if (_ctxBattle.cancelado) return false;
+  if (_ctxBattle.cancelado) { if (atacante) atacante._hitboxOverridesTemp = null; return false; }
+  if (atacante) atacante._hitboxOverridesTemp = _ctxBattle.hitboxOverrides || null;
+ } else if (atacante) {
+  atacante._hitboxOverridesTemp = null;
  }
 
  // =====================================================================
@@ -1424,6 +1427,10 @@ class SkillLogicEngine {
 
  // 3. MATEMÃTICA DE DANO & ÃREA (canÃ´nico PMDO):
  // Ãrea resolvida pelo HitboxEngine â€” cobre todos os alvos afetados pela habilidade
+ const _hbOv = (atacante && atacante._hitboxOverridesTemp && typeof atacante._hitboxOverridesTemp === 'object') ? atacante._hitboxOverridesTemp : null;
+ const dadosGolpeHitbox = _hbOv ? { ...dadosGolpe, ..._hbOv, hitbox: { ...(dadosGolpe && dadosGolpe.hitbox ? dadosGolpe.hitbox : {}), ..._hbOv } } : dadosGolpe;
+ if (atacante) atacante._hitboxOverridesTemp = null;
+ dadosGolpe = dadosGolpeHitbox;
  const ehAoE = !!(window.hitboxEngine && typeof window.hitboxEngine.ehAoE === "function" && window.hitboxEngine.ehAoE(dadosGolpe));
  const alvosHitbox = Array.isArray(alvosPreCalculados)
  ? alvosPreCalculados.filter(a => a && !a.estaMorrendo)
