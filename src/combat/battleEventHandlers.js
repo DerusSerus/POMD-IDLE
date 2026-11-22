@@ -2158,10 +2158,11 @@
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
               const frac = Math.max(1, Number(pick(ev,['HPFraction'], 8)) || 8);
-              const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (Number(alvo.hpMax)||Number(alvo.maxHP)||1);
+              const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (Number(alvo.hpMax)||Number(alvo.maxHP)||Number(alvo.hp)||1);
               const dano = Math.max(1, Math.floor(max / frac));
-              if (typeof alvo.receberDano === 'function') { alvo.receberDano(dano, { ignorarEscudo:false }); }
+              if (typeof alvo.receberDano === 'function') { alvo.receberDano(dano, { ignorarEscudo:false, silencioso: !!pick(ev,['Silent'], false) }); }
               else if (typeof alvo.hpAtual === 'number') { alvo.hpAtual = Math.max(0, alvo.hpAtual - dano); }
+              else if (typeof alvo.hp === 'number') { alvo.hp = Math.max(0, alvo.hp - dano); }
               return { ok:true, dano, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.PainSplitEvent', function (ctx) {
