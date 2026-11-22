@@ -71,6 +71,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `SkyDropStatusBattleEvent` aproximado - aplica status principal e alternativo via aplicarStatusEm.
 - Fase 5: `MimicBattleEvent` aproximado - copia último move do alvo para slot atual do usuário.
 - Fase 5: `SketchBattleEvent` aproximado - copia último move do alvo para slot atual do usuário (marcado sketched).
+- Fase 5: `TransformEvent` aproximado - copia tipos/sprite/nome de referência do alvo (aproximação segura).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

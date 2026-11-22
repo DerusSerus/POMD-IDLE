@@ -2572,6 +2572,17 @@
               }
               return { ok:false, noop:true, motivo:'sem_slot' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.TransformEvent', function (ctx, ev) {
+              const affectTarget = !!pick(ev,['AffectTarget'], false);
+              const target = affectTarget ? (ctx && ctx.alvo) : (ctx && ctx.atacante);
+              const source = affectTarget ? (ctx && ctx.atacante) : (ctx && ctx.alvo);
+              if (!target || !source) return { ok:false, motivo:'sem_alvo' };
+              if (Array.isArray(source.tiposElementais)) target.tiposElementais = source.tiposElementais.slice();
+              target.transformadoDe = source.nome || source.speciesId || true;
+              if (source.spritePath) target.spriteTransformado = source.spritePath;
+              return { ok:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2584,7 +2595,7 @@
             const NOOP_SEGURO = [
               
               
-              'PMDC.Dungeon.TransformEvent',
+              
               
               'PMDC.Dungeon.ChargeCustomEvent',
               
