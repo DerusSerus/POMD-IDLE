@@ -962,12 +962,14 @@ constructor() {
     const usavel = this.podeUsarInventario(k);
     const temAliado = Array.isArray(window.listaAliados) && window.listaAliados.some(a => a && !a.estaMorrendo);
     const podeLancar = this.podeLancarInventario(k);
+    // "Usar" e "Lançar" são a mesma ação para ammo/arremessáveis simples; evitar duplicar.
+    const usarEhLancar = podeLancar && usavel && !comestivel;
     const acoes = [];
     if (comestivel) {
       acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: false });
-    } else if (usavel) {
+    } else if (usavel && !usarEhLancar) {
       acoes.push({ rotulo: 'Usar', acao: 'usar', desativado: false });
-    } else {
+    } else if (!podeLancar) {
       acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: true });
     }
     acoes.push({ rotulo: 'Dar', acao: 'dar', desativado: !temAliado });

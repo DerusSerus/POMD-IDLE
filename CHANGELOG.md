@@ -18,6 +18,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado/Ajustado (2026-11-22) - Sementes e ações de item
+- `itensChao.js`: menu de ações evita redundância - ammo/arremessáveis simples mostram **Lançar** (não "Usar" duplicado); "Usar" fica para itens como orbes/TMs/wands; comestíveis mostram **Comer**.
+
 ### Adicionado (2026-11-22) - Sementes comestíveis e arremessáveis
 - `src/world/itensChao.js`: sementes (`seed_*`) agora são **comestíveis e lançáveis** (PMDO: EdibleState/SeedState, UsageType 4). `podeComerInventario`/`podeLancarInventario` reconhecem sementes.
 - Efeitos de sementes implementados (mapeamento pragmático): status (sleep/blinker/decoy/freeze), stat drops (vile: def/spDef -6), level +/- (doom/joy/golden), warp (warp/pure), e fallback seguro com mensagem para sementes complexas (blast/ban/last_chance/plain/reviver/spreader/training/vanish/hunger).
