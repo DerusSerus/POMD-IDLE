@@ -2583,6 +2583,16 @@
               if (source.spritePath) target.spriteTransformado = source.spritePath;
               return { ok:true, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.ChargeCustomEvent', function (ctx, ev) {
+              // Aproximação: aplica dados alternativos de carga no contexto quando presentes.
+              if (ctx && ev) {
+                if (ev.NewData) ctx._chargeCustomData = ev.NewData;
+                if (ev.HitboxAction) ctx._chargeCustomHitbox = ev.HitboxAction;
+                if (ev.Explosion) ctx._chargeCustomExplosion = ev.Explosion;
+              }
+              return { ok:true, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2597,7 +2607,7 @@
               
               
               
-              'PMDC.Dungeon.ChargeCustomEvent',
+              
               
               
               
