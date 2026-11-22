@@ -2098,6 +2098,37 @@
               if(!id) return { ok:false, motivo:'sem_item' };
               return { ok:true, item:id, destruido:true, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.RemoveAbilityEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              if (alvo.intrinsic) { const antiga = alvo.intrinsic; alvo.intrinsic = null; return { ok:true, removida: antiga, aproximacao:true }; }
+              return { ok:false, motivo:'sem_intrinsic' };
+            });
+            d.registrarHandler('PMDC.Dungeon.RemoveElementEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const el = String(pick(ev,['Element','Type'], '') || '').toUpperCase();
+              if (Array.isArray(alvo.tiposElementais) && el) {
+                const antes = alvo.tiposElementais.length;
+                alvo.tiposElementais = alvo.tiposElementais.filter(t => String(t).toUpperCase() !== el);
+                if (alvo.tiposElementais.length === 0) alvo.tiposElementais = ['NORMAL'];
+                return { ok: alvo.tiposElementais.length !== antes, element: el, aproximacao:true };
+              }
+              return { ok:false, motivo:'sem_tipos' };
+            });
+            d.registrarHandler('PMDC.Dungeon.KnockMoneyEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              const mult = Math.max(0, Number(pick(ev,['Multiplier'], 1)) || 1);
+              if (alvo && alvo.ehLider && typeof window !== 'undefined' && Number.isFinite(Number(window.ouro))) {
+                const atual = Math.max(0, Number(window.ouro) || 0);
+                const perda = Math.min(atual, Math.max(1, Math.floor(atual * 0.1 * mult)));
+                window.ouro = atual - perda;
+                if (window.hud && typeof window.hud.atualizarHUD === 'function') window.hud.atualizarHUD();
+                return { ok: perda > 0, perda, aproximacao:true };
+              }
+              return { ok:false, noop:true, motivo:'sem_sistema_ouro_alvo' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2108,7 +2139,7 @@
             });
 
             const NOOP_SEGURO = [
-              'PMDC.Dungeon.KnockMoneyEvent','PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.RemoveAbilityEvent','PMDC.Dungeon.RemoveElementEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
+              'PMDC.Dungeon.NatureSpecialEvent','PMDC.Dungeon.UseFoeItemEvent','PMDC.Dungeon.SkyDropStatusBattleEvent',
               'PMDC.Dungeon.MirrorMoveEvent','PMDC.Dungeon.StrongestMoveEvent','PMDC.Dungeon.RandomMoveEvent','PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.WeatherDifferentEvent','PMDC.Dungeon.ChangeToElementEvent','PMDC.Dungeon.SynchroTypeEvent','PMDC.Dungeon.ReflectElementEvent',

@@ -44,6 +44,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 3/5: `SkillLogic` aplica `ctx.hitboxOverrides` (ex.: NoPierceEvent) no cálculo de hitbox/AoE sem mutar ficha compartilhada.
 - Fase 3: `attackArea.calcularRotaDash` respeita overrides de `stopAtHit/stopAtWall/wideAngle` da ficha/hitbox.
 - Fase 5: handlers aproximados para Drop/Knock/Steal/DestroyItemEvent usando `equipadoItem` e `itensChaoManager.largarItemNoChao`.
+- Fase 5: semântica aproximada para RemoveAbilityEvent, RemoveElementEvent e KnockMoneyEvent (safe fallback quando sem suporte).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
