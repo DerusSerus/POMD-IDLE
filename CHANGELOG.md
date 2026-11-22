@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (item sticky em fluxos de item)
+- `src/combat/battleEventHandlers.js`: Drop/Knock/Steal/Destroy/SwitchHeld/Beg respeitam `itemSticky` (retorno `item_sticky`); helper `_itemSticky/_removerItemEquipado` centraliza checagem.
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK (138/138, 42 aproximações); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 (Prepare/PassJudgment melhorados)
 - `src/combat/battleEventHandlers.js`: `PrepareJudgmentEvent` lê TypePair e escaneia equipado/inventário para montar `ctx.judgmentElements` e strikes; `PassJudgmentEvent` aplica elemento por strike com fallback seguro.
 - `jogo.html`: cache-bust `battleEventHandlers.js`.

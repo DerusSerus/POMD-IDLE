@@ -2070,23 +2070,30 @@
             });
 
             function _pegarItemEquipado(ent){ return ent && ent.equipadoItem ? String(ent.equipadoItem) : null; }
-            function _removerItemEquipado(ent){ if(!ent) return null; const id=_pegarItemEquipado(ent); if(id){ ent.equipadoItem=null; } return id; }
+            function _itemSticky(ent){ return !!(ent && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky))); }
+            function _removerItemEquipado(ent, opts){ if(!ent) return null; const id=_pegarItemEquipado(ent); if(!id) return null; if (!opts?.ignorarSticky && _itemSticky(ent)) return null; ent.equipadoItem=null; if (ent.itemSticky) ent.itemSticky = false; return id; }
             d.registrarHandler('PMDC.Dungeon.DropItemEvent', function (ctx, ev) {
-              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              const alvo = alvoPrincipal(ctx, ev);
+              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
+              const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
               if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
               return { ok:true, item:id, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.KnockItemEvent', function (ctx, ev) {
-              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              const alvo = alvoPrincipal(ctx, ev);
+              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
+              const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
               if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
               return { ok:true, item:id, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.StealItemEvent', function (ctx, ev) {
-              const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante; const id=_removerItemEquipado(alvo);
+              const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante;
+              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
+              const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
               if(user && !user.equipadoItem) { user.equipadoItem = id; return { ok:true, item:id, roubado:true, aproximacao:true }; }
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
@@ -2094,7 +2101,9 @@
               return { ok:true, item:id, roubado:false, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.DestroyItemEvent', function (ctx, ev) {
-              const alvo = alvoPrincipal(ctx, ev); const id=_removerItemEquipado(alvo);
+              const alvo = alvoPrincipal(ctx, ev);
+              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
+              const id=_removerItemEquipado(alvo);
               if(!id) return { ok:false, motivo:'sem_item' };
               return { ok:true, item:id, destruido:true, aproximacao:true };
             });
@@ -2333,6 +2342,7 @@
             d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              if (_itemSticky(user) || _itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
               const a = user.equipadoItem ? String(user.equipadoItem) : null;
               const b = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
               if (!a && !b) return { ok:false, motivo:'sem_itens' };
@@ -2344,6 +2354,7 @@
             d.registrarHandler('PMDC.Dungeon.BegItemEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              if (_itemSticky(alvo) || _itemSticky(user)) return { ok:false, motivo:'item_sticky' };
               const itemAlvo = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
               if (!itemAlvo) return { ok:false, motivo:'sem_item' };
               const itemUser = user.equipadoItem ? String(user.equipadoItem) : null;
