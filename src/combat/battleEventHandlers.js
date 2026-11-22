@@ -2322,6 +2322,7 @@
               const actor = affectTarget ? user : alvo;
               const itemId = holder && holder.equipadoItem ? String(holder.equipadoItem) : null;
               if (!itemId) return { ok:false, noop:true, motivo:'sem_item' };
+              if (_itemSticky(holder)) return { ok:false, motivo:'item_sticky' };
               const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
               if (mgr && typeof mgr.usarItemEquipado === 'function') {
                 const prev = actor.equipadoItem;
