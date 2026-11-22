@@ -302,7 +302,7 @@
     gerarLojaNoAndar(andar, mapa) {
       this.reset();
       // Loja rara e simples: apenas alguns andares, sala válida.
-      const chance = andar >= 2 ? 0.22 : 0;
+      const chance = andar >= 1 ? 0.22 : 0; // permite loja também no andar 1
       if (Math.random() > chance) return false;
       if (!mapa || !Array.isArray(mapa.salas) || !mapa.salas.length) return false;
       const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5);
@@ -344,16 +344,20 @@
 
     async _spawnLojista(x, y) {
       try {
-        const xml = await window.animDataLoader?.carregar('Kecleon');
-        const sk = new InimigoSelvagem(x, y, 'Kecleon', window.andarAtual || 1, xml || null);
+        // Can?nico: lojista Kecleon. Fallback: Pok?mon existente no projeto (Ditto n?o existe em data/pokemon).
+        const candidatos = ['Ditto', 'Kecleon', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil']; // Ditto: teste visual (SpriteCollab 0132)
+        let xml = null, especie = 'Pikachu';
+        for (const c of candidatos) {
+          try { xml = await window.animDataLoader?.carregar(c); especie = c; break; } catch (_) {}
+        }
+        const sk = new InimigoSelvagem(x, y, especie, window.andarAtual || 1, xml || null);
+        sk.nome = 'Kecleon (teste Ditto)';
         sk._shopkeeper = true;
         sk.ehInimigo = false;
         sk.ehAliado = false;
         sk.team = 'shop';
         sk.taticaId = 'shopkeeper';
         if (window.AITactic && typeof window.AITactic.obter === 'function') sk.tatica = window.AITactic.obter('shopkeeper');
-        // adiciona como NPC neutro: listaAliados? não; manter em listaInimigos seria hostil. Usar listaAliados sem ser aliado de combate é arriscado.
-        // Abordagem mínima: colocar em listaInimigos mas com ehInimigo false e IA que não ataca até thief; ajustamos combate/AI para respeitar.
         window.listaInimigos.push(sk);
         this.shopkeeperUid = sk.uid || null;
       } catch (_) {}

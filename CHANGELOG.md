@@ -227,6 +227,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `jogo.html`: cache-bust atualizado para `turnos.js`, `entidades.js` e `pokemonai.js`.
 - Limitações/aproximações: `shopkeeper` sem economia/loja real; `mission_target`/`loot_guard` sem missão/resgate completo; `CultDancePlan` depende de item-âncora; `WaitUntilMapStatusPlan` depende de suporte de `mapStatus`/flag (`thief` não implementado); `PreBuffPlan`/`LeadSkillPlan` são aproximações conservadoras (sem classe C# local no third_party); mobilidade restrita secundária de `mission_target/super_flee_stairs` não modelada totalmente.
 
+### Ajustado (2026-11-22) - Loja (B1F, tapete can?nico e NPC teste SpriteCollab)
+- `src/world/shopSystem.js`: loja pode aparecer no andar 1 (`andar >= 1`, chance 22%) para facilitar testes; lojista usa fallback priorizando `Ditto` do SpriteCollab (`SpriteCollab/sprite/0132`) quando Kecleon n?o tem asset local, mantendo flags `_shopkeeper/team/taticaId` (teste visual; can?nico final deve usar Kecleon real).
+- `src/world/dungeon.js`: overlay da loja agora desenha `assets/object/Tile_Shop.png` (tapete `area_shop`, refer?ncia PMDO `Data/Tile/area_shop.json`/`ShopStep.cs`) com fallback visual.
+- `jogo.html`: cache-bust de `shopSystem.js` e `dungeon.js`.
+- Valida??o: `node --check` OK; smoke Playwright OK (boot, gera??o de loja B1F, lojista presente, compra sem/com ouro, menu `item_loja`, mapStatus shopping/thief, tick de loja sem crash).
+
 ### Adicionado (2026-11-21) - Loja can?nica m?nima vi?vel (PMDO/PMDC, aproxima??o)
 - `src/world/shopSystem.js` (novo): sistema m?nimo de loja inspirado em `ShopStep.cs`, `shop_security.json`/`shopping.json`/`thief.json`, `InitShopPriceEvent`/`EndShopEvent` e scripts `ThiefCheck`/`ShopCheckout`/`SetShopkeeperHostile`. Mant?m ?rea de loja, itens com pre?o, carrinho (`amount/cart`), compra ao coletar, detec??o de sa?da sem pagar, estado `thief`, hostiliza??o do lojista Kecleon e spawn de guardas Kecleon.
 - `src/data/precosItensPmdo.js` (novo, gerado): tabela de pre?os can?nicos `Price>0` extra?da de `third_party/PMDOSetup/PMDO/Data/Item/*.json` (2438 itens).

@@ -762,13 +762,21 @@ DungeonManager.prototype._desenharLoja = function(ctx) {
     const shop = window.shopSystem;
     if (!shop || !shop.ativa || !shop.tiles) return;
     const tb = this.tamanhoBloco;
+    if (!this._imgTileShop) {
+      this._imgTileShop = new Image();
+      this._imgTileShop.src = 'assets/object/Tile_Shop.png';
+    }
     ctx.save();
-    ctx.fillStyle = shop.thief ? 'rgba(140,30,30,0.18)' : 'rgba(80,180,255,0.12)';
     for (const k of shop.tiles) {
       const [x,y] = k.split(',').map(Number);
-      ctx.fillRect(x*tb, y*tb, tb, tb);
+      if (this._imgTileShop.complete && this._imgTileShop.naturalWidth > 0) {
+        ctx.drawImage(this._imgTileShop, x*tb, y*tb, tb, tb);
+      } else {
+        ctx.fillStyle = shop.thief ? 'rgba(140,30,30,0.18)' : 'rgba(80,180,255,0.12)';
+        ctx.fillRect(x*tb, y*tb, tb, tb);
+      }
     }
-    ctx.strokeStyle = shop.thief ? 'rgba(255,90,90,0.35)' : 'rgba(120,220,255,0.28)';
+    ctx.strokeStyle = shop.thief ? 'rgba(255,90,90,0.55)' : 'rgba(120,220,255,0.45)';
     ctx.lineWidth = 1;
     for (const k of shop.tiles) {
       const [x,y] = k.split(',').map(Number);
