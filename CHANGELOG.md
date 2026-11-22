@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (invoked move + telemetria)
+- `src/combat/SkillLogic.js`: invoked move preserva `invokedMoveOriginalId` e marca `ctx.invokedMove`; PP permanece cobrado da skill original (sem double-charge, aproximação documentada).
+- Telemetria `battleEventDispatcher.relatorioCobertura()` validada em smoke Playwright.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fase 5 atualizada com progresso e pendências restantes (42 handlers aproximados).
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 3/4 (fidelidade param-a-param, escopo prático)
 - `src/combat/attackArea.js`: AreaAction aplica HitOffset no centro (alvos/tiles); ThrowAction respeita Coverage (Single/Line/WideAngle) em alvos e tiles; suporte a centro HitOffset em cone/cross/sides.
 - `src/combat/SkillLogic.js`: timing inclui `lagBehind` do hitbox e `linger`; atraso de dano considera linger; Dash snapBack respeita rota/invest/ficha.hitbox além do statusEngine.

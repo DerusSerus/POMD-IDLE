@@ -939,14 +939,17 @@ class SkillLogicEngine {
   if (_ctxBattle.cancelado) { if (atacante) atacante._hitboxOverridesTemp = null; return false; }
   if (atacante) atacante._hitboxOverridesTemp = _ctxBattle.hitboxOverrides || null;
   // Fase 5 (aprox): eventos InvokeMove podem definir ctx.invokedMoveId/invokedFicha.
+  // PP/custo: ja cobrado da skill original (aprox. PMDO); invoked move nao cobra PP extra.
   if (_ctxBattle && _ctxBattle.invokedMoveId != null) {
    const invId = Number(_ctxBattle.invokedMoveId);
    const invFicha = _ctxBattle.invokedFicha || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function' ? window.skillDataBank.obterFichaTecnica(invId) : null);
    if (Number.isFinite(invId) && invId > 0 && invFicha) {
+    _ctxBattle.invokedMoveOriginalId = Number(_ctxBattle.skillId || idSkill);
     idSkill = invId;
     dadosGolpe = invFicha;
     _ctxBattle.skillId = invId;
     _ctxBattle.ficha = invFicha;
+    _ctxBattle.invokedMove = true;
    }
   }
   // Fase 5 (aprox): dados alternativos de eventos (Weather/ElementDifferent/ChargeCustom).
