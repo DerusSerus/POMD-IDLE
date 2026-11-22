@@ -22,7 +22,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `ROADMAP.md`: novo item **8. Implementação de IQ / IQ Skills** (L), com explicação de IQ, ganho por Gummis/Nectar/Wonder Gummi/IQ Booster/Spinda Café, exemplos de IQ Skills (Grupo C/Charmander), impacto em jogador vs IA/aliado, contexto de Sentry Duty e plano de implementação por fases; numeração dos itens seguintes ajustada.
 
 ### Ajustado (2026-11-22) - Status do Roadmap
-- `ROADMAP.md`: adicionada coluna **Status** no índice ranqueado; marcados como ✅ Concluído (3 Armadilhas), 🟡 Parcial/Em andamento (7 Inventário, 9 Refinamento Skills, 12 Dinheiro+loja); demais itens permanecem ⬜ Pendente.
+- `ROADMAP.md`: adicionada coluna **Status** no índice ranqueado; marcados como ✅ Concluído (3 Armadilhas, 5 Aliado seguidor), 🟡 Parcial/Em andamento (7 Inventário, 9 Refinamento Skills, 12 Dinheiro+loja); demais itens permanecem ⬜ Pendente.
 
 ### Adicionado (2026-11-22) - Tema do dungeon na HUD externa
 - `src/world/dungeon.js`: `_aplicarPaletaHUDExterna` extrai paleta do tema aplicado e define CSS vars (`--hud-*`) no `documentElement`, sincronizando a HUD/layout fora do canvas com o tema do andar; fallback `_classico` restaura defaults.

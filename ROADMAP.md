@@ -81,7 +81,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 2 | Fome / barriga | S | ⬜ Pendente |
 | 3 | Armadilhas boas e ruins | M | ✅ Concluído |
 | 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ⬜ Pendente |
-| 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ⬜ Pendente |
+| 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ✅ Concluído |
 | 6 | Save / Load (localStorage) | M | ⬜ Pendente |
 | 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
 | 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | ⬜ Pendente |
@@ -140,7 +140,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 
 ### FASE 3 — Equipe & Persistência (esforço médio-alto)
 
-#### 5. ‍‍ Aliado Seguidor — M
+#### 5. ‍‍ Aliado Seguidor — M — ✅ Concluído
 ** Objetivo:** 1º membro de equipe que segue o líder pela masmorra e luta junto.
 ** O que fazer:** entidade aliada com Team Ring dourado (o `renderer.js` já pinta o ring para membros de equipe!), IA de seguir líder (**o `FollowLeaderPlan` já existe no `pokemonai.js` local!**), entra na ordem de turnos, ataca inimigos próximos. `window.listaAliados` (**marcador amarelo do minimap já pronto!**).
 ** Canônico:** `RogueEssence/Dungeon/Team.cs` (GitHub) · comportamento de seguidor em `Data/AI/` (local).
