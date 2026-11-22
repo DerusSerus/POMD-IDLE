@@ -4,6 +4,20 @@
 > Base: `docs/RELATORIO-PARAMETROS-SKILLS-CANONICO-2026-11-15.md`, `docs/RELATORIO-COMPARATIVO-TERMOS-PARAMETROS-SKILLS-2026-11-15.md`, `docs/RELATORIO-TERMOS-SKILLS-2026-11-14.md`, `docs/PLANO-INIMIGOS-SKILLS-STATUS-IA.md`, `docs/REFERENCIAL-ROGUEELEMENTS-ROGUEESSENCE-PMDODUMP.md`.  
 > Regra de trabalho: antes de implementar cada mecânica/parâmetro, consultar a fonte canônica correspondente (RogueEssence/PMDC@8db33e4/DumpAsset@a7491f7/PMDODump, `GFXParams.xml`) e portar a semântica para o JS do projeto; registrar simplificações quando o motor não suportar o caso completo.
 
+## Status de execucao (2026-11-21)
+
+- **Fase 0:** parcial - matriz inicial criada em `docs/MATRIZ-CAMPOS-SKILL-CANONICO-INTERNO-FALLBACK.md`; normalizador `skillSchema` existente ampliado.
+- **Fase 1:** parcial - `skillSchema.podeUsarSkill` unifica enabled/sealed/released/PP + volateis (taunt/encore/disable); wired em SkillLogic, controles, entidades, aiChoices, menuHabilidades e skillWheel. Pendente: modelo runtime completo SkillNum/Charges/Enabled/Sealed ponta a ponta, matriz completa, cobertura UI/fluxos forçados restante.
+- **Fase 2:** majoritariamente coberta - TargetAlignments/alinhamento de explosão usados em schema/SkillLogic/attackArea; auditoria de bordas ainda pendente.
+- **Fase 3:** parcial - Attack/Area/Offset/Projectile/Dash/Self/Wave/Throw cobertos; rays/boomerang/stopAtHit/stopAtWall/wideAngle/lagBehind/burstTiles/hitArea/coverage/offsetArea; Wave wide aproximado; schema preserva wide/linger/hitOffset/snapBack. Pendente: fidelidade completa de TileEmitter/PreActions/ActionFX/HitOffset/LagBehindTime por subtipo, Wide/Linger/SnapBack/Coverage canônicos e timing por Speed.
+- **Fase 4:** parcial - ExplosionData range/speed/hitTiles/targetAlignments/FX normalizados; aplicarExplosao/tilesDaExplosao; BEFORE_EXPLOSIONS/ON_HIT_TILES despachados. Pendente: paridade fina e interações tile/item/trap/terrain por cenário.
+- **Fase 5:** parcial - 122/122 tipos com handler registrado (parte semântica, parte fallback/noop/aproximação rastreável). Pendente: semântica real para handlers complexos/fallback, wiring ponta a ponta e priorização por telemetria runtime.
+- **Fase 6:** pendente - BattleFX/emitters/poses/GFXParams completos.
+- **Fase 7:** parcial - IA usa gate unificado de usabilidade e considera range/alinhamento/dano/estado em partes; pendente consumo completo de geometria/friendly-fire/PP/estados.
+- **Fase 8:** pendente - bateria de regressão/cobertura por cenário e skill, instrumentação de fallback.
+
+> O plano nao deve ser apagado enquanto houver pendencias.
+
 ## 1) Objetivo e escopo
 
 Implementar, de forma incremental e verificável, a cobertura dos **parâmetros canônicos de skills** (definição, execução/hitbox, explosão, pipeline de batalha, estados, FX/pose e instância em runtime) no motor do POMD IDLE, indicando para cada grupo:
