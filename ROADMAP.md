@@ -79,7 +79,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 |---|---|---|---|
 | 1 | Emotes de IA ("!" ao notar) | S | ⬜ Pendente |
 | 2 | Fome / barriga | S | ⬜ Pendente |
-| 3 | Armadilhas boas e ruins | M | ⬜ Pendente |
+| 3 | Armadilhas boas e ruins | M | ✅ Concluído |
 | 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ⬜ Pendente |
 | 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ⬜ Pendente |
 | 6 | Save / Load (localStorage) | M | ⬜ Pendente |
@@ -118,7 +118,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 
 ### FASE 2 — Mundo Interativo (esforço médio)
 
-#### 3. Armadilhas Boas e Ruins — M
+#### 3. Armadilhas Boas e Ruins — M — ✅ Concluído
 ** Objetivo:** 4-6 armadilhas iniciais invisíveis até pisar/revelar.
 ** O que fazer:**
 - `window.listaArmadilhas` com `{gridX, gridY, ruim}` (**os marcadores X vermelho e pixel azul do minimap já estão prontos!**).
