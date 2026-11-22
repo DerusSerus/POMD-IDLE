@@ -469,25 +469,30 @@ class SkillLogicEngine {
  // =====================================================================
  calcularPrecisaoEfetiva(atacante, alvo, ficha) {
  const id = Number((ficha && ficha.id) != null ? ficha.id : -1);
- if (id === 0) return 101; // Attack basico: sempre acerta
- // No Guard (canÃ´nico SureShotEvent, BeforeHittings/BeforeBeingHits): ambos acertam sempre
- if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) {
- return 101;
+ if (id === 0) return 101;
+ if (typeof window !== 'undefined' && window.abilities) {
+  try {
+   if (typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) return 101;
+   if (typeof window.abilities.canHit === 'function') {
+    const tipoPt = (typeof window.elementoSkillParaPt === 'function') ? window.elementoSkillParaPt(ficha && ficha.element) : null;
+    const ch = window.abilities.canHit(atacante, alvo, ficha || {}, tipoPt, {});
+    if (ch && ch.ok === false) return 0;
+   }
+  } catch (_) {}
  }
- // Skill Link (canonico SkillLinkEvent): garante que todo golpe multi-strike acerte
- if (atacante && String(atacante.intrinsic || '') === 'skill_link' && Number(ficha && ficha.strikes) > 1) {
- return 101;
- }
+ if (atacante && String(atacante.intrinsic || '') === 'skill_link' && Number(ficha && ficha.strikes) > 1) return 101;
  if (id >= 0 && typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.modificadorAccuracy === 'function') {
- const clima = window.climaEngine.modificadorAccuracy(id);
- if (clima === -1) return 101; // SetAccuracyEvent Accuracy = -1 (acerto certo)
- if (typeof clima === 'number') return clima; // SetAccuracyEvent Accuracy = 50 (sob Sol)
+  const clima = window.climaEngine.modificadorAccuracy(id);
+  if (clima === -1) return 101;
+  if (typeof clima === 'number') return clima;
  }
- // Exposed (IgnoreHaxEvent, BeforeBeingHits): anula UserAccuracyBoost e
- // TargetEvasionBoost; no motor o golpe passa a acertar sempre.
  if (alvo && alvo.volateis && alvo.volateis.exposed) return 101;
- const h = Number(ficha && ficha.hitRate);
- return Number.isFinite(h) && h > 0 ? h : 100;
+ let h = Number(ficha && ficha.hitRate);
+ h = Number.isFinite(h) && h > 0 ? h : 100;
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyAccuracy === 'function') {
+  try { h = window.abilities.modifyAccuracy(atacante, alvo, ficha || {}, h); } catch (_) {}
+ }
+ return h;
  }
 
  // Multi-hit: reaplica a pose de ataque no inÃ­cio de cada strike (2..N),

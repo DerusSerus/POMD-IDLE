@@ -545,6 +545,16 @@ class StatusEngine {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta protegido pela Salvaguarda!`);
   return { ok: false, motivo: 'safeguard' };
  }
+ // 0.45 Hook de intrinsics (Immunity, Limber, Insomnia, Water Veil, Own Tempo etc.)
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.onBeforeStatusAdd === 'function') {
+  try {
+   const r = window.abilities.onBeforeStatusAdd(alvo, id, opcoes);
+   if (r && r.block) {
+    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b>: ${window.abilities.label ? window.abilities.label(r.reason) : r.reason} impediu o status!`);
+    return { ok: false, motivo: r.reason || 'ability' };
+   }
+  } catch (_) {}
+ }
  // 0.5 Sleepless bloqueia a aplicacao de sleep e yawning (PreventStatusCheck do dump)
  if ((id === "sleep" || id === "yawning") && alvo.statusAtual === "sleepless") {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> esta insone - nao consegue adormecer!');

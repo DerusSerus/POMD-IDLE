@@ -273,6 +273,7 @@ class Personagem {
         // Biding acumula o dano recebido (can�nico AfterBeingHits -> BideEvent)
         if (this.acumulaBiding) this.acumulaBiding.hp += Math.max(0, aplicado);
         this.registrarDanoRecebido(aplicado, opcoes);
+        if (opcoes && opcoes.atacante) this._ultimoAtacante = opcoes.atacante;
         // Sturdy (canonico FullEndureEvent): nao deixa um golpe reduzir o HP abaixo de 1
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.sturdySegura === 'function') {
             if (window.abilities.sturdySegura(this, this._hpAtualDe(this), aplicado)) {
@@ -369,6 +370,10 @@ class Personagem {
         if (this.ehInimigo === true) {
             const xp = Math.max(0, Number(this.expYield) || 10);
             if (xp > 0) {
+                const atacante = this._ultimoAtacante || window.player;
+                if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.onFoeFainted === 'function') {
+                    try { window.abilities.onFoeFainted(atacante, this); } catch (_) {}
+                }
                 try {
                     if (typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
                         window.player.ganharExp(xp);

@@ -7,8 +7,9 @@ class Player extends Personagem {
  this.ehLider = true;
  // Intrinsic natural do lider (Data/Monster/<nome>.json -> Intrinsic1)
  const _nat = String(nomePoke || "").toLowerCase();
- this.intrinsic =
-   _nat === "bulbasaur" ? "overgrow"
+ const _spIntr = (typeof window !== 'undefined' && window.GEN1_SPECIES_INTRINSICS) ? window.GEN1_SPECIES_INTRINSICS[_nat] : null;
+ this.intrinsic = (_spIntr && _spIntr.i1) ? _spIntr.i1
+   : _nat === "bulbasaur" ? "overgrow"
    : _nat === "charmander" ? "blaze"
    : _nat === "squirtle" ? "torrent"
    : _nat === "cyndaquil" ? "blaze"

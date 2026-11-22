@@ -978,6 +978,7 @@ class TurnManager {
       const alvosRg = [window.player].concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(a => a && !a.estaMorrendo);
       const climaAgora = (window.climaEngine && typeof window.climaEngine.get === 'function') ? window.climaEngine.get() : null;
       for (const a of alvosRg) {
+        try { if (typeof window.abilities.tickEndTurn === 'function') window.abilities.tickEndTurn(a); } catch (_) {}
         try { if (typeof window.abilities.tickRegenerator === 'function') window.abilities.tickRegenerator(a); } catch (_) {}
         try { if (typeof window.abilities.tickNaturalCure === 'function') window.abilities.tickNaturalCure(a); } catch (_) {}
         // Slush Rush (canonico OnRefresh WeatherSpeedEvent hail/snow): Speed +1 estagio no fim da rodada

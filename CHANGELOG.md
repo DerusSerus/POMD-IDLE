@@ -25,6 +25,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Limitação: sementes/orbes/wands/apricorns e outros itens jogáveis canônicos ainda não têm semântica completa de arremesso/efeito ao acertar alvo.
 - Validação: `node --check src/world/itensChao.js`; `node tools/test_itens_headless.cjs` (passou); smoke headless de ammo (9 tipos lançáveis, consumo/dano ok).
 
+### Adicionado (2026-11-22) - Intrinsics Gen 1 (base canônica PMDO)
+- `data/gen1_intrinsics_data.js`: dados compactados das 132 intrinsics usadas pelos 151 Pokémon da Gen 1, extraídos dos JSONs canônicos `third_party/PMDOSetup/PMDO/Data/Intrinsic/*.json` (PMDO 0.8.12), para uso em runtime.
+- `data/gen1_species_intrinsics.js`: mapa Gen 1 espécie -> `Intrinsic1/2/3` canônicos, usado como fallback para atribuir intrinsic ao player/inimigos.
+- `src/combat/abilities.js`: reescrito como motor data-driven de intrinsics Gen 1 (hooks de status, dano recebido/causado, precisão/acerto, contato/afterBeingHit, fim de rodada, queda de estágio, KO, clima/velocidade). Cobre eventos comuns do dump (Pinch, Multiply/Absorb/TypeImmune, PreventStatusCheck, StatChangeCheck, HitCounter etc.) com fallback seguro/no-op para eventos sem equivalente no motor.
+- `src/combat/statusEngine.js`, `src/combat/statStages.js`, `src/combat/combate.js`, `src/combat/SkillLogic.js`: integração dos hooks de intrinsics (imunidade/bloqueio de status, queda de estágio, modificadores de dano/precisão, canHit).
+- `src/entities/entidades.js`: registra `_ultimoAtacante`, dispara `onFoeFainted` ao morrer inimigo e preserva hooks `sturdySegura`/`afterBeingHit`.
+- `src/entities/player.js`: resolve intrinsic natural do líder pelo mapa Gen 1 (fallback para mapeamento explícito dos starters).
+- `src/turns/turnos.js`: aplica `tickEndTurn` das habilidades no fim da rodada.
+- `jogo.html`: carrega os novos data scripts de intrinsics e atualiza cache-bust dos módulos de combate/entidades/turnos.
+- Validação: `node --check` OK nos arquivos alterados. Limitação: cobertura pragmática; eventos específicos de mapa/IA/proximidade/itens ainda podem exigir hooks dedicados. Pendente validação manual no navegador (`Ctrl+F5`).
+
 ### Adicionado (2026-11-22) - Roadmap IQ / IQ Skills
 - `ROADMAP.md`: novo item **8. Implementação de IQ / IQ Skills** (L), com explicação de IQ, ganho por Gummis/Nectar/Wonder Gummi/IQ Booster/Spinda Café, exemplos de IQ Skills (Grupo C/Charmander), impacto em jogador vs IA/aliado, contexto de Sentry Duty e plano de implementação por fases; numeração dos itens seguintes ajustada.
 

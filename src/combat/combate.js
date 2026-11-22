@@ -44,37 +44,28 @@ class CalculadoraCombate {
         const tipo1Alvo = dadosCombate.tipo1Alvo || "NORMAL";
         const tipo2Alvo = dadosCombate.tipo2Alvo || "NENHUM";
 
-        // Dry Skin Absorb Water Layer: sem dano de água (restaura absorvendo)
-        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin' && String(tipoAtaque).toUpperCase() === 'ÁGUA') {
-            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
+        // Hook de intrinsics: imunidades/absorcoes antes do calculo (Levitate, Flash Fire, Water/Volt Absorb, Lightning Rod, Dry Skin agua etc.)
+        if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyDamageTaken === 'function') {
+            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosCombate.dadosGolpe || {}, tipoAtaque, 1, { efetividade: 1, precheck: true });
+            if (pre && pre.immune) {
+                if (pre.msg && window.hud) window.hud.enviarMensagemLog(pre.msg);
+                return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!pre.absorbed };
+            }
         }
-        // Sand Veil (canonico WeatherNeededEvent + evasion à distancia): 50% de evadir golpes com alcance > 1 sob areia
-        if (String(dadosCombate.intrinsicDefensor || '') === 'sand_veil'
-            && typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get === 'function'
-            && window.climaEngine.get() === 'sandstorm'
-            && Number(dadosCombate.attackRange) > 1
-            && Math.random() < 0.5) {
-            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
+        // Sand Veil / Snow Cloak: evasao por clima (aproximacao)
+        if (typeof window !== 'undefined' && window.abilities) {
+            const defIntr = window.abilities.intrinsicOf ? window.abilities.intrinsicOf(dadosCombate.alvoRef) : null;
+            const weather = (window.climaEngine && window.climaEngine.get) ? window.climaEngine.get() : null;
+            if (defIntr === 'sand_veil' && weather === 'sandstorm' && Number(dadosCombate.attackRange) > 1 && Math.random() < 0.2) {
+                return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
+            }
+            if (defIntr === 'snow_cloak' && (weather === 'hail' || weather === 'snow') && Number(dadosCombate.attackRange) > 1 && Math.random() < 0.2) {
+                return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
+            }
         }
-        // Galvanize (canônico OnActions ChangeMoveElementEvent Normal→Electric): o tipo Normal vira Eletrico
-        if (String(dadosCombate.intrinsicAtacante || '') === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
+        // Galvanize: Normal vira Eletrico
+        if (String(dadosCombate.intrinsicAtacante || (window.abilities?.intrinsicOf?.(dadosCombate.atacanteRef)) || '') === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
             tipoAtaque = 'ELÉTRICO';
-        }
-        // Levitate (canonico TypeImmuneEvent): imune a golpes Terra
-        if (String(dadosCombate.intrinsicDefensor || '') === 'levitate' && String(tipoAtaque).toUpperCase() === 'TERRA') {
-            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
-        }
-        // Lightning Rod (canonico BeforeBeingHits AbsorbElementEvent electric): absorve eletricidade, sem dano
-        if (String(dadosCombate.intrinsicDefensor || '') === 'lightning_rod' && String(tipoAtaque).toUpperCase() === 'ELÉTRICO') {
-            try { if (typeof window !== 'undefined' && window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function' && dadosCombate.alvoRef) {
-                window.statStageEngine.aplicarEstagio(dadosCombate.alvoRef, 'spAtk', +1, { silencioso: true });
-            } } catch (_) {}
-            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
-        }
-        // Flash Fire (canonico AbsorbElementEvent fire): vira boost de tipo Fogo; sem dano
-        if (String(dadosCombate.intrinsicDefensor || '') === 'flash_fire' && String(tipoAtaque).toUpperCase() === 'FOGO') {
-            try { if (dadosCombate.alvoRef) dadosCombate.alvoRef.boostTipoFire = true; } catch (_) {}
-            return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
         }
         const usaFisico = dadosCombate.categoriaAtaque
             ? Number(dadosCombate.categoriaAtaque) === 1
@@ -137,12 +128,7 @@ class CalculadoraCombate {
         // ingrain TypeVulnerableEvent ground: imune a Terra passa a neutro.
         if (dadosCombate.alvoEnraizado && String(tipoAtaque).toUpperCase() === 'TERRA' && M === 0.0) M = 1.0;
 
-        // Dry Skin (canonico MultiplyElementEvent Fire): dano de Fogo x3/2 recebido.
-        // Aplicado DEPOIS da efetividade composta, que sobrescreve M.
-        if (String(dadosCombate.intrinsicDefensor || '') === 'dry_skin'
-            && String(tipoAtaque).toUpperCase() === 'FOGO') {
-            M = M * (3 / 2);
-        }
+        // Dry Skin fogo: tratado pelo hook de abilities.modifyDamageTaken.
 
         // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)
         if (M === 0.0) {
@@ -216,12 +202,21 @@ class CalculadoraCombate {
         // 8 >> 0 = 8 (default), 8 >> 1 = 4 (1 AddCrit), 8 >> 2 = 2 (2 AddCrits), 8 >> 3 = 1 (sempre crítico)
         const modCritico = Math.floor(Math.random() * (8 >> critBoost));
         const critico = (dadosCombate.critico === true) || (modCritico === 0);
-        // Overgrow/Blaze/Torrent (canonico PinchEvent): HP <= MaxHP/4, x2 em golpes do tipo
+        // Overgrow/Blaze/Torrent e multiplicadores por habilidade
         let pinchMult = 1;
         if (typeof window !== "undefined" && window.abilities && typeof window.abilities.pinchGolpe === 'function') {
             pinchMult = window.abilities.pinchGolpe(dadosCombate.atacanteRef, tipoAtaque);
         }
         let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1) * pinchMult);
+        if (typeof window !== 'undefined' && window.abilities) {
+            try {
+                const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosCombate.dadosGolpe || {}, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
+                if (dealt && Number.isFinite(dealt.dano)) danoFinalLiquido = dealt.dano;
+                const taken = window.abilities.modifyDamageTaken ? window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosCombate.dadosGolpe || {}, tipoAtaque, danoFinalLiquido, { efetividade: M, precheck: false }) : null;
+                if (taken && taken.immune) return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!taken.absorbed };
+                if (taken && Number.isFinite(taken.dano)) danoFinalLiquido = taken.dano;
+            } catch (_) {}
+        }
         if (danoFinalLiquido < 1) danoFinalLiquido = 1;
 
         return {

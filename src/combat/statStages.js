@@ -64,10 +64,15 @@ class StatStageEngine {
  if (!alvo || !def) return { ok: false, motivo: 'invalido' };
  if (alvo.estaMorrendo) return { ok: false, motivo: 'morto' };
  const antes = this.obterEstagio(alvo, stat);
- // Keen Eye (canonico BeforeStatusAdds Stats:[6] - Accuracy bloqueada): cancela a baixa de accuracy
- if (Number(delta) < 0 && String(stat) === 'acc' && String(alvo.intrinsic || '') === 'keen_eye') {
- if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: Keen Eye protegeu a precisao!`);
- return { ok: false, motivo: 'keen_eye', valor: antes, mudou: false };
+ // Hook de intrinsics (Keen Eye, Hyper Cutter, Clear Body, Big Pecks etc.)
+ if (Number(delta) < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onBeforeStatStage === 'function') {
+  try {
+   const r = window.abilities.onBeforeStatStage(alvo, stat, delta, opcoes);
+   if (r && r.block) {
+    if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: ${window.abilities.label ? window.abilities.label(r.reason) : r.reason} impediu a queda de status!`);
+    return { ok: false, motivo: r.reason || 'ability', valor: antes, mudou: false };
+   }
+  } catch (_) {}
  }
 
  const depois = Math.max(def.min, Math.min(def.max, antes + (Number(delta) || 0)));
@@ -80,13 +85,9 @@ class StatStageEngine {
  }
  const m = this._mapa(alvo);
  m[stat] = depois;
- // Defiant (canonico OnStatusAdds StatDropResponseEvent): ao ter qualquer stat baixado, +2 Atk
- if (Number(delta) < 0 && String(alvo.intrinsic || '') === 'defiant') {
-  const atkAntes = this.obterEstagio(alvo, 'atk');
-  this.aplicarEstagio(alvo, 'atk', 2, { silencioso: opcoes.silencioso });
-  if (!opcoes.silencioso && window.hud && atkAntes < this.obterEstagio(alvo, 'atk')) {
-   window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: Defiant subiu o Ataque em 2!`);
-  }
+ // Hook pos-mudanca de estagio (Defiant, Competitive etc.)
+ if (Number(delta) < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onStatStageChanged === 'function') {
+  try { window.abilities.onStatStageChanged(alvo, stat, delta, antes, depois, opcoes); } catch (_) {}
  }
  if (stat === 'spd') {
   // CountDownState 20 (mod_speed.json canônico): o estágio de Velocidade expira
