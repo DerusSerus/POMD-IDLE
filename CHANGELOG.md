@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 6 (HitCharAction hook)
+- `src/entities/entidades.js`: `receberDano` aceita `opcoes.hitCharAction` (override seguro de pose); `_resolverDanoDoStrike` repassa `hitCharAction` da ficha.
+- `jogo.html`: cache-bust `entidades.js`.
+- Validação: `node --check` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 completa (escopo prático)
 - `src/combat/battleEventHandlers.js`: redução de aproximações (44→13 flags / 11 handlers únicos) com melhorias em item/elemento/clima/status/disable/knock/map/judgment/transform-fluxos; remanescentes documentados por subsistemas ausentes.
 - `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fase 5 marcada como completa (escopo prático/canônico).

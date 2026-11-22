@@ -284,8 +284,18 @@ class Personagem {
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.afterBeingHit === 'function' && opcoes && opcoes.atacante) {
             try { window.abilities.afterBeingHit(this, opcoes.atacante, { contact: opcoes.contact !== false }); } catch (_) {}
         }
-        // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt)
-        try { if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hurt', { loop: false }); } catch (_) {}
+        // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt), salvo override.
+        try {
+            if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') {
+                const hca = opcoes && opcoes.hitCharAction;
+                let pose = 'Hurt';
+                if (hca && typeof hca === 'object') {
+                    if (hca.noHurt || hca.process === -1) pose = null;
+                    else if (typeof hca.anim === 'string' && hca.anim) pose = hca.anim;
+                }
+                if (pose) this.definirAnimacao(pose, { loop: false });
+            }
+        } catch (_) {}
         // N�mero flutuante de dano sobre a cabe�a (vermelho)
         try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(this, String(aplicado) + ((typeof window !== 'undefined' && window.ultimoCriticoCombate) ? '!' : ''), '#FFFFFF'); } catch (_) {}
         if (this._hpAtualDe(this) <= 0) this.morrer();
@@ -1177,7 +1187,7 @@ class Personagem {
         // Aplica o dano (pontua????o real)
         const contatoFisico = acertou && fichaPendente && Number(fichaPendente.category) === 1;
         if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
-            try { t.receberDano(danoEndure, { atacante: this, contact: contatoFisico }); } catch (_) {}
+            try { t.receberDano(danoEndure, { atacante: this, contact: contatoFisico, hitCharAction: fichaPendente ? fichaPendente.hitCharAction : null }); } catch (_) {}
             // acumula o dano realmente causado (canonico AfterBeingHits -> HPDrainEvent etc.)
             pend._danosTotais = (Number(pend._danosTotais) || 0) + danoEndure;
         }
