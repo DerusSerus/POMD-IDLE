@@ -57,6 +57,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `SwitchHeldItemEvent` aproximado - troca `equipadoItem` entre usuário e alvo com guards.
 - Fase 5: `BegItemEvent` aproximado - rouba item do alvo, substitui equipado do usuário e larga item anterior no chão.
 - Fase 5: `WarpAlliesInEvent` aproximado - teleporta aliados próximos para tiles livres ao redor do usuário.
+- Fase 5: `CounterDisableBattleEvent` aproximado - desabilita último slot/skill usado no alvo via `skillInstances`.
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

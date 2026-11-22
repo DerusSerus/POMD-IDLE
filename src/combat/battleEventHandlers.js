@@ -2383,6 +2383,19 @@
               }
               return { ok:moved>0, moved, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.CounterDisableBattleEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              let idSkill = null;
+              const slot = Number(alvo._ultimoSlotUsado);
+              if (Number.isFinite(slot) && slot >= 0 && Array.isArray(alvo.equipadas)) idSkill = alvo.equipadas[slot];
+              if (idSkill == null) idSkill = alvo._ultimaSkillUsada;
+              if (idSkill == null) return { ok:false, noop:true, motivo:'sem_slot' };
+              if (!alvo.skillInstances || typeof alvo.skillInstances !== 'object') alvo.skillInstances = {};
+              alvo.skillInstances[idSkill] = { ...(alvo.skillInstances[idSkill]||{}), disabled: true, enabled: false };
+              return { ok:true, idSkill, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2399,7 +2412,7 @@
               'PMDC.Dungeon.ReflectElementEvent',
               'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
               'PMDC.Dungeon.BideOrReleaseEvent','PMDC.Dungeon.ElementDifferentUseEvent',
-              'PMDC.Dungeon.CounterDisableBattleEvent','PMDC.Dungeon.MapOutRadiusEvent',
+              'PMDC.Dungeon.MapOutRadiusEvent',
               'PMDC.Dungeon.SetItemStickyEvent',
               'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'
             ];
