@@ -929,6 +929,17 @@ class SkillLogicEngine {
   if (!_ctxBattle.cancelado) window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.BEFORE_ACTIONS, _ctxBattle);
   if (_ctxBattle.cancelado) { if (atacante) atacante._hitboxOverridesTemp = null; return false; }
   if (atacante) atacante._hitboxOverridesTemp = _ctxBattle.hitboxOverrides || null;
+  // Fase 5 (aprox): eventos InvokeMove podem definir ctx.invokedMoveId/invokedFicha.
+  if (_ctxBattle && _ctxBattle.invokedMoveId != null) {
+   const invId = Number(_ctxBattle.invokedMoveId);
+   const invFicha = _ctxBattle.invokedFicha || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function' ? window.skillDataBank.obterFichaTecnica(invId) : null);
+   if (Number.isFinite(invId) && invId > 0 && invFicha) {
+    idSkill = invId;
+    dadosGolpe = invFicha;
+    _ctxBattle.skillId = invId;
+    _ctxBattle.ficha = invFicha;
+   }
+  }
  } else if (atacante) {
   atacante._hitboxOverridesTemp = null;
  }
