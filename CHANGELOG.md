@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 5 (refinos pequenos)
+- `src/combat/battleEventHandlers.js`: `SetItemStickyEvent` limpa sticky sem item; `SynchroTypeEvent` expõe `ctx.syncedTypeMatch`.
+- `jogo.html`: cache-bust `battleEventHandlers.js`.
+- Validação: `node --check` OK; `scripts/validar-parametros-skills.js` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 5 (ChipDamageEvent)
 - `src/combat/battleEventHandlers.js`: `ChipDamageEvent` suporta `Silent`, fallback `hp` e passa opções ao `receberDano`.
 - `jogo.html`: cache-bust `battleEventHandlers.js`.

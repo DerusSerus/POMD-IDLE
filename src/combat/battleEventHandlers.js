@@ -2213,7 +2213,8 @@
               const u = Array.isArray(user.tiposElementais)?user.tiposElementais.map(x=>String(x).toUpperCase()):[];
               const a = Array.isArray(alvo.tiposElementais)?alvo.tiposElementais.map(x=>String(x).toUpperCase()):[];
               const match = u.some(x => a.includes(x));
-              if (!match) { if (ctx) ctx.danoMult = (Number(ctx.danoMult)||1) * 0.25; return { ok:true, match:false, aproximacao:true }; }
+              if (!match) { if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * 0.25; ctx.syncedTypeMatch = false; } return { ok:true, match:false, aproximacao:true }; }
+              if (ctx) ctx.syncedTypeMatch = true;
               return { ok:true, match:true };
             });
             d.registrarHandler('PMDC.Dungeon.WeatherDifferentEvent', function (ctx, ev) {
@@ -2455,7 +2456,7 @@
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
               const sticky = !!pick(ev,['Sticky','SetSticky'], true);
-              if (!alvo.equipadoItem) return { ok:false, noop:true, motivo:'sem_item' };
+              if (!alvo.equipadoItem) { alvo.itemSticky = false; return { ok:false, noop:true, motivo:'sem_item' }; }
               alvo.itemSticky = sticky;
               return { ok:true, sticky, aproximacao:true };
             });
