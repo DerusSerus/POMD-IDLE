@@ -5,7 +5,8 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 
 function read(p) { return fs.readFileSync(path.join(root, p), 'utf8'); }
-function ok(cond, msg) { console.log(`${cond ? 'OK' : 'FAIL'} - ${msg}`); if (!cond) process.exitCode = 1; }
+let fails = 0;
+function ok(cond, msg) { console.log(`${cond ? 'OK' : 'FAIL'} - ${msg}`); if (!cond) fails++; }
 
 const battleData = JSON.parse(read('data/skills_battle_data.json'));
 function walk(x, out) {
@@ -28,7 +29,19 @@ for (const t of eventTypes) {
 
 ok(eventTypes.length > 100, `battle_data tem ${eventTypes.length} tipos de evento ($type com Event/BattleEvent)`);
 ok(missing.length === 0, `handlers registrados para todos os tipos de evento (${missing.length} ausentes)`);
-if (missing.length) console.log(missing);
+if (missing.length) console.log(missing.slice(0, 30));
+
+// Aproximações por handler
+const approxHandlers = [];
+const reHandler = /registrarHandler\('([^']+)'[\s\S]*?\n\s*\}\);?/g;
+let m;
+while ((m = reHandler.exec(handlersSrc))) {
+  const block = m[0];
+  if (block.includes('aproximacao:true')) approxHandlers.push(m[1]);
+}
+const approxCount = (handlersSrc.match(/aproximacao:true/g) || []).length;
+ok(true, `handlers com aproximacao:true: ${approxCount} (handlers únicos: ${approxHandlers.length})`);
+console.log('Aproximados (amostra):', approxHandlers.slice(0, 20).join(', '));
 
 const schema = read('src/combat/skillSchema.js');
 for (const fn of ['podeUsarSkill','obterSlotSkill','definirSlotSkill','normalizarExplosao','obterTargetAlignments']) {
@@ -41,10 +54,17 @@ const noopSeguro = (handlersSrc.match(/const NOOP_SEGURO = \[([\s\S]*?)\];/)||['
 const noopCount = (noopSeguro.match(/'[^']+'/g)||[]).length;
 ok(noopCount === 0, `NOOP_SEGURO vazio (${noopCount} entradas)`);
 
-const approx = (handlersSrc.match(/aproximacao:true/g)||[]).length;
-ok(approx >= 0, `handlers com aproximacao:true: ${approx}`);
-
 const sl = read('src/combat/SkillLogic.js');
 ok(sl.includes('invokedMoveId'), 'SkillLogic consome invokedMoveId');
 ok(sl.includes('_elementDifferentData') || sl.includes('_chargeCustomData'), 'SkillLogic consome dados alternativos de contexto');
-console.log('Concluido.');
+
+const em = read('src/effects/effectManager.js');
+ok(em.includes('absoluteDelay'), 'effectManager suporta absoluteDelay');
+ok(em.includes('screenMovement'), 'effectManager suporta screenMovement');
+
+const ai = read('src/entities/aiChoices.js');
+ok(ai.includes('podeUsarSkill'), 'aiChoices usa gate de usabilidade');
+ok(ai.includes('stab') || ai.includes('STAB'), 'aiChoices considera STAB/dano esperado');
+
+console.log(`Concluido. Falhas: ${fails}`);
+process.exitCode = fails ? 1 : 0;

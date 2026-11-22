@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 8 (validação ampliada)
+- `scripts/validar-parametros-skills.js`: reporta aproximações por handler, checa wiring Fase 6/7 (absoluteDelay/screenMovement/STAB/gate) e resumo de falhas.
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: status Fase 8 atualizado.
+- Validação: script OK (Falhas: 0); smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 7 (IA dano esperado)
 - `src/entities/aiChoices.js`: pontuação ofensiva inclui precisão, STAB e strikes (aprox. leve) além de BP*efetividade.
 - `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fases 6/7 atualizadas.
