@@ -2179,9 +2179,11 @@
               if (!alvo.skillCharges || typeof alvo.skillCharges !== 'object') alvo.skillCharges = {};
               const atual = Number(alvo.skillCharges[idSkill]);
               if (!Number.isFinite(atual)) return { ok:false, motivo:'sem_pp' };
-              alvo.skillCharges[idSkill] = Math.max(0, atual - pp);
-              if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = alvo.skillCharges[idSkill];
-              return { ok:true, idSkill, pp, aproximacao:true };
+              const novo = Math.max(0, atual - pp);
+              alvo.skillCharges[idSkill] = novo;
+              if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(alvo, Number(idSkill), { charges: novo });
+              else if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = novo;
+              return { ok:true, idSkill, pp, novo, aproximacao:true };
             });
 
             function _elPt(el){
