@@ -50,6 +50,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: semântica aproximada para ItemRestoreEvent, BestowItemEvent e LandItemEvent (equipado/inventário/chão, com guards).
 - Fase 3/4: `attackArea` passa a expor `lagBehindTime/snapBack/wideAngle` na rota do Dash e aplica `HitOffset` em `AttackAction` (offset absoluto do usuário, quando presente).
 - Fase 5: aproximação para MirrorMoveEvent, StrongestMoveEvent e RandomMoveEvent (ctx.invokedMoveId/invokedFicha; invocação real ainda pendente).
+- Fase 7: `aiChoices.valorMove` agora penaliza friendly-fire também em moves de status que atingem inimigos (retorna 0 se AoE atingir aliado).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 

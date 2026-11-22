@@ -347,11 +347,28 @@ class AIChoiceEngine {
             return 0;
         }
 
+        const _friendlyFire = () => {
+            const motorArea = (typeof window !== 'undefined') ? (window.attackArea || window.hitboxEngine) : null;
+            if (!motorArea || typeof motorArea.obterAlvosAfetados !== 'function') return 0;
+            try {
+                const atingidos = motorArea.obterAlvosAfetados(ator, alvo, ficha) || [];
+                let af = 0;
+                for (const d of atingidos) {
+                    if (!d) continue;
+                    if (d === ator) { af++; continue; }
+                    const atorEhFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
+                    const dEhFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(d);
+                    if (atorEhFoe === dEhFoe && d !== alvo) af++;
+                }
+                return af;
+            } catch (_) { return 0; }
+        };
         if (cat === AIChoiceEngine.CATEGORIA_STATUS || cat === 0) {
             // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth).
             // Sem ganho calculado (status ja ativo, estagio no limite etc.), peso 0 para evitar spam inutil.
             if (atacaFoe) {
                 if (!abandon && ranges.statusRange > 0 && dist > ranges.statusRange) return 0;
+                if (_friendlyFire() > 0) return 0;
                 const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
                 if (valor > 0) return valor;
                 return 0;
