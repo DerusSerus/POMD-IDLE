@@ -373,6 +373,7 @@ class DungeonManager {
  this._extrairTilesIsolados();
  this.temaAtual = "_classico";
  this.tilesetCarregado = true;
+ this._aplicarPaletaHUDExterna('_classico', null);
  };
  this.imgTileset.onerror = () => {
  console.warn(" [DUNGEON] Erro ao carregar 'tileset.png'.");
@@ -391,6 +392,61 @@ class DungeonManager {
  this.canvasesChao = tema.canvasesChao;
  this.temaAtual = id;
  if (!this.tilesetCarregado) this.tilesetCarregado = true;
+ this._aplicarPaletaHUDExterna(id, tema);
+ }
+
+ _aplicarPaletaHUDExterna(id, tema) {
+ try {
+ if (typeof document === 'undefined') return;
+ const root=document.documentElement;
+ if (!tema || id === '_classico') {
+ ['--hud-bg1','--hud-bg2','--hud-panel','--hud-panel2','--hud-border','--hud-border2','--hud-accent','--hud-accent2','--hud-text','--hud-muted','--hud-scroll'].forEach(k=>root.style.removeProperty(k));
+ root.removeAttribute('data-tema-hud');
+ return;
+ }
+ const sample = (canvases) => {
+ let r=0,g=0,b=0,n=0;
+ const list = Array.isArray(canvases) ? canvases : [];
+ for (let i=0;i<list.length && i<6;i++) {
+ const c=list[i]; if(!c) continue;
+ const w=Math.min(24,c.width||24), h=Math.min(24,c.height||24);
+ const ctx=c.getContext('2d',{willReadFrequently:true}); if(!ctx) continue;
+ const data=ctx.getImageData(0,0,w,h).data;
+ for(let p=0;p<data.length;p+=16){ const a=data[p+3]; if(a<40) continue; r+=data[p]; g+=data[p+1]; b+=data[p+2]; n++; }
+ }
+ return n?{r:r/n,g:g/n,b:b/n}:null;
+ };
+ const floor=sample(tema && tema.canvasesChao);
+ const wall=sample(tema && tema.canvasesParedes);
+ const base=floor||wall||{r:37,g:61,b:88};
+ const wallc=wall||base;
+ const clamp=(v)=>Math.max(0,Math.min(255,Math.round(v)));
+ const dark=(c,k)=>({r:clamp(c.r*k),g:clamp(c.g*k),b:clamp(c.b*k)});
+ const mix=(a,b2,t)=>({r:clamp(a.r+(b2.r-a.r)*t),g:clamp(a.g+(b2.g-a.g)*t),b:clamp(a.b+(b2.b-a.b)*t)});
+ const rgb=(c)=>`rgb(${clamp(c.r)},${clamp(c.g)},${clamp(c.b)})`;
+ const bg1=dark(mix(base,wallc,0.25),0.55);
+ const bg2=dark(mix(base,wallc,0.45),0.30);
+ const panel=dark(mix(base,wallc,0.20),0.42);
+ const panel2=dark(mix(base,wallc,0.35),0.28);
+ const border=mix(wallc,{r:120,g:180,b:220},0.35);
+ const border2=mix(base,{r:180,g:230,b:255},0.45);
+ const accent=mix(base,{r:255,g:230,b:122},0.55);
+ const accent2=mix(base,{r:56,g:167,b:199},0.55);
+ const text=mix(base,{r:210,g:235,b:245},0.65);
+ const muted=dark(mix(wallc,{r:66,g:106,b:132},0.4),0.75);
+ root.style.setProperty('--hud-bg1',rgb(bg1));
+ root.style.setProperty('--hud-bg2',rgb(bg2));
+ root.style.setProperty('--hud-panel',rgb(panel));
+ root.style.setProperty('--hud-panel2',rgb(panel2));
+ root.style.setProperty('--hud-border',rgb(border));
+ root.style.setProperty('--hud-border2',rgb(border2));
+ root.style.setProperty('--hud-accent',rgb(accent));
+ root.style.setProperty('--hud-accent2',rgb(accent2));
+ root.style.setProperty('--hud-text',rgb(text));
+ root.style.setProperty('--hud-muted',rgb(muted));
+ root.style.setProperty('--hud-scroll',rgb(dark(wallc,0.45)));
+ root.setAttribute('data-tema-hud', String(id||''));
+ } catch(e) { /* tema HUD externo opcional */ }
  }
 
  /**

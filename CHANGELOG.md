@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-22) - Tema do dungeon na HUD externa
+- `src/world/dungeon.js`: `_aplicarPaletaHUDExterna` extrai paleta do tema aplicado e define CSS vars (`--hud-*`) no `documentElement`, sincronizando a HUD/layout fora do canvas com o tema do andar; fallback `_classico` restaura defaults.
+- `jogo.html`: CSS vars/defaults e overrides para body, h1, canvas, log, faixa-comandos, minimap e painel externo; cache-bust de `dungeon.js`.
+- Validação: `node --check` OK; smoke Playwright confirmou `data-tema-hud` e vars aplicadas.
+
 ### Ajustado (2026-11-22) - Fases 6/7/8 completas (escopo prático)
 - **Fase 6:** TileEmitter best-effort em `playSkillTileFx`; HitCharAction/AbsoluteDelay/timing já integrados; limitações visuais por cenário documentadas.
 - **Fase 7:** heurística leve de conservação de PP na seleção de skills; gates/posicionamento/geometria já integrados; limitações de calibração por cenário documentadas.
