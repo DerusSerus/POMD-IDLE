@@ -1591,6 +1591,7 @@ class InimigoSelvagem extends Personagem {
             const atual = Number(this.skillCharges[rawId]);
             if (Number.isFinite(atual) && atual >= 0) {
                 this.skillCharges[rawId] = Math.ceil(atual / 2); // DivUp (teto)
+                if (this.skillInstances && this.skillInstances[rawId]) this.skillInstances[rawId].charges = this.skillCharges[rawId];
             }
         }
     }
@@ -1632,7 +1633,7 @@ class InimigoSelvagem extends Personagem {
             if (this.learnedSkillIds.includes(id)) continue;
             this.learnedSkillIds.push(id);
             const maxima = this._cargasMaxSkill(id);
-            if (maxima > 0) this.skillCharges[id] = maxima;
+            if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima }; }
             const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
             if (slotLivre !== -1) this.equipadas[slotLivre] = id;
             else { this.equipadas.shift(); this.equipadas.push(id); }

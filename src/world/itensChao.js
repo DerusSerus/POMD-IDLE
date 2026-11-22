@@ -400,6 +400,7 @@ constructor() {
  if (!alvo) return { ok: false };
  const restaurado = Math.min(faltaMaxima, quantidade);
  lider.skillCharges[alvo.id] = Math.min(alvo.max, alvo.atual + restaurado);
+ if (lider.skillInstances && lider.skillInstances[alvo.id] && typeof lider.skillInstances[alvo.id] === "object") lider.skillInstances[alvo.id].charges = lider.skillCharges[alvo.id];
  const nome = (typeof lider._nomeSkill === "function") ? lider._nomeSkill(alvo.id) : ("#" + alvo.id);
  return { ok: true, habilidade: nome, restaurado };
  }

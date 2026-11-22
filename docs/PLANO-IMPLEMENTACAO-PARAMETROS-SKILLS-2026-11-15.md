@@ -7,7 +7,7 @@
 ## Status de execucao (2026-11-21)
 
 - **Fase 0:** parcial - matriz inicial criada em `docs/MATRIZ-CAMPOS-SKILL-CANONICO-INTERNO-FALLBACK.md`; normalizador `skillSchema` existente ampliado.
-- **Fase 1:** parcial - `skillSchema.podeUsarSkill` unifica enabled/sealed/released/PP + volateis (taunt/encore/disable); wired em SkillLogic, controles, entidades, aiChoices, menuHabilidades e skillWheel. Pendente: modelo runtime completo SkillNum/Charges/Enabled/Sealed ponta a ponta, matriz completa, cobertura UI/fluxos forçados restante.
+- **Fase 1:** parcial avançado - `skillSchema.podeUsarSkill` unifica enabled/sealed/released/PP + voláteis; helpers `obterSlotSkill/definirSlotSkill`; `skillInstances` inicializado/sincronizado em player/entidades/itensChao/SkillLogic; wired em SkillLogic, controles, entidades, aiChoices, menuHabilidades e skillWheel. Pendente: normalização load/save completa, cobertura de fluxos forçados/item restantes, matriz completa.
 - **Fase 2:** majoritariamente coberta - TargetAlignments/alinhamento de explosão usados em schema/SkillLogic/attackArea; auditoria de bordas ainda pendente.
 - **Fase 3:** parcial - Attack/Area/Offset/Projectile/Dash/Self/Wave/Throw cobertos; rays/boomerang/stopAtHit/stopAtWall/wideAngle/lagBehind/burstTiles/hitArea/coverage/offsetArea; Wave wide aproximado; schema preserva wide/linger/hitOffset/snapBack. Pendente: fidelidade completa de TileEmitter/PreActions/ActionFX/HitOffset/LagBehindTime por subtipo, Wide/Linger/SnapBack/Coverage canônicos e timing por Speed.
 - **Fase 4:** parcial - ExplosionData range/speed/hitTiles/targetAlignments/FX normalizados; aplicarExplosao/tilesDaExplosao; BEFORE_EXPLOSIONS/ON_HIT_TILES despachados. Pendente: paridade fina e interações tile/item/trap/terrain por cenário.

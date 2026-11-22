@@ -122,7 +122,7 @@ class Player extends Personagem {
  if (this.learnedSkillIds.includes(id)) continue;
  this.learnedSkillIds.push(id);
  const maxima = this._cargasMaxSkill(id);
- if (maxima > 0) this.skillCharges[id] = maxima;
+ if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima }; }
  // Equipa automaticamente no primeiro slot livre (PMDO: ordem de aprendizado)
  const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
  if (slotLivre !== -1) this.equipadas[slotLivre] = id;

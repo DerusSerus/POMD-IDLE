@@ -148,21 +148,27 @@ class SkillLogicEngine {
  // Dummy de teste com PP infinito (ferramenta de auditoria de skills)
  if (atacante.ppInfinito) return { esgotada: false };
  const id = Number(idSkill) || 0;
- if (id === 0) return { esgotada: false }; // Attack bÃ¡sico: carga ilimitada
+ if (id === 0) return { esgotada: false }; // Attack basico: carga ilimitada
  const ficha = dadosGolpe || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function"
   ? window.skillDataBank.obterFichaTecnica(id) : null);
  const maxima = ficha ? Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0 : 0;
- if (maxima === 0) return { esgotada: false }; // 0 PP na ficha = nÃ£o consome
- if (!atacante.skillCharges || typeof atacante.skillCharges !== "object") {
- atacante.skillCharges = {};
- }
+ if (maxima === 0) return { esgotada: false }; // 0 PP na ficha = nao consome
+ if (!atacante.skillCharges || typeof atacante.skillCharges !== "object") atacante.skillCharges = {};
+ if (!atacante.skillInstances || typeof atacante.skillInstances !== "object") atacante.skillInstances = {};
  if (atacante.skillCharges[id] === undefined) atacante.skillCharges[id] = maxima;
+ if (atacante.skillInstances[id] && atacante.skillInstances[id].charges !== undefined) {
+  // sincroniza: fonte de runtime e skillCharges, mas respeita instância se foi setada explicitamente
+  const instC = Number(atacante.skillInstances[id].charges);
+  if (Number.isFinite(instC)) atacante.skillCharges[id] = instC;
+ }
  if (atacante.skillCharges[id] <= 0) {
- const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
- window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> estÃ¡ sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
- return { bloqueada: true, esgotada: true };
+  const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
+  window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
+  return { bloqueada: true, esgotada: true };
  }
  atacante.skillCharges[id]--;
+ if (atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object') atacante.skillInstances[id].charges = atacante.skillCharges[id];
+ else atacante.skillInstances[id] = { ...(atacante.skillInstances[id] || {}), charges: atacante.skillCharges[id] };
  return { esgotada: false };
  }
 
