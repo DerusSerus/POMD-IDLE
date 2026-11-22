@@ -427,6 +427,7 @@ class AIChoiceEngine {
         const moveEl = String((ficha.element || ficha.tipo || '')).toUpperCase();
         const tiposAtor = Array.isArray(ator?.tiposElementais) ? ator.tiposElementais.map(t => String(t).toUpperCase()) : [];
         const stab = (moveEl && tiposAtor.includes(moveEl)) ? 1.5 : 1;
+        if (mult <= 0) return 0;
         return Math.max(1, Math.floor(bp * mult * acc * stab * strikes));
     }
 

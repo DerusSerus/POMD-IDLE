@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 7 (IA imunidade)
+- `src/entities/aiChoices.js`: golpes com efetividade 0 retornam valor 0 (evita escolher move imune).
+- `jogo.html`: cache-bust `aiChoices.js`.
+- Validação: `node --check` OK; smoke Playwright sem erros de console.
+
 ### Ajustado (2026-11-22) - Fase 6 (HitCharAction ActionType/Process)
 - `src/entities/entidades.js`: `receberDano` resolve `hitCharAction.ActionType/Process/anim` com fallback Hurt seguro.
 - `jogo.html`: cache-bust `entidades.js`.
