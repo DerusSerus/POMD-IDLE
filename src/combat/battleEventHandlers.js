@@ -2403,6 +2403,13 @@
               if (Number.isFinite(slot) && slot >= 0 && Array.isArray(alvo.equipadas)) idSkill = alvo.equipadas[slot];
               if (idSkill == null) idSkill = alvo._ultimaSkillUsada;
               if (idSkill == null) return { ok:false, noop:true, motivo:'sem_slot' };
+              // Tenta statusEngine disable (canônico) quando disponível; fallback para instância.
+              const se = (typeof window !== 'undefined') ? window.statusEngine : null;
+              const statusId = pick(ev, ['StatusID','Status','ID'], 'disable');
+              if (se && typeof se.aplicarStatus === 'function' && Number.isFinite(slot) && slot >= 0) {
+                const r = se.aplicarStatus(alvo, statusId, { slot });
+                if (r && r.ok) return { ok:true, idSkill, slot, statusId, aproximacao:true };
+              }
               if (!alvo.skillInstances || typeof alvo.skillInstances !== 'object') alvo.skillInstances = {};
               alvo.skillInstances[idSkill] = { ...(alvo.skillInstances[idSkill]||{}), disabled: true, enabled: false };
               return { ok:true, idSkill, aproximacao:true };
