@@ -66,5 +66,9 @@ const ai = read('src/entities/aiChoices.js');
 ok(ai.includes('podeUsarSkill'), 'aiChoices usa gate de usabilidade');
 ok(ai.includes('stab') || ai.includes('STAB'), 'aiChoices considera STAB/dano esperado');
 
+const report = { geradoEm: new Date().toISOString(), eventTypes: eventTypes.length, missingHandlers: missing, approxCount, approxHandlers: approxHandlers.length, approxSample: approxHandlers, fails };
+const out = path.join(root, 'docs', 'RELATORIO-COBERTURA-FASE8-AUTO.md');
+try { fs.writeFileSync(out, '# Relatorio Cobertura Fase 8 (auto)\n\n```json\n' + JSON.stringify(report,null,2) + '\n```\n', 'utf8'); console.log('Relatorio escrito:', out); }
+catch(e) { console.log('Relatorio nao escrito:', e.message); }
 console.log(`Concluido. Falhas: ${fails}`);
 process.exitCode = fails ? 1 : 0;

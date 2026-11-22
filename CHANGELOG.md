@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 8 (relatório auto de cobertura)
+- `scripts/validar-parametros-skills.js`: gera `docs/RELATORIO-COBERTURA-FASE8-AUTO.md`.
+- Relatório de cobertura atual registrado (138 tipos, 0 ausentes, 11 handlers aproximados, falhas 0).
+- Validação: script OK.
+
 ### Ajustado (2026-11-22) - Fase 7 (IA imunidade)
 - `src/entities/aiChoices.js`: golpes com efetividade 0 retornam valor 0 (evita escolher move imune).
 - `jogo.html`: cache-bust `aiChoices.js`.
