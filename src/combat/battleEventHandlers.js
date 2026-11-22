@@ -2455,14 +2455,34 @@
             });
 
             d.registrarHandler('PMDC.Dungeon.PrepareJudgmentEvent', function (ctx, ev) {
-              // Aproximação: sem sistema de placas; mantém elemento atual e registra contexto.
-              if (ctx) ctx.judgmentPrepared = true;
-              return { ok:true, aproximacao:true, motivo:'sem_placas' };
+              // Aproximação melhorada: lê TypePair e escaneia equipado + inventário por placas.
+              if (!ctx) return { ok:false, motivo:'sem_ctx' };
+              const pair = ev && ev.TypePair && typeof ev.TypePair === 'object' ? ev.TypePair : {};
+              const map={normal:'NORMAL',fire:'FOGO',water:'AGUA',grass:'PLANTA',electric:'ELETRICO',ice:'GELO',fighting:'LUTADOR',poison:'VENENOSO',ground:'TERRA',flying:'VOADOR',psychic:'PSIQUICO',bug:'INSETO',rock:'PEDRA',ghost:'FANTASMA',dragon:'DRAGAO',dark:'SOMBRIO',steel:'ACO',fairy:'FADA'};
+              const norm = (el)=>{ const k=String(el||'normal').toLowerCase(); return map[k]||String(el||'NORMAL').toUpperCase(); };
+              const heldId = ctx.atacante && ctx.atacante.equipadoItem ? String(ctx.atacante.equipadoItem) : '';
+              let heldEl = norm(pair[heldId] || 'normal');
+              const elems = [heldEl];
+              const inv = (typeof window !== 'undefined' && Array.isArray(window.inventarioJogador)) ? window.inventarioJogador : [];
+              for (const it of inv) {
+                const id = it && it.id ? String(it.id) : '';
+                if (!id || !Object.prototype.hasOwnProperty.call(pair, id)) continue;
+                const el = norm(pair[id]);
+                if (!elems.includes(el)) elems.push(el);
+              }
+              ctx.judgmentElements = elems;
+              ctx.judgmentPrepared = true;
+              if (typeof ctx.strikes === 'number' || ctx.strikes == null) ctx.strikes = Math.max(1, elems.length);
+              return { ok:true, elementos: elems.slice(), strikes: ctx.strikes, aproximacao:true };
             });
             d.registrarHandler('PMDC.Dungeon.PassJudgmentEvent', function (ctx) {
               const j = ctx && (ctx.judgmentElements || ctx._judgmentElements);
-              const idx = Number(ctx && ctx.strikesFeitos || 0);
-              if (Array.isArray(j) && j[idx]) { if (ctx) ctx.elemento = j[idx]; return { ok:true, elemento:j[idx], aproximacao:true }; }
+              const idx = Math.max(0, Number(ctx && (ctx.strikesFeitos ?? ctx.strikeIndex ?? 0)) || 0);
+              if (Array.isArray(j) && j.length) {
+                const el = j[Math.min(idx, j.length - 1)];
+                if (ctx) ctx.elemento = el;
+                return { ok:true, elemento: el, aproximacao:true };
+              }
               return { ok:false, noop:true, motivo:'sem_judgment_context' };
             });
 
