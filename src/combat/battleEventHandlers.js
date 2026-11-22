@@ -2453,6 +2453,18 @@
               if (ctx) ctx.bideRelease = true;
               return { ok:true, release:true, aproximacao:true };
             });
+
+            d.registrarHandler('PMDC.Dungeon.PrepareJudgmentEvent', function (ctx, ev) {
+              // Aproximação: sem sistema de placas; mantém elemento atual e registra contexto.
+              if (ctx) ctx.judgmentPrepared = true;
+              return { ok:true, aproximacao:true, motivo:'sem_placas' };
+            });
+            d.registrarHandler('PMDC.Dungeon.PassJudgmentEvent', function (ctx) {
+              const j = ctx && (ctx.judgmentElements || ctx._judgmentElements);
+              const idx = Number(ctx && ctx.strikesFeitos || 0);
+              if (Array.isArray(j) && j[idx]) { if (ctx) ctx.elemento = j[idx]; return { ok:true, elemento:j[idx], aproximacao:true }; }
+              return { ok:false, noop:true, motivo:'sem_judgment_context' };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2467,7 +2479,7 @@
               'PMDC.Dungeon.MimicBattleEvent',
               'PMDC.Dungeon.SketchBattleEvent','PMDC.Dungeon.TransformEvent','PMDC.Dungeon.NatureMoveEvent','PMDC.Dungeon.NatureElementEvent',
               'PMDC.Dungeon.ReflectElementEvent',
-              'PMDC.Dungeon.PrepareJudgmentEvent','PMDC.Dungeon.PassJudgmentEvent','PMDC.Dungeon.ChargeCustomEvent',
+              'PMDC.Dungeon.ChargeCustomEvent',
               
               
               

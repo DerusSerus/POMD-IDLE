@@ -62,6 +62,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fase 5: `SetItemStickyEvent` aproximado - marca `itemSticky` no alvo quando há item equipado.
 - Fase 5: `ElementDifferentUseEvent` aproximado - aplica NewData/Hitbox/Explosion no contexto quando o usuário tem o elemento.
 - Fase 5: `BideOrReleaseEvent` aproximado - integra com `acumulaBiding` existente (carregar/liberar).
+- Fase 5: `PrepareJudgmentEvent/PassJudgmentEvent` aproximados (sem sistema de placas; contexto seguro).
 - `jogo.html`: cache-busts atualizados.
 - Validacao: `node --check` nos arquivos alterados; smoke Playwright sem erros de console.
 
