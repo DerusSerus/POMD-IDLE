@@ -881,9 +881,10 @@ class SkillLogicEngine {
   dadosGolpe = this._aplicarStackPairPreAcao(atacante, dadosGolpe);
 
   // Fase 1: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP).
-  const ignorarPP = !!(opcoes && opcoes.pularCustoPP);
+  const ignorarPP = !!(opcoes && (opcoes.pularCustoPP || opcoes.forcado));
+  const ignorarRestricoes = !!(opcoes && (opcoes.forcado || opcoes.ignorarRestricoes));
   if (window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') {
-   const disp = window.skillSchema.podeUsarSkill(atacante, idSkill, { ignoraPP: ignorarPP });
+   const disp = window.skillSchema.podeUsarSkill(atacante, idSkill, { ignoraPP: ignorarPP, ignorarStatus: !!(opcoes && opcoes.ignorarStatus), ignorarRestricoes: ignorarRestricoes, forcado: !!(opcoes && opcoes.forcado) });
    if (!disp.ok) {
     if (!(opcoes && opcoes.silencioso)) {
      if (disp.motivo === 'taunted') window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta provocado e so pode atacar!`);

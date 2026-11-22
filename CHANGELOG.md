@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-22) - Fase 1 completa (fluxos forçados/item + matriz)
+- `src/combat/skillSchema.js`: `podeUsarSkill` aceita `forcado/ignorarRestricoes/ignorarStatus`; fluxos forçados ignoram restrições de instância/voláteis quando explícito, sem permitir skill inexistente/não liberada.
+- `src/combat/SkillLogic.js`: gate unificado recebe opções forçadas; fallback legado respeita opções forçadas.
+- `src/world/itensChao.js`: restauração de PP sincroniza via `definirSlotSkill`; adicionado TM mínimo (`_usarTM`) com resolução por nome, ensino, sincronização de instância/PP e equipagem em slot livre.
+- `docs/MATRIZ-CAMPOS-SKILL-CANONICO-INTERNO-FALLBACK.md`: matriz expandida para cobertura completa canônico→interno→fallback (metadados, BattleData, SkillStates, TargetAlignments, Hitbox/Explosion, runtime/forçados/itens, eventos/FX).
+- `docs/PLANO-IMPLEMENTACAO-PARAMETROS-SKILLS-2026-11-15.md`: Fase 1 marcada como completa no escopo solicitado; load/save descartado por decisão do usuário.
+- `jogo.html`: cache-bust de `SkillLogic.js`, `skillSchema.js` e `itensChao.js`.
+- Validação: `node --check` nos JS alterados; `scripts/validar-parametros-skills.js` OK; smoke Playwright sem erros de console.
+
 
 
 

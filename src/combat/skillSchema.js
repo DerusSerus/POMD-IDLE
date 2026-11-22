@@ -408,15 +408,20 @@
   function podeUsarSkill(atacante, idSkill, opcoes) {
     const opts = opcoes && typeof opcoes === 'object' ? opcoes : {};
     const id = toInt(idSkill, 0);
+    const forcado = !!(opts.forcado || opts.ignorarRestricoes);
     const base = skillUsavelPorAtacante(atacante, id, opts);
-    if (!base.ok) return base;
-    if (!opts.ignorarStatus && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.podeUsarSkill === 'function') {
+    if (!base.ok) {
+      // Fluxos forcados/item (Fase 1): podem ignorar restricoes de slot/instancia,
+      // mas nunca usam skill inexistente/nao liberada.
+      if (!(forcado && base.motivo !== 'inexistente' && base.motivo !== 'nao_lancada')) return base;
+    }
+    if (!opts.ignorarStatus && !forcado && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.podeUsarSkill === 'function') {
       try {
         const st = window.statusEngine.podeUsarSkill(atacante, id) || {};
         if (st.pode === false) return { ...base, ok: false, pode: false, motivo: st.motivo || 'status' };
       } catch (_) {}
     }
-    return base;
+    return { ...base, ok: true, pode: true, forcado: forcado || undefined };
   }
 
   // Fase 1: modelo runtime de slot (SkillNum/Charges/Enabled/Sealed) - incremental.

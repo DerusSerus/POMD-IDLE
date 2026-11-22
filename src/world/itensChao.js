@@ -399,11 +399,61 @@ constructor() {
  }
  if (!alvo) return { ok: false };
  const restaurado = Math.min(faltaMaxima, quantidade);
- lider.skillCharges[alvo.id] = Math.min(alvo.max, alvo.atual + restaurado);
- if (lider.skillInstances && lider.skillInstances[alvo.id] && typeof lider.skillInstances[alvo.id] === "object") lider.skillInstances[alvo.id].charges = lider.skillCharges[alvo.id];
+  const novoPP = Math.min(alvo.max, alvo.atual + restaurado);
+  if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') {
+    window.skillSchema.definirSlotSkill(lider, alvo.id, { charges: novoPP });
+  } else {
+    if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
+    lider.skillCharges[alvo.id] = novoPP;
+    if (lider.skillInstances && lider.skillInstances[alvo.id] && typeof lider.skillInstances[alvo.id] === 'object') lider.skillInstances[alvo.id].charges = novoPP;
+  }
  const nome = (typeof lider._nomeSkill === "function") ? lider._nomeSkill(alvo.id) : ("#" + alvo.id);
  return { ok: true, habilidade: nome, restaurado };
  }
+
+  // Fase 1: TM - ensina skill ao lider com sincronizacao de instancia/PP.
+  _usarTM(lider, id, nomeItem) {
+    if (!lider) return false;
+    const moveName = String(id).replace(/^tm_/, '').replace(/_/g, ' ').trim().toLowerCase();
+    let skillId = null;
+    const bank = (window.skillDataBank && window.skillDataBank.lista) ? window.skillDataBank.lista : null;
+    if (bank) {
+      for (const k of Object.keys(bank)) {
+        const f = bank[k];
+        if (!f) continue;
+        const n = String(f.nome || f.name || f.internalName || '').toLowerCase().replace(/[_-]+/g, ' ').trim();
+        if (n === moveName) { skillId = Number(f.id ?? k); break; }
+      }
+    }
+    if (!Number.isFinite(skillId) || skillId <= 0) {
+      window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> ainda nao pode ser usado (skill nao encontrada).`);
+      return false;
+    }
+    if (!Array.isArray(lider.learnedSkillIds)) lider.learnedSkillIds = [];
+    if (!Array.isArray(lider.equipadas)) lider.equipadas = [null, null, null, null];
+    const jaTem = lider.learnedSkillIds.includes(skillId) || lider.equipadas.some(s => Number(s) === skillId);
+    if (jaTem) {
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ja conhece esse golpe.`);
+      return false;
+    }
+    lider.learnedSkillIds.push(skillId);
+    const ficha = window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function' ? window.skillDataBank.obterFichaTecnica(skillId) : null;
+    const maxima = ficha ? (Number(ficha.charges) || 0) : 0;
+    if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') {
+      window.skillSchema.definirSlotSkill(lider, skillId, { charges: maxima, enabled: true, sealed: false });
+    } else {
+      if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
+      if (!lider.skillInstances || typeof lider.skillInstances !== 'object') lider.skillInstances = {};
+      if (maxima > 0) lider.skillCharges[skillId] = maxima;
+      lider.skillInstances[skillId] = { ...(lider.skillInstances[skillId] || {}), charges: maxima, enabled: true, sealed: false };
+    }
+    const slotLivre = lider.equipadas.findIndex(s => s === null || s === undefined);
+    if (slotLivre !== -1) lider.equipadas[slotLivre] = skillId;
+    this.removerDoInventario(id, 1);
+    const nomeSkill = ficha ? String(ficha.nomePt || ficha.nome || skillId).toUpperCase() : String(skillId);
+    window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> aprendeu <b>${nomeSkill}</b> com <b>${nomeItem}</b>!`);
+    return true;
+  }
 
  // Efeitos de consumo (item 4 do ROADMAP): apenas as entradas Released suportadas.
  // Retorna true se o item foi consumido (a pilha encolheu).
@@ -442,6 +492,10 @@ constructor() {
   if (id === "orb_rebound") {
     return this.usarOrbRebound(lider);
   }
+  if (id.startsWith('tm_')) {
+    return this._usarTM(lider, id, nome);
+  }
+
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
  if (!efeitos) {
  window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda nÃ£o pode ser usado (chuveirinho futuro do item 12).`);
