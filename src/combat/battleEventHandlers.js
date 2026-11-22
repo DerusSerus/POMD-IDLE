@@ -2524,6 +2524,15 @@
               }
               return { ok:false, noop:true, motivo:'sem_match_nature' };
             });
+
+            d.registrarHandler('PMDC.Dungeon.HeldItemMoveEvent', function (ctx) {
+              const user = ctx && ctx.atacante;
+              if (!user || !user.equipadoItem) return { ok:false, noop:true, motivo:'sem_item' };
+              const item = String(user.equipadoItem);
+              if (ctx) ctx.item = item;
+              user.equipadoItem = null;
+              return { ok:true, item, aproximacao:true };
+            });
             d.registrarHandler('PMDC.Dungeon.GroupEvent', function (ctx, ev) {
               const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
               if (!base.length) return { ok:false, noop:true, motivo:'sem_baseevents' };
@@ -2542,7 +2551,7 @@
               
               
               
-              'PMDC.Dungeon.HeldItemMoveEvent','PMDC.Dungeon.WarpAlliesInEvent'
+              'PMDC.Dungeon.WarpAlliesInEvent'
             ];
             for (const tipo of NOOP_SEGURO) {
               if (!d._handlers || !d._handlers[tipo]) {
