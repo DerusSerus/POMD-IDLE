@@ -17,6 +17,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+
+### Corrigido (2026-11-23) - Kecleon não ataca antes de roubo; item desconhecido não é consumido
+- `src/entities/pokemonai.js`: `WaitUntilMapStatusPlan` invertido para semântica canônica - enquanto o status de mapa não está ativo, retorna `WAIT`; quando ativo, libera os planos seguintes. Corrige lojista Kecleon atacando ao se aproximar antes de `thief`.
+- `src/world/itensChao.js`: `_usarConsumivelGenerico` agora recusa IDs que não existem em `window.ITENS_PMDO`, evitando consumo de item desconhecido.
 ### Corrigido (2026-11-22) - Imunidade de tipo Planta a golpes de pó/sporo
 - `src/combat/battleEventHandlers.js` e `src/combat/SkillLogic.js`: alvos do tipo Grass/Planta agora são imunes a golpes de pó/sporo (cotton_spore, magic_powder, poison_powder, powder, rage_powder, sleep_powder, spore, stun_spore). `powder_snow` não é tratado como pó.
 - Aplicado nos handlers de status (StatusBattleEvent/State/Stack/Give) e no fluxo de dano do SkillLogic, com mensagem de imunidade.

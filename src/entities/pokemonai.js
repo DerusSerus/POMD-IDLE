@@ -846,8 +846,9 @@ class WaitUntilMapStatusPlan {
  }
 
  executar(ator, alvo, ai) {
-  if (!this._ativo()) return null;
-  return { tipo: "WAIT" };
+  // Canônico "WaitUntilMapStatus": enquanto o status não está ativo, espera.
+   if (!this._ativo()) return { tipo: "WAIT" };
+   return null;
  }
 }
 

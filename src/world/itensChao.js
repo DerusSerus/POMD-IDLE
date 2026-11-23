@@ -1535,6 +1535,8 @@ constructor() {
     const k = String(id||'');
     const fx = (GerenciadorItensChao.EFEITOS_GENERICOS||{})[k];
     if (!fx || !Array.isArray(fx) || fx.length===0) {
+      const existeNoDb = !!(window.ITENS_PMDO && window.ITENS_PMDO[k]);
+      if (!existeNoDb) return false;
       if (/^(gummi_)/.test(k)) { window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de IQ ainda não implementado.`); return false; }
       if (/^(berry_|food_|herb_|boost_|medicine_|elixir)/.test(k)) {
         window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b>.`); this.removerDoInventario(k,1); return true;
