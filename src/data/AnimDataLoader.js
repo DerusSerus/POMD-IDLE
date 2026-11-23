@@ -216,6 +216,10 @@ class AnimDataLoader {
             'natu': 'SpriteCollab/sprite/0177',
             'nidoking': 'SpriteCollab/sprite/0034',
             'nidoqueen': 'SpriteCollab/sprite/0031',
+            'nidoran': 'SpriteCollab/sprite/0029',
+            'nidoran_f': 'SpriteCollab/sprite/0029',
+            'nidoran_halo': 'SpriteCollab/sprite/0032',
+            'nidoran_m': 'SpriteCollab/sprite/0032',
             'nidorina': 'SpriteCollab/sprite/0030',
             'nidorino': 'SpriteCollab/sprite/0033',
             'nincada': 'SpriteCollab/sprite/0290',
@@ -393,7 +397,22 @@ class AnimDataLoader {
         if (this.pastas[chave]) return this.pastas[chave];
         // tentativa direta por número dex
         if (/^\d+$/.test(chave)) return `SpriteCollab/sprite/${chave.padStart(4, '0')}`;
-        // fallback: tenta pasta por nome capitalizado dentro de SpriteCollab? Não - SpriteCollab é numerado.
+        // fallback: resolve por id/dex nos dados de espécie (MONSTER_STATS ou MONSTERS_GEN1)
+        const stats = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS[chave] : null;
+        const dex = stats && Number.isFinite(Number(stats.id)) ? Number(stats.id) : null;
+        if (dex && dex > 0) {
+            const caminho = `SpriteCollab/sprite/${String(dex).padStart(4, '0')}`;
+            this.pastas[chave] = caminho;
+            return caminho;
+        }
+        const gen1 = (typeof window !== 'undefined' && window.MONSTERS_GEN1) ? window.MONSTERS_GEN1[chave] : null;
+        const dexGen1 = gen1 && Number.isFinite(Number(gen1.id || gen1.dex)) ? Number(gen1.id || gen1.dex) : null;
+        if (dexGen1 && dexGen1 > 0) {
+            const caminho = `SpriteCollab/sprite/${String(dexGen1).padStart(4, '0')}`;
+            this.pastas[chave] = caminho;
+            return caminho;
+        }
+        // fallback final: substitute (SpriteCollab é numerado)
         console.warn('[AnimDataLoader] Pokémon sem mapeamento SpriteCollab:', nomePokemon);
         return this.pastas['substitute'] || 'SpriteCollab/sprite/0000';
     }

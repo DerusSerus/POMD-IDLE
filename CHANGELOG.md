@@ -22,6 +22,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/world/shopSystem.js`: corrigida ordem de argumentos em `new InimigoSelvagem(...)` no spawn do lojista e dos guardas da loja. Antes passava `andarAtual` como `xmlConfigFunc` e o config de animação como `tatica`, fazendo o `Personagem` carregar sem folhas de animação (`sheetAtual` nulo) e exibir apenas a sombra procedural. Agora passa `() => xml` como config, `'shopkeeper'` como tática e `andarAtual` como nível.
 - `jogo.html`: cache-bust de `shopSystem.js` atualizado.
 
+### Corrigido (2026-11-23) - AnimDataLoader sem mapeamento para Nidoran/aliases
+- `src/data/AnimDataLoader.js`: adicionados mapeamentos `nidoran`, `nidoran_f`, `nidoran_m`, `nidoran_halo` para `SpriteCollab/sprite/0029`/`0032`.
+- `src/data/AnimDataLoader.js`: `obterCaminho` agora faz fallback por `id/dex` em `window.MONSTER_STATS`/`window.MONSTERS_GEN1`, cacheia o caminho e evita warning/substitute para espécies válidas fora do mapa hardcoded.
+- `jogo.html`: cache-bust de `AnimDataLoader.js` atualizado.
+
 ### Alterado (2026-11-23) - Gen 2 e Gen 3 habilitadas no spawn
 - `src/data/ZoneLoader.js`: `GERACOES_ATIVAS` agora inclui `[1,2,3]` (sprites disponíveis em SpriteCollab).
 - `data/zone_spawns.json`: preenchidas chaves (`chave`) para entradas Gen 2/3, permitindo ativação pelo ZoneLoader.
