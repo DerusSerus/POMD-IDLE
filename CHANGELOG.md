@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-23) - SpriteCollab como unica fonte de sprites
+- `src/data/AnimDataLoader.js`: mapeia Gen 1-3 por nome para `SpriteCollab/sprite/<dex>`; fallback de `Substitute` em `SpriteCollab/sprite/0000`. Remove dependencia de `data/pokemon/`.
+- `tools/import_spritecollab.py`: importacao salva direto em `SpriteCollab/sprite/<dex>/` e `SpriteCollab/portrait/<dex>/Normal.png` (layout por numeracao).
+- `SpriteCollab/`: importadas/sincronizadas sprites Gen 2-3 (0152-0386) com AnimData.xml/offsets e retratos; `0000` para Substitute.
+- `src/debug/dev.js`, `jogo.html`: referencias/cache-bust atualizados para SpriteCollab.
+
 ### Alterado (2026-11-23) - Kecleon usa sprite próprio no mercado
 - `src/world/shopSystem.js`: lojista agora prioriza `Kecleon` (sprite canônico) em vez de fallback Ditto de teste; nome exibido como `Kecleon`.
 - `tools/import_spritecollab.py`: corrigido `download_file` ausente para permitir download remoto quando o acervo local não tem o sprite.

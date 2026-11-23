@@ -203,10 +203,17 @@ def import_pokemon(query, all_anims=False, dest_base=None):
     print(f"=======================================================")
 
     if not dest_base:
-        dest_base = get_workspace_root() / "data" / "pokemon"
-    
-    target_dir = dest_base / official_name
+        dest_base = LOCAL_ARCHIVE_DIR
+    # Modo SpriteCollab: salva por numeração dex em sprite/<dex_id>/
+    use_spritecollab_layout = Path(dest_base).resolve() == LOCAL_ARCHIVE_DIR.resolve()
+    if use_spritecollab_layout:
+        target_dir = Path(dest_base) / "sprite" / dex_id
+        portrait_dir = Path(dest_base) / "portrait" / dex_id
+    else:
+        target_dir = Path(dest_base) / official_name
+        portrait_dir = target_dir
     target_dir.mkdir(parents=True, exist_ok=True)
+    portrait_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Obtém o AnimData.xml (do SSD local ou web)
     xml_dest = target_dir / "AnimData.xml"
@@ -251,9 +258,17 @@ def import_pokemon(query, all_anims=False, dest_base=None):
 
     # 5. Obtém o Portrait / Rosto
     print(f"[*] Carregando retrato canônico...")
-    portrait_dest = target_dir / "front.png"
-    if get_file("portrait", dex_id, "Normal.png", portrait_dest):
-        print(f"    -> Retrato (Normal.png) salvo como front.png!")
+    portrait_dest = portrait_dir / "Normal.png"
+    front_dest = target_dir / "front.png"
+    got_portrait = get_file("portrait", dex_id, "Normal.png", portrait_dest)
+    if got_portrait:
+        print(f"    -> Retrato salvo em {portrait_dest}!")
+        if front_dest != portrait_dest:
+            try:
+                import shutil as _sh
+                _sh.copy2(portrait_dest, front_dest)
+            except Exception:
+                pass
     else:
         print(f"    [AVISO] Retrato não encontrado.")
 

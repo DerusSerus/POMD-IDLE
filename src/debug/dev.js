@@ -181,7 +181,7 @@ class DeveloperSandbox {
  }
  }
 
- // Cria o DUMMY DE TESTE (Substitute, sprite do PMDO em data/pokemon/Substitute):
+ // Cria o DUMMY DE TESTE (Substitute, sprite do PMDO em SpriteCollab/sprite/0000 (Substitute)):
  // vida infinita (nunca desce de 1 HP, teto de 999999 PS), parado (espera) e
  // usa Restore (id 105) todo turno com PP infinito. Serve para auditoria de VFX/
  // dano/efetividade de skills sem risco de batalha terminar.
@@ -203,7 +203,7 @@ class DeveloperSandbox {
  }
  } catch (erro) {
  console.error("[AnimData] Erro ao carregar Substitute:", erro);
- this.enviarMensagemDevLog("DUMMY: falha ao ler data/pokemon/Substitute/AnimData.xml.");
+ this.enviarMensagemDevLog("DUMMY: falha ao ler SpriteCollab/sprite/0000/AnimData.xml (Substitute).");
  return;
  }
  if (!config) {
