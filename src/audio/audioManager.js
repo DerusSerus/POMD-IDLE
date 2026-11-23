@@ -103,21 +103,47 @@ class AudioManager {
     // FASE 1 â€” Pré-carregar ArrayBuffers brutos (antes de qualquer interação)
     // =========================================================================
     _preCarregarRaw() {
+        this._rawFetchPromises = this._rawFetchPromises || {};
         for (const [chave, cfg] of Object.entries(this._catalogo)) {
             if (!cfg.ativo) continue;
-            fetch(cfg.src)
+            const p = fetch(cfg.src)
                 .then(r => {
                     if (!r.ok) throw new Error(`HTTP ${r.status}: ${cfg.src}`);
                     return r.arrayBuffer();
                 })
                 .then(ab => {
                     this._rawBuffers[chave] = ab;
-                    // Se o AudioContext já foi criado (interação antes do fetch terminar),
+                    // Se o AudioContext j� foi criado (intera��o antes do fetch terminar),
                     // decodifica este buffer imediatamente
                     if (this._ctx) this._decodificarBuffer(chave, ab);
+                    return ab;
                 })
-                .catch(e => console.warn(`[AudioManager] Falha ao pré-carregar "${chave}":`, e));
+                .catch(e => { console.warn(`[AudioManager] Falha ao pr�-carregar "${chave}":`, e); return null; });
+            this._rawFetchPromises[chave] = p;
         }
+    }
+
+    async preparar() {
+        // Garante AudioContext criado/resumido, aguarda fetch+decode dos sons ativos e cria BlobURLs.
+        try { this._criarContexto(); } catch (_) {}
+        if (this._ctx && this._ctx.state === 'suspended') {
+            try { await this._ctx.resume(); } catch (_) {}
+        }
+        const fetches = Object.values(this._rawFetchPromises || {});
+        if (fetches.length) {
+            try { await Promise.all(fetches); } catch (_) {}
+        }
+        const decodes = [];
+        for (const [chave, ab] of Object.entries(this._rawBuffers || {})) {
+            if (!ab || this._buffers[chave] || !this._ctx) continue;
+            const p = this._ctx.decodeAudioData(ab.slice(0))
+                .then(buf => { this._buffers[chave] = buf; })
+                .catch(e => console.warn(`[AudioManager] Falha ao decodificar "${chave}":`, e));
+            decodes.push(p);
+        }
+        if (decodes.length) { try { await Promise.all(decodes); } catch (_) {} }
+        try { this._criarBlobURLs(); } catch (_) {}
+        return !!this._ctx;
     }
 
     // =========================================================================
@@ -137,6 +163,7 @@ class AudioManager {
     }
 
     _criarContexto() {
+        if (this._ctx) return;
         try {
             this._ctx = new (window.AudioContext || window.webkitAudioContext)();
 
