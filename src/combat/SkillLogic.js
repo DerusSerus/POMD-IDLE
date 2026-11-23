@@ -150,33 +150,32 @@ class SkillLogicEngine {
  // UNICO limitador de uso permitido no projeto: sem PP, a skill nao dispara.
  // Modo METRONOME (teste) e PP infinito de ferramenta de auditoria nao consomem.
  _cobrarCargas(atacante, idSkill, dadosGolpe) {
- if (!atacante) return { esgotada: false };
- if (typeof window !== "undefined" && window.useMetronome) return { esgotada: false };
- // Dummy de teste com PP infinito (ferramenta de auditoria de skills)
- if (atacante.ppInfinito) return { esgotada: false };
- const id = Number(idSkill) || 0;
- if (id === 0) return { esgotada: false }; // Attack basico: carga ilimitada
- const ficha = dadosGolpe || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function"
-  ? window.skillDataBank.obterFichaTecnica(id) : null);
- const maxima = ficha ? Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0 : 0;
- if (maxima === 0) return { esgotada: false }; // 0 PP na ficha = nao consome
- if (!atacante.skillCharges || typeof atacante.skillCharges !== "object") atacante.skillCharges = {};
- if (!atacante.skillInstances || typeof atacante.skillInstances !== "object") atacante.skillInstances = {};
- if (atacante.skillCharges[id] === undefined) atacante.skillCharges[id] = maxima;
- if (atacante.skillInstances[id] && atacante.skillInstances[id].charges !== undefined) {
-  // sincroniza: fonte de runtime e skillCharges, mas respeita instância se foi setada explicitamente
-  const instC = Number(atacante.skillInstances[id].charges);
-  if (Number.isFinite(instC)) atacante.skillCharges[id] = instC;
- }
- if (atacante.skillCharges[id] <= 0) {
-  const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
-  window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
-  return { bloqueada: true, esgotada: true };
- }
- atacante.skillCharges[id]--;
- if (atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object') atacante.skillInstances[id].charges = atacante.skillCharges[id];
- else atacante.skillInstances[id] = { ...(atacante.skillInstances[id] || {}), charges: atacante.skillCharges[id] };
- return { esgotada: false };
+  if (!atacante) return { esgotada: false };
+  if (typeof window !== "undefined" && window.useMetronome) return { esgotada: false };
+  if (atacante.ppInfinito) return { esgotada: false };
+  const id = Number(idSkill) || 0;
+  if (id === 0) return { esgotada: false };
+  const ficha = dadosGolpe || (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === "function"
+    ? window.skillDataBank.obterFichaTecnica(id) : null);
+  const ss = (typeof window !== 'undefined') ? window.skillSchema : null;
+  if (ss && typeof ss.consumirCargaSkill === 'function') {
+    ss.garantirSlotSkill?.(atacante, id);
+    const r = ss.consumirCargaSkill(atacante, id, 1);
+    if (r && r.ok) return { esgotada: false, slot: r.slot };
+    if (r && r.motivo === 'sem_pp') {
+      const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
+      window.hud?.enviarMensagemLog(` <b>${atacante.nome}</b> esta sem cargas de <span style="color:#ff8888">${String(nome).toUpperCase()}</span>!`);
+      return { bloqueada: true, esgotada: true };
+    }
+    return { esgotada: false };
+  }
+  const maxima = ficha ? Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0 : 0;
+  if (maxima === 0) return { esgotada: false };
+  if (!atacante.skillCharges || typeof atacante.skillCharges !== "object") atacante.skillCharges = {};
+  if (atacante.skillCharges[id] === undefined) atacante.skillCharges[id] = maxima;
+  if (atacante.skillCharges[id] <= 0) return { bloqueada: true, esgotada: true };
+  atacante.skillCharges[id]--;
+  return { esgotada: false };
  }
 
  // Pose canÃ´nica de CharAnimProcess (poses de processo sem ActionType):
@@ -345,11 +344,32 @@ class SkillLogicEngine {
   }
 
  if (!atacante || !dadosGolpe || !alvo) return 0;
- // CanÃ´nico (PMDC DirectDamageBattleEvent): o dano da fÃ³rmula sÃ³ existe quando
+ // Imunidade canônica: tipos Planta/Grass são imunes a golpes de pó/sporo.
+ try {
+  const _powderMoves = new Set(['cotton_spore','magic_powder','poison_powder','powder','rage_powder','sleep_powder','spore','stun_spore']);
+  const _sid = Number(dadosGolpe && dadosGolpe.id != null ? dadosGolpe.id : -1);
+  let _skey = '';
+  if (Number.isFinite(_sid) && window.SKILLS_AUTO && window.SKILLS_AUTO[String(_sid)]) {
+   const _s = window.SKILLS_AUTO[String(_sid)];
+   _skey = String(_s.internalName || _s.idName || _s.name || _s.nome || '').toLowerCase().replace(/[^a-z0-9_]/g,'_');
+  }
+  if (!_skey) _skey = String(dadosGolpe.internalName || dadosGolpe.idName || dadosGolpe.name || dadosGolpe.nome || '').toLowerCase().replace(/[^a-z0-9_]/g,'_');
+  if (_powderMoves.has(_skey)) {
+   const _tipos = Array.isArray(alvo.tiposElementais) ? alvo.tiposElementais : (Array.isArray(alvo.tipos) ? alvo.tipos : []);
+   const _grass = _tipos.some(t => { const u=String(t||'').toUpperCase(); return u==='GRASS'||u==='GRAMA'||u==='PLANT'; });
+   if (_grass) {
+    window.ultimoMultiplicadorCombate = 0;
+    window.ultimoCriticoCombate = false;
+    if (window.hud?.enviarMensagemLog) window.hud.enviarMensagemLog(` <b>${alvo.nome||'Alvo'}</b> é imune a golpes de pó!`);
+    return 0;
+   }
+  }
+ } catch (_) {}
+ // Canônico (PMDC DirectDamageBattleEvent): o dano da fórmula só existe quando
  // a skill tem DamageFormulaEvent. Skills de dano fixo (Sonic Boom/Night Shade/
- // OHKO/Endeavor...) tÃªm basePower 0 no dump e entregam o dano por um evento
- // direto no OnHits; sem esta guarda o pipeline somaria 1 de dano mÃ­nimo e
- // duplicaria o efeito. Bide dinÃ¢mico passa basePower > 0, entÃ£o segue normal.
+ // OHKO/Endeavor...) têm basePower 0 no dump e entregam o dano por um evento
+ // direto no OnHits; sem esta guarda o pipeline somaria 1 de dano mínimo e
+ // duplicaria o efeito. Bide dinâmico passa basePower > 0, então segue normal.
  if ((Number(dadosGolpe.basePower) || 0) <= 0) {
   window.ultimoMultiplicadorCombate = 1.0;
   window.ultimoCriticoCombate = false;
@@ -1358,11 +1378,18 @@ class SkillLogicEngine {
   const motor = window.hitboxEngine;
   if (!d.FASES || typeof d.despacharFase !== 'function') return [];
   const exp = (dadosGolpe && dadosGolpe.explosion && Number(dadosGolpe.explosion.range) > 0) ? dadosGolpe.explosion : null;
+  const burstTiles = !!(dadosGolpe && ((dadosGolpe.hitbox && Number(dadosGolpe.hitbox.burstTiles)) || Number(dadosGolpe.burstTiles)));
   const caminhoDash = (opcoes && Array.isArray(opcoes.tiles) && opcoes.tiles.length) ? opcoes.tiles : null;
   let tiles = [];
   if (exp) {
+   // Com BurstTiles, os centros canônicos são os tiles/targets elegíveis do hitbox.
+   let centros = null;
+   if (burstTiles && typeof motor.tilesDoHitbox === 'function') {
+     const tilesHitbox = caminhoDash ? caminhoDash.slice() : motor.tilesDoHitbox(atacante, alvo, dadosGolpe);
+     if (typeof motor.centrosBurstTiles === 'function') centros = motor.centrosBurstTiles(atacante, alvo, alvosAoE, dadosGolpe, tilesHitbox);
+   }
    tiles = (typeof motor.tilesDaExplosao === 'function')
-    ? motor.tilesDaExplosao(atacante, alvo, alvosAoE, dadosGolpe, caminhoDash)
+    ? motor.tilesDaExplosao(atacante, alvo, alvosAoE, dadosGolpe, centros || caminhoDash)
     : [];
   } else if (dadosGolpe && dadosGolpe.hitTiles) {
    tiles = caminhoDash ? caminhoDash.slice()

@@ -17,6 +17,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ---
 
 ## [Não Lançado] - 2026-11-16
+### Corrigido (2026-11-22) - Imunidade de tipo Planta a golpes de pó/sporo
+- `src/combat/battleEventHandlers.js` e `src/combat/SkillLogic.js`: alvos do tipo Grass/Planta agora são imunes a golpes de pó/sporo (cotton_spore, magic_powder, poison_powder, powder, rage_powder, sleep_powder, spore, stun_spore). `powder_snow` não é tratado como pó.
+- Aplicado nos handlers de status (StatusBattleEvent/State/Stack/Give) e no fluxo de dano do SkillLogic, com mensagem de imunidade.
 ### Adicionado (2026-11-22) - Tela de carregamento de áudio antes da seleção de líder
 - `jogo.html`: adicionada `#tela-load` antes da tela de seleção de líder. O carregamento inicia automaticamente e, ao concluir, libera a seleção.
 - `src/audio/audioManager.js`: novo `preparar()` aguarda `AudioContext` running, fetch/decode dos sons ativos e criação de BlobURLs; `_criarContexto()` ficou idempotente.

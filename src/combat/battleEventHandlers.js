@@ -44,6 +44,27 @@
       return modelo.replace(/\{0\}/g, nomeAlvo).replace(/\{1\}/g, nomeOutro);
     }
 
+    const POWDER_MOVES = new Set(['cotton_spore','magic_powder','poison_powder','powder','rage_powder','sleep_powder','spore','stun_spore']);
+    function ehMovePowderCtx(ctx) {
+      const id = Number(ctx && (ctx.skillId != null ? ctx.skillId : (ctx.ficha && ctx.ficha.id)));
+      if (Number.isFinite(id) && window.SKILLS_AUTO && window.SKILLS_AUTO[String(id)]) {
+        const s = window.SKILLS_AUTO[String(id)];
+        const key = String(s.internalName || s.idName || s.name || s.nome || '').toLowerCase().replace(/[^a-z0-9_]/g,'_');
+        if (POWDER_MOVES.has(key)) return true;
+      }
+      const f = ctx && ctx.ficha;
+      const key2 = String((f && (f.internalName||f.idName||f.name||f.nome||f.id||''))||'').toLowerCase().replace(/[^a-z0-9_]/g,'_');
+      if (POWDER_MOVES.has(key2)) return true;
+      return false;
+    }
+    function alvoEhGrass(alvo) {
+      const tipos = Array.isArray(alvo?.tiposElementais) ? alvo.tiposElementais : (Array.isArray(alvo?.tipos) ? alvo.tipos : []);
+      return tipos.some(t => { const u=String(t||'').toUpperCase(); return u==='GRASS' || u==='GRAMA' || u==='PLANT'; });
+    }
+    function bloqueadoPorPowder(ctx, alvo) {
+      return !!(alvo && ehMovePowderCtx(ctx) && alvoEhGrass(alvo));
+    }
+
     function alvoPrincipal(ctx, ev) {
       const affectTarget = pick(ev, ['AffectTarget'], true);
       if (affectTarget === false) return ctx && ctx.atacante ? ctx.atacante : null;
@@ -471,21 +492,30 @@
        const cs = contextStateDaSkill(ctx);
        if (cs && cs.infiltrator) extras.infiltrator = true;
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev, extras) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) {
+          if (bloqueadoPorPowder(ctx, alvo)) { window.hud?.enviarMensagemLog(` <b>${alvo.nome||'Alvo'}</b> é imune a golpes de pó!`); continue; }
+          ok = aplicarStatusEm(alvo, statusId, ev, extras) || ok;
+        }
        return { ok, statusId };
      });
 
      d.registrarHandler('PMDC.Dungeon.StatusStackBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStackEm(alvo, statusId, ev) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) {
+          if (bloqueadoPorPowder(ctx, alvo)) { window.hud?.enviarMensagemLog(` <b>${alvo.nome||'Alvo'}</b> é imune a golpes de pó!`); continue; }
+          ok = aplicarStackEm(alvo, statusId, ev) || ok;
+        }
        return { ok, statusId };
      });
 
      d.registrarHandler('PMDC.Dungeon.GiveStatusBattleEvent', function (ctx, ev) {
        const statusId = pick(ev, ['StatusID', 'Status', 'ID'], null);
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStackEm(alvo, statusId, ev) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) {
+          if (bloqueadoPorPowder(ctx, alvo)) { window.hud?.enviarMensagemLog(` <b>${alvo.nome||'Alvo'}</b> é imune a golpes de pó!`); continue; }
+          ok = aplicarStackEm(alvo, statusId, ev) || ok;
+        }
        return { ok, statusId };
      });
 
@@ -512,7 +542,10 @@
          }
        }
        let ok = false;
-       for (const alvo of alvosEvento(ctx, ev)) ok = aplicarStatusEm(alvo, statusId, ev, { counter }) || ok;
+       for (const alvo of alvosEvento(ctx, ev)) {
+          if (bloqueadoPorPowder(ctx, alvo)) { window.hud?.enviarMensagemLog(` <b>${alvo.nome||'Alvo'}</b> é imune a golpes de pó!`); continue; }
+          ok = aplicarStatusEm(alvo, statusId, ev, { counter }) || ok;
+        }
        return { ok, statusId, counter };
      });
 
@@ -1908,9 +1941,11 @@
               return { ok:false, motivo:'hp_alto' };
             });
 
-            d.registrarHandler( function (ctx, ev) {
-              // PMDC: requer KO/condicao; fallback seguro - so cancela se explicitamente sem alvo nocauteado? aqui no-op seguro.
-              return { ok:false, noop:true, motivo:'condicao_ko_pendente' };
+            d.registrarHandler('PMDC.Dungeon.KnockOutCheckEvent', function (ctx, ev) {
+              // Aproximação: conserva fluxo sem bloquear indevidamente; KO real depende de contexto de batalha.
+              const alvo = alvoPrincipal(ctx, ev);
+              const ok = !!(alvo && (alvo.estaMorrendo || (hpAtualDe(alvo) <= 0)));
+              return { ok, noop: !ok, motivo: ok ? 'ko_ok' : 'ko_pendente' };
             });
 
             d.registrarHandler('PMDC.Dungeon.SwitcherEvent', function (ctx, ev) {
@@ -1947,12 +1982,21 @@
               const va=a.velocidade; a.velocidade=b.velocidade; b.velocidade=va; return {ok:true};
             });
 
-            d.registrarHandler('PMDC.Dungeon.KnockOutNeededEvent', function (ctx, ev) {
-              // PMDC: so continua se o alvo foi nocauteado/condicao atendida. Fallback seguro.
+            d.registrarHandler('PMDC.Dungeon.KnockOutNeededEvent', function (ctx, ev, meta) {
+              // PMDC ConditionalBattleEvent.KnockOutNeededEvent: aplica BaseEvents N vezes por nocaute (TotalKnockouts).
+              // Aproximação segura: sem contador confiável, não cancela; permite nested quando alvo foi nocauteado.
               const alvo = alvoPrincipal(ctx, ev);
-              const ok = !!(alvo && (alvo.estaMorrendo || (hpAtualDe(alvo) <= 0)));
-              if (!ok) { if (ctx) ctx.cancelado = true; return { ok:false, motivo:'ko_nao_ocorreu' }; }
-              return { ok:true };
+              const koCtx = Number((ctx && (ctx.totalKnockouts ?? ctx.knockouts ?? (ctx.estado && ctx.estado.totalKnockouts))) || 0);
+              const morto = !!(alvo && (alvo.estaMorrendo || hpAtualDe(alvo) <= 0));
+              const n = koCtx > 0 ? koCtx : (morto ? 1 : 0);
+              if (n <= 0) return { ok: false, noop: true, motivo: 'ko_sem_contexto' };
+              const d = getDisp();
+              let handled = false;
+              for (let i = 0; i < n; i++) {
+                const r = d && typeof d.despacharAninhados === 'function' ? d.despacharAninhados(ctx, ev, (meta && meta.fase) || (ctx && ctx.fase) || null) : null;
+                handled = handled || !!(r && r.handledNested);
+              }
+              return { ok: true, knockouts: n, handledNested: handled };
             });
 
             d.registrarHandler('PMDC.Dungeon.RepeatHitEvent', function (ctx) {
@@ -2180,18 +2224,18 @@
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
               const pp = Math.max(1, Number(pick(ev,['PP'], 4)) || 4);
-              const slot = Number(alvo._ultimoSlotUsado);
+              const slotIdx = Number(alvo._ultimoSlotUsado);
               let idSkill = null;
-              if (Number.isFinite(slot) && slot >= 0 && Array.isArray(alvo.equipadas)) idSkill = alvo.equipadas[slot];
+              if (Number.isFinite(slotIdx) && slotIdx >= 0 && Array.isArray(alvo.equipadas)) idSkill = alvo.equipadas[slotIdx];
               if (idSkill == null) idSkill = alvo._ultimaSkillUsada;
               if (idSkill == null) return { ok:false, motivo:'sem_slot' };
-              if (!alvo.skillCharges || typeof alvo.skillCharges !== 'object') alvo.skillCharges = {};
-              const atual = Number(alvo.skillCharges[idSkill]);
+              const ss = window.skillSchema;
+              const slot = ss && typeof ss.obterSlotSkill === 'function' ? ss.obterSlotSkill(alvo, Number(idSkill)) : null;
+              const atual = slot ? Number(slot.charges) : Number(alvo && alvo.skillCharges ? alvo.skillCharges[idSkill] : NaN);
               if (!Number.isFinite(atual)) return { ok:false, motivo:'sem_pp' };
               const novo = Math.max(0, atual - pp);
-              alvo.skillCharges[idSkill] = novo;
-              if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(alvo, Number(idSkill), { charges: novo });
-              else if (alvo.skillInstances && alvo.skillInstances[idSkill]) alvo.skillInstances[idSkill].charges = novo;
+              if (ss && typeof ss.definirSlotSkill === 'function') ss.definirSlotSkill(alvo, Number(idSkill), { charges: novo });
+              else { if (!alvo.skillCharges) alvo.skillCharges = {}; alvo.skillCharges[idSkill] = novo; }
               return { ok:true, idSkill, pp, novo };
             });
 
