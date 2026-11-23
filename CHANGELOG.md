@@ -19,7 +19,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Não Lançado] - 2026-11-16
 
 ### Removido (2026-11-23) - HUD/DevTool: Ouro Recolhido e botão Testar VFX
-- `jogo.html`: removida a exibição `OURO RECOLHIDO` do painel inferior e removido o botão `TESTAR VFX` do DevTool.
+- `jogo.html`: removida a exibição `OURO RECOLHIDO` do painel inferior, área do `#log` expandida para ocupar o espaço, e removido o botão `TESTAR VFX` do DevTool.
 - `src/debug/dev.js`: removida a função `executarCheatTestarVfxAleatorio()` sem referências restantes.
 
 ### Corrigido (2026-11-23) - Sprite do lojista Kecleon invisível (só sombra)
