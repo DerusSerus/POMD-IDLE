@@ -398,9 +398,9 @@ function statusTemEstado(id, tipo) {
 // Mapa PT (UI do jogo) -> EN (dump do PMDO), para checagens de imunidade
 const ELEMENTO_PT_PARA_EN = {
  "NORMAL": "normal", "LUTADOR": "fighting", "FOGO": "fire", "GELO": "ice",
- "EL�TRICO": "electric", "VOADOR": "flying", "PLANTA": "grass", "TERRA": "ground",
+ "ELÉTRICO": "electric", "ELETRICO": "electric", "VOADOR": "flying", "PLANTA": "grass", "TERRA": "ground",
  "VENENOSO": "poison", "INSETO": "bug", "SOMBRIO": "dark", "FADA": "fairy",
- "�GUA": "water", "PSIQUICO": "psychic", "DRAGAO": "dragon", "PEDRA": "rock",
+ "ÁGUA": "water", "AGUA": "water", "PSIQUICO": "psychic", "PSÍQUICO": "psychic", "DRAGAO": "dragon", "DRAGÃO": "dragon", "PEDRA": "rock",
  "FANTASMA": "ghost", "METAL": "steel"
 };
 
@@ -639,7 +639,7 @@ class StatusEngine {
  alvo._chargePoseDefinida = null;
  // Acordar/degelar: volta para a Idle (PMDO Behavior: o Pok�mon volta ao comportamento normal)
  if ((antigo === "sleep" || antigo === "freeze") && typeof alvo.definirAnimacao === "function") {
- try { alvo.definirAnimacao(alvo.idleAnimName || "Idle", { loop: true }); } catch (e) { /* tolerate missing sprite */ }
+ try { alvo.definirAnimacao(alvo.idleAnimName || "Idle", { loop: true, forcar: true }); alvo.animacaoAtual = alvo.idleAnimName || "Idle"; alvo.animacaoConcluida = false; alvo.travadoNoAtaque = false; } catch (e) { /* tolerate missing sprite */ }
  }
  alvo._atualizarBadgeStatus?.();
  if (!opcoes.silencioso) {

@@ -255,6 +255,10 @@
       explosion.range = Math.max(0, toInt(explosion.range, 0));
       explosion.speed = explosion.speed == null ? null : toInt(explosion.speed, 0);
       explosion.hitTiles = explosion.hitTiles == null ? null : !!explosion.hitTiles;
+      // Metadados adicionais (quando presentes no futuro): preservados sem quebrar shape atual.
+      if (explosion.burstOnWall == null && explosion.BurstOnWall != null) explosion.burstOnWall = !!explosion.BurstOnWall;
+      if (explosion.tileEmitter == null && explosion.TileEmitter != null) explosion.tileEmitter = explosion.TileEmitter;
+      if (explosion.emitter == null && explosion.Emitter != null) explosion.emitter = explosion.Emitter;
       explosion.temSplash = explosion.range > 0;
     }
 

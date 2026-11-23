@@ -1611,20 +1611,15 @@ class SkillLogicEngine {
  // Mensagem de Ã¡rea lapidada (sem tag de alvos)
  if (Number(idSkill) !== 0) window.hud.enviarMensagemLog(` <b>${atacante.nome.toUpperCase()}</b> usou <span style="color:#ffcc00;">${dadosGolpe.nome.toUpperCase()}</span>!`);
 
- // 4.5 EFEITOS (VFX) â€” associa o golpe ao particle/som do PMDO (data/skills_fx_data.js)
- // ProjÃ©teis multi-hit: a rajada inicial sai sem stream/som de tiro; cada
- // strike dispara a prÃ³pria rajada (dispararVfxDeStrike) e o dano espera o voo.
- // A explosÃ£o toca por alvo na fila de strikes (entidades.js â†’ 3.7, anÃ¡logo ao
- // TargetTileWithExplosion do ROM: uma explosÃ£o por tile/alvo atingido).
- // Aqui apenas impedimos que o playSkillVfx dispare o bloco global 3.
+ // 4.5 EFEITOS (VFX): timeline parcial.
+ // HitFX/TileFX disparam somente em acerto confirmado (entidades.js).
+ // Explosão global é adiada aqui (pularExplosao); explosão por strike/alvo ocorre na fila quando delayExplosao>0.
+ // LIMITACAO: não existe timeline única canônica completa (PreActions absoluteDelay, ActionFX, TileEmitter, ExplodeFX, HitCharAction).
  const opcoesVfx = { ...(opcoes || {}), pularExplosao: true };
- // ThrowAction: o projÃ©til visual Ã© o arremesso parabÃ³lico (nÃ£o usa stream reto).
- // A explosÃ£o tambÃ©m NAO dispara agora â€” serÃ¡ disparada no onLanding pelo
- // _prepararArremessoPendente, via playSkillExplosao.
  if (ehArremesso) { opcoesVfx.pularStream = true; opcoesVfx.pularExplosao = true; }
  if (strikes > 1 && String(dadosGolpe.hitboxType) === 'ProjectileAction') {
- opcoesVfx.pularStream = true;
- opcoesVfx.pularSonsDeTiro = true;
+  opcoesVfx.pularStream = true;
+  opcoesVfx.pularSonsDeTiro = true;
  }
  if (window.effectManager && typeof window.effectManager.playSkillVfx === "function") {
  window.effectManager.playSkillVfx(idSkill, atacante, alvo || alvosAoE[0], opcoesVfx);

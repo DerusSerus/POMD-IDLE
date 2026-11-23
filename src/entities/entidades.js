@@ -53,6 +53,7 @@ class Personagem {
         this.estaAndando = false;
         this.movendo = false;
         this.linha = 0;
+        this.idleAnimName = "Idle";
         this.maxFrames = 1;
         this.estaMorrendo = false;
         this.dead = false;
@@ -1182,6 +1183,7 @@ class Personagem {
         }
 
         // Pipeline FX de hit: TileFX/HitFX só após confirmação de acerto.
+        // LIMITACAO: HitCharAction e ExplodeFX ainda não estão em uma timeline única canônica.
         if (acertou && t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && window.effectManager) {
             const hitFxOpcoes = (item && item._explosaoDisparada) ? { semLag: true } : undefined;
             if (typeof window.effectManager.playSkillTileFx === 'function') {
@@ -1511,7 +1513,13 @@ class InimigoSelvagem extends Personagem {
     constructor(x, y, nome, xmlConfigFunc, tatica, nivel, specifiedSkills, intrinsic, spawnFeatures, itemSpawn) {
         super(x, y, nome, xmlConfigFunc);
         this.ehInimigo = true;
-        this.nivel = Math.max(1, Number(nivel) || 1);
+        const nivelArg = Number(nivel);
+        if (Number.isFinite(nivelArg) && nivelArg > 0) {
+            this.nivel = Math.max(1, Math.trunc(nivelArg));
+        } else {
+            const andar = (typeof window !== 'undefined' && Number.isFinite(Number(window.andarAtual))) ? Number(window.andarAtual) : 1;
+            this.nivel = Math.max(1, Math.trunc(2 + andar));
+        }
         // Stats reais por especie/nivel (canonico MonsterFormData.cs), como no Player.
         // Antes o inimigo era fixo em HP 20 / atk e def 10, descolado da especie.
         const statsSpawn = (typeof window !== "undefined" && window.speciesData)
@@ -1525,6 +1533,7 @@ class InimigoSelvagem extends Personagem {
         this.defFisicaAlvo = statsSpawn ? statsSpawn.def : 10;
         this.defMagicaAlvo = statsSpawn ? statsSpawn.mdef : 10;
         this.expYield = (statsSpawn && statsSpawn.baseExpYield) ? statsSpawn.baseExpYield : 10;
+        this.expRecompensa = this.expYield;
         this.expAtual = 0;
         this.expProximoNivel = this.calcularExpNecessariaAliado(this.nivel);
         this.learnedSkillIds = [];
@@ -1599,6 +1608,29 @@ class InimigoSelvagem extends Personagem {
         // SpawnFeatures do dump (ex.: MobSpawnWeak corta o PP pela metade)
         this._aplicarSpawnFeatures();
         this.hpAtual = this.obterVidaMaxima();
+        this._sincronizarAliasesHp();
+    }
+
+    _sincronizarAliasesHp() {
+        const max = this.obterVidaMaxima();
+        const atual = this._hpAtualDe(this);
+        this.hpMaximo = max;
+        this.hp = atual;
+        this.vidaMaxima = max;
+    }
+
+    get hp() { return this.hpAtual; }
+    set hp(v) {
+        const n = Math.max(0, Number(v) || 0);
+        this.hpAtual = n;
+        if (typeof window !== 'undefined' && this === window.player && typeof window.heroiHP === 'number') window.heroiHP = n;
+    }
+    get hpMaximo() { return this.obterVidaMaxima(); }
+    set hpMaximo(v) {
+        const n = Math.max(1, Number(v) || 1);
+        // Compat: se código legado seta hpMaximo, ajusta vidaMaximaBase preservando extra.
+        const extra = Math.trunc(Number(this.vidaMaximaExtra) || 0);
+        this.vidaMaximaBase = Math.max(1, n - extra);
     }
 
     _aplicarSpawnFeatures() {
@@ -1872,6 +1904,8 @@ class InimigoSelvagem extends Personagem {
         const hpMax = this.obterVidaMaxima();
         this.hpAtual = hpMax;
         this.hp = hpMax;
+        this.hpMaximo = hpMax;
+        this.vidaMaxima = hpMax;
 
         if (typeof window !== "undefined" && window.hud && typeof window.hud.enviarMensagemLog === "function") {
             window.hud.enviarMensagemLog(` <span style="color: #ffe67a; font-weight: bold;">LEVEL UP!</span> <b>${String(this.nome || "").toUpperCase()}</b> alcancou o <b>Nivel ${this.nivel}</b>! (+${this.vidaMaximaBase - baseHpAntes} HP, +${this.atkFisicoUsuario - atkFisAntes} ATK, +${this.defFisicaAlvo - defFisAntes} DEF)`);

@@ -66,7 +66,7 @@ assert(p1.statusAtual === 'poison', 'statusAtual = poison');
 assert(p1.statusCount === 6, 'count de poison = 6');
 r = window.statusEngine.aplicarStatus(p1, 'burn');
 assert(p1.statusAtual === 'burn', 'Major replace: burn substituiu poison');
-assert((logs.join('\n')).includes('substituído'), 'log de substituição de major registrado');
+assert(logs.some(l => /substitu/i.test(l)), 'log de substituição de major registrado');
 r = window.statusEngine.aplicarStatus(p1, 'sleep');
 assert(p1.statusAtual === 'sleep', 'sleep substituiu burn');
 r = window.statusEngine.aplicarStatus(p1, 'sleep');

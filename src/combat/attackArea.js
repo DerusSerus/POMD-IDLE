@@ -156,13 +156,17 @@ function dadosInvestidaDeSkill(idSkill) {
 function calcularRotaDash(atacante, alvoPrincipal, ficha) {
  const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
  const range = Math.max(1, Number(ficha && ficha.range) || 1);
+ const wideAngle = Number(hb.wideAngle != null ? hb.wideAngle : ((ficha && ficha.wideAngle) || 0));
  const invest = {
   stopAtHit: !!(hb.stopAtHit || (ficha && ficha.stopAtHit)),
   stopAtWall: (hb.stopAtWall != null ? !!hb.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true)),
   lagBehindTime: Number(hb.lagBehind || (ficha && ficha.lagBehindTime) || 0),
   snapBack: !!(hb.snapBack || (ficha && ficha.snapBack)),
-  wideAngle: Number(hb.wideAngle != null ? hb.wideAngle : ((ficha && ficha.wideAngle) || 0))
+  wideAngle,
+  blockedDiagonal: wideAngle === 0
  };
+ // PMDC observado: DashAction usa GetRangeBlock(..., WideAngle==LineCoverage.Front, out modRange, out blockedOff).
+ // ShotBlocked/GetRangeBlock completos não estão no fork vendorizado; aproximação conservadora.
  if (!atacante) return { alvos: [], tileFinal: { x: 0, y: 0 }, parada: null, passos: 0, tiles: [], dx: 0, dy: 0, invest };
  const dirLinha = Number(atacante.linha) | 0;
  const v = vetorDoOlhar(dirLinha);
@@ -187,13 +191,16 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
  const tilesPercorridos = [];
  const isDiag = (dx !== 0 && dy !== 0);
  for (let i = 1; i <= range; i++) {
+  const prevX = sx + dx * (i - 1);
+  const prevY = sy + dy * (i - 1);
   const x = sx + dx * i;
   const y = sy + dy * i;
   if (invest.stopAtWall && !isChaoMapa(x, y)) { parada = 'wall'; break; }
-  if (invest.stopAtWall && isDiag) {
-   const ortA = isChaoMapa(sx + dx * (i - 1), sy + dy * i);
-   const ortB = isChaoMapa(sx + dx * i, sy + dy * (i - 1));
-   if (!ortA && !ortB) { parada = 'wall-corner'; break; }
+  if (isDiag && invest.stopAtWall) {
+   const ortA = isChaoMapa(prevX + dx, prevY);
+   const ortB = isChaoMapa(prevX, prevY + dy);
+   const cornerBlocked = invest.blockedDiagonal ? (!ortA || !ortB) : (!ortA && !ortB);
+   if (cornerBlocked) { parada = 'wall-corner'; break; }
   }
   tilesPercorridos.push({ x, y });
   const ocupante = vivos.find(e => e.gridX === x && e.gridY === y);
@@ -205,7 +212,12 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
      : [[px, py], [-px, -py]];
    for (const [ox, oy] of laterais) {
      const lx = x + ox, ly = y + oy;
-     if (!isChaoMapa(lx, ly) && invest.stopAtWall) continue;
+     if (invest.stopAtWall && !isChaoMapa(lx, ly)) continue;
+     if (invest.stopAtWall && isDiag && invest.blockedDiagonal) {
+       const oA = isChaoMapa(x, ly);
+       const oB = isChaoMapa(lx, y);
+       if (!oA && !oB) continue;
+     }
      const lateral = vivos.find(e => e.gridX === lx && e.gridY === ly);
      if (lateral) addAlvo(lateral);
    }
@@ -233,7 +245,8 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
   parada,
   lagBehindTime: invest.lagBehindTime || 0,
   snapBack: !!invest.snapBack,
-  wideAngle: invest.wideAngle || 0
+  wideAngle: invest.wideAngle || 0,
+  blockedDiagonal: !!invest.blockedDiagonal
  };
 }
 
@@ -396,6 +409,8 @@ class HitboxEngine {
  const stopAtHitW = (hbW.stopAtHit != null ? !!hbW.stopAtHit : (ficha && ficha.stopAtHit != null ? !!ficha.stopAtHit : false));
  const stopAtWallW = (hbW.stopAtWall != null ? !!hbW.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true));
  const wideW = !!(hbW.wide || ficha.wide || (Number(hbW.wideAngle) > 0));
+ // Linger do WaveMotion é temporal no canônico; o resolver atual é estático por tiles.
+ // Mantemos cobertura por tiles e propagamos linger para o pipeline de timing/FX.
  const baseWave = linhaCanonica(atacante, atacante && atacante.linha, range, { vivos: candidatos, stopAtHit: stopAtHitW, stopAtWall: stopAtWallW });
  if (wideW) {
   const v = vetorDoOlhar(atacante && atacante.linha);
@@ -421,20 +436,21 @@ class HitboxEngine {
  return rota.alvos.filter(a => candidatos.includes(a));
  }
  case HITBOX_TYPES.ATTACK: {
-  // AttackAction canonico: cobertura por WideAngle/AttackCoverage.
-  // 0 Front, 1 FrontAndCorners, 2 Wide, 3 Around. Front bloqueia por ShotBlocked.
+  // AttackAction canonico (AttackCoverage): 0 Front, 1 FrontAndCorners, 2 Wide, 3 Around.
+  // PMDC observado: Front bloqueia por ShotBlocked; Wide adiciona DownRight/DownLeft; Around adiciona restantes.
+  // FrontAndCorners existe no enum; branch explícito não foi encontrado no fork inspecionado.
+  // Aproximação conservadora: front + cantos frontais, marcada como limitação.
   const hbA = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
   const waRaw = (hbA.wideAngle != null ? hbA.wideAngle : (ficha.wideAngle != null ? ficha.wideAngle : 0));
   const wa = Math.max(0, Math.trunc(Number(waRaw) || 0));
-  const vA = vetorDoOlhar(atacante.linha);
   const baseDir = Number(atacante.linha) | 0;
   const locs = [];
   const addLoc = (d) => { const vv = vetorDoOlhar(d); const x = atacante.gridX + vv.dx; const y = atacante.gridY + vv.dy; if(!locs.some(p=>p.x===x&&p.y===y)) locs.push({x,y,dir:d}); };
-  const frontBlocked = (wa === 0) && this._tileEhParede(atacante.gridX + vA.dx, atacante.gridY + vA.dy);
+  const vFront = vetorDoOlhar(baseDir);
+  const frontBlocked = (wa === 0) && this._tileEhParede(atacante.gridX + vFront.dx, atacante.gridY + vFront.dy);
   if (!frontBlocked) addLoc(baseDir);
-  if (wa >= 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); } // Wide: DownRight/DownLeft relativos
-  if (wa >= 3) { for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); } // Around: restantes
-  if (wa === 1) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); } // FrontAndCorners: cantos frontais
+  if (wa === 1 || wa >= 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
+  if (wa >= 3) { for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); }
   const outA = [];
   for (const p of locs) {
     for (const c of candidatos) {
@@ -448,28 +464,29 @@ class HitboxEngine {
  // SelfAction: afeta o usuário quando permitido pelo alinhamento
  return candidatos.includes(atacante) ? [atacante] : [atacante];
  case HITBOX_TYPES.OFFSET: {
-   // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area
+   // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area.
+   // LIMITACAO: GetLanding/bloqueio por passo e TileEmitter/LagBehindTime temporal não são 1:1 aqui.
    const hitAreaO = this._hitAreaCanonico(ficha);
    const hoO = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
    const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
    const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
+   const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
    let centro = null;
-   if (!alvoPrincipal) {
-    if (hox !== 0 || hoy !== 0) {
-     centro = { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy };
-    } else {
-     const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
-     const passo = Math.max(1, Math.min(range, 1));
-     centro = { x: atacante.gridX + (Number(v.dx) || 0) * passo, y: atacante.gridY + (Number(v.dy) || 0) * passo };
-    }
-   } else {
+   if (alvoPrincipal) {
     centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
+   } else if (hox !== 0 || hoy !== 0) {
+    centro = { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy };
+   } else {
+    const passo = Math.max(1, range);
+    centro = { x: atacante.gridX + (Number(v.dx)||0) * passo, y: atacante.gridY + (Number(v.dy)||0) * passo };
    }
-   if (hitAreaO === 0) return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
-  if (hitAreaO === 1) return this._offsetSides(centro.x, centro.y, candidatos, vetorDoOlhar(atacante.linha));
-  if (hitAreaO === 2) return this._offsetCross(centro.x, centro.y, candidatos);
-  if (hitAreaO === 3) return this._offsetAreaAll(centro.x, centro.y, candidatos);
-  return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
+   if (hitAreaO === 0) {
+     return candidatos.filter(c => c && c.gridX === centro.x && c.gridY === centro.y);
+   }
+   if (hitAreaO === 1) return this._offsetSides(centro.x, centro.y, candidatos, v);
+   if (hitAreaO === 2) return this._offsetCross(centro.x, centro.y, candidatos);
+   if (hitAreaO === 3) return this._offsetAreaAll(centro.x, centro.y, candidatos);
+   return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
  }
  default:
  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
@@ -610,21 +627,22 @@ class HitboxEngine {
   if (!atacante) return [];
   const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
   const boomerang = !!hb.boomerang || !!(ficha && ficha.boomerang);
-  const rays = Number.isFinite(Number(hb.rays)) ? Number(hb.rays) : (Number.isFinite(Number(ficha && ficha.rays)) ? Number(ficha.rays) : 0);
-  const stopAtHit = boomerang ? false : (hb.stopAtHit == null ? true : !!hb.stopAtHit);
-  const stopAtWall = hb.stopAtWall == null ? true : !!hb.stopAtWall;
+  const raysRaw = (hb.rays != null ? hb.rays : (ficha && ficha.rays));
+  const rays = Number.isFinite(Number(raysRaw)) ? Number(raysRaw) : 0;
+  const stopAtWall = (hb.stopAtWall != null ? !!hb.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true));
+  // PMDC CircleSweepHitbox: boomerang vai até MaxDistance e volta (reverse). Para segurança no pipeline atual,
+  // boomerang não para no primeiro hit; retorno é modelado como passagem reversa.
+  const stopAtHit = boomerang ? false : (hb.stopAtHit != null ? !!hb.stopAtHit : (ficha && ficha.stopAtHit != null ? !!ficha.stopAtHit : true));
   const dirs = direcoesDosRaios(atacante.linha, rays);
   const lista = [];
   const seen = new Set();
+  const push = (a) => { if (a && !seen.has(a)) { seen.add(a); lista.push(a); } };
   for (const d of dirs) {
-   const atingidos = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall });
-   for (const a of atingidos) { if (a && !seen.has(a)) { seen.add(a); lista.push(a); } }
+   const ida = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall });
+   for (const a of ida) push(a);
    if (boomerang) {
-    // Passagem de retorno explícita; dedupe evita double-hit no pipeline atual.
-    for (let i = atingidos.length - 1; i >= 0; i--) {
-      const a = atingidos[i];
-      if (a && !seen.has(a)) { seen.add(a); lista.push(a); }
-    }
+    // LIMITACAO: dedupe evita double-hit no pipeline atual (aplica 1x por alvo). Canônico pode re-hit por passagem.
+    for (let i = ida.length - 1; i >= 0; i--) push(ida[i]);
    }
   }
   return lista;
@@ -771,9 +789,14 @@ class HitboxEngine {
   }
   if (tipo === HITBOX_TYPES.OFFSET) {
    const range = Math.max(1, Number(ficha && ficha.range) || 1);
-   const centro = alvoPrincipal
-    ? { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY }
-    : (() => { const v = vetorDoOlhar(atacante.linha); return { x: atacante.gridX + v.dx * Math.min(range, 1), y: atacante.gridY + v.dy * Math.min(range, 1) }; })();
+   const hoO = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+   const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
+   const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
+   let centro;
+   if (alvoPrincipal) centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
+   else if (hox !== 0 || hoy !== 0) centro = { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy };
+   else { const v = vetorDoOlhar(atacante.linha); centro = { x: atacante.gridX + v.dx * range, y: atacante.gridY + v.dy * range }; }
+   // LIMITACAO: GetLanding/bloqueio por passo canônico não portado.
    add(centro.x, centro.y);
    return centros;
   }
@@ -834,6 +857,7 @@ class HitboxEngine {
    if (!tiles.has(alvo.gridX + ',' + alvo.gridY)) continue;
    if (!atingidos.includes(alvo)) atingidos.push(alvo);
   }
+  // LIMITACAO: ExplosionData.BurstOnWall/AreaLimit/TileEmitter/IntroFX/ExplodeFX não são 1:1 aqui.
   return atingidos;
  }
 
@@ -842,9 +866,14 @@ class HitboxEngine {
   const exp = this._explosaoCanonica(ficha);
   if (!atacante || !exp) return [];
   const base = Array.isArray(primarios) ? primarios.filter(a => a && !a.estaMorrendo) : [];
-  const centros = (Array.isArray(centrosOpcionais) && centrosOpcionais.length)
+  let centros = (Array.isArray(centrosOpcionais) && centrosOpcionais.length)
    ? centrosOpcionais
    : this._centrosDeExplosao(atacante, alvoPrincipal, base, ficha);
+  const bt = this._burstTilesAtivo(ficha);
+  if (bt) {
+    const burstCentros = this.centrosBurstTiles(atacante, alvoPrincipal, base, ficha, centrosOpcionais);
+    if (Array.isArray(burstCentros) && burstCentros.length) centros = burstCentros;
+  }
   const tiles = new Set();
   for (const c of centros) {
    for (const k of this._tilesDaExplosao(c, exp.range)) tiles.add(k);
@@ -971,8 +1000,18 @@ class HitboxEngine {
     }
     return out;
    }
-   case HITBOX_TYPES.WAVE:
-    return this._tilesLinha(atacante, atacante.linha, range, { vivos, stopAtHit: false, stopAtWall: true });
+   case HITBOX_TYPES.WAVE: {
+    const hbW = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
+    const stopAtHitW = (hbW.stopAtHit != null ? !!hbW.stopAtHit : (ficha && ficha.stopAtHit != null ? !!ficha.stopAtHit : false));
+    const stopAtWallW = (hbW.stopAtWall != null ? !!hbW.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true));
+    const wideW = !!(hbW.wide || ficha.wide || (Number(hbW.wideAngle) > 0));
+    const base = this._tilesLinha(atacante, atacante.linha, range, { vivos, stopAtHit: stopAtHitW, stopAtWall: stopAtWallW });
+    if (!wideW) return base;
+    const px = -v.dy, py = v.dx;
+    const extra = [];
+    for (const t of base) { extra.push({x:t.x+px,y:t.y+py}); extra.push({x:t.x-px,y:t.y-py}); }
+    return base.concat(extra);
+   }
    case HITBOX_TYPES.DASH: {
     const invest = dadosInvestidaDeSkill((ficha && ficha.id != null) ? Number(ficha.id) : 0);
     const resposta = this._tilesLinha(atacante, atacante.linha, range, { vivos, stopAtHit: !!invest.stopAtHit, stopAtWall: !!invest.stopAtWall });
@@ -1021,9 +1060,14 @@ class HitboxEngine {
     return [{ x: atacante.gridX, y: atacante.gridY }];
    case HITBOX_TYPES.OFFSET: {
     const hitAreaO = this._hitAreaCanonico(ficha);
-    const centro = alvoPrincipal
+    const hoO = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
+    const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
+    const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
+    let centro = alvoPrincipal
      ? { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY }
-     : dirStep(Math.max(1, Math.min(range, 1)));
+     : ((hox !== 0 || hoy !== 0)
+       ? { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy }
+       : dirStep(Math.max(1, range)));
     if (hitAreaO === 1) {
      const px = -v.dy, py = v.dx;
      return [centro, { x: centro.x + px, y: centro.y + py }, { x: centro.x - px, y: centro.y - py }];

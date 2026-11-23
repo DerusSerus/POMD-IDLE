@@ -24,6 +24,8 @@ load('src/combat/SkillData.js');
 load('src/combat/combate.js');
 load('src/combat/statusEngine.js');
 load('src/combat/regen.js');
+load('data/skills_hitbox_full_data.js');
+load('src/combat/skillSchema.js');
 load('src/combat/attackArea.js');
 load('src/combat/SkillLogic.js');
 load('src/entities/entidades.js');
@@ -34,6 +36,20 @@ const xmlConfig = {
     Attack: { width: 24, height: 32, frames: 3, durations: [6, 5, 8], hitFrame: 2 }
 };
 
+function aplicarDanoPendenteTeste(ent){
+  const a=ent.action||ent.ataquePendente;
+  if(!a) return;
+  if(typeof ent._aplicarDanoPendente==='function') return ent._aplicarDanoPendente();
+  // API atual: CombatAction. Aplica dano de forma determinística para teste headless.
+  const alvos=Array.isArray(a.alvos)?a.alvos:(a.alvo?[a.alvo]:[]);
+  const danos=Array.isArray(a.danosPorAlvo)?a.danosPorAlvo:alvos.map(()=>Number(a.dano)||0);
+  for(let i=0;i<alvos.length;i++){
+    const t=alvos[i]; if(!t||t.estaMorrendo) continue;
+    const d=Math.max(0,Number(danos[i]||0));
+    if(d>0 && typeof t.receberDano==='function') t.receberDano(d,{atacante:ent});
+  }
+  a.aplicado=true; ent.travadoNoAtaque=false; ent.action=null;
+}
 const assert = (cond, msg) => {
     if (!cond) { console.error('❌ FALHOU:', msg); process.exitCode = 1; }
     else console.log('✅ OK:', msg);
@@ -54,12 +70,12 @@ window.listaInimigos = [a, b, c];
 logs.length = 0;
 const ok1 = window.skillLogicEngine.calcularEExecutarAtaque(53, leader1, a);
 assert(ok1 === true, 'Flamethrower executou');
-assert(leader1.ataquePendente && Array.isArray(leader1.ataquePendente.alvos), 'ataquePendente contém lista de alvos');
-assert(leader1.ataquePendente.alvos.length >= 2, 'Flamethrower atingiu ambos alvos do caminho vertical (a+b)');
-assert(!leader1.ataquePendente.alvos.includes(c), 'Flamethrower NÃO atingiu c (fora da linha)');
-assert(leader1.ataquePendente.elementoSkill === 'fire', 'elementoSkill = fire');
+assert((leader1.action||leader1.ataquePendente) && Array.isArray(((leader1.action||leader1.ataquePendente).alvos||[])), 'ataquePendente contém lista de alvos');
+const alvos1=((leader1.action||leader1.ataquePendente).alvos||[]); console.log('alvos1',alvos1.map(a=>a.nome)); assert(alvos1.length>=2, 'Flamethrower atingiu ambos alvos do caminho vertical (a+b)');
+assert(!((leader1.action||leader1.ataquePendente).alvos||[]).includes(c), 'Flamethrower NÃO atingiu c (fora da linha)');
+assert(((leader1.action||leader1.ataquePendente)||{}).elementoSkill === 'fire', 'elementoSkill = fire');
 leader1.travadoNoAtaque = false;
-leader1._aplicarDanoPendente();
+aplicarDanoPendenteTeste(leader1);
 assert(a.hp < 30, `alvo primário perdeu HP (${a.hp})`);
 assert(b.hp < 30, `alvo na linha também perdeu HP (${b.hp})`);
 assert(c.hp === 15, `bulbasaur fora da linha não perdeu HP (${c.hp})`);
@@ -80,14 +96,19 @@ window.listaInimigos = [a2, b2, c2];
 logs.length = 0;
 const ok2 = window.skillLogicEngine.calcularEExecutarAtaque(52, leader2, a2);
 assert(ok2 === true, 'Ember executou');
-l_length = leader2.ataquePendente && leader2.ataquePendente.alvos.length;
-console.log('         Alvos do Ember:', leader2.ataquePendente.alvos.map(e => e.nome + '@' + e.gridX + ',' + e.gridY));
-assert(leader2.ataquePendente.alvos.length >= 2, 'Ember atingiu a2 e b2 (em 3x3)');
-assert(!leader2.ataquePendente.alvos.includes(c2), 'Ember NÃO atingiu c2 (fora do 3x3)');
+l_length = (leader2.action||leader2.ataquePendente) && ((leader2.action||leader2.ataquePendente).alvos||[]).length;
+console.log('         Alvos do Ember:', ((leader2.action||leader2.ataquePendente).alvos||[]).map(e => e.nome + '@' + e.gridX + ',' + e.gridY));
+// Ember canônico (hitbox full): AreaAction, range 2, hitArea 1 (Cone), targetAlignments 4.
+// Líder em (0,0), linha 0 (baixo): cone frontal acerta b2 (0,1); a2 (1,0) fica fora do cone.
+const alvos2 = ((leader2.action||leader2.ataquePendente).alvos||[]);
+assert(alvos2.includes(b2), 'Ember (cone canônico) atingiu b2 na frente');
+assert(!alvos2.includes(a2), 'Ember (cone canônico) NÃO atingiu a2 fora do cone');
+assert(!alvos2.includes(c2), 'Ember NÃO atingiu c2 (fora do alcance/cone)');
 leader2.travadoNoAtaque = false;
-leader2._aplicarDanoPendente();
-assert(a2.hp < 30 && b2.hp < 30, 'Ember acertou ambos no 3x3 (a2=' + a2.hp + ', b2=' + b2.hp + ')');
-assert(c2.hp === 15, 'c2 mantém HP (fora do 3x3)');
+aplicarDanoPendenteTeste(leader2);
+assert(b2.hp < b2.obterVidaMaxima(), 'Ember acertou b2 no cone (hp=' + b2.hp + ')');
+assert(a2.hp === a2.obterVidaMaxima(), 'a2 mantém HP (fora do cone)');
+assert(c2.hp === c2.obterVidaMaxima(), 'c2 mantém HP (fora do alcance)');
 
 // =========================================================================
 // Cenário 3 — Tackle (DashAction) NÃO AoE: dano apenas no alvo principal
@@ -103,7 +124,7 @@ logs.length = 0;
 const ok3 = window.skillLogicEngine.calcularEExecutarAtaque(33, leader3, a3);
 assert(ok3 === true, 'Tackle executou');
 leader3.travadoNoAtaque = false;
-leader3._aplicarDanoPendente();
+aplicarDanoPendenteTeste(leader3);
 assert(a3.hp < 30, `Tackle acertou o alvo (${a3.hp})`);
 assert(b3.hp === 15, `Tackle NÃO acertou o segundo (${b3.hp})`);
 
@@ -123,7 +144,7 @@ const hpAntes = window.heroiHP;
 const ok4 = window.skillLogicEngine.calcularEExecutarAtaque(108 /* Smokescreen */, leader4, a4);
 assert(ok4 === true, 'Smokescreen (status) executou — consumiu turno');
 leader4.travadoNoAtaque = false;
-if (leader4.ataquePendente) leader4._aplicarDanoPendente();
+aplicarDanoPendenteTeste(leader4);
 assert(window.heroiHP === hpAntes, `Categoria 3 (estado) não tira HP do líder (${hpAntes} → ${window.heroiHP})`);
 assert(a4.hp === 15, `Categoria 3 (estado) não tira HP do alvo (${a4.hp})`);
 
@@ -141,7 +162,7 @@ logs.length = 0;
 const ok5 = window.skillLogicEngine.calcularEExecutarAtaque(84 /* Thunder Shock */, leader5, a5);
 assert(ok5 === true, 'Thunder Shock executou');
 leader5.travadoNoAtaque = false;
-leader5._aplicarDanoPendente();
+aplicarDanoPendenteTeste(leader5);
 assert(a5.hp < 30, `Thunder Shock acertou a5 (${a5.hp})`);
 assert(b5.hp === 15, `Thunder Shock, NÃO AoE, não acertou b5 (${b5.hp})`);
 

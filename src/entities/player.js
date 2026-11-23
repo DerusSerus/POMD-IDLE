@@ -68,7 +68,10 @@ class Player extends Personagem {
  this.skillInstances = {}; // Fase 1: { [skillId]: { enabled, sealed, charges } }
  this._construirLearnsetInicial();
 
- window.heroiHP = this.obterVidaMaxima();
+ const hpMax = this.obterVidaMaxima();
+ this.hpAtual = hpMax;
+ window.heroiHP = hpMax;
+ this._sincronizarAliasesHp?.();
  }
 
  calcularExpNecessaria(lv) {

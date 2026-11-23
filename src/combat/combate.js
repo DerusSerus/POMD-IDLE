@@ -139,7 +139,7 @@ class CalculadoraCombate {
         let stab = 1.0;
         const tiposAtacante = Array.isArray(dadosCombate.tiposAtacante) ? dadosCombate.tiposAtacante : null;
         if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
-            stab = 4 / 3;
+            stab = 3 / 2;
         }
         // Flash Fire (canonico AbsorbElementEvent -> StatusID type_boosted fire): golpes de Fogo x2 enquanto o buff estiver ativo
         if (dadosCombate.atacanteRef && dadosCombate.atacanteRef.boostTipoFire && String(tipoAtaque).toUpperCase() === 'FOGO') {
