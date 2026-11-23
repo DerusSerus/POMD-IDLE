@@ -199,7 +199,8 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
   if (isDiag && invest.stopAtWall) {
    const ortA = isChaoMapa(prevX + dx, prevY);
    const ortB = isChaoMapa(prevX, prevY + dy);
-   const cornerBlocked = invest.blockedDiagonal ? (!ortA || !ortB) : (!ortA && !ortB);
+   // Quina: bloqueia apenas com ambos ortogonais fechados (canto real).
+   const cornerBlocked = !ortA && !ortB;
    if (cornerBlocked) { parada = 'wall-corner'; break; }
   }
   tilesPercorridos.push({ x, y });
@@ -231,7 +232,10 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
    const tx = sx + dx * livre;
    const ty = sy + dy * livre;
    if (!isChaoMapa(tx, ty)) continue;
-   if (vivos.some(e => e.gridX === tx && e.gridY === ty)) continue;
+   const ocupanteTile = (typeof window !== 'undefined' && window.dungeon && typeof window.dungeon.obterAtorEm === 'function')
+    ? window.dungeon.obterAtorEm(tx, ty, atacante)
+    : vivos.find(e => e.gridX === tx && e.gridY === ty);
+   if (ocupanteTile) continue;
    break;
   }
   passos = Math.max(0, livre);
@@ -312,6 +316,7 @@ function linhaCanonica(atacante, dirLinha, range, opts) {
  const o = opts || {};
  const stopAtHit = !!o.stopAtHit;
  const stopAtWall = (o.stopAtWall !== false);
+ const blockedDiagonal = (o.blockedDiagonal !== false); // PMDO: diagonal bloqueada por canto quando true
  const vivos = Array.isArray(o.vivos) ? o.vivos : alvosVivos();
  if (!atacante) return [];
  const v = vetorDoOlhar(dirLinha);
@@ -324,9 +329,19 @@ function linhaCanonica(atacante, dirLinha, range, opts) {
  };
  const r = Math.max(0, Number(range) || 0);
  const lista = [];
+ const sx = Number(atacante.gridX) || 0;
+ const sy = Number(atacante.gridY) || 0;
+ const isDiag = (dx !== 0 && dy !== 0);
  for (let i = 1; i <= r; i++) {
-  const x = atacante.gridX + dx * i;
-  const y = atacante.gridY + dy * i;
+  const prevX = sx + dx * (i - 1);
+  const prevY = sy + dy * (i - 1);
+  const x = sx + dx * i;
+  const y = sy + dy * i;
+  if (isDiag && blockedDiagonal && stopAtWall) {
+   const ortA = isChao(prevX + dx, prevY);
+   const ortB = isChao(prevX, prevY + dy);
+   if (!ortA && !ortB) break; // quina fechada: ambos ortogonais bloqueados
+  }
   if (!isChao(x, y)) {
    if (stopAtWall) break;
    continue;
@@ -449,8 +464,12 @@ class HitboxEngine {
   const vFront = vetorDoOlhar(baseDir);
   const frontBlocked = (wa === 0) && this._tileEhParede(atacante.gridX + vFront.dx, atacante.gridY + vFront.dy);
   if (!frontBlocked) addLoc(baseDir);
-  if (wa === 1 || wa >= 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
-  if (wa >= 3) { for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); }
+  // AttackCoverage canonico (CharAction.cs): Front=0, FrontAndCorners=1, Wide=2, Around=3.
+  // PMDC observado: Front bloqueia por ShotBlocked quando parede a frente; Wide adiciona DownRight/DownLeft; Around adiciona os 5 restantes.
+  // FrontAndCorners nao tem branch explicito no fork inspecionado; aproximacao conservadora: front + cantos frontais (dir+1, dir+7).
+  if (wa === 1) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
+  if (wa === 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
+  if (wa >= 3) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); }
   const outA = [];
   for (const p of locs) {
     for (const c of candidatos) {
@@ -465,28 +484,21 @@ class HitboxEngine {
  return candidatos.includes(atacante) ? [atacante] : [atacante];
  case HITBOX_TYPES.OFFSET: {
    // OffsetAction canonico (OffsetArea): 0=Tile, 1=Sides, 2=Cross, 3=Area.
-   // LIMITACAO: GetLanding/bloqueio por passo e TileEmitter/LagBehindTime temporal não são 1:1 aqui.
+   // GetLanding canonico: avanca ate Range e para se tile bloqueado; HitOffset aplicado no final.
+   // LIMITACAO: TileEmitter/LagBehindTime/Speed temporal ainda nao sao 1:1 no runtime JS.
    const hitAreaO = this._hitAreaCanonico(ficha);
    const hoO = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
    const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
    const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
    const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
-   let centro = null;
-   if (alvoPrincipal) {
-    centro = { x: alvoPrincipal.gridX, y: alvoPrincipal.gridY };
-   } else if (hox !== 0 || hoy !== 0) {
-    centro = { x: (Number(atacante.gridX)||0) + hox, y: (Number(atacante.gridY)||0) + hoy };
-   } else {
-    const passo = Math.max(1, range);
-    centro = { x: atacante.gridX + (Number(v.dx)||0) * passo, y: atacante.gridY + (Number(v.dy)||0) * passo };
-   }
+   const centro = this._offsetLanding(atacante, range, v, hox, hoy);
    if (hitAreaO === 0) {
      return candidatos.filter(c => c && c.gridX === centro.x && c.gridY === centro.y);
    }
    if (hitAreaO === 1) return this._offsetSides(centro.x, centro.y, candidatos, v);
    if (hitAreaO === 2) return this._offsetCross(centro.x, centro.y, candidatos);
    if (hitAreaO === 3) return this._offsetAreaAll(centro.x, centro.y, candidatos);
-   return this._areaAoRedor(atacante, alvoPrincipal, candidatos, range, centro);
+   return this._areaAoRedor(atacante, null, candidatos, range, centro);
  }
  default:
  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
@@ -584,6 +596,22 @@ class HitboxEngine {
   return lista;
  }
 
+ _offsetLanding(atacante, range, dirVec, hitOffsetX, hitOffsetY) {
+  const max = Math.max(0, Math.trunc(Number(range) || 0));
+  const dx = Number(dirVec && dirVec.dx) || 0;
+  const dy = Number(dirVec && dirVec.dy) || 0;
+  let x = Number(atacante && atacante.gridX) || 0;
+  let y = Number(atacante && atacante.gridY) || 0;
+  for (let i = 0; i < max; i++) {
+   const nx = x + dx;
+   const ny = y + dy;
+   x = nx; y = ny;
+   // PMDC OffsetAction.GetLanding: para quando o tile alvo esta bloqueado.
+   if (this._tileEhParede(x, y)) break;
+  }
+  return { x: x + (Number(hitOffsetX) || 0), y: y + (Number(hitOffsetY) || 0) };
+ }
+
  _offsetAreaAll(centroX, centroY, vivos) {
   const lista = [];
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -638,7 +666,7 @@ class HitboxEngine {
   const seen = new Set();
   const push = (a) => { if (a && !seen.has(a)) { seen.add(a); lista.push(a); } };
   for (const d of dirs) {
-   const ida = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall });
+   const ida = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall, blockedDiagonal: true });
    for (const a of ida) push(a);
    if (boomerang) {
     // LIMITACAO: dedupe evita double-hit no pipeline atual (aplica 1x por alvo). Canônico pode re-hit por passagem.
@@ -725,20 +753,39 @@ class HitboxEngine {
  }
  _tileEhParede(x, y) { return !this._chaoDaExplosao(x, y); }
 
+ _normalizarTileAlignment(v) {
+  if (v === true) return 2; // legado: Any
+  if (v === false || v == null) return 0;
+  if (typeof v === 'string') {
+   const s = v.trim().toLowerCase();
+   if (s === 'none' || s === '0') return 0;
+   if (s === 'wall' || s === '1') return 1;
+   if (s === 'any' || s === '2' || s === 'true') return 2;
+   const n = Number(v);
+   return Number.isFinite(n) ? Math.max(0, Math.min(2, Math.trunc(n))) : 0;
+  }
+  const n = Number(v);
+  if (!Number.isFinite(n)) return 0;
+  if (n <= 0) return 0;
+  if (n >= 2) return 2;
+  return 1;
+ }
  _burstTilesAtivo(ficha) {
   const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : null;
   const v = hb && hb.burstTiles != null ? hb.burstTiles : (ficha && ficha.burstTiles != null ? ficha.burstTiles : 0);
-  return Number(v) || 0;
+  return this._normalizarTileAlignment(v);
  }
  _deveBurstTile(ficha, x, y, alvoNoTile) {
-  const bt = this._burstTilesAtivo(ficha);
-  if (!bt) return false;
-  // LIMITACAO: TileAlignment completo não mapeado no runtime JS. Conservador: burst em alvo/parede.
+  const ta = this._burstTilesAtivo(ficha);
+  if (ta === 0) return false;
+  // TileAlignment canonico (RogueEssence.Dungeon.TileAlignment): None=0, Wall=1, Any=2.
+  // StaticHitbox/CircleHitbox: IsTargeted(loc,BurstTiles) causa Burst; personagem alvo por TargetAlignments tambem causa Burst.
+  // No runtime JS, mantemos burst por personagem no tile como fallback de pipeline.
   if (alvoNoTile) return true;
-  return !this._chaoDaExplosao(x, y);
+  if (ta === 2) return true;
+  return ta === 1 ? !this._chaoDaExplosao(x, y) : false;
  }
-
- // Tiles cobertos pela explosao a partir de um centro (inclui o proprio centro,
+// Tiles cobertos pela explosao a partir de um centro (inclui o proprio centro,
  // mesmo bloqueado: o PreCalculateCoverage sempre enfileira o Origin).
  _tilesDaExplosao(centro, raio) {
   const chave = (x, y) => x + ',' + y;
@@ -892,6 +939,8 @@ class HitboxEngine {
  _tilesLinha(atacante, dirLinha, range, opts) {
   const o = opts || {};
   const stopAtHit = !!o.stopAtHit;
+  const stopAtWall = (o.stopAtWall !== false);
+  const blockedDiagonal = (o.blockedDiagonal !== false);
   const vivos = Array.isArray(o.vivos) ? o.vivos : alvosVivos();
   const v = vetorDoOlhar(dirLinha);
   const dx = Number(v.dx) || 0;
@@ -899,12 +948,24 @@ class HitboxEngine {
   const out = [];
   if (!atacante || (dx === 0 && dy === 0)) return out;
   const r = Math.max(0, Number(range) || 0);
+  const sx = Number(atacante.gridX) || 0;
+  const sy = Number(atacante.gridY) || 0;
+  const isDiag = (dx !== 0 && dy !== 0);
+  const isChao = (x, y) => this._chaoDaExplosao(x, y);
   for (let i = 1; i <= r; i++) {
-   const x = atacante.gridX + dx * i;
-   const y = atacante.gridY + dy * i;
-   // Canonico (CircleSweepHitbox/BeamSweepHitbox/AttachedCircleHitbox):
-   // preCalculateCoverage percorre toda a MaxDistance; parede nao interrompe a
-   // cobertura de tiles (BurstOnWall apenas gera o impacto visual no tile).
+   const prevX = sx + dx * (i - 1);
+   const prevY = sy + dy * (i - 1);
+   const x = sx + dx * i;
+   const y = sy + dy * i;
+   if (isDiag && blockedDiagonal && stopAtWall) {
+    const ortA = isChao(prevX + dx, prevY);
+    const ortB = isChao(prevX, prevY + dy);
+    if (!ortA && !ortB) break; // quina fechada
+   }
+   if (!isChao(x, y)) {
+    if (stopAtWall) break;
+    continue;
+   }
    out.push({ x, y });
    const alvo = vivos.find(e => e && e.gridX === x && e.gridY === y);
    if (alvo && stopAtHit) break;
@@ -991,7 +1052,7 @@ class HitboxEngine {
     const out = [];
     const vistos = new Set();
     for (const d of direcoesDosRaios(atacante.linha, rays)) {
-     for (const t of this._tilesLinha(atacante, d, range, { vivos, stopAtHit, stopAtWall })) {
+     for (const t of this._tilesLinha(atacante, d, range, { vivos, stopAtHit, stopAtWall, blockedDiagonal: true })) {
       const k = t.x + ',' + t.y;
       if (vistos.has(k)) continue;
       vistos.add(k);

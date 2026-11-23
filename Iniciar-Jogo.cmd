@@ -8,3 +8,4 @@ if %errorlevel%==0 (
 )
 timeout /t 2 /nobreak >nul
 start "" http://localhost:8001/jogo.html
+start "" http://localhost:8001/wiki.html

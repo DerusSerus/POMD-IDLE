@@ -248,7 +248,9 @@
 
     _obterLojista() {
       const todos = [...(Array.isArray(window.listaInimigos) ? window.listaInimigos : []), ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
-      return todos.find(a => a && !a.estaMorrendo && (a._shopkeeper || a.nome === 'Kecleon')) || null;
+      return todos.find(a => a && !a.estaMorrendo && a._shopkeeper)
+        || todos.find(a => a && !a.estaMorrendo && a._shopGuard !== true && a.nome === 'Kecleon')
+        || null;
     }
 
     _spawnGuardasIniciais() {
@@ -290,11 +292,15 @@
       if (window.dungeon.obterAtorEm(x, y)) return;
       try {
         const xml = await window.animDataLoader?.carregar('Kecleon');
-        const g = new InimigoSelvagem(x, y, 'Kecleon', xml ? () => xml : null, 'shopkeeper', window.andarAtual || 1);
+        if (!xml) return;
+        const g = new InimigoSelvagem(x, y, 'Kecleon', () => xml, 'shopkeeper', window.andarAtual || 1);
         g._shopGuard = true;
+        g.ehInimigo = true;
+        g.ehAliado = false;
+        g.team = 'enemy';
         g.taticaId = 'shopkeeper';
         if (window.AITactic && typeof window.AITactic.obter === 'function') g.tatica = window.AITactic.obter('shopkeeper');
-        window.listaInimigos.push(g);
+        if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(g)) window.listaInimigos.push(g);
         this.guardsSpawned++;
       } catch (_) {}
     }
@@ -348,9 +354,13 @@
         const candidatos = ['Kecleon', 'Ditto', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil'];
         let xml = null, especie = 'Kecleon';
         for (const c of candidatos) {
-          try { xml = await window.animDataLoader?.carregar(c); especie = c; break; } catch (_) {}
+          try {
+            const cfg = await window.animDataLoader?.carregar(c);
+            if (cfg) { xml = cfg; especie = c; break; }
+          } catch (_) {}
         }
-        const sk = new InimigoSelvagem(x, y, especie, xml ? () => xml : null, 'shopkeeper', window.andarAtual || 1);
+        if (!xml) return;
+        const sk = new InimigoSelvagem(x, y, especie, () => xml, 'shopkeeper', window.andarAtual || 1);
         sk.nome = 'Kecleon';
         sk._shopkeeper = true;
         sk.ehInimigo = false;

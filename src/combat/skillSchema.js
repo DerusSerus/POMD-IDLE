@@ -176,7 +176,9 @@
     if (full) {
       hitbox.wideAngle = hitbox.wideAngle != null ? hitbox.wideAngle : full.wideAngle;
       hitbox.hitArea = hitbox.hitArea != null ? hitbox.hitArea : full.hitArea;
-      hitbox.burstTiles = full.burstTiles;
+      const btRaw = full.burstTiles;
+      const btNorm = (btRaw === true) ? 2 : (Number.isFinite(Number(btRaw)) ? Math.max(0, Math.min(2, Math.trunc(Number(btRaw)))) : (String(btRaw).toLowerCase() === 'wall' ? 1 : String(btRaw).toLowerCase() === 'any' ? 2 : 0));
+      hitbox.burstTiles = btNorm;
       hitbox.burstTilesRaw = full.burstTiles;
       hitbox.tileEmitter = full.hasTileEmitter;
       hitbox.preActionsCount = full.preActionsCount;

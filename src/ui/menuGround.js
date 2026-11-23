@@ -162,6 +162,7 @@ class MenuGround extends window.MenuBolsa {
             };
             this.opcoes = [
                 { rotulo: `Comprar (${preco})`, acao: 'pegar', destaque: true, desativado: preco <= 0 },
+                { rotulo: 'Roubar', acao: 'roubar' },
                 { rotulo: 'Sair', acao: 'sair' }
             ];
         } else if (contexto === 'item_cheio') {
@@ -266,6 +267,16 @@ class MenuGround extends window.MenuBolsa {
             }
             if (pegou) this.fechar();
             return !!pegou;
+        }
+
+        if (this.contexto === 'item_loja' && opt.acao === 'roubar') {
+            const item = this._itemDoContexto;
+            let roubou = false;
+            if (window.itensChaoManager && typeof window.itensChaoManager.tentarRoubarItemLoja === 'function') {
+                try { roubou = !!window.itensChaoManager.tentarRoubarItemLoja(item); } catch (_) { roubou = false; }
+            }
+            if (roubou) this.fechar();
+            return !!roubou;
         }
 
         if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio') && opt.acao === 'comer') {

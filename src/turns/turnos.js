@@ -63,6 +63,8 @@ class TurnManager {
   }
 
   _log(msg) {
+    if (this._ultimoLogDev === msg) return;
+    this._ultimoLogDev = msg;
     if (window.DevSandbox && typeof window.DevSandbox.enviarMensagemDevLog === "function") {
       window.DevSandbox.enviarMensagemDevLog(msg);
     }
@@ -144,7 +146,10 @@ class TurnManager {
     const tier = this.turnState?.currentOrder?.turnTier ?? 0;
     const fac = this.turnState?.currentOrder?.faction ?? 0;
     const idx = this.turnState?.currentOrder?.turnIndex ?? 0;
-    this._log(` <span style="color: #66ccff;">[R${this.numeroRodada} T${tier} F${fac} I${idx}] ${novoEstado}</span><span style="color: #aaa;">${msgDebug || ""}</span>`);
+    const msg = ` <span style="color: #66ccff;">[R${this.numeroRodada} T${tier} F${fac} I${idx}] ${novoEstado}</span><span style="color: #aaa;"> ${msgDebug || ""}</span>`;
+    if (this._ultimoLogEstado === msg) return;
+    this._ultimoLogEstado = msg;
+    this._log(msg);
   }
 
   obterResumoTurno() {
@@ -585,6 +590,7 @@ class TurnManager {
         // Fase 2: nao sobrescrever uma acao ainda nao aplicada (OccupiedwithAction canonico).
         if (!ator.travadoNoAtaque && !ator.estaAndando && !(typeof ator.OccupiedwithAction === "function" && ator.OccupiedwithAction())) {
           const iaDecidiuAtaque = ator.ultimaAcaoIA === "ATTACK";
+          const ehShopkeeperPacifico = !!(ator._shopkeeper && window.shopSystem && !window.shopSystem.thief);
           let alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo) ? ator.ultimoAlvoIA : null;
           if (alvo && alvo === window.player && Number(window.heroiHP) <= 0) alvo = null;
           if (!alvo) {
@@ -595,7 +601,7 @@ class TurnManager {
           }
           if (alvo) {
             const dx = Math.abs(alvo.gridX - ator.gridX), dy = Math.abs(alvo.gridY - ator.gridY);
-            if (iaDecidiuAtaque || (dx <= 1 && dy <= 1)) {
+            if (iaDecidiuAtaque || (!ehShopkeeperPacifico && dx <= 1 && dy <= 1)) {
               this._performNpcMeleeAttack(ator, alvo);
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });

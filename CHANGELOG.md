@@ -18,6 +18,22 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-23) - Investida/Dash: quina de parede e pouso em aliado
+- `src/combat/attackArea.js`: `calcularRotaDash`, `linhaCanonica` e `_tilesLinha` passam a bloquear diagonal apenas quando ambos ortogonais estão fechados (canto real), permitindo acertar/passar pela quina de parede.
+- `src/combat/attackArea.js`: pouso do dash verifica ocupação real do tile (`window.dungeon.obterAtorEm`, fallback `vivos`) para não terminar no mesmo SQM de aliado/ator.
+
+### Alterado (2026-11-23) - Hitbox/skill schema: ajustes de área e burst
+- `src/combat/attackArea.js`: OffsetAction usa `GetLanding` canônico aproximado (avança até range e para em tile bloqueado); normalização de `TileAlignment` para burstTiles; AttackAction wideAngle/front-corners separado; linha/projétil com `blockedDiagonal` explícito.
+- `src/combat/skillSchema.js`: `burstTiles` normalizado para 0/1/2 (None/Wall/Any).
+
+### Adicionado (2026-11-23) - Roubo de loja e Wiki
+- `src/world/itensChao.js`: `tentarRoubarItemLoja` rouba item da loja sem pagar, remove do chão e marca `shopSystem.thief`.
+- `src/ui/menuGround.js`: opção `Roubar` no contexto de item de loja.
+- `src/world/shopSystem.js`: ajustes no spawn/identificação de lojista e guardas (Kecleon válido, sem spawn sem config).
+- `src/turns/turnos.js`: lojista pacífico não ataca adjacente enquanto `shopSystem.thief` é falso; dedupe de logs de turno/dev.
+- `src/entities/entidades.js`: fallback de animação quando PNG declarado no `AnimData.xml` está ausente no SpriteCollab.
+- `wiki.html`, `src/wiki/wiki.css`, `src/wiki/wiki.js`: wiki inicial do projeto; `Iniciar-Jogo.cmd` abre wiki; `jogo.html` cache-busts atualizados.
+
 ### Removido (2026-11-23) - HUD/DevTool: Ouro Recolhido e botão Testar VFX
 - `jogo.html`: removida a exibição `OURO RECOLHIDO` do painel inferior, área do `#log` expandida para ocupar o espaço, e removido o botão `TESTAR VFX` do DevTool.
 - `src/debug/dev.js`: removida a função `executarCheatTestarVfxAleatorio()` sem referências restantes.

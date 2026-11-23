@@ -192,17 +192,48 @@ class Personagem {
         };
         const chaves = Object.keys(cfg).filter(k => !k.startsWith('ShadowSize'));
         let fw = 24, fh = 32;
+        const candidatosFallback = ['Idle','Walk','Attack','Swing','Shoot','Hurt','Sleep','Hop','Charge','Strike','Rotate'];
+        const existeCandidato = (nome) => {
+            if (!nome || !cfg[nome]) return null;
+            const r = resolveMeta(nome);
+            return r && r.srcFile ? r.srcFile : null;
+        };
         for (const acao of chaves) {
             const { srcFile, meta } = resolveMeta(acao);
             const file = pasta ? `${pasta}/${srcFile}-Anim.png` : null;
             const shadowFile = pasta ? `${pasta}/${srcFile}-Shadow.png` : null;
             if (!file) continue;
             const img = new Image();
+            const sh = shadowFile ? new Image() : null;
+            let fbIdxAnim = 0;
+            let fbIdxShadow = 0;
+            const tentarFallbackAnim = () => {
+                // Evita loop infinito de 404 quando a animacao declarada no AnimData.xml nao tem PNG no SpriteCollab.
+                while (fbIdxAnim < candidatosFallback.length) {
+                    const cand = candidatosFallback[fbIdxAnim++];
+                    const fbSrc = existeCandidato(cand);
+                    if (!fbSrc || fbSrc === srcFile) continue;
+                    img.src = `${pasta}/${fbSrc}-Anim.png`;
+                    if (sh) { fbIdxShadow = Math.max(0, fbIdxAnim - 1); sh.src = `${pasta}/${fbSrc}-Shadow.png`; }
+                    console.warn('[AnimData] ' + this.nome + ': ' + acao + ' (' + srcFile + ') ausente, fallback -> ' + fbSrc);
+                    return;
+                }
+            };
+            const tentarFallbackShadow = () => {
+                while (fbIdxShadow < candidatosFallback.length) {
+                    const cand = candidatosFallback[fbIdxShadow++];
+                    const fbSrc = existeCandidato(cand);
+                    if (!fbSrc || fbSrc === srcFile) continue;
+                    if (sh) sh.src = `${pasta}/${fbSrc}-Shadow.png`;
+                    return;
+                }
+            };
+            img.onerror = () => { img.onerror = null; tentarFallbackAnim(); };
+            if (sh) sh.onerror = () => { sh.onerror = null; tentarFallbackShadow(); };
             img.src = file;
             this.animationSheets[acao] = img;
             this.nomesAnimacoes[acao] = acao;
-            if (shadowFile) {
-                const sh = new Image();
+            if (sh) {
                 sh.src = shadowFile;
                 this.shadowSheets[acao] = sh;
             }

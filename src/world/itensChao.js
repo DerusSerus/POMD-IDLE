@@ -408,6 +408,26 @@ constructor() {
  return this.tentarColetarNo(item.x, item.y, { naoAbrirMenu: true });
  }
 
+
+  // Roubo de item de loja: pega o item sem pagar e marca thief (canonico PMDO: sair/roubar loja).
+ tentarRoubarItemLoja(item) {
+  if (!item || item.x == null || item.y == null) return false;
+  const x = item.x, y = item.y;
+  const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
+  const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : (item.id || 'Item');
+  const shop = window.shopSystem;
+  const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
+  if (!emLoja) { window.hud?.enviarMensagemLog?.(' <b>' + nome + '</b> nao e um item da loja.'); return false; }
+  if (shop.thief) { window.hud?.enviarMensagemLog?.(' A loja ja foi roubada.'); return false; }
+  if (this.inventarioCheio()) { window.hud?.enviarMensagemLog?.(' A bolsa esta cheia! Nao foi possivel roubar <b>' + nome + '</b>.'); return false; }
+  const ok = this.adicionarAoInventario(item.id, 1);
+  if (!ok) return false;
+  this.removerDoChao(item);
+  try { shop.limparRegistroItem(x, y); } catch (_) {}
+  try { shop.marcarThief('item roubado'); } catch (_) {}
+  window.hud?.enviarMensagemLog?.(' Voce roubou <b>' + nome + '</b>!'); return true;
+ }
+
  _tileLivreParaItem(x, y) {
  if (!window.dungeon) return false;
  if (!window.dungeon.isChao(x, y)) return false;
