@@ -243,6 +243,96 @@ class DeveloperSandbox {
  }
  }
 
+ _obterEntradasEspeciesDev() {
+  const mapa = new Map();
+  const normalizarChave = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const add = (nome, idInterno) => {
+    const n = String(nome || "").trim();
+    if (!n) return;
+    const id = String(idInterno || n).trim();
+    const k = normalizarChave(id) || normalizarChave(n);
+    if (!k || mapa.has(k)) return;
+    mapa.set(k, { id, nome: n, chave: k });
+  };
+
+  // Preferir dados reais carregados; fallback para lista do loader.
+  const stats = (typeof window !== "undefined" && window.MONSTER_STATS) ? window.MONSTER_STATS : null;
+  if (stats && typeof stats === "object") {
+    for (const k of Object.keys(stats)) {
+      const d = stats[k] || {};
+      add(d.speciesFile || d.nome || d.name || k, d.speciesFile || k);
+    }
+  }
+  const gen1 = (typeof window !== "undefined" && window.MONSTERS_GEN1) ? window.MONSTERS_GEN1 : null;
+  if (gen1 && typeof gen1 === "object") {
+    for (const k of Object.keys(gen1)) {
+      const d = gen1[k] || {};
+      add(d.speciesFile || d.nome || d.name || k, d.speciesFile || k);
+    }
+  }
+  if (typeof window !== "undefined" && window.animDataLoader && typeof window.animDataLoader.obterPokemonDisponiveis === "function") {
+    try {
+      for (const nome of window.animDataLoader.obterPokemonDisponiveis()) add(nome, nome);
+    } catch (_) {}
+  }
+  // Fallback mínimo
+  ["Bulbasaur","Charmander","Squirtle","Pikachu","Cyndaquil"].forEach(n => add(n, n));
+  return Array.from(mapa.values()).sort((a, b) => a.nome.localeCompare(b.nome));
+ }
+
+ popularSeletorMob() {
+  const input = document.getElementById("dev-mob-search");
+  const lista = document.getElementById("dev-mob-list");
+  if (!input || !lista) return;
+  const entradas = this._obterEntradasEspeciesDev();
+  window.__devMobsEntradas = entradas;
+  window.__devMobSelecionado = null;
+  const normalizar = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const selecionar = (entry) => {
+    window.__devMobSelecionado = entry;
+    input.value = entry.nome;
+    lista.style.display = "none";
+    this.enviarMensagemDevLog(`Pokemon selecionado: <b>${entry.nome}</b>. Clique em SPAWN MOB.`);
+  };
+  const renderSugestoes = (termo) => {
+    const t = normalizar(termo);
+    const filtradas = !t ? entradas.slice(0, 80) : entradas.filter(e =>
+      normalizar(e.nome).includes(t) || normalizar(e.id).includes(t)
+    ).slice(0, 80);
+    if (filtradas.length === 0) {
+      lista.innerHTML = '<div style="padding: 6px 8px; opacity: 0.8;">(nenhum pokemon encontrado)</div>';
+      lista.style.display = "block";
+      return;
+    }
+    lista.innerHTML = filtradas.map(e => '<button class="dev-mob-sugestao" data-id="' + e.id + '" style="display:block;width:100%;padding:6px 8px;background:transparent;color:#fff;border:none;text-align:left;cursor:pointer;font-family:inherit;font-size:7px;">' + e.nome + '</button>').join("");
+    lista.style.display = "block";
+    lista.querySelectorAll(".dev-mob-sugestao").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = String(btn.getAttribute("data-id"));
+        const hit = entradas.find(x => x.id === id);
+        if (hit) selecionar(hit);
+      });
+      btn.addEventListener("mouseenter", () => { btn.style.background = "#66ccff"; btn.style.color = "#000"; });
+      btn.addEventListener("mouseleave", () => { btn.style.background = "transparent"; btn.style.color = "#fff"; });
+    });
+  };
+  input.addEventListener("focus", () => renderSugestoes(input.value || ""));
+  input.addEventListener("input", () => renderSugestoes(input.value));
+  input.addEventListener("blur", () => setTimeout(() => { lista.style.display = "none"; }, 200));
+  this.enviarMensagemDevLog(`Buscar pokemon: <b>${entradas.length}</b> espécies disponíveis.`);
+ }
+
+ executarCheatSpawnMobSelecionado() {
+  if (!window.jogoIniciado || !(window.player || window.player)) {
+    this.enviarMensagemDevLog("MOB: inicie o jogo para invocar.");
+    return;
+  }
+  const sel = (typeof window !== "undefined") ? window.__devMobSelecionado : null;
+  const nome = sel ? String(sel.id || sel.nome || "") : "";
+  if (!nome) { this.enviarMensagemDevLog("Selecione um pokemon na lista antes de spawnar."); return; }
+  this.executarCheatSpawnMob(nome);
+ }
+
  popularSeletorItens() {
   const input = document.getElementById("dev-item-search");
   const lista = document.getElementById("dev-item-list");
@@ -324,24 +414,6 @@ class DeveloperSandbox {
  return;
  }
  this.enviarMensagemDevLog(` ITEM NO CHÃO: <b>${res.nome}</b> em [${res.item.x}, ${res.item.y}] - pise nele para coletar.`);
- }
-
- // Toca um VFX aleatório sobre o líder (Teste de renderização de particles)
- executarCheatTestarVfxAleatorio() {
- if (!window.player && !window.player) {
- this.enviarMensagemDevLog(" VFX: inicie o jogo para testar.");
- return;
- }
- if (!window.effectManager || typeof window.effectManager.playEffect !== "function") {
- this.enviarMensagemDevLog(" VFX: módulo effectManager.js não carregado.");
- return;
- }
- // Usa 2–3 particles conhecidas por existência (testadas via `tools/sumario_fx.txt` / manifest)
- const lista = ["Flamethrower_2","Absorb","Aura_Sphere","Flash_Cannon","Air_Slash_Slash","Force_Palm_Hand"];
- const nome = lista[Math.floor(Math.random() * lista.length)];
- const lider = window.player || window.player;
- window.effectManager.playEffect(nome, { x: (lider.pixelX||0) + 12, y: (lider.pixelY||0) + 12, dir: lider.linha || 2, delay: 2 });
- this.enviarMensagemDevLog(` VFX: <b>${nome}</b> disparado sobre o líder.`);
  }
 
  // Populador do "busca de skills" DEV: filtra dinamicamente pelo texto
@@ -550,5 +622,5 @@ class DeveloperSandbox {
 window.DevSandbox = new DeveloperSandbox();
 // Popular o seletor de skills no DevTool assim que a janela carregar (SKILLS_AUTO já disponível)
 if (typeof window !== "undefined") {
- window.addEventListener("load", () => { try { window.DevSandbox.popularSeletorSkills(); } catch (e) { console.warn("[DEV] popularSeletorSkills falhou:", e); } try { window.DevSandbox.popularSeletorItens(); } catch (e) { console.warn("[DEV] popularSeletorItens falhou:", e); } });
+ window.addEventListener("load", () => { try { window.DevSandbox.popularSeletorSkills(); } catch (e) { console.warn("[DEV] popularSeletorSkills falhou:", e); } try { window.DevSandbox.popularSeletorItens(); } catch (e) { console.warn("[DEV] popularSeletorItens falhou:", e); } try { window.DevSandbox.popularSeletorMob(); } catch (e) { console.warn("[DEV] popularSeletorMob falhou:", e); } });
 }

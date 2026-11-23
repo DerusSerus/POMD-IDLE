@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Removido (2026-11-23) - HUD/DevTool: Ouro Recolhido e botão Testar VFX
+- `jogo.html`: removida a exibição `OURO RECOLHIDO` do painel inferior e removido o botão `TESTAR VFX` do DevTool.
+- `src/debug/dev.js`: removida a função `executarCheatTestarVfxAleatorio()` sem referências restantes.
+
 ### Corrigido (2026-11-23) - Sprite do lojista Kecleon invisível (só sombra)
 - `src/world/shopSystem.js`: corrigida ordem de argumentos em `new InimigoSelvagem(...)` no spawn do lojista e dos guardas da loja. Antes passava `andarAtual` como `xmlConfigFunc` e o config de animação como `tatica`, fazendo o `Personagem` carregar sem folhas de animação (`sheetAtual` nulo) e exibir apenas a sombra procedural. Agora passa `() => xml` como config, `'shopkeeper'` como tática e `andarAtual` como nível.
 - `jogo.html`: cache-bust de `shopSystem.js` atualizado.
