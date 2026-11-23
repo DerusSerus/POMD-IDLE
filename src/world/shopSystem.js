@@ -344,14 +344,14 @@
 
     async _spawnLojista(x, y) {
       try {
-        // Can?nico: lojista Kecleon. Fallback: Pok?mon existente no projeto (Ditto n?o existe em data/pokemon).
-        const candidatos = ['Ditto', 'Kecleon', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil']; // Ditto: teste visual (SpriteCollab 0132)
-        let xml = null, especie = 'Pikachu';
+        // Canônico: lojista Kecleon.
+        const candidatos = ['Kecleon', 'Ditto', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil'];
+        let xml = null, especie = 'Kecleon';
         for (const c of candidatos) {
           try { xml = await window.animDataLoader?.carregar(c); especie = c; break; } catch (_) {}
         }
         const sk = new InimigoSelvagem(x, y, especie, window.andarAtual || 1, xml || null);
-        sk.nome = 'Kecleon (teste Ditto)';
+        sk.nome = 'Kecleon';
         sk._shopkeeper = true;
         sk.ehInimigo = false;
         sk.ehAliado = false;

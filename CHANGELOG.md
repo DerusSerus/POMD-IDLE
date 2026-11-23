@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-23) - Kecleon usa sprite próprio no mercado
+- `src/world/shopSystem.js`: lojista agora prioriza `Kecleon` (sprite canônico) em vez de fallback Ditto de teste; nome exibido como `Kecleon`.
+- `tools/import_spritecollab.py`: corrigido `download_file` ausente para permitir download remoto quando o acervo local não tem o sprite.
+
 ### Corrigido (2026-11-23) - Kecleon não ataca antes de roubo; item desconhecido não é consumido
 - `src/entities/pokemonai.js`: `WaitUntilMapStatusPlan` invertido para semântica canônica - enquanto o status de mapa não está ativo, retorna `WAIT`; quando ativo, libera os planos seguintes. Corrige lojista Kecleon atacando ao se aproximar antes de `thief`.
 - `src/world/itensChao.js`: `_usarConsumivelGenerico` agora recusa IDs que não existem em `window.ITENS_PMDO`, evitando consumo de item desconhecido.

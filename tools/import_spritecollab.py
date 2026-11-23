@@ -72,23 +72,11 @@ def load_pmdo_monster_database():
 
 LOCAL_ARCHIVE_DIR = Path(r"F:\POMD IDLE\SpriteCollab")
 
-def get_file(rel_type, dex_id, fname, dest_path):
-    # Verifica primeiro se já existe no acervo local no SSD (F:\POMD IDLE\SpriteCollab)
-    local_src = LOCAL_ARCHIVE_DIR / rel_type / dex_id / fname
-    if local_src.exists() and local_src.stat().st_size > 0:
-        import shutil
-        dest_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(local_src, dest_path)
-        return True
-    
-    # Se não existir localmente, baixa da internet
-    base_url = BASE_SPRITE_URL if rel_type == "sprite" else BASE_PORTRAIT_URL
-    url = f"{base_url}/{dex_id}/{fname}"
-    return download_file(url, dest_path)
+def download_file(url, dest_path):
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": "PMDWebEngineImporter/1.0"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             content = resp.read()
             with open(dest_path, "wb") as f:
                 f.write(content)
@@ -101,6 +89,20 @@ def get_file(rel_type, dex_id, fname, dest_path):
     except Exception as e:
         print(f"    [ERRO] Falha ao baixar {url}: {e}")
         return False
+
+def get_file(rel_type, dex_id, fname, dest_path):
+    # Verifica primeiro se existe no acervo local no SSD (F:\POMD IDLE\SpriteCollab)
+    local_src = LOCAL_ARCHIVE_DIR / rel_type / dex_id / fname
+    if local_src.exists() and local_src.stat().st_size > 0:
+        import shutil
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(local_src, dest_path)
+        return True
+
+    # Se não existir localmente, baixa da internet
+    base_url = BASE_SPRITE_URL if rel_type == "sprite" else BASE_PORTRAIT_URL
+    url = f"{base_url}/{dex_id}/{fname}"
+    return download_file(url, dest_path)
 
 def parse_animdata_xml(xml_content):
     root = ET.fromstring(xml_content)
