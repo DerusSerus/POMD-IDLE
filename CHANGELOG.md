@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-23) - Sprites de itens usando PNG específico
+- `src/data/itensPmdo.js`: 21 itens corrigidos para usar sprite PNG específica existente em `assets/itens/` (ex.: `evo_magmarizer` `Machine_Pink` -> `Magmarizer`, Deep Sea Scale/Tooth, Electirizer, King's Rock, Prism Scale, Protector, Razor Claw/Fang, Reaper Cloth, Up-Grade, Blank Plate, Mental/Power Herb, Griseous Orb, gems XCL).
+- `jogo.html`: cache-bust de `itensPmdo.js` atualizado.
+
 ### Corrigido (2026-11-23) - Investida/Dash: quina de parede e pouso em aliado
 - `src/combat/attackArea.js`: `calcularRotaDash`, `linhaCanonica` e `_tilesLinha` passam a bloquear diagonal apenas quando ambos ortogonais estão fechados (canto real), permitindo acertar/passar pela quina de parede.
 - `src/combat/attackArea.js`: pouso do dash verifica ocupação real do tile (`window.dungeon.obterAtorEm`, fallback `vivos`) para não terminar no mesmo SQM de aliado/ator.
