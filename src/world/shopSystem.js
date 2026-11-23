@@ -290,7 +290,7 @@
       if (window.dungeon.obterAtorEm(x, y)) return;
       try {
         const xml = await window.animDataLoader?.carregar('Kecleon');
-        const g = new InimigoSelvagem(x, y, 'Kecleon', window.andarAtual || 1, xml || null);
+        const g = new InimigoSelvagem(x, y, 'Kecleon', xml ? () => xml : null, 'shopkeeper', window.andarAtual || 1);
         g._shopGuard = true;
         g.taticaId = 'shopkeeper';
         if (window.AITactic && typeof window.AITactic.obter === 'function') g.tatica = window.AITactic.obter('shopkeeper');
@@ -350,7 +350,7 @@
         for (const c of candidatos) {
           try { xml = await window.animDataLoader?.carregar(c); especie = c; break; } catch (_) {}
         }
-        const sk = new InimigoSelvagem(x, y, especie, window.andarAtual || 1, xml || null);
+        const sk = new InimigoSelvagem(x, y, especie, xml ? () => xml : null, 'shopkeeper', window.andarAtual || 1);
         sk.nome = 'Kecleon';
         sk._shopkeeper = true;
         sk.ehInimigo = false;
