@@ -18,7 +18,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 ### Adicionado (2026-11-22) - Tela de carregamento de áudio antes da seleção de líder
-- `jogo.html`: adicionada `#tela-load` antes da tela de seleção de líder. Após a primeira interação, prepara áudio e só então libera a seleção.
+- `jogo.html`: adicionada `#tela-load` antes da tela de seleção de líder. O carregamento inicia automaticamente e, ao concluir, libera a seleção.
 - `src/audio/audioManager.js`: novo `preparar()` aguarda `AudioContext` running, fetch/decode dos sons ativos e criação de BlobURLs; `_criarContexto()` ficou idempotente.
 - Objetivo: reduzir falhas de áudio no início da partida por autoplay/corrida de decode.
 ### Corrigido (2026-11-22) - Vitaminas com aumento permanente
