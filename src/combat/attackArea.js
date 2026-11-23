@@ -150,117 +150,87 @@ function dadosInvestidaDeSkill(idSkill) {
  };
 }
 
-// Rota completa da investida do DashAction (CharAction.cs: BeginAction + GetRangeBlock):
-// percorre as SQMs à frente do atacante, de 1 a Range.
-// - StopAtWall=true (todos os 90 DASH): para ANTES de parede/terreno não-caminhável.
-// - StopAtHit=true (67 skills): a investida para ANTES do primeiro personagem na reta;
-// o bloqueador AINDA é atingido (a hitbox acompanha o corpo, AttachedCircleHitbox),
-// assim como quem estiver antes dele no caminho.
-// - StopAtHit=false (23 skills, "pierce"/RANGE_LINEAR_PIERCE): atravessa tudo até
-// Range/parede e atinge TODOS os vivos na reta.
-// - WideAngle=2 (Wide): a hitbox cobre também 1 SQM perpendicular de cada lado em
-// todas as SQMs percorridas (3 SQMs de largura).
-// - WideAngle=1 (FrontAndCorners): tratado como Wide (aproximacao consciente, ver CHANGELOG 2026-11-16) -
-//   reta + diagonais laterais de cada SQM do caminho. — o corte de canto diagonal
-// fica de fora (limitação consciente, ver CHANGELOG 2026-11-13).
-// O corpo termina na SQM ANTERIOR ao bloqueador (StopAtHit) — o grid do jogo não
-// permite dois personagens ocupando a mesma SQM (a ROM friamente pode deixar o
-// usuário sobre o alvo; a divergência é consciente e registrada no CHANGELOG).
-// Com pierce, se a SQM final estiver ocupada, o corpo recua SQM a SQM até a
-// última SQM livre (ninguém volta o caminho todo; o grid nunca sobrepõe dois
-// personagens).
-// Retorna { dx, dy, passos, alvos, tileFinal:{x,y}, parada:'parede'|'alvo'|null }
-function calcularRotaDash(atacante, alvo, ficha) {
- const veter = (typeof window !== "undefined" && typeof window.vetorDoOlhar === "function")
- ? window.vetorDoOlhar(atacante && atacante.linha)
- : { dx: 1, dy: 0 };
- const dx = Number(veter.dx) || 0;
- const dy = Number(veter.dy) || 0;
- if (dx === 0 && dy === 0) return { dx: 0, dy: 0, passos: 0, alvos: [], tileFinal: { x: atacante.gridX, y: atacante.gridY }, parada: null };
+// Rota completa da investida do DashAction (CharAction.cs: BeginAction + GetRangeBlock).
+// LIMITACAO CONSCIENTE: blockedDiagonal completo do ShotBlocked é aproximado no runtime JS.
+// WideAngle: 0 Front, 1 FrontAndCorners, 2 Wide.
+function calcularRotaDash(atacante, alvoPrincipal, ficha) {
+ const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
  const range = Math.max(1, Number(ficha && ficha.range) || 1);
- const idSkill = (ficha && ficha.id != null) ? Number(ficha.id) : 0;
- const invest = dadosInvestidaDeSkill(idSkill);
-  // Fase 3: overrides de hitbox/ficha (ex.: NoPierceEvent) têm precedência sobre tabela estática.
-  const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : null;
-  if (ficha && ficha.stopAtHit != null) invest.stopAtHit = !!ficha.stopAtHit;
-  if (ficha && ficha.stopAtWall != null) invest.stopAtWall = !!ficha.stopAtWall;
-  if (hb && hb.stopAtHit != null) invest.stopAtHit = !!hb.stopAtHit;
-  if (hb && hb.stopAtWall != null) invest.stopAtWall = !!hb.stopAtWall;
-  if (ficha && ficha.wideAngle != null) invest.wideAngle = Number(ficha.wideAngle) || 0;
-  if (hb && hb.wideAngle != null) invest.wideAngle = Number(hb.wideAngle) || 0;
+ const invest = {
+  stopAtHit: !!(hb.stopAtHit || (ficha && ficha.stopAtHit)),
+  stopAtWall: (hb.stopAtWall != null ? !!hb.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true)),
+  lagBehindTime: Number(hb.lagBehind || (ficha && ficha.lagBehindTime) || 0),
+  snapBack: !!(hb.snapBack || (ficha && ficha.snapBack)),
+  wideAngle: Number(hb.wideAngle != null ? hb.wideAngle : ((ficha && ficha.wideAngle) || 0))
+ };
+ if (!atacante) return { alvos: [], tileFinal: { x: 0, y: 0 }, parada: null, passos: 0, tiles: [], dx: 0, dy: 0, invest };
+ const dirLinha = Number(atacante.linha) | 0;
+ const v = vetorDoOlhar(dirLinha);
+ const dx = Number(v.dx) || 0;
+ const dy = Number(v.dy) || 0;
+ if (dx === 0 && dy === 0) return { alvos: [], tileFinal: { x: atacante.gridX, y: atacante.gridY }, parada: null, passos: 0, tiles: [], dx: 0, dy: 0, invest };
  const sx = atacante.gridX, sy = atacante.gridY;
- // A rota deve usar os candidatos da FACAO DO ATACANTE (TargetAlignments).
- // `alvosVivos()` so devolve inimigos: com um inimigo atacando, o dash
- // atravessava o jogador sem registrar alvo (Tackle gastava PP e passava no ar).
  const faNum = (typeof window !== "undefined" && window.skillSchema && typeof window.skillSchema.obterTargetAlignments === "function")
   ? window.skillSchema.obterTargetAlignments(ficha)
   : Number(ficha && ficha.targetAlignments);
  const vivos = Number.isFinite(faNum) ? candidatosPorAlinhamento(atacante, faNum) : alvosVivos();
  const isChaoMapa = (x, y) => {
- if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
- return !!window.dungeon.isChao(x, y);
+  if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
+  return !!window.dungeon.isChao(x, y);
  };
  const alvos = [];
  const addAlvo = (a) => { if (a && !alvos.includes(a)) alvos.push(a); };
- const px = -dy, py = dx; // perpendicular (para o Wide)
+ const px = -dy, py = dx;
  let passos = 0;
  let parada = null;
- // ToLoc canonico do DashAction: o rush animado avanca ate a SQM do primeiro
- // personagem na reta, mesmo quando StopAtHit impede o corpo de entrar nela.
- // O RecoilLoc devolve o atacante a ultima SQM livre (calculada abaixo).
  let tileContato = null;
  const tilesPercorridos = [];
+ const isDiag = (dx !== 0 && dy !== 0);
  for (let i = 1; i <= range; i++) {
- const x = sx + dx * i, y = sy + dy * i;
- if (!isChaoMapa(x, y)) {
- if (invest.stopAtWall) { tilesPercorridos.push({ x, y }); parada = 'parede'; break; }
- // StopAtWall=false (voar): atravessa a parede
+  const x = sx + dx * i;
+  const y = sy + dy * i;
+  if (invest.stopAtWall && !isChaoMapa(x, y)) { parada = 'wall'; break; }
+  if (invest.stopAtWall && isDiag) {
+   const ortA = isChaoMapa(sx + dx * (i - 1), sy + dy * i);
+   const ortB = isChaoMapa(sx + dx * i, sy + dy * (i - 1));
+   if (!ortA && !ortB) { parada = 'wall-corner'; break; }
+  }
+  tilesPercorridos.push({ x, y });
+  const ocupante = vivos.find(e => e.gridX === x && e.gridY === y);
+  if (ocupante) { addAlvo(ocupante); if (!tileContato) tileContato = { x, y }; }
+  const wa = Number(invest.wideAngle) || 0;
+  if (wa >= 1) {
+   const laterais = (wa === 1)
+     ? [[dx + px, dy + py], [dx - px, dy - py]]
+     : [[px, py], [-px, -py]];
+   for (const [ox, oy] of laterais) {
+     const lx = x + ox, ly = y + oy;
+     if (!isChaoMapa(lx, ly) && invest.stopAtWall) continue;
+     const lateral = vivos.find(e => e.gridX === lx && e.gridY === ly);
+     if (lateral) addAlvo(lateral);
+   }
+  }
+  passos = i;
+  if (invest.stopAtHit && ocupante) { parada = 'hit'; break; }
  }
- // Alvos desta SQM: o personagem na reta + (se WideAngle >= 1) os 2 laterais
- const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
- if (personagem) {
-   addAlvo(personagem);
-   if (!tileContato) tileContato = { x, y };
- }
- if (invest.wideAngle >= 1) {
- for (const [ox, oy] of [[px, py], [-px, -py]]) {
- const lateral = vivos.find(e => e.gridX === x + ox && e.gridY === y + oy);
- if (lateral) addAlvo(lateral);
- }
- }
- if (personagem && invest.stopAtHit) { parada = 'alvo'; break; } // corpo anda até i-1
- passos = i;
- tilesPercorridos.push({ x, y });
- }
- // Tile final (RecoilLoc): o grid do jogo não permite dois personagens na mesma
- // SQM. Com StopAtHit o corpo termina ANTES do bloqueador (tile livre por
- // construção). Com pierce, a SQM final pode conter o último alvo atravessado
- // (StopAtHit=false atravessa, mas o corpo não pode ficar sobre ele) — nesse
- // caso o corpo termina na ÚLTIMA SQM LIVRE antes do alvo final (recua SQM a
- // SQM, como o RecoilLoc canônico recua em mapa bloqueado). O dano já está
- // congelado na lista de alvos — nada se perde.
- // Qualquer personagem vivo (aliado ou inimigo) bloqueia a SQM de pouso.
- const todos = [];
- const pushUnico = (a) => { if (a && !a.estaMorrendo && !todos.includes(a)) todos.push(a); };
- for (const e of vivos) pushUnico(e);
- if (typeof window !== "undefined") {
- pushUnico(window.player || window.player || null);
- pushUnico(window.parceiro || null);
- for (const a of (window.listaAliados || [])) pushUnico(a);
- }
- while (passos > 0) {
- const tx = sx + dx * passos, ty = sy + dy * passos;
- const livre = isChaoMapa(tx, ty) && !todos.some(e => e.gridX === tx && e.gridY === ty);
- if (livre) break;
- passos--;
+ if (parada === 'hit' || parada === 'wall' || parada === 'wall-corner') {
+  let livre = passos;
+  for (; livre >= 1; livre--) {
+   const tx = sx + dx * livre;
+   const ty = sy + dy * livre;
+   if (!isChaoMapa(tx, ty)) continue;
+   if (vivos.some(e => e.gridX === tx && e.gridY === ty)) continue;
+   break;
+  }
+  passos = Math.max(0, livre);
  }
  const fx = sx + dx * passos, fy = sy + dy * passos;
  return {
- dx, dy, passos, alvos,
- tiles: tilesPercorridos,
- tileContato: tileContato || { x: fx, y: fy },
- tileFinal: { x: fx, y: fy },
- parada,
+  dx, dy, passos, alvos,
+  tiles: tilesPercorridos,
+  tileContato: tileContato || { x: fx, y: fy },
+  tileFinal: { x: fx, y: fy },
+  parada,
   lagBehindTime: invest.lagBehindTime || 0,
   snapBack: !!invest.snapBack,
   wideAngle: invest.wideAngle || 0
@@ -293,10 +263,22 @@ const DESLOCAMENTOS_RAIOS = Object.freeze({
  4: [0, 1, 2, 3, 4, 5, 6, 7]
 });
 
+// Normaliza RayCount/legacy para enum canonico: 0 One, 1 Three, 2 FourCross, 3 Five, 4 Eight.
+function normalizarRayCount(rays) {
+  const n = Number(rays);
+  if (!Number.isFinite(n)) return 0;
+  if (n >= 0 && n <= 4) return Math.trunc(n);
+  if (n === 8) return 4;
+  if (n === 5) return 3;
+  if (n === 4) return 2;
+  if (n === 3) return 1;
+  if (n === 2) return 1; // legado ambíguo
+  return 0;
+}
 // Direcoes (indices `linha`) de cada raio do ProjectileAction, sem repeticao.
 function direcoesDosRaios(linha, rays) {
  const base = Number(linha) | 0;
- const n = Number(rays) | 0;
+ const n = normalizarRayCount(rays);
  const rel = DESLOCAMENTOS_RAIOS[n] || DESLOCAMENTOS_RAIOS[0];
  const out = [];
  for (const r of rel) {
@@ -410,17 +392,23 @@ class HitboxEngine {
  // ThrowAction: trajetória reta até o primeiro alvo/parede, respeitando Range.
  return this._linhaArremesso(atacante, alvoPrincipal, candidatos, range, ficha);
  case HITBOX_TYPES.WAVE: {
- const baseWave = this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
- if (ficha && ficha.wide) {
+ const hbW = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
+ const stopAtHitW = (hbW.stopAtHit != null ? !!hbW.stopAtHit : (ficha && ficha.stopAtHit != null ? !!ficha.stopAtHit : false));
+ const stopAtWallW = (hbW.stopAtWall != null ? !!hbW.stopAtWall : (ficha && ficha.stopAtWall != null ? !!ficha.stopAtWall : true));
+ const wideW = !!(hbW.wide || ficha.wide || (Number(hbW.wideAngle) > 0));
+ const baseWave = linhaCanonica(atacante, atacante && atacante.linha, range, { vivos: candidatos, stopAtHit: stopAtHitW, stopAtWall: stopAtWallW });
+ if (wideW) {
   const v = vetorDoOlhar(atacante && atacante.linha);
   const px = -v.dy, py = v.dx;
   const extra = [];
+  const seen = new Set(baseWave.map(a => a && (a.gridX + ',' + a.gridY)));
   for (const a of baseWave) {
+   if (!a) continue;
    for (const c of candidatos) {
     if (!c || c.estaMorrendo) continue;
-    if ((c.gridX === a.gridX + px && c.gridY === a.gridY + py) || (c.gridX === a.gridX - px && c.gridY === a.gridY - py)) {
-     if (!baseWave.includes(c) && !extra.includes(c)) extra.push(c);
-    }
+    const onSide = (c.gridX === a.gridX + px && c.gridY === a.gridY + py) || (c.gridX === a.gridX - px && c.gridY === a.gridY - py);
+    const k = c.gridX + ',' + c.gridY;
+    if (onSide && !seen.has(k)) { seen.add(k); extra.push(c); }
    }
   }
   return baseWave.concat(extra);
@@ -433,19 +421,29 @@ class HitboxEngine {
  return rota.alvos.filter(a => candidatos.includes(a));
  }
  case HITBOX_TYPES.ATTACK: {
-  // AttackAction: alvo frontal (ou linha frontal curta quando range>1/hitTiles indicam expansao)
-  if (range > 1 && ficha.hitTiles) return this._linhaAteAlvo(atacante, alvoPrincipal, candidatos, range);
-  const ho = (ficha && (ficha.hitOffset || (ficha.hitbox && ficha.hitbox.hitOffset))) || null;
-  const hx = ho ? Number(ho.x ?? ho.X ?? 0) : 0;
-  const hy = ho ? Number(ho.y ?? ho.Y ?? 0) : 0;
-  if (hx !== 0 || hy !== 0) {
-    const tx = (Number(atacante.gridX)||0) + hx;
-    const ty = (Number(atacante.gridY)||0) + hy;
-    const hit = candidatos.find(c => c && !c.estaMorrendo && c.gridX === tx && c.gridY === ty);
-    return hit ? [hit] : [];
+  // AttackAction canonico: cobertura por WideAngle/AttackCoverage.
+  // 0 Front, 1 FrontAndCorners, 2 Wide, 3 Around. Front bloqueia por ShotBlocked.
+  const hbA = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : {};
+  const waRaw = (hbA.wideAngle != null ? hbA.wideAngle : (ficha.wideAngle != null ? ficha.wideAngle : 0));
+  const wa = Math.max(0, Math.trunc(Number(waRaw) || 0));
+  const vA = vetorDoOlhar(atacante.linha);
+  const baseDir = Number(atacante.linha) | 0;
+  const locs = [];
+  const addLoc = (d) => { const vv = vetorDoOlhar(d); const x = atacante.gridX + vv.dx; const y = atacante.gridY + vv.dy; if(!locs.some(p=>p.x===x&&p.y===y)) locs.push({x,y,dir:d}); };
+  const frontBlocked = (wa === 0) && this._tileEhParede(atacante.gridX + vA.dx, atacante.gridY + vA.dy);
+  if (!frontBlocked) addLoc(baseDir);
+  if (wa >= 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); } // Wide: DownRight/DownLeft relativos
+  if (wa >= 3) { for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); } // Around: restantes
+  if (wa === 1) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); } // FrontAndCorners: cantos frontais
+  const outA = [];
+  for (const p of locs) {
+    for (const c of candidatos) {
+      if (!c || c.estaMorrendo) continue;
+      if (c.gridX === p.x && c.gridY === p.y && !outA.includes(c)) outA.push(c);
+    }
   }
-  return (alvoPrincipal && candidatos.includes(alvoPrincipal)) ? [alvoPrincipal] : [];
-  }
+  return outA;
+ }
   case HITBOX_TYPES.SELF:
  // SelfAction: afeta o usuário quando permitido pelo alinhamento
  return candidatos.includes(atacante) ? [atacante] : [atacante];
@@ -617,16 +615,21 @@ class HitboxEngine {
   const stopAtWall = hb.stopAtWall == null ? true : !!hb.stopAtWall;
   const dirs = direcoesDosRaios(atacante.linha, rays);
   const lista = [];
+  const seen = new Set();
   for (const d of dirs) {
    const atingidos = linhaCanonica(atacante, d, range, { vivos, stopAtHit, stopAtWall });
-   for (const a of atingidos) if (!lista.includes(a)) lista.push(a);
+   for (const a of atingidos) { if (a && !seen.has(a)) { seen.add(a); lista.push(a); } }
+   if (boomerang) {
+    // Passagem de retorno explícita; dedupe evita double-hit no pipeline atual.
+    for (let i = atingidos.length - 1; i >= 0; i--) {
+      const a = atingidos[i];
+      if (a && !seen.has(a)) { seen.add(a); lista.push(a); }
+    }
+   }
   }
-  // O alvo principal so entra se estiver numa das linhas resolvidas (canonico).
   return lista;
  }
 
- // Trajetória do ThrowAction: reta do caster na direção do alvo (ou do olhar, quando
- // não há alvo). Para no PRIMEIRO personagem vivo do caminho ou na parede, dentro do
  // Range. Devolve o alvo atingido (no máximo 1) ou lista vazia.
  _linhaArremesso(atacante, alvo, vivos, range, ficha) {
  if (!atacante) return [];
@@ -678,11 +681,7 @@ class HitboxEngine {
 
  // =====================================================================
  // EXPLOSAO CANONICA (RogueEssence.Dungeon.ExplosionData)
- // O HitboxAction apenas decide ONDE explode; a explosao decide QUEM e
- // quais tiles sao atingidos (TargetAlignments), com Range em tiles e
- // Speed em tiles/seg. A cobertura e um quadrado Chebyshev com flood fill
- // que nao atravessa paredes (CircleSquareHitbox.PreCalculateCoverage,
- // AreaLimit.Full e IterateTargetedTiles do ExplosionData).
+ // LIMITACAO CONSCIENTE: flood fill por parede está aproximado; cobrir Shape/AreaLimit completo exige portagem dedicada.
  // =====================================================================
  _explosaoCanonica(ficha) {
   if (!ficha || !ficha.explosion || typeof ficha.explosion !== 'object') return null;
@@ -705,6 +704,20 @@ class HitboxEngine {
  _chaoDaExplosao(x, y) {
   if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
   return !!window.dungeon.isChao(x, y);
+ }
+ _tileEhParede(x, y) { return !this._chaoDaExplosao(x, y); }
+
+ _burstTilesAtivo(ficha) {
+  const hb = (ficha && ficha.hitbox && typeof ficha.hitbox === 'object') ? ficha.hitbox : null;
+  const v = hb && hb.burstTiles != null ? hb.burstTiles : (ficha && ficha.burstTiles != null ? ficha.burstTiles : 0);
+  return Number(v) || 0;
+ }
+ _deveBurstTile(ficha, x, y, alvoNoTile) {
+  const bt = this._burstTilesAtivo(ficha);
+  if (!bt) return false;
+  // LIMITACAO: TileAlignment completo não mapeado no runtime JS. Conservador: burst em alvo/parede.
+  if (alvoNoTile) return true;
+  return !this._chaoDaExplosao(x, y);
  }
 
  // Tiles cobertos pela explosao a partir de um centro (inclui o proprio centro,
@@ -777,21 +790,46 @@ class HitboxEngine {
  // explosao (TargetAlignments em relacao ao usuario), sem duplicar alvos.
  // `centrosOpcionais` permite usar os tiles exatos do HitboxAction (canonico:
  // ReleaseExplosion e chamado para cada tile atingido, nao por personagem).
+ centrosBurstTiles(atacante, alvoPrincipal, primarios, ficha, tilesHitbox) {
+  const base = Array.isArray(primarios) ? primarios.filter(a => a && !a.estaMorrendo) : [];
+  const bt = this._burstTilesAtivo(ficha);
+  if (!atacante || !bt) return [];
+  const centros = [];
+  const seen = new Set();
+  const add = (x,y) => { const k=x+','+y; if(seen.has(k)) return; seen.add(k); centros.push({x,y}); };
+  for (const a of base) add(Number(a.gridX)||0, Number(a.gridY)||0);
+  for (const t of (Array.isArray(tilesHitbox) ? tilesHitbox : [])) {
+    const x = Number(t && (t.x != null ? t.x : t.X));
+    const y = Number(t && (t.y != null ? t.y : t.Y));
+    if (!Number.isInteger(x) || !Number.isInteger(y)) continue;
+    const alvoNoTile = base.find(a => a && a.gridX===x && a.gridY===y) || null;
+    if (this._deveBurstTile(ficha, x, y, alvoNoTile)) add(x,y);
+  }
+  if (!centros.length) return this._centrosDeExplosao(atacante, alvoPrincipal, base, ficha);
+  return centros;
+ }
+
  aplicarExplosao(atacante, alvoPrincipal, primarios, ficha, centrosOpcionais) {
   const base = Array.isArray(primarios) ? primarios.filter(a => a && !a.estaMorrendo) : [];
   const exp = this._explosaoCanonica(ficha);
   if (!atacante || !exp) return base;
-  const centros = (Array.isArray(centrosOpcionais) && centrosOpcionais.length)
+  let centros = (Array.isArray(centrosOpcionais) && centrosOpcionais.length)
    ? centrosOpcionais
    : this._centrosDeExplosao(atacante, alvoPrincipal, base, ficha);
-  if (!centros.length) return base;
+  const bt = this._burstTilesAtivo(ficha);
+  if (bt) {
+    const burstCentros = this.centrosBurstTiles(atacante, alvoPrincipal, base, ficha, centrosOpcionais);
+    if (Array.isArray(burstCentros) && burstCentros.length) centros = burstCentros;
+  }
   const tiles = new Set();
   for (const c of centros) {
    for (const k of this._tilesDaExplosao(c, exp.range)) tiles.add(k);
   }
-  const candidatos = candidatosPorAlinhamento(atacante, exp.targetAlignments);
-  const atingidos = [];
-  for (const alvo of candidatos) {
+  const candidatosExp = (typeof window !== 'undefined' && window.skillSchema && typeof window.skillSchema.candidatosPorAlinhamento === 'function')
+   ? window.skillSchema.candidatosPorAlinhamento(atacante, exp.targetAlignments)
+   : candidatosPorAlinhamento(atacante, exp.targetAlignments);
+  const atingidos = base.slice();
+  for (const alvo of candidatosExp) {
    if (!alvo || alvo.estaMorrendo) continue;
    if (!tiles.has(alvo.gridX + ',' + alvo.gridY)) continue;
    if (!atingidos.includes(alvo)) atingidos.push(alvo);

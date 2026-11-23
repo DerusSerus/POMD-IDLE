@@ -555,7 +555,8 @@ class AIChoiceEngine {
                 // Fase 7: heuristica leve de conservacao de PP.
                 let ppRatio = 1;
                 try {
-                    const sc = ator && ator.skillCharges ? Number(ator.skillCharges[id]) : NaN;
+                    const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(ator, id) : null;
+                    const sc = _slot ? Number(_slot.charges) : (ator && ator.skillCharges ? Number(ator.skillCharges[id]) : NaN);
                     const maxPP = Number(ficha.charges) || 0;
                     if (Number.isFinite(sc) && maxPP > 0) ppRatio = Math.max(0.1, Math.min(1, sc / maxPP));
                 } catch (_) {}

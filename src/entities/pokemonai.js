@@ -666,7 +666,7 @@ class PreBuffPlan {
    if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
    if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
     if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
-   } else if (ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+   } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
    const align = Number(ficha.targetAlignments) || 4;
    const cat = window.AIChoiceEngine._catCode(ficha);
    if (cat === window.AIChoiceEngine.CATEGORIA_STATUS && (align & 3) !== 0) {
@@ -680,7 +680,7 @@ class PreBuffPlan {
    if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
    if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
     if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
-   } else if (ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+   } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
    if ((Number(ficha.targetAlignments) || 4) & 3) return id;
   }
   return null;
@@ -918,7 +918,7 @@ class SpamAttackPlan extends WaitPlan {
     if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
     if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
      if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
-    } else if (ator && ator.skillCharges && Number(ator.skillCharges[id]) <= 0 && (Number(ficha.charges) || 0) > 0) continue;
+    } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator&&ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
     if (window.AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) { skillId = id; break; }
    }
   }

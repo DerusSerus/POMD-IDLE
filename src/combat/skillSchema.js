@@ -177,11 +177,14 @@
       hitbox.wideAngle = hitbox.wideAngle != null ? hitbox.wideAngle : full.wideAngle;
       hitbox.hitArea = hitbox.hitArea != null ? hitbox.hitArea : full.hitArea;
       hitbox.burstTiles = full.burstTiles;
+      hitbox.burstTilesRaw = full.burstTiles;
       hitbox.tileEmitter = full.hasTileEmitter;
       hitbox.preActionsCount = full.preActionsCount;
       hitbox.explosionTileEmitters = full.explosionTileEmitters;
       hitbox.actionFxSound = full.actionFxSound;
       hitbox.actionFxDelay = full.actionFxDelay;
+      if (full.linger != null && hitbox.linger == null) hitbox.linger = toInt(full.linger, 0);
+      if (full.wide != null && hitbox.wide == null) hitbox.wide = !!full.wide;
       // LinearAction/ProjectileAction canonicos (Hitbox.cs): parada no alvo/parede,
       // raios (1/3/4/5/8 direcoes) e bumerangue. SKILLS_DASH tem precedencia no DashAction.
       if (hitbox.stopAtHit == null && full.stopAtHit != null) hitbox.stopAtHit = !!full.stopAtHit;
@@ -391,17 +394,11 @@
     const ficha = obter(id);
     if (!ficha) return { ok: false, pode: false, motivo: 'inexistente', ficha: null };
     const opts = opcoes && typeof opcoes === 'object' ? opcoes : {};
-    // Metronome/teste e PP infinito: ignora consumo/cheque de PP
     const ignoraPP = !!opts.ignoraPP || (typeof window !== 'undefined' && window.useMetronome) || !!(atacante && atacante.ppInfinito);
-    let atuais = null;
-    if (!ignoraPP && atacante && atacante.skillCharges && typeof atacante.skillCharges === 'object') {
-      if (atacante.skillCharges[id] !== undefined) atuais = atacante.skillCharges[id];
-      else atuais = toInt(ficha.charges, 0); // ainda nao inicializado => assume cheio
-    }
-    // Instancia futura: atacante.skillInstances?.[id] ou similar
-    const inst = (atacante && atacante.skillInstances && atacante.skillInstances[id]) ? atacante.skillInstances[id] : null;
-    const res = skillUsavelPorFicha(ficha, ignoraPP ? null : atuais, inst);
-    return { ...res, pode: !!res.ok, ficha, id, cargasAtuais: atuais };
+    const slot = obterSlotSkill(atacante, id);
+    const atuais = ignoraPP ? null : slot.charges;
+    const res = skillUsavelPorFicha(ficha, atuais, slot.instance || { enabled: slot.enabled, sealed: slot.sealed, charges: slot.charges });
+    return { ...res, pode: !!res.ok, ficha, id, cargasAtuais: atuais, slot };
   }
 
   // Fase 1: regra unica de usabilidade (schema + statusEngine/volateis).
@@ -424,16 +421,28 @@
     return { ...base, ok: true, pode: true, forcado: forcado || undefined };
   }
 
-  // Fase 1: modelo runtime de slot (SkillNum/Charges/Enabled/Sealed) - incremental.
+  // Fase 1/8: modelo runtime de slot (SkillNum/Charges/Enabled/Sealed) como fonte única.
+  // Compatibilidade: espelha charges em atacante.skillCharges e metadados em atacante.skillInstances.
+  function _garantirContainersSkill(atacante) {
+    if (!atacante || typeof atacante !== 'object') return;
+    if (!atacante.skillCharges || typeof atacante.skillCharges !== 'object') atacante.skillCharges = {};
+    if (!atacante.skillInstances || typeof atacante.skillInstances !== 'object') atacante.skillInstances = {};
+    if (!atacante.skillMaxCharges || typeof atacante.skillMaxCharges !== 'object') atacante.skillMaxCharges = {};
+  }
+
   function obterSlotSkill(atacante, idSkill) {
     const id = toInt(idSkill, 0);
     const ficha = obter(id);
     const inst = (atacante && atacante.skillInstances && atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object')
       ? atacante.skillInstances[id] : null;
-    const max = ficha ? toInt(ficha.charges != null ? ficha.charges : ficha.baseCharges, 0) : 0;
-    const charges = (atacante && atacante.skillCharges && atacante.skillCharges[id] !== undefined)
-      ? toInt(atacante.skillCharges[id], 0)
-      : (inst && inst.charges !== undefined ? toInt(inst.charges, 0) : max);
+    const maxFicha = ficha ? toInt(ficha.charges != null ? ficha.charges : ficha.baseCharges, 0) : 0;
+    const max = (atacante && atacante.skillMaxCharges && atacante.skillMaxCharges[id] !== undefined)
+      ? Math.max(0, toInt(atacante.skillMaxCharges[id], maxFicha))
+      : maxFicha;
+    const chargesRaw = (atacante && atacante.skillCharges && atacante.skillCharges[id] !== undefined)
+      ? atacante.skillCharges[id]
+      : (inst && inst.charges !== undefined ? inst.charges : max);
+    const charges = Math.max(0, toInt(chargesRaw, max));
     return {
       skillNum: id,
       charges,
@@ -448,20 +457,81 @@
   function definirSlotSkill(atacante, idSkill, patch) {
     const id = toInt(idSkill, 0);
     if (!atacante || !id) return null;
-    if (!atacante.skillInstances || typeof atacante.skillInstances !== 'object') atacante.skillInstances = {};
+    _garantirContainersSkill(atacante);
     const atual = (atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object') ? atacante.skillInstances[id] : {};
     const p = patch && typeof patch === 'object' ? patch : {};
     const next = { ...atual };
     if (p.enabled !== undefined) next.enabled = !!p.enabled;
     if (p.sealed !== undefined) next.sealed = !!p.sealed;
+    if (p.maxCharges !== undefined) {
+      const m = Math.max(0, toInt(p.maxCharges, 0));
+      atacante.skillMaxCharges[id] = m;
+      next.maxCharges = m;
+    }
     if (p.charges !== undefined) {
-      const c = Math.max(0, toInt(p.charges, 0));
+      const maxRef = p.maxCharges !== undefined
+        ? Math.max(0, toInt(p.maxCharges, 0))
+        : (atacante.skillMaxCharges[id] !== undefined ? Math.max(0, toInt(atacante.skillMaxCharges[id], 0)) : obterSlotSkill(atacante, id).maxCharges);
+      const c = Math.max(0, Math.min(maxRef > 0 ? maxRef : Number.MAX_SAFE_INTEGER, toInt(p.charges, 0)));
       next.charges = c;
-      if (!atacante.skillCharges || typeof atacante.skillCharges !== 'object') atacante.skillCharges = {};
       atacante.skillCharges[id] = c;
     }
     atacante.skillInstances[id] = next;
+    // mantém espelho de charges/max para consumidores legados
+    if (atacante.skillMaxCharges[id] === undefined) {
+      const slot = obterSlotSkill(atacante, id);
+      if (slot.maxCharges > 0) atacante.skillMaxCharges[id] = slot.maxCharges;
+    }
+    if (atacante.skillCharges[id] === undefined) atacante.skillCharges[id] = obterSlotSkill(atacante, id).charges;
     return obterSlotSkill(atacante, id);
+  }
+
+  function garantirSlotSkill(atacante, idSkill) {
+    const id = toInt(idSkill, 0);
+    if (!atacante || !id) return null;
+    _garantirContainersSkill(atacante);
+    const slot = obterSlotSkill(atacante, id);
+    if (slot.maxCharges > 0) atacante.skillMaxCharges[id] = slot.maxCharges;
+    atacante.skillCharges[id] = slot.charges;
+    atacante.skillInstances[id] = { ...(slot.instance || {}), charges: slot.charges, enabled: slot.enabled, sealed: slot.sealed, maxCharges: slot.maxCharges };
+    return obterSlotSkill(atacante, id);
+  }
+
+  function consumirCargaSkill(atacante, idSkill, quantidade) {
+    const id = toInt(idSkill, 0);
+    const slot = garantirSlotSkill(atacante, id);
+    if (!slot) return { ok: false, motivo: 'invalido' };
+    const qtd = Math.max(1, toInt(quantidade, 1));
+    if (slot.maxCharges <= 0) return { ok: true, ilimitada: true, slot };
+    if (slot.charges < qtd) return { ok: false, motivo: 'sem_pp', slot };
+    const novo = slot.charges - qtd;
+    definirSlotSkill(atacante, id, { charges: novo, maxCharges: slot.maxCharges });
+    return { ok: true, charges: novo, slot: obterSlotSkill(atacante, id) };
+  }
+
+  function restaurarCargaSkill(atacante, idSkill, quantidade) {
+    const id = toInt(idSkill, 0);
+    const slot = garantirSlotSkill(atacante, id);
+    if (!slot) return { ok: false, motivo: 'invalido' };
+    if (slot.maxCharges <= 0) return { ok: false, motivo: 'ilimitada', slot };
+    const qtd = Math.max(0, toInt(quantidade, 0));
+    const novo = Math.min(slot.maxCharges, slot.charges + qtd);
+    definirSlotSkill(atacante, id, { charges: novo, maxCharges: slot.maxCharges });
+    return { ok: true, charges: novo, restaurado: Math.max(0, novo - slot.charges), slot: obterSlotSkill(atacante, id) };
+  }
+
+  function restaurarTodasCargasSkill(atacante, opcoes) {
+    const opts = opcoes && typeof opcoes === 'object' ? opcoes : {};
+    if (!atacante) return { ok: false, restauradas: 0 };
+    const ids = Array.isArray(opts.ids) ? opts.ids : (Array.isArray(atacante.learnedSkillIds) ? atacante.learnedSkillIds : Object.keys((atacante.skillCharges || {})));
+    let restauradas = 0;
+    for (const raw of ids) {
+      const id = toInt(raw, 0);
+      const slot = garantirSlotSkill(atacante, id);
+      if (!slot || slot.maxCharges <= 0) continue;
+      if (slot.charges < slot.maxCharges) { definirSlotSkill(atacante, id, { charges: slot.maxCharges, maxCharges: slot.maxCharges }); restauradas++; }
+    }
+    return { ok: true, restauradas };
   }
 
   function obterAlinhamentoExplosao(ficha) {
@@ -491,7 +561,7 @@
   }
 
   window.skillSchema = {
-    versao: 'fase5-2026-11-16',
+    versao: 'fase8-2026-11-22',
     normalizar,
     obter,
     obterEfeitos,
@@ -503,6 +573,10 @@
     podeUsarSkill,
     obterSlotSkill,
     definirSlotSkill,
+    garantirSlotSkill,
+    consumirCargaSkill,
+    restaurarCargaSkill,
+    restaurarTodasCargasSkill,
     categoriaInfo,
     obterTargetAlignments,
     alinhamentoPermite,

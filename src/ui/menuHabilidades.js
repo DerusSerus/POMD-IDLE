@@ -96,7 +96,8 @@ class MenuHabilidades {
  const player = this._player();
  const max = (window.skillDataBank && this._ficha(id)) ? (Number(this._ficha(id).charges) || 0) : 0;
  if (max === 0) return { left: Infinity, max: 0 };
- const atual = player && player.skillCharges ? player.skillCharges[id] : undefined;
+ const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(player, id) : null;
+ const atual = _slot ? _slot.charges : (player && player.skillCharges ? player.skillCharges[id] : undefined);
  return { left: atual === undefined ? max : atual, max };
  }
 

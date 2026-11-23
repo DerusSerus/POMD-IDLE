@@ -1303,17 +1303,18 @@ class EffectManager {
 
     // TileFX canônico: colunas de luz caem nos tiles atingidos (Lightning via Shock Wave/Thunder,
     // Column_* via Aurora/Prismatic/Judgment). Chamado no hitFrame por ALVO atingido.
-    playSkillTileFx(idSkill, alvos, atacante) {
+    playSkillTileFx(idSkill, alvos, atacante, opcoes = {}) {
         try {
             if (!Array.isArray(alvos) || !alvos.length || idSkill == null) return;
             const skill = this._skillsEmitterFx && this._skillsEmitterFx[String(idSkill)];
             const tileFxList = Array.isArray(skill && skill.tileFx) ? skill.tileFx.slice() : [];
+            // TileEmitter de hitbox: fase explícita de hit/tile (não explosão).
             const te = skill && (skill.tileEmitter || skill.actionTileEmitter);
             if (te && typeof te === 'object' && te.animIndex) tileFxList.push(te);
             if (!skill || !tileFxList.length) return;
             const fallbackDir = (atacante && Number.isFinite(atacante.linha)) ? atacante.linha : 2;
-            // Canônico (HitboxAction.LagBehindTime): delay da liberação do hitbox no ROM
-            const lag = Math.max(0, Math.floor(skill.lagBehind || 0));
+            const lagBase = (opcoes && opcoes.semLag) ? 0 : Math.max(0, Math.floor(skill.lagBehind || 0));
+            const lag = lagBase + Math.max(0, Number(opcoes.delayExtra) || 0);
             for (const em of tileFxList) {
                 if (this._beamInfo(em.animIndex)) { this._dispararBeam(em, positionsDst(em, alvos, atacante)); continue; }
                 // Canônico FiniteGatherEmitter (Absorb/Giga Drain/...): partículas do alvo

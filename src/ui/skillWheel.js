@@ -36,7 +36,8 @@ class SkillWheelUI extends window.MenuBolsa {
         if (!lider) return '—';
         const max = lider._cargasMaxSkill ? lider._cargasMaxSkill(id) : 0;
         if (max === 0) return '∞';
-        const rest = lider.skillCharges && lider.skillCharges[id] !== undefined ? lider.skillCharges[id] : max;
+        const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(lider, id) : null;
+        const rest = _slot ? _slot.charges : (lider.skillCharges && lider.skillCharges[id] !== undefined ? lider.skillCharges[id] : max);
         return `${rest}/${max}`;
     }
 

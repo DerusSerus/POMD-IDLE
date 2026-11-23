@@ -5,13 +5,10 @@ class DeveloperSandbox {
  }
 
  enviarMensagemDevLog(texto) {
- const painel = document.getElementById("dev-log");
- if (!painel) return;
- const linha = document.createElement("div");
- linha.style.marginBottom = "6px";
- linha.innerHTML = texto;
- painel.appendChild(linha);
- painel.scrollTop = painel.scrollHeight;
+  try {
+    const msg = String(texto ?? "").replace(/<[^>]*>/g, "").trim();
+    if (msg) console.log("[DEV]", msg);
+  } catch (_) {}
  }
 
  // =========================================================================
@@ -246,6 +243,71 @@ class DeveloperSandbox {
  }
  }
 
+ popularSeletorItens() {
+  const input = document.getElementById("dev-item-search");
+  const lista = document.getElementById("dev-item-list");
+  if (!input || !lista) return;
+  const db = (typeof window !== "undefined" && window.ITENS_PMDO) || null;
+  if (!db || typeof db !== "object") { this.enviarMensagemDevLog("DevTool: ITENS_PMDO vazio."); return; }
+  const entradas = Object.keys(db).sort().map(id => {
+    const d = db[id] || {};
+    const nome = String(d.nomePt || d.nomeEn || id);
+    return { id: String(id), nome, categoria: String(d.categoria || "") };
+  });
+  window.__devItensEntradas = entradas;
+  window.__devItemSelecionado = null;
+  const normalizar = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const selecionar = (entry) => {
+    window.__devItemSelecionado = entry;
+    input.value = entry.nome;
+    lista.style.display = "none";
+    this.enviarMensagemDevLog(`Item selecionado: <b>${entry.nome}</b> (${entry.id}).`);
+  };
+  const renderSugestoes = (termo) => {
+    const t = normalizar(termo);
+    const filtradas = !t ? entradas.slice(0, 60) : entradas.filter(e =>
+      normalizar(e.nome).includes(t) || normalizar(e.id).includes(t) || normalizar(e.categoria).includes(t)
+    ).slice(0, 60);
+    if (filtradas.length === 0) {
+      lista.innerHTML = '<div style="padding: 6px 8px; opacity: 0.8;">(nenhum item encontrado)</div>';
+      lista.style.display = "block";
+      return;
+    }
+    lista.innerHTML = filtradas.map(e => '<button class="dev-item-sugestao" data-id="' + e.id + '" style="display:block;width:100%;padding:6px 8px;background:transparent;color:#fff;border:none;text-align:left;cursor:pointer;font-family:inherit;font-size:7px;">' + e.nome + ' <span style="color:#8ab4d8;">(' + e.id + ')</span></button>').join("");
+    lista.style.display = "block";
+    lista.querySelectorAll(".dev-item-sugestao").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = String(btn.getAttribute("data-id"));
+        const hit = entradas.find(x => x.id === id);
+        if (hit) selecionar(hit);
+      });
+      btn.addEventListener("mouseenter", () => { btn.style.background = "#66ccff"; btn.style.color = "#000"; });
+      btn.addEventListener("mouseleave", () => { btn.style.background = "transparent"; btn.style.color = "#fff"; });
+    });
+  };
+  input.addEventListener("focus", () => renderSugestoes(input.value || ""));
+  input.addEventListener("input", () => renderSugestoes(input.value));
+  input.addEventListener("blur", () => setTimeout(() => { lista.style.display = "none"; }, 200));
+  this.enviarMensagemDevLog(`Buscar item: <b>${entradas.length}</b> registrados.`);
+ }
+
+ executarCheatSpawnItemSelecionado() {
+  if (!window.jogoIniciado || !(window.player || window.player)) {
+    this.enviarMensagemDevLog(" ITEM: inicie o jogo para gerar itens no chao.");
+    return;
+  }
+  const sel = (typeof window !== "undefined") ? window.__devItemSelecionado : null;
+  const id = sel ? String(sel.id) : "";
+  if (!id) { this.enviarMensagemDevLog("Selecione um item na lista antes de spawnar."); return; }
+  if (!window.itensChaoManager || typeof window.itensChaoManager.spawnEspecificoAoLadoDoLider !== "function") {
+    this.enviarMensagemDevLog(" ITEM: spawnEspecificoAoLadoDoLider indisponivel em itensChao.js.");
+    return;
+  }
+  const res = window.itensChaoManager.spawnEspecificoAoLadoDoLider(id);
+  if (!res) { this.enviarMensagemDevLog(" ITEM: nao foi possivel gerar (tile livre/database)."); return; }
+  this.enviarMensagemDevLog(` ITEM NO CHAO: <b>${res.nome}</b> em [${res.item.x}, ${res.item.y}].`);
+ }
+
  // Gera um item aleatório do database do PMDO no chão, ao lado do personagem
  executarCheatSpawnItemAleatorio() {
  if (!window.jogoIniciado || !(window.player || window.player)) {
@@ -261,7 +323,7 @@ class DeveloperSandbox {
  this.enviarMensagemDevLog(" ITEM: não foi possível gerar (sem tile livre ou database indisponível).");
  return;
  }
- this.enviarMensagemDevLog(` ITEM NO CHÃO: <b>${res.nome}</b> em [${res.item.x}, ${res.item.y}] — pise nele para coletar.`);
+ this.enviarMensagemDevLog(` ITEM NO CHÃO: <b>${res.nome}</b> em [${res.item.x}, ${res.item.y}] - pise nele para coletar.`);
  }
 
  // Toca um VFX aleatório sobre o líder (Teste de renderização de particles)
@@ -370,6 +432,13 @@ class DeveloperSandbox {
  // (executarCheatMetronome removido — testar skills pelo seletor)
 
  // Cheat de status — aplica/remove no líder (item 6, útil para testar a Fruta Pecha)
+ executarCheatInfligirStatusSelecionado() {
+  const sel = document.getElementById("dev-status-select");
+  const id = sel ? String(sel.value || "") : "";
+  if (!id) { this.enviarMensagemDevLog("Selecione um status."); return; }
+  this.executarCheatInfligirStatus(id);
+ }
+
  executarCheatInfligirStatus(id) {
  const lider = window.player || window.player;
  if (!lider) { this.enviarMensagemDevLog("Sem líder ativo."); return; }
@@ -481,5 +550,5 @@ class DeveloperSandbox {
 window.DevSandbox = new DeveloperSandbox();
 // Popular o seletor de skills no DevTool assim que a janela carregar (SKILLS_AUTO já disponível)
 if (typeof window !== "undefined") {
- window.addEventListener("load", () => { try { window.DevSandbox.popularSeletorSkills(); } catch (e) { console.warn("[DEV] popularSeletorSkills falhou:", e); } });
+ window.addEventListener("load", () => { try { window.DevSandbox.popularSeletorSkills(); } catch (e) { console.warn("[DEV] popularSeletorSkills falhou:", e); } try { window.DevSandbox.popularSeletorItens(); } catch (e) { console.warn("[DEV] popularSeletorItens falhou:", e); } });
 }

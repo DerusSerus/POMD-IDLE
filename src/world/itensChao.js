@@ -509,7 +509,8 @@ constructor() {
  const ficha = window.skillDataBank ? window.skillDataBank.obterFichaTecnica(id) : null;
  const max = ficha ? (Number(ficha.charges) || 0) : 0;
  if (max === 0) continue; // 0 PP = nÃ£o gasta/nÃ£o restaura
- const atual = (lider.skillCharges && lider.skillCharges[id] !== undefined) ? lider.skillCharges[id] : max;
+ const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(lider, id) : null;
+ const atual = _slot ? _slot.charges : ((lider.skillCharges && lider.skillCharges[id] !== undefined) ? lider.skillCharges[id] : max);
  const falta = max - atual;
  if (falta > faltaMaxima) { faltaMaxima = falta; alvo = { id, atual, max }; }
  }
@@ -517,7 +518,7 @@ constructor() {
  const restaurado = Math.min(faltaMaxima, quantidade);
   const novoPP = Math.min(alvo.max, alvo.atual + restaurado);
   if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') {
-    window.skillSchema.definirSlotSkill(lider, alvo.id, { charges: novoPP });
+    window.skillSchema.definirSlotSkill(lider, alvo.id, { charges: novoPP, maxCharges: alvo.max });
   } else {
     if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
     lider.skillCharges[alvo.id] = novoPP;
@@ -560,7 +561,7 @@ constructor() {
     } else {
       if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
       if (!lider.skillInstances || typeof lider.skillInstances !== 'object') lider.skillInstances = {};
-      if (maxima > 0) lider.skillCharges[skillId] = maxima;
+      if (maxima > 0) { if (window.skillSchema && window.skillSchema.definirSlotSkill) window.skillSchema.definirSlotSkill(lider, skillId, { charges: maxima, maxCharges: maxima }); else lider.skillCharges[skillId] = maxima; }
       lider.skillInstances[skillId] = { ...(lider.skillInstances[skillId] || {}), charges: maxima, enabled: true, sealed: false };
     }
     const slotLivre = lider.equipadas.findIndex(s => s === null || s === undefined);
@@ -1559,7 +1560,9 @@ constructor() {
         if (Array.isArray(lider.moveSlots)) {
           for (const s of lider.moveSlots) { if (!s) continue; const m=Number(s.maxPP||0), c=Number(s.pp??m); if (c<m) { s.pp=Math.min(m,c+val); okpp=true; } }
         }
-        if (lider.skillCharges && typeof lider.skillCharges==='object') {
+        if (window.skillSchema && typeof window.skillSchema.restaurarCargaSkill === 'function' && Array.isArray(lider.learnedSkillIds)) {
+          for (const sk of lider.learnedSkillIds) { const r=window.skillSchema.restaurarCargaSkill(lider, sk, val); if (r && r.ok && r.restaurado>0) okpp=true; }
+        } else if (lider.skillCharges && typeof lider.skillCharges==='object') {
           for (const sk in lider.skillCharges) { const c=Number(lider.skillCharges[sk]||0); const m=Number((lider.skillMaxCharges||{})[sk]||c+val); if (c<m) { lider.skillCharges[sk]=Math.min(m,c+val); okpp=true; } }
         }
         if (okpp) teveEfeito=true; else if (fx.length===1) consumiu=false;

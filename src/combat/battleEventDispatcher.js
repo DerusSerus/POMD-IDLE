@@ -226,6 +226,17 @@
          return { container: true, nested: nested || null };
        });
      }
+     // Fase 8: wrappers condicionais com semântica mínima segura para evitar execução incondicional por fallback.
+     if (!obterHandler('PMDC.Dungeon.WeatherNeededEvent')) {
+       registrarHandler('PMDC.Dungeon.WeatherNeededEvent', function (ctx, ev, meta) {
+         const weatherId = ev && (ev.WeatherID || ev.weatherID || ev.Weather || ev.weather);
+         const atual = (typeof window !== 'undefined' && window.mapStatus && (window.mapStatus.id || window.mapStatus.ID)) || (typeof window !== 'undefined' && window.climaEngine && window.climaEngine.atual) || null;
+         const ok = !weatherId || (atual && String(atual).toLowerCase() === String(weatherId).toLowerCase());
+         if (!ok) return { ok: false, noop: true, motivo: 'weather_nao_ativo' };
+         const nested = despacharAninhados(ctx, ev, (meta && meta.fase) || (ctx && ctx.fase) || null);
+         return { ok: true, nested: nested || null, handledNested: !!(nested && nested.handledNested) };
+       });
+     }
    }
 
    // Fase 8: leitura/zeragem da telemetria de fallback sem expor o objeto vivo.

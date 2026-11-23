@@ -124,7 +124,8 @@ class Player extends Personagem {
  if (this.learnedSkillIds.includes(id)) continue;
  this.learnedSkillIds.push(id);
  const maxima = this._cargasMaxSkill(id);
- if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima }; }
+ if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(this, id, { charges: maxima, maxCharges: maxima, enabled: true, sealed: false });
+ else if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima, maxCharges: maxima }; }
  // Equipa automaticamente no primeiro slot livre (PMDO: ordem de aprendizado)
  const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
  if (slotLivre !== -1) this.equipadas[slotLivre] = id;
@@ -186,6 +187,10 @@ class Player extends Personagem {
  }
 
  restaurarCargas() {
+ if (window.skillSchema && typeof window.skillSchema.restaurarTodasCargasSkill === 'function') {
+  window.skillSchema.restaurarTodasCargasSkill(this, { ids: this.learnedSkillIds });
+  return;
+ }
  for (const id of this.learnedSkillIds) {
  const maxima = this._cargasMaxSkill(id);
  if (maxima > 0) this.skillCharges[id] = maxima;

@@ -1109,21 +1109,6 @@ class Personagem {
         let fichaPendente = (typeof window !== 'undefined' && window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
             ? window.skillDataBank.obterFichaTecnica(idPendenteSkill)
             : null;
-        // HitFX/TileFX estalam no alvo (caso multi-hit eles s??o tidos por strike)
-        if (t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && window.effectManager) {
-            if (typeof window.effectManager.playSkillTileFx === 'function') {
-                try { window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this); }
-                catch (_) {}
-            }
-            if (typeof window.effectManager.playSkillHitFx === 'function') {
-                // Quando a fila ja esperou o pouso da explosao (ExplodeFX.Delay),
-                // o HitFX cai junto com o efeito — sem somar o LagBehindTime de novo.
-                const hitFxOpcoes = (item && item._explosaoDisparada) ? { semLag: true } : undefined;
-                try { window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this, hitFxOpcoes); }
-                catch (_) {}
-            }
-        }
-
         // Precis??o por alvo (multi-hit continua a falhar por sub-golpe)
         // Fase 5: BeforeHits canonico (por strike/alvo; rodam antes de rolar o acerto)
         let antesDosHitsCancelado = false;
@@ -1196,6 +1181,16 @@ class Personagem {
             if (danoEndure > endureMax) danoEndure = endureMax;
         }
 
+        // Pipeline FX de hit: TileFX/HitFX só após confirmação de acerto.
+        if (acertou && t && !t.estaMorrendo && Number.isFinite(Number(idPendenteSkill)) && window.effectManager) {
+            const hitFxOpcoes = (item && item._explosaoDisparada) ? { semLag: true } : undefined;
+            if (typeof window.effectManager.playSkillTileFx === 'function') {
+                try { window.effectManager.playSkillTileFx(Number(idPendenteSkill), [t], this, hitFxOpcoes); } catch (_) {}
+            }
+            if (typeof window.effectManager.playSkillHitFx === 'function') {
+                try { window.effectManager.playSkillHitFx(Number(idPendenteSkill), [t], this, hitFxOpcoes); } catch (_) {}
+            }
+        }
         // Aplica o dano (pontua????o real)
         const contatoFisico = acertou && fichaPendente && Number(fichaPendente.category) === 1;
         if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
@@ -1610,11 +1605,15 @@ class InimigoSelvagem extends Personagem {
         // PMDO MobSpawnWeak (MobSpawnExtra.cs): SetSkillCharges(i, DivUp(BaseCharges, 2)) para CADA skill,
         // e Fullness = 35. POMD IDLE nao tem sistema de fome de NPC: fullness ja foi guardado no construtor.
         if (!this.spawnFeatures.includes('MobSpawnWeak')) return;
+        const ss = window.skillSchema;
         for (const rawId of Object.keys(this.skillCharges || {})) {
-            const atual = Number(this.skillCharges[rawId]);
+            const idNum = Number(rawId);
+            const slot = ss && typeof ss.obterSlotSkill === 'function' ? ss.obterSlotSkill(this, idNum) : null;
+            const atual = slot ? Number(slot.charges) : Number(this.skillCharges[rawId]);
             if (Number.isFinite(atual) && atual >= 0) {
-                this.skillCharges[rawId] = Math.ceil(atual / 2); // DivUp (teto)
-                if (this.skillInstances && this.skillInstances[rawId]) this.skillInstances[rawId].charges = this.skillCharges[rawId];
+                const novo = Math.ceil(atual / 2); // DivUp (teto)
+                if (ss && typeof ss.definirSlotSkill === 'function') ss.definirSlotSkill(this, idNum, { charges: novo });
+                else { this.skillCharges[rawId] = novo; if (this.skillInstances && this.skillInstances[rawId]) this.skillInstances[rawId].charges = novo; }
             }
         }
     }
@@ -1641,7 +1640,9 @@ class InimigoSelvagem extends Personagem {
     _skillTemPP(id, ficha) {
         const max = ficha ? (Number(ficha.charges != null ? ficha.charges : ficha.baseCharges) || 0) : this._cargasMaxSkill(id);
         if (max <= 0) return true;
-        const atual = this.skillCharges ? this.skillCharges[id] : undefined;
+        const ss = window.skillSchema;
+        const slot = ss && typeof ss.obterSlotSkill === 'function' ? ss.obterSlotSkill(this, id) : null;
+        const atual = slot ? slot.charges : (this.skillCharges ? this.skillCharges[id] : undefined);
         return atual === undefined ? true : Number(atual) > 0;
     }
 
@@ -1656,7 +1657,8 @@ class InimigoSelvagem extends Personagem {
             if (this.learnedSkillIds.includes(id)) continue;
             this.learnedSkillIds.push(id);
             const maxima = this._cargasMaxSkill(id);
-            if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima }; }
+            if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(this, id, { charges: maxima, maxCharges: maxima, enabled: true, sealed: false });
+            else if (maxima > 0) { this.skillCharges[id] = maxima; if (!this.skillInstances) this.skillInstances = {}; this.skillInstances[id] = { ...(this.skillInstances[id]||{}), charges: maxima, maxCharges: maxima }; }
             const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
             if (slotLivre !== -1) this.equipadas[slotLivre] = id;
             else { this.equipadas.shift(); this.equipadas.push(id); }
@@ -1678,7 +1680,8 @@ class InimigoSelvagem extends Personagem {
             if (this.learnedSkillIds.includes(id)) continue;
             this.learnedSkillIds.push(id);
             const maxima = this._cargasMaxSkill(id);
-            if (maxima > 0) this.skillCharges[id] = maxima;
+            if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') window.skillSchema.definirSlotSkill(this, id, { charges: maxima, maxCharges: maxima, enabled: true, sealed: false });
+            else if (maxima > 0) this.skillCharges[id] = maxima;
             const slotLivre = this.equipadas.findIndex(s => s === null || s === undefined);
             if (slotLivre !== -1) this.equipadas[slotLivre] = id;
             else { this.equipadas.shift(); this.equipadas.push(id); }
@@ -1807,6 +1810,10 @@ class InimigoSelvagem extends Personagem {
     }
 
     restaurarCargas() {
+        if (window.skillSchema && typeof window.skillSchema.restaurarTodasCargasSkill === 'function') {
+            window.skillSchema.restaurarTodasCargasSkill(this, { ids: this.learnedSkillIds || [] });
+            return;
+        }
         for (const id of (this.learnedSkillIds || [])) {
             const maxima = this._cargasMaxSkill(id);
             if (maxima > 0) this.skillCharges[id] = maxima;

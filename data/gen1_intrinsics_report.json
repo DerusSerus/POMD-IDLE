@@ -1,0 +1,1495 @@
+[
+  {
+    "id": "adaptability",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "AdaptabilityEvent"
+    ]
+  },
+  {
+    "id": "aerilate",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "ChangeMoveElementEvent"
+    ]
+  },
+  {
+    "id": "aftermath",
+    "released": true,
+    "hooks": [
+      "OnDeaths"
+    ],
+    "types": [
+      "InvokeAttackEvent",
+      "AreaAction",
+      "EmptyCircleSquareEmitter",
+      "CharAnimProcess",
+      "EmptyFiniteEmitter",
+      "CircleSquareAreaEmitter",
+      "StaticAnim",
+      "MaxHPDamageEvent",
+      "RemoveTrapEvent",
+      "RemoveItemEvent",
+      "RemoveTerrainStateEvent"
+    ]
+  },
+  {
+    "id": "analytic",
+    "released": true,
+    "hooks": [
+      "BeforeHittings"
+    ],
+    "types": [
+      "RevengeEvent"
+    ]
+  },
+  {
+    "id": "anger_point",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "CritNeededEvent",
+      "StatusStackBattleEvent"
+    ]
+  },
+  {
+    "id": "anticipation",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "EvadeStrongestEffectiveEvent"
+    ]
+  },
+  {
+    "id": "arena_trap",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "CheckImmunityBattleEvent",
+      "StatusBattleEvent"
+    ]
+  },
+  {
+    "id": "battle_armor",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "BlockCriticalEvent"
+    ]
+  },
+  {
+    "id": "berserk",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "PinchNeededEvent",
+      "MultiplyCategoryEvent"
+    ]
+  },
+  {
+    "id": "big_pecks",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "StatChangeCheck"
+    ]
+  },
+  {
+    "id": "blaze",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "PinchEvent"
+    ]
+  },
+  {
+    "id": "chlorophyll",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "WeatherSpeedEvent"
+    ]
+  },
+  {
+    "id": "clear_body",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "StatChangeCheck"
+    ]
+  },
+  {
+    "id": "cloud_nine",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "GiveMapStatusEvent"
+    ]
+  },
+  {
+    "id": "competitive",
+    "released": true,
+    "hooks": [
+      "OnStatusAdds"
+    ],
+    "types": [
+      "StatDropResponseEvent",
+      "GiveStatusEvent",
+      "StackState",
+      "EmptyFiniteEmitter"
+    ]
+  },
+  {
+    "id": "compound_eyes",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "AddRangeEvent"
+    ]
+  },
+  {
+    "id": "cud_chew",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "BerryNeededEvent",
+      "StatusItemBattleEvent"
+    ]
+  },
+  {
+    "id": "cursed_body",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "CounterDisableBattleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "cute_charm",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "damp",
+    "released": true,
+    "hooks": [],
+    "types": [
+      "DampEvent"
+    ]
+  },
+  {
+    "id": "defiant",
+    "released": true,
+    "hooks": [
+      "OnStatusAdds"
+    ],
+    "types": [
+      "StatDropResponseEvent",
+      "GiveStatusEvent",
+      "StackState",
+      "EmptyFiniteEmitter"
+    ]
+  },
+  {
+    "id": "download",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "DownloadEvent"
+    ]
+  },
+  {
+    "id": "drought",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "GiveMapStatusEvent"
+    ]
+  },
+  {
+    "id": "dry_skin",
+    "released": true,
+    "hooks": [
+      "OnMapTurnEnds",
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "IsolateElementEvent",
+      "WeatherAlignedEvent",
+      "MultiplyElementEvent",
+      "AbsorbElementEvent",
+      "RestoreHPEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "early_bird",
+    "released": true,
+    "hooks": [
+      "OnTurnEnds"
+    ],
+    "types": [
+      "EarlyBirdEvent"
+    ]
+  },
+  {
+    "id": "effect_spore",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "FiniteReleaseEmitter",
+      "ParticleAnim"
+    ]
+  },
+  {
+    "id": "filter",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MultiplyEffectiveEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "flame_body",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "BeforeBeingHits",
+      "AfterBeingHits"
+    ],
+    "types": [
+      "DampItemEvent",
+      "ThrownItemBarrierEvent",
+      "ThrowItemDestroyEvent",
+      "SingleEmitter",
+      "StaticAnim",
+      "CharAnimProcess",
+      "HitCounterEvent",
+      "StatusBattleEvent"
+    ]
+  },
+  {
+    "id": "flash_fire",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "IsolateElementEvent",
+      "AbsorbElementEvent",
+      "StatusElementBattleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "forewarn",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "EvadeStrongestEvent"
+    ]
+  },
+  {
+    "id": "friend_guard",
+    "released": true,
+    "hooks": [],
+    "types": [
+      "MultiplyDamageEvent",
+      "OwnerBattleAnimEvent",
+      "SingleEmitter",
+      "StaticAnim",
+      "BattleAnimEvent"
+    ]
+  },
+  {
+    "id": "frisk",
+    "released": true,
+    "hooks": [
+      "AfterHittings"
+    ],
+    "types": [
+      "OnHitEvent",
+      "DropItemEvent"
+    ]
+  },
+  {
+    "id": "fur_coat",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MultiplyCategoryEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "galvanize",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "ChangeMoveElementEvent"
+    ]
+  },
+  {
+    "id": "gluttony",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "UseFoeItemEvent"
+    ]
+  },
+  {
+    "id": "guts",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "MultiplyCategoryInMajorStatusEvent",
+      "MultiplyCategoryInStatusEvent"
+    ]
+  },
+  {
+    "id": "harvest",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "BerryAoEEvent",
+      "RepeatEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "healer",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "HealSurroundingsEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "hustle",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "AddRangeEvent",
+      "MultiplyCategoryEvent"
+    ]
+  },
+  {
+    "id": "hydration",
+    "released": true,
+    "hooks": [
+      "OnTurnEnds"
+    ],
+    "types": [
+      "WeatherNeededSingleEvent",
+      "CureAllEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "hyper_cutter",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "StatChangeCheck"
+    ]
+  },
+  {
+    "id": "ice_body",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "AfterActions"
+    ],
+    "types": [
+      "MiscEvent",
+      "HailState",
+      "WeatherNeededEvent",
+      "OnMoveUseEvent",
+      "RestoreHPEvent"
+    ]
+  },
+  {
+    "id": "illuminate",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "WarpAlliesInEvent"
+    ]
+  },
+  {
+    "id": "immunity",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "imposter",
+    "released": true,
+    "hooks": [],
+    "types": []
+  },
+  {
+    "id": "infiltrator",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAddings",
+      "OnActions"
+    ],
+    "types": [
+      "AddStatusContextStateEvent",
+      "Infiltrator",
+      "AddContextStateEvent"
+    ]
+  },
+  {
+    "id": "inner_focus",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "insomnia",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "intimidate",
+    "released": true,
+    "hooks": [],
+    "types": [
+      "MultiplyCategoryEvent"
+    ]
+  },
+  {
+    "id": "iron_fist",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "MultiplyMoveStateEvent"
+    ]
+  },
+  {
+    "id": "justified",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "HitCounterEvent",
+      "ElementNeededEvent",
+      "StatusStackBattleEvent"
+    ]
+  },
+  {
+    "id": "keen_eye",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds",
+      "BeforeHittings"
+    ],
+    "types": [
+      "StatChangeCheck",
+      "IgnoreHaxEvent"
+    ]
+  },
+  {
+    "id": "leaf_guard",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "WeatherNeededEvent",
+      "EvadeCategoryEvent"
+    ]
+  },
+  {
+    "id": "levitate",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "TargetElementEffects"
+    ],
+    "types": [
+      "AddMobilityEvent",
+      "TypeImmuneEvent"
+    ]
+  },
+  {
+    "id": "lightning_rod",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "DrawAttackEvent",
+      "AbsorbElementEvent",
+      "StatusStackBattleEvent",
+      "EmptyFiniteEmitter",
+      "AddContextStateEvent",
+      "SingleDrawAbsorb"
+    ]
+  },
+  {
+    "id": "limber",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "liquid_ooze",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "AfterBeingHits"
+    ],
+    "types": [
+      "MiscEvent",
+      "DrainDamageState",
+      "AddContextStateEvent",
+      "TaintedDrain"
+    ]
+  },
+  {
+    "id": "magic_guard",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "MiscEvent",
+      "MagicGuardState"
+    ]
+  },
+  {
+    "id": "magnet_pull",
+    "released": true,
+    "hooks": [
+      "AfterHittings"
+    ],
+    "types": [
+      "OnHitEvent",
+      "CharElementNeededEvent",
+      "WarpHereEvent"
+    ]
+  },
+  {
+    "id": "marvel_scale",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MultiplyCategoryInMajorStatusEvent"
+    ]
+  },
+  {
+    "id": "mega_launcher",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "MultiplyMoveStateEvent"
+    ]
+  },
+  {
+    "id": "misty_surge",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "GiveMapStatusEvent"
+    ]
+  },
+  {
+    "id": "mold_breaker",
+    "released": true,
+    "hooks": [
+      "BeforeHittings"
+    ],
+    "types": [
+      "AttackingMoveNeededEvent",
+      "TargetNeededEvent",
+      "ChangeToAbilityEvent"
+    ]
+  },
+  {
+    "id": "moxie",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "KnockOutNeededEvent",
+      "OnMoveUseEvent",
+      "OnHitAnyEvent",
+      "StatusStackBattleEvent"
+    ]
+  },
+  {
+    "id": "multiscale",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MultiScaleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "natural_cure",
+    "released": true,
+    "hooks": [
+      "OnTurnStarts"
+    ],
+    "types": [
+      "MaxHPNeededEvent",
+      "CureAllEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "neutralizing_gas",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "ChangeToAbilityEvent"
+    ]
+  },
+  {
+    "id": "no_guard",
+    "released": true,
+    "hooks": [
+      "BeforeHittings",
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "SureShotEvent"
+    ]
+  },
+  {
+    "id": "oblivious",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "overcoat",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MiscEvent",
+      "SandState",
+      "HailState",
+      "BlastProofEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "overgrow",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "PinchEvent"
+    ]
+  },
+  {
+    "id": "own_tempo",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "parental_bond",
+    "released": false,
+    "hooks": [],
+    "types": []
+  },
+  {
+    "id": "pastel_veil",
+    "released": true,
+    "hooks": [],
+    "types": [
+      "PreventStatusCheck",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "pickup",
+    "released": true,
+    "hooks": [
+      "OnMapStarts"
+    ],
+    "types": [
+      "PickupEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "poison_point",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "SqueezedAreaEmitter",
+      "ParticleAnim"
+    ]
+  },
+  {
+    "id": "poison_touch",
+    "released": true,
+    "hooks": [
+      "AfterHittings"
+    ],
+    "types": [
+      "OnHitEvent",
+      "StatusBattleEvent",
+      "SqueezedAreaEmitter",
+      "ParticleAnim"
+    ]
+  },
+  {
+    "id": "power_of_alchemy",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "ReflectAbilityEvent"
+    ]
+  },
+  {
+    "id": "pressure",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "PressureEvent"
+    ]
+  },
+  {
+    "id": "quick_draw",
+    "released": false,
+    "hooks": [],
+    "types": []
+  },
+  {
+    "id": "quick_feet",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "StatusSpeedEvent"
+    ]
+  },
+  {
+    "id": "rain_dish",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "WeatherNeededEvent",
+      "OnMoveUseEvent",
+      "RestoreHPEvent"
+    ]
+  },
+  {
+    "id": "rattled",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "ElementNeededEvent",
+      "StatusStackBattleEvent"
+    ]
+  },
+  {
+    "id": "reckless",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "MultiplyRecklessEvent"
+    ]
+  },
+  {
+    "id": "regenerator",
+    "released": true,
+    "hooks": [
+      "OnTurnEnds"
+    ],
+    "types": [
+      "BellyNeededEvent",
+      "RegeneratorEvent"
+    ]
+  },
+  {
+    "id": "rivalry",
+    "released": true,
+    "hooks": [
+      "BeforeHittings"
+    ],
+    "types": [
+      "RivalryEvent"
+    ]
+  },
+  {
+    "id": "rock_head",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "MiscEvent",
+      "NoRecoilState"
+    ]
+  },
+  {
+    "id": "run_away",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "sand_force",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "OnActions"
+    ],
+    "types": [
+      "MiscEvent",
+      "SandState",
+      "WeatherNeededEvent",
+      "MultiplyElementEvent"
+    ]
+  },
+  {
+    "id": "sand_rush",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "MiscEvent",
+      "SandState",
+      "WeatherSpeedEvent"
+    ]
+  },
+  {
+    "id": "sand_veil",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MiscEvent",
+      "SandState",
+      "WeatherNeededEvent",
+      "EvadeDistanceEvent"
+    ]
+  },
+  {
+    "id": "scrappy",
+    "released": true,
+    "hooks": [
+      "UserElementEffects"
+    ],
+    "types": [
+      "ScrappyEvent"
+    ]
+  },
+  {
+    "id": "screen_cleaner",
+    "released": false,
+    "hooks": [],
+    "types": []
+  },
+  {
+    "id": "serene_grace",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "BoostAdditionalEvent"
+    ]
+  },
+  {
+    "id": "shadow_tag",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "shed_skin",
+    "released": true,
+    "hooks": [
+      "OnTurnEnds"
+    ],
+    "types": [
+      "ChanceEvent",
+      "CureAllEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "sheer_force",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "SheerForceEvent"
+    ]
+  },
+  {
+    "id": "shell_armor",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "BlockCriticalEvent"
+    ]
+  },
+  {
+    "id": "shield_dust",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "ExceptInfiltratorEvent",
+      "BlockAdditionalEvent"
+    ]
+  },
+  {
+    "id": "skill_link",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "SkillLinkEvent"
+    ]
+  },
+  {
+    "id": "slush_rush",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "MiscEvent",
+      "HailState",
+      "WeatherSpeedEvent"
+    ]
+  },
+  {
+    "id": "sniper",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "MiscEvent",
+      "SnipeState"
+    ]
+  },
+  {
+    "id": "snow_cloak",
+    "released": true,
+    "hooks": [
+      "OnRefresh",
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MiscEvent",
+      "HailState",
+      "WeatherNeededEvent",
+      "EvadeDistanceEvent"
+    ]
+  },
+  {
+    "id": "snow_warning",
+    "released": true,
+    "hooks": [
+      "AfterActions"
+    ],
+    "types": [
+      "OnMoveUseEvent",
+      "GiveMapStatusEvent"
+    ]
+  },
+  {
+    "id": "solar_power",
+    "released": true,
+    "hooks": [
+      "OnActions",
+      "AfterActions"
+    ],
+    "types": [
+      "WeatherNeededEvent",
+      "MultiplyCategoryEvent",
+      "OnAggressionEvent",
+      "ChipDamageEvent"
+    ]
+  },
+  {
+    "id": "soundproof",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "EvadeMoveStateEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "static",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "steadfast",
+    "released": true,
+    "hooks": [
+      "OnStatusAdds"
+    ],
+    "types": [
+      "StatusResponseEvent",
+      "GiveStatusEvent",
+      "StackState",
+      "EmptyFiniteEmitter"
+    ]
+  },
+  {
+    "id": "stench",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusBattleEvent",
+      "FiniteReleaseEmitter",
+      "ParticleAnim"
+    ]
+  },
+  {
+    "id": "sticky_hold",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "NoStickItemEvent",
+      "MiscEvent",
+      "StickyHoldState"
+    ]
+  },
+  {
+    "id": "sturdy",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "FullEndureEvent"
+    ]
+  },
+  {
+    "id": "surge_surfer",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "WeatherSpeedEvent"
+    ]
+  },
+  {
+    "id": "swarm",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "PinchEvent"
+    ]
+  },
+  {
+    "id": "swift_swim",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "WeatherSpeedEvent"
+    ]
+  },
+  {
+    "id": "synchronize",
+    "released": true,
+    "hooks": [
+      "OnStatusAdds"
+    ],
+    "types": [
+      "StateStatusShareEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "tangled_feet",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "EvadeInStatusEvent"
+    ]
+  },
+  {
+    "id": "tangling_hair",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "StatusStackBattleEvent"
+    ]
+  },
+  {
+    "id": "technician",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "TechnicianEvent"
+    ]
+  },
+  {
+    "id": "thick_fat",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "MultiplyElementEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "tinted_lens",
+    "released": true,
+    "hooks": [
+      "BeforeHittings"
+    ],
+    "types": [
+      "MultiplyEffectiveEvent"
+    ]
+  },
+  {
+    "id": "torrent",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "PinchEvent"
+    ]
+  },
+  {
+    "id": "tough_claws",
+    "released": true,
+    "hooks": [
+      "OnActions"
+    ],
+    "types": [
+      "MultiplyMoveStateEvent"
+    ]
+  },
+  {
+    "id": "trace",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "ReflectAbilityEvent"
+    ]
+  },
+  {
+    "id": "unaware",
+    "released": true,
+    "hooks": [
+      "BeforeHittings"
+    ],
+    "types": [
+      "IgnoreStatsEvent"
+    ]
+  },
+  {
+    "id": "unburden",
+    "released": true,
+    "hooks": [
+      "OnRefresh"
+    ],
+    "types": [
+      "UnburdenEvent"
+    ]
+  },
+  {
+    "id": "unnerve",
+    "released": true,
+    "hooks": [],
+    "types": [
+      "PreventItemUseEvent",
+      "DodgeFoodEvent"
+    ]
+  },
+  {
+    "id": "vital_spirit",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "volt_absorb",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "IsolateElementEvent",
+      "AbsorbElementEvent",
+      "RestoreHPEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "water_absorb",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "IsolateElementEvent",
+      "AbsorbElementEvent",
+      "RestoreHPEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  },
+  {
+    "id": "water_veil",
+    "released": true,
+    "hooks": [
+      "BeforeStatusAdds"
+    ],
+    "types": [
+      "PreventStatusCheck"
+    ]
+  },
+  {
+    "id": "weak_armor",
+    "released": true,
+    "hooks": [
+      "AfterBeingHits"
+    ],
+    "types": [
+      "HitCounterEvent",
+      "CategoryNeededEvent",
+      "RaiseOneLowerOneEvent"
+    ]
+  },
+  {
+    "id": "wonder_skin",
+    "released": true,
+    "hooks": [
+      "BeforeBeingHits"
+    ],
+    "types": [
+      "EvadeCategoryEvent",
+      "SingleEmitter",
+      "StaticAnim"
+    ]
+  }
+]
