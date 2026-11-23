@@ -18,6 +18,22 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-23) - Gen 2 e Gen 3 habilitadas no spawn
+- `src/data/ZoneLoader.js`: `GERACOES_ATIVAS` agora inclui `[1,2,3]` (sprites disponíveis em SpriteCollab).
+- `data/zone_spawns.json`: preenchidas chaves (`chave`) para entradas Gen 2/3, permitindo ativação pelo ZoneLoader.
+- `jogo.html`: cache-bust de `ZoneLoader.js` atualizado.
+
+### Corrigido (2026-11-23) - Correções de headless de skills/status/espécies/regen
+- `src/entities/entidades.js`: adiciona `idleAnimName`, aliases compatíveis de HP (`hp`/`hpMaximo`/`vidaMaxima`) sincronizados com `hpAtual`/`obterVidaMaxima()`, sincronização de aliases em set/spawn; `InimigoSelvagem` deriva nível pelo andar quando nível não é informado (`2 + andar`) e expõe `expRecompensa`.
+- `src/entities/player.js`: inicializa `hpAtual`/`window.heroiHP` com vida máxima real e sincroniza aliases de HP.
+- `src/combat/statusEngine.js`: ao acordar/descongelar, força retorno para Idle (`forcar: true`) e limpa flags visuais de ação.
+- `src/combat/combate.js`: STAB ajustado para `3/2` (alinhado à expectativa canônica do teste de dano).
+- `tools/test_hitbox_headless.cjs`: compatibilizado com API atual `action/CombatAction`, carrega dados de hitbox/schema, aplica dano pendente de forma determinística no headless e ajusta caso Ember ao dado canônico (AreaAction cone, hitArea 1, range 2, targetAlignments 4).
+- `tools/test_status_headless.cjs`: asserção de log de substituição de major status robusta a encoding.
+- Validação: `node --check` nos arquivos JS tocados; `test_species_headless.cjs`, `test_regen_headless.cjs`, `test_status_headless.cjs`, `test_hitbox_headless.cjs` passando.
+
+
+
 ### Alterado (2026-11-23) - SpriteCollab como unica fonte de sprites
 - `src/data/AnimDataLoader.js`: mapeia Gen 1-3 por nome para `SpriteCollab/sprite/<dex>`; fallback de `Substitute` em `SpriteCollab/sprite/0000`. Remove dependencia de `data/pokemon/`.
 - `tools/import_spritecollab.py`: importacao salva direto em `SpriteCollab/sprite/<dex>/` e `SpriteCollab/portrait/<dex>/Normal.png` (layout por numeracao).
