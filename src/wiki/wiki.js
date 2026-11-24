@@ -518,7 +518,7 @@
     const acc = s?.hitRate ?? '-';
     const pp = s?.charges ?? '-';
     const range = s?.range ?? '-';
-    const desc = s ? (s.descPt || s.desc || '') : 'Dados do golpe não encontrados no skill_stats_auto.json.';
+    const desc = s ? (state.lang === 'pt' ? (s.descPt || s.desc || '') : (s.desc || s.descPt || '')) : t('noMoveData');
     return `<tr>
       <td class="num">${esc(ls.level)}</td>
       <td><div class="move-name">${esc(name)}</div><div class="move-sub">${esc(titleCase(ls.skill))}${id != null ? ` · #${id}` : ''}</div></td>
