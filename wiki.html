@@ -1,20 +1,30 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POMD Idle - Wiki de Pokémon</title>
-  <link rel="stylesheet" href="src/wiki/wiki.css?v=20261123_wiki1">
+  <title>POMD Idle - Wiki de PokÃƒÂ©mon</title>
+  <link rel="stylesheet" href="src/wiki/wiki.css?v=20261123_wiki5">
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
+        <header class="topbar">
       <div>
-        <h1>Wiki de Pokémon</h1>
-        <p class="sub">Dados do projeto POMD Idle: status, golpes, grupo de QI e locais de aparição.</p>
+        <h1 id="titulo-wiki">POMD Idle Wiki</h1>
+        <p class="sub" id="subtitulo-wiki">Project data: stats, moves, IQ group/intrinsics, and spawn locations.</p>
       </div>
       <div class="topbar-actions">
-        <a class="btn-link" href="jogo.html">Voltar ao jogo</a>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true" title="English">
+            <svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><clipPath id="ukf"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="uktf"><path d="M30,15 h30 v15 z v-30 h-30 z h-30 v15 z v-15 h30 z"/></clipPath><g clip-path="url(#ukf)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uktf)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+            <span>EN</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" title="Portugues">
+            <svg class="flag" viewBox="0 0 60 42" aria-hidden="true"><rect width="60" height="42" fill="#009B3A"/><polygon points="30,4 56,21 30,38 4,21" fill="#FEDF00"/><circle cx="30" cy="21" r="9" fill="#002776"/><path d="M22,23 Q30,18 38,23" fill="none" stroke="#fff" stroke-width="1.6"/></svg>
+            <span>PT</span>
+          </button>
+        </div>
+        <a class="btn-link" id="link-jogo" href="jogo.html">Back to game</a>
       </div>
     </header>
 
@@ -22,44 +32,44 @@
       <aside class="sidebar">
         <div class="panel">
           <div class="mode-toggle" role="tablist" aria-label="Modo da wiki">
-            <button class="mode-btn active" data-mode="pokemon" type="button">Pokémon</button>
-            <button class="mode-btn" data-mode="itens" type="button">Itens</button>
+            <button class="mode-btn active" data-mode="pokemon" type="button">Pokemon</button>
+            <button class="mode-btn" data-mode="items" type="button">Items</button>
           </div>
           <label class="field">
-            <span id="label-busca">Buscar Pokémon</span>
-            <input id="busca" type="search" placeholder="Nome, dex, tipo..." autocomplete="off">
+            <span id="label-busca">Search Pokemon</span>
+            <input id="busca" type="search" placeholder="Name, dex, type..." autocomplete="off">
           </label>
           <div class="filters">
             <label class="field">
-              <span id="label-filtro1">Tipo</span>
-              <select id="filtro-tipo"><option value="">Todos</option></select>
+              <span id="label-filtro1">Type</span>
+              <select id="filtro-tipo"><option value="">All</option></select>
             </label>
             <label class="field">
-              <span>Zona/Aparição</span>
-              <select id="filtro-zona"><option value="">Todas</option></select>
+              <span id="label-filtro-zona">Zone/Spawn</span>
+              <select id="filtro-zona"><option value="">All</option></select>
             </label>
           </div>
-          <div id="contagem" class="count">Carregando...</div>
+          <div id="contagem" class="count">Loading...</div>
         </div>
         <div class="panel list-panel">
-          <div id="lista" class="poke-list" aria-label="Lista de Pokémon"></div>
+          <div id="lista" class="poke-list" aria-label="Lista de PokÃƒÂ©mon"></div>
         </div>
       </aside>
 
       <main class="main">
         <div class="panel tabs-panel">
           <div class="tabs" role="tablist" aria-label="Abas da wiki">
-            <button class="tab active" data-tab="dados" role="tab" aria-selected="true">Dados</button>
-            <button class="tab" data-tab="aparicoes" role="tab" aria-selected="false">Onde pode aparecer</button>
+            <button class="tab active" data-tab="dados" role="tab" aria-selected="true" id="tab-btn-dados">Data</button>
+            <button class="tab" data-tab="aparicoes" role="tab" aria-selected="false" id="tab-btn-aparicoes">Where it appears</button>
           </div>
         </div>
 
         <section id="tab-dados" class="panel tab-content active" role="tabpanel">
-          <div id="detalhe" class="detail-empty">Selecione um Pokémon na lista.</div>
+          <div id="detalhe" class="detail-empty">Selecione um PokÃƒÂ©mon na lista.</div>
         </section>
 
         <section id="tab-aparicoes" class="panel tab-content" role="tabpanel">
-          <div id="aparicoes" class="detail-empty">Selecione um Pokémon para ver locais de aparição.</div>
+          <div id="aparicoes" class="detail-empty">Select a Pokemon to see spawn locations.</div>
         </section>
       </main>
     </div>
@@ -67,6 +77,10 @@
 
   <script src="data/gen1_species_intrinsics.js"></script>
   <script src="src/data/itensPmdo.js"></script>
-  <script src="src/wiki/wiki.js?v=20261123_wiki2"></script>
+  <script src="src/data/precosItensPmdo.js"></script>
+  <script src="src/wiki/wiki.js?v=20261123_wiki12"></script>
 </body>
 </html>
+
+
+

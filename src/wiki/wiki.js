@@ -1,9 +1,11 @@
-/* Wiki de Pokémon do POMD Idle - leitura estática dos dados do projeto. */
+/* Wiki do POMD Idle - Pokémon e Itens, leitura estática dos dados do projeto. */
 (() => {
   'use strict';
 
   const els = {
     busca: document.getElementById('busca'),
+    labelBusca: document.getElementById('label-busca'),
+    labelFiltro1: document.getElementById('label-filtro1'),
     filtroTipo: document.getElementById('filtro-tipo'),
     filtroZona: document.getElementById('filtro-zona'),
     contagem: document.getElementById('contagem'),
@@ -13,36 +15,94 @@
   };
 
   const state = {
+    lang: localStorage.getItem('wiki_lang') === 'pt' ? 'pt' : 'en',
+    mode: 'pokemon',
     monsters: [],
-    byKey: new Map(),
+    monstersByKey: new Map(),
+    items: [],
+    itemsById: new Map(),
     skills: {},
     zones: [],
     appearancesBySpecies: new Map(),
-    selectedKey: null,
+    itemAppearancesById: new Map(),
+    selectedPokemonKey: null,
+    selectedItemId: null,
   };
 
-  const CAT = { 0: 'Nenhum', 1: 'Físico', 2: 'Especial', 3: 'Status' };
-  const TARGET = {
-    0: 'Nenhum', 1: 'Usuário', 2: 'Aliado próximo', 3: 'Aliado', 4: 'Inimigo',
-    5: 'Todos exceto usuário', 6: 'Todos', 7: 'Chão', 8: 'Item',
+  const I18N = {
+    en: {
+      title: 'POMD Idle Wiki', sub: 'Project data: stats, moves, IQ group/intrinsics, and spawn locations.',
+      back: 'Back to game', pokemon: 'Pokemon', items: 'Items', searchPokemon: 'Search Pokemon', searchItem: 'Search item',
+      phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
+      loading: 'Loading...', loadData: 'Loading data...', loadErr: 'Error loading data.', countPokemon: n => n + ' Pokemon', countItems: n => n + ' items',
+      data: 'Data', where: 'Where it appears', selectPokemon: 'Select a Pokemon from the list.', selectItem: 'Select an item from the list.',
+      selectPokemonWhere: 'Select a Pokemon to see spawn locations.', selectItemWhere: 'Select an item to see spawn locations.',
+      noFilterPokemon: 'No Pokemon in current filter.', noFilterItem: 'No items in current filter.',
+      baseStats: 'Base stats', iq: 'IQ Group / Intrinsics', iqNote: 'The project does not have an explicit PMDO "IQ Group" record in this dataset. Below are intrinsics available in <code>gen1_species_intrinsics.js</code>.',
+      noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
+      lv: 'Lv.', move: 'Move', cat: 'Cat.', power: 'Power', acc: 'Acc', pp: 'PP', range: 'Range', desc: 'Description',
+      hp: 'HP', atk: 'Attack', def: 'Defense', spatk: 'Sp. Atk', spdef: 'Sp. Def', speed: 'Speed',
+      expTable: 'EXP Table', expYield: 'EXP Yield', totalBase: 'Base Total',
+      noPokemonSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this species.',
+      noItemSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this item.',
+      pokeSpawnNote: 'Source: <code>data/zone_spawns.json</code>. "PMDO Floor" is the zone level in the dataset; "Range" is the floor interval inside the zone.',
+      itemSpawnNote: 'Source: <code>data/zone_spawns.json</code> (itemSteps). "Chance" is estimated as category rate x (item rate / sum of item rates active in that floor range). "Category rates" shows category chance per floor range.',
+      zoneCol: 'Zone', pmdoFloor: 'PMDO Floor', floorRange: 'Range', level: 'Level', rate: 'Rate', tactic: 'Tactic',
+      spawnCat: 'Spawn category', itemFloors: 'Item floors', itemRate: 'Item rate', chance: 'Chance/floor', qty: 'Qty', catRates: 'Category rates',
+      description: 'Description', details: 'Details', price: 'Price', sprite: 'Sprite', noDesc: 'No description available.', noPrice: 'No price in dataset',
+      catLabel: 'Category', none: 'None', physical: 'Physical', special: 'Special', status: 'Status',
+      itemCats: { ammo:'Ammo', apricorn:'Apricorn', berry:'Berry', boost:'Boost', box:'Box', egg:'Egg', evo:'Evolution', food:'Food', gummi:'Gummi', held:'Held', herb:'Herb', key:'Key', loot:'Loot', machine:'Machine', medicine:'Medicine', orb:'Orb', seed:'Seed', tm:'TM', wand:'Wand', xcl:'Exclusive', empty:'Empty', lost:'Lost' }
+    },
+    pt: {
+      title: 'Wiki POMD Idle', sub: 'Dados do projeto: status, golpes, grupo de QI/intrínsecas e locais de aparição.',
+      back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item',
+      phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
+      loading: 'Carregando...', loadData: 'Carregando dados...', loadErr: 'Erro ao carregar dados.', countPokemon: n => n + ' Pokémon', countItems: n => n + ' itens',
+      data: 'Dados', where: 'Onde pode aparecer', selectPokemon: 'Selecione um Pokémon na lista.', selectItem: 'Selecione um item na lista.',
+      selectPokemonWhere: 'Selecione um Pokémon para ver locais de aparição.', selectItemWhere: 'Selecione um item para ver locais de aparição.',
+      noFilterPokemon: 'Nenhum Pokémon no filtro atual.', noFilterItem: 'Nenhum item no filtro atual.',
+      baseStats: 'Status base', iq: 'Grupo de QI / Intrínsecas', iqNote: 'O projeto não possui um registro explícito de "Grupo de QI" do PMDO neste dataset. Abaixo estão as intrínsecas disponíveis em <code>gen1_species_intrinsics.js</code>.',
+      noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
+      lv: 'Nv.', move: 'Golpe', cat: 'Cat.', power: 'Poder', acc: 'Acc', pp: 'PP', range: 'Alc.', desc: 'Descrição',
+      hp: 'HP', atk: 'Ataque', def: 'Defesa', spatk: 'At. Esp.', spdef: 'Def. Esp.', speed: 'Velocidade',
+      expTable: 'Tabela EXP', expYield: 'EXP Yield', totalBase: 'Total Base',
+      noPokemonSpawn: 'Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para esta espécie.',
+      noItemSpawn: 'Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para este item.',
+      pokeSpawnNote: 'Fonte: <code>data/zone_spawns.json</code>. "Andar PMDO" é o nível da zona no dataset; "Alcance" é o intervalo de andares dentro da zona.',
+      itemSpawnNote: 'Fonte: <code>data/zone_spawns.json</code> (itemSteps). "Andares item" é o alcance do item na categoria; "Rate item" é o peso dentro da categoria; "Rates categoria" mostra chance da categoria por faixa de andares.',
+      zoneCol: 'Zona', pmdoFloor: 'Andar PMDO', floorRange: 'Alcance', level: 'Nível', rate: 'Rate', tactic: 'Tática',
+      spawnCat: 'Categoria spawn', itemFloors: 'Andares item', itemRate: 'Rate item', chance: 'Chance/andar', qty: 'Qtd.', catRates: 'Rates categoria',
+      description: 'Descrição', details: 'Dados', price: 'Preço', sprite: 'Sprite', noDesc: 'Sem descrição disponível.', noPrice: 'Sem preço no dataset',
+      catLabel: 'Categoria', none: 'Nenhum', physical: 'Físico', special: 'Especial', status: 'Status',
+      itemCats: { ammo:'Munição', apricorn:'Apricorn', berry:'Fruta', boost:'Melhoria', box:'Caixa', egg:'Ovo', evo:'Evolução', food:'Comida', gummi:'Gummi', held:'Segurado', herb:'Erva', key:'Chave', loot:'Loot', machine:'Máquina', medicine:'Remédio', orb:'Orbe', seed:'Semente', tm:'TM', wand:'Varinha', xcl:'Exclusivo', empty:'Vazio', lost:'Perdido' }
+    }
   };
+  function t(key, ...args){ const v=I18N[state.lang][key]; return typeof v==='function'?v(...args):v; }
+  function catName(cat){ return {0:t('none'),1:t('physical'),2:t('special'),3:t('status')}[cat] || cat; }
+
+  const CAT = { 0: 0, 1: 1, 2: 2, 3: 3 };
 
   function norm(s) {
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
-
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
-
   function titleCase(s) {
     return String(s || '').replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
   }
-
   async function loadJson(path) {
     const res = await fetch(path, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Falha ao carregar ${path}: ${res.status}`);
     return res.json();
+  }
+
+  function itemCategoryKey(id) {
+    return String(id || '').split('_')[0] || 'outros';
+  }
+  function itemCategory(id) {
+    const key = itemCategoryKey(id);
+    return (I18N[state.lang]?.itemCats?.[key]) || titleCase(key);
   }
 
   function buildAppearances(zoneData) {
@@ -53,21 +113,52 @@
         if (!key) continue;
         if (!map.has(key)) map.set(key, []);
         map.get(key).push({
-          zonaId: zona.id,
-          zonaNome: zona.nome || zona.id,
-          nivelPMDO: zona.nivelPMDO,
-          alcanceMin: e.alcanceMin,
-          alcanceMax: e.alcanceMax,
-          lvlMin: e.nivelMin,
-          lvlMax: e.nivelMax,
-          rate: e.rate,
-          tatica: e.tatica,
+          zonaId: zona.id, zonaNome: zona.nome || zona.id, nivelPMDO: zona.nivelPMDO,
+          alcanceMin: e.alcanceMin, alcanceMax: e.alcanceMax, lvlMin: e.nivelMin, lvlMax: e.nivelMax,
+          rate: e.rate, tatica: e.tatica,
         });
       }
     }
-    for (const arr of map.values()) {
-      arr.sort((a, b) => (a.nivelPMDO ?? 9999) - (b.nivelPMDO ?? 9999) || String(a.zonaNome).localeCompare(String(b.zonaNome)));
+    for (const arr of map.values()) arr.sort((a, b) => (a.nivelPMDO ?? 9999) - (b.nivelPMDO ?? 9999) || String(a.zonaNome).localeCompare(String(b.zonaNome)));
+    return map;
+  }
+
+  function buildItemAppearances(zoneData) {
+    const map = new Map();
+    for (const zona of (zoneData.zonas || [])) {
+      for (const step of (zona.itemSteps || [])) {
+        for (const [catName, cat] of Object.entries(step.cats || {})) {
+          const catRates = Array.isArray(cat.rates) ? cat.rates : [];
+          const items = Array.isArray(cat.items) ? cat.items : [];
+          for (const it of items) {
+            const id = String(it.id || '');
+            if (!id) continue;
+            const itemMin = Number(it.min ?? 0), itemMax = Number(it.max ?? 9999);
+            const ranges = catRates.map(cr => {
+              const rMin = Number(cr.min ?? 0), rMax = Number(cr.max ?? 9999);
+              const lo = Math.max(rMin, itemMin), hi = Math.min(rMax, itemMax);
+              if (lo > hi) return null;
+              const sumRates = items.reduce((acc, other) => {
+                const oMin = Number(other.min ?? 0), oMax = Number(other.max ?? 9999);
+                return (lo <= oMax && hi >= oMin) ? acc + Math.max(0, Number(other.rate)||0) : acc;
+              }, 0);
+              const itemRate = Math.max(0, Number(it.rate)||0);
+              const catPct = Math.max(0, Number(cr.rate)||0);
+              const pct = sumRates > 0 ? (catPct * (itemRate / sumRates)) : 0;
+              return { min: lo, max: hi, catPct, itemRate, sumRates, pct };
+            }).filter(Boolean);
+            if (!map.has(id)) map.set(id, []);
+            map.get(id).push({
+              zonaId: zona.id, zonaNome: zona.nome || zona.id,
+              categoria: catName,
+              catRates, ranges,
+              itemRate: it.rate, itemMin, itemMax, amount: it.amount,
+            });
+          }
+        }
+      }
     }
+    for (const arr of map.values()) arr.sort((a, b) => String(a.zonaNome).localeCompare(String(b.zonaNome)) || String(a.categoria).localeCompare(String(b.categoria)));
     return map;
   }
 
@@ -77,50 +168,76 @@
       const nkey = norm(key);
       const intr = intrinsics[nkey] || intrinsics[norm(m.speciesFile)] || null;
       const types = [m.element1, m.element2].filter(Boolean);
-      const appearances = state.appearancesBySpecies.get(nkey) || [];
       return {
-        key: nkey,
-        rawKey: key,
-        id: m.id,
-        nome: m.nome || titleCase(key),
-        types,
-        stats: {
-          hp: m.baseHP, atk: m.baseAtk, def: m.baseDef,
-          spAtk: m.baseMAtk, spDef: m.baseMDef, speed: m.baseSpeed,
-        },
-        expTable: m.expTable || '-',
-        expYield: m.expYield ?? '-',
+        key: nkey, rawKey: key, id: m.id, nome: m.nome || titleCase(key), types,
+        stats: { hp: m.baseHP, atk: m.baseAtk, def: m.baseDef, spAtk: m.baseMAtk, spDef: m.baseMDef, speed: m.baseSpeed },
+        expTable: m.expTable || '-', expYield: m.expYield ?? '-',
         levelSkills: Array.isArray(m.levelSkills) ? m.levelSkills : [],
         intrinsics: intr ? [intr.i1, intr.i2, intr.i3].filter(Boolean) : [],
-        appearances,
+        appearances: state.appearancesBySpecies.get(nkey) || [],
       };
     });
     list.sort((a, b) => (a.id ?? 99999) - (b.id ?? 99999) || a.nome.localeCompare(b.nome));
     return list;
   }
 
+  function buildItems() {
+    const db = window.ITENS_PMDO || {};
+    const prices = window.PRECOS_ITENS_PMDO || {};
+    const list = Object.entries(db).map(([id, it]) => {
+      const appearances = state.itemAppearancesById.get(id) || [];
+      const catKey=itemCategoryKey(id);
+      return {
+        id, nome: it.nomePt || it.nomeEn || titleCase(id), nomeEn: it.nomeEn || '', nomePt: it.nomePt || '',
+        descPt: it.descPt || '', descEn: it.descEn || '', desc: it.descPt || it.descEn || '', sprite: it.sprite || '',
+        catKey, category: I18N[state.lang].itemCats[catKey] || titleCase(catKey), price: prices[id], appearances,
+      };
+    });
+    list.sort((a, b) => a.category.localeCompare(b.category) || a.nome.localeCompare(b.nome) || a.id.localeCompare(b.id));
+    return list;
+  }
+
+  function clearSelect(sel, firstLabel) {
+    sel.innerHTML = '';
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = firstLabel;
+    sel.appendChild(opt);
+  }
+
   function populateFilters() {
-    const types = new Set();
-    const zones = new Map();
-    for (const m of state.monsters) {
-      m.types.forEach(t => types.add(t));
-      for (const a of m.appearances) zones.set(a.zonaId, a.zonaNome);
-    }
-    for (const t of [...types].sort()) {
-      const opt = document.createElement('option');
-      opt.value = t;
-      opt.textContent = titleCase(t);
-      els.filtroTipo.appendChild(opt);
-    }
-    for (const [id, nome] of [...zones.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = nome;
-      els.filtroZona.appendChild(opt);
+    clearSelect(els.filtroTipo, t('all'));
+    clearSelect(els.filtroZona, t('all'));
+    if (state.mode === 'pokemon') {
+      const types = new Set();
+      const zones = new Map();
+      for (const m of state.monsters) {
+        m.types.forEach(t => types.add(t));
+        for (const a of m.appearances) zones.set(a.zonaId, a.zonaNome);
+      }
+      for (const t of [...types].sort()) {
+        const opt = document.createElement('option'); opt.value = t; opt.textContent = titleCase(t); els.filtroTipo.appendChild(opt);
+      }
+      for (const [id, nome] of [...zones.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
+        const opt = document.createElement('option'); opt.value = id; opt.textContent = nome; els.filtroZona.appendChild(opt);
+      }
+    } else {
+      const cats = new Set();
+      const zones = new Map();
+      for (const it of state.items) {
+        cats.add(it.catKey);
+        for (const a of it.appearances) zones.set(a.zonaId, a.zonaNome);
+      }
+      for (const ck of [...cats].sort((a,b)=> (I18N[state.lang].itemCats[a]||a).localeCompare(I18N[state.lang].itemCats[b]||b))) {
+        const opt = document.createElement('option'); opt.value = ck; opt.textContent = I18N[state.lang].itemCats[ck] || titleCase(ck); els.filtroTipo.appendChild(opt);
+      }
+      for (const [id, nome] of [...zones.entries()].sort((a, b) => a[1].localeCompare(b[1]))) {
+        const opt = document.createElement('option'); opt.value = id; opt.textContent = nome; els.filtroZona.appendChild(opt);
+      }
     }
   }
 
-  function getFiltered() {
+  function getFilteredPokemon() {
     const q = norm(els.busca.value);
     const tipo = els.filtroTipo.value;
     const zona = els.filtroZona.value;
@@ -133,30 +250,146 @@
     });
   }
 
+  function getFilteredItems() {
+    const q = norm(els.busca.value);
+    const cat = els.filtroTipo.value;
+    const zona = els.filtroZona.value;
+    return state.items.filter(it => {
+      if (cat && it.catKey !== cat) return false;
+      if (zona && !it.appearances.some(a => a.zonaId === zona)) return false;
+      if (!q) return true;
+      const hay = [it.nome, it.nomeEn, it.id, it.category, it.desc, it.descEn].join(' ').toLowerCase();
+      return norm(hay).includes(q);
+    });
+  }
+
+  const _iconCache = new Map(); // dex -> {fw,fh,src,ok}
+  const _iconObs = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      _iconObs.unobserve(e.target);
+      drawPokemonIcon(e.target);
+    }
+  }, { root: els.lista, rootMargin: '120px' }) : null;
+
+  function dex4(id){ const n=Number(id); return Number.isFinite(n)&&n>0 ? String(Math.trunc(n)).padStart(4,'0') : ''; }
+  async function loadIdleMeta(dex) {
+    const d = dex4(dex); if (!d) return null;
+    if (_iconCache.has(d)) return _iconCache.get(d);
+    const p = `SpriteCollab/sprite/${d}/Idle-Anim.png`;
+    try {
+      const xml = await fetch(`SpriteCollab/sprite/${d}/AnimData.xml`, { cache: 'force-cache' }).then(r => r.ok ? r.text() : '');
+      let fw = 0, fh = 0;
+      if (xml) {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        const anims = Array.from(doc.querySelectorAll('Anim'));
+        const idle = anims.find(a => (a.querySelector('Name')?.textContent || '').trim() === 'Idle') || anims[0];
+        fw = Number(idle?.querySelector('FrameWidth')?.textContent || 0) || 0;
+        fh = Number(idle?.querySelector('FrameHeight')?.textContent || 0) || 0;
+      }
+      const meta = { fw, fh, src: p, ok: fw > 0 && fh > 0 };
+      _iconCache.set(d, meta);
+      return meta;
+    } catch (_) {
+      const meta = { fw:0, fh:0, src:p, ok:false };
+      _iconCache.set(d, meta);
+      return meta;
+    }
+  }
+  async function drawPokemonIcon(canvas) {
+    if (!canvas || canvas.dataset.done) return;
+    canvas.dataset.done = '1';
+    const dex = canvas.dataset.dex;
+    const meta = await loadIdleMeta(dex);
+    if (!meta || !meta.ok) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const fw = meta.fw, fh = meta.fh;
+      const dir = 7; // SO / baixo-esquerda (0=Baixo,1=SE,2=Dir,3=NE,4=Cima,5=NO,6=Esq,7=SO)
+      const frame = 0;
+      const sx = frame * fw;
+      const sy = dir * fh;
+      if (sx + fw > img.naturalWidth || sy + fh > img.naturalHeight) return;
+      const cw = canvas.width, ch = canvas.height;
+      ctx.clearRect(0,0,cw,ch);
+      ctx.imageSmoothingEnabled = false;
+      // escala para caber no canvas mantendo proporção, centralizado
+      const scale = Math.min(cw / fw, ch / fh);
+      const dw = Math.max(1, Math.floor(fw * scale));
+      const dh = Math.max(1, Math.floor(fh * scale));
+      const dx = Math.floor((cw - dw) / 2);
+      const dy = Math.floor((ch - dh) / 2);
+      ctx.drawImage(img, sx, sy, fw, fh, dx, dy, dw, dh);
+    };
+    img.src = meta.src;
+  }
+  function hydratePokemonIcons() {
+    if (!_iconObs) return;
+    els.lista.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])').forEach(c => _iconObs.observe(c));
+  }
+
   function renderList() {
-    const items = getFiltered();
-    els.contagem.textContent = `${items.length} Pokémon`;
+    if (state.mode === 'pokemon') renderPokemonList();
+    else renderItemList();
+  }
+
+  function renderPokemonList() {
+    const items = getFilteredPokemon();
+    els.contagem.textContent = t('countPokemon', items.length);
     els.lista.innerHTML = '';
     const frag = document.createDocumentFragment();
     for (const m of items) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'poke-item' + (m.key === state.selectedKey ? ' active' : '');
+      btn.className = 'poke-item poke-row' + (m.key === state.selectedPokemonKey ? ' active' : '');
       btn.dataset.key = m.key;
       btn.innerHTML = `
+        <canvas class="poke-sprite-icon" width="40" height="40" data-dex="${esc(m.id ?? '')}"></canvas>
         <span class="poke-id">#${String(m.id ?? '?').padStart(3, '0')}</span>
         <span class="poke-name">${esc(m.nome)}</span>
         <span class="poke-types">${m.types.map(t => `<span class="type-chip type-${esc(t)}">${esc(titleCase(t))}</span>`).join('')}</span>
       `;
-      btn.addEventListener('click', () => selectMonster(m.key));
+      btn.addEventListener('click', () => selectPokemon(m.key));
       frag.appendChild(btn);
     }
     els.lista.appendChild(frag);
-    if (!state.selectedKey && items.length) selectMonster(items[0].key);
-    else if (state.selectedKey && !items.some(m => m.key === state.selectedKey)) {
-      state.selectedKey = null;
-      els.detalhe.innerHTML = '<div class="detail-empty">Nenhum Pokémon no filtro atual.</div>';
-      els.aparicoes.innerHTML = '<div class="detail-empty">Nenhum Pokémon no filtro atual.</div>';
+    hydratePokemonIcons();
+    if (!state.selectedPokemonKey && items.length) selectPokemon(items[0].key);
+    else if (state.selectedPokemonKey && !items.some(m => m.key === state.selectedPokemonKey)) {
+      state.selectedPokemonKey = null;
+      els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterPokemon'))}</div>`;
+      els.aparicoes.innerHTML = `<div class="detail-empty">${esc(t('noFilterPokemon'))}</div>`;
+    }
+  }
+
+  function renderItemList() {
+    const items = getFilteredItems();
+    els.contagem.textContent = t('countItems', items.length);
+    els.lista.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const it of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'poke-item item-row' + (it.id === state.selectedItemId ? ' active' : '');
+      btn.dataset.key = it.id;
+      const icon = it.sprite ? `<img class="item-icon" src="assets/itens/${esc(it.sprite)}.png" alt="" loading="lazy" onerror="this.style.display='none'">` : '<span class="item-icon item-icon-empty"></span>';
+      btn.innerHTML = `
+        ${icon}
+        <span class="poke-name">${esc(it.nome)}</span>
+        <span class="poke-types"><span class="chip item-cat-chip">${esc(it.category)}</span></span>
+      `;
+      btn.addEventListener('click', () => selectItem(it.id));
+      frag.appendChild(btn);
+    }
+    els.lista.appendChild(frag);
+    if (!state.selectedItemId && items.length) selectItem(items[0].id);
+    else if (state.selectedItemId && !items.some(it => it.id === state.selectedItemId)) {
+      state.selectedItemId = null;
+      els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterItem'))}</div>`;
+      els.aparicoes.innerHTML = `<div class="detail-empty">${esc(t('noFilterItem'))}</div>`;
     }
   }
 
@@ -165,9 +398,9 @@
     const byId = id != null ? state.skills[String(id)] : null;
     const byName = !byId ? Object.values(state.skills).find(s => s.internalName === ls.skill) : null;
     const s = byId || byName;
-    const name = s ? (s.nomePt || s.nome || titleCase(ls.skill)) : titleCase(ls.skill);
+    const name = s ? ((state.lang==='pt' ? (s.nomePt || s.nome) : (s.nome || s.nomePt)) || titleCase(ls.skill)) : titleCase(ls.skill);
     const type = s?.element || '-';
-    const cat = s ? (CAT[s.category] || s.category) : '-';
+    const cat = s ? catName(s.category) : '-';
     const power = s?.basePower ?? '-';
     const acc = s?.hitRate ?? '-';
     const pp = s?.charges ?? '-';
@@ -186,17 +419,19 @@
     </tr>`;
   }
 
-  function renderDetail(m) {
+  function statRow(label, value) {
+    const v = Number(value) || 0;
+    const pct = Math.max(0, Math.min(100, (v / 180) * 100));
+    return `<tr><th>${label}</th><td class="num">${v}</td><td><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div></td></tr>`;
+  }
+
+  function renderPokemonDetail(m) {
     const stats = m.stats;
     const total = [stats.hp, stats.atk, stats.def, stats.spAtk, stats.spDef, stats.speed].reduce((a, b) => a + (Number(b) || 0), 0);
     const iq = m.intrinsics.length
       ? `<div class="iq-list">${m.intrinsics.map(i => `<span class="chip">${esc(titleCase(i))}</span>`).join('')}</div>`
-      : `<div class="muted">Sem dados de intrínsecas neste conjunto.</div>`;
-
-    const skillRows = m.levelSkills.length
-      ? m.levelSkills.map(skillRow).join('')
-      : '<tr><td colspan="9" class="muted">Sem golpes de nível neste dataset.</td></tr>';
-
+      : `<div class="muted">${esc(t('noIntr'))}</div>`;
+    const skillRows = m.levelSkills.length ? m.levelSkills.map(skillRow).join('') : `<tr><td colspan="9" class="muted">${esc(t('noMoves'))}</td></tr>`;
     els.detalhe.innerHTML = `
       <div class="detail-header">
         <div>
@@ -205,93 +440,136 @@
           <div class="type-row">${m.types.map(t => `<span class="type-chip type-${esc(t)}">${esc(titleCase(t))}</span>`).join('') || '<span class="muted">Sem tipo</span>'}</div>
         </div>
         <div class="detail-meta">
-          <div><span class="meta-label">Tabela EXP</span><span class="meta-value">${esc(titleCase(m.expTable))}</span></div>
-          <div><span class="meta-label">EXP Yield</span><span class="meta-value">${esc(m.expYield)}</span></div>
-          <div><span class="meta-label">Total Base</span><span class="meta-value">${total}</span></div>
+          <div><span class="meta-label">${esc(t('expTable'))}</span><span class="meta-value">${esc(titleCase(m.expTable))}</span></div>
+          <div><span class="meta-label">${esc(t('expYield'))}</span><span class="meta-value">${esc(m.expYield)}</span></div>
+          <div><span class="meta-label">${esc(t('totalBase'))}</span><span class="meta-value">${total}</span></div>
         </div>
       </div>
-
       <div class="cards">
         <div class="card">
-          <h3>Status base</h3>
-          <table class="stat-table">
-            <tbody>
-              ${statRow('HP', stats.hp)}${statRow('Ataque', stats.atk)}${statRow('Defesa', stats.def)}
-              ${statRow('At. Esp.', stats.spAtk)}${statRow('Def. Esp.', stats.spDef)}${statRow('Velocidade', stats.speed)}
-            </tbody>
-          </table>
+          <h3>${esc(t('baseStats'))}</h3>
+          <table class="stat-table"><tbody>
+            ${statRow(t('hp'), stats.hp)}${statRow(t('atk'), stats.atk)}${statRow(t('def'), stats.def)}
+            ${statRow(t('spatk'), stats.spAtk)}${statRow(t('spdef'), stats.spDef)}${statRow(t('speed'), stats.speed)}
+          </tbody></table>
         </div>
         <div class="card">
-          <h3>Grupo de QI / Intrínsecas</h3>
-          <p class="muted small">O projeto não possui um registro explícito de "Grupo de QI" do PMDO neste dataset. Abaixo estão as intrínsecas disponíveis em <code>gen1_species_intrinsics.js</code>.</p>
+          <h3>${esc(t('iq'))}</h3>
+          <p class="muted small">${t('iqNote')}</p>
           ${iq}
         </div>
       </div>
-
       <div class="card">
-        <h3>Golpes por nível</h3>
-        <div class="table-wrap">
-          <table class="moves-table">
-            <thead>
-              <tr><th>Nv.</th><th>Golpe</th><th>Tipo</th><th>Cat.</th><th>Poder</th><th>Acc</th><th>PP</th><th>Alc.</th><th>Descrição</th></tr>
-            </thead>
-            <tbody>${skillRows}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+        <h3>${esc(t('movesLevel'))}</h3>
+        <div class="table-wrap"><table class="moves-table">
+          <thead><tr><th>${esc(t('lv'))}</th><th>${esc(t('move'))}</th><th>${esc(t('type'))}</th><th>${esc(t('cat'))}</th><th>${esc(t('power'))}</th><th>${esc(t('acc'))}</th><th>${esc(t('pp'))}</th><th>${esc(t('range'))}</th><th>${esc(t('desc'))}</th></tr></thead>
+          <tbody>${skillRows}</tbody>
+        </table></div>
+      </div>`;
   }
 
-  function statRow(label, value) {
-    const v = Number(value) || 0;
-    const pct = Math.max(0, Math.min(100, (v / 180) * 100));
-    return `<tr>
-      <th>${label}</th>
-      <td class="num">${v}</td>
-      <td><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div></td>
-    </tr>`;
-  }
-
-  function renderAppearances(m) {
+  function renderPokemonAppearances(m) {
     if (!m.appearances.length) {
-      els.aparicoes.innerHTML = `
-        <div class="detail-header"><div><div class="detail-id">#${String(m.id ?? '?').padStart(3, '0')}</div><h2>${esc(m.nome)}</h2></div></div>
-        <div class="muted">Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para esta espécie.</div>
-      `;
+      els.aparicoes.innerHTML = `<div class="detail-header"><div><div class="detail-id">#${String(m.id ?? '?').padStart(3, '0')}</div><h2>${esc(m.nome)}</h2></div></div><div class="muted">${t('noPokemonSpawn')}</div>`;
       return;
     }
     const rows = m.appearances.map(a => `<tr>
       <td><div class="move-name">${esc(a.zonaNome)}</div><div class="move-sub">${esc(a.zonaId)}</div></td>
-      <td class="num">${esc(a.nivelPMDO ?? '-')}</td>
-      <td class="num">${esc(a.alcanceMin)}-${esc(a.alcanceMax)}</td>
-      <td class="num">${esc(a.lvlMin)}-${esc(a.lvlMax)}</td>
-      <td class="num">${esc(a.rate)}</td>
-      <td>${esc(a.tatica || '-')}</td>
+      <td class="num">${esc(a.nivelPMDO ?? '-')}</td><td class="num">${esc(a.alcanceMin)}-${esc(a.alcanceMax)}</td>
+      <td class="num">${esc(a.lvlMin)}-${esc(a.lvlMax)}</td><td class="num">${esc(a.rate)}</td><td>${esc(a.tatica || '-')}</td>
     </tr>`).join('');
     els.aparicoes.innerHTML = `
       <div class="detail-header"><div><div class="detail-id">#${String(m.id ?? '?').padStart(3, '0')}</div><h2>${esc(m.nome)}</h2></div></div>
-      <div class="card">
-        <h3>Onde pode aparecer</h3>
-        <p class="muted small">Fonte: <code>data/zone_spawns.json</code>. "Andar PMDO" é o nível da zona no dataset; "Alcance" é o intervalo de andares dentro da zona.</p>
-        <div class="table-wrap">
-          <table class="moves-table">
-            <thead><tr><th>Zona</th><th>Andar PMDO</th><th>Alcance</th><th>Nível</th><th>Rate</th><th>Tática</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
+      <div class="card"><h3>${esc(t('where'))}</h3>
+        <p class="muted small">${t('pokeSpawnNote')}</p>
+        <div class="table-wrap"><table class="moves-table"><thead><tr><th>${esc(t('zoneCol'))}</th><th>${esc(t('pmdoFloor'))}</th><th>${esc(t('floorRange'))}</th><th>${esc(t('level'))}</th><th>${esc(t('rate'))}</th><th>${esc(t('tactic'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
   }
 
-  function selectMonster(key) {
-    const m = state.byKey.get(key);
+  function renderItemDetail(it) {
+    const icon = it.sprite ? `<img class="detail-item-icon" src="assets/itens/${esc(it.sprite)}.png" alt="" onerror="this.style.display='none'">` : '';
+    const price = (it.price != null) ? `${esc(it.price)} P` : `<span class="muted">${esc(t('noPrice'))}</span>`;
+    els.detalhe.innerHTML = `
+      <div class="detail-header">
+        <div class="detail-item-head">
+          ${icon}
+          <div>
+            <div class="detail-id">${esc(it.category)}</div>
+            <h2>${esc(it.nome)}</h2>
+            <div class="muted small">${esc(it.id)}${it.nomeEn && it.nomeEn !== it.nome ? ` · ${esc(it.nomeEn)}` : ''}</div>
+          </div>
+        </div>
+        <div class="detail-meta">
+          <div><span class="meta-label">${esc(t('catLabel'))}</span><span class="meta-value">${esc(it.category)}</span></div>
+          <div><span class="meta-label">${esc(t('price'))}</span><span class="meta-value">${price}</span></div>
+          <div><span class="meta-label">${esc(t('sprite'))}</span><span class="meta-value">${esc(it.sprite || '-')}</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>${esc(t('description'))}</h3>
+        <p>${esc((state.lang==='pt' ? (it.desc||it.descEn) : (it.descEn||it.desc)) || t('noDesc'))}</p>
+      </div>
+      <div class="card">
+        <h3>${esc(t('details'))}</h3>
+        <table class="stat-table"><tbody>
+          <tr><th>ID</th><td><code>${esc(it.id)}</code></td></tr>
+          <tr><th>${esc(state.lang==='pt'?'Nome PT':'PT Name')}</th><td>${esc(it.nomePt || '-')}</td></tr>
+          <tr><th>${esc(state.lang==='pt'?'Nome EN':'EN Name')}</th><td>${esc(it.nomeEn || '-')}</td></tr>
+          <tr><th>${esc(t('catLabel'))}</th><td>${esc(it.category)}</td></tr>
+          <tr><th>${esc(t('sprite'))}</th><td>${esc(it.sprite || '-')}</td></tr>
+        </tbody></table>
+      </div>`;
+  }
+
+  function renderItemAppearances(it) {
+    if (!it.appearances.length) {
+      els.aparicoes.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(it.category)}</div><h2>${esc(it.nome)}</h2></div></div><div class="muted">${t('noItemSpawn')}</div>`;
+      return;
+    }
+    const rows = it.appearances.map(a => {
+      const catRates = (a.catRates || []).map(r => `${r.min}-${r.max}: ${r.rate}%`).join(', ') || '-';
+      const pct = (a.ranges || []).map(r => {
+        const p = (Math.round(r.pct * 100) / 100).toFixed(2).replace(/\.00$/,'').replace(/(\.[0-9])0$/,'$1');
+        return `${r.min}-${r.max}: ${p}%`;
+      }).join(', ') || '-';
+      return `<tr>
+        <td><div class="move-name">${esc(a.zonaNome)}</div><div class="move-sub">${esc(a.zonaId)}</div></td>
+        <td>${esc(a.categoria)}</td>
+        <td class="num">${esc(a.itemMin)}-${esc(a.itemMax)}</td>
+        <td class="num">${esc(a.itemRate)}</td>
+        <td class="num">${esc(pct)}</td>
+        <td class="num">${esc(a.amount)}</td>
+        <td class="desc-cell">${esc(catRates)}</td>
+      </tr>`;
+    }).join('');
+    els.aparicoes.innerHTML = `
+      <div class="detail-header"><div><div class="detail-id">${esc(it.category)}</div><h2>${esc(it.nome)}</h2></div></div>
+      <div class="card"><h3>${esc(t('where'))}</h3>
+        <p class="muted small">${t('itemSpawnNote')}</p>
+        <div class="table-wrap"><table class="moves-table"><thead><tr><th>${esc(t('zoneCol'))}</th><th>${esc(t('spawnCat'))}</th><th>${esc(t('itemFloors'))}</th><th>${esc(t('itemRate'))}</th><th>${esc(t('chance'))}</th><th>${esc(t('qty'))}</th><th>${esc(t('catRates'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+  }
+
+  function selectPokemon(key) {
+    const m = state.monstersByKey.get(key);
     if (!m) return;
-    state.selectedKey = key;
+    state.selectedPokemonKey = key;
     document.querySelectorAll('.poke-item.active').forEach(el => el.classList.remove('active'));
     const active = document.querySelector(`.poke-item[data-key="${CSS.escape(key)}"]`);
     if (active) active.classList.add('active');
-    renderDetail(m);
-    renderAppearances(m);
+    renderPokemonDetail(m);
+    renderPokemonAppearances(m);
+  }
+
+  function selectItem(id) {
+    const it = state.itemsById.get(id);
+    if (!it) return;
+    state.selectedItemId = id;
+    document.querySelectorAll('.poke-item.active').forEach(el => el.classList.remove('active'));
+    const active = document.querySelector(`.poke-item[data-key="${CSS.escape(id)}"]`);
+    if (active) active.classList.add('active');
+    renderItemDetail(it);
+    renderItemAppearances(it);
   }
 
   function bindTabs() {
@@ -301,31 +579,98 @@
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         tab.classList.add('active');
         tab.setAttribute('aria-selected', 'true');
-        const id = tab.dataset.tab;
-        document.getElementById(`tab-${id}`)?.classList.add('active');
+        document.getElementById(`tab-${tab.dataset.tab}`)?.classList.add('active');
       });
+    });
+  }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
+    document.title = state.lang === 'pt' ? 'POMD Idle - Wiki' : 'POMD Idle - Wiki';
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    set('titulo-wiki', t('title'));
+    const sub = document.getElementById('subtitulo-wiki'); if (sub) sub.innerHTML = t('sub');
+    set('link-jogo', t('back'));
+    set('tab-btn-dados', t('data'));
+    set('tab-btn-aparicoes', t('where'));
+    set('label-filtro-zona', t('zone'));
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.textContent = btn.dataset.mode === 'pokemon' ? t('pokemon') : t('items');
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      const active = btn.dataset.lang === state.lang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (state.mode === 'pokemon') {
+      els.labelBusca.textContent = t('searchPokemon');
+      els.busca.placeholder = t('phPokemon');
+      els.labelFiltro1.textContent = t('type');
+    } else {
+      els.labelBusca.textContent = t('searchItem');
+      els.busca.placeholder = t('phItem');
+      els.labelFiltro1.textContent = t('category');
+    }
+    // refresh category labels in loaded items
+    for (const it of state.items) it.category = I18N[state.lang].itemCats[it.catKey] || titleCase(it.catKey);
+    populateFilters();
+    renderList();
+    if (state.mode === 'pokemon' && state.selectedPokemonKey) { const m=state.monstersByKey.get(state.selectedPokemonKey); if(m){ renderPokemonDetail(m); renderPokemonAppearances(m);} }
+    if ((state.mode === 'items' || state.mode === 'itens') && state.selectedItemId) { const it=state.itemsById.get(state.selectedItemId); if(it){ renderItemDetail(it); renderItemAppearances(it);} }
+  }
+
+  function setLang(lang) {
+    state.lang = lang === 'pt' ? 'pt' : 'en';
+    try { localStorage.setItem('wiki_lang', state.lang); } catch(_){}
+    applyLang();
+  }
+
+  function bindLang() {
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLang(btn.dataset.lang)));
+  }
+
+  function setMode(mode) {
+    state.mode = (mode === 'itens' ? 'items' : mode);
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      const active = b.dataset.mode === mode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    els.busca.value = '';
+    applyLang();
+  }
+
+  function bindMode() {
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
     });
   }
 
   async function init() {
     bindTabs();
-    els.contagem.textContent = 'Carregando dados...';
+    bindMode();
+    bindLang();
+    applyLang();
+    els.contagem.textContent = t('loadData');
     try {
-      const [monsters, skills, zones] = await Promise.all([
+      const [monsters, skills, zones, itemSpawns] = await Promise.all([
         loadJson('data/monster_gen1_auto.json'),
         loadJson('data/skill_stats_auto.json'),
         loadJson('data/zone_spawns.json'),
+        loadJson('data/item_spawns.json'),
       ]);
       state.skills = skills || {};
       state.zones = zones.zonas || [];
       state.appearancesBySpecies = buildAppearances(zones);
+      state.itemAppearancesById = buildItemAppearances(itemSpawns || zones);
       state.monsters = buildMonsters(monsters);
-      state.byKey = new Map(state.monsters.map(m => [m.key, m]));
-      populateFilters();
+      state.monstersByKey = new Map(state.monsters.map(m => [m.key, m]));
+      state.items = buildItems();
+      state.itemsById = new Map(state.items.map(it => [it.id, it]));
       els.busca.addEventListener('input', renderList);
       els.filtroTipo.addEventListener('change', renderList);
       els.filtroZona.addEventListener('change', renderList);
-      renderList();
+      setMode('pokemon');
     } catch (err) {
       console.error(err);
       els.contagem.textContent = 'Erro ao carregar dados.';
