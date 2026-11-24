@@ -662,7 +662,7 @@
       </div>`;
   }
 
-  const TILE_XB=9, TILE_YB=163, TILE_PITCH=25, TILE_TW=24, TILE_TH=24, TILE_SALTO_CHAO=300;
+  const TILE_XB=9, TILE_YB=163, TILE_PITCH=25, TILE_TW=24, TILE_TH=24, TILE_SALTO_PAREDE=75, TILE_SALTO_CHAO=300;
   const TILE_POS = {SE:[0,0],S:[1,0],SO:[2,0],L:[0,1],Centro:[1,1],O:[2,1],NE:[0,2],N:[1,2],NO:[2,2]};
   function themeForZone(zoneId) {
     const z = state.zoneFloorThemes[zoneId];
@@ -680,7 +680,7 @@
       ctx.clearRect(0,0,canvas.width,canvas.height);
       const src = (papel, isFloor) => {
         const p = TILE_POS[papel]; if (!p) return null;
-        const sx = TILE_XB + (isFloor ? TILE_SALTO_CHAO : 0) + p[0]*TILE_PITCH;
+        const sx = TILE_XB + (isFloor ? TILE_SALTO_CHAO : TILE_SALTO_PAREDE) + p[0]*TILE_PITCH;
         const sy = TILE_YB + p[1]*TILE_PITCH;
         return [sx,sy];
       };
