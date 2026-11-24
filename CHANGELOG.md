@@ -51,7 +51,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `wiki.html`, `src/wiki/wiki.css`, `src/wiki/wiki.js`: wiki inicial do projeto; lista de Pokémon exibe ícone do primeiro frame Idle (dir. baixo-esquerda/SO, row 7) extraído do SpriteCollab em runtime via canvas lazy-load; resolve `CopyOf` do AnimData e faz fallback de direção quando a sheet não tem row 7; usa manifesto `data/wiki_pokemon_icons.json` para evitar fetch de XML por ícone; carrega ícones em ordem da lista (topo para baixo) com concorrência limitada; `Iniciar-Jogo.cmd` abre wiki; `jogo.html` cache-busts atualizados.
 
 ### Adicionado (2026-11-23) - Wiki: pr?via de mapa e ?cones de Pok?mon
-- `src/wiki/wiki.js`, `src/wiki/wiki.css`, `wiki.html`: modo Mapas mostra pr?via do tema usando sprites de tiles (`assets/tiles/temas/<tema>.png`, tema via `data/zone_floor_themes.json`), com parede superior vis?vel, e ?cones de Pok?mon (primeiro frame Idle SO) na tabela de spawns do mapa.
+- `src/wiki/wiki.js`, `src/wiki/wiki.css`, `wiki.html`: modo Mapas mostra pr?via do tema usando sprites de tiles (`assets/tiles/temas/<tema>.png`, tema via `data/zone_floor_themes.json`), com parede superior vis?vel, fallback para ch?o quando o tema n?o tem bloco 3x3 de parede, e ?cones de Pok?mon (primeiro frame Idle SO) na tabela de spawns do mapa.
 
 ### Adicionado (2026-11-23) - Wiki: aba de Mapas
 - `wiki.html`, `src/wiki/wiki.js`, `src/wiki/wiki.css`: novo modo "Mapas" na wiki listando zonas do `data/zone_spawns.json`; ao selecionar um mapa, a aba principal mostra Pok?mon que podem aparecer e a segunda aba mostra itens que podem aparecer (`data/item_spawns.json`), com busca por nome/id.

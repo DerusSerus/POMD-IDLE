@@ -703,6 +703,22 @@
         if (!s) continue;
         ctx.drawImage(img, s[0], s[1], TILE_TW, TILE_TH, offX + x*tw, offY + y*th, tw, th);
       }
+      // Temas outdoor podem não ter bloco 3x3 de parede; fallback para chão.
+      try {
+        const wallH = 3 * th;
+        const sample = ctx.getImageData(offX, offY, cols * tw, wallH).data;
+        let hasWall = false;
+        for (let i = 3; i < sample.length; i += 4) { if (sample[i] > 0) { hasWall = true; break; } }
+        if (!hasWall) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+            const s = src('Centro', true);
+            if (s) ctx.drawImage(img, s[0], s[1], TILE_TW, TILE_TH, offX + x * tw, offY + y * th, tw, th);
+          }
+          const meta = canvas.parentElement?.querySelector('.map-preview-meta');
+          if (meta) meta.insertAdjacentHTML('beforeend', ` <span class="muted">(${state.lang==='pt'?'sem parede padrão':'no standard wall'})</span>`);
+        }
+      } catch (_) {}
     };
     img.onerror = () => {
       const ctx = canvas.getContext('2d');
