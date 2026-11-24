@@ -686,11 +686,11 @@
       };
       const map = [
         ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
-        ['SE','S','S','S','S','S','SO'],
+        ['NE','N','N','N','N','N','NO'],
         ['L','F','F','F','F','F','O'],
         ['F','F','F','F','F','F','F'],
         ['L','F','F','F','F','F','O'],
-        ['NE','N','N','N','N','N','NO'],
+        ['SE','S','S','S','S','S','SO'],
       ];
       const cols = 7, rows = 6, tw = 24, th = 24;
       const offX = Math.floor((canvas.width - cols*tw)/2);
