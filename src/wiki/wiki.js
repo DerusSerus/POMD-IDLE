@@ -30,6 +30,7 @@
     selectedMapId: null,
     maps: [],
     itemSpawnsZones: [],
+    zoneFloorThemes: {},
   };
 
   const I18N = {
@@ -44,6 +45,7 @@
       mapPokemon: 'Pokemon', mapItems: 'Items', noPokemonInMap: 'No Pokemon spawns found for this map.', noItemsInMap: 'No item spawns found for this map.',
       mapPokemonNote: 'Source: <code>data/zone_spawns.json</code>. Species that can spawn in this zone.',
       mapItemsNote: 'Source: <code>data/item_spawns.json</code>. Items that can spawn in this zone.',
+      previewMap: 'Map preview',
       baseStats: 'Base stats', iq: 'IQ Group / Intrinsics', iqNote: 'The project does not have an explicit PMDO "IQ Group" record in this dataset. Below are intrinsics available in <code>gen1_species_intrinsics.js</code>.',
       noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
       lv: 'Lv.', move: 'Move', cat: 'Cat.', power: 'Power', acc: 'Acc', pp: 'PP', range: 'Range', desc: 'Description',
@@ -70,6 +72,7 @@
       mapPokemon: 'Pokémon', mapItems: 'Itens', noPokemonInMap: 'Nenhum spawn de Pokémon encontrado para este mapa.', noItemsInMap: 'Nenhum spawn de item encontrado para este mapa.',
       mapPokemonNote: 'Fonte: <code>data/zone_spawns.json</code>. Espécies que podem aparecer nesta zona.',
       mapItemsNote: 'Fonte: <code>data/item_spawns.json</code>. Itens que podem aparecer nesta zona.',
+      previewMap: 'Pr?via do mapa',
       baseStats: 'Status base', iq: 'Grupo de QI / Intrínsecas', iqNote: 'O projeto não possui um registro explícito de "Grupo de QI" do PMDO neste dataset. Abaixo estão as intrínsecas disponíveis em <code>gen1_species_intrinsics.js</code>.',
       noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
       lv: 'Nv.', move: 'Golpe', cat: 'Cat.', power: 'Poder', acc: 'Acc', pp: 'PP', range: 'Alc.', desc: 'Descrição',
@@ -393,8 +396,12 @@
     img.src = meta.src;
   }
   function hydratePokemonIcons() {
-    // Carrega em ordem da lista (topo -> baixo), com concorrencia limitada.
-    _iconQueue = Array.from(els.lista.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])'));
+    // Carrega em ordem (lista depois detalhe), com concorrencia limitada.
+    const nodes = [
+      ...els.lista.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])'),
+      ...els.detalhe.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])'),
+    ];
+    _iconQueue = nodes;
     _pumpIconQueue();
   }
 
@@ -654,19 +661,75 @@
       </div>`;
   }
 
+  const TILE_XB=9, TILE_YB=163, TILE_PITCH=25, TILE_TW=24, TILE_TH=24, TILE_SALTO_CHAO=300;
+  const TILE_POS = {SE:[0,0],S:[1,0],SO:[2,0],L:[0,1],Centro:[1,1],O:[2,1],NE:[0,2],N:[1,2],NO:[2,2]};
+  function themeForZone(zoneId) {
+    const z = state.zoneFloorThemes[zoneId];
+    const temas = z && Array.isArray(z.temas) ? z.temas.filter(Boolean) : [];
+    return temas[0] || null;
+  }
+  function drawMapPreview(canvas, themeId) {
+    if (!canvas || !themeId) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const src = (papel, isFloor) => {
+        const p = TILE_POS[papel]; if (!p) return null;
+        const sx = TILE_XB + (isFloor ? TILE_SALTO_CHAO : 0) + p[0]*TILE_PITCH;
+        const sy = TILE_YB + p[1]*TILE_PITCH;
+        return [sx,sy];
+      };
+      const map = [
+        ['SE','S','S','S','S','S','SO'],
+        ['L','F','F','F','F','F','O'],
+        ['L','F','F','F','F','F','O'],
+        ['L','F','F','F','F','F','O'],
+        ['NE','N','N','N','N','N','NO'],
+      ];
+      const cols = 7, rows = 5, tw = 24, th = 24;
+      const offX = Math.floor((canvas.width - cols*tw)/2);
+      const offY = Math.floor((canvas.height - rows*th)/2);
+      for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
+        const t = map[y][x];
+        const isFloor = t === 'F';
+        const papel = isFloor ? 'Centro' : t;
+        const s = src(papel, isFloor);
+        if (!s) continue;
+        ctx.drawImage(img, s[0], s[1], TILE_TW, TILE_TH, offX + x*tw, offY + y*th, tw, th);
+      }
+    };
+    img.src = `assets/tiles/temas/${themeId}.png`;
+  }
+
   function renderMapPokemon(m) {
+    const themeId = themeForZone(m.id);
+    const previewCard = themeId ? `
+      <div class="card map-preview-card">
+        <h3>${esc(state.lang==='pt'?'Pr?via do mapa':'Map preview')}</h3>
+        <div class="map-preview-wrap">
+          <canvas id="map-preview-canvas" width="168" height="120"></canvas>
+          <div class="map-preview-meta"><span class="meta-label">Tema</span> <span class="meta-value">${esc(themeId)}</span></div>
+        </div>
+      </div>` : '';
     if (!m.pokes.length) {
-      els.detalhe.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(m.id)}</div><h2>${esc(m.nome)}</h2></div></div><div class="muted">${esc(t('noPokemonInMap'))}</div>`;
+      els.detalhe.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(m.id)} ${m.nivelPMDO != null ? `(Nv. PMDO ${esc(m.nivelPMDO)})` : ''}</div><h2>${esc(m.nome)}</h2></div></div>${previewCard}<div class="muted">${esc(t('noPokemonInMap'))}</div>`;
+      if (themeId) { const c=document.getElementById('map-preview-canvas'); if(c) drawMapPreview(c, themeId); }
       return;
     }
     const rows = m.pokes.map(e => {
       const mon = e._mon;
       const name = mon ? mon.nome : (e.nome || e.especie);
-      const dex = mon ? `#${String(mon.id ?? '?').padStart(3,'0')}` : '-';
+      const dexNum = mon?.id ?? e.dex ?? '';
+      const dex = dexNum ? `#${String(dexNum).padStart(3,'0')}` : '-';
       const types = mon ? mon.types.map(tp => `<span class="type-chip type-${esc(tp)}">${esc(titleCase(tp))}</span>`).join('') : '-';
+      const icon = dexNum ? `<canvas class="poke-sprite-icon map-poke-icon" width="40" height="40" data-dex="${esc(dexNum)}"></canvas>` : '';
       return `<tr>
         <td class="num">${esc(dex)}</td>
-        <td><div class="move-name">${esc(name)}</div><div class="move-sub">${esc(e.especie || '')}</div></td>
+        <td><div class="move-name map-poke-name">${icon}<span>${esc(name)}</span></div><div class="move-sub">${esc(e.especie || '')}</div></td>
         <td>${types}</td>
         <td class="num">${esc(e.alcanceMin)}-${esc(e.alcanceMax)}</td>
         <td class="num">${esc(e.nivelMin)}-${esc(e.nivelMax)}</td>
@@ -676,10 +739,13 @@
     }).join('');
     els.detalhe.innerHTML = `
       <div class="detail-header"><div><div class="detail-id">${esc(m.id)} ${m.nivelPMDO != null ? `(Nv. PMDO ${esc(m.nivelPMDO)})` : ''}</div><h2>${esc(m.nome)}</h2></div></div>
+      ${previewCard}
       <div class="card"><h3>${esc(t('mapPokemon'))}</h3>
         <p class="muted small">${t('mapPokemonNote')}</p>
         <div class="table-wrap"><table class="moves-table"><thead><tr><th>Dex</th><th>${esc(t('pokemon'))}</th><th>${esc(t('type'))}</th><th>${esc(t('floorRange'))}</th><th>${esc(t('level'))}</th><th>${esc(t('rate'))}</th><th>${esc(t('tactic'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
       </div>`;
+    if (themeId) { const c=document.getElementById('map-preview-canvas'); if(c) drawMapPreview(c, themeId); }
+    hydratePokemonIcons();
   }
 
   function renderMapItems(m) {
@@ -829,15 +895,17 @@
     applyLang();
     els.contagem.textContent = t('loadData');
     try {
-      const [monsters, skills, zones, itemSpawns] = await Promise.all([
+      const [monsters, skills, zones, itemSpawns, zoneFloorThemes] = await Promise.all([
         loadJson('data/monster_gen1_auto.json'),
         loadJson('data/skill_stats_auto.json'),
         loadJson('data/zone_spawns.json'),
         loadJson('data/item_spawns.json'),
+        loadJson('data/zone_floor_themes.json').catch(() => ({})),
       ]);
       state.skills = skills || {};
       state.zones = zones.zonas || [];
       state.itemSpawnsZones = (itemSpawns && itemSpawns.zonas) ? itemSpawns.zonas : [];
+      state.zoneFloorThemes = zoneFloorThemes || {};
       state.appearancesBySpecies = buildAppearances(zones);
       state.itemAppearancesById = buildItemAppearances(itemSpawns || zones);
       state.monsters = buildMonsters(monsters);
