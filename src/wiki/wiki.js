@@ -276,24 +276,51 @@
   async function loadIdleMeta(dex) {
     const d = dex4(dex); if (!d) return null;
     if (_iconCache.has(d)) return _iconCache.get(d);
-    const p = `SpriteCollab/sprite/${d}/Idle-Anim.png`;
+    const base = `SpriteCollab/sprite/${d}`;
+    const fallback = { fw:0, fh:0, src:`${base}/Idle-Anim.png`, ok:false };
     try {
-      const xml = await fetch(`SpriteCollab/sprite/${d}/AnimData.xml`, { cache: 'force-cache' }).then(r => r.ok ? r.text() : '');
-      let fw = 0, fh = 0;
-      if (xml) {
-        const doc = new DOMParser().parseFromString(xml, 'application/xml');
-        const anims = Array.from(doc.querySelectorAll('Anim'));
-        const idle = anims.find(a => (a.querySelector('Name')?.textContent || '').trim() === 'Idle') || anims[0];
-        fw = Number(idle?.querySelector('FrameWidth')?.textContent || 0) || 0;
-        fh = Number(idle?.querySelector('FrameHeight')?.textContent || 0) || 0;
+      const xml = await fetch(`${base}/AnimData.xml`, { cache: 'force-cache' }).then(r => r.ok ? r.text() : '');
+      if (!xml) { _iconCache.set(d, fallback); return fallback; }
+      const doc = new DOMParser().parseFromString(xml, 'application/xml');
+      const anims = Array.from(doc.querySelectorAll('Anim'));
+      const byName = new Map();
+      for (const a of anims) {
+        const name = (a.querySelector('Name')?.textContent || '').trim();
+        if (!name) continue;
+        byName.set(name, {
+          name,
+          fw: Number(a.querySelector('FrameWidth')?.textContent || 0) || 0,
+          fh: Number(a.querySelector('FrameHeight')?.textContent || 0) || 0,
+          copyOf: (a.querySelector('CopyOf')?.textContent || '').trim() || ''
+        });
       }
-      const meta = { fw, fh, src: p, ok: fw > 0 && fh > 0 };
+      const resolve = (name, seen=new Set()) => {
+        const a = byName.get(name);
+        if (!a || seen.has(name)) return null;
+        if (a.copyOf) { seen.add(name); return resolve(a.copyOf, seen); }
+        return a;
+      };
+      const idle = byName.get('Idle') || null;
+      let srcName = 'Idle';
+      let fw = 0, fh = 0;
+      if (idle) {
+        if (idle.copyOf) {
+          const r = resolve(idle.copyOf);
+          if (r) { srcName = r.name; fw = r.fw; fh = r.fh; }
+        } else {
+          srcName = idle.name; fw = idle.fw; fh = idle.fh;
+        }
+      }
+      if ((!fw || !fh) && byName.size) {
+        const any = resolve('Walk') || resolve('Attack') || Array.from(byName.keys()).map(n=>resolve(n)).find(Boolean);
+        if (any) { srcName = any.name; fw = any.fw; fh = any.fh; }
+      }
+      const meta = { fw, fh, src: `${base}/${srcName}-Anim.png`, ok: fw > 0 && fh > 0 };
       _iconCache.set(d, meta);
       return meta;
     } catch (_) {
-      const meta = { fw:0, fh:0, src:p, ok:false };
-      _iconCache.set(d, meta);
-      return meta;
+      _iconCache.set(d, fallback);
+      return fallback;
     }
   }
   async function drawPokemonIcon(canvas) {
@@ -308,7 +335,12 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       const fw = meta.fw, fh = meta.fh;
-      const dir = 7; // SO / baixo-esquerda (0=Baixo,1=SE,2=Dir,3=NE,4=Cima,5=NO,6=Esq,7=SO)
+      const cols = Math.max(1, Math.floor(img.naturalWidth / fw));
+      const rows = Math.max(1, Math.floor(img.naturalHeight / fh));
+      // Preferencia: SO/baixo-esquerda (7), depois Baixo(0), SE(1), Esq(6), Dir(2), Cima(4), NO(5), NE(3)
+      const pref = [7,0,1,6,2,4,5,3];
+      let dir = 0;
+      for (const d of pref) { if (d < rows) { dir = d; break; } }
       const frame = 0;
       const sx = frame * fw;
       const sy = dir * fh;
@@ -316,14 +348,12 @@
       const cw = canvas.width, ch = canvas.height;
       ctx.clearRect(0,0,cw,ch);
       ctx.imageSmoothingEnabled = false;
-      // escala para caber no canvas mantendo proporção, centralizado
-      const scale = Math.min(cw / fw, ch / fh);
+      const scale = Math.min(cw / fw, ch / fh, 1);
       const dw = Math.max(1, Math.floor(fw * scale));
       const dh = Math.max(1, Math.floor(fh * scale));
       const dx = Math.floor((cw - dw) / 2);
       const dy = Math.floor((ch - dh) / 2);
-      ctx.drawImage(img, sx, sy, fw, fh, dx, dy, dw, dh);
-    };
+      ctx.drawImage(img, sx, sy, fw, fh, dx, dy, dw, dh);    };
     img.src = meta.src;
   }
   function hydratePokemonIcons() {
