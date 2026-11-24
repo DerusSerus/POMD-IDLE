@@ -22,6 +22,8 @@ class ZoneLoader {
         // Zonas de teste/placeholder do PMDO — fora da jornada do IDLE
         // (B1F era o Guildmaster Trail, mapa quebrado/incompleto; a jornada começa no Secret Garden)
         this.ZONAS_EXCLUIDAS = ['Debug Zone', 'Guildmaster Trail'];
+        // Estado opcional: quando definido, a progressão usa esta dungeon em vez da jornada cíclica.
+        this.dungeonSelecionada = null;
     }
 
     async carregar() {
@@ -41,6 +43,7 @@ class ZoneLoader {
         }
         // Carrega spawns de itens/dinheiro (PMDO ItemSpawnZoneStep/MoneySpawnZoneStep) em paralelo best-effort.
         try { await this._lerItemSpawns(); } catch (_) {}
+        try { await this._lerTemasPorAndar(); } catch (_) {}
         return this.dados;
     }
 
@@ -60,6 +63,28 @@ class ZoneLoader {
         return this.carregandoItemSpawns;
     }
 
+    async _lerTemasPorAndar() {
+        if (this.temasPorAndar) return this.temasPorAndar;
+        if (!this.carregandoTemasPorAndar) {
+            this.carregandoTemasPorAndar = fetch('data/zone_floor_themes.json')
+                .then(r => (r.ok ? r.json() : {}))
+                .catch(() => ({}))
+                .then(j => { this.temasPorAndar = j || {}; return this.temasPorAndar; });
+        }
+        return this.carregandoTemasPorAndar;
+    }
+
+    temaDoAndarDaZona(zona, andar) {
+        if (!zona) return null;
+        const tabela = this.temasPorAndar && this.temasPorAndar[zona.id];
+        const temas = tabela && Array.isArray(tabela.temas) ? tabela.temas : null;
+        if (temas && temas.length) {
+            const idx = Math.max(0, Math.min(temas.length - 1, (Number(andar) || 1) - 1));
+            return temas[idx] || temas[temas.length - 1] || this.temaBaseDaZona(zona);
+        }
+        return this.temaBaseDaZona(zona);
+    }
+
     _estaAtiva(entrada) {
         return Boolean(entrada && entrada.chave && this.GERACOES_ATIVAS.includes(entrada.gen));
     }
@@ -72,7 +97,53 @@ class ZoneLoader {
             z.equipe.some(e => this._estaAtiva(e)) && !this.ZONAS_EXCLUIDAS.includes(z.nome));
     }
 
-    // Configuração de reposição do andar (canônico MobSpawnSettingsStep →
+    listarDungeonsSelecionaveis() {
+        return this.jornada().map(z => ({
+            id: z.id, nome: z.nome, nivelPMDO: Number(z.nivelPMDO) || 0,
+            maxAndar: this.maxAndarDaZona(z),
+            temaId: this.temaDoAndarDaZona(z, 1) || this.temaBaseDaZona(z),
+            totalEspecies: (z.equipe || []).filter(e => this._estaAtiva(e)).length
+        }));
+    }
+    obterZonaPorId(id) { return this.dados && id ? (this.dados.zonas || []).find(z => z.id === id) || null : null; }
+    definirDungeonSelecionada(id) {
+        if (!id) { this.dungeonSelecionada = null; return null; }
+        const zona = this.obterZonaPorId(id);
+        this.dungeonSelecionada = zona || null;
+        return this.dungeonSelecionada;
+    }
+    obterDungeonSelecionada() { return this.dungeonSelecionada || null; }
+    maxAndarDaZona(zona) {
+        if (!zona) return 1; let m = 0;
+        for (const r of (zona.reposicao || [])) m = Math.max(m, Number(r.piso) || 0);
+        for (const p of (zona.populacaoInicial || [])) m = Math.max(m, Number(p.piso) || 0);
+        for (const e of (zona.equipe || [])) m = Math.max(m, Number(e.alcanceMax) || 0);
+        return m + 1;
+    }
+    temaBaseDaZona(zona) {
+        if (!zona) return null;
+        const tabela = this.temasPorAndar && this.temasPorAndar[zona.id];
+        const temas = tabela && Array.isArray(tabela.temas) ? tabela.temas : null;
+        if (temas && temas.length) {
+            const primeiro = temas.find(Boolean);
+            if (primeiro) return primeiro;
+        }
+        const mapa = {
+            ambush_forest:'deep_dusk_forest_1', barren_tundra:'snow_path', bramble_woods:'mystifying_forest',
+            castaway_cave:'miracle_sea', champions_road:'sky_ruins', copper_quarry:'rock_maze',
+            depleted_basin:'quicksand_cave', faded_trail:'tiny_meadow', faultline_ridge:'mt_horn',
+            fertile_valley:'purity_forest_7', flyaway_cliffs:'mt_horn', forsaken_desert:'desert_region',
+            geode_crevice:'lapis_cave', lava_floe_island:'chasm_cave_1', moonlit_courtyard:'wish_cave_1',
+            overgrown_wilds:'mystifying_forest', relic_tower:'temporal_unused', secret_garden:'western_cave_1',
+            sickly_hollow:'howling_forest_2', sleeping_caldera:'steam_cave', snowbound_path:'snow_path',
+            thunderstruck_pass:'lightning_field', tiny_tunnel:'tiny_meadow', treacherous_mountain:'rock_maze',
+            trickster_woods:'pitfall_valley_1', tropical_path:'howling_forest_1', veiled_ridge:'rock_path_tds',
+            wayward_wetlands:'waterfall_pond'
+        };
+        return mapa[zona.id] || 'western_cave_1';
+    }
+
+        // Configuração de reposição do andar (canônico MobSpawnSettingsStep →
     // RespawnFromEligibleEvent): cada piso do PMDO define MaxFoes (inimigos
     // vivos máximos) e RespawnTime (de quantas em quantas rodadas a cota é
     // checada, no ProcessMapTurnEnd). piso = andar-1 (B1F = 0). Para andares
@@ -211,8 +282,12 @@ class ZoneLoader {
         return lista[idx] || lista[lista.length - 1] || null;
     }
 
-    // Zona temática do andar atual (ciclagem infinita)
+    // Zona temática do andar atual.
+    // - Modo jornada (padrão legado): ciclagem infinita entre zonas.
+    // - Modo dungeon selecionada: usa sempre a dungeon escolhida até seu maxAndar.
     zonaDoAndar(andar) {
+        const selecionada = this.obterDungeonSelecionada();
+        if (selecionada) return selecionada;
         const jornada = this.jornada();
         if (jornada.length === 0) return null;
         const indice = (Math.max(1, Number(andar) || 1) - 1) % jornada.length;

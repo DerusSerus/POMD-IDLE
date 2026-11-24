@@ -312,13 +312,21 @@ class DungeonManager {
  temaDoAndar(andar) {
  if (!this.manifestoTemas) return null;
  const temas = this.manifestoTemas.temas;
- // A antiga grade de teste "_legado" (B1F placeholder) foi substituída pelo tema canônico
- // do Secret Garden (o B1F da jornada atual) — Western Cave 1, conforme Data/Zone/secret_garden.json
+ const zonaAtiva = window.zoneLoader?.zonaDoAndar?.(andar);
+ if (zonaAtiva) {
+  const temaId = window.zoneLoader?.temaDoAndarDaZona?.(zonaAtiva, andar)
+   || window.zoneLoader?.temaBaseDaZona?.(zonaAtiva);
+  if (temaId) {
+   const temaFixo = temas.find(t => t.id === temaId);
+   if (temaFixo) return temaFixo;
+  }
+  // Zona conhecida: nunca usar rotação global por índice de andar.
+  return temas.find(t => t.id === 'western_cave_1') || temas[0] || null;
+ }
+ // Fallback legado sem zona carregada: rotação por andar.
  const indice = (((andar - 1) % temas.length) + temas.length) % temas.length;
  let tema = temas[indice];
- if (tema && tema.id === '_legado') {
- tema = temas.find(t => t.id === 'western_cave_1') || tema;
- }
+ if (tema && tema.id === '_legado') tema = temas.find(t => t.id === 'western_cave_1') || tema;
  return tema;
  }
 

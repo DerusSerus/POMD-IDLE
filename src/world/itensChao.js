@@ -431,8 +431,14 @@ constructor() {
  _tileLivreParaItem(x, y) {
  if (!window.dungeon) return false;
  if (!window.dungeon.isChao(x, y)) return false;
- // Evita escada e tiles ocupados por atores (líderes, inimigos)
+ // Evita escada e a sala inteira da escada; itens não devem bloquear a descida.
  if (typeof window.dungeon.ehEscada === "function" && window.dungeon.ehEscada(x, y)) return false;
+ const mapa = window.dungeon.mapaAtual;
+ const esc = mapa?.escada || window.escadaGrid;
+ if (esc && Array.isArray(mapa?.salas)) {
+  const salaEsc = mapa.salas.find(s => esc.x >= s.x && esc.x < s.x + s.w && esc.y >= s.y && esc.y < s.y + s.h);
+  if (salaEsc && x >= salaEsc.x && x < salaEsc.x + salaEsc.w && y >= salaEsc.y && y < salaEsc.y + salaEsc.h) return false;
+ }
  if (window.dungeon.obterAtorEm(x, y)) return false;
  if (Array.isArray(window.listaInimigos) && window.listaInimigos.some(e => e && e.gridX === x && e.gridY === y && !e.estaMorrendo)) return false;
  const lider = window.player || window.player;

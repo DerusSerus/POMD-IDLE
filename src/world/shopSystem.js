@@ -276,10 +276,14 @@
       const out = [];
       const mapa = window.dungeon?.mapaAtual;
       if (!mapa) return out;
+      const esc = mapa.escada || window.escadaGrid;
+      const salaEsc = esc && Array.isArray(mapa.salas) ? mapa.salas.find(s => esc.x >= s.x && esc.x < s.x + s.w && esc.y >= s.y && esc.y < s.y + s.h) : null;
       for (let y = 0; y < mapa.altura; y++) {
         for (let x = 0; x < mapa.largura; x++) {
           if (!window.dungeon.isChao(x, y)) continue;
           if (window.dungeon.obterAtorEm(x, y)) continue;
+          if (window.dungeon.ehEscada?.(x, y)) continue;
+          if (salaEsc && x >= salaEsc.x && x < salaEsc.x + salaEsc.w && y >= salaEsc.y && y < salaEsc.y + salaEsc.h) continue;
           out.push({ x, y });
         }
       }
@@ -311,7 +315,10 @@
       const chance = andar >= 1 ? 0.22 : 0; // permite loja também no andar 1
       if (Math.random() > chance) return false;
       if (!mapa || !Array.isArray(mapa.salas) || !mapa.salas.length) return false;
-      const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5);
+      const esc = mapa.escada || window.dungeon?.mapaAtual?.escada || window.escadaGrid || null;
+      const spawnLider = mapa.spawnLider || (window.player ? { x: window.player.gridX, y: window.player.gridY } : null);
+      const salaTemPonto = (s, p) => !!(p && s && p.x >= s.x && p.x < s.x + s.w && p.y >= s.y && p.y < s.y + s.h);
+      const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5 && !salaTemPonto(s, esc) && !salaTemPonto(s, spawnLider));
       if (!salas.length) return false;
       const sala = salas[Math.floor(Math.random() * salas.length)];
       const pad = 1;

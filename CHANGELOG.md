@@ -18,6 +18,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-23) - Selecao de dungeon e temas por andar (PMDO)
+- jogo.html: adicionada tela de selecao de dungeon apos escolher o lider, com opcao "Jornada" (ciclagem legada) e lista de dungeons de data/zone_spawns.json mostrando bioma/tema, andares, Nv PMDO e quantidade de Pokemon; fluxo load -> lider -> dungeon/Jornada -> partida; cap de andar final quando a dungeon selecionada atinge seu limite.
+- src/data/ZoneLoader.js: carrega data/zone_floor_themes.json; adiciona estado de dungeon selecionada, listarDungeonsSelecionaveis(), definirDungeonSelecionada(), obterDungeonSelecionada(), maxAndarDaZona(), 	emaBaseDaZona() e 	emaDoAndarDaZona(); zonaDoAndar() respeita dungeon selecionada.
+- src/world/dungeon.js: resolve tema por zona+andar via ZoneLoader.temaDoAndarDaZona(); com zona conhecida, nao usa rotacao global por indice de andar; sem zona conhecida, preserva fallback legado.
+- data/zone_floor_themes.json: novo mapeamento de tema por andar por zona, gerado de 	hird_party/PMDOSetup/PMDO/Data/Zone (MapTextureStep.GroundTileset) e normalizado para ssets/tiles/temas/temas.js; inclui overrides locais documentados para coerencia visual/nome.
+- src/ui/menuGround.js: descricao da escada indica dungeon selecionada/Jornada.
+- jogo.html: cache-busts atualizados para ZoneLoader.js, dungeon.js, menuGround.js.
+
+### Corrigido (2026-11-23) - Loja e itens nao aparecem na sala da escada
+- src/world/shopSystem.js: geracao da loja exclui tiles da escada e toda a sala da escada; salas candidatas da loja tambem excluem sala da escada e sala do spawn do lider; guards aleatorios de roubo evitam escada/sala da escada. Guarda deliberado na escada para resposta de roubo/fuga mantido.
+- src/world/itensChao.js: _tileLivreParaItem rejeita tile da escada e toda a sala da escada, impedindo item cair em cima/na sala da escada.
+- jogo.html: cache-busts atualizados para shopSystem.js e itensChao.js.
 ### Corrigido (2026-11-23) - Sprites de itens usando PNG específico
 - `src/data/itensPmdo.js`: 21 itens corrigidos para usar sprite PNG específica existente em `assets/itens/` (ex.: `evo_magmarizer` `Machine_Pink` -> `Magmarizer`, Deep Sea Scale/Tooth, Electirizer, King's Rock, Prism Scale, Protector, Razor Claw/Fang, Reaper Cloth, Up-Grade, Blank Plate, Mental/Power Herb, Griseous Orb, gems XCL).
 - `jogo.html`: cache-bust de `itensPmdo.js` atualizado.

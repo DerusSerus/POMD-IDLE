@@ -129,7 +129,7 @@ class MenuGround extends window.MenuBolsa {
             this._tileInfo = {
                 titulo: 'Chão',
                 item: 'Escada',
-                descricao: 'Escada que leva para o próximo andar. Se estiver no andar final, você escapará da masmorra.'
+                descricao: (() => { const z=window.zoneLoader?.obterDungeonSelecionada?.(); const max=z?window.zoneLoader?.maxAndarDaZona?.(z):0; return (z&&max>0)?`Escada para o próximo andar. Esta dungeon termina no B${max}F.`:'Escada que leva para o próximo andar. Na jornada, os andares continuam em ciclo.'; })()
             };
             this.opcoes = [
                 { rotulo: 'Proceder', acao: 'descer', destaque: true },
