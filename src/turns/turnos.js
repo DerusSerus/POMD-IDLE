@@ -437,7 +437,15 @@ class TurnManager {
   _npcTemAcaoOuResolucaoPendente(ator) {
     if (!ator) return false;
     const pendente = !!(ator && ((typeof ator.temResolucaoAcaoPendente === 'function' ? ator.temResolucaoAcaoPendente() : ((Number(ator._resolucoesAcaoPendentes) || 0) > 0)) || (ator.action && !ator.action.aplicado)));
-    return pendente || !!ator.travadoNoAtaque || ator.acaoAtual === "Attack" || Number.isFinite(ator.acaoChargePendente) || !!ator.rushPendente;
+    if (pendente || !!ator.travadoNoAtaque || ator.acaoAtual === "Attack" || !!ator.rushPendente) return true;
+    if (Number.isFinite(ator.acaoChargePendente)) {
+      // Charge j? aplicado (ex.: Flying oculto): turno 1 conclu?do; o release ocorre no pr?ximo turno.
+      const st = ator.acaoChargeStatus || ator.pendenteOcultoCharge;
+      const aplicado = !!(st && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function' && window.statusEngine.temStatus(ator, st));
+      if (aplicado) return false;
+      return true;
+    }
+    return false;
   }
 
   _concluirNpcImediato(ator, info = {}) {

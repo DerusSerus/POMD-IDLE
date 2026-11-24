@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-24) - Fly: subida com Hop, oculta??o no topo e pouso com Attack
+- `src/entities/entidades.js`: charge `flying` agora inicia subida visual com anima??o `Hop` (loop), pico em 900px e 48 ticks, ocultando o Pok?mon ao atingir o topo; ao liberar o status, desce e toca `Attack` ao pousar. `_atualizarDescentePraAtaque` passou a descer continuamente e aceitar anima??o de pouso.
+- `src/turns/turnos.js`: `_npcTemAcaoOuResolucaoPendente` n?o bloqueia mais o turno 1 do charge quando o status de charge j? est? aplicado (`temStatus`), permitindo o turno terminar ap?s o Fly ocultar o caster; o release autom?tico no turno seguinte permanece pelo fluxo de `acaoChargePendente`.
+- `src/combat/SkillLogic.js`: release do `flying` inicia descida com `iniciarDescentePraAtaque(900, 24, 'Attack')`.
+- Valida??o: `node --check` em `src/entities/entidades.js`, `src/combat/SkillLogic.js` e `src/turns/turnos.js`; smoke test l?gico de subida/oculta??o/descida; confirmado pelo usu?rio no jogo.
+
 ### Corrigido (2026-11-24) - Encoding do jogo.html
 - `jogo.html`: BOM removido e acentos/textos de UI e log restaurados para UTF-8 após conversão parcial; sem mudança de comportamento.
 

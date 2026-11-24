@@ -101,6 +101,8 @@ class Personagem {
         this.alturaVoo = 0;
         this.tempoDescente = 0;
         this.tipoAtaqueDescente = null;
+        this._subidaChargeVelocidade = 0;
+        this._subidaChargePico = 0;
         this.alvoParaDarDano = null;
         this.rushEmCurso = false;
         this.acumulaBiding = null;
@@ -578,13 +580,44 @@ class Personagem {
         return true;
     }
 
-    iniciarDescentePraAtaque(pico = 540, ticks = 12) {
-        // Sky Drop (turn 2): o Pok�mon aparece no alto e desce r�pido at� o SQM
+    iniciarDescentePraAtaque(pico = 540, ticks = 12, animPouso = 'Idle') {
+        // Sky Drop (turn 2): o Pok?mon aparece no alto e desce r?pido at? o SQM
         this.alturaVoo = pico;
         this.tempoDescente = 0;
         this.tipoAtaqueDescente = ticks > 0 ? pico / ticks : pico;
+        this._subidaChargeVelocidade = 0;
+        this._subidaChargePico = 0;
+        this._animacaoPousoVoo = animPouso || 'Idle';
         return true;
     }
+
+    iniciarSubidaCharge(pico = 900, ticks = 48) {
+        this.alturaVoo = Math.max(0, Number(this.alturaVoo) || 0);
+        this._subidaChargePico = Math.max(1, Number(pico) || 900);
+        this._subidaChargeVelocidade = this._subidaChargePico / Math.max(1, Number(ticks) || 48);
+        this.tipoAtaqueDescente = null;
+        this.tempoDescente = 0;
+        if (typeof this.definirAnimacao === 'function') this.definirAnimacao('Hop', { loop: true });
+        return true;
+    }
+
+    _atualizarSubidaCharge() {
+        if (!(this._subidaChargeVelocidade > 0)) return;
+        if (this.acaoAtual !== 'Hop' && typeof this.definirAnimacao === 'function') this.definirAnimacao('Hop', { loop: true });
+        this.alturaVoo = Math.max(0, (Number(this.alturaVoo) || 0) + this._subidaChargeVelocidade);
+        if (this.alturaVoo >= this._subidaChargePico) {
+            this.alturaVoo = this._subidaChargePico;
+            this._subidaChargeVelocidade = 0;
+            this._subidaChargePico = 0;
+            if (this.pendenteOcultoCharge && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function') {
+                if (!window.statusEngine.temStatus(this, this.pendenteOcultoCharge)) {
+                    try { window.statusEngine.aplicarStatus(this, this.pendenteOcultoCharge, { silencioso: true }); } catch (_) {}
+                }
+                this.pendenteOcultoCharge = null;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------------
     // CharAnimGroup: frames e tempos derivados do AnimData (Durations cumulativos)
     // Rank de tempo: 1 dur = 1 tick do loop (60fps). actionTime anda em ticks reais.
@@ -1013,14 +1046,16 @@ class Personagem {
     }
 
     _atualizarDescentePraAtaque() {
-        if (this.tempoDescente <= 0 && this.tipoAtaqueDescente > 0 && this.alturaVoo > 0) {
+        if (this.tipoAtaqueDescente > 0 && this.alturaVoo > 0) {
             this.tempoDescente += 1;
             this.alturaVoo = Math.max(0, this.alturaVoo - this.tipoAtaqueDescente);
             if (this.alturaVoo <= 0) {
                 this.alturaVoo = 0;
                 this.tipoAtaqueDescente = null;
                 this.animacaoConcluida = true;
-                this.definirAnimacao('Idle', { loop: true });
+                const animPouso = this._animacaoPousoVoo || 'Idle';
+                this._animacaoPousoVoo = null;
+                if (typeof this.definirAnimacao === 'function') this.definirAnimacao(animPouso, { loop: false });
             }
         }
     }    // Inicia a fila de strikes (com delay por alvo/dist??ncia entre atacante e alvo)
@@ -1502,14 +1537,24 @@ class Personagem {
         }
         // A. Aplicar a carga oculta pendente (pendenteOcultoCharge)
         if (this.pendenteOcultoCharge && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function') {
-            if (!window.statusEngine.temStatus(this, this.pendenteOcultoCharge)) {
-                try { window.statusEngine.aplicarStatus(this, this.pendenteOcultoCharge, { silencioso: true }); } catch (_) {}
+            const _ehSubidaAerea = String(this.pendenteOcultoCharge) === 'flying';
+            if (_ehSubidaAerea && !(this._subidaChargeVelocidade > 0) && this.alturaVoo < 900) {
+                this.iniciarSubidaCharge(900, 48);
+            } else if (!_ehSubidaAerea || (this._subidaChargeVelocidade <= 0 && this.alturaVoo >= 900)) {
+                if (!window.statusEngine.temStatus(this, this.pendenteOcultoCharge)) {
+                    try { window.statusEngine.aplicarStatus(this, this.pendenteOcultoCharge, { silencioso: true }); } catch (_) {}
+                }
+                this.pendenteOcultoCharge = null;
             }
-            this.pendenteOcultoCharge = null;
         }
         // 1. Movimento e descida (Sky Drop)
         this._atualizarMovimento();
+        this._atualizarSubidaCharge();
         this._atualizarDescentePraAtaque();
+        if (this.alturaVoo >= 900 && !(this._subidaChargeVelocidade > 0) && !(this.tipoAtaqueDescente > 0)) {
+            const ocultoVoo = !!(typeof window !== 'undefined' && window.statusEngine && window.statusEngine.temStatus && window.statusEngine.temStatus(this, 'flying'));
+            if (!ocultoVoo && !this.pendenteOcultoCharge) this.iniciarDescentePraAtaque(900, 24, 'Attack');
+        }
         // 2. Avanco de frames da animacao PRIMEIRO (canonico: os hitboxes so sao liberados em ActionPassed)
         this._avancarAnimacao();
         // 3. CombatAction canonico: espera ActionPassed para resolver os strikes

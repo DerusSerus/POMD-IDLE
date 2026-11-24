@@ -1198,6 +1198,9 @@ class SkillLogicEngine {
        return true;
    }
    window.statusEngine.removerStatus(atacante, chargeInfo.chargeStatus, { silencioso: false });
+   if (String(chargeInfo.chargeStatus) === 'flying' && typeof atacante.iniciarDescentePraAtaque === 'function') {
+     atacante.iniciarDescentePraAtaque(900, 24, 'Attack');
+   }
  }
 
  // BRANCH INVESTIDA (DashAction): o corpo se desloca ANTES do golpe acertar.
