@@ -98,12 +98,14 @@ class ZoneLoader {
     }
 
     listarDungeonsSelecionaveis() {
-        return this.jornada().map(z => ({
-            id: z.id, nome: z.nome, nivelPMDO: Number(z.nivelPMDO) || 0,
-            maxAndar: this.maxAndarDaZona(z),
-            temaId: this.temaDoAndarDaZona(z, 1) || this.temaBaseDaZona(z),
-            totalEspecies: (z.equipe || []).filter(e => this._estaAtiva(e)).length
-        }));
+        return this.jornada()
+            .map(z => ({
+                id: z.id, nome: z.nome, nivelPMDO: Number(z.nivelPMDO) || 0,
+                maxAndar: this.maxAndarDaZona(z),
+                temaId: this.temaDoAndarDaZona(z, 1) || this.temaBaseDaZona(z),
+                totalEspecies: (z.equipe || []).filter(e => this._estaAtiva(e)).length
+            }))
+            .filter(d => d.totalEspecies > 0 && d.maxAndar > 0);
     }
     obterZonaPorId(id) { return this.dados && id ? (this.dados.zonas || []).find(z => z.id === id) || null : null; }
     definirDungeonSelecionada(id) {
