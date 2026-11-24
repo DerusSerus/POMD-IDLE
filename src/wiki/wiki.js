@@ -27,17 +27,23 @@
     itemAppearancesById: new Map(),
     selectedPokemonKey: null,
     selectedItemId: null,
+    selectedMapId: null,
+    maps: [],
+    itemSpawnsZones: [],
   };
 
   const I18N = {
     en: {
       title: 'POMD Idle Wiki', sub: 'Project data: stats, moves, IQ group/intrinsics, and spawn locations.',
-      back: 'Back to game', pokemon: 'Pokemon', items: 'Items', searchPokemon: 'Search Pokemon', searchItem: 'Search item',
-      phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
-      loading: 'Loading...', loadData: 'Loading data...', loadErr: 'Error loading data.', countPokemon: n => n + ' Pokemon', countItems: n => n + ' items',
-      data: 'Data', where: 'Where it appears', selectPokemon: 'Select a Pokemon from the list.', selectItem: 'Select an item from the list.',
-      selectPokemonWhere: 'Select a Pokemon to see spawn locations.', selectItemWhere: 'Select an item to see spawn locations.',
-      noFilterPokemon: 'No Pokemon in current filter.', noFilterItem: 'No items in current filter.',
+      back: 'Back to game', pokemon: 'Pokemon', items: 'Items', maps: 'Maps', searchPokemon: 'Search Pokemon', searchItem: 'Search item', searchMap: 'Search map',
+      phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', phMap: 'Name, id...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
+      loading: 'Loading...', loadData: 'Loading data...', loadErr: 'Error loading data.', countPokemon: n => n + ' Pokemon', countItems: n => n + ' items', countMaps: n => n + ' maps',
+      data: 'Data', where: 'Where it appears', selectPokemon: 'Select a Pokemon from the list.', selectItem: 'Select an item from the list.', selectMap: 'Select a map from the list.',
+      selectPokemonWhere: 'Select a Pokemon to see spawn locations.', selectItemWhere: 'Select an item to see spawn locations.', selectMapWhere: 'Select a map to see items.',
+      noFilterPokemon: 'No Pokemon in current filter.', noFilterItem: 'No items in current filter.', noFilterMap: 'No maps in current filter.',
+      mapPokemon: 'Pokemon', mapItems: 'Items', noPokemonInMap: 'No Pokemon spawns found for this map.', noItemsInMap: 'No item spawns found for this map.',
+      mapPokemonNote: 'Source: <code>data/zone_spawns.json</code>. Species that can spawn in this zone.',
+      mapItemsNote: 'Source: <code>data/item_spawns.json</code>. Items that can spawn in this zone.',
       baseStats: 'Base stats', iq: 'IQ Group / Intrinsics', iqNote: 'The project does not have an explicit PMDO "IQ Group" record in this dataset. Below are intrinsics available in <code>gen1_species_intrinsics.js</code>.',
       noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
       lv: 'Lv.', move: 'Move', cat: 'Cat.', power: 'Power', acc: 'Acc', pp: 'PP', range: 'Range', desc: 'Description',
@@ -55,12 +61,15 @@
     },
     pt: {
       title: 'Wiki POMD Idle', sub: 'Dados do projeto: status, golpes, grupo de QI/intrínsecas e locais de aparição.',
-      back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item',
-      phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
-      loading: 'Carregando...', loadData: 'Carregando dados...', loadErr: 'Erro ao carregar dados.', countPokemon: n => n + ' Pokémon', countItems: n => n + ' itens',
-      data: 'Dados', where: 'Onde pode aparecer', selectPokemon: 'Selecione um Pokémon na lista.', selectItem: 'Selecione um item na lista.',
-      selectPokemonWhere: 'Selecione um Pokémon para ver locais de aparição.', selectItemWhere: 'Selecione um item para ver locais de aparição.',
-      noFilterPokemon: 'Nenhum Pokémon no filtro atual.', noFilterItem: 'Nenhum item no filtro atual.',
+      back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', maps: 'Mapas', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item', searchMap: 'Buscar mapa',
+      phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', phMap: 'Nome, id...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
+      loading: 'Carregando...', loadData: 'Carregando dados...', loadErr: 'Erro ao carregar dados.', countPokemon: n => n + ' Pokémon', countItems: n => n + ' itens', countMaps: n => n + ' mapas',
+      data: 'Dados', where: 'Onde pode aparecer', selectPokemon: 'Selecione um Pokémon na lista.', selectItem: 'Selecione um item na lista.', selectMap: 'Selecione um mapa na lista.',
+      selectPokemonWhere: 'Selecione um Pokémon para ver locais de aparição.', selectItemWhere: 'Selecione um item para ver locais de aparição.', selectMapWhere: 'Selecione um mapa para ver itens.',
+      noFilterPokemon: 'Nenhum Pokémon no filtro atual.', noFilterItem: 'Nenhum item no filtro atual.', noFilterMap: 'Nenhum mapa no filtro atual.',
+      mapPokemon: 'Pokémon', mapItems: 'Itens', noPokemonInMap: 'Nenhum spawn de Pokémon encontrado para este mapa.', noItemsInMap: 'Nenhum spawn de item encontrado para este mapa.',
+      mapPokemonNote: 'Fonte: <code>data/zone_spawns.json</code>. Espécies que podem aparecer nesta zona.',
+      mapItemsNote: 'Fonte: <code>data/item_spawns.json</code>. Itens que podem aparecer nesta zona.',
       baseStats: 'Status base', iq: 'Grupo de QI / Intrínsecas', iqNote: 'O projeto não possui um registro explícito de "Grupo de QI" do PMDO neste dataset. Abaixo estão as intrínsecas disponíveis em <code>gen1_species_intrinsics.js</code>.',
       noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
       lv: 'Nv.', move: 'Golpe', cat: 'Cat.', power: 'Poder', acc: 'Acc', pp: 'PP', range: 'Alc.', desc: 'Descrição',
@@ -197,6 +206,35 @@
     return list;
   }
 
+  function buildMaps() {
+    const itemByZone = new Map();
+    for (const z of (state.itemSpawnsZones || [])) itemByZone.set(z.id, z);
+    return (state.zones || []).map(z => {
+      const pokes = (z.equipe || []).map(e => {
+        const key = norm(e.especie || e.nome);
+        const mon = state.monstersByKey.get(key);
+        return { ...e, _key: key, _mon: mon || null };
+      });
+      pokes.sort((a, b) => (a.alcanceMin ?? 0) - (b.alcanceMin ?? 0) || String(a.nome || a.especie).localeCompare(String(b.nome || b.especie)));
+      const iz = itemByZone.get(z.id);
+      const itemMap = new Map();
+      if (iz) {
+        for (const step of (iz.itemSteps || [])) {
+          for (const [catName, cat] of Object.entries(step.cats || {})) {
+            for (const it of (cat.items || [])) {
+              const id = String(it.id || '');
+              if (!id) continue;
+              if (!itemMap.has(id)) itemMap.set(id, { id, _item: state.itemsById.get(id) || null, entries: [] });
+              itemMap.get(id).entries.push({ ...it, id, catName });
+            }
+          }
+        }
+      }
+      const items = Array.from(itemMap.values()).sort((a, b) => (a._item?.category || '').localeCompare(b._item?.category || '') || (a._item?.nome || a.id).localeCompare(b._item?.nome || b.id));
+      return { id: z.id, nome: z.nome || z.id, nivelPMDO: z.nivelPMDO, pokes, items, raw: z };
+    }).sort((a, b) => (a.nivelPMDO ?? 9999) - (b.nivelPMDO ?? 9999) || a.nome.localeCompare(b.nome));
+  }
+
   function clearSelect(sel, firstLabel) {
     sel.innerHTML = '';
     const opt = document.createElement('option');
@@ -208,6 +246,7 @@
   function populateFilters() {
     clearSelect(els.filtroTipo, t('all'));
     clearSelect(els.filtroZona, t('all'));
+    if (state.mode === 'maps') return;
     if (state.mode === 'pokemon') {
       const types = new Set();
       const zones = new Map();
@@ -359,9 +398,18 @@
     _pumpIconQueue();
   }
 
+  function getFilteredMaps() {
+    const q = norm(els.busca.value);
+    return state.maps.filter(m => {
+      if (!q) return true;
+      return norm([m.nome, m.id, m.nivelPMDO].join(' ')).includes(q);
+    });
+  }
+
   function renderList() {
     if (state.mode === 'pokemon') renderPokemonList();
-    else renderItemList();
+    else if (state.mode === 'items') renderItemList();
+    else renderMapList();
   }
 
   function renderPokemonList() {
@@ -418,6 +466,34 @@
       state.selectedItemId = null;
       els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterItem'))}</div>`;
       els.aparicoes.innerHTML = `<div class="detail-empty">${esc(t('noFilterItem'))}</div>`;
+    }
+  }
+
+  function renderMapList() {
+    const items = getFilteredMaps();
+    els.contagem.textContent = t('countMaps', items.length);
+    els.lista.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const m of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'poke-item map-row' + (m.id === state.selectedMapId ? ' active' : '');
+      btn.dataset.key = m.id;
+      const lvl = (m.nivelPMDO != null && m.nivelPMDO >= 0) ? `Nv. ${m.nivelPMDO}` : (m.nivelPMDO === -1 ? 'Debug' : '-');
+      btn.innerHTML = `
+        <span class="poke-id">${esc(lvl)}</span>
+        <span class="poke-name">${esc(m.nome)}</span>
+        <span class="poke-types"><span class="chip item-cat-chip">${m.pokes.length}P / ${m.items.length}I</span></span>
+      `;
+      btn.addEventListener('click', () => selectMap(m.id));
+      frag.appendChild(btn);
+    }
+    els.lista.appendChild(frag);
+    if (!state.selectedMapId && items.length) selectMap(items[0].id);
+    else if (state.selectedMapId && !items.some(m => m.id === state.selectedMapId)) {
+      state.selectedMapId = null;
+      els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterMap'))}</div>`;
+      els.aparicoes.innerHTML = `<div class="detail-empty">${esc(t('noFilterMap'))}</div>`;
     }
   }
 
@@ -578,6 +654,70 @@
       </div>`;
   }
 
+  function renderMapPokemon(m) {
+    if (!m.pokes.length) {
+      els.detalhe.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(m.id)}</div><h2>${esc(m.nome)}</h2></div></div><div class="muted">${esc(t('noPokemonInMap'))}</div>`;
+      return;
+    }
+    const rows = m.pokes.map(e => {
+      const mon = e._mon;
+      const name = mon ? mon.nome : (e.nome || e.especie);
+      const dex = mon ? `#${String(mon.id ?? '?').padStart(3,'0')}` : '-';
+      const types = mon ? mon.types.map(tp => `<span class="type-chip type-${esc(tp)}">${esc(titleCase(tp))}</span>`).join('') : '-';
+      return `<tr>
+        <td class="num">${esc(dex)}</td>
+        <td><div class="move-name">${esc(name)}</div><div class="move-sub">${esc(e.especie || '')}</div></td>
+        <td>${types}</td>
+        <td class="num">${esc(e.alcanceMin)}-${esc(e.alcanceMax)}</td>
+        <td class="num">${esc(e.nivelMin)}-${esc(e.nivelMax)}</td>
+        <td class="num">${esc(e.rate)}</td>
+        <td>${esc(e.tatica || '-')}</td>
+      </tr>`;
+    }).join('');
+    els.detalhe.innerHTML = `
+      <div class="detail-header"><div><div class="detail-id">${esc(m.id)} ${m.nivelPMDO != null ? `(Nv. PMDO ${esc(m.nivelPMDO)})` : ''}</div><h2>${esc(m.nome)}</h2></div></div>
+      <div class="card"><h3>${esc(t('mapPokemon'))}</h3>
+        <p class="muted small">${t('mapPokemonNote')}</p>
+        <div class="table-wrap"><table class="moves-table"><thead><tr><th>Dex</th><th>${esc(t('pokemon'))}</th><th>${esc(t('type'))}</th><th>${esc(t('floorRange'))}</th><th>${esc(t('level'))}</th><th>${esc(t('rate'))}</th><th>${esc(t('tactic'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+  }
+
+  function renderMapItems(m) {
+    if (!m.items.length) {
+      els.aparicoes.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(m.id)}</div><h2>${esc(m.nome)}</h2></div></div><div class="muted">${esc(t('noItemsInMap'))}</div>`;
+      return;
+    }
+    const rows = m.items.map(entry => {
+      const it = entry._item;
+      const name = it ? it.nome : titleCase(entry.id);
+      const icon = it?.sprite ? `<img class="item-icon" src="assets/itens/${esc(it.sprite)}.png" alt="" loading="lazy" onerror="this.style.display='none'" style="width:24px;height:24px;vertical-align:middle;margin-right:6px">` : '';
+      const cat = it?.category || titleCase(entry.id.split('_')[0] || '');
+      const ranges = entry.entries.map(e => `${e.catName}: ${e.min}-${e.max} (rate ${e.rate}, qty ${e.amount})`).join('<br>');
+      return `<tr>
+        <td><div class="move-name">${icon}${esc(name)}</div><div class="move-sub">${esc(entry.id)}</div></td>
+        <td>${esc(cat)}</td>
+        <td class="desc-cell">${ranges}</td>
+      </tr>`;
+    }).join('');
+    els.aparicoes.innerHTML = `
+      <div class="detail-header"><div><div class="detail-id">${esc(m.id)} ${m.nivelPMDO != null ? `(Nv. PMDO ${esc(m.nivelPMDO)})` : ''}</div><h2>${esc(m.nome)}</h2></div></div>
+      <div class="card"><h3>${esc(t('mapItems'))}</h3>
+        <p class="muted small">${t('mapItemsNote')}</p>
+        <div class="table-wrap"><table class="moves-table"><thead><tr><th>${esc(t('items'))}</th><th>${esc(t('catLabel'))}</th><th>${esc(t('details'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>`;
+  }
+
+  function selectMap(id) {
+    const m = state.maps.find(x => x.id === id);
+    if (!m) return;
+    state.selectedMapId = id;
+    document.querySelectorAll('.poke-item.active').forEach(el => el.classList.remove('active'));
+    const active = document.querySelector(`.poke-item[data-key="${CSS.escape(id)}"]`);
+    if (active) active.classList.add('active');
+    renderMapPokemon(m);
+    renderMapItems(m);
+  }
+
   function selectPokemon(key) {
     const m = state.monstersByKey.get(key);
     if (!m) return;
@@ -619,25 +759,32 @@
     set('titulo-wiki', t('title'));
     const sub = document.getElementById('subtitulo-wiki'); if (sub) sub.innerHTML = t('sub');
     set('link-jogo', t('back'));
-    set('tab-btn-dados', t('data'));
-    set('tab-btn-aparicoes', t('where'));
+    const inMaps = state.mode === 'maps';
+    set('tab-btn-dados', inMaps ? t('mapPokemon') : t('data'));
+    set('tab-btn-aparicoes', inMaps ? t('mapItems') : t('where'));
     set('label-filtro-zona', t('zone'));
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.textContent = btn.dataset.mode === 'pokemon' ? t('pokemon') : t('items');
+      const m = btn.dataset.mode;
+      btn.textContent = m === 'pokemon' ? t('pokemon') : m === 'items' ? t('items') : t('maps');
     });
     document.querySelectorAll('.lang-btn').forEach(btn => {
       const active = btn.dataset.lang === state.lang;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    const filtersEl = document.querySelector('.filters');
+    if (filtersEl) filtersEl.style.display = inMaps ? 'none' : '';
     if (state.mode === 'pokemon') {
       els.labelBusca.textContent = t('searchPokemon');
       els.busca.placeholder = t('phPokemon');
       els.labelFiltro1.textContent = t('type');
-    } else {
+    } else if (state.mode === 'items') {
       els.labelBusca.textContent = t('searchItem');
       els.busca.placeholder = t('phItem');
       els.labelFiltro1.textContent = t('category');
+    } else {
+      els.labelBusca.textContent = t('searchMap');
+      els.busca.placeholder = t('phMap');
     }
     // refresh category labels in loaded items
     for (const it of state.items) it.category = I18N[state.lang].itemCats[it.catKey] || titleCase(it.catKey);
@@ -645,6 +792,7 @@
     renderList();
     if (state.mode === 'pokemon' && state.selectedPokemonKey) { const m=state.monstersByKey.get(state.selectedPokemonKey); if(m){ renderPokemonDetail(m); renderPokemonAppearances(m);} }
     if ((state.mode === 'items' || state.mode === 'itens') && state.selectedItemId) { const it=state.itemsById.get(state.selectedItemId); if(it){ renderItemDetail(it); renderItemAppearances(it);} }
+    if (state.mode === 'maps' && state.selectedMapId) { const m=state.maps.find(x=>x.id===state.selectedMapId); if(m){ renderMapPokemon(m); renderMapItems(m);} }
   }
 
   function setLang(lang) {
@@ -689,12 +837,14 @@
       ]);
       state.skills = skills || {};
       state.zones = zones.zonas || [];
+      state.itemSpawnsZones = (itemSpawns && itemSpawns.zonas) ? itemSpawns.zonas : [];
       state.appearancesBySpecies = buildAppearances(zones);
       state.itemAppearancesById = buildItemAppearances(itemSpawns || zones);
       state.monsters = buildMonsters(monsters);
       state.monstersByKey = new Map(state.monsters.map(m => [m.key, m]));
       state.items = buildItems();
       state.itemsById = new Map(state.items.map(it => [it.id, it]));
+      state.maps = buildMaps();
       els.busca.addEventListener('input', renderList);
       els.filtroTipo.addEventListener('change', renderList);
       els.filtroZona.addEventListener('change', renderList);
