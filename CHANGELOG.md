@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-24) - Casa da equipe (lobby visual) antes da selecao de dungeon
+- `src/ui/lobby.js`: novo `LobbyCena` com sala no estilo PMD (piso de madeira, mesa de toco, cadeiras, baú, quadro de missões, vaso e casa ao fundo), sprites reais via `Renderer` e animações reais via `Personagem`/`AnimDataLoader`; lider e aliados vivos caminham em passos de uma casa sem atravessar móveis.
+- `jogo.html`: nova tela `#tela-lobby` entre a escolha do lider e a seleção de dungeon, com botões `ABRIR MAPAS` e `VOLTAR`; `escolherLiderInicial()` abre a casa; `mostrarSelecaoDungeon()`, `iniciarPartidaComDungeon()` e `voltarSelecaoLider()` escondem e param a cena.
+- O lobby lê aliados vivos de `window.listaAliados`. No inicio da jornada aparece somente o lider; aliados recrutados no mapa passam a aparecer na casa. Nenhum save é gravado nesta etapa.
+- `docs/PLANO-SAVE-LOAD-CHECKPOINT-2026-11-24.md`: plano do checkpoint de entrada de andar, com o lobby visual como etapa preparatória; `CONTINUAR` e o SaveSystem ficam para a próxima etapa.
+- Validação: `node --check` em `src/ui/lobby.js`, checagem sintática dos blocos inline de `jogo.html`, `git diff --check` sem problemas; smoke test headless: casa desenhada, lider sozinho no inicio, recrutamento de `Bulbasaur` no mapa e retorno ao lobby com `Pikachu` e `Bulbasaur` andando, `ABRIR MAPAS` e `VOLTAR` funcionando, 0 erros no console.
+
 ### Corrigido (2026-11-24) - Fly: subida com Hop, oculta??o no topo e pouso com Attack
 - `src/entities/entidades.js`: charge `flying` agora inicia subida visual com anima??o `Hop` (loop), pico em 900px e 48 ticks, ocultando o Pok?mon ao atingir o topo; ao liberar o status, desce e toca `Attack` ao pousar. `_atualizarDescentePraAtaque` passou a descer continuamente e aceitar anima??o de pouso.
 - `src/turns/turnos.js`: `_npcTemAcaoOuResolucaoPendente` n?o bloqueia mais o turno 1 do charge quando o status de charge j? est? aplicado (`temStatus`), permitindo o turno terminar ap?s o Fly ocultar o caster; o release autom?tico no turno seguinte permanece pelo fluxo de `acaoChargePendente`.

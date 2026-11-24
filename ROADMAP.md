@@ -148,6 +148,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 ** Dependências:** nenhuma dura; base para recrutamento (item 9).
 
 #### 6. Save / Load — M
+** Progresso (2026-11-24):** etapa preparatória entregue — casa/lobby visual em `src/ui/lobby.js`, com lider e aliados vivos andando, antes da seleção de dungeon. O checkpoint de entrada de andar está descrito em `docs/PLANO-SAVE-LOAD-CHECKPOINT-2026-11-24.md`; SaveSystem, `CONTINUAR` e botão de apagar save permanecem pendentes. Status inalterado.
 ** Objetivo:** para um jogo IDLE, persistência é ouro — guardar progresso no `localStorage`.
 ** O que fazer:** serializar líder (espécie, nível, stats, golpes, barriga, inventário futuro), andar atual, semente do mapa; botão "Continuar" na tela de seleção; auto-save a cada descida de escada.
 ** Canônico:** `RogueEssence/Data/GameProgress.cs` + `Serializer.cs` (GitHub — estrutura do que um save oficial guarda).
