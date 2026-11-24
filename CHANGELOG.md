@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-24) - Sombra dourada para aliados e NPCs não hostis
+- `src/world/renderer.js`: a sombra pixel-art e o fallback procedural passam a usar sombra dourada também para aliados (`ehAliado`/`ehEquipe`/`listaAliados`) e NPCs não hostis (`ehInimigo === false`, como lojista pacífico); inimigos hostis mantêm sombra preta.
+- `jogo.html`: cache-bust atualizado para `src/world/renderer.js`.
+
 ### Adicionado (2026-11-23) - Selecao de dungeon e temas por andar (PMDO)
 - jogo.html: adicionada tela de selecao de dungeon apos escolher o lider, com opcao "Jornada" (ciclagem legada) e lista de dungeons de data/zone_spawns.json mostrando bioma/tema, andares, Nv PMDO e quantidade de Pokemon; fluxo load -> lider -> dungeon/Jornada -> partida; cap de andar final quando a dungeon selecionada atinge seu limite.
 - src/data/ZoneLoader.js: carrega data/zone_floor_themes.json; adiciona estado de dungeon selecionada, listarDungeonsSelecionaveis(), definirDungeonSelecionada(), obterDungeonSelecionada(), maxAndarDaZona(), 	emaBaseDaZona() e 	emaDoAndarDaZona(); zonaDoAndar() respeita dungeon selecionada.

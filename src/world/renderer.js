@@ -55,7 +55,7 @@ class Renderer {
         return null;
     }
 
-    _criarMascaraSombra(pixels, largura, altura, tamanhoSombra, ehMembroEquipe = false) {
+    _criarMascaraSombra(pixels, largura, altura, tamanhoSombra, ehSombraDourada = false) {
         // Shadow.png do SpriteCollab codifica a silhueta de pixels em canais cumulativos:
         // Verde = Pequena (0)
         // Verde + Vermelho = Normal / Média (1)
@@ -104,7 +104,7 @@ class Renderer {
         if (!temSombra) return null;
 
         // 2. Renderização em Pixel Art dos pixels nativos da folha Shadow.png
-        if (ehMembroEquipe) {
+        if (ehSombraDourada) {
             // BASE DOURADA DE EQUIPE DO PMDO (TEAM RING / BASE EM PIXEL ART NATIVO):
             // - Borda externa da silhueta: Amarelo ouro brilhante (#ffd800)
             // - Miolo/interior da silhueta: Âmbar/dourado escuro (#986f00)
@@ -170,8 +170,15 @@ class Renderer {
         }
         if (!Number.isFinite(tamanhoSombra) || tamanhoSombra < 0) tamanhoSombra = 1;
 
-        const ehMembroEquipe = Boolean(entidade === window.player || entidade === window.player || entidade.ehLider || entidade.ehEquipe);
-        const chave = `${entidade.acaoAtual}:${largura}:${altura}:${coluna}:${linha}:${tamanhoSombra}:${ehMembroEquipe ? 1 : 0}`;
+        const ehSombraDourada = Boolean(
+            entidade === window.player
+            || entidade.ehLider
+            || entidade.ehAliado
+            || entidade.ehEquipe
+            || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
+            || entidade.ehInimigo === false
+        );
+        const chave = `${entidade.acaoAtual}:${largura}:${altura}:${coluna}:${linha}:${tamanhoSombra}:${ehSombraDourada ? 1 : 0}`;
         if (cache.has(chave)) return cache.get(chave);
 
         const offsetsSheet = entidade.offsetSheets?.[entidade.acaoAtual];
@@ -195,7 +202,7 @@ class Renderer {
             ? this._acharMarcador(sombras.pixels, largura, altura, "ancoraSombra")
             : null;
         const sombra = sombras
-            ? this._criarMascaraSombra(sombras.pixels, largura, altura, tamanhoSombra, ehMembroEquipe)
+            ? this._criarMascaraSombra(sombras.pixels, largura, altura, tamanhoSombra, ehSombraDourada)
             : null;
         const dados = { marcadores, ancoraSombra, sombra };
         cache.set(chave, dados);
@@ -389,10 +396,17 @@ class Renderer {
         const raioX = tam === 0 ? 4.5 : (tam >= 2 ? 11.5 : 7.5);
         const raioY = tam === 0 ? 2.2 : (tam >= 2 ? 4.5 : 3.5);
 
-        const ehMembroEquipe = (entidade === window.player || entidade === window.player || entidade.ehLider || entidade.ehEquipe);
+        const ehSombraDourada = Boolean(
+            entidade === window.player
+            || entidade.ehLider
+            || entidade.ehAliado
+            || entidade.ehEquipe
+            || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
+            || entidade.ehInimigo === false
+        );
 
         this.ctx.save();
-        if (ehMembroEquipe) {
+        if (ehSombraDourada) {
             // Preenchimento interno dourado/âmbar característico dos membros da equipe
             this.ctx.globalAlpha = opacidade * 0.85;
             this.ctx.fillStyle = "#986f00";
