@@ -179,7 +179,7 @@
     const list = Object.entries(monsterData).map(([key, m]) => {
       const nkey = norm(key);
       const intr = intrinsics[nkey] || intrinsics[norm(m.speciesFile)] || null;
-      const types = [m.element1, m.element2].filter(Boolean);
+      const types = [m.element1, m.element2].filter(t => t && String(t).toLowerCase() !== 'none');
       return {
         key: nkey, rawKey: key, id: m.id, nome: m.nome || titleCase(key), types,
         stats: { hp: m.baseHP, atk: m.baseAtk, def: m.baseDef, spAtk: m.baseMAtk, spDef: m.baseMDef, speed: m.baseSpeed },
@@ -512,6 +512,7 @@
     const s = byId || byName;
     const name = s ? ((state.lang==='pt' ? (s.nomePt || s.nome) : (s.nome || s.nomePt)) || titleCase(ls.skill)) : titleCase(ls.skill);
     const type = s?.element || '-';
+    const typeShow = type !== '-' && String(type).toLowerCase() !== 'none';
     const cat = s ? catName(s.category) : '-';
     const power = s?.basePower ?? '-';
     const acc = s?.hitRate ?? '-';
@@ -521,7 +522,7 @@
     return `<tr>
       <td class="num">${esc(ls.level)}</td>
       <td><div class="move-name">${esc(name)}</div><div class="move-sub">${esc(titleCase(ls.skill))}${id != null ? ` · #${id}` : ''}</div></td>
-      <td>${type !== '-' ? `<span class="type-chip type-${esc(type)}">${esc(titleCase(type))}</span>` : '-'}</td>
+      <td>${typeShow ? `<span class="type-chip type-${esc(type)}">${esc(titleCase(type))}</span>` : '-'}</td>
       <td>${esc(cat)}</td>
       <td class="num">${esc(power)}</td>
       <td class="num">${esc(acc)}</td>
