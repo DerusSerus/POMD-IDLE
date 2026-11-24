@@ -264,64 +264,57 @@
   }
 
   const _iconCache = new Map(); // dex -> {fw,fh,src,ok}
+  let _iconManifest = null;
+  let _iconManifestPromise = null;
+  function loadIconManifest(){
+    if (_iconManifestPromise) return _iconManifestPromise;
+    _iconManifestPromise = fetch('data/wiki_pokemon_icons.json', { cache: 'force-cache' })
+      .then(r => r.ok ? r.json() : null).then(j => { _iconManifest = j; return j; }).catch(() => { _iconManifest = null; return null; });
+    return _iconManifestPromise;
+  }
   const _iconObs = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       _iconObs.unobserve(e.target);
       drawPokemonIcon(e.target);
     }
-  }, { root: els.lista, rootMargin: '120px' }) : null;
+  }, { root: els.lista, rootMargin: '200px' }) : null;
 
   function dex4(id){ const n=Number(id); return Number.isFinite(n)&&n>0 ? String(Math.trunc(n)).padStart(4,'0') : ''; }
   async function loadIdleMeta(dex) {
+    const n = Number(dex);
+    const key = String(Number.isFinite(n) ? Math.trunc(n) : dex);
+    if (_iconCache.has(key)) return _iconCache.get(key);
+    if (!_iconManifest) await loadIconManifest();
+    if (_iconManifest && _iconManifest[key]) {
+      const e = _iconManifest[key];
+      const meta = { fw: Number(e.fw)||0, fh: Number(e.fh)||0, src: String(e.src||''), ok: !!(e.fw&&e.fh&&e.src) };
+      _iconCache.set(key, meta);
+      return meta;
+    }
+    // Fallback: XML (caso manifesto incompleto)
     const d = dex4(dex); if (!d) return null;
-    if (_iconCache.has(d)) return _iconCache.get(d);
     const base = `SpriteCollab/sprite/${d}`;
     const fallback = { fw:0, fh:0, src:`${base}/Idle-Anim.png`, ok:false };
     try {
       const xml = await fetch(`${base}/AnimData.xml`, { cache: 'force-cache' }).then(r => r.ok ? r.text() : '');
-      if (!xml) { _iconCache.set(d, fallback); return fallback; }
+      if (!xml) { _iconCache.set(key, fallback); return fallback; }
       const doc = new DOMParser().parseFromString(xml, 'application/xml');
       const anims = Array.from(doc.querySelectorAll('Anim'));
       const byName = new Map();
       for (const a of anims) {
         const name = (a.querySelector('Name')?.textContent || '').trim();
         if (!name) continue;
-        byName.set(name, {
-          name,
-          fw: Number(a.querySelector('FrameWidth')?.textContent || 0) || 0,
-          fh: Number(a.querySelector('FrameHeight')?.textContent || 0) || 0,
-          copyOf: (a.querySelector('CopyOf')?.textContent || '').trim() || ''
-        });
+        byName.set(name, { name, fw: Number(a.querySelector('FrameWidth')?.textContent || 0) || 0, fh: Number(a.querySelector('FrameHeight')?.textContent || 0) || 0, copyOf: (a.querySelector('CopyOf')?.textContent || '').trim() || '' });
       }
-      const resolve = (name, seen=new Set()) => {
-        const a = byName.get(name);
-        if (!a || seen.has(name)) return null;
-        if (a.copyOf) { seen.add(name); return resolve(a.copyOf, seen); }
-        return a;
-      };
-      const idle = byName.get('Idle') || null;
-      let srcName = 'Idle';
-      let fw = 0, fh = 0;
-      if (idle) {
-        if (idle.copyOf) {
-          const r = resolve(idle.copyOf);
-          if (r) { srcName = r.name; fw = r.fw; fh = r.fh; }
-        } else {
-          srcName = idle.name; fw = idle.fw; fh = idle.fh;
-        }
-      }
-      if ((!fw || !fh) && byName.size) {
-        const any = resolve('Walk') || resolve('Attack') || Array.from(byName.keys()).map(n=>resolve(n)).find(Boolean);
-        if (any) { srcName = any.name; fw = any.fw; fh = any.fh; }
-      }
+      const resolve = (name, seen=new Set()) => { const a=byName.get(name); if(!a||seen.has(name)) return null; if(a.copyOf){seen.add(name); return resolve(a.copyOf,seen);} return a; };
+      const idle = byName.get('Idle'); let srcName='Idle', fw=0, fh=0;
+      if (idle) { const r = idle.copyOf ? resolve(idle.copyOf) : idle; if (r) { srcName=r.name; fw=r.fw; fh=r.fh; } }
+      if ((!fw||!fh) && byName.size) { const any=resolve('Walk')||resolve('Attack')||Array.from(byName.keys()).map(n=>resolve(n)).find(Boolean); if(any){srcName=any.name;fw=any.fw;fh=any.fh;} }
       const meta = { fw, fh, src: `${base}/${srcName}-Anim.png`, ok: fw > 0 && fh > 0 };
-      _iconCache.set(d, meta);
+      _iconCache.set(key, meta);
       return meta;
-    } catch (_) {
-      _iconCache.set(d, fallback);
-      return fallback;
-    }
+    } catch (_) { _iconCache.set(key, fallback); return fallback; }
   }
   async function drawPokemonIcon(canvas) {
     if (!canvas || canvas.dataset.done) return;
