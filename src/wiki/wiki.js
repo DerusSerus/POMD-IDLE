@@ -663,7 +663,7 @@
   }
 
   const TILE_XB=9, TILE_YB=163, TILE_PITCH=25, TILE_TW=24, TILE_TH=24, TILE_SALTO_PAREDE=75, TILE_SALTO_CHAO=300;
-  const TILE_POS = {SE:[0,0],S:[1,0],SO:[2,0],L:[0,1],Centro:[1,1],O:[2,1],NE:[0,2],N:[1,2],NO:[2,2]};
+  const TILE_POS = {SE:[0,0],S:[1,0],SO:[2,0],L:[0,1],Centro:[1,1],O:[2,1],NE:[0,2],N:[1,2],NO:[2,2],QSE:[3,0],QSO:[4,0],QNE:[3,1],QNO:[4,1]};
   function themeForZone(zoneId) {
     const z = state.zoneFloorThemes[zoneId];
     const temas = z && Array.isArray(z.temas) ? z.temas.filter(Boolean) : [];
@@ -687,9 +687,9 @@
       const map = [
         ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
         ['NO','N','N','N','N','N','NE'],
-        ['NO','F','F','F','F','F','NE'],
+        ['QSE','F','F','F','F','F','QSO'],
         ['F','F','F','F','F','F','F'],
-        ['SO','F','F','F','F','F','SE'],
+        ['QNE','F','F','F','F','F','QNO'],
         ['SO','S','S','S','S','S','SE'],
       ];
       const cols = 7, rows = 6, tw = 24, th = 24;
