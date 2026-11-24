@@ -684,13 +684,14 @@
         return [sx,sy];
       };
       const map = [
+        ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
         ['SE','S','S','S','S','S','SO'],
         ['L','F','F','F','F','F','O'],
         ['L','F','F','F','F','F','O'],
         ['L','F','F','F','F','F','O'],
         ['NE','N','N','N','N','N','NO'],
       ];
-      const cols = 7, rows = 5, tw = 24, th = 24;
+      const cols = 7, rows = 6, tw = 24, th = 24;
       const offX = Math.floor((canvas.width - cols*tw)/2);
       const offY = Math.floor((canvas.height - rows*th)/2);
       for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
@@ -711,7 +712,7 @@
       <div class="card map-preview-card">
         <h3>${esc(state.lang==='pt'?'Pr?via do mapa':'Map preview')}</h3>
         <div class="map-preview-wrap">
-          <canvas id="map-preview-canvas" width="168" height="120"></canvas>
+          <canvas id="map-preview-canvas" width="168" height="144"></canvas>
           <div class="map-preview-meta"><span class="meta-label">Tema</span> <span class="meta-value">${esc(themeId)}</span></div>
         </div>
       </div>` : '';
