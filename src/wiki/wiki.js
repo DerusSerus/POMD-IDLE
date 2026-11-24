@@ -685,8 +685,6 @@
         return [sx,sy];
       };
       const map = [
-        ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
-        ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
         ['QSE','N','N','N','N','N','QSO'],
         ['NO','F','F','F','F','F','NE'],
         ['NO','F','F','F','F','F','NE'],
@@ -694,7 +692,7 @@
         ['SO','F','F','F','F','F','SE'],
         ['QNE','S','S','S','S','S','QNO'],
       ];
-      const cols = 7, rows = 8, tw = 24, th = 24;
+      const cols = 7, rows = 6, tw = 24, th = 24;
       const offX = Math.floor((canvas.width - cols*tw)/2);
       const offY = Math.floor((canvas.height - rows*th)/2);
       for (let y=0;y<rows;y++) for (let x=0;x<cols;x++) {
@@ -740,7 +738,7 @@
       <div class="card map-preview-card">
         <h3>${esc(t('previewMap'))}</h3>
         ${themeId ? `<div class="map-preview-wrap">
-          <canvas id="map-preview-canvas" width="168" height="192"></canvas>
+          <canvas id="map-preview-canvas" width="168" height="144"></canvas>
           <div class="map-preview-meta"><span class="meta-label">Tema</span> <span class="meta-value">${esc(themeId)}</span></div>
         </div>` : `<div class="muted">${esc(state.lang==='pt'?'Tema n?o mapeado para este mapa.':'Theme not mapped for this map.')}</div>`}
       </div>`;
