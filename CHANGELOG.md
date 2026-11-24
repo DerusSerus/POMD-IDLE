@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-24) - Retorno ao lobby ao concluir a dungeon
+- `jogo.html`: ao tentar descer do último andar, o código apenas exibia `DUNGEON CONCLUÍDA!` e retornava, mantendo `jogoIniciado = true` e o jogador preso no mapa. O ramo de conclusão agora chama `sairDaDungeon('concluida')`, que faz a transição explícita para o lobby reaproveitando a saída já usada por FUGIR e SAIR, sem penalidade e sem apagar ou regravar o checkpoint.
+- `sairDaDungeon`: motivo normalizado em `motivoNormalizado`; só `sair` aplica a penalidade de 50%, e `concluida` não emite o log genérico `SAIU DA DUNGEON` para não duplicar a mensagem de conclusão.
+- Canônico consultado: `SingleCharEvent.cs:4710-4719` dispara `EndSegment(Cleared)`; `GameManager.cs:956-982` apenas delega a cena via `SceneOutcome`; `Zone.cs:360-369` executa o callback Lua; `common.lua:1291-1324` (`COMMON.EndDungeonDay`) chama `GAME:EndDungeonRun` e depois `GAME:EnterZone(..., -1, ...)`, e `ScriptGameAdventure.cs:133-136`/`GameManager.cs:752-793` fazem a troca efetiva para `GroundScene`. Ou seja, a mensagem final sozinha não troca de cena: o destino precisa ser definido explicitamente.
+- Validação: smoke test no navegador com dungeon fictícia de 2 andares confirmou `jogoIniciado = false`, tela do lobby aberta, log apenas com a conclusão, ouro 77, item `potion:5` e checkpoint `motivo: escada`/andar 2 preservados; FUGIR com Orbe continuou voltando ao lobby sem penalidade (ouro 100, 1 Orbe consumido). Console com 0 erros e 0 avisos desde o recarregamento; blocos inline de `jogo.html` e `git diff --check` sem falhas.
+
 ### Alterado (2026-11-24) - Penalidade de 50% na opção SAIR do Menu
 - `src/core/penalidadeSaida.js`: novo módulo para a saída garantida. Cada pilha do inventário fica com metade da quantidade (arredondando para baixo); pilhas que chegam a zero são removidas; itens sem `qtd` e metadados são preservados. O ouro também é reduzido pela metade com arredondamento para baixo, atualizando `#txt-ouro`.
 - `jogo.html`: `sairDaDungeon('sair')` aplica a penalidade, registra a perda no log e regrava o checkpoint do mesmo andar (`motivo: 'sair'`) para que `CONTINUAR` não devolva itens ou ouro perdidos. `FUGIR` com Orbe continua sem penalidade.

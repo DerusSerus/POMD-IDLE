@@ -768,6 +768,9 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (maxAndar > 0 && proxAndar > maxAndar) {
   window.hud?.enviarMensagemLog?.('<span style="color:#ffe67a; font-weight:bold;">DUNGEON CONCLUÍDA!</span> Você chegou ao fim de ' + String(zonaAtiva?.nome || 'dungeon').toUpperCase() + '.');
   window.descendoAndar = false;
+  // Canonico: EndSegment so delega a cena; o retorno ao ground e uma troca explicita
+  // (EnterZone com segmento -1). Aqui sairDaDungeon faz essa troca para o lobby.
+  window.sairDaDungeon?.('concluida');
   return;
  }
  window.andarAtual = proxAndar;
@@ -830,9 +833,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  // O checkpoint de entrada de andar NAO e apagado: CONTINUAR retoma o andar.
  window.sairDaDungeon = function(motivo) {
  if (!window.jogoIniciado) return false;
- const destino = String(motivo || 'sair') === 'fugir' ? 'FUGIU' : 'SAIU';
+ const motivoNormalizado = String(motivo || 'sair');
+ const destino = motivoNormalizado === 'fugir' ? 'FUGIU' : 'SAIU';
  // SAIR (sem Orbe) custa metade dos itens e do ouro; FUGIR com Orbe nao perde nada.
- if (String(motivo || 'sair') === 'sair' && window.penalidadeSaida) {
+ if (motivoNormalizado === 'sair' && window.penalidadeSaida) {
   const perda = window.penalidadeSaida.aplicar();
   window.hud?.enviarMensagemLog?.('<span style="color:#ff9d5c; font-weight:bold;">PENALIDADE DE SAIDA</span> - ' + perda.antes.quantidade + ' itens -> ' + perda.depois.quantidade + ' itens, ' + perda.antes.ouro + ' ouro -> ' + perda.depois.ouro + ' ouro.');
   // Persiste a penalidade no checkpoint do mesmo andar: CONTINUAR nao devolve o que foi perdido.
@@ -861,7 +865,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  const painelAzul = document.getElementById('painel-lider-pmd');
  if (painelAzul) painelAzul.style.display = 'none';
  if (render && render.ctx) { render.ctx.fillStyle = '#0c1724'; render.ctx.fillRect(0, 0, canvas.width, canvas.height); }
- window.hud?.enviarMensagemLog?.('<span style="color:#ffd76a; font-weight:bold;">' + destino + ' DA DUNGEON</span> - checkpoint B' + window.andarAtual + 'F preservado.');
+ // A conclusao ja registrou o resultado especifico acima; evita log duplicado.
+ if (motivoNormalizado !== 'concluida') {
+  window.hud?.enviarMensagemLog?.('<span style="color:#ffd76a; font-weight:bold;">' + destino + ' DA DUNGEON</span> - checkpoint B' + window.andarAtual + 'F preservado.');
+ }
  if (window.lobbyCena) window.lobbyCena.parar();
  window.mostrarLobby?.();
  return true;
