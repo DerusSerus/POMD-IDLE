@@ -40,7 +40,7 @@ a { color: var(--accent); }
 .map-poke-icon { width: 32px; height: 32px; }
 .map-poke-name { display: flex; align-items: center; gap: 8px; }
 .map-preview-wrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-#map-preview-canvas { image-rendering: pixelated; background: #0f1822; border: 1px solid #243548; border-radius: 10px; width: 168px; height: 144px; }
+#map-preview-canvas { image-rendering: pixelated; background: #0f1822; border: 1px solid #243548; border-radius: 10px; width: 168px; height: 168px; }
 .map-preview-meta { color: var(--muted); font-size: .9rem; display: flex; gap: 8px; align-items: center; }
 .item-cat-chip { background: #2a435d; color: #dff1ff; border-color: rgba(255,255,255,.08); }
 .detail-item-head { display: flex; gap: 14px; align-items: center; }
