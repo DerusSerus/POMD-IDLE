@@ -51,6 +51,7 @@ O que o POMD IDLE **já tem** mapeado aos sistemas do RogueEssence:
 | MiniMap com fog of war | `Dungeon/Fov.cs` (conceito) | `minimap.js` | Feito |
 | HUD / log / retratos / Dev Toolkit + menus Q/I | `Menu/` | `hud.js`, `PortraitRend.js`, `dev.js`, `menuHabilidades.js`, `menuBolsa.js` | Feito |
 | Escada + andares infinitos | `Zone.cs`, `ZoneManager.cs` | `mapGenerator.js` + `entidades.js` + prompt canônico `F` | Feito |
+| Menu principal com pausa (Esc) e saída da dungeon | `Menu/MainMenu.cs`, `Data/Item/orb_escape.json` | `menuPausa.js` + `sairDaDungeon()` em `jogo.html` (FUGIR com Orbe, SAIR com confirmação), cabeçalho de dungeon/andar no Menu e no HUD | Feito (2026-11-24) |
 | Clima / map statuses | `Data/MapStatusData.cs` | `mapStatus.js` (11 climas) + HUD/clima | Feito |
 
 O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap abaixo):

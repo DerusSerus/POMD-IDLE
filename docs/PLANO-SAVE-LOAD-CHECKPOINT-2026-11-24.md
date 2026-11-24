@@ -310,3 +310,4 @@ Navegador:
 - Aliados mortos nao retornam.
 - Escolher outra dungeon comeca partida nova e sobrescreve o save.
 - Save corrompido nunca e apagado automaticamente; uma copia e preservada.
+- Saida antecipada (Menu de pausa, 2026-11-24): `FUGIR` consome 1 Orbe de Fuga e `SAIR` pede confirmacao; ambos voltam ao lobby sem apagar o checkpoint. `CONTINUAR` retoma o mesmo andar e regera o mapa. O nome da dungeon/zona e o andar aparecem no Menu e no HUD para identificar o mapa escolhido.

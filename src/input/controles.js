@@ -44,6 +44,28 @@ class GerenciadorControles {
  const teclaMovimento = Boolean(movimento);
 
  // =========================================================================
+ // MENU DE PAUSA - ESC com NADA na tela abre o Menu (canonico MenuButtonPressed).
+ // Com o Menu aberto ele vira o topo da pilha e consome todas as teclas.
+ // Qualquer outro menu/prompt aberto mantem a prioridade dele: o ESC fecha
+ // esse menu, sem abrir o Menu de pausa por cima.
+ // =========================================================================
+ if (window.menuPausaAberto && window.menuPausa) {
+ e.preventDefault();
+ if (chave === 'w' || e.code === 'KeyW' || e.code === 'ArrowUp') window.menuPausa.moverCursor(0, -1);
+ else if (chave === 's' || e.code === 'KeyS' || e.code === 'ArrowDown') window.menuPausa.moverCursor(0, 1);
+ else if (e.key === 'Enter' || e.code === 'Enter' || chave === 'f' || e.code === 'KeyF') window.menuPausa.confirmar();
+ else if (chave === 'escape' || e.code === 'Escape') window.menuPausa.voltar();
+ return;
+ }
+ if ((chave === 'escape' || e.code === 'Escape')
+  && !(window.menuPausa && typeof window.menuPausa.temOutraTela === 'function'
+    ? window.menuPausa.temOutraTela() : false)) {
+ e.preventDefault();
+ if (window.menuPausa) window.menuPausa.abrir();
+ return;
+ }
+
+ // =========================================================================
  // MENU GROUND (contextual) — prioridade MÁXIMA sobre todas as teclas:
  // W/S ou ↑/↓ navegam · ENTER/F confirma · ESC fecha · todo o resto é consumido
  // =========================================================================
@@ -796,6 +818,11 @@ class GerenciadorControles {
 
  processarLoopAutomatico() {
  if (!window.modoAutomatico || window.heroiHP <= 0) return;
+ // Menu de pausa aberto: o turno automatico espera (como no PMDO com menu aberto).
+ if (window.menuPausaAberto) {
+ setTimeout(() => this.processarLoopAutomatico(), 120);
+ return;
+ }
 
  // Com o painel de nível aberto, o modo automático aguarda (como no PMDO, com o menu aberto o turno não avança sozinho)
  if (window.levelUpAberto) {
@@ -995,7 +1022,7 @@ class GerenciadorControles {
  let atrasoCadencia = 0;
  const loop = () => {
  if (!window.modoAutomatico && window.jogoIniciado && window.player && window.heroiHP > 0) {
- if (!window.levelUpAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !window.player.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
+ if (!window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !window.player.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
  const dir = this.obterDirecaoPressionada();
  // Sleep/Freeze/Paralyze: o l?der n?o se mexe nem parado, nem segurando
  if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && !window.statusEngine.podeAgir(window.player, { silencioso: true }).pode) {

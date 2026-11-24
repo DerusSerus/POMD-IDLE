@@ -286,6 +286,19 @@ class HUDManager {
  renderizarBarraStatus(ctx) {
  ctx.save();
  ctx.fillStyle = "rgba(0, 0, 0, 0.65)"; ctx.fillRect(0, 0, ctx.canvas.width, 24);
+ // Nome da dungeon/zona ativa: o jogador precisa saber qual mapa esta aberto.
+ const zonaFixaHud = window.zoneLoader && typeof window.zoneLoader.obterDungeonSelecionada === 'function'
+  ? window.zoneLoader.obterDungeonSelecionada() : null;
+ const zonaAtivaHud = zonaFixaHud || (window.zoneLoader && typeof window.zoneLoader.zonaDoAndar === 'function'
+  ? window.zoneLoader.zonaDoAndar(Math.max(1, Number(window.andarAtual) || 1)) : null);
+ if (zonaAtivaHud && zonaAtivaHud.nome) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+  ctx.fillRect(ctx.canvas.width / 2 - 130, 24, 260, 13);
+  ctx.font = "7px 'Press Start 2P', monospace";
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#b9d8ff';
+  ctx.fillText(String(zonaAtivaHud.nome).toUpperCase().slice(0, 30), ctx.canvas.width / 2, 32);
+ }
  let moedasOuro = window.ouro; let textoTurno = "ESPERA"; let corTurno = "#ffffff";
  if (window.turnos) {
  if (window.turnos.estadoAtual === "AGUARDANDO_PLAYER") { textoTurno = "SUA VEZ"; corTurno = "#00ffcc"; }
