@@ -18,6 +18,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-24) - Encoding do jogo.html
+- `jogo.html`: BOM removido e acentos/textos de UI e log restaurados para UTF-8 após conversão parcial; sem mudança de comportamento.
+
+### Corrigido (2026-11-24) - TM: aprendizado na lista Q, compatibilidade por espécie e não-consumo em falha
+- `src/world/itensChao.js`: `_usarTM` resolve a skill do TM por nome, adiciona em `learnedSkillIds` (visível em APRENDIDAS no menu Q), inicializa PP/instância e equipa em slot livre; falhas não consomem o item.
+- `src/world/itensChao.js`: nova validação `_podeAprenderTM` usa `window.SKILLS_TM_COMPAT`, espelhando `PMDC MonsterFormData.CanLearnSkill` (LevelSkills + TeachSkills + SharedSkills + SecretSkills). Se o Pokémon não pode aprender, o uso é cancelado e o TM permanece na bolsa; se já conhece o golpe, também não consome.
+- `tools/export_tm_compatibility.js`: novo exportador canônico lendo `third_party/PMDOSetup/PMDO/Data/Monster/*.json` (1011 arquivos, 1428 formas, 102992 entradas mapeadas para IDs Released; 156 nomes não-Released descartados).
+- `data/skill_tm_compatibility.json` e `data/skill_tm_compatibility_data.js`: tabela gerada para 1010 espécies, com chave normalizada igual a `Player._chaveLearnset`.
+- `jogo.html`: carrega `skill_tm_compatibility_data.js?v=20261124_tm_learnset` e atualiza cache-bust de `itensChao.js`.
+- Validação headless: 124 TMs testados no Pikachu (34 compatíveis aprendem e consomem; 90 incompatíveis não aprendem e não consomem); golpe já conhecido não consome; `node --check` OK. Limitação documentada: sem UI de escolha/substituição de slot; com 4 slots cheios a skill entra em APRENDIDAS e o TM é consumido (no PMDO, cancelar o menu não consumiria).
+
 ### Corrigido (2026-11-24) - Sombra dourada para aliados e NPCs não hostis
 - `src/world/renderer.js`: a sombra pixel-art e o fallback procedural passam a usar sombra dourada também para aliados (`ehAliado`/`ehEquipe`/`listaAliados`) e NPCs não hostis (`ehInimigo === false`, como lojista pacífico); inimigos hostis mantêm sombra preta.
 - `jogo.html`: cache-bust atualizado para `src/world/renderer.js`.

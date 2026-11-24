@@ -1588,6 +1588,8 @@ class InimigoSelvagem extends Personagem {
             ? spawnFeatures.map(String)
             : [];
         this.fullness = this.spawnFeatures.includes('MobSpawnWeak') ? 35 : null;
+        // MobSpawnUnrecruitable (canônico PMDO): impede recrutamento por Apricorn.
+        this.unrecruitable = this.spawnFeatures.includes('MobSpawnUnrecruitable');
         // NPC com tatica que inclui FindItemPlan (item_finder) pega/equipa o item do chao ao pisar
         this.podePegarItens = (typeof tatica === 'string' && ['item_finder'].includes(String(tatica).toLowerCase()));
         // MobSpawnItem canonico (dump): o monstro nasce com um item sorteado,

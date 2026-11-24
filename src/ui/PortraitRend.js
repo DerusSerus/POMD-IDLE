@@ -195,9 +195,10 @@ class PortraitRenderer {
     _obterAliadosSlots() {
         const lista = Array.isArray(window.listaAliados) ? window.listaAliados : [];
         const vivos = [];
+        const agora = Date.now();
         for (let i = 0; i < lista.length; i++) {
             const a = lista[i];
-            if (a && !a.estaMorrendo) vivos.push(a);
+            if (a && !a.estaMorrendo && !(Number(a._ocultarHudAte) > agora)) vivos.push(a);
         }
         const slots = [null, null, null];
         for (let i = 0; i < this.maxAliados; i++) slots[i] = vivos[i] || null;

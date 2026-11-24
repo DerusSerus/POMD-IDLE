@@ -102,7 +102,7 @@ Legenda de status: **coberto** = lido/normalizado e usado no fluxo principal; **
 | Fluxo forçado (restrições/status) | `opcoes.forcado/ignorarRestricoes/ignorarStatus` | gate normal | parcial | `skillSchema`/`SkillLogic` aceitam; callers específicos ainda podem ser expandidos. |
 | Item: restauração de PP | `itensChao._restaurarPpMelhorSkill` + `definirSlotSkill` | escrita direta em `skillCharges` | coberto | Sincroniza `skillInstances`. |
 | Item: uso equipado (held/orb/ammo) | `usarItemEquipado` / handlers de evento | falha segura | parcial | Coberto para itens suportados; itens não suportados retornam seguro. |
-| Item: TM (ensinar skill) | `itensChao._usarTM` + `definirSlotSkill` | mensagem "não pode ser usado" | parcial | Implementação mínima segura: resolve skill por nome, ensina, sincroniza PP/instância, equipa slot livre. Sem UI de escolha de slot/substituição. |
+| Item: TM (ensinar skill) | `itensChao._usarTM` + `definirSlotSkill` + `SKILLS_TM_COMPAT` | mensagem "não pode ser usado" | parcial | Resolve skill por nome, valida `CanLearnSkill` por espécie (Level/Teach/Shared/Secret), ensina, sincroniza PP/instância, equipa slot livre. Falha de learnset ou golpe já conhecido **não consome** o TM (canônico `TMEvent`). Sem UI de escolha/substituição de slot: com 4 slots cheios a skill fica em APRENDIDAS e o TM é consumido. |
 | Invocação de move por evento (Metronome/Mirror/Nature/Random etc.) | `ctx.invokedMoveId/invokedFicha` | mantém skill original | parcial | SkillLogic consome; PP já cobrado da skill original (aproximação conhecida). |
 
 ## 8) Eventos / FX / pipeline (resumo de cobertura)
@@ -117,14 +117,15 @@ Legenda de status: **coberto** = lido/normalizado e usado no fluxo principal; **
 
 - **Instância/slot completo:** nem todo mutador legado usa `definirSlotSkill`; falta auditoria para garantir uma única fonte de verdade em todos os fluxos.
 - **Fluxos forçados:** opções `forcado/ignorarRestricoes/ignorarStatus` existem, mas precisam ser usadas apenas onde canônico; falta matriz de callers forçados vs. regras canônicas por caso.
-- **Itens restantes:** TM tem fluxo mínimo seguro; falta UI canônica de substituição/seleção de slot, validação de learnset por espécie e cobertura de outros itens que afetam skills (quando existirem).
+- **Itens restantes:** TM já valida learnset por espécie e não consome em falha; falta apenas a UI canônica de substituição/seleção de slot (com 4 slots cheios entra em APRENDIDAS e consome) e cobertura de outros itens que afetam skills (quando existirem).
 - **Load/save:** descartado por decisão do usuário (não faz parte desta entrega).
 
 ## 10) Arquivos-chave
 
 - `src/combat/skillSchema.js`: normalização, gates, slots runtime, explosão/alinhamento.
 - `src/combat/SkillLogic.js`: cobrança PP, gate unificado, forced/charge/invoked flows, pipeline.
-- `src/world/itensChao.js`: restauração PP, itens equipados, TM mínimo.
+- `src/world/itensChao.js`: restauração PP, itens equipados, TM com validação de learnset e não-consumo em falha.
+- `tools/export_tm_compatibility.js`, `data/skill_tm_compatibility_data.js`: tabela de compatibilidade de TM por espécie (canônica PMDO).
 - `src/entities/player.js`, `src/entities/entidades.js`: learned/equipadas/skillInstances.
 - `src/entities/aiChoices.js`, `src/input/controles.js`, `src/ui/menuHabilidades.js`, `src/ui/skillWheel.js`: consumo do gate unificado.
 - `scripts/validar-parametros-skills.js`: validação estática de cobertura.

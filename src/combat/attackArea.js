@@ -465,18 +465,17 @@ class HitboxEngine {
   const frontBlocked = (wa === 0) && this._tileEhParede(atacante.gridX + vFront.dx, atacante.gridY + vFront.dy);
   if (!frontBlocked) addLoc(baseDir);
   // AttackCoverage canonico (CharAction.cs): Front=0, FrontAndCorners=1, Wide=2, Around=3.
-  // PMDC observado: Front bloqueia por ShotBlocked quando parede a frente; Wide adiciona DownRight/DownLeft; Around adiciona os 5 restantes.
-  // FrontAndCorners nao tem branch explicito no fork inspecionado; aproximacao conservadora: front + cantos frontais (dir+1, dir+7).
-  if (wa === 1) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
-  if (wa === 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
-  if (wa >= 3) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); for (let i=2;i<=6;i++) addLoc((baseDir + i) & 7); }
-  const outA = [];
-  for (const p of locs) {
-    for (const c of candidatos) {
-      if (!c || c.estaMorrendo) continue;
-      if (c.gridX === p.x && c.gridY === p.y && !outA.includes(c)) outA.push(c);
-    }
-  }
+  // Canonico AttackAction.ReleaseHitboxes/GetPreTargets: Front bloqueia por ShotBlocked; Wide adiciona DownRight/DownLeft (cantos frontais, dir+1/dir+7); Around adiciona os 5 restantes (dir+2..dir+6).
+  // FrontAndCorners existe no enum mas nao tem branch explicito neste fork; aproximacao conservadora: mesmo footprint de Wide (dir+1,dir+7). LIMITACAO: pode divergir do canônico real.
+  if (wa === 1 || wa === 2) { addLoc((baseDir + 1) & 7); addLoc((baseDir + 7) & 7); }
+  if (wa >= 3) { for (let i = 1; i <= 7; i++) addLoc((baseDir + i) & 7); }
+   const outA = [];
+   for (const p of locs) {
+     for (const c of candidatos) {
+       if (!c || c.estaMorrendo) continue;
+       if (c.gridX === p.x && c.gridY === p.y && !outA.includes(c)) outA.push(c);
+     }
+   }
   return outA;
  }
   case HITBOX_TYPES.SELF:

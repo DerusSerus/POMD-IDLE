@@ -191,9 +191,16 @@ class DeveloperSandbox {
  this.enviarMensagemDevLog("DUMMY: inicie o jogo para invocar o dummy.");
  return;
  }
- const casa = this._casaAoLadoDoPersonagem();
+ const px = window.player.gridX;
+ const py = window.player.gridY;
+ const candidatos = [{ x: px, y: py + 1 }, { x: px - 1, y: py + 1 }, { x: px + 1, y: py + 1 }];
+ let casa = null;
+ if (window.dungeon && typeof window.dungeon.verificarChaoCaminhavel === "function") {
+   casa = candidatos.find(c => window.dungeon.verificarChaoCaminhavel(c.x, c.y)) || null;
+ }
+ if (!casa) casa = this._casaAoLadoDoPersonagem();
  if (!casa) {
- this.enviarMensagemDevLog("DUMMY: sem tile livre ao redor do líder.");
+ this.enviarMensagemDevLog("DUMMY: sem tile livre abaixo/ao redor do líder.");
  return;
  }
  let config = null;
@@ -224,6 +231,8 @@ class DeveloperSandbox {
  dummy.dummyRestoreInfinito = true;
  dummy.ppInfinito = true;
  dummy.vidaInfinita = true;
+ dummy.movementSpeed = -6;
+ try { window.statStageEngine?.aplicarEstagio?.(dummy, 'spd', -3, { silencioso: true }); } catch (_) {}
  // Inicializa HP astronomico no momento da zvaga; antes, o constructor calculava vidaMaximaBase+Extra (=20), ignorando o vidaInfinita
  dummy.hpAtual = dummy.obterVidaMaxima();
  dummy.tatica = AITactic.WAIT_ONLY;
@@ -616,6 +625,38 @@ class DeveloperSandbox {
  this.enviarMensagemDevLog(` CHEAT EXP: +${qtd} EXP CONCEDIDA AO HERÓI!`);
  }
  }
+
+  async executarCheatMapaDebug30() {
+    if (!window.dungeon || typeof window.dungeon.gerarMapaDebugSalaUnica !== 'function') {
+      this.enviarMensagemDevLog(' DEBUG MAPA: dungeon.js sem gerarMapaDebugSalaUnica.');
+      return;
+    }
+    window.mapaDebugSemCriaturas = true;
+    window.andarAtual = 1;
+    window.listaInimigos = [];
+    if (window.respawnInimigos && typeof window.respawnInimigos.resetarAndar === 'function') window.respawnInimigos.resetarAndar(1);
+    const novoMapa = window.dungeon.gerarMapaDebugSalaUnica(30);
+    const spawn = (novoMapa && novoMapa.spawnLider) ? novoMapa.spawnLider : { x: 15, y: 15 };
+    if (window.player) {
+      const p = window.player;
+      p.gridX = spawn.x; p.gridY = spawn.y; p.pixelX = spawn.x * 24; p.pixelY = spawn.y * 24;
+      p.destinoPixelX = p.pixelX; p.destinoPixelY = p.pixelY;
+      p.estaAndando = false; p.movendo = false; p.travadoNoAtaque = false; p.pendentePerguntaEscada = false;
+      if (typeof p.definirAnimacao === 'function') p.definirAnimacao(p.idleAnimName || 'Idle', { loop: true });
+    }
+    if (Array.isArray(window.listaAliados)) {
+      for (let k = 0; k < window.listaAliados.length; k++) {
+        const a = window.listaAliados[k]; if (!a || a.estaMorrendo) continue;
+        a.gridX = Math.max(1, spawn.x - 1 - k); a.gridY = spawn.y;
+        a.pixelX = a.gridX * 24; a.pixelY = a.gridY * 24; a.destinoPixelX = a.pixelX; a.destinoPixelY = a.pixelY;
+        a.estaAndando = false; a.movendo = false;
+      }
+    }
+    if (window.minimap && typeof window.minimap.resetarFog === 'function') window.minimap.resetarFog();
+    if (window.itensChaoManager && typeof window.itensChaoManager.limpar === 'function') window.itensChaoManager.limpar();
+    if (window.hud && typeof window.hud.enviarMensagemLog === 'function') window.hud.enviarMensagemLog(' <b>DEBUG:</b> mapa 30x30 com 1 sala, sem criaturas.');
+    this.enviarMensagemDevLog(' DEBUG: mapa 30x30 gerado (1 sala, sem criaturas).');
+  }
 }
 
 // Vincula a ferramenta globalmente na aba do navegador

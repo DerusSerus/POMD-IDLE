@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>PokÃ©mon Mystery Dungeon - Explorers Engine</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232b2b4b'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%234fc3f7'/%3E%3C/svg%3E"><style>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Pokémon Mystery Dungeon - Explorers Engine</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232b2b4b'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%234fc3f7'/%3E%3C/svg%3E"><style>
  /* BUG-005: Press Start 2P servida localmente (Google Fonts offline-friendly) */
  @font-face {
  font-family: 'Press Start 2P';
@@ -53,7 +53,7 @@
  box-sizing: border-box;
  }
 
- /* BLOCO CENTRAL: Canvas e Console Inferior de DiÃ¡logos */
+ /* BLOCO CENTRAL: Canvas e Console Inferior de Diálogos */
  #bloco-central-jogo {
  display: flex;
  flex-direction: column;
@@ -68,7 +68,7 @@
  box-sizing: border-box;
  }
 
- /* Trava o Canvas para renderizar a masmorra e nÃ£o sumir as sprites */
+ /* Trava o Canvas para renderizar a masmorra e não sumir as sprites */
  #gameCanvas {
  width: 640px !important;
  height: 480px !important;
@@ -153,7 +153,7 @@
  outline: none;
  }
 
- /* BOTÃƒO AUTO EXTRA AUTOMÃTICO */
+ /* BOTÃO AUTO EXTRA AUTOMÁTICO */
  #btn-auto {
  display: block;
  width: 100%;
@@ -202,7 +202,7 @@
  line-height: 1.7;
  }
 
- /* Scrollbar estilizada retr? para evitar barras cinzas de navegadores */
+ /* Scrollbar estilizada retrô para evitar barras cinzas de navegadores */
  #log::-webkit-scrollbar,
  #log::-webkit-scrollbar { width: 6px; }
  #log::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
@@ -314,10 +314,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
   #load-barra { width:320px; height:14px; border:2px solid #5ca8c8; background:#0f1a2e; margin-top:18px; box-sizing:border-box; }
   #load-barra-fill { width:0%; height:100%; background:linear-gradient(#7fd1ff,#3f9dc8); transition:width .15s; }
   #load-status { font-size:7px; color:#9fc8d8; margin-top:12px; min-height:14px; }
-</style></head><body><h1>PMD - Explorers Engine</h1><!-- WRAPPER MESTRE DE ALINHAMENTO HORIZONTAL SEGURO --><div id="viewport-principal"><!-- O card do lÃ­der azul dinÃ¢mico Ã© injetado automaticamente aqui na esquerda via hud.js --><!-- MEIO MESTRE: CONTEÃšDO CENTRALIZADO DO GAME E CONSOLE --><div id="bloco-central-jogo"><div id="game-container"><div id="tela-load"><h2>CARREGANDO</h2><p>Preparando áudio e recursos...</p><div id="load-barra"><div id="load-barra-fill"></div></div><div id="load-status">Iniciando...</div></div><div id="tela-lider" style="display:none;"><h2>QUEM SERÁ O SEU<br>LÍDER DE EQUIPE?</h2><div class="grade-botoes"><button class="btn-poke" onclick="escolherLiderInicial('Cyndaquil')"> Cyndaquil</button><button class="btn-poke" onclick="escolherLiderInicial('Pikachu')"> Pikachu</button><button class="btn-poke" onclick="escolherLiderInicial('Charmander')"> Charmander</button><button class="btn-poke" onclick="escolherLiderInicial('Bulbasaur')"> Bulbasaur</button><button class="btn-poke" onclick="escolherLiderInicial('Squirtle')"> Squirtle</button></div></div><div id="tela-selecao" style="display:none;"><h2>ESCOLHA UMA DUNGEON</h2><div id="dungeon-lista"></div><div id="dungeon-acoes"><button class="btn-poke" onclick="window.selecionarModoJornada?.()">JORNADA</button><button class="btn-poke" onclick="window.voltarSelecaoLider?.()">VOLTAR</button></div></div><canvas id="gameCanvas" width="640" height="480"></canvas></div><!-- Caixa de Texto Estilo Console de Madeira --><div id="painel"><div id="log"> AGUARDANDO ESCOLHA DO SEU PARCEIRO POKÃ‰MON...</div><div id="faixa-comandos">WASD: MOVER &nbsp; 2 TECLAS JUNTAS: VIRAR DIAGONAL &nbsp; F: ATACAR / GROUND (desce / confirma) &nbsp; ALT + WASD: USAR SKILL 1-4 &nbsp; ESPAÃ‡O: ESPERAR &nbsp; I: BOLSA &nbsp; Q: SKILLS &nbsp; T: ALIADO &nbsp; Y: TATICA</div><button id="btn-auto" onclick="alternarModoJogo()">Modo AutomÃ¡tico: DESLIGADO</button></div></div><!-- QUADRADO DO MINIMAP CANÃ”NICO (SEMPRE ATIVO + FOG OF WAR POR EXPLORA??O) --><div id="coluna-minimap"><div id="minimap-moldura"><canvas id="minimap-canvas" width="126" height="96"></canvas></div></div><!-- RECURSO DIREITO: PAINEL DEV TOOLKIT TOTALMENTE TRAVADO CONTRA INFINITO --><div id="dev-toolkit-panel"><h3>DEV TOOLKIT<br>PANEL</h3><div class="dev-section-title">Invocações</div><div id="dev-mob-search-wrap" style="position:relative;"><input id="dev-mob-search" type="text" class="btn-dev" placeholder="Buscar pokemon..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-mob-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnMobSelecionado()">SPAWN MOB</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('inimigo')">SPAWN DUMMY (INIMIGO)</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('aliado')">SPAWN DUMMY (ALIADO)</button><div class="dev-section-title">Item (selecionável)</div><div id="dev-item-search-wrap" style="position:relative;"><input id="dev-item-search" type="text" class="btn-dev" placeholder="Buscar item..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-item-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnItemSelecionado()">SPAWN ITEM</button><div class="dev-section-title">Skill (selecionável)</div><div id="dev-skill-search-wrap" style="position:relative;"><input id="dev-skill-search" type="text" class="btn-dev" placeholder="Buscar skill..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-skill-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSkillDoSeletor()"> USAR SKILL</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatReposicao()"> REPOSIÇÃO</button><div class="dev-section-title">Espaço Debug</div><button class="btn-dev" style="opacity: 0.4; cursor: not-allowed;">+100 OURO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCurarHeroi()">CURAR HP</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatGanharExp(50)">+50 EXP</button><div class="dev-section-title">Status</div><select id="dev-status-select" class="btn-dev" style="text-align:left; cursor:pointer; font-size:7px;"><option value="poison">VENENO</option><option value="poison_toxic">VENENO GRAVE</option><option value="burn">QUEIMADURA</option><option value="paralyze">PARALISIA</option><option value="sleep">SONO</option><option value="freeze">CONGELO</option><option value="confuse">CONFUSÃO</option><option value="immobilized">IMOBILIZADO</option><option value="wrap">ENROLADO</option><option value="infatuated">APAIXONADO</option></select><button class="btn-dev" onclick="window.DevSandbox.executarCheatInfligirStatusSelecionado()">APLICAR STATUS</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCuraStatus()">CURAR STATUS</button><div class="dev-section-title">Menu Debug</div><button class="btn-dev" id="btn-borda-menu" onclick="window.DevSandbox.executarCheatCiclarBorda()"> BORDA: VERDE CLÁSSICO</button></div></div></div><!-- FIM DO VIEWPORT PRINCIPAL --><script src="src/ui/statusIcons.js?v=20261118_fase3_leva2"></script><script src="src/combat/attackArea.js?v=20261123_headless_fixes"></script><script src="src/world/mapStatus.js?v=20261120_ia_taticas_fase5d"></script><script src="src/combat/statusEngine.js?v=20261123_headless_fixes"></script><script src="src/combat/statStages.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/skillEffects.js?v=20261120_leech_hp_sync"></script><script src="src/combat/regen.js?v=20261121_regen_aliado"></script><script src="src/combat/SkillData.js?v=20261114_id_incluido"></script><script src="src/combat/battleEventDispatcher.js?v=20261121_fase8_relatorio"></script>
+</style></head><body><h1>PMD - Explorers Engine</h1><!-- WRAPPER MESTRE DE ALINHAMENTO HORIZONTAL SEGURO --><div id="viewport-principal"><!-- O card do líder azul dinâmico é injetado automaticamente aqui na esquerda via hud.js --><!-- MEIO MESTRE: CONTEÚDO CENTRALIZADO DO GAME E CONSOLE --><div id="bloco-central-jogo"><div id="game-container"><div id="tela-load"><h2>CARREGANDO</h2><p>Preparando áudio e recursos...</p><div id="load-barra"><div id="load-barra-fill"></div></div><div id="load-status">Iniciando...</div></div><div id="tela-lider" style="display:none;"><h2>QUEM SERÁ O SEU<br>LÍDER DE EQUIPE?</h2><div class="grade-botoes"><button class="btn-poke" onclick="escolherLiderInicial('Cyndaquil')"> Cyndaquil</button><button class="btn-poke" onclick="escolherLiderInicial('Pikachu')"> Pikachu</button><button class="btn-poke" onclick="escolherLiderInicial('Charmander')"> Charmander</button><button class="btn-poke" onclick="escolherLiderInicial('Bulbasaur')"> Bulbasaur</button><button class="btn-poke" onclick="escolherLiderInicial('Squirtle')"> Squirtle</button></div></div><div id="tela-selecao" style="display:none;"><h2>ESCOLHA UMA DUNGEON</h2><div id="dungeon-lista"></div><div id="dungeon-acoes"><button class="btn-poke" onclick="window.selecionarModoJornada?.()">JORNADA</button><button class="btn-poke" onclick="window.voltarSelecaoLider?.()">VOLTAR</button></div></div><canvas id="gameCanvas" width="640" height="480"></canvas></div><!-- Caixa de Texto Estilo Console de Madeira --><div id="painel"><div id="log"> AGUARDANDO ESCOLHA DO SEU PARCEIRO POKÉMON...</div><div id="faixa-comandos">WASD: MOVER &nbsp; 2 TECLAS JUNTAS: VIRAR DIAGONAL &nbsp; F: ATACAR / GROUND (desce / confirma) &nbsp; ALT + WASD: USAR SKILL 1-4 &nbsp; ESPAÇO: ESPERAR &nbsp; I: BOLSA &nbsp; Q: SKILLS &nbsp; T: ALIADO &nbsp; Y: TATICA</div><button id="btn-auto" onclick="alternarModoJogo()">Modo Automático: DESLIGADO</button></div></div><!-- QUADRADO DO MINIMAP CANÔNICO (SEMPRE ATIVO + FOG OF WAR POR EXPLORAÇÃO) --><div id="coluna-minimap"><div id="minimap-moldura"><canvas id="minimap-canvas" width="126" height="96"></canvas></div></div><!-- RECURSO DIREITO: PAINEL DEV TOOLKIT TOTALMENTE TRAVADO CONTRA INFINITO --><div id="dev-toolkit-panel"><h3>DEV TOOLKIT<br>PANEL</h3><div class="dev-section-title">Invocações</div><div id="dev-mob-search-wrap" style="position:relative;"><input id="dev-mob-search" type="text" class="btn-dev" placeholder="Buscar pokemon..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-mob-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnMobSelecionado()">SPAWN MOB</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('inimigo')">SPAWN DUMMY (INIMIGO)</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('aliado')">SPAWN DUMMY (ALIADO)</button><div class="dev-section-title">Item (selecionável)</div><div id="dev-item-search-wrap" style="position:relative;"><input id="dev-item-search" type="text" class="btn-dev" placeholder="Buscar item..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-item-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnItemSelecionado()">SPAWN ITEM</button><div class="dev-section-title">Skill (selecionável)</div><div id="dev-skill-search-wrap" style="position:relative;"><input id="dev-skill-search" type="text" class="btn-dev" placeholder="Buscar skill..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-skill-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSkillDoSeletor()"> USAR SKILL</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatReposicao()"> REPOSIÇÃO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatMapaDebug30()">MAPA DEBUG 30x30</button><div class="dev-section-title">Espaço Debug</div><button class="btn-dev" style="opacity: 0.4; cursor: not-allowed;">+100 OURO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCurarHeroi()">CURAR HP</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatGanharExp(50)">+50 EXP</button><div class="dev-section-title">Status</div><select id="dev-status-select" class="btn-dev" style="text-align:left; cursor:pointer; font-size:7px;"><option value="poison">VENENO</option><option value="poison_toxic">VENENO GRAVE</option><option value="burn">QUEIMADURA</option><option value="paralyze">PARALISIA</option><option value="sleep">SONO</option><option value="freeze">CONGELO</option><option value="confuse">CONFUSÃO</option><option value="immobilized">IMOBILIZADO</option><option value="wrap">ENROLADO</option><option value="infatuated">APAIXONADO</option></select><button class="btn-dev" onclick="window.DevSandbox.executarCheatInfligirStatusSelecionado()">APLICAR STATUS</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCuraStatus()">CURAR STATUS</button><div class="dev-section-title">Menu Debug</div><button class="btn-dev" id="btn-borda-menu" onclick="window.DevSandbox.executarCheatCiclarBorda()"> BORDA: VERDE CLÁSSICO</button></div></div></div><!-- FIM DO VIEWPORT PRINCIPAL --><script src="src/ui/statusIcons.js?v=20261118_fase3_leva2"></script><script src="src/combat/attackArea.js?v=20261124_hitbox_wa_fix"></script><script src="src/world/mapStatus.js?v=20261120_ia_taticas_fase5d"></script><script src="src/combat/statusEngine.js?v=20261123_headless_fixes"></script><script src="src/combat/statStages.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/skillEffects.js?v=20261120_leech_hp_sync"></script><script src="src/combat/regen.js?v=20261121_regen_aliado"></script><script src="src/combat/SkillData.js?v=20261114_id_incluido"></script><script src="src/combat/battleEventDispatcher.js?v=20261121_fase8_relatorio"></script>
   <script src="src/combat/battleEventHandlers.js?v=20261122_fase5_completa"></script><script src="src/combat/CombatAction.js?v=20261116_combataction2"></script>
-  <script src="src/combat/SkillLogic.js?v=20261123_headless_fixes"></script><script src="data/skills_fx_data.js?v=20261111_skills_fx"></script><script src="data/skills_emitter_fx_data.js?v=20261118_usedest_streamframes"></script><script src="data/skills_hitbox_full_data.js?v=20261117_hyper_beam_beamfx"></script><script src="data/skills_battle_data_data.js?v=20261116_fase5h"></script><script src="data/skill_stats_auto_data.js?v=20261115_moveto"></script><script src="data/skills_dash_data.js?v=20261113_dash_rastro"></script><script src="data/skill_statuses_data.js?v=20261112_status_skills"></script><script src="data/skill_effects_data.js?v=20261118_reset_stages"></script><script src="src/combat/skillSchema.js?v=20261123_headless_fixes"></script><script src="data/skill_learnsets_data.js?v=20261111_learnsets"></script><script src="data/monsters_gen1_data.js?v=20261112_exp_tables"></script><script src="data/monster_stats_data.js?v=20261112_species"></script><script src="data/monster_weight_data.js?v=20261118_pesos"></script><script src="data/growth_tables_data.js?v=20261112_species"></script><script src="src/data/speciesData.js?v=20261118_pesos"></script><script src="assets/particle/particles-manifest.js?v=20261115_mirrorgrowl"></script><script src="data/skill_area_fx_data.js?v=20261117_areafx_familias"></script><script src="data/trap_fx_data.js?v=20261118_traps_vfx"></script><script src="data/beams_data.js?v=20261112_beams"></script><script src="src/effects/effectManager.js?v=20261122_fase678_close"></script><!-- LEITOR NATIVO DE CONFIGURA??ES DE ANIMA??O XML --><script src="src/data/AnimDataLoader.js?v=20261123_dex_fallback"></script><script src="src/data/ZoneLoader.js?v=20261123_dungeon_no_pokemon"></script><script src="src/world/respawn.js?v=20261117_equipitem"></script><!-- SISTEMA DE ?UDIO (deve carregar antes de qualquer m?dulo de combate) --><script src="src/audio/audioManager.js?v=20261122_loadscreen"></script><!-- COMPONENTES DE GERENCIAMENTO DA ENGINE --><script src="src/world/mapGenerator.js?v=20261111_populacao_inicial"></script><!-- MANIFESTO DOS TEMAS DE TILESET POR ANDAR (gerado por tools/gerar_temas.py;
- precisa carregar ANTES do dungeon.js, que lÃª window.TEMAS_MANIFEST) --><script src="assets/tiles/temas/temas.js?v=20261113_emoticons_limpos"></script><script src="src/world/climaEngine.js?v=20261117_sandstorm"></script><script src="src/world/itensChao.js?v=20261123_stair_room_guard"></script><script src="src/world/trapEngine.js?v=20261120_trap_gen_molde"></script><script src="src/world/dungeon.js?v=20261123_dungeon_floor_theme"></script><script src="src/world/renderer.js?v=20261124_golden_shadow"></script><script src="src/ui/hud.js?v=20261121_shop_hud"></script><script src="src/ui/minimap.js?v=20261118_traps_aliado"></script><script src="src/data/itensPmdo.js?v=20261123_item_sprites"></script><script src="src/data/precosItensPmdo.js?v=20261121_shop_prices"></script><script src="src/data/itensTeste.js?v=20261113_emoticons_limpos"></script><script src="src/world/shopSystem.js?v=20261123_shop_stairs_fix"></script><script src="src/ui/menuBolsa.js?v=20261120_dar_aliado"></script><script src="src/ui/menuGround.js?v=20261123_dungeon_select"></script><script src="src/ui/menuHabilidades.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/skillWheel.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/hudLevelUp.js?v=20261113_emoticons_limpos"></script><script src="data/gen1_intrinsics_data.js?v=20261122_gen1_intrinsics"></script><script src="data/gen1_species_intrinsics.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/abilities.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/combate.js?v=20261123_headless_fixes"></script><script src="src/turns/turnos.js?v=20261123_shopkeeper_pacifico2"></script><script src="src/entities/entidades.js?v=20261123_headless_fixes"></script><script src="src/entities/player.js?v=20261123_headless_fixes"></script><script src="src/entities/aiChoices.js?v=20261122_fase678_close"></script><script src="src/entities/pokemonai.js?v=20261121_ia_paridade_mobilidade"></script><script src="src/input/controles.js?v=20261121_fase1_usabilidade"></script><script src="src/debug/dev.js?v=20261123_remove_test_vfx"></script><!-- 5. MOTOR DE RETRATOS INDEPENDENTE E CONSOLIDADO (PORTRAITREND.JS) --><script src="src/ui/PortraitRend.js?v=20261119_portrait_4slots"></script><!-- AUDIO DEBUG: wire do botao Testar Som e diagnostico de estado --><script>
+  <script src="src/combat/SkillLogic.js?v=20261123_headless_fixes"></script><script src="data/skills_fx_data.js?v=20261111_skills_fx"></script><script src="data/skills_emitter_fx_data.js?v=20261118_usedest_streamframes"></script><script src="data/skills_hitbox_full_data.js?v=20261117_hyper_beam_beamfx"></script><script src="data/skills_battle_data_data.js?v=20261116_fase5h"></script><script src="data/skill_stats_auto_data.js?v=20261115_moveto"></script><script src="data/skills_dash_data.js?v=20261113_dash_rastro"></script><script src="data/skill_statuses_data.js?v=20261112_status_skills"></script><script src="data/skill_effects_data.js?v=20261118_reset_stages"></script><script src="src/combat/skillSchema.js?v=20261123_headless_fixes"></script><script src="data/skill_learnsets_data.js?v=20261111_learnsets"></script><script src="data/skill_tm_compatibility_data.js?v=20261124_tm_learnset"></script><script src="data/monsters_gen1_data.js?v=20261112_exp_tables"></script><script src="data/monster_stats_data.js?v=20261112_species"></script><script src="data/monster_join_rates.js?v=20261124"></script><script src="data/monster_weight_data.js?v=20261118_pesos"></script><script src="data/growth_tables_data.js?v=20261112_species"></script><script src="src/data/speciesData.js?v=20261118_pesos"></script><script src="assets/particle/particles-manifest.js?v=20261115_mirrorgrowl"></script><script src="data/skill_area_fx_data.js?v=20261117_areafx_familias"></script><script src="data/trap_fx_data.js?v=20261118_traps_vfx"></script><script src="data/beams_data.js?v=20261112_beams"></script><script src="src/effects/effectManager.js?v=20261122_fase678_close"></script><!-- LEITOR NATIVO DE CONFIGURAÇÕES DE ANIMAÇÃO XML --><script src="src/data/AnimDataLoader.js?v=20261123_dex_fallback"></script><script src="src/data/ZoneLoader.js?v=20261123_dungeon_no_pokemon"></script><script src="src/world/respawn.js?v=20261124_debug_no_respawn"></script><!-- SISTEMA DE ÁUDIO (deve carregar antes de qualquer módulo de combate) --><script src="src/audio/audioManager.js?v=20261122_loadscreen"></script><!-- COMPONENTES DE GERENCIAMENTO DA ENGINE --><script src="src/world/mapGenerator.js?v=20261111_populacao_inicial"></script><!-- MANIFESTO DOS TEMAS DE TILESET POR ANDAR (gerado por tools/gerar_temas.py;
+ precisa carregar ANTES do dungeon.js, que lê window.TEMAS_MANIFEST) --><script src="assets/tiles/temas/temas.js?v=20261113_emoticons_limpos"></script><script src="src/world/climaEngine.js?v=20261117_sandstorm"></script><script src="src/world/itensChao.js?v=20261124_tm_learnset"></script><script src="src/world/trapEngine.js?v=20261120_trap_gen_molde"></script><script src="src/world/dungeon.js?v=20261124_debug_map30"></script><script src="src/world/renderer.js?v=20261124_golden_shadow"></script><script src="src/ui/hud.js?v=20261121_shop_hud"></script><script src="src/ui/minimap.js?v=20261118_traps_aliado"></script><script src="src/data/itensPmdo.js?v=20261123_item_sprites"></script><script src="src/data/precosItensPmdo.js?v=20261121_shop_prices"></script><script src="src/data/itensTeste.js?v=20261113_emoticons_limpos"></script><script src="src/world/shopSystem.js?v=20261123_shop_stairs_fix"></script><script src="src/ui/menuBolsa.js?v=20261120_dar_aliado"></script><script src="src/ui/menuGround.js?v=20261123_dungeon_select"></script><script src="src/ui/menuHabilidades.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/skillWheel.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/hudLevelUp.js?v=20261113_emoticons_limpos"></script><script src="data/gen1_intrinsics_data.js?v=20261122_gen1_intrinsics"></script><script src="data/gen1_species_intrinsics.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/abilities.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/combate.js?v=20261123_headless_fixes"></script><script src="src/turns/turnos.js?v=20261124_throw_turn_wait"></script><script src="src/entities/entidades.js?v=20261124_apricorn_recruit"></script><script src="src/entities/player.js?v=20261123_headless_fixes"></script><script src="src/entities/aiChoices.js?v=20261122_fase678_close"></script><script src="src/entities/pokemonai.js?v=20261121_ia_paridade_mobilidade"></script><script src="src/input/controles.js?v=20261121_fase1_usabilidade"></script><script src="src/debug/dev.js?v=20261124_dummy_slow"></script><!-- 5. MOTOR DE RETRATOS INDEPENDENTE E CONSOLIDADO (PORTRAITREND.JS) --><script src="src/ui/PortraitRend.js?v=20261124_recruit_portrait_delay"></script><!-- AUDIO DEBUG: wire do botao Testar Som e diagnostico de estado --><script>
  const canvas = document.getElementById("gameCanvas");
  canvas.tabIndex = 0;
  canvas.addEventListener("pointerdown", () => canvas.focus());
@@ -333,10 +333,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window._aliadoInicialCriado = false;
 
  // =========================================================================
- // PROGRESS?O DE ANDARES (Zone/ZoneManager/DSceneZone can?nico)
+ // PROGRESSÃO DE ANDARES (Zone/ZoneManager/DSceneZone canônico)
  // andarAtual: contador global do andar (B1F, B2F, B3F...)
  // promptEscadaAtivo: pergunta de descida aberta (AskLeaderEvent)
- // descendoAndar: trava contra Enter duplo durante a gera??o do andar
+ // descendoAndar: trava contra Enter duplo durante a geração do andar
  // =========================================================================
  window.andarAtual = 1;
  window.promptEscadaAtivo = false;
@@ -413,15 +413,16 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
 
  // =========================================================================
- // POVOAMENTO DE ANDAR (can?nico Zone.GetMap/Spawner + TeamSpawnZoneStep):
- // cada andar nasce com TEMA pr?prio, seguindo o data/zone do PMDO.
- // A jornada do Test Dungeon avan?a uma zona por andar (ordenadas pelo
- // n?vel recomendado do PMDO, ciclando sem fim). O pool de esp?cies ?
- // filtrado pela GERA??O ATIVA (hoje s? Gen 1, que tem sprite); as
+ // POVOAMENTO DE ANDAR (canônico Zone.GetMap/Spawner + TeamSpawnZoneStep):
+ // cada andar nasce com TEMA próprio, seguindo o data/zone do PMDO.
+ // A jornada do Test Dungeon avança uma zona por andar (ordenadas pelo
+ // nível recomendado do PMDO, ciclando sem fim). O pool de espécies é
+ // filtrado pela GERAÇÃO ATIVA (hoje só Gen 1, que tem sprite); as
  // demais ficam preservadas no data/zone_spawns.json para uso futuro.
  // =========================================================================
  async function povoarAndar(spawns) {
  window.listaInimigos = [];
+ if (window.mapaDebugSemCriaturas) { window.DevSandbox?.enviarMensagemDevLog?.(' DEBUG: povoamento ignorado (mapa sem criaturas).'); return; }
  if (!window.DevSandbox) return;
  // Garante o data/zone carregado antes de sortear os monstros
  const dadosZona = window.zoneLoader ? await window.zoneLoader.carregar() : null;
@@ -429,22 +430,22 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (zona && window.hud) {
  const pos = window.zoneLoader.posicaoDaZona(zona);
  const posTexto = pos ? ` <span style="color:#8fd3ff">(tema ${pos.atual}/${pos.total})</span>` : "";
- window.hud.enviarMensagemLog(`? <span style="color:#ffd76a; font-weight:bold;">TEMA DO ANDAR B${window.andarAtual}F: ${String(zona.nome).toUpperCase()}</span>${posTexto}`);
- // M?sica por tema do andar (PMDO: MapDataStep.Music ? muda por andar dentro da zona)
+ window.hud.enviarMensagemLog(` - <span style="color:#ffd76a; font-weight:bold;">TEMA DO ANDAR B${window.andarAtual}F: ${String(zona.nome).toUpperCase()}</span>${posTexto}`);
+ // Música por tema do andar (PMDO: MapDataStep.Music - muda por andar dentro da zona)
  if (window.audio && typeof window.audio.tocarBGMPorArquivo === 'function'
  && window.zoneLoader && typeof window.zoneLoader.musicaDoAndar === 'function') {
  const musicaTema = await window.zoneLoader.musicaDoAndar(window.andarAtual);
  if (musicaTema) window.audio.tocarBGMPorArquivo(musicaTema);
  }
  const confRP = window.zoneLoader.reposicaoDoAndar(zona, window.andarAtual);
- window.DevSandbox?.enviarMensagemDevLog?.(` REPOSI??O B${window.andarAtual}F (${zona.id}): cota m?x ${confRP.maxFoes} mobs vivos, 1 a cada ${confRP.respawnTime} rodadas`);
+ window.DevSandbox?.enviarMensagemDevLog?.(` REPOSIÇÃO B${window.andarAtual}F (${zona.id}): cota máx ${confRP.maxFoes} mobs vivos, 1 a cada ${confRP.respawnTime} rodadas`);
  } else if (!dadosZona && window.hud) {
- window.hud.enviarMensagemLog(`? <span style="color:#ff9d5c">data/zone_spawns.json indispon?vel ? usando pool b?sico (Bulbasaur/Squirtle).</span>`);
+ window.hud.enviarMensagemLog(` - <span style="color:#ff9d5c">data/zone_spawns.json indisponível - usando pool básico (Bulbasaur/Squirtle).</span>`);
  }
  const sortearEscolha = () => {
  const escolha = zona ? window.zoneLoader.sortearEspecieDoAndar(zona, window.andarAtual) : null;
  if (!escolha) return null;
- // Conven??o do jogo: chave do SpriteCollab com inicial mai?scula
+ // Convenção do jogo: chave do SpriteCollab com inicial maiúscula
  const chave = String(escolha.chave || '').charAt(0).toUpperCase() + String(escolha.chave || '').slice(1);
  // Nivel do spawn por piso (PMDO: Level Min/Max do MobSpawn no zone_spawns)
  const nivelMin = Math.max(1, Number(escolha.nivelMin) || 1);
@@ -453,14 +454,14 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  return { chave, tatica: escolha.tatica || null, nivel, specifiedSkills: (escolha && Array.isArray(escolha.specifiedSkills) && escolha.specifiedSkills.length) ? escolha.specifiedSkills.map(Number) : null, intrinsic: (escolha && typeof escolha.intrinsic === 'string' && escolha.intrinsic.trim()) ? escolha.intrinsic.trim().toLowerCase() : null, spawnFeatures: (escolha && Array.isArray(escolha.spawnFeatures) && escolha.spawnFeatures.length) ? escolha.spawnFeatures.map(String) : null, itemSpawn: (escolha && Array.isArray(escolha.itemSpawn) && escolha.itemSpawn.length) ? escolha.itemSpawn.map(it => ({ id: String(it && it.id), rate: Number(it && it.rate) || 0 })) : null };
  };
  // =========================================================================
- // POPULA??O INICIAL CAN?NICA (PlaceRandomMobsStep, piso a piso):
- // a quantidade de mobs ? rolada pela tabela do andar no PMDO ?
+ // POPULAÇÃO INICIAL CANÔNICA (PlaceRandomMobsStep, piso a piso):
+ // a quantidade de mobs é rolada pela tabela do andar no PMDO -
  // pool (TeamContextSpawner, sorteio uniforme) e, quando existir,
- // steps roteirizados s?o IGNORADOS com aviso (eventos de histÃ³ria,
+ // steps roteirizados são IGNORADOS com aviso (eventos de história,
  // ex.: Snorlax no Sleeping Caldera). Zonas/pisos sem step = zero
- // mobs (ex.: Forsaken Desert, cuja populaÃ§Ã£o chega pela reposiÃ§Ã£o).
- // S? cai no fallback legado (2 mobs perto do her?i) se o
- // data/zone_spawns.json estiver indispon?vel.
+ // mobs (ex.: Forsaken Desert, cuja população chega pela reposição).
+ // Só cai no fallback legado (2 mobs perto do herói) se o
+ // data/zone_spawns.json estiver indisponível.
  // =========================================================================
  let posicoes = null;
  if (window.zoneLoader && zona) {
@@ -468,11 +469,11 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  const seq = [];
  for (const step of steps) {
  if (Array.isArray(step.filtros) && step.filtros.includes("RoomFilterHall")) {
- window.DevSandbox?.enviarMensagemDevLog?.(` INICIAL B${window.andarAtual}F: step com filtro de corredores (halls) ignorado ? Test Dungeon n?o tem halls`);
+ window.DevSandbox?.enviarMensagemDevLog?.(` INICIAL B${window.andarAtual}F: step com filtro de corredores (halls) ignorado - Test Dungeon não tem halls`);
  continue;
  }
  if (step.equipe !== "pool") {
- window.DevSandbox?.enviarMensagemDevLog?.(` INICIAL B${window.andarAtual}F: spawn roteirizado do PMDO ignorado (${step.amountType || "?"} ${step.min}-${step.max}) ? reservado para eventos de histÃ³ria`);
+ window.DevSandbox?.enviarMensagemDevLog?.(` INICIAL B${window.andarAtual}F: spawn roteirizado do PMDO ignorado (${step.amountType || "?"} ${step.min}-${step.max}) - reservado para eventos de história`);
  continue;
  }
  const qtd = window.zoneLoader.rolarQuantidadePopulacao(step);
@@ -480,13 +481,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  posicoes = window.zoneLoader.selecionarPosicoesPopulacao(spawns, seq);
  const resumo = seq.length
- ? seq.map(s => `${s.qtd}? (pool ${s.step.min}-${s.step.max}, clump ${s.step.clumpFactor})`).join(" + ")
- : "piso sem spawn aleat?rio no PMDO";
- const textoInicial = ` INICIAL B${window.andarAtual}F (${zona.id}): ${posicoes.length} mobs ? ${resumo}`;
+ ? seq.map(s => `${s.qtd}x (pool ${s.step.min}-${s.step.max}, clump ${s.step.clumpFactor})`).join(" + ")
+ : "piso sem spawn aleatório no PMDO";
+ const textoInicial = ` INICIAL B${window.andarAtual}F (${zona.id}): ${posicoes.length} mobs - ${resumo}`;
  window.DevSandbox?.enviarMensagemDevLog?.(textoInicial);
  }
  if (!posicoes) {
- // Fallback legado: data/zone indispon?vel ? mant?m comportamento antigo
+ // Fallback legado: data/zone indisponível - mantém comportamento antigo
  const sp1 = (spawns && spawns.length > 0) ? spawns[0] : null;
  const sp2 = sp1 ? (spawns[1] || { x: sp1.x + 2, y: sp1.y }) : null;
  const spawnHeroi = (window.dungeon && window.dungeon.mapaAtual && window.dungeon.mapaAtual.spawnLider) || { x: 10, y: 10 };
@@ -498,23 +499,17 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  const sorteio = sortearEscolha() || { chave: (Math.random() < 0.5 ? "Bulbasaur" : "Squirtle"), tatica: null, nivel: null, specifiedSkills: null, intrinsic: null, spawnFeatures: null, itemSpawn: null };
  await window.DevSandbox.adicionar(sorteio.chave, posicao.x, posicao.y, sorteio.tatica, sorteio.nivel, sorteio.specifiedSkills, sorteio.intrinsic, sorteio.spawnFeatures, sorteio.itemSpawn);
  }
- // Aliado seguidor (DefaultAI stick_together): um parceiro entra na equipe
- // no B1F da jornada. Se cair em combate, nao e recrutado de novo.
- if (window.player && !window._aliadoInicialCriado) {
- window._aliadoInicialCriado = true;
- const parceiro = (typeof sortearEscolha === "function" ? sortearEscolha() : null) || { chave: "Bulbasaur" };
- await window.DevSandbox.adicionarAliado(parceiro.chave, window.player.gridX + 1, window.player.gridY, null, window.player.nivel);
- }
+ // Parceiro inicial desativado: jogador começa sozinho ao escolher dungeon/mapa.
  }
  window.povoarAndar = povoarAndar;
 
  // =========================================================================
- // DESCIDA DE ANDAR (fluxo can?nico DSceneZone.EnterFloor):
- // - Zone.GetMap: regenera o mapa do pr?ximo andar sob demanda
+ // DESCIDA DE ANDAR (fluxo canônico DSceneZone.EnterFloor):
+ // - Zone.GetMap: regenera o mapa do próximo andar sob demanda
  // - EnterFloor => ResetTurns(): a rodada volta para a fase do jogador
  // - BeginFloor/MSG_ENTER_MAP: registra a chegada ao novo andar no log
- // - O LÃ­der PERMANECE a mesma instÃ¢ncia (nÃ­vel/EXP/stats preservados):
- // s? ? teleportado ao spawn do novo andar
+ // - O Líder PERMANECE a mesma instância (nível/EXP/stats preservados):
+ // só é teleportado ao spawn do novo andar
  // =========================================================================
  async function descerAndar() {
  if (!window.jogoIniciado || !window.player || window.descendoAndar) return;
@@ -530,11 +525,11 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  window.andarAtual = proxAndar;
 
- // 1. Regenera a masmorra in?dita do novo andar (escada na sala mais distante)
+ // 1. Regenera a masmorra inédita do novo andar (escada na sala mais distante)
  const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
  const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
 
- // 2. Teleporta o MESMO L?der ao novo spawn (mant?m n?vel/EXP/stats)
+ // 2. Teleporta o MESMO Líder ao novo spawn (mantém nível/EXP/stats)
  const lider = window.player;
  lider.gridX = spawnHeroi.x;
  lider.gridY = spawnHeroi.y;
@@ -624,26 +619,26 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
 
  // 4. Repovoa os monstros com stats escalonados pelo novo andar
  await povoarAndar(novoMapa.spawnsInimigos);
- // 4.5 Itens no ch?o do novo andar (item 4 do ROADMAP)
+ // 4.5 Itens no chão do novo andar (item 4 do ROADMAP)
  window.itensChaoManager?.spawnDoAndar?.(window.andarAtual);
   window.trapEngine?.gerar?.(window.dungeon, window.andarAtual);
   try { window.shopSystem?.gerarLojaNoAndar?.(window.andarAtual, window.dungeon?.mapaAtual); } catch (e) { console.warn('[SHOP] falha ao gerar loja', e); }
 
-  // 5. Reset do fog of war: a MESMA inst?ncia de Player continua, ent?o
- // o detector de nova partida do minimap n?o dispara sozinho ?
- // o reset manual reinicia a n?voa e recalibra as dimens?es
+  // 5. Reset do fog of war: a MESMA instância de Player continua, então
+ // o detector de nova partida do minimap não dispara sozinho -
+ // o reset manual reinicia a névoa e recalibra as dimensões
  if (window.minimap && typeof window.minimap.reiniciar === "function") {
  window.minimap.reiniciar();
  }
 
- // 6. ResetTurns can?nico: a rodada reabre na fase do jogador
+ // 6. ResetTurns canônico: a rodada reabre na fase do jogador
  if (window.turnos) {
  window.turnos.numeroRodada = 1;
  window.turnos.mudarEstado("AGUARDANDO_PLAYER", `Andar B${window.andarAtual}F gerado`);
  }
 
- // 7. BeginFloor can?nico: registro da chegada ao novo andar
- window.hud?.enviarMensagemLog(`? <span style="color:#3fd8e8; font-weight:bold;">ANDAR B${window.andarAtual}F</span> ? ${lider.nome.toUpperCase()} desceu pela escada!`);
+ // 7. BeginFloor canônico: registro da chegada ao novo andar
+ window.hud?.enviarMensagemLog(` - <span style="color:#3fd8e8; font-weight:bold;">ANDAR B${window.andarAtual}F</span> - ${lider.nome.toUpperCase()} desceu pela escada!`);
 
  window.descendoAndar = false;
  }
@@ -654,12 +649,12 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.modoAutomatico = !window.modoAutomatico;
  let btn = document.getElementById("btn-auto");
  if (window.modoAutomatico) {
- btn.innerText = "Modo Autom?tico: LIGADO";
+ btn.innerText = "Modo Automático: LIGADO";
  btn.classList.add("ativo");
  engineControles.processarLoopAutomatico();
  }
  else {
- btn.innerText = "Modo AutomÃ¡tico: DESLIGADO";
+ btn.innerText = "Modo Automático: DESLIGADO";
  btn.classList.remove("ativo");
  }
  }
@@ -667,11 +662,11 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  function desenhoCompletoLoop() {
  if (!window.jogoIniciado) return;
 
- // Limpa o Canvas com o tom escuro atmosf?rico da caverna
+ // Limpa o Canvas com o tom escuro atmosférico da caverna
  render.ctx.fillStyle = "#0c1724";
  render.ctx.fillRect(0, 0, canvas.width, canvas.height);
 
- // 1. Atualiza a f?sica e a anima??o de todas as entidades do mundo
+ // 1. Atualiza a física e a animação de todas as entidades do mundo
  if (window.listaInimigos) {
  window.listaInimigos.forEach(enemy => enemy.atualizarEAnimar());
  }
@@ -685,7 +680,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.effectManager.atualizar();
  }
 
- // 2. Ordena??o de profundidade no eixo vertical (Y-Sorting Can?nico de PMD)
+ // 2. Ordenação de profundidade no eixo vertical (Y-Sorting Canônico de PMD)
  const atoresMundo = [
  ...(window.listaInimigos || []),
  ...(window.listaAliados || []),
@@ -693,13 +688,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  ].sort((a, b) => a.pixelY - b.pixelY);
 
  // =========================================================================
- // C?MERA VIRTUAL PMDO: 13 SQMs HORIZONTAL x 10 SQMs VERTICAL (ESCALA 2x EXATA)
+ // CÂMERA VIRTUAL PMDO: 13 SQMs HORIZONTAL x 10 SQMs VERTICAL (ESCALA 2x EXATA)
  // =========================================================================
- // Resolu??o de exibi??o: 640x480 pixels
+ // Resolução de exibição: 640x480 pixels
  // Cada bloco de 24 pixels mede exatamente 48 pixels na tela (zoom = 2.0x)
- // 640 / 48 = 13.33 SQMs (13 puros + 4px de compensa??o sim?trica nas bordas)
+ // 640 / 48 = 13.33 SQMs (13 puros + 4px de compensação simétrica nas bordas)
  // 480 / 48 = 10.00 SQMs
- // O l?der fica rigorosamente cravado no pixel central (320, 240) do Canvas
+ // O líder fica rigorosamente cravado no pixel central (320, 240) do Canvas
  const zoom = 2;
  const heroiCentroX = window.player ? Math.round(window.player.pixelX + 12) : 240;
  const heroiCentroY = window.player ? Math.round(window.player.pixelY + 12) : 240;
@@ -720,10 +715,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  render.ctx.translate(-heroiCentroX + shakeX, -heroiCentroY + shakeY);
 
- // --- CAMADA MUNDO 1: Cen?rio da masmorra ---
+ // --- CAMADA MUNDO 1: Cenário da masmorra ---
  if (window.dungeon) window.dungeon.desenharCenario(render.ctx);
 
- // Itens no ch?o do andar (desenhados sobre o piso, sob os personagens)
+ // Itens no chão do andar (desenhados sobre o piso, sob os personagens)
  if (window.itensChaoManager && typeof window.itensChaoManager.desenhar === "function") {
  window.itensChaoManager.desenhar(render.ctx);
  }
@@ -732,9 +727,9 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.trapEngine.desenhar(render.ctx);
  }
 
- // 4.5 Auras de ch?o/itens ficam no ch?o (abaixo dos atores)
+ // 4.5 Auras de chão/itens ficam no chão (abaixo dos atores)
 
- // --- CAMADA MUNDO 2: Mira t?tica direcional amarela ---
+ // --- CAMADA MUNDO 2: Mira tática direcional amarela ---
  if (window.hud && typeof window.hud.desenharMiraNoChao === "function") {
  window.hud.desenharMiraNoChao(render.ctx);
  }
@@ -742,38 +737,38 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  // --- CAMADA MUNDO 3: Sombras projetadas no solo ---
  atoresMundo.forEach(ator => render.desenharSombra(ator));
 
- // --- CAMADA MUNDO 3.5: Vultos do rush (AfterImage canÃ´nico do DashAction) ---
+ // --- CAMADA MUNDO 3.5: Vultos do rush (AfterImage canônico do DashAction) ---
  if (typeof render.desenharAfterImages === "function") render.desenharAfterImages();
   // --- CAMADA MUNDO 3.7: VFX DrawLayer Bottom/Back (canonico PMDO), atras dos atores ---
   if (window.effectManager && typeof window.effectManager.desenharAtras === "function") {
   window.effectManager.desenharAtras(render.ctx);
   }
 
- // --- CAMADA MUNDO 4: Personagens com oclus?o vertical natural ---
+ // --- CAMADA MUNDO 4: Personagens com oclusão vertical natural ---
  atoresMundo.forEach(ator => render.desenharPersonagem(ator));
 
- // --- CAMADA MUNDO 4.5: ?cones de status acima da cabe?a (Burnt sobre a cabe?a, Can?nico PMDO) ---
+ // --- CAMADA MUNDO 4.5: ícones de status acima da cabeça (Burnt sobre a cabeça, Canônico PMDO) ---
  if (window.statusIcons && typeof window.statusIcons.desenharTodos === "function") {
  window.statusIcons.desenharTodos(render.ctx, atoresMundo);
  }
 
- // --- CAMADA MUNDO 4.6: Efeitos (VFX) ? por cima dos personagens (ActionFX/HitFX do PMDO;
- // as part?culas s?o desenhadas sobre o SQM/ator, n?o atr?s dele) ---
+ // --- CAMADA MUNDO 4.6: Efeitos (VFX) - por cima dos personagens (ActionFX/HitFX do PMDO;
+ // as partículas são desenhadas sobre o SQM/ator, não atrás dele) ---
  if (window.effectManager && typeof window.effectManager.desenharFrente === "function") {
  window.effectManager.desenharFrente(render.ctx);
  }
 
- // --- CAMADA MUNDO 4.5: Barras de vida dos inimigos na vis?o da mira (PMDO) ---
+ // --- CAMADA MUNDO 4.5: Barras de vida dos inimigos na visão da mira (PMDO) ---
  if (window.hud && typeof window.hud.desenharBarrasVidaInimigos === "function") {
  window.hud.desenharBarrasVidaInimigos(render.ctx);
  }
 
- // --- CAMADA MUNDO 5: N?meros de dano flutuantes sobre os alvos ---
+ // --- CAMADA MUNDO 5: Números de dano flutuantes sobre os alvos ---
  if (window.danosFlutuantes) {
  for (let i = window.danosFlutuantes.length - 1; i >= 0; i--) {
  let p = window.danosFlutuantes[i];
 
- p.y -= 0.35; // Sobe o n?mero suavemente no ar do mundo
+ p.y -= 0.35; // Sobe o número suavemente no ar do mundo
  p.vidaMaximaTicks--;
 
  render.ctx.save();
@@ -793,7 +788,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  let txtY = p.y;
  let d = 1.0;
 
- // Contorno s?lido pixel-perfect
+ // Contorno sólido pixel-perfect
  render.ctx.fillStyle = "#000000";
  render.ctx.fillText(p.texto, txtX - d, txtY);
  render.ctx.fillText(p.texto, txtX + d, txtY);
@@ -813,15 +808,15 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
 
  render.ctx.restore();
  // =========================================================================
- // FIM DO BLOCO DA C?MERA M?VEL
+ // FIM DO BLOCO DA CÂMERA MÓVEL
  // =========================================================================
 
- // --- CAMADA TELA / HUD EST?TICA ---
- // 0. Tint de clima (PMDO MapStatus ? sunny/rain/sandstorm/hail) por cima do mundo
+ // --- CAMADA TELA / HUD ESTÁTICA ---
+ // 0. Tint de clima (PMDO MapStatus - sunny/rain/sandstorm/hail) por cima do mundo
  if (window.mapStatus && typeof window.mapStatus.desenhar === 'function') {
  window.mapStatus.desenhar(render.ctx);
  }
- // 1. Atualiza??o da miniatura do l?der
+ // 1. Atualização da miniatura do líder
  if (window.player && window.portraitRend && typeof window.portraitRend.atualizarMiniaturaLider === "function") {
  window.portraitRend.atualizarMiniaturaLider();
  }
@@ -829,13 +824,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  // 2. Barra superior preta de status do Canvas
  if (window.hud) window.hud.renderizarBarraStatus(render.ctx);
 
- // 3. Menus abertos por cima de tudo (pilha enxuta PMDO ? igual ao MenuManager.DrawMenus)
+ // 3. Menus abertos por cima de tudo (pilha enxuta PMDO - igual ao MenuManager.DrawMenus)
  if (window.menuBolsa) window.menuBolsa.desenhar(render.ctx);
  if (window.menuHabilidades) window.menuHabilidades.desenhar(render.ctx);
  if (window.menuGround) window.menuGround.desenhar(render.ctx);
  if (window.skillWheel) window.skillWheel.desenhar(render.ctx);
 
- // 4. HUD de Level Up ? por cima de qualquer menu (topo da pilha)
+ // 4. HUD de Level Up - por cima de qualquer menu (topo da pilha)
  if (window.hudLevelUp) window.hudLevelUp.desenhar(render.ctx);
 
  requestAnimationFrame(desenhoCompletoLoop);

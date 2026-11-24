@@ -431,11 +431,12 @@ constructor() {
  _tileLivreParaItem(x, y) {
  if (!window.dungeon) return false;
  if (!window.dungeon.isChao(x, y)) return false;
- // Evita escada e a sala inteira da escada; itens não devem bloquear a descida.
+ // Evita escada e, em mapas com múltiplas salas, a sala inteira da escada.
+ // Em mapa de sala única (ex.: debug 30x30), bloquear a sala inteira impediria qualquer item.
  if (typeof window.dungeon.ehEscada === "function" && window.dungeon.ehEscada(x, y)) return false;
  const mapa = window.dungeon.mapaAtual;
  const esc = mapa?.escada || window.escadaGrid;
- if (esc && Array.isArray(mapa?.salas)) {
+ if (esc && Array.isArray(mapa?.salas) && mapa.salas.length > 1) {
   const salaEsc = mapa.salas.find(s => esc.x >= s.x && esc.x < s.x + s.w && esc.y >= s.y && esc.y < s.y + s.h);
   if (salaEsc && x >= salaEsc.x && x < salaEsc.x + salaEsc.w && y >= salaEsc.y && y < salaEsc.y + salaEsc.h) return false;
  }
@@ -554,47 +555,103 @@ constructor() {
  return { ok: true, habilidade: nome, restaurado };
  }
 
-  // Fase 1: TM - ensina skill ao lider com sincronizacao de instancia/PP.
+  // Compatibilidade canônica de TM (PMDC MonsterFormData.CanLearnSkill):
+  // LevelSkills + TeachSkills + SharedSkills + SecretSkills. Tabela gerada por
+  // tools/export_tm_compatibility.js a partir do PMDO Data/Monster.
+  // Devolve true/false, ou null quando a tabela ainda nao foi carregada.
+  _podeAprenderTM(lider, skillId) {
+    const tabela = window.SKILLS_TM_COMPAT;
+    if (!tabela || typeof tabela !== 'object') return null;
+    const chave = String(lider && (lider.nome || lider.species || lider.especie) || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!chave || !Object.prototype.hasOwnProperty.call(tabela, chave)) return false;
+    const lista = tabela[chave];
+    return Array.isArray(lista) && lista.some(v => Number(v) === Number(skillId));
+  }
+
+  // TM: ensina skill ao lider e adiciona na lista de skills (Q).
   _usarTM(lider, id, nomeItem) {
     if (!lider) return false;
     const moveName = String(id).replace(/^tm_/, '').replace(/_/g, ' ').trim().toLowerCase();
+    const normalizar = (v) => String(v || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/[^a-z0-9 ]+/g, '').trim();
+    const alvoNome = normalizar(moveName);
     let skillId = null;
-    const bank = (window.skillDataBank && window.skillDataBank.lista) ? window.skillDataBank.lista : null;
-    if (bank) {
+
+    const tentarBanco = (bank) => {
+      if (!bank || typeof bank !== 'object') return;
       for (const k of Object.keys(bank)) {
         const f = bank[k];
         if (!f) continue;
-        const n = String(f.nome || f.name || f.internalName || '').toLowerCase().replace(/[_-]+/g, ' ').trim();
-        if (n === moveName) { skillId = Number(f.id ?? k); break; }
+        const nomes = [f.nome, f.name, f.internalName, f.nomePt].filter(Boolean);
+        for (const n of nomes) {
+          if (normalizar(n) === alvoNome) { skillId = Number(f.id ?? k); return; }
+        }
+      }
+    };
+
+    tentarBanco(window.SKILLS_AUTO);
+    tentarBanco(window.SKILLS_STATS_AUTO);
+    tentarBanco(window.skillDataBank && window.skillDataBank.lista);
+    if (!Number.isFinite(skillId) || skillId <= 0) {
+      const maxId = 1200;
+      for (let i = 1; i <= maxId && !skillId; i++) {
+        const f = window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function'
+          ? window.skillDataBank.obterFichaTecnica(i) : null;
+        if (!f) continue;
+        const nomes = [f.nome, f.name, f.internalName, f.nomePt].filter(Boolean);
+        if (nomes.some(n => normalizar(n) === alvoNome)) skillId = Number(f.id ?? i);
       }
     }
+
     if (!Number.isFinite(skillId) || skillId <= 0) {
-      window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> ainda nao pode ser usado (skill nao encontrada).`);
+      window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> nao pode ser usado (skill nao encontrada).`);
       return false;
     }
+
+    const ficha = window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function'
+      ? window.skillDataBank.obterFichaTecnica(skillId) : null;
+    const nomeSkill = ficha ? String(ficha.nomePt || ficha.nome || skillId).toUpperCase() : String(skillId);
+
+    // PMDC TMEvent: CanLearnSkill falha => CancelState.Cancel = true, yield break.
+    // O uso e cancelado ANTES de qualquer consumo: o TM permanece no inventario.
+    if (this._podeAprenderTM(lider, skillId) === false) {
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> nao pode aprender <b>${nomeSkill}</b> com <b>${nomeItem}</b>. O TM nao foi consumido.`);
+      return false;
+    }
+
     if (!Array.isArray(lider.learnedSkillIds)) lider.learnedSkillIds = [];
     if (!Array.isArray(lider.equipadas)) lider.equipadas = [null, null, null, null];
-    const jaTem = lider.learnedSkillIds.includes(skillId) || lider.equipadas.some(s => Number(s) === skillId);
+    const jaTem = lider.learnedSkillIds.some(s => Number(s) === skillId) || lider.equipadas.some(s => Number(s) === skillId);
     if (jaTem) {
-      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ja conhece esse golpe.`);
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ja conhece <b>${nomeSkill}</b>. O TM nao foi consumido.`);
       return false;
     }
+
     lider.learnedSkillIds.push(skillId);
-    const ficha = window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function' ? window.skillDataBank.obterFichaTecnica(skillId) : null;
-    const maxima = ficha ? (Number(ficha.charges) || 0) : 0;
+    const maxima = ficha ? Math.max(0, Number(ficha.charges) || 0) : 0;
     if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') {
-      window.skillSchema.definirSlotSkill(lider, skillId, { charges: maxima, enabled: true, sealed: false });
+      window.skillSchema.definirSlotSkill(lider, skillId, { charges: maxima, maxCharges: maxima, enabled: true, sealed: false });
     } else {
       if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
       if (!lider.skillInstances || typeof lider.skillInstances !== 'object') lider.skillInstances = {};
-      if (maxima > 0) { if (window.skillSchema && window.skillSchema.definirSlotSkill) window.skillSchema.definirSlotSkill(lider, skillId, { charges: maxima, maxCharges: maxima }); else lider.skillCharges[skillId] = maxima; }
-      lider.skillInstances[skillId] = { ...(lider.skillInstances[skillId] || {}), charges: maxima, enabled: true, sealed: false };
+      if (maxima > 0) lider.skillCharges[skillId] = maxima;
+      lider.skillInstances[skillId] = { ...(lider.skillInstances[skillId] || {}), charges: maxima, maxCharges: maxima, enabled: true, sealed: false };
     }
+
     const slotLivre = lider.equipadas.findIndex(s => s === null || s === undefined);
-    if (slotLivre !== -1) lider.equipadas[slotLivre] = skillId;
+    let equipou = false;
+    if (slotLivre !== -1) {
+      lider.equipadas[slotLivre] = skillId;
+      equipou = true;
+    }
+
     this.removerDoInventario(id, 1);
-    const nomeSkill = ficha ? String(ficha.nomePt || ficha.nome || skillId).toUpperCase() : String(skillId);
-    window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> aprendeu <b>${nomeSkill}</b> com <b>${nomeItem}</b>!`);
+    if (equipou) {
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> aprendeu <b>${nomeSkill}</b> com <b>${nomeItem}</b>!`);
+    } else {
+      window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> aprendeu <b>${nomeSkill}</b> com <b>${nomeItem}</b>! Abra Q para equipar.`);
+    }
     return true;
   }
 
@@ -1751,38 +1808,55 @@ constructor() {
     }
     const origem = { x: (usuario.pixelX || 0) + 12, y: (usuario.pixelY || 0) + 12 };
     const destino = { x: (tx || 0) * 24 + 12, y: (ty || 0) * 24 + 12 };
+    const podeRastrearPendencia = !!(usuario && typeof usuario.iniciarResolucaoAcaoPendente === "function" && typeof usuario.concluirResolucaoAcaoPendente === "function");
+    let pendenciaRegistrada = false;
+    let esperaAposAplicarMs = 0;
+    const concluirPendencia = () => {
+      if (!pendenciaRegistrada) return;
+      pendenciaRegistrada = false;
+      try { usuario.concluirResolucaoAcaoPendente(); } catch (_) {}
+    };
     let aplicado = false;
     const aplicar = () => {
       if (aplicado) return;
       aplicado = true;
-      if (alvo && !alvo.estaMorrendo) {
-        if (this._ehSemente(id)) {
-          // PMDO: seed arremessada aplica efeito no alvo.
-          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
-          try { this._aplicarEfeitoSemente(id, alvo, {}); } catch (_) {}
-        } else if (String(id).startsWith('apricorn_')) {
-          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>, mas o recrutamento ainda não está implementado.`);
-        } else {
-          const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
-          if (typeof alvo.receberDano === "function") {
-            try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
-              if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+      try {
+        if (alvo && !alvo.estaMorrendo) {
+          if (this._ehSemente(id)) {
+            // PMDO: seed arremessada aplica efeito no alvo.
+            window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
+            try { this._aplicarEfeitoSemente(id, alvo, {}); } catch (_) {}
+          } else if (String(id).startsWith('apricorn_')) {
+            try { esperaAposAplicarMs = Math.max(0, Number(this._tentarRecrutarComApricorn(usuario, alvo, id, nome)) || 0); } catch (e) { console.error('[apricorn]', e); window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas algo deu errado.`); }
+          } else {
+            const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
+            if (typeof alvo.receberDano === "function") {
+              try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
+                if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+              }
+            } else if (typeof alvo._setHP === "function") {
+              alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
             }
-          } else if (typeof alvo._setHP === "function") {
-            alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+            // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
+            if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
+              try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
+            }
+            window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
           }
-          // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
-          if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
-            try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
-          }
-          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
+        } else {
+          window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas não acertou nada.`);
         }
-      } else {
-        window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas não acertou nada.`);
+      } finally {
+        if (esperaAposAplicarMs > 0) setTimeout(concluirPendencia, esperaAposAplicarMs);
+        else concluirPendencia();
       }
     };
     if (window.effectManager && typeof window.effectManager.dispararArremesso === "function") {
       try {
+        if (podeRastrearPendencia) {
+          usuario.iniciarResolucaoAcaoPendente();
+          pendenciaRegistrada = true;
+        }
         const proj = window.effectManager.dispararArremesso(origem, destino, { spriteItem: spriteItem.endsWith('.png') ? spriteItem : spriteItem + '.png', onLanding: aplicar });
         if (!proj) aplicar();
       } catch (_) { aplicar(); }
@@ -1798,6 +1872,142 @@ constructor() {
   }
 
   // Compatibilidade: código antigo pode chamar usarAmmoStick
+
+  _tentarRecrutarComApricorn(usuario, alvo, id, nomeApricorn) {
+    const hud = window.hud;
+    const nomeAlvo = (alvo && (alvo.nome || alvo.speciesName)) || 'alvo';
+    let esperaMs = 0;
+    const playEmote = (nome, who = alvo, opts = {}) => {
+      if (!who || !window.effectManager || typeof window.effectManager.playEffect !== "function") return null;
+      try {
+        let ancora = null;
+        if (window.render && typeof window.render.getHeadAnchor === "function") ancora = window.render.getHeadAnchor(who);
+        const cx = ancora ? Math.round(ancora.x) : Math.round((Number(who.pixelX) || 0) + 12);
+        const cy = ancora ? Math.round(ancora.y - 12) : Math.round((Number(who.pixelY) || 0) - 4);
+        const delayFrames = Math.max(0, Math.floor(Number(opts.delay) || 0));
+        const fx = window.effectManager.playEffect(nome, { x: cx, y: cy, dir: who.linha || 2, delay: delayFrames });
+        if (fx && fx.cfg && Number.isFinite(opts.cycles)) fx.cfg.cycles = Math.max(1, Math.floor(opts.cycles));
+        if (fx && Number.isFinite(opts.lifeTicks)) fx.lifeTicks = Math.max(1, Math.floor(opts.lifeTicks));
+        const durMs = Math.max(1200, (delayFrames * 16) + 1200);
+        esperaMs = Math.max(esperaMs, durMs);
+        who.emoticonBumpUntil = Date.now() + 1600 + delayFrames * 16;
+        return fx;
+      } catch (_) {}
+      return null;
+    };
+    if (!alvo || alvo.estaMorrendo) {
+      hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b>, mas não acertou nada.`);
+      return esperaMs;
+    }
+    // Canônico PMDO (RecruitmentEvent): mostra "question" por ~60 frames antes do resultado.
+    playEmote("Emote_Question", alvo, { cycles: 8, lifeTicks: 60 });
+    if (!alvo.ehInimigo || alvo.ehAliado) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b> em <b>${nomeAlvo}</b>, mas não teve efeito.`);
+      return esperaMs;
+    }
+    if (alvo.unrecruitable || (Array.isArray(alvo.spawnFeatures) && alvo.spawnFeatures.includes('MobSpawnUnrecruitable'))) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
+      return esperaMs;
+    }
+    if (alvo.ehChefe || alvo.isBoss || String(alvo.taticaId||'').includes('boss')) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
+      return esperaMs;
+    }
+    const aliados = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+    const maxAliados = 3;
+    if (aliados.length >= maxAliados) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` A equipe já está cheia! <b>${nomeAlvo}</b> não pôde entrar.`);
+      return esperaMs;
+    }
+    const joinRate = this._obterJoinRateAlvo(alvo);
+    if (joinRate <= -999) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
+      return esperaMs;
+    }
+    const boost = this._obterBoostRecrutamentoApricorn(id, alvo);
+    const hp = Math.max(0, Number(alvo.hpAtual ?? alvo.hp ?? 0));
+    const maxHp = Math.max(1, Number(alvo.vidaMaxima ?? alvo.maxHp ?? alvo.hpMax ?? 1));
+    let totalRate = (Number(joinRate) || 0) + (Number(boost) || 0);
+    totalRate = Math.floor(totalRate * (maxHp * 2 - hp) / maxHp);
+    const lvlU = Number(usuario?.nivel || 1);
+    const lvlA = Number(alvo?.nivel || 1);
+    if (lvlA > lvlU + 5) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> está em nível alto demais para ser recrutado!`);
+      return esperaMs;
+    }
+    hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b> em <b>${nomeAlvo}</b>!`);
+    if (totalRate <= 0) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> recusou o convite.`);
+      return esperaMs;
+    }
+    const roll = Math.random() * 100;
+    if (roll >= totalRate) {
+      playEmote("Emote_Angry", alvo, { delay: 60 });
+      hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não quis entrar para a equipe.`);
+      return esperaMs;
+    }
+    playEmote("Emote_Glowing", alvo, { delay: 60 });
+    alvo._ocultarHudAte = Date.now() + Math.max(esperaMs, 2200) + 300;
+    this._converterInimigoEmAliado(alvo);
+    hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
+    return esperaMs;
+  }
+
+  _obterJoinRateAlvo(alvo) {
+    const key = String(alvo?.nome || alvo?.speciesName || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const rates = window.MONSTER_JOIN_RATES || null;
+    if (rates && Object.prototype.hasOwnProperty.call(rates, key)) return Number(rates[key]);
+    return 10;
+  }
+
+  _obterBoostRecrutamentoApricorn(id, alvo) {
+    const aid = String(id || '').toLowerCase();
+    const tipos = Array.isArray(alvo?.tiposElementais) ? alvo.tiposElementais.map(t => String(t||'').toLowerCase()) : [];
+    const skin = String(alvo?.skin || alvo?.visualSkin || 'normal').toLowerCase();
+    const isShiny = skin && skin !== 'normal';
+    const byType = (els, boost=40, fail=-50) => els.some(e => tipos.includes(e)) ? boost : fail;
+    switch (aid) {
+      case 'apricorn_plain': return 0;
+      case 'apricorn_big': return 30;
+      case 'apricorn_perfect': return 1000;
+      case 'apricorn_black': return byType(['ghost','dark']);
+      case 'apricorn_blue': return byType(['water','ice']);
+      case 'apricorn_brown': return byType(['fighting','rock','ground']);
+      case 'apricorn_green': return byType(['grass','bug']);
+      case 'apricorn_purple': return byType(['poison','psychic']);
+      case 'apricorn_red': return byType(['fire','dragon']);
+      case 'apricorn_white': return byType(['normal','flying','fairy']);
+      case 'apricorn_yellow': return byType(['electric','steel']);
+      case 'apricorn_glittery': return isShiny ? 40 : -50;
+      default: return 0;
+    }
+  }
+
+  _converterInimigoEmAliado(alvo) {
+    const inimigos = Array.isArray(window.listaInimigos) ? window.listaInimigos : [];
+    const idx = inimigos.indexOf(alvo);
+    if (idx >= 0) inimigos.splice(idx, 1);
+    if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
+    alvo.ehInimigo = false;
+    alvo.ehAliado = true;
+    alvo.aliado = true;
+    alvo.ehLider = false;
+    alvo.taticaId = (window.AITactic && window.AITactic.STICK_TOGETHER && window.AITactic.STICK_TOGETHER.id) ? window.AITactic.STICK_TOGETHER.id : 'stick_together';
+    alvo.tatica = (window.AITactic && window.AITactic.STICK_TOGETHER) ? window.AITactic.STICK_TOGETHER : alvo.tatica;
+    alvo.podePegarItens = true;
+    alvo.unrecruitable = true;
+    alvo.alvoAtual = null; alvo.alvoAtaque = null; alvo.acaoForcada = null;
+    if (!window.listaAliados.includes(alvo)) window.listaAliados.push(alvo);
+    try { window.DevSandbox?.enviarMensagemDevLog?.(` RECRUTADO: ${String(alvo.nome||'Pokemon').toUpperCase()} entrou na equipe.`); } catch (_) {}
+  }
+
   usarAmmoStick(usuario, opcoes = {}) {
     return this.usarItemArremessado(usuario, "ammo_stick", opcoes);
   }

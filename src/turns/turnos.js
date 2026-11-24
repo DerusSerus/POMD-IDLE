@@ -481,6 +481,7 @@ class TurnManager {
       this.mudarEstado("EXECUTANDO_PLAYER", `${player.nome || "Player"}${opts && opts.walked ? " (movimento)" : " (espera)"}`);
       this._finishActorTurn(player, { action: actionConsumes, walked: !!opts.walked });
       if (opts && (opts.walked || opts.move)) this._monitorPlayerMove();
+      else if (actionConsumes) this._monitorPlayerAction();
       else setTimeout(() => this._afterPlayerActionResolved(), 0);
       return;
     }

@@ -460,7 +460,38 @@ class DungeonManager {
  /**
  * Gera uma nova masmorra aleatória usando o algoritmo GridFloorGen do PMDO.
  */
+ gerarMapaDebugSalaUnica(tamanho = 30) {
+  const largura = Math.max(6, Math.trunc(Number(tamanho) || 30));
+  const altura = largura;
+  this.colunasGrid = largura;
+  this.linhasGrid = altura;
+  this.armadilhas = new Map();
+  this.matrizTiles = Array.from({ length: altura }, (_, y) =>
+    new Uint8Array(largura).map((_, x) => (x === 0 || x === largura - 1 || y === 0 || y === altura - 1) ? 1 : 0)
+  );
+  const sala = { id: 0, col: 0, row: 0, x: 1, y: 1, w: largura - 2, h: altura - 2, centroX: Math.floor(largura / 2), centroY: Math.floor(altura / 2) };
+  const escada = { x: Math.max(2, largura - 3), y: Math.max(2, altura - 3) };
+  this.mapaAtual = { largura, altura, matriz: this.matrizTiles, salas: [sala], spawnLider: { x: sala.centroX, y: sala.centroY }, spawnsInimigos: [], escada };
+  this.seedAndar = fnv1a64(this.matrizTiles, this.colunasGrid, this.linhasGrid);
+  const stride = this.colunasGrid + 40;
+  const bits = new Uint8Array(stride * (this.linhasGrid + 40));
+  for (let y = -20; y < this.linhasGrid + 20; y++) {
+    for (let x = -20; x < this.colunasGrid + 20; x++) {
+      const h = renoiseGet2D(this.seedAndar, x, y);
+      bits[(y + 20) * stride + (x + 20)] = Number(h & 1n) | (Number((h >> 1n) & 1n) << 1);
+    }
+  }
+  this.bitsVariantes = bits;
+  window.escadaGrid = escada;
+  if (window.itensChaoManager && typeof window.itensChaoManager.limpar === "function") window.itensChaoManager.limpar();
+  this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
+  if (window.climaEngine && typeof window.climaEngine.sortearParaAndar === "function") window.climaEngine.sortearParaAndar();
+  window.mapaDebugSemCriaturas = true;
+  return this.mapaAtual;
+ }
+
  gerarNovoMapa(largura = 42, altura = 32) {
+ if (typeof window !== "undefined") window.mapaDebugSemCriaturas = false;
  if (!this.gerador && typeof MapGeneratorPMDO !== "undefined") {
  this.gerador = new MapGeneratorPMDO();
  }
@@ -490,7 +521,8 @@ class DungeonManager {
  };
  }
 
- // -------------------------------------------------------------------------
+
+// -------------------------------------------------------------------------
  // VARIANTES DECORATIVAS DO ANDAR (canônico PMDO): seed = FNV-1a 64-bit
  // da matriz (equivalente do rand.FirstSeed — o gerador usa Math.random,
  // sem seed exposta) + bits-grid pré-computado (2 bits/célula: LSB e bit 1

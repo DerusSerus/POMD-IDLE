@@ -61,6 +61,7 @@ class RespawnInimigos {
  // como o ProcessMapTurnEnd checa (MapTurns + 1) % RespawnTime == 0).
  async verificarReposicao(rodada) {
  if (this.emCurso) return;
+ if (window.mapaDebugSemCriaturas) return;
  if (!window.jogoIniciado || !window.player) return;
  if (Number(window.heroiHP) <= 0) return;
  const rodadaAtual = Number(rodada)
@@ -89,6 +90,10 @@ class RespawnInimigos {
  // intervalo de rodadas — respeita só a cota MaxFoes.
  async forcarReposicao() {
  if (this.emCurso) return;
+ if (window.mapaDebugSemCriaturas) {
+  window.DevSandbox?.enviarMensagemDevLog?.(" DEBUG: reposição desativada no Mapa Debug sem criaturas.");
+  return;
+ }
  if (!window.jogoIniciado || !window.player) return;
  const dadosZona = window.zoneLoader ? await window.zoneLoader.carregar() : null;
  if (!dadosZona) {
