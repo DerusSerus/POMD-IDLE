@@ -685,8 +685,8 @@
       };
       const map = [
         ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
+        ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
         ['SE','S','S','S','S','S','SO'],
-        ['L','F','F','F','F','F','O'],
         ['L','F','F','F','F','F','O'],
         ['L','F','F','F','F','F','O'],
         ['NE','N','N','N','N','N','NO'],
@@ -708,14 +708,14 @@
 
   function renderMapPokemon(m) {
     const themeId = themeForZone(m.id);
-    const previewCard = themeId ? `
+    const previewCard = `
       <div class="card map-preview-card">
-        <h3>${esc(state.lang==='pt'?'Pr?via do mapa':'Map preview')}</h3>
-        <div class="map-preview-wrap">
+        <h3>${esc(t('previewMap'))}</h3>
+        ${themeId ? `<div class="map-preview-wrap">
           <canvas id="map-preview-canvas" width="168" height="144"></canvas>
           <div class="map-preview-meta"><span class="meta-label">Tema</span> <span class="meta-value">${esc(themeId)}</span></div>
-        </div>
-      </div>` : '';
+        </div>` : `<div class="muted">${esc(state.lang==='pt'?'Tema n?o mapeado para este mapa.':'Theme not mapped for this map.')}</div>`}
+      </div>`;
     if (!m.pokes.length) {
       els.detalhe.innerHTML = `<div class="detail-header"><div><div class="detail-id">${esc(m.id)} ${m.nivelPMDO != null ? `(Nv. PMDO ${esc(m.nivelPMDO)})` : ''}</div><h2>${esc(m.nome)}</h2></div></div>${previewCard}<div class="muted">${esc(t('noPokemonInMap'))}</div>`;
       if (themeId) { const c=document.getElementById('map-preview-canvas'); if(c) drawMapPreview(c, themeId); }
