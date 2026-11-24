@@ -272,13 +272,17 @@
       .then(r => r.ok ? r.json() : null).then(j => { _iconManifest = j; return j; }).catch(() => { _iconManifest = null; return null; });
     return _iconManifestPromise;
   }
-  const _iconObs = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      _iconObs.unobserve(e.target);
-      drawPokemonIcon(e.target);
+  let _iconQueue = [];
+  let _iconRunning = 0;
+  const _ICON_CONCURRENCY = 4;
+  function _pumpIconQueue() {
+    while (_iconRunning < _ICON_CONCURRENCY && _iconQueue.length) {
+      const c = _iconQueue.shift();
+      if (!c || c.dataset.done || !c.isConnected) continue;
+      _iconRunning++;
+      Promise.resolve(drawPokemonIcon(c)).catch(() => {}).finally(() => { _iconRunning--; _pumpIconQueue(); });
     }
-  }, { root: els.lista, rootMargin: '200px' }) : null;
+  }
 
   function dex4(id){ const n=Number(id); return Number.isFinite(n)&&n>0 ? String(Math.trunc(n)).padStart(4,'0') : ''; }
   async function loadIdleMeta(dex) {
@@ -350,8 +354,9 @@
     img.src = meta.src;
   }
   function hydratePokemonIcons() {
-    if (!_iconObs) return;
-    els.lista.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])').forEach(c => _iconObs.observe(c));
+    // Carrega em ordem da lista (topo -> baixo), com concorrencia limitada.
+    _iconQueue = Array.from(els.lista.querySelectorAll('canvas.poke-sprite-icon[data-dex]:not([data-done])'));
+    _pumpIconQueue();
   }
 
   function renderList() {

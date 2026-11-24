@@ -36,7 +36,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/world/shopSystem.js`: ajustes no spawn/identificação de lojista e guardas (Kecleon válido, sem spawn sem config).
 - `src/turns/turnos.js`: lojista pacífico não ataca adjacente enquanto `shopSystem.thief` é falso; dedupe de logs de turno/dev.
 - `src/entities/entidades.js`: fallback de animação quando PNG declarado no `AnimData.xml` está ausente no SpriteCollab.
-- `wiki.html`, `src/wiki/wiki.css`, `src/wiki/wiki.js`: wiki inicial do projeto; lista de Pokémon exibe ícone do primeiro frame Idle (dir. baixo-esquerda/SO, row 7) extraído do SpriteCollab em runtime via canvas lazy-load; resolve `CopyOf` do AnimData e faz fallback de direção quando a sheet não tem row 7; usa manifesto `data/wiki_pokemon_icons.json` para evitar fetch de XML por ícone; `Iniciar-Jogo.cmd` abre wiki; `jogo.html` cache-busts atualizados.
+- `wiki.html`, `src/wiki/wiki.css`, `src/wiki/wiki.js`: wiki inicial do projeto; lista de Pokémon exibe ícone do primeiro frame Idle (dir. baixo-esquerda/SO, row 7) extraído do SpriteCollab em runtime via canvas lazy-load; resolve `CopyOf` do AnimData e faz fallback de direção quando a sheet não tem row 7; usa manifesto `data/wiki_pokemon_icons.json` para evitar fetch de XML por ícone; carrega ícones em ordem da lista (topo para baixo) com concorrência limitada; `Iniciar-Jogo.cmd` abre wiki; `jogo.html` cache-busts atualizados.
 
 ### Removido (2026-11-23) - HUD/DevTool: Ouro Recolhido e botão Testar VFX
 - `jogo.html`: removida a exibição `OURO RECOLHIDO` do painel inferior, área do `#log` expandida para ocupar o espaço, e removido o botão `TESTAR VFX` do DevTool.
