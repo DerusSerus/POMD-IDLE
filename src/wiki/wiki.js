@@ -53,9 +53,9 @@
       expTable: 'EXP Table', expYield: 'EXP Yield', totalBase: 'Base Total',
       noPokemonSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this species.',
       noItemSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this item.',
-      pokeSpawnNote: 'Source: <code>data/zone_spawns.json</code>. "PMDO Floor" is the zone level in the dataset; "Range" is the floor interval inside the zone.',
+      pokeSpawnNote: 'Source: <code>data/zone_spawns.json</code>. "PMDO Floor" is the zone level in the dataset; "Floor" is the floor interval inside the zone.',
       itemSpawnNote: 'Source: <code>data/zone_spawns.json</code> (itemSteps). "Chance" is estimated as category rate x (item rate / sum of item rates active in that floor range). "Category rates" shows category chance per floor range.',
-      zoneCol: 'Zone', pmdoFloor: 'PMDO Floor', floorRange: 'Range', level: 'Level', rate: 'Rate', tactic: 'Tactic',
+      zoneCol: 'Zone', pmdoFloor: 'PMDO Floor', floorRange: 'Floor', level: 'Level', rate: 'Rate', tactic: 'Tactic',
       spawnCat: 'Spawn category', itemFloors: 'Item floors', itemRate: 'Item rate', chance: 'Chance/floor', qty: 'Qty', catRates: 'Category rates',
       description: 'Description', details: 'Details', price: 'Price', sprite: 'Sprite', noDesc: 'No description available.', noPrice: 'No price in dataset',
       catLabel: 'Category', none: 'None', physical: 'Physical', special: 'Special', status: 'Status',
@@ -82,7 +82,7 @@
       noItemSpawn: 'Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para este item.',
       pokeSpawnNote: 'Fonte: <code>data/zone_spawns.json</code>. "Andar PMDO" é o nível da zona no dataset; "Alcance" é o intervalo de andares dentro da zona.',
       itemSpawnNote: 'Fonte: <code>data/zone_spawns.json</code> (itemSteps). "Andares item" é o alcance do item na categoria; "Rate item" é o peso dentro da categoria; "Rates categoria" mostra chance da categoria por faixa de andares.',
-      zoneCol: 'Zona', pmdoFloor: 'Andar PMDO', floorRange: 'Alcance', level: 'Nível', rate: 'Rate', tactic: 'Tática',
+      zoneCol: 'Zona', pmdoFloor: 'Andar PMDO', floorRange: 'Andar', level: 'Nível', rate: 'Rate', tactic: 'Tática',
       spawnCat: 'Categoria spawn', itemFloors: 'Andares item', itemRate: 'Rate item', chance: 'Chance/andar', qty: 'Qtd.', catRates: 'Rates categoria',
       description: 'Descrição', details: 'Dados', price: 'Preço', sprite: 'Sprite', noDesc: 'Sem descrição disponível.', noPrice: 'Sem preço no dataset',
       catLabel: 'Categoria', none: 'Nenhum', physical: 'Físico', special: 'Especial', status: 'Status',
@@ -686,11 +686,11 @@
       };
       const map = [
         ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
-        ['NE','N','N','N','N','N','NO'],
-        ['L','F','F','F','F','F','O'],
+        ['NO','N','N','N','N','N','NE'],
+        ['O','F','F','F','F','F','L'],
         ['F','F','F','F','F','F','F'],
-        ['L','F','F','F','F','F','O'],
-        ['SE','S','S','S','S','S','SO'],
+        ['O','F','F','F','F','F','L'],
+        ['SO','S','S','S','S','S','SE'],
       ];
       const cols = 7, rows = 6, tw = 24, th = 24;
       const offX = Math.floor((canvas.width - cols*tw)/2);
