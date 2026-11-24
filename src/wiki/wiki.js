@@ -687,9 +687,9 @@
       const map = [
         ['Centro','Centro','Centro','Centro','Centro','Centro','Centro'],
         ['NO','N','N','N','N','N','NE'],
-        ['O','F','F','F','F','F','L'],
+        ['SE','F','F','F','F','F','SO'],
         ['F','F','F','F','F','F','F'],
-        ['O','F','F','F','F','F','L'],
+        ['NE','F','F','F','F','F','NO'],
         ['SO','S','S','S','S','S','SE'],
       ];
       const cols = 7, rows = 6, tw = 24, th = 24;
