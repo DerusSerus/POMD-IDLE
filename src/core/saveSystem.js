@@ -1,0 +1,206 @@
+// Checkpoint de entrada de andar (RogueEssence/Data/GameProgress.cs: ActiveTeam,
+// NextDest, inventario e estado da aventura; o mapa e regenerado, nunca salvo).
+// Nenhuma gravacao automatica por timer, visibilitychange ou beforeunload.
+class SaveSystem {
+    static KEY = "pomd_idle_save_v1";
+    static VERSION = 1;
+    static GAME_VERSION = "20261124_save_v1";
+    static CORRUPT_PREFIX = "pomd_idle_save_corrupt_";
+    static LIDER_KEY = "pomd_idle_lider_v1";
+
+    constructor(storage) {
+        this.storage = storage || (typeof window !== "undefined" ? window.localStorage : null);
+    }
+
+    temSave() {
+        try {
+            return !!(this.storage && this.storage.getItem(SaveSystem.KEY));
+        } catch (_) {
+            return false;
+        }
+    }
+
+    salvar(motivo) {
+        if (!this.storage) return false;
+        try {
+            const envelope = {
+                saveVersion: SaveSystem.VERSION,
+                gameVersion: SaveSystem.GAME_VERSION,
+                savedAt: new Date().toISOString(),
+                motivo: String(motivo || "manual"),
+                data: this._coletar()
+            };
+            if (!this._validar(envelope)) {
+                console.warn("[SAVE] checkpoint invalido; nada foi gravado.");
+                return false;
+            }
+            this.storage.setItem(SaveSystem.KEY, JSON.stringify(envelope));
+            return true;
+        } catch (erro) {
+            console.warn("[SAVE] falha ao gravar checkpoint:", erro);
+            return false;
+        }
+    }
+
+    carregar() {
+        if (!this.storage) return null;
+        let raw = null;
+        try {
+            raw = this.storage.getItem(SaveSystem.KEY);
+        } catch (erro) {
+            console.warn("[SAVE] falha ao ler checkpoint:", erro);
+            return null;
+        }
+        if (!raw) return null;
+
+        let envelope = null;
+        try {
+            envelope = JSON.parse(raw);
+        } catch (_) {
+            this._preservarCorrompido(raw);
+            return null;
+        }
+
+        if (!envelope || typeof envelope !== "object" || Array.isArray(envelope) ||
+            !envelope.data || typeof envelope.data !== "object" || Array.isArray(envelope.data)) {
+            this._preservarCorrompido(raw);
+            return null;
+        }
+        const versao = Number(envelope.saveVersion);
+        if (!Number.isInteger(versao) || versao < 1 || versao > SaveSystem.VERSION) {
+            this._preservarCorrompido(raw);
+            return null;
+        }
+        if (!this._validar(envelope)) {
+            this._preservarCorrompido(raw);
+            return null;
+        }
+        return this._migrar(envelope);
+    }
+
+    apagar() {
+        if (!this.storage) return false;
+        let ok = true;
+        try {
+            this.storage.removeItem(SaveSystem.KEY);
+        } catch (erro) {
+            console.warn("[SAVE] falha ao apagar checkpoint:", erro);
+            ok = false;
+        }
+        try {
+            this.storage.removeItem(SaveSystem.LIDER_KEY);
+        } catch (erro) {
+            console.warn("[SAVE] falha ao apagar lider salvo:", erro);
+            ok = false;
+        }
+        return ok;
+    }
+
+    // Cache da selecao de lider: gravado no momento da escolha, antes da dungeon,
+    // para que recarregar a pagina ja abra o lobby com o lider escolhido.
+    salvarLiderSelecionado(nome) {
+        if (!this.storage || typeof nome !== "string" || !nome) return false;
+        try {
+            this.storage.setItem(SaveSystem.LIDER_KEY, JSON.stringify({
+                nome, savedAt: new Date().toISOString()
+            }));
+            return true;
+        } catch (erro) {
+            console.warn("[SAVE] falha ao gravar lider selecionado:", erro);
+            return false;
+        }
+    }
+
+    carregarLiderSelecionado() {
+        if (!this.storage) return null;
+        let raw = null;
+        try { raw = this.storage.getItem(SaveSystem.LIDER_KEY); }
+        catch (erro) { console.warn("[SAVE] falha ao ler lider salvo:", erro); return null; }
+        if (!raw) return null;
+        try {
+            const dto = JSON.parse(raw);
+            if (!dto || typeof dto !== "object" || typeof dto.nome !== "string" || !dto.nome) return null;
+            return { nome: dto.nome, savedAt: typeof dto.savedAt === "string" ? dto.savedAt : "" };
+        } catch (_) {
+            return null;
+        }
+    }
+
+    resumo() {
+        const save = this.carregar();
+        if (save) {
+            const data = save.data;
+            return {
+                nome: data.player.nome,
+                andar: data.global.andarAtual,
+                dungeonId: data.global.dungeonId,
+                aliados: data.aliados.length,
+                savedAt: save.savedAt
+            };
+        }
+        const lider = this.carregarLiderSelecionado();
+        if (!lider) return null;
+        return { nome: lider.nome, andar: 1, dungeonId: null, aliados: 0, savedAt: lider.savedAt };
+    }
+
+    _coletar() {
+        const globais = (typeof window !== "undefined") ? window : {};
+        const player = globais.player;
+        const aliados = Array.isArray(globais.listaAliados) ? globais.listaAliados : [];
+        const inventario = Array.isArray(globais.inventarioJogador) ? globais.inventarioJogador : [];
+        return {
+            player: (player && typeof player.toSaveDTO === "function") ? player.toSaveDTO() : null,
+            aliados: aliados
+                .filter(a => a && typeof a.toSaveDTO === "function" && !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
+                .map(a => a.toSaveDTO()),
+            global: {
+                andarAtual: Number(globais.andarAtual) || 1,
+                ouro: Number(globais.ouro) || 0,
+                dungeonId: globais._dungeonSelecionadaId || null,
+                inventario: inventario.map(item => ({ ...item })),
+                modoAutomatico: !!globais.modoAutomatico,
+                _aliadoInicialCriado: !!globais._aliadoInicialCriado,
+                mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas
+            }
+        };
+    }
+
+    _validar(save) {
+        const data = save && save.data;
+        if (!data || typeof data !== "object") return false;
+        const player = data.player;
+        if (!player || typeof player !== "object" || typeof player.nome !== "string" || !player.nome) return false;
+        const global = data.global;
+        if (!global || typeof global !== "object" || Array.isArray(global)) return false;
+        if (!Number.isInteger(global.andarAtual) || global.andarAtual < 1) return false;
+        if (!Array.isArray(data.aliados) || !Array.isArray(global.inventario)) return false;
+        return true;
+    }
+
+    _migrar(envelope) {
+        const data = envelope.data;
+        if (!Array.isArray(data.aliados)) data.aliados = [];
+        if (!Array.isArray(data.global.inventario)) data.global.inventario = [];
+        if (!Number.isFinite(Number(data.global.ouro))) data.global.ouro = 0;
+        if (typeof data.global.dungeonId !== "string") data.global.dungeonId = null;
+        if (typeof data.global.modoAutomatico !== "boolean") data.global.modoAutomatico = false;
+        if (typeof data.global._aliadoInicialCriado !== "boolean") data.global._aliadoInicialCriado = false;
+        if (typeof data.global.mapaDebugSemCriaturas !== "boolean") data.global.mapaDebugSemCriaturas = false;
+        if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
+        if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
+        if (typeof envelope.motivo !== "string") envelope.motivo = "manual";
+        return envelope;
+    }
+
+    _preservarCorrompido(raw) {
+        try {
+            const chave = SaveSystem.CORRUPT_PREFIX + Date.now();
+            this.storage.setItem(chave, String(raw));
+        } catch (erro) {
+            console.warn("[SAVE] nao foi possivel preservar checkpoint corrompido:", erro);
+        }
+    }
+}
+
+window.SaveSystem = SaveSystem;
+window.saveSystem = new SaveSystem();

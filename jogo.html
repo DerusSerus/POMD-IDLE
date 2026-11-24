@@ -135,6 +135,18 @@
    color:#ffe6a8;
    text-shadow:1px 1px #000;
   }
+  #lobby-save-info {
+   position:absolute;
+   left:0;
+   bottom:44px;
+   width:100%;
+   text-align:center;
+   font-family:'Press Start 2P', monospace;
+   font-size:6px;
+   color:#9fc8d8;
+   text-shadow:1px 1px #000;
+  }
+  #btn-continuar-lobby:disabled { opacity:0.4; cursor:not-allowed; }
   #dungeon-lista { width:100%; flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; padding:2px 4px 8px; box-sizing:border-box; }
   .btn-dungeon { background:linear-gradient(#254a6d,#18334e); border:2px solid #5ca8c8; color:#fff; padding:10px 8px; font-family:'Press Start 2P', monospace; font-size:7px; cursor:pointer; border-radius:4px; text-align:left; line-height:1.7; }
   .btn-dungeon:hover,.btn-dungeon:focus-visible { background:linear-gradient(#397aa0,#205579); border-color:#ffe67a; color:#fff3ad; outline:none; }
@@ -341,10 +353,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
   #load-barra { width:320px; height:14px; border:2px solid #5ca8c8; background:#0f1a2e; margin-top:18px; box-sizing:border-box; }
   #load-barra-fill { width:0%; height:100%; background:linear-gradient(#7fd1ff,#3f9dc8); transition:width .15s; }
   #load-status { font-size:7px; color:#9fc8d8; margin-top:12px; min-height:14px; }
-</style></head><body><h1>PMD - Explorers Engine</h1><!-- WRAPPER MESTRE DE ALINHAMENTO HORIZONTAL SEGURO --><div id="viewport-principal"><!-- O card do líder azul dinâmico é injetado automaticamente aqui na esquerda via hud.js --><!-- MEIO MESTRE: CONTEÚDO CENTRALIZADO DO GAME E CONSOLE --><div id="bloco-central-jogo"><div id="game-container"><div id="tela-load"><h2>CARREGANDO</h2><p>Preparando áudio e recursos...</p><div id="load-barra"><div id="load-barra-fill"></div></div><div id="load-status">Iniciando...</div></div><div id="tela-lider" style="display:none;"><h2>QUEM SERÁ O SEU<br>LÍDER DE EQUIPE?</h2><div class="grade-botoes"><button class="btn-poke" onclick="escolherLiderInicial('Cyndaquil')"> Cyndaquil</button><button class="btn-poke" onclick="escolherLiderInicial('Pikachu')"> Pikachu</button><button class="btn-poke" onclick="escolherLiderInicial('Charmander')"> Charmander</button><button class="btn-poke" onclick="escolherLiderInicial('Bulbasaur')"> Bulbasaur</button><button class="btn-poke" onclick="escolherLiderInicial('Squirtle')"> Squirtle</button></div></div><div id="tela-selecao" style="display:none;"><h2>ESCOLHA UMA DUNGEON</h2><div id="dungeon-lista"></div><div id="dungeon-acoes"><button class="btn-poke" onclick="window.selecionarModoJornada?.()">JORNADA</button><button class="btn-poke" onclick="window.voltarSelecaoLider?.()">VOLTAR</button></div></div><div id="tela-lobby" style="display:none;"><canvas id="lobby-canvas" width="640" height="480"></canvas><div id="lobby-rodape">CASA DA EQUIPE</div><div id="lobby-acoes"><button class="btn-poke" onclick="window.abrirMapasDesdeLobby?.()">ABRIR MAPAS</button><button class="btn-poke" onclick="window.voltarLiderDesdeLobby?.()">VOLTAR</button></div></div><canvas id="gameCanvas" width="640" height="480"></canvas></div><!-- Caixa de Texto Estilo Console de Madeira --><div id="painel"><div id="log"> AGUARDANDO ESCOLHA DO SEU PARCEIRO POKÉMON...</div><div id="faixa-comandos">WASD: MOVER &nbsp; 2 TECLAS JUNTAS: VIRAR DIAGONAL &nbsp; F: ATACAR / GROUND (desce / confirma) &nbsp; ALT + WASD: USAR SKILL 1-4 &nbsp; ESPAÇO: ESPERAR &nbsp; I: BOLSA &nbsp; Q: SKILLS &nbsp; T: ALIADO &nbsp; Y: TATICA</div><button id="btn-auto" onclick="alternarModoJogo()">Modo Automático: DESLIGADO</button></div></div><!-- QUADRADO DO MINIMAP CANÔNICO (SEMPRE ATIVO + FOG OF WAR POR EXPLORAÇÃO) --><div id="coluna-minimap"><div id="minimap-moldura"><canvas id="minimap-canvas" width="126" height="96"></canvas></div></div><!-- RECURSO DIREITO: PAINEL DEV TOOLKIT TOTALMENTE TRAVADO CONTRA INFINITO --><div id="dev-toolkit-panel"><h3>DEV TOOLKIT<br>PANEL</h3><div class="dev-section-title">Invocações</div><div id="dev-mob-search-wrap" style="position:relative;"><input id="dev-mob-search" type="text" class="btn-dev" placeholder="Buscar pokemon..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-mob-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnMobSelecionado()">SPAWN MOB</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('inimigo')">SPAWN DUMMY (INIMIGO)</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('aliado')">SPAWN DUMMY (ALIADO)</button><div class="dev-section-title">Item (selecionável)</div><div id="dev-item-search-wrap" style="position:relative;"><input id="dev-item-search" type="text" class="btn-dev" placeholder="Buscar item..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-item-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnItemSelecionado()">SPAWN ITEM</button><div class="dev-section-title">Skill (selecionável)</div><div id="dev-skill-search-wrap" style="position:relative;"><input id="dev-skill-search" type="text" class="btn-dev" placeholder="Buscar skill..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-skill-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSkillDoSeletor()"> USAR SKILL</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatReposicao()"> REPOSIÇÃO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatMapaDebug30()">MAPA DEBUG 30x30</button><div class="dev-section-title">Espaço Debug</div><button class="btn-dev" style="opacity: 0.4; cursor: not-allowed;">+100 OURO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCurarHeroi()">CURAR HP</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatGanharExp(50)">+50 EXP</button><div class="dev-section-title">Status</div><select id="dev-status-select" class="btn-dev" style="text-align:left; cursor:pointer; font-size:7px;"><option value="poison">VENENO</option><option value="poison_toxic">VENENO GRAVE</option><option value="burn">QUEIMADURA</option><option value="paralyze">PARALISIA</option><option value="sleep">SONO</option><option value="freeze">CONGELO</option><option value="confuse">CONFUSÃO</option><option value="immobilized">IMOBILIZADO</option><option value="wrap">ENROLADO</option><option value="infatuated">APAIXONADO</option></select><button class="btn-dev" onclick="window.DevSandbox.executarCheatInfligirStatusSelecionado()">APLICAR STATUS</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCuraStatus()">CURAR STATUS</button><div class="dev-section-title">Menu Debug</div><button class="btn-dev" id="btn-borda-menu" onclick="window.DevSandbox.executarCheatCiclarBorda()"> BORDA: VERDE CLÁSSICO</button></div></div></div><!-- FIM DO VIEWPORT PRINCIPAL --><script src="src/ui/statusIcons.js?v=20261118_fase3_leva2"></script><script src="src/combat/attackArea.js?v=20261124_hitbox_wa_fix"></script><script src="src/world/mapStatus.js?v=20261120_ia_taticas_fase5d"></script><script src="src/combat/statusEngine.js?v=20261123_headless_fixes"></script><script src="src/combat/statStages.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/skillEffects.js?v=20261120_leech_hp_sync"></script><script src="src/combat/regen.js?v=20261121_regen_aliado"></script><script src="src/combat/SkillData.js?v=20261114_id_incluido"></script><script src="src/combat/battleEventDispatcher.js?v=20261121_fase8_relatorio"></script>
+</style></head><body><h1>PMD - Explorers Engine</h1><!-- WRAPPER MESTRE DE ALINHAMENTO HORIZONTAL SEGURO --><div id="viewport-principal"><!-- O card do líder azul dinâmico é injetado automaticamente aqui na esquerda via hud.js --><!-- MEIO MESTRE: CONTEÚDO CENTRALIZADO DO GAME E CONSOLE --><div id="bloco-central-jogo"><div id="game-container"><div id="tela-load"><h2>CARREGANDO</h2><p>Preparando áudio e recursos...</p><div id="load-barra"><div id="load-barra-fill"></div></div><div id="load-status">Iniciando...</div></div><div id="tela-lider" style="display:none;"><h2>QUEM SERÁ O SEU<br>LÍDER DE EQUIPE?</h2><div class="grade-botoes"><button class="btn-poke" onclick="escolherLiderInicial('Cyndaquil')"> Cyndaquil</button><button class="btn-poke" onclick="escolherLiderInicial('Pikachu')"> Pikachu</button><button class="btn-poke" onclick="escolherLiderInicial('Charmander')"> Charmander</button><button class="btn-poke" onclick="escolherLiderInicial('Bulbasaur')"> Bulbasaur</button><button class="btn-poke" onclick="escolherLiderInicial('Squirtle')"> Squirtle</button></div></div><div id="tela-selecao" style="display:none;"><h2>ESCOLHA UMA DUNGEON</h2><div id="dungeon-lista"></div><div id="dungeon-acoes"><button class="btn-poke" onclick="window.selecionarModoJornada?.()">JORNADA</button><button class="btn-poke" onclick="window.voltarSelecaoLider?.()">VOLTAR</button></div></div><div id="tela-lobby" style="display:none;"><canvas id="lobby-canvas" width="640" height="480"></canvas><div id="lobby-rodape">CASA DA EQUIPE</div><div id="lobby-save-info"></div><div id="lobby-acoes"><button class="btn-poke" id="btn-continuar-lobby" onclick="window.continuarSave?.()">CONTINUAR</button><button class="btn-poke" onclick="window.abrirMapasDesdeLobby?.()">ABRIR MAPAS</button><button class="btn-poke" onclick="window.voltarLiderDesdeLobby?.()">VOLTAR</button></div></div><canvas id="gameCanvas" width="640" height="480"></canvas></div><!-- Caixa de Texto Estilo Console de Madeira --><div id="painel"><div id="log"> AGUARDANDO ESCOLHA DO SEU PARCEIRO POKÉMON...</div><div id="faixa-comandos">WASD: MOVER &nbsp; 2 TECLAS JUNTAS: VIRAR DIAGONAL &nbsp; F: ATACAR / GROUND (desce / confirma) &nbsp; ALT + WASD: USAR SKILL 1-4 &nbsp; ESPAÇO: ESPERAR &nbsp; I: BOLSA &nbsp; Q: SKILLS &nbsp; T: ALIADO &nbsp; Y: TATICA</div><button id="btn-auto" onclick="alternarModoJogo()">Modo Automático: DESLIGADO</button></div></div><!-- QUADRADO DO MINIMAP CANÔNICO (SEMPRE ATIVO + FOG OF WAR POR EXPLORAÇÃO) --><div id="coluna-minimap"><div id="minimap-moldura"><canvas id="minimap-canvas" width="126" height="96"></canvas></div></div><!-- RECURSO DIREITO: PAINEL DEV TOOLKIT TOTALMENTE TRAVADO CONTRA INFINITO --><div id="dev-toolkit-panel"><h3>DEV TOOLKIT<br>PANEL</h3><div class="dev-section-title">Invocações</div><div id="dev-mob-search-wrap" style="position:relative;"><input id="dev-mob-search" type="text" class="btn-dev" placeholder="Buscar pokemon..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-mob-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnMobSelecionado()">SPAWN MOB</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('inimigo')">SPAWN DUMMY (INIMIGO)</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnDummy('aliado')">SPAWN DUMMY (ALIADO)</button><div class="dev-section-title">Item (selecionável)</div><div id="dev-item-search-wrap" style="position:relative;"><input id="dev-item-search" type="text" class="btn-dev" placeholder="Buscar item..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-item-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSpawnItemSelecionado()">SPAWN ITEM</button><div class="dev-section-title">Skill (selecionável)</div><div id="dev-skill-search-wrap" style="position:relative;"><input id="dev-skill-search" type="text" class="btn-dev" placeholder="Buscar skill..." autocomplete="off" style="text-align:left; cursor:text; font-size:7px;"><div id="dev-skill-list" style="display:none; position:absolute; left:0; right:0; top:100%; z-index:1000; background:#0f1a2e; border:1px solid #4c7892; max-height:240px; overflow-y:auto; text-align:left; font-size:7px; color:#fff; font-family:'Press Start 2P', monospace;"></div></div><button class="btn-dev" onclick="window.DevSandbox.executarCheatSkillDoSeletor()"> USAR SKILL</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatReposicao()"> REPOSIÇÃO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatMapaDebug30()">MAPA DEBUG 30x30</button><div class="dev-section-title">Espaço Debug</div><button class="btn-dev" style="opacity: 0.4; cursor: not-allowed;">+100 OURO</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCurarHeroi()">CURAR HP</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatGanharExp(50)">+50 EXP</button><div class="dev-section-title">Status</div><select id="dev-status-select" class="btn-dev" style="text-align:left; cursor:pointer; font-size:7px;"><option value="poison">VENENO</option><option value="poison_toxic">VENENO GRAVE</option><option value="burn">QUEIMADURA</option><option value="paralyze">PARALISIA</option><option value="sleep">SONO</option><option value="freeze">CONGELO</option><option value="confuse">CONFUSÃO</option><option value="immobilized">IMOBILIZADO</option><option value="wrap">ENROLADO</option><option value="infatuated">APAIXONADO</option></select><button class="btn-dev" onclick="window.DevSandbox.executarCheatInfligirStatusSelecionado()">APLICAR STATUS</button><button class="btn-dev" onclick="window.DevSandbox.executarCheatCuraStatus()">CURAR STATUS</button><div class="dev-section-title">Save</div><button class="btn-dev" onclick="window.DevSandbox.executarSalvarCheckpoint?.()">SALVAR CHECKPOINT</button><button class="btn-dev" onclick="window.DevSandbox.executarApagarSave?.()">APAGAR SAVE</button><div class="dev-section-title">Menu Debug</div><button class="btn-dev" id="btn-borda-menu" onclick="window.DevSandbox.executarCheatCiclarBorda()"> BORDA: VERDE CLÁSSICO</button></div></div></div><!-- FIM DO VIEWPORT PRINCIPAL --><script src="src/ui/statusIcons.js?v=20261118_fase3_leva2"></script><script src="src/combat/attackArea.js?v=20261124_hitbox_wa_fix"></script><script src="src/world/mapStatus.js?v=20261120_ia_taticas_fase5d"></script><script src="src/combat/statusEngine.js?v=20261123_headless_fixes"></script><script src="src/combat/statStages.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/skillEffects.js?v=20261120_leech_hp_sync"></script><script src="src/combat/regen.js?v=20261121_regen_aliado"></script><script src="src/combat/SkillData.js?v=20261114_id_incluido"></script><script src="src/combat/battleEventDispatcher.js?v=20261121_fase8_relatorio"></script>
   <script src="src/combat/battleEventHandlers.js?v=20261122_fase5_completa"></script><script src="src/combat/CombatAction.js?v=20261116_combataction2"></script>
   <script src="src/combat/SkillLogic.js?v=20261124_fly_hop"></script><script src="data/skills_fx_data.js?v=20261111_skills_fx"></script><script src="data/skills_emitter_fx_data.js?v=20261118_usedest_streamframes"></script><script src="data/skills_hitbox_full_data.js?v=20261117_hyper_beam_beamfx"></script><script src="data/skills_battle_data_data.js?v=20261116_fase5h"></script><script src="data/skill_stats_auto_data.js?v=20261115_moveto"></script><script src="data/skills_dash_data.js?v=20261113_dash_rastro"></script><script src="data/skill_statuses_data.js?v=20261112_status_skills"></script><script src="data/skill_effects_data.js?v=20261118_reset_stages"></script><script src="src/combat/skillSchema.js?v=20261123_headless_fixes"></script><script src="data/skill_learnsets_data.js?v=20261111_learnsets"></script><script src="data/skill_tm_compatibility_data.js?v=20261124_tm_learnset"></script><script src="data/monsters_gen1_data.js?v=20261112_exp_tables"></script><script src="data/monster_stats_data.js?v=20261112_species"></script><script src="data/monster_join_rates.js?v=20261124"></script><script src="data/monster_weight_data.js?v=20261118_pesos"></script><script src="data/growth_tables_data.js?v=20261112_species"></script><script src="src/data/speciesData.js?v=20261118_pesos"></script><script src="assets/particle/particles-manifest.js?v=20261115_mirrorgrowl"></script><script src="data/skill_area_fx_data.js?v=20261117_areafx_familias"></script><script src="data/trap_fx_data.js?v=20261118_traps_vfx"></script><script src="data/beams_data.js?v=20261112_beams"></script><script src="src/effects/effectManager.js?v=20261122_fase678_close"></script><!-- LEITOR NATIVO DE CONFIGURAÇÕES DE ANIMAÇÃO XML --><script src="src/data/AnimDataLoader.js?v=20261123_dex_fallback"></script><script src="src/data/ZoneLoader.js?v=20261123_dungeon_no_pokemon"></script><script src="src/world/respawn.js?v=20261124_debug_no_respawn"></script><!-- SISTEMA DE ÁUDIO (deve carregar antes de qualquer módulo de combate) --><script src="src/audio/audioManager.js?v=20261122_loadscreen"></script><!-- COMPONENTES DE GERENCIAMENTO DA ENGINE --><script src="src/world/mapGenerator.js?v=20261111_populacao_inicial"></script><!-- MANIFESTO DOS TEMAS DE TILESET POR ANDAR (gerado por tools/gerar_temas.py;
- precisa carregar ANTES do dungeon.js, que lê window.TEMAS_MANIFEST) --><script src="assets/tiles/temas/temas.js?v=20261113_emoticons_limpos"></script><script src="src/world/climaEngine.js?v=20261117_sandstorm"></script><script src="src/world/itensChao.js?v=20261124_tm_learnset"></script><script src="src/world/trapEngine.js?v=20261120_trap_gen_molde"></script><script src="src/world/dungeon.js?v=20261124_debug_map30"></script><script src="src/world/renderer.js?v=20261124_golden_shadow"></script><script src="src/ui/hud.js?v=20261121_shop_hud"></script><script src="src/ui/minimap.js?v=20261118_traps_aliado"></script><script src="src/data/itensPmdo.js?v=20261123_item_sprites"></script><script src="src/data/precosItensPmdo.js?v=20261121_shop_prices"></script><script src="src/data/itensTeste.js?v=20261113_emoticons_limpos"></script><script src="src/world/shopSystem.js?v=20261123_shop_stairs_fix"></script><script src="src/ui/menuBolsa.js?v=20261120_dar_aliado"></script><script src="src/ui/menuGround.js?v=20261123_dungeon_select"></script><script src="src/ui/menuHabilidades.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/skillWheel.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/hudLevelUp.js?v=20261113_emoticons_limpos"></script><script src="data/gen1_intrinsics_data.js?v=20261122_gen1_intrinsics"></script><script src="data/gen1_species_intrinsics.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/abilities.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/combate.js?v=20261123_headless_fixes"></script><script src="src/turns/turnos.js?v=20261124_fly_hop2"></script><script src="src/entities/entidades.js?v=20261124_fly_hop2"></script><script src="src/entities/player.js?v=20261123_headless_fixes"></script><script src="src/ui/lobby.js?v=20261124_lobby_visual"></script><script src="src/entities/aiChoices.js?v=20261122_fase678_close"></script><script src="src/entities/pokemonai.js?v=20261121_ia_paridade_mobilidade"></script><script src="src/input/controles.js?v=20261121_fase1_usabilidade"></script><script src="src/debug/dev.js?v=20261124_dummy_slow"></script><!-- 5. MOTOR DE RETRATOS INDEPENDENTE E CONSOLIDADO (PORTRAITREND.JS) --><script src="src/ui/PortraitRend.js?v=20261124_recruit_portrait_delay"></script><!-- AUDIO DEBUG: wire do botao Testar Som e diagnostico de estado --><script>
+ precisa carregar ANTES do dungeon.js, que lê window.TEMAS_MANIFEST) --><script src="assets/tiles/temas/temas.js?v=20261113_emoticons_limpos"></script><script src="src/world/climaEngine.js?v=20261117_sandstorm"></script><script src="src/world/itensChao.js?v=20261124_tm_learnset"></script><script src="src/world/trapEngine.js?v=20261120_trap_gen_molde"></script><script src="src/world/dungeon.js?v=20261124_debug_map30"></script><script src="src/world/renderer.js?v=20261124_golden_shadow"></script><script src="src/ui/hud.js?v=20261121_shop_hud"></script><script src="src/ui/minimap.js?v=20261118_traps_aliado"></script><script src="src/data/itensPmdo.js?v=20261123_item_sprites"></script><script src="src/data/precosItensPmdo.js?v=20261121_shop_prices"></script><script src="src/data/itensTeste.js?v=20261113_emoticons_limpos"></script><script src="src/world/shopSystem.js?v=20261123_shop_stairs_fix"></script><script src="src/ui/menuBolsa.js?v=20261120_dar_aliado"></script><script src="src/ui/menuGround.js?v=20261123_dungeon_select"></script><script src="src/ui/menuHabilidades.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/skillWheel.js?v=20261121_fase1_ui_usabilidade"></script><script src="src/ui/hudLevelUp.js?v=20261113_emoticons_limpos"></script><script src="data/gen1_intrinsics_data.js?v=20261122_gen1_intrinsics"></script><script src="data/gen1_species_intrinsics.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/abilities.js?v=20261122_gen1_intrinsics"></script><script src="src/combat/combate.js?v=20261123_headless_fixes"></script><script src="src/turns/turnos.js?v=20261124_fly_hop2"></script><script src="src/entities/entidades.js?v=20261124_save_v1"></script><script src="src/entities/player.js?v=20261124_save_v1"></script><script src="src/ui/lobby.js?v=20261124_lobby_visual"></script><script src="src/entities/aiChoices.js?v=20261122_fase678_close"></script><script src="src/entities/pokemonai.js?v=20261121_ia_paridade_mobilidade"></script><script src="src/input/controles.js?v=20261121_fase1_usabilidade"></script><script src="src/debug/dev.js?v=20261124_save_v1"></script><script src="src/core/saveSystem.js?v=20261124_save_v1"></script><!-- 5. MOTOR DE RETRATOS INDEPENDENTE E CONSOLIDADO (PORTRAITREND.JS) --><script src="src/ui/PortraitRend.js?v=20261124_recruit_portrait_delay"></script><!-- AUDIO DEBUG: wire do botao Testar Som e diagnostico de estado --><script>
  const canvas = document.getElementById("gameCanvas");
  canvas.tabIndex = 0;
  canvas.addEventListener("pointerdown", () => canvas.focus());
@@ -397,6 +409,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  if (!xmlConfig) { window.carregandoLider = false; return; }
  window._liderSelecionado = { nome, xmlConfig };
+ window.saveSystem?.salvarLiderSelecionado?.(nome);
  window.carregandoLider = false;
  const tl = document.getElementById('tela-lider'); if (tl) tl.style.display = 'none';
  if (typeof window.mostrarLobby === 'function') await window.mostrarLobby();
@@ -412,11 +425,27 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (telaLider) telaLider.style.display = 'none';
  if (!telaLobby) return;
  telaLobby.style.display = 'block';
+ const btnContinuar = document.getElementById('btn-continuar-lobby');
+ const infoSave = document.getElementById('lobby-save-info');
+ const resumo = window.saveSystem?.resumo?.() || null;
+ if (btnContinuar) btnContinuar.disabled = !resumo;
+ if (infoSave) infoSave.textContent = resumo
+  ? `SAVE: ${resumo.nome} - B${resumo.andar}F - ${resumo.aliados} aliado(s)`
+  : '';
  if (!window.lobbyCena) return;
  const lider = window._liderSelecionado || { nome: 'Pikachu', xmlConfig: null };
- const aliados = (window.listaAliados || [])
+ let aliados = (window.listaAliados || [])
   .filter(a => a && !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
   .map(a => ({ nome: a.nome, config: a.config }));
+ // Com checkpoint e sem sessao ativa, a casa mostra a equipe salva (login de jogo online).
+ if (!window.jogoIniciado && aliados.length === 0) {
+  const save = window.saveSystem?.carregar?.();
+  if (save && Array.isArray(save.data.aliados)) {
+   aliados = save.data.aliados
+    .filter(dto => dto && dto.nome)
+    .map(dto => ({ nome: dto.nome, config: null }));
+  }
+ }
  await window.lobbyCena.definirEquipe(lider.nome, aliados, lider.xmlConfig);
  window.lobbyCena.iniciar();
  };
@@ -436,20 +465,165 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (telaLider) telaLider.style.display = 'flex';
  };
 
- async function iniciarPartidaComDungeon(dungeonId) {
- if (window.jogoIniciado || !window._liderSelecionado) return;
- const { nome, xmlConfig } = window._liderSelecionado;
- if (window.zoneLoader?.definirDungeonSelecionada) window.zoneLoader.definirDungeonSelecionada(dungeonId || null);
- window._dungeonSelecionadaId = dungeonId || null;
+ window.continuarSave = async function() {
+ const save = window.saveSystem?.carregar?.();
+ const liderCache = save ? null : window.saveSystem?.carregarLiderSelecionado?.();
+ const nome = save?.data?.player?.nome || liderCache?.nome;
+ if (!nome) { window.hud?.enviarMensagemLog?.('Nenhum checkpoint disponivel.'); return; }
+ if (window.lobbyCena) window.lobbyCena.parar();
+ const telaLobby = document.getElementById('tela-lobby');
+ if (telaLobby) telaLobby.style.display = 'none';
+ window._liderSelecionado = { nome, xmlConfig: null };
+ await iniciarPartidaComDungeon(save ? (save.data.global.dungeonId || null) : null, save);
+ };
 
- window.andarAtual = 1;
+ window.novaPartida = function() {
+ window.saveSystem?.apagar?.();
+ if (window.lobbyCena) window.lobbyCena.parar();
+ const telaLobby = document.getElementById('tela-lobby');
+ if (telaLobby) telaLobby.style.display = 'none';
+ const telaLider = document.getElementById('tela-lider');
+ if (telaLider) telaLider.style.display = 'flex';
+ };
+
+ // Reposiciona a equipe no spawn do andar e limpa artefatos de combate do andar anterior.
+ // Usado tanto na descida de escada quanto na retomada do checkpoint (Map.EnterFloor).
+ function reancorarEquipeNoSpawn(spawnHeroi) {
+ const lider = window.player;
+ if (!lider || !spawnHeroi) return;
+ lider.gridX = spawnHeroi.x;
+ lider.gridY = spawnHeroi.y;
+ lider.pixelX = spawnHeroi.x * 24;
+ lider.pixelY = spawnHeroi.y * 24;
+ lider.destinoPixelX = lider.pixelX;
+ lider.destinoPixelY = lider.pixelY;
+ lider.estaAndando = false;
+ lider.movendo = false;
+ lider.viradaPendente = null;
+ lider.travadoNoAtaque = false;
+ lider.pendentePerguntaEscada = false;
+ lider.definirAnimacao(lider.idleAnimName || "Idle", { loop: true });
+
+ window.listaInimigos = [];
+ window.danosFlutuantes = [];
+ window.alvoMiraAtual = null;
+ if (window.engineControles) window.engineControles.indiceAlvoMira = null;
+
+ const equipe = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+ const vivos = [];
+ for (const aliado of equipe) {
+  if (!aliado) continue;
+  const hpAtual = (typeof aliado._hpAtualDe === "function") ? aliado._hpAtualDe(aliado) : Number(aliado.hpAtual);
+  if (aliado.estaMorrendo || aliado.dead || aliado._removidoDoMundo || hpAtual <= 0) {
+   aliado._removidoDoMundo = true;
+   continue;
+  }
+  aliado.travadoNoAtaque = false;
+  aliado.action = null;
+  aliado.currentAction = null;
+  aliado.acaoAtual = aliado.idleAnimName || "Idle";
+  aliado.movendo = false;
+  aliado.estaAndando = false;
+  aliado.viradaPendente = null;
+  aliado._investida = null;
+  aliado._lungeVisual = null;
+  aliado.rushPendente = null;
+  aliado.alturaVoo = 0;
+  aliado.tempoDescente = 0;
+  aliado.foiAlvejado = false;
+  aliado.ultimaAcaoIA = null;
+  aliado.ultimaSkillIA = null;
+  aliado.ultimoItemIA = null;
+  aliado.ultimoAlvoIA = null;
+  aliado.turnUsed = false;
+  aliado._turnsActedThisRound = 0;
+  if (aliado.taticaId && window.AITactic && typeof window.AITactic.obter === "function") {
+   aliado.tatica = window.AITactic.obter(aliado.taticaId) || aliado.tatica;
+  }
+  vivos.push(aliado);
+ }
+ window.listaAliados = vivos;
+ const usados = new Set();
+ for (const aliado of vivos) {
+  const destino = { x: spawnHeroi.x, y: spawnHeroi.y };
+  const aoRedor = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[-1,2],[2,-1],[-2,-1],[1,-2],[-1,-2]];
+  for (const [dx, dy] of aoRedor) {
+   const nx = destino.x + dx, ny = destino.y + dy;
+   const chave = nx + "," + ny;
+   if (usados.has(chave)) continue;
+   if (window.dungeon.verificarChaoCaminhavel(nx, ny, aliado)) {
+    destino.x = nx; destino.y = ny;
+    usados.add(chave);
+    break;
+   }
+  }
+  usados.add(destino.x + "," + destino.y);
+  if (typeof aliado.teleportarPara === "function") {
+   aliado.teleportarPara(destino.x, destino.y, { semOnWalk: true });
+  } else {
+   aliado.gridX = destino.x; aliado.gridY = destino.y;
+   aliado.pixelX = destino.x * 24; aliado.pixelY = destino.y * 24;
+   aliado.destinoPixelX = aliado.pixelX; aliado.destinoPixelY = aliado.pixelY;
+   aliado.estaAndando = false; aliado.movendo = false;
+  }
+  if (typeof aliado.definirAnimacao === "function") aliado.definirAnimacao(aliado.idleAnimName || "Idle", { loop: true });
+ }
+ if (typeof window.indiceAliadoTaticaSelecionado === "number" && window.indiceAliadoTaticaSelecionado >= vivos.length) {
+  window.indiceAliadoTaticaSelecionado = Math.max(0, vivos.length - 1);
+ }
+ }
+
+ async function iniciarPartidaComDungeon(dungeonId, save = null) {
+ if (window.jogoIniciado) return;
+ const checkpoint = save || null;
+ if (!checkpoint && !window._liderSelecionado) return;
+
+ const nome = checkpoint ? checkpoint.data.player.nome : window._liderSelecionado.nome;
+ let xmlConfig = checkpoint ? null : window._liderSelecionado.xmlConfig;
+ if (checkpoint && window.animDataLoader?.carregar) {
+  try { xmlConfig = await window.animDataLoader.carregar(nome); }
+  catch (erro) { console.warn('[SAVE] falha ao ler AnimData do lider salvo:', erro); }
+ }
+
+ const idFinal = checkpoint ? (checkpoint.data.global.dungeonId || null) : (dungeonId || null);
+ if (window.zoneLoader?.definirDungeonSelecionada) window.zoneLoader.definirDungeonSelecionada(idFinal);
+ window._dungeonSelecionadaId = idFinal;
+ window.andarAtual = checkpoint ? checkpoint.data.global.andarAtual : 1;
  if (window.zoneLoader?.carregar) await window.zoneLoader.carregar();
- const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
- const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
 
- window.player = new Player(spawnHeroi.x, spawnHeroi.y, nome, xmlConfig);
+ window.player = new Player(0, 0, nome, xmlConfig);
+ if (checkpoint) window.player.aplicarSaveDTO(checkpoint.data.player);
  window.aiLider = new PokemonAI(window.player, true);
  window.aiInimigo = new PokemonAI(window.player, false);
+ window.listaAliados = [];
+
+ if (checkpoint) {
+  window.ouro = checkpoint.data.global.ouro;
+  window.inventarioJogador = checkpoint.data.global.inventario.map(item => ({ ...item }));
+  window.modoAutomatico = !!checkpoint.data.global.modoAutomatico;
+  window._aliadoInicialCriado = !!checkpoint.data.global._aliadoInicialCriado;
+  window.mapaDebugSemCriaturas = !!checkpoint.data.global.mapaDebugSemCriaturas;
+  for (const dto of checkpoint.data.aliados) {
+   if (!dto || !dto.nome) continue;
+   let xmlAliado = null;
+   try { xmlAliado = await window.animDataLoader.carregar(dto.nome); } catch (_) { xmlAliado = null; }
+   const aliado = new InimigoSelvagem(0, 0, dto.nome, () => xmlAliado,
+    dto.taticaId, dto.nivel, dto.specifiedSkills, dto.intrinsic, dto.spawnFeatures, dto.itemSpawn);
+   aliado.aplicarSaveDTO(dto);
+   aliado.ehInimigo = false;
+   aliado.ehAliado = true;
+   aliado.aliado = true;
+   window.listaAliados.push(aliado);
+  }
+ }
+
+ // ANCORA: grava somente aqui, antes de gerar o mapa do andar.
+ window.saveSystem?.salvar(checkpoint ? 'continuar' : 'inicio');
+
+ const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
+ const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
+ reancorarEquipeNoSpawn(spawnHeroi);
+
  if (window.lobbyCena) window.lobbyCena.parar();
  const ts=document.getElementById("tela-selecao"); if(ts) ts.style.display="none"; const tl=document.getElementById("tela-lider"); if(tl) tl.style.display="none"; const telaLobby=document.getElementById("tela-lobby"); if(telaLobby) telaLobby.style.display="none";
 
@@ -463,17 +637,27 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
 
  const zona = window.zoneLoader?.zonaDoAndar?.(window.andarAtual);
  const nomeZona = zona ? String(zona.nome).toUpperCase() : 'JORNADA';
- window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> entrou em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span>!`);
+ if (checkpoint) {
+  window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> retomou o checkpoint em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span>!`);
+ } else {
+  window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> entrou em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span>!`);
+ }
  if (window.hud) window.hud.atualizarHPDisplay();
 
  await povoarAndar(novoMapa.spawnsInimigos);
  window.itensChaoManager?.spawnDoAndar?.(window.andarAtual);
  window.trapEngine?.gerar?.(window.dungeon, window.andarAtual);
  try { window.shopSystem?.gerarLojaNoAndar?.(window.andarAtual, window.dungeon?.mapaAtual); } catch (e) { console.warn('[SHOP] falha ao gerar loja', e); }
+ if (window.minimap && typeof window.minimap.reiniciar === "function") window.minimap.reiniciar();
+ if (window.turnos) {
+  window.turnos.numeroRodada = 1;
+  window.turnos.mudarEstado("AGUARDANDO_PLAYER", checkpoint ? "Checkpoint restaurado" : "Andar B1F gerado");
+ }
  window.jogoIniciado = true;
  canvas.focus();
  desenhoCompletoLoop();
  }
+ window.iniciarPartidaComDungeon = iniciarPartidaComDungeon;
 
  // =========================================================================
  // POVOAMENTO DE ANDAR (canônico Zone.GetMap/Spawner + TeamSpawnZoneStep):
@@ -588,97 +772,17 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  window.andarAtual = proxAndar;
 
- // 1. Regenera a masmorra inédita do novo andar (escada na sala mais distante)
- const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
- const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
+  // ANCORA: grava somente aqui, antes de gerar o mapa do andar.
+  window.saveSystem?.salvar("escada");
 
- // 2. Teleporta o MESMO Líder ao novo spawn (mantém nível/EXP/stats)
- const lider = window.player;
- lider.gridX = spawnHeroi.x;
- lider.gridY = spawnHeroi.y;
- lider.pixelX = spawnHeroi.x * 24;
- lider.pixelY = spawnHeroi.y * 24;
- lider.destinoPixelX = lider.pixelX;
- lider.destinoPixelY = lider.pixelY;
- lider.estaAndando = false;
- lider.viradaPendente = null;
- lider.travadoNoAtaque = false;
- lider.pendentePerguntaEscada = false;
- lider.definirAnimacao(lider.idleAnimName || "Idle", { loop: true });
+  // 1. Regenera a masmorra inedita do novo andar (escada na sala mais distante)
+  const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
+  const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
 
- // 3. Limpa os artefatos de combate do andar anterior
- window.listaInimigos = [];
- window.danosFlutuantes = [];
- window.alvoMiraAtual = null;
- if (window.engineControles) window.engineControles.indiceAlvoMira = null;
-
-  // 4.6 Map.EnterMap: consolida a equipe entre andares (HP/PP/status/itens/equip
-  // e estados relevantes preservados) e reposiciona aliados vivos na entrada.
-  // Aliados abatidos no andar anterior nao seguem na jornada.
-  {
-   const equipe = Array.isArray(window.listaAliados) ? window.listaAliados : [];
-   const vivos = [];
-   for (const aliado of equipe) {
-    if (!aliado) continue;
-    const hpAtual = (typeof aliado._hpAtualDe === "function") ? aliado._hpAtualDe(aliado) : Number(aliado.hpAtual);
-    if (aliado.estaMorrendo || aliado.dead || aliado._removidoDoMundo || hpAtual <= 0) {
-     aliado._removidoDoMundo = true;
-     continue;
-    }
-    aliado.travadoNoAtaque = false;
-    aliado.action = null;
-    aliado.currentAction = null;
-    aliado.acaoAtual = aliado.idleAnimName || "Idle";
-    aliado.movendo = false;
-    aliado.estaAndando = false;
-    aliado.viradaPendente = null;
-    aliado._investida = null;
-    aliado._lungeVisual = null;
-    aliado.rushPendente = null;
-    aliado.alturaVoo = 0;
-    aliado.tempoDescente = 0;
-    aliado.foiAlvejado = false;
-    aliado.ultimaAcaoIA = null;
-    aliado.ultimaSkillIA = null;
-    aliado.ultimoItemIA = null;
-    aliado.ultimoAlvoIA = null;
-    aliado.turnUsed = false;
-    aliado._turnsActedThisRound = 0;
-    if (aliado.taticaId && window.AITactic && typeof window.AITactic.obter === "function") {
-     aliado.tatica = window.AITactic.obter(aliado.taticaId) || aliado.tatica;
-    }
-    vivos.push(aliado);
-   }
-   window.listaAliados = vivos;
-   const usados = new Set();
-   for (const aliado of vivos) {
-    const destino = { x: spawnHeroi.x, y: spawnHeroi.y };
-    const aoRedor = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[-1,2],[2,-1],[-2,-1],[1,-2],[-1,-2]];
-    for (const [dx, dy] of aoRedor) {
-     const nx = destino.x + dx, ny = destino.y + dy;
-     const chave = nx + "," + ny;
-     if (usados.has(chave)) continue;
-     if (window.dungeon.verificarChaoCaminhavel(nx, ny, aliado)) {
-      destino.x = nx; destino.y = ny;
-      usados.add(chave);
-      break;
-     }
-    }
-    usados.add(destino.x + "," + destino.y);
-    if (typeof aliado.teleportarPara === "function") {
-     aliado.teleportarPara(destino.x, destino.y, { semOnWalk: true });
-    } else {
-     aliado.gridX = destino.x; aliado.gridY = destino.y;
-     aliado.pixelX = destino.x * 24; aliado.pixelY = destino.y * 24;
-     aliado.destinoPixelX = aliado.pixelX; aliado.destinoPixelY = aliado.pixelY;
-     aliado.estaAndando = false; aliado.movendo = false;
-    }
-    if (typeof aliado.definirAnimacao === "function") aliado.definirAnimacao(aliado.idleAnimName || "Idle", { loop: true });
-   }
-   if (typeof window.indiceAliadoTaticaSelecionado === "number" && window.indiceAliadoTaticaSelecionado >= vivos.length) {
-    window.indiceAliadoTaticaSelecionado = Math.max(0, vivos.length - 1);
-   }
-  }
+  // 2. Teleporta o MESMO Lider ao novo spawn e consolida os aliados vivos
+  // (Map.EnterFloor/EnterMap), sem duplicar a logica da retomada do checkpoint.
+  reancorarEquipeNoSpawn(spawnHeroi);
+  const lider = window.player;
 
  // 4. Repovoa os monstros com stats escalonados pelo novo andar
  await povoarAndar(novoMapa.spawnsInimigos);
@@ -963,7 +1067,26 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
       }
     }catch(_){ }
     setStatus('Pronto!',100);
-    setTimeout(function(){ if (telaLider) telaLider.style.display='flex'; else if (sel) sel.style.display='flex'; if (load) load.style.display='none'; },120);
+    setTimeout(async function(){
+     if (load) load.style.display='none';
+     const save = window.saveSystem?.carregar?.();
+     const liderCache = save ? null : window.saveSystem?.carregarLiderSelecionado?.();
+     const nome = save?.data?.player?.nome || liderCache?.nome;
+     if (nome) {
+      // Login de jogo online: le o cache antes da escolha de lider e abre o lobby.
+      let xmlConfig = null;
+      if (nome && window.animDataLoader?.carregar) {
+       try { xmlConfig = await window.animDataLoader.carregar(nome); }
+       catch (erro) { console.warn('[SAVE] falha ao ler AnimData do lider salvo:', erro); }
+      }
+      if (nome) window._liderSelecionado = { nome, xmlConfig };
+      if (typeof window.mostrarLobby === 'function') await window.mostrarLobby();
+      else if (telaLider) telaLider.style.display='flex';
+      else if (sel) sel.style.display='flex';
+      return;
+     }
+     if (telaLider) telaLider.style.display='flex'; else if (sel) sel.style.display='flex';
+    },120);
   }
   // Inicia automático; se o navegador bloquear áudio sem gesto, a 1ª interação ainda desbloqueia pelo AudioManager.
   if (document.readyState === 'complete') iniciar();

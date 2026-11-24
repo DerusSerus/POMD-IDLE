@@ -82,7 +82,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 3 | Armadilhas boas e ruins | M | ✅ Concluído |
 | 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ⬜ Pendente |
 | 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ✅ Concluído |
-| 6 | Save / Load (localStorage) | M | ⬜ Pendente |
+| 6 | Save / Load (localStorage) | M | ✅ Concluído |
 | 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
 | 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | ⬜ Pendente |
 | 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | 🟡 Em andamento |
@@ -147,13 +147,14 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **️ Arquivos:** `src/entities/entidades.js`, `src/turns/turnos.js`, `jogo.html`.
 ** Dependências:** nenhuma dura; base para recrutamento (item 9).
 
-#### 6. Save / Load — M
-** Progresso (2026-11-24):** etapa preparatória entregue — casa/lobby visual em `src/ui/lobby.js`, com lider e aliados vivos andando, antes da seleção de dungeon. O checkpoint de entrada de andar está descrito em `docs/PLANO-SAVE-LOAD-CHECKPOINT-2026-11-24.md`; SaveSystem, `CONTINUAR` e botão de apagar save permanecem pendentes. Status inalterado.
+#### 6. Save / Load — M — ✅ Concluído
+** Progresso (2026-11-24):** checkpoint de entrada de andar entregue — `src/core/saveSystem.js`, DTOs em `Personagem`/`InimigoSelvagem`/`Player`, âncoras antes de `gerarNovoMapa(42, 32)` em partida nova, descida e continuação, botão `CONTINUAR` no lobby, botões de salvar/apagar no DevToolkit, cache `pomd_idle_lider_v1` gravado na escolha do líder e entrada automática no lobby ao recarregar. Detalhes em `docs/PLANO-SAVE-LOAD-CHECKPOINT-2026-11-24.md`.
 ** Objetivo:** para um jogo IDLE, persistência é ouro — guardar progresso no `localStorage`.
 ** O que fazer:** serializar líder (espécie, nível, stats, golpes, barriga, inventário futuro), andar atual, semente do mapa; botão "Continuar" na tela de seleção; auto-save a cada descida de escada.
 ** Canônico:** `RogueEssence/Data/GameProgress.cs` + `Serializer.cs` (GitHub — estrutura do que um save oficial guarda).
-**️ Arquivos:** novo `src/core/save.js`, `jogo.html` (tela de seleção).
+**️ Arquivos:** `src/core/saveSystem.js`, `src/entities/entidades.js`, `src/entities/player.js`, `jogo.html`, `src/debug/dev.js`, `tools/test_save_headless.cjs`.
 ** Dependências:** quanto mais tarde, mais coisas para salvar — implementar cedo e estender.
+**** Limitação aceita:** checkpoint, não suspensão — mapa, fog, inimigos, itens no chão, armadilhas, loja, turnos e aliados mortos não voltam; o mapa do andar salvo é regenerado na carga.
 
 #### 7. Inventário Completo + Consumíveis Variados — M-L — 🟡 Parcial
 ** Objetivo:** expandir o pickup existente para inventário de 20 itens com menu (usar/jogar/definir atalho), cobrindo orbes, sementes, elixires de PP.

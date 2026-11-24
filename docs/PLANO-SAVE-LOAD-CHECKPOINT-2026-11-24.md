@@ -1,7 +1,7 @@
 # Plano de Save/Load como checkpoint de entrada de andar
 
 Data: 2026-11-24
-Status: plano de checkpoint aprovado; lobby visual entregue e validado; persistência fica para a etapa seguinte
+Status: checkpoint de entrada de andar entregue e validado; lobby visual preservado
 
 ## 1. Modelo mental
 
@@ -154,24 +154,22 @@ Fluxo alvo:
 
 ```text
 carregamento -> selecao de lider -> CASA / LOBBY -> selecao de dungeon -> mapa
+carregamento com checkpoint -> CASA / LOBBY (lider e aliados salvos) -> CONTINUAR -> mapa do andar salvo
 ```
 
-O lobby nao e um menu estatico. E uma casa no estilo PMD: piso de madeira, mesa de toco, cadeiras, quadro de missoes, baú, vasos e a casa da equipe ao fundo. No inicio so o lider escolhido fica andando pela sala, com sprite e animacao reais. Aliados vivos presentes em window.listaAliados tambem entram na cena. Na etapa do SaveSystem essa lista passa a vir do checkpoint salvo.
+O lobby nao e um menu estatico. E uma casa no estilo PMD: piso de madeira, mesa de toco, cadeiras, quadro de missoes, baú, vasos e a casa da equipe ao fundo. No inicio so o lider escolhido fica andando pela sala, com sprite e animacao reais. Aliados vivos presentes em window.listaAliados tambem entram na cena. Com checkpoint e sem sessao ativa, a casa usa o lider e os aliados salvos, sem pedir a escolha de lider novamente (login de jogo online). O cache `pomd_idle_lider_v1` e gravado no instante da escolha e lido antes da tela de selecao: recarregar abre o lobby com o lider escolhido mesmo sem ter entrado na dungeon. Sem nenhum dado salvo, a selecao de lider permanece como antes.
 
-Botoes do lobby nesta etapa visual:
+Botoes do lobby:
 
-- ABRIR MAPAS: esconde a casa e chama a selecao de dungeon existente.
+- CONTINUAR: le o save, usa a equipe salva e entra no mapa do andar salvo. Desabilitado quando nao ha checkpoint.
+- ABRIR MAPAS: esconde a casa e chama a selecao de dungeon existente; escolher dungeon comeca partida nova e sobrescreve o save na ancora.
 - VOLTAR: volta para a selecao de lider.
 
-Validacao headless (2026-11-24): nova partida com somente o lider; recrutamento de Bulbasaur no mapa; retorno ao lobby com lider e aliado andando; 0 erros no console. Nenhum dado e gravado em localStorage nesta etapa.
+Validacao headless da cena visual (2026-11-24): nova partida com somente o lider; recrutamento de Bulbasaur no mapa; retorno ao lobby com lider e aliado andando; 0 erros no console.
 
-Etapa posterior (quando o SaveSystem existir):
+Validacao do checkpoint (2026-11-24): `tools/test_save_headless.cjs` cobre DTOs reais, PP em skillInstances, slots, status, window.heroiHP, aliados, globais, cache do lider e casos negativos. Smoke test no navegador: save `inicio` ao entrar na dungeon, `escada` ao descer para B2F, recarga com CONTINUAR habilitado e restaurando andar/dungeon/HP, motivo `continuar` no envelope, entrada automatica no lobby com o lider salvo (tela de lider oculta), escolha de lider seguida de recarga abrindo o lobby direto via cache sem checkpoint, CONTINUAR iniciando jornada no B1F, APAGAR SAVE removendo as duas chaves, SALVAR/APAGAR no DevToolkit com confirmacao, 0 erros e 0 avisos no console.
 
-- CONTINUAR: le o save, usa a equipe salva e entra no mapa do andar salvo.
-- Sem save: botao Continuar desabilitado.
-- Apagar save permanece no DevToolkit, com confirmacao.
-
-Escopo desta entrega: somente a cena visual e a navegacao. Nenhuma gravacao em localStorage e nenhum hook de save sao adicionados ahora.
+Apagar save permanece no DevToolkit, com confirmacao.
 
 ## 7. Fluxo de carregamento
 

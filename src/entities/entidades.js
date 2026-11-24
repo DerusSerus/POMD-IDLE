@@ -124,6 +124,101 @@ class Personagem {
         this.definirAnimacao('Idle', { loop: true });
     }
 
+    // Checkpoint de entrada de andar: so progresso da criatura, nunca artefatos do mapa.
+    toSaveDTO() {
+        const num = (valor, fallback) => (Number.isFinite(Number(valor)) ? Number(valor) : fallback);
+        const hp = (typeof this._hpAtualDe === "function") ? this._hpAtualDe(this) : this.hpAtual;
+        return {
+            nome: this.nome,
+            nivel: num(this.nivel, 1),
+            expAtual: num(this.expAtual, 0),
+            expProximoNivel: num(this.expProximoNivel, 0),
+            hpAtual: num(hp, 1),
+            hpRemainder: num(this.hpRemainder, 0),
+            vidaMaximaBase: num(this.vidaMaximaBase, 20),
+            vidaMaximaExtra: num(this.vidaMaximaExtra, 0),
+            atkFisicoUsuario: num(this.atkFisicoUsuario, 10),
+            atkMagicoUsuario: num(this.atkMagicoUsuario, 10),
+            defFisicaAlvo: num(this.defFisicaAlvo, 10),
+            defMagicaAlvo: num(this.defMagicaAlvo, 10),
+            velocidade: num(this.velocidade, 10),
+            tiposElementais: Array.isArray(this.tiposElementais) ? this.tiposElementais.slice() : ["NORMAL"],
+            intrinsic: this.intrinsic || null,
+            statusAtual: this.statusAtual || null,
+            statusCount: num(this.statusCount, 0),
+            statusTickCount: num(this.statusTickCount, 0),
+            statusAttackedThisTurn: !!this.statusAttackedThisTurn,
+            statusWalkedThisTurn: !!this.statusWalkedThisTurn,
+            paralyzeRecent: !!this.paralyzeRecent,
+            gridX: num(this.gridX, 0),
+            gridY: num(this.gridY, 0),
+            linha: num(this.linha, 0),
+            turnUsed: !!this.turnUsed,
+            turnWait: num(this.turnWait, 0),
+            movementSpeed: num(this.movementSpeed, 0),
+            estaMorrendo: !!this.estaMorrendo,
+            dead: !!this.dead
+        };
+    }
+
+    aplicarSaveDTO(dto) {
+        if (!dto || typeof dto !== "object") return;
+        const num = (valor, atual) => (Number.isFinite(Number(valor)) ? Number(valor) : atual);
+        if (typeof dto.nome === "string" && dto.nome) this.nome = dto.nome;
+        this.nivel = Math.max(1, Math.trunc(num(dto.nivel, this.nivel)));
+        this.expAtual = Math.max(0, num(dto.expAtual, this.expAtual || 0));
+        this.expProximoNivel = Math.max(1, num(dto.expProximoNivel, this.expProximoNivel || 1));
+        this.vidaMaximaBase = Math.max(1, Math.trunc(num(dto.vidaMaximaBase, this.vidaMaximaBase)));
+        this.vidaMaximaExtra = Math.max(0, Math.trunc(num(dto.vidaMaximaExtra, this.vidaMaximaExtra)));
+        this.atkFisicoUsuario = num(dto.atkFisicoUsuario, this.atkFisicoUsuario);
+        this.atkMagicoUsuario = num(dto.atkMagicoUsuario, this.atkMagicoUsuario);
+        this.defFisicaAlvo = num(dto.defFisicaAlvo, this.defFisicaAlvo);
+        this.defMagicaAlvo = num(dto.defMagicaAlvo, this.defMagicaAlvo);
+        this.velocidade = num(dto.velocidade, this.velocidade);
+        if (Array.isArray(dto.tiposElementais) && dto.tiposElementais.length) this.tiposElementais = dto.tiposElementais.slice();
+        if (typeof dto.intrinsic === "string") this.intrinsic = dto.intrinsic || null;
+        this.hpRemainder = num(dto.hpRemainder, 0);
+        const max = (typeof this.obterVidaMaxima === "function") ? this.obterVidaMaxima() : this.vidaMaximaBase;
+        this.hpAtual = Math.min(max, Math.max(0, num(dto.hpAtual, max)));
+        this.statusAtual = dto.statusAtual || null;
+        this.statusCount = num(dto.statusCount, 0);
+        this.statusTickCount = num(dto.statusTickCount, 0);
+        this.statusAttackedThisTurn = !!dto.statusAttackedThisTurn;
+        this.statusWalkedThisTurn = !!dto.statusWalkedThisTurn;
+        this.paralyzeRecent = !!dto.paralyzeRecent;
+        this.turnUsed = !!dto.turnUsed;
+        this.turnWait = num(dto.turnWait, 0);
+        this.movementSpeed = num(dto.movementSpeed, this.movementSpeed);
+        this.estaMorrendo = !!dto.estaMorrendo;
+        this.dead = !!dto.dead;
+        this._limparTransitorioCheckpoint();
+    }
+
+    _limparTransitorioCheckpoint() {
+        this.gridX = Math.max(0, Math.trunc(Number(this.gridX) || 0));
+        this.gridY = Math.max(0, Math.trunc(Number(this.gridY) || 0));
+        this.pixelX = this.gridX * 24;
+        this.pixelY = this.gridY * 24;
+        this.destinoPixelX = this.pixelX;
+        this.destinoPixelY = this.pixelY;
+        this.estaAndando = false;
+        this.movendo = false;
+        this.viradaPendente = null;
+        this.travadoNoAtaque = false;
+        this.alturaVoo = 0;
+        this.tempoDescente = 0;
+        this.tipoAtaqueDescente = null;
+        this._investida = null;
+        this._lungeVisual = null;
+        this.rushPendente = null;
+        this.action = null;
+        this.currentAction = null;
+        this._resolucoesAcaoPendentes = 0;
+        this.pendenteOcultoCharge = null;
+        this.definirAnimacao(this.idleAnimName || "Idle", { loop: true });
+        if (typeof this._sincronizarAliasesHp === "function") this._sincronizarAliasesHp();
+    }
+
     _normalizarNome(nome) {
         return String(nome || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
@@ -1695,6 +1790,53 @@ class InimigoSelvagem extends Personagem {
         this.hpMaximo = max;
         this.hp = atual;
         this.vidaMaxima = max;
+    }
+
+    toSaveDTO() {
+        const dto = super.toSaveDTO();
+        dto.expAtual = Number.isFinite(Number(this.expAtual)) ? Number(this.expAtual) : 0;
+        dto.expProximoNivel = Number.isFinite(Number(this.expProximoNivel)) ? Number(this.expProximoNivel) : 1;
+        dto.learnedSkillIds = Array.isArray(this.learnedSkillIds) ? this.learnedSkillIds.slice() : [];
+        dto.equipadas = Array.isArray(this.equipadas) ? this.equipadas.slice() : [null, null, null, null];
+        dto.skillCharges = { ...(this.skillCharges || {}) };
+        dto.skillInstances = { ...(this.skillInstances || {}) };
+        dto.specifiedSkills = Array.isArray(this.specifiedSkills) ? this.specifiedSkills.slice() : null;
+        dto.intrinsic = this.intrinsic || null;
+        dto.spawnFeatures = Array.isArray(this.spawnFeatures) ? this.spawnFeatures.slice() : [];
+        dto.itemSpawn = null;
+        dto.equipadoItem = this.equipadoItem || null;
+        dto.fullness = Number.isFinite(Number(this.fullness)) ? Number(this.fullness) : null;
+        dto.unrecruitable = !!this.unrecruitable;
+        dto.podePegarItens = !!this.podePegarItens;
+        dto.taticaId = this.taticaId || null;
+        dto.ehAliado = !!this.ehAliado;
+        dto.aliado = !!this.aliado;
+        dto.ehInimigo = false;
+        return dto;
+    }
+
+    aplicarSaveDTO(dto) {
+        super.aplicarSaveDTO(dto);
+        if (!dto || typeof dto !== "object") return;
+        if (Array.isArray(dto.learnedSkillIds)) this.learnedSkillIds = dto.learnedSkillIds.map(Number).filter(n => Number.isFinite(n) && n >= 0);
+        if (Array.isArray(dto.equipadas)) this.equipadas = [0, 1, 2, 3].map(i => (dto.equipadas[i] == null ? null : Number(dto.equipadas[i])));
+        if (dto.skillCharges && typeof dto.skillCharges === "object") this.skillCharges = { ...dto.skillCharges };
+        if (dto.skillInstances && typeof dto.skillInstances === "object") this.skillInstances = { ...dto.skillInstances };
+        this.specifiedSkills = Array.isArray(dto.specifiedSkills) ? dto.specifiedSkills.slice() : null;
+        this.intrinsic = typeof dto.intrinsic === "string" ? (dto.intrinsic || null) : this.intrinsic;
+        this.spawnFeatures = Array.isArray(dto.spawnFeatures) ? dto.spawnFeatures.slice() : [];
+        this.equipadoItem = typeof dto.equipadoItem === "string" ? (dto.equipadoItem || null) : this.equipadoItem;
+        this.fullness = Number.isFinite(Number(dto.fullness)) ? Number(dto.fullness) : null;
+        this.unrecruitable = !!dto.unrecruitable;
+        this.podePegarItens = !!dto.podePegarItens;
+        this.taticaId = typeof dto.taticaId === "string" ? (dto.taticaId || null) : this.taticaId;
+        if (this.taticaId && window.AITactic && typeof window.AITactic.obter === "function") {
+            this.tatica = window.AITactic.obter(this.taticaId) || this.tatica;
+        }
+        this.ehAliado = !!dto.ehAliado;
+        this.aliado = !!dto.aliado;
+        this.ehInimigo = false;
+        this._sincronizarAliasesHp();
     }
 
     get hp() { return this.hpAtual; }

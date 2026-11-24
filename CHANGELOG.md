@@ -18,6 +18,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-24) - Checkpoint de entrada de andar (Save/Load)
+- `src/core/saveSystem.js`: novo SaveSystem com chave `pomd_idle_save_v1`, envelope `saveVersion`/`gameVersion`/`savedAt`/`motivo`/`data`, validação, migração e preservação de saves corrompidos em chave separada. Nenhum `visibilitychange`, `beforeunload` ou timer de gravação.
+- `src/entities/entidades.js` e `src/entities/player.js`: `toSaveDTO()`/`aplicarSaveDTO()` em `Personagem`, `InimigoSelvagem` e `Player`; `skillInstances` é a fonte de verdade dos PP, `skillCharges` fica espelhado, o learnset salvo não é recalculado na carga e `window.heroiHP` é sincronizado com o HP aplicado.
+- `jogo.html`: `iniciarPartidaComDungeon(dungeonId, save = null)`, `reancorarEquipeNoSpawn()` extraído da descida de escada, âncoras `salvar("inicio")`, `salvar("escada")` e `salvar("continuar")` sempre antes de `gerarNovoMapa(42, 32)`, botão `CONTINUAR` no lobby (desabilitado sem save) e funções `continuarSave()`/`novaPartida()`.
+- `src/debug/dev.js`: seção Save no DevToolkit com `SALVAR CHECKPOINT` e `APAGAR SAVE` (com confirmação). Cache-bust atualizado em `entidades.js`, `player.js`, `dev.js` e novo `saveSystem.js`.
+- Não são salvos mapa, fog, inimigos, itens no chão, armadilhas, loja, turnos nem aliados mortos. Na carga, o mapa do andar salvo é regenerado e a equipe entra pelo spawn.
+- Com checkpoint existente, a inicialização ignora a tela de escolha de líder e abre o lobby direto com o líder e os aliados salvos, como um login de jogo online; sem save, a escolha de líder permanece como antes. O lobby visual não foi alterado, apenas a origem da equipe.
+- `pomd_idle_lider_v1`: cache gravado no instante da escolha do líder, lido antes da tela de seleção. Recarregar abre o lobby com o líder escolhido mesmo sem ter entrado na dungeon; `resumo()` e `CONTINUAR` também funcionam com esse cache. `apagar()` remove checkpoint e cache; o checkpoint de andar permanece independente.
+- Validação: `node --check` nos arquivos alterados e nos blocos inline de `jogo.html`, `git diff --check` nos arquivos alterados, `tools/test_save_headless.cjs` com DTOs reais, cache de líder e casos negativos, e smoke test no navegador: save `inicio` ao começar, `escada` ao descer para B2F, recarga com `CONTINUAR` restaurando andar/dungeon/HP, escolha de líder seguida de recarga abrindo o lobby direto (cache sem checkpoint), `CONTINUAR` iniciando jornada no B1F, `APAGAR SAVE` removendo as duas chaves, 0 erros e 0 avisos no console.
+
 ### Adicionado (2026-11-24) - Casa da equipe (lobby visual) antes da selecao de dungeon
 - `src/ui/lobby.js`: novo `LobbyCena` com sala no estilo PMD (piso de madeira, mesa de toco, cadeiras, baú, quadro de missões, vaso e casa ao fundo), sprites reais via `Renderer` e animações reais via `Personagem`/`AnimDataLoader`; lider e aliados vivos caminham em passos de uma casa sem atravessar móveis.
 - `jogo.html`: nova tela `#tela-lobby` entre a escolha do lider e a seleção de dungeon, com botões `ABRIR MAPAS` e `VOLTAR`; `escolherLiderInicial()` abre a casa; `mostrarSelecaoDungeon()`, `iniciarPartidaComDungeon()` e `voltarSelecaoLider()` escondem e param a cena.

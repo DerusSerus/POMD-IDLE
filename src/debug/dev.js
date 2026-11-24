@@ -11,6 +11,20 @@ class DeveloperSandbox {
   } catch (_) {}
  }
 
+ executarSalvarCheckpoint() {
+  if (!window.saveSystem) { this.enviarMensagemDevLog("SaveSystem indisponivel."); return; }
+  if (!window.player) { this.enviarMensagemDevLog("Sem partida ativa para salvar."); return; }
+  const ok = window.saveSystem.salvar("manual");
+  this.enviarMensagemDevLog(ok ? "Checkpoint salvo na entrada do andar." : "Falha ao salvar checkpoint.");
+ }
+
+ executarApagarSave() {
+  if (!window.saveSystem) { this.enviarMensagemDevLog("SaveSystem indisponivel."); return; }
+  if (!window.confirm("Apagar o checkpoint e o lider salvo? Esta acao nao pode ser desfeita.")) return;
+  const ok = window.saveSystem.apagar();
+  this.enviarMensagemDevLog(ok ? "Checkpoint e lider salvo apagados." : "Falha ao apagar checkpoint.");
+ }
+
  // =========================================================================
  // INVOCADOR ORIGINAL DE CHEATS: Conectado diretamente à linha 90 do jogo.html
  // =========================================================================

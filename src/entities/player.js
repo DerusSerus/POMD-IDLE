@@ -361,4 +361,31 @@ class Player extends Personagem {
  }
 }
 
+Player.prototype.toSaveDTO = function() {
+  const dto = Personagem.prototype.toSaveDTO.call(this);
+  dto.learnedSkillIds = Array.isArray(this.learnedSkillIds) ? this.learnedSkillIds.slice() : [];
+  dto.equipadas = Array.isArray(this.equipadas) ? this.equipadas.slice() : [null, null, null, null];
+  dto.skillCharges = { ...(this.skillCharges || {}) };
+  dto.skillInstances = { ...(this.skillInstances || {}) };
+  return dto;
+  };
+
+Player.prototype.aplicarSaveDTO = function(dto) {
+  Personagem.prototype.aplicarSaveDTO.call(this, dto);
+  if (!dto || typeof dto !== "object") return;
+  if (Array.isArray(dto.learnedSkillIds)) this.learnedSkillIds = dto.learnedSkillIds.map(Number).filter(n => Number.isFinite(n) && n >= 0);
+  if (Array.isArray(dto.equipadas)) this.equipadas = [0, 1, 2, 3].map(i => (dto.equipadas[i] == null ? null : Number(dto.equipadas[i])));
+  if (dto.skillCharges && typeof dto.skillCharges === "object") this.skillCharges = { ...dto.skillCharges };
+  if (dto.skillInstances && typeof dto.skillInstances === "object") this.skillInstances = { ...dto.skillInstances };
+
+  const max = this.obterVidaMaxima();
+  window.heroiHP = Math.min(max, Math.max(0, this.hpAtual));
+  this.hpAtual = window.heroiHP;
+  this.hp = window.heroiHP;
+  if (window.hud) window.hud.atualizarHPDisplay();
+  const domLv = (typeof document !== "undefined") && document.getElementById && document.getElementById("hud-txt-lv");
+  if (domLv) domLv.innerText = this.nivel;
+  this._atualizarBadgeStatus();
+  };
+
 window.Player = Player;
