@@ -234,8 +234,8 @@
         }
       }
       const items = Array.from(itemMap.values()).sort((a, b) => (a._item?.category || '').localeCompare(b._item?.category || '') || (a._item?.nome || a.id).localeCompare(b._item?.nome || b.id));
-      return { id: z.id, nome: z.nome || z.id, nivelPMDO: z.nivelPMDO, pokes, items, raw: z };
-    }).sort((a, b) => (a.nivelPMDO ?? 9999) - (b.nivelPMDO ?? 9999) || a.nome.localeCompare(b.nome));
+      return { id: z.id, nome: z.nome || z.id, nivelPMDO: z.nivelPMDO, pokes, items, raw: z, hasPool: pokes.length > 0 };
+    }).sort((a, b) => (Number(b.hasPool) - Number(a.hasPool)) || (a.nivelPMDO ?? 9999) - (b.nivelPMDO ?? 9999) || a.nome.localeCompare(b.nome));
   }
 
   function clearSelect(sel, firstLabel) {
@@ -487,10 +487,11 @@
       btn.className = 'poke-item map-row' + (m.id === state.selectedMapId ? ' active' : '');
       btn.dataset.key = m.id;
       const lvl = (m.nivelPMDO != null && m.nivelPMDO >= 0) ? `Nv. ${m.nivelPMDO}` : (m.nivelPMDO === -1 ? 'Debug' : '-');
+      const poolChip = m.hasPool ? '' : `<span class="chip item-cat-chip no-pool-chip">${state.lang==='pt'?'Sem pool':'No pool'}</span>`;
       btn.innerHTML = `
         <span class="poke-id">${esc(lvl)}</span>
         <span class="poke-name">${esc(m.nome)}</span>
-        <span class="poke-types"><span class="chip item-cat-chip">${m.pokes.length}P / ${m.items.length}I</span></span>
+        <span class="poke-types">${poolChip}<span class="chip item-cat-chip">${m.pokes.length}P / ${m.items.length}I</span></span>
       `;
       btn.addEventListener('click', () => selectMap(m.id));
       frag.appendChild(btn);
@@ -702,6 +703,15 @@
         if (!s) continue;
         ctx.drawImage(img, s[0], s[1], TILE_TW, TILE_TH, offX + x*tw, offY + y*th, tw, th);
       }
+    };
+    img.onerror = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#98a9be';
+      ctx.font = '12px sans-serif';
+      ctx.fillText('Tile não carregou', 10, 20);
+      ctx.fillText(String(themeId), 10, 38);
     };
     img.src = `assets/tiles/temas/${themeId}.png`;
   }
