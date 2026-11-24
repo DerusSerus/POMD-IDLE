@@ -28,6 +28,8 @@ window.MenuBolsa = class {
 
 const codigo = fs.readFileSync(path.join(ROOT, 'src/ui/menuPausa.js'), 'utf8');
 (0, eval)(codigo + '\n//# sourceURL=src/ui/menuPausa.js');
+const codigoPenalidade = fs.readFileSync(path.join(ROOT, 'src/core/penalidadeSaida.js'), 'utf8');
+(0, eval)(codigoPenalidade + '\n//# sourceURL=src/core/penalidadeSaida.js');
 
 const assert = (condicao, mensagem) => {
     if (!condicao) { console.error('FALHOU: ' + mensagem); process.exitCode = 1; }
@@ -68,7 +70,12 @@ window.itensChaoManager = {
         return true;
     }
 };
-window.sairDaDungeon = motivo => { saidas.push(motivo); return true; };
+// Stub da integracao de jogo.html: so SAIR aplica a penalidade; FUGIR com Orbe nao perde nada.
+window.sairDaDungeon = motivo => {
+    saidas.push(motivo);
+    if (String(motivo) === 'sair') window.penalidadeSaida.aplicar();
+    return true;
+};
 window.alternarModoJogo = () => { alternouModo++; window.modoAutomatico = !window.modoAutomatico; };
 window.saveSystem = { apagar: () => { apagouSave = true; } };
 window.engineControles = {
@@ -138,10 +145,12 @@ menu.confirmar();
 assert(saidas.length === 0 && menu.aviso.indexOf('Sem Orbe de Fuga') >= 0, 'FUGIR sem orbe avisa e nao sai');
 assert(menu.aberto === true, 'menu permanece aberto apos falha no orbe');
 
-// 6. FUGIR com Orbe: consome 1 e sai pela acao de fugir.
+// 6. FUGIR com Orbe: consome 1 e sai pela acao de fugir, sem penalidade.
 window.inventarioJogador = [{ id: 'orb_escape', sprite: 'Orb_Blue', qtd: 2 }];
+window.ouro = 100;
 menu.confirmar();
 assert(window.inventarioJogador.length === 1 && window.inventarioJogador[0].qtd === 1, 'FUGIR consome exatamente 1 Orbe de Fuga');
+assert(window.ouro === 100, 'FUGIR com Orbe nao reduz o ouro');
 assert(saidas[saidas.length - 1] === 'fugir', 'FUGIR chama saida com motivo fugir');
 assert(menu.aberto === false, 'FUGIR fecha o menu');
 window.inventarioJogador = [{ id: 'orb_escape', sprite: 'Orb_Blue', qtd: 1 }];
@@ -150,7 +159,13 @@ mover(4);
 menu.confirmar();
 assert(window.inventarioJogador.length === 0, 'ultimo Orbe remove o slot da bolsa');
 
-// 7. SAIR exige confirmacao explicita e motivo distinto de FUGIR.
+// 7. SAIR exige confirmacao explicita, aplica a penalidade e nao apaga o checkpoint.
+window.inventarioJogador = [
+    { id: 'orb_escape', sprite: 'Orb_Blue', qtd: 3 },
+    { id: 'potion', sprite: 'Orb_Red', qtd: 2 },
+    { id: 'rare', sprite: 'Orb_Gold', qtd: 1 }
+];
+window.ouro = 101;
 menu.abrir();
 mover(5);
 assert(menu.opcoes[menu.cursor].acao === 'sair', 'cursor posicionado em SAIR');
@@ -163,6 +178,9 @@ menu.confirmar();
 mover(-1);
 menu.confirmar();
 assert(saidas[saidas.length - 1] === 'sair', 'confirmacao SIM sai com motivo sair');
+assert(window.inventarioJogador.length === 2, 'SAIR remove pilhas que chegam a zero');
+assert(window.inventarioJogador[0].qtd === 1 && window.inventarioJogador[1].qtd === 1, 'SAIR reduz cada pilha pela metade');
+assert(window.ouro === 50, 'SAIR reduz o ouro de 101 para 50');
 assert(apagouSave === false, 'menu nunca apaga o checkpoint');
 
 // 8. Desenho com canvas e moldura fallback nao lanca excecao.
@@ -176,5 +194,21 @@ let erroDesenho = null;
 try { menu.desenhar(ctx); } catch (e) { erroDesenho = e; }
 assert(erroDesenho === null, 'desenho do menu funciona com a moldura fallback');
 assert(logs.some(t => t.indexOf('Orbe de Fuga') >= 0), 'log registra o uso do Orbe de Fuga');
+
+// 9. Regras da penalidade: arredondamento, metadados e itens sem quantidade.
+window.inventarioJogador = [
+    { id: 'a', sprite: 'SpriteA', qtd: 7, extra: 42 },
+    { id: 'b', qtd: 2 },
+    { id: 'sem_qtd', sprite: 'Chave' },
+    { id: 'c', qtd: 0 }
+];
+window.ouro = 9;
+const perda = window.penalidadeSaida.aplicar();
+assert(perda.antes.quantidade === 9 && perda.depois.quantidade === 4, '7->3, 2->1 e pilha zerada removida');
+assert(!window.inventarioJogador.some(i => i && i.id === 'c'), 'pilha com zero e removida da bolsa');
+assert(window.inventarioJogador.some(i => i && i.id === 'sem_qtd'), 'item sem qtd e preservado');
+const itemA = window.inventarioJogador.find(i => i && i.id === 'a');
+assert(itemA && itemA.qtd === 3 && itemA.sprite === 'SpriteA' && itemA.extra === 42, 'metadados do item preservados ao reduzir a quantidade');
+assert(window.ouro === 4, 'ouro impar arredonda para baixo');
 
 console.log('Teste do menu de pausa concluido.');

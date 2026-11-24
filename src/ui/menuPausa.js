@@ -6,7 +6,8 @@
 // FUGIR = usar 1 Orbe de Fuga (PMDO Data/Item/orb_escape.json: UseAction SelfAction,
 // UseEvent.OnHits -> PMDC.Dungeon.ExitDungeonEvent): teleporte imediato da equipe
 // para fora da dungeon, sem perder itens, ouro nem o checkpoint do andar.
-// SAIR = saida garantida com confirmacao (volta a casa da equipe sem exigir item).
+// SAIR = saida garantida com confirmacao (sem exigir item), mas custa metade dos
+// itens e do dinheiro; a penalidade tambem fica registrada no checkpoint do andar.
 //
 // Cabeçalho mostra DUNGEON/JORNADA, o nome da zona ativa e o andar (BnF), para o
 // jogador saber qual mapa escolheu mesmo depois de descer muitos andares.
@@ -31,14 +32,14 @@ class MenuPausa extends window.MenuBolsa {
             { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
             { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico e idioma dos itens.' },
             { rotulo: 'FUGIR', acao: 'fugir', desc: 'Usa 1 Orbe de Fuga e volta a casa da equipe.' },
-            { rotulo: 'SAIR', acao: 'sair', desc: 'Volta a casa da equipe com confirmacao.' }
+            { rotulo: 'SAIR', acao: 'sair', desc: 'Volta a casa da equipe, mas perde metade dos itens e do dinheiro.' }
         ];
     }
 
     get opcoesSub() {
         if (this.subtela === 'confirmar_sair') {
             return [
-                { rotulo: 'SIM', acao: 'sim', desc: 'Sai da dungeon. O checkpoint do andar fica preservado.' },
+                { rotulo: 'SIM', acao: 'sim', desc: 'Sai perdendo 50% dos itens e do ouro. Checkpoint do andar preservado.' },
                 { rotulo: 'NAO', acao: 'nao', desc: 'Cancela e volta ao menu de pausa.' }
             ];
         }
