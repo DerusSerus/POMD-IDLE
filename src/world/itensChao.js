@@ -1579,8 +1579,21 @@ constructor() {
     }
     // casos especiais simples
     if (efeitos.some(e=>e.t==='ExitDungeonEvent')) {
-      window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado neste modo.`);
-      return false;
+      // Canonico: ItemChosenMenu.UseSelfAction -> GameAction.UseItem -> ProcessUseItem ->
+      // PreExecuteItem (consome 1) -> SelfAction/SelfHitbox no usuario -> OnHits ->
+      // ExitDungeonEvent -> EndSegment(Escaped). Escaped nao sofre penalidade de itens/ouro.
+      if (k !== 'orb_escape') {
+        window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado neste modo.`);
+        return false;
+      }
+      if (!window.jogoIniciado) {
+        window.hud?.enviarMensagemLog(` <b>${nome}</b> so pode ser usado dentro da dungeon.`);
+        return false;
+      }
+      if (!this.removerDoInventario(k, 1)) return false;
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
+      window.sairDaDungeon?.('fugir');
+      return true;
     }
     if (efeitos.some(e=>e.t==='CleanseTeamEvent')) {
       const equipe=[window.player,...(Array.isArray(window.listaAliados)?window.listaAliados:[])].filter(a=>a&&!a.estaMorrendo);

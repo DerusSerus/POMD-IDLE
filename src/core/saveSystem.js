@@ -132,6 +132,8 @@ class SaveSystem {
             const data = save.data;
             return {
                 nome: data.player.nome,
+                nivel: Number(data.player.nivel) || 1,
+                exp: Number(data.player.expAtual) || 0,
                 andar: data.global.andarAtual,
                 dungeonId: data.global.dungeonId,
                 aliados: data.aliados.length,

@@ -347,8 +347,11 @@ class MenuBolsa {
         if (!window.itensChaoManager || typeof window.itensChaoManager.executarAcaoItemInventario !== 'function') return false;
         const ok = !!window.itensChaoManager.executarAcaoItemInventario(this.itemAcaoId, opt.acao);
         if (ok) {
+            // Canonico: ExitDungeonEvent marca TurnCancel.Cancel, entao a fuga por Orbe
+            // nao consome um turno extra apos voltar ao lobby.
+            const itemAcao = this.itemAcaoId;
             this.fechar();
-            if (window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+            if (itemAcao !== 'orb_escape' && window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
                 window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
             }
             return true;

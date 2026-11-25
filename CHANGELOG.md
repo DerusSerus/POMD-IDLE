@@ -18,6 +18,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-24) - Orbe de Fuga pela bolsa e progresso de nível no mapa
+- `src/world/itensChao.js`: `usarOrb` tinha um bloqueio explícito para `ExitDungeonEvent` (`ainda não tem efeito implementado neste modo`). Agora `orb_escape` consome 1 unidade e chama `sairDaDungeon('fugir')`, preservando itens e ouro conforme o resultado canônico `Escaped`. Os demais orbes com `ExitDungeonEvent` continuam bloqueados.
+- `src/ui/menuBolsa.js`: `confirmarAcaoItem` não registra turno extra quando o item usado é `orb_escape`, pois o evento canônico marca `TurnCancel.Cancel`.
+- `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp` passou a regravar o checkpoint com nível e EXP atuais. Antes, o progresso só entrava no checkpoint ao descer para o próximo andar ou ao sair da dungeon, então fechar o mapa antes disso fazia `CONTINUAR` restaurar o nível antigo. O `Player` tem um `ganharExp` próprio, diferente de `Personagem`, por isso os dois pontos foram ajustados.
+- `src/core/saveSystem.js` e `jogo.html`: `resumo()` inclui nível e EXP, e o lobby agora mostra `SAVE: nome Nv X - BnF`, para deixar visível o progresso salvo.
+- Canônico consultado: `ItemChosenMenu.cs:92-116` e `:226-231` (menu oferece apenas `Usar` e fecha antes da ação), `DSceneAction.cs:73-101` e `:163-182` (`ProcessUseItem` e consumo de 1 unidade), `SystemBattleEvent.cs:396-412` (cópia de `UseAction`/`UseEvent` para o contexto), `BattleEvent.cs:520-548` (`ExitDungeonEvent` chama `EndSegment(Escaped)`), `GameProgress.cs:1256-1257` (`Escaped` não sofre penalidade) e `DSceneZone.cs:21-30`/`Map.cs:352-359` (a equipe da dungeon é o próprio `Save.ActiveTeam`, que já carrega nível e EXP).
+- Validação: smoke test real com Pikachu em Tropical Path, B1F. Ganho de 300 EXP gerou nível 7/EXP 82 já no checkpoint; usar o Orbe pela bolsa voltou ao lobby, consumiu 1 Orbe e manteve nível/EXP; `CONTINUAR` restaurou nível 7; a conclusão do mapa gravou nível 8/EXP 83 com motivo `concluida`; `FUGIR` do menu consumiu 1 Orbe sem penalidade e `SAIR` manteve a penalidade de 50% (ouro 101 para 50). Console com 0 erros e 0 avisos; `node --check`, blocos inline de `jogo.html`, testes headless do Menu e do Save passaram.
+
 ### Adicionado (2026-11-24) - Botão PROXIMO ANDAR e progresso de Lv/EXP ao voltar ao lobby
 - `src/debug/dev.js`: novo `executarCheatProximoAndar()` no DevSandbox. Exige partida ativa, chama `window.descerAndar()` e registra no log a transição `BnF -> Bn+1F`, avisando quando o andar atual é o último (a próxima descida conclui a dungeon).
 - `jogo.html`: botão `PROXIMO ANDAR` adicionado ao DevToolkit ao lado de `MAPA DEBUG 30x30`; cache-bust de `dev.js` atualizado para `20261124_prox_andar`.
