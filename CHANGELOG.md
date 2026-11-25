@@ -3158,6 +3158,10 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Corrigido (2026-11-24) - EXP preservada na fuga e lobby sem botoes de CONTINUAR/VOLTAR
+- `jogo.html`: `sairDaDungeon` registra no log o nivel e o EXP gravados no checkpoint, deixando explicita a preservacao da progressao tanto no FUGIR do menu quanto no Orbe de Fuga da bolsa. O texto do lobby passa a mostrar o EXP salvo ao lado do nivel.
+- `jogo.html`: removidos os botoes `CONTINUAR` e `VOLTAR` do lobby; um clique no canvas da casa retoma o checkpoint (`continuarSave`). O botao `ABRIR MAPAS` continua disponivel.
+- Validacao no navegador: apos ganhar 7 EXP, o Orbe de Fuga gravou `Nv 5 - 7 EXP` no checkpoint e o lobby mostrou o mesmo texto; o clique no canvas retomou o andar com 7 EXP. No FUGIR do menu, 4 itens viraram 2 e 101 ouro virou 50, com `Nv 5 com 7 EXP preservados` no log. Console com 0 erros e 0 avisos; blocos inline e testes headless passaram.
 ### Alterado (2026-11-24) - Troca da borda do menu movida para OPCOES
 - `src/ui/menuPausa.js`: o submenu OPCOES ganhou a entrada `BORDA: <variante>`; confirma-la chama `menuBolsa.ciclarBorda()` e registra o novo nome no log. O rotulo mostra a variante atual, calculada a partir de `BorderStyle` (0..4) e `BorderFlash` (0..2) do MenuBase.cs, sem depender do botao do DevToolkit.
 - `jogo.html`: botao `BORDA` e a secao `Menu Debug`, que ficou vazia, removidos do DevToolkit; cache-bust de `menuPausa.js` atualizado.
