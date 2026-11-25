@@ -622,7 +622,8 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
 
  // ANCORA: grava somente aqui, antes de gerar o mapa do andar.
- window.saveSystem?.salvar(checkpoint ? 'continuar' : 'inicio');
+ const motivoEntrada = checkpoint ? (checkpoint.motivo === 'novo_mapa' ? 'novo_mapa' : 'continuar') : 'inicio';
+ window.saveSystem?.salvar(motivoEntrada);
 
  const novoMapa = window.dungeon.gerarNovoMapa(42, 32);
  const spawnHeroi = novoMapa.spawnLider || { x: 10, y: 10 };
@@ -641,7 +642,9 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
 
  const zona = window.zoneLoader?.zonaDoAndar?.(window.andarAtual);
  const nomeZona = zona ? String(zona.nome).toUpperCase() : 'JORNADA';
- if (checkpoint) {
+ if (checkpoint && checkpoint.motivo === 'novo_mapa') {
+  window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> entrou em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span> com a equipe salva (Nv ${window.player ? window.player.nivel : 5}).`);
+ } else if (checkpoint) {
   window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> retomou o checkpoint em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span>!`);
  } else {
   window.hud.enviarMensagemLog(`<span style="color: #ffff00; font-weight: bold;">${nome.toUpperCase()}</span> entrou em <span style="color:#ffd76a; font-weight:bold;">${nomeZona}</span>!`);
@@ -655,7 +658,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (window.minimap && typeof window.minimap.reiniciar === "function") window.minimap.reiniciar();
  if (window.turnos) {
   window.turnos.numeroRodada = 1;
-  window.turnos.mudarEstado("AGUARDANDO_PLAYER", checkpoint ? "Checkpoint restaurado" : "Andar B1F gerado");
+  window.turnos.mudarEstado("AGUARDANDO_PLAYER", (checkpoint && checkpoint.motivo === 'novo_mapa') ? "Novo mapa - equipe preservada" : (checkpoint ? "Checkpoint restaurado" : "Andar B1F gerado"));
  }
  window.jogoIniciado = true;
  canvas.focus();
@@ -1099,13 +1102,24 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
    if (sel) sel.style.display = 'flex';
    if (telaLider) telaLider.style.display = 'none';
   }
+  // Canônico PMDO: Save.ActiveTeam atravessa dungeons (nível/EXP, skills,
+  // aliados, inventário e ouro). Só o destino e o andar são reiniciados.
+  function checkpointParaNovoMapa(dungeonId) {
+   const atual = window.saveSystem?.carregar?.();
+   if (!atual) return null;
+   const envelope = JSON.parse(JSON.stringify(atual));
+   envelope.motivo = 'novo_mapa';
+   envelope.data.global.dungeonId = dungeonId || null;
+   envelope.data.global.andarAtual = 1;
+   return envelope;
+  }
   window.selecionarDungeon = async function(id) {
    if (sel) sel.style.display = 'none';
-   await iniciarPartidaComDungeon(id || null);
+   await iniciarPartidaComDungeon(id || null, checkpointParaNovoMapa(id || null));
   };
   window.selecionarModoJornada = async function() {
    if (sel) sel.style.display = 'none';
-   await iniciarPartidaComDungeon(null);
+   await iniciarPartidaComDungeon(null, checkpointParaNovoMapa(null));
   };
   window.voltarSelecaoLider = function() {
    if (window.lobbyCena) window.lobbyCena.parar();
