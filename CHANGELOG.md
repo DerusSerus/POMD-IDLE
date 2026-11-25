@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-25) - Derrotar inimigo nao restaura PP
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneAction.cs:141-148` deduz 1 carga antes da execucao da skill; `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/Character.cs:890-922` e `Character.cs:710-731` preservam as cargas na morte (`RestoreForm(false)` com "old use count"); `third_party/PMDOSetup/PMDO/Data/Universal.json:725-773` nao inclui evento de PP. `RestorePPEvent` aparece apenas em itens como Leppa Berry, Elixir e Max Elixir, e `DeepBreathEvent` em itens exclusivos.
+- `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp()` nao chama mais `restaurarCargas()`. O level up continua dando cargas cheias apenas as skills recem-aprendidas, como no canonico.
+- `tools/test_skills_headless.cjs`: teste atualizado para exigir que `ganharExp(1500)` preserve o PP consumido. Validacao: `node --check` e teste headless passaram. Cache-bust atualizado para `20261125_pp_ko_fix`.
+
 ### Ajustado (2026-11-25) - Apenas um baú na tela do lobby
 - `src/ui/lobby.js`: removido o baú da direita (512,312); resta apenas o baú normal em (72,144), que continua clicável e abre o armazenamento de itens.
 - `jogo.html`: cache-bust atualizado para `20261125_bau_unico`. Validacao: `node --check` e teste headless confirmando um unico retangulo clicavel passaram.

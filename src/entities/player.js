@@ -212,8 +212,8 @@ class Player extends Personagem {
  this.subirNivel();
  }
 
- // PP canônico: o nível é um momento de descanso — as cargas voltam ao máximo
- this.restaurarCargas();
+ // Canônico: abater um inimigo concede EXP, mas nao recarrega PP.
+ // As skills recem-aprendidas no level up ja entram com cargas cheias.
 
  // Atualiza a barra de EXP do card do líder (PortraitRend)
  if (window.hud) window.hud.atualizarHPDisplay();

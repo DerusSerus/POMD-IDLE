@@ -127,15 +127,16 @@ const semPp = window.skillLogicEngine.calcularEExecutarAtaque(33, p3, alvo);
 assert(semPp === false, 'Tackle com 0 PP é recusado');
 assert(p3.skillCharges[33] === 0, 'PP permaneceu em 0');
 
-// ---------- Subir de nível restaura PP ----------
-// ganharExp restaura PP no fim do passo de EXP (momento de descanso)
+// ---------- EXP por KO nao restaura PP ----------
+// Canonico: abater inimigo da EXP, mas nao devolve as cargas consumidas.
 const p5 = new global.Player(4, 4, 'Pikachu', xmlConfig);
 p5.definirAnimacaoParaGolpe = () => true;
 const alvo3 = { gridX: p5.gridX + 1, gridY: p5.gridY, estaMorrendo: false, receberDano() {} };
 window.pika = p5; window.player = p5;
+const ppAntesExp = p5.skillCharges[84];
 p5.skillCharges[84] = 1; // simula: gastou SP do Thunder Shock
-p5.ganharExp(1500);      // level up (restaura ao máximo)
-assert(p5.skillCharges[84] === window.skillDataBank.obterFichaTecnica(84).charges, 'ganharExp restaurou PP de Thunder Shock ao máximo (' + p5.skillCharges[84] + ')');
+p5.ganharExp(1500);      // level up, mas sem descanso de PP
+assert(p5.skillCharges[84] === 1, 'ganharExp nao restaurou PP de Thunder Shock (' + ppAntesExp + ' -> ' + p5.skillCharges[84] + ')');
 
 // ---------- Menu de habilidades: lógica headless ----------
 const p6 = new global.Player(5, 5, 'Pikachu', xmlConfig);

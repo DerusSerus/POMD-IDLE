@@ -2086,8 +2086,8 @@ class InimigoSelvagem extends Personagem {
             this.expAtual -= this.expProximoNivel;
             this.subirNivelAliado();
         }
-        // PP canônico: descanso ao ganhar EXP/nível
-        this.restaurarCargas();
+        // Canonico: EXP por abater inimigo nao recarrega PP.
+        // Skills aprendidas no level up ja entram com cargas cheias.
         // Ganhar EXP no meio do andar NAO grava checkpoint. O progresso so e
         // persistido ao encerrar a dungeon (fuga, conclusao, Orbe ou recarga).
     }
