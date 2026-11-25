@@ -1,4 +1,4 @@
-// Menu do baú da equipe no lobby.
+// Menu do baú de itens no lobby.
 // Transposição do mecanismo canônico do PMDO: ExplorerTeam.Storage e BoxStorage
 // (Team.cs:396-407), StoreItems/TakeItems (Team.cs:508-582), API Lua de storage
 // (ScriptGameInventory.cs:232-326) e COMMON.ShowTeamStorageMenu (common.lua:1008-1050).
@@ -385,11 +385,11 @@ class MenuBau {
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#FFCEFF";
-        ctx.fillText("BAU DA EQUIPE", janela.x + 44, janela.y + 26);
+        ctx.fillText("BAU", janela.x + 44, janela.y + 26);
         ctx.font = "7px 'Press Start 2P', monospace";
         ctx.fillStyle = "#b8c8b8";
         ctx.textAlign = "right";
-        ctx.fillText("LIDER GUARDA E RETIRA ITENS", janela.x + janela.largura - 24, janela.y + 28);
+        ctx.fillText("GUARDE E RETIRE ITENS", janela.x + janela.largura - 24, janela.y + 28);
 
         const colunaEsquerda = janela.x + 28;
         const colunaDireita = janela.x + janela.largura - 28 - 240;
