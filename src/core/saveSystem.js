@@ -150,6 +150,7 @@ class SaveSystem {
         const player = globais.player;
         const aliados = Array.isArray(globais.listaAliados) ? globais.listaAliados : [];
         const inventario = Array.isArray(globais.inventarioJogador) ? globais.inventarioJogador : [];
+        const armazenamento = Array.isArray(globais.armazenamentoJogador) ? globais.armazenamentoJogador : [];
         return {
             player: (player && typeof player.toSaveDTO === "function") ? player.toSaveDTO() : null,
             aliados: aliados
@@ -160,6 +161,8 @@ class SaveSystem {
                 ouro: Number(globais.ouro) || 0,
                 dungeonId: globais._dungeonSelecionadaId || null,
                 inventario: inventario.map(item => ({ ...item })),
+                // Storage da equipe fora da dungeon (ExplorerTeam.Storage/BoxStorage).
+                armazenamento: armazenamento.map(item => ({ ...item })),
                 modoAutomatico: !!globais.modoAutomatico,
                 _aliadoInicialCriado: !!globais._aliadoInicialCriado,
                 mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas
@@ -183,6 +186,7 @@ class SaveSystem {
         const data = envelope.data;
         if (!Array.isArray(data.aliados)) data.aliados = [];
         if (!Array.isArray(data.global.inventario)) data.global.inventario = [];
+        if (!Array.isArray(data.global.armazenamento)) data.global.armazenamento = [];
         if (!Number.isFinite(Number(data.global.ouro))) data.global.ouro = 0;
         if (typeof data.global.dungeonId !== "string") data.global.dungeonId = null;
         if (typeof data.global.modoAutomatico !== "boolean") data.global.modoAutomatico = false;

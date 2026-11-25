@@ -18,7 +18,15 @@ class LobbyCena {
             { x1: 22, y1: 6, x2: 22, y2: 6 },
             { x1: 22, y1: 12, x2: 22, y2: 12 }
         ];
+        // Baús da casa: ambos abrem o storage da equipe. O da direita e o
+        // ponto de guarda do lider, seguindo o objeto Storage do base camp.
+        this.baus = [
+            { id: "esquerdo", nome: "BAU", x: 72, y: 144, largura: 40, altura: 40 },
+            { id: "lider", nome: "BAU DO LIDER", x: 512, y: 312, largura: 40, altura: 40 }
+        ];
+        this.bauSobCursor = null;
         this._precarregarImagens();
+        this._instalarInteracaoBaus();
     }
 
     _precarregarImagens() {
@@ -45,6 +53,48 @@ class LobbyCena {
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) return false;
         this.ctx.drawImage(imagem, x, y, largura || imagem.naturalWidth, altura || imagem.naturalHeight);
         return true;
+    }
+
+    _pontoCanvas(evento) {
+        const canvas = this.canvas;
+        if (!canvas || typeof canvas.getBoundingClientRect !== "function") return null;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        return {
+            x: (Number(evento.clientX) - rect.left) * (canvas.width / rect.width),
+            y: (Number(evento.clientY) - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    _bauEm(x, y) {
+        return this.baus.find(bau =>
+            x >= bau.x && x <= bau.x + bau.largura && y >= bau.y && y <= bau.y + bau.altura) || null;
+    }
+
+    _instalarInteracaoBaus() {
+        if (!this.canvas || typeof this.canvas.addEventListener !== "function") return;
+        this.canvas.addEventListener("pointerdown", (evento) => {
+            if (window.menuBau && window.menuBau.aberto && typeof window.menuBau.tratarCliqueCanvas === "function") {
+                window.menuBau.tratarCliqueCanvas(evento);
+                return;
+            }
+            const ponto = this._pontoCanvas(evento);
+            if (!ponto) return;
+            const bau = this._bauEm(ponto.x, ponto.y);
+            if (!bau) return;
+            evento.preventDefault();
+            if (window.menuBau && typeof window.menuBau.abrir === "function") window.menuBau.abrir(bau.id);
+        });
+        this.canvas.addEventListener("pointermove", (evento) => {
+            const ponto = this._pontoCanvas(evento);
+            const aberto = !!(window.menuBau && window.menuBau.aberto);
+            this.bauSobCursor = (ponto && !aberto) ? this._bauEm(ponto.x, ponto.y) : null;
+            this.canvas.style.cursor = aberto ? "default" : (this.bauSobCursor ? "pointer" : "default");
+        });
+        this.canvas.addEventListener("pointerleave", () => {
+            this.bauSobCursor = null;
+            this.canvas.style.cursor = "default";
+        });
     }
 
     async definirEquipe(nomeLider, nomesAliados, configLider, dtos) {
@@ -162,6 +212,7 @@ class LobbyCena {
     }
 
     atualizar() {
+        if (window.menuBau && window.menuBau.aberto) return;
         for (const ator of this.atores) {
             if (!ator) continue;
 
@@ -249,6 +300,7 @@ class LobbyCena {
         this._desenharImagem("mesa", 288, 192);
         this._desenharImagem("baul", 72, 144);
         this._desenharImagem("baul", 512, 312);
+        this._desenharDicasBaus();
 
         ctx.fillStyle = "#2b1b10";
         ctx.fillRect(0, 392, 640, 88);
@@ -256,6 +308,28 @@ class LobbyCena {
         ctx.fillRect(0, 392, 640, 3);
         ctx.fillStyle = "rgba(255, 220, 160, 0.05)";
         ctx.fillRect(0, 398, 640, 1);
+    }
+
+    _desenharDicasBaus() {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "6px 'Press Start 2P', monospace";
+        for (const bau of this.baus) {
+            const centroX = bau.x + bau.largura / 2;
+            const etiquetaY = bau.y + bau.altura + 9;
+            ctx.fillStyle = "rgba(12, 18, 26, 0.78)";
+            ctx.fillRect(centroX - 42, etiquetaY - 6, 84, 12);
+            ctx.fillStyle = this.bauSobCursor === bau ? "#ffe67a" : "#d9eef5";
+            ctx.fillText(bau.nome, centroX, etiquetaY);
+            if (this.bauSobCursor === bau) {
+                ctx.strokeStyle = "#ffe67a";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bau.x - 1, bau.y - 1, bau.largura + 2, bau.altura + 2);
+            }
+        }
+        ctx.restore();
     }
 
     _desenharTapete() {
@@ -300,6 +374,7 @@ class LobbyCena {
             this.renderizador.desenharPersonagem(ator);
         }
         this._desenharEtiquetas();
+        if (window.menuBau && typeof window.menuBau.desenhar === "function") window.menuBau.desenhar(ctx);
         ctx.restore();
     }
 }
