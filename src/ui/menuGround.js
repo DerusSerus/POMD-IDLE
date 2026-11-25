@@ -126,13 +126,23 @@ class MenuGround extends window.MenuBolsa {
         this._itemDoContexto = item || null;
 
         if (contexto === 'escada') {
+            const sobe = window.dungeon?.direcaoEscadaAtual === 'subir';
+            const z = window.zoneLoader?.obterDungeonSelecionada?.();
+            const max = z ? window.zoneLoader?.maxAndarDaZona?.(z) : 0;
+            const rotuloFim = window.rotuloAndarPMD ? window.rotuloAndarPMD(max || 1) : `B${max}F`;
+            const noUltimoAndar = max > 0 && Number(window.andarAtual) >= max;
+            const descricao = noUltimoAndar
+                ? 'Escada de saída da dungeon.'
+                : ((z && max > 0)
+                    ? `Escada para o próximo andar. Esta dungeon termina no ${rotuloFim}.`
+                    : 'Escada que leva para o próximo andar. Na jornada, os andares continuam em ciclo.');
             this._tileInfo = {
                 titulo: 'Chão',
                 item: 'Escada',
-                descricao: (() => { const z=window.zoneLoader?.obterDungeonSelecionada?.(); const max=z?window.zoneLoader?.maxAndarDaZona?.(z):0; return (z&&max>0)?`Escada para o próximo andar. Esta dungeon termina no B${max}F.`:'Escada que leva para o próximo andar. Na jornada, os andares continuam em ciclo.'; })()
+                descricao
             };
             this.opcoes = [
-                { rotulo: 'Proceder', acao: 'descer', destaque: true },
+                { rotulo: sobe ? 'Subir' : 'Proceder', acao: 'usar', destaque: true },
                 { rotulo: 'Sair', acao: 'sair' }
             ];
         } else if (contexto === 'item_chao') {
@@ -238,9 +248,10 @@ class MenuGround extends window.MenuBolsa {
         const opt = this.opcoes[this.cursor];
         if (!opt || this._opcaoDesativada(opt)) return false;
 
-        if (this.contexto === 'escada' && opt.acao === 'descer') {
+        if (this.contexto === 'escada' && (opt.acao === 'usar' || opt.acao === 'descer')) {
             this.fechar();
-            if (typeof window.descerAndar === 'function') window.descerAndar();
+            if (typeof window.usarEscada === 'function') window.usarEscada();
+            else if (typeof window.descerAndar === 'function') window.descerAndar();
             return true;
         }
 

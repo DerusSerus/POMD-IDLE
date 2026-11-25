@@ -314,7 +314,8 @@ class GerenciadorControles {
  if (chave === 'f' || e.code === 'KeyF') {
  e.preventDefault();
  window.promptEscadaAtivo = false;
- if (typeof window.descerAndar === "function") window.descerAndar();
+ if (typeof window.usarEscada === "function") window.usarEscada();
+ else if (typeof window.descerAndar === "function") window.descerAndar();
  return;
  }
  if (teclaMovimento) {
@@ -884,9 +885,10 @@ class GerenciadorControles {
 
  // MODO IDLE: com o prompt da escada aberto (legado), o líder desce sozinho
  // (loop fundamental de PMD: descer andares infinitos sem supervisão)
- if (window.promptEscadaAtivo && typeof window.descerAndar === "function") {
+ if (window.promptEscadaAtivo && (typeof window.usarEscada === "function" || typeof window.descerAndar === "function")) {
  window.promptEscadaAtivo = false;
- window.descerAndar();
+ if (typeof window.usarEscada === "function") window.usarEscada();
+ else window.descerAndar();
  setTimeout(() => this.processarLoopAutomatico(), 40);
  return;
  }

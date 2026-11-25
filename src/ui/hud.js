@@ -322,7 +322,8 @@ class HUDManager {
  const andarAtual = Math.max(1, Number(window.andarAtual) || 1);
  ctx.textAlign = "center";
  ctx.fillStyle = "#3fd8e8";
- ctx.fillText(`ANDAR B${andarAtual}F`, textoClima ? ctx.canvas.width / 2 - 70 : ctx.canvas.width / 2, 12);
+ const rotuloAndar = window.rotuloAndarPMD ? window.rotuloAndarPMD(andarAtual) : `B${andarAtual}F`;
+ ctx.fillText(`ANDAR ${rotuloAndar}`, textoClima ? ctx.canvas.width / 2 - 70 : ctx.canvas.width / 2, 12);
  if (textoClima) {
  ctx.textAlign = "center";
  ctx.fillStyle = corClima;

@@ -34,7 +34,7 @@ class ZoneLoader {
 
     async _lerArquivo() {
         try {
-            const resposta = await fetch('data/zone_spawns.json');
+            const resposta = await fetch('data/zone_spawns.json?v=20261125_escada_subida');
             if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
             this.dados = await resposta.json();
         } catch (e) {
@@ -121,6 +121,22 @@ class ZoneLoader {
         for (const p of (zona.populacaoInicial || [])) m = Math.max(m, Number(p.piso) || 0);
         for (const e of (zona.equipe || [])) m = Math.max(m, Number(e.alcanceMax) || 0);
         return m + 1;
+    }
+
+    // Direção da escada de cada andar, extraída dos MapTileStep canônicos
+    // (Data/Zone -> Tile.ID stairs_go_up / stairs_go_down). O piso do PMDO é
+    // 0-indexado (piso 0 = B1F), por isso o desconto de 1 no andar do motor.
+    // Sem dado explícito, a jornada legada continua sempre descendente.
+    direcaoEscadaDoAndar(zona, andar) {
+        if (!zona || !Array.isArray(zona.escadas) || zona.escadas.length === 0) return 'descer';
+        const piso = Math.max(0, (Number(andar) || 1) - 1);
+        const exata = zona.escadas.find(e => Number(e.piso) === piso
+            && (e.id === 'stairs_go_up' || e.id === 'stairs_go_down'));
+        if (exata) return exata.id === 'stairs_go_up' ? 'subir' : 'descer';
+        const anterior = zona.escadas
+            .filter(e => Number(e.piso) <= piso && (e.id === 'stairs_go_up' || e.id === 'stairs_go_down'))
+            .sort((a, b) => Number(b.piso) - Number(a.piso))[0];
+        return anterior && anterior.id === 'stairs_go_up' ? 'subir' : 'descer';
     }
     temaBaseDaZona(zona) {
         if (!zona) return null;

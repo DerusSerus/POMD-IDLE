@@ -218,11 +218,17 @@ class DungeonManager {
  // Sprite canônica da Escada de Descida extraída do PMDO
  // (Content/Object/STAIRS_DOWN.dir => assets/object/Stairs_Down.png)
  // 24x24 px = exatamente 1 SQM, encaixe direto sem recorte
- this.imgEscada = new Image();
- this.imgEscada.onerror = () => {
- console.warn(" [DUNGEON] Erro ao carregar 'assets/object/Stairs_Down.png'.");
+ // Sprites canonicas das escadas (Data/Tile/stairs_go_down.json e stairs_go_up.json)
+ // 24x24 px = exatamente 1 SQM, encaixe direto sem recorte.
+ const carregarEscada = (arquivo, alvo) => {
+ const img = new Image();
+ img.onerror = () => { console.warn(" [DUNGEON] Erro ao carregar '" + arquivo + "'."); };
+ img.src = arquivo;
+ this[alvo] = img;
  };
- this.imgEscada.src = "assets/object/Stairs_Down.png";
+ carregarEscada("assets/object/Stairs_Down.png", "imgEscada");
+ carregarEscada("assets/object/Stairs_Up.png", "imgEscadaSubida");
+ this.direcaoEscadaAtual = "descer";
  }
 
  _extrairTilesDeImagem(img, legado, varInfo) {
@@ -470,7 +476,7 @@ class DungeonManager {
     new Uint8Array(largura).map((_, x) => (x === 0 || x === largura - 1 || y === 0 || y === altura - 1) ? 1 : 0)
   );
   const sala = { id: 0, col: 0, row: 0, x: 1, y: 1, w: largura - 2, h: altura - 2, centroX: Math.floor(largura / 2), centroY: Math.floor(altura / 2) };
-  const escada = { x: Math.max(2, largura - 3), y: Math.max(2, altura - 3) };
+  const escada = { x: Math.max(2, largura - 3), y: Math.max(2, altura - 3), direcao: "descer" };
   this.mapaAtual = { largura, altura, matriz: this.matrizTiles, salas: [sala], spawnLider: { x: sala.centroX, y: sala.centroY }, spawnsInimigos: [], escada };
   this.seedAndar = fnv1a64(this.matrizTiles, this.colunasGrid, this.linhasGrid);
   const stride = this.colunasGrid + 40;
@@ -540,6 +546,15 @@ class DungeonManager {
  }
  }
  this.bitsVariantes = bits;
+
+ // Direção canônica da escada do andar (Data/Zone: MapTileStep com
+ // Tile.ID stairs_go_up / stairs_go_down). Sem dado extraído, preserva a
+ // descida usada pela jornada legada.
+ const andarEscada = (typeof window !== "undefined" && Number(window.andarAtual) > 0) ? Number(window.andarAtual) : 1;
+ const zonaEscada = window.zoneLoader?.obterDungeonSelecionada?.() || window.zoneLoader?.zonaDoAndar?.(andarEscada) || null;
+ const direcaoEscada = window.zoneLoader?.direcaoEscadaDoAndar?.(zonaEscada, andarEscada) || "descer";
+ this.direcaoEscadaAtual = direcaoEscada;
+ if (this.mapaAtual && this.mapaAtual.escada) this.mapaAtual.escada.direcao = direcaoEscada;
 
  // Fonte oficial do marcador de escada no minimap (quadrado azul-ciano):
  // atualiza o window.escadaGrid a cada andar regenerado (Zone.GetMap canônico)
@@ -837,9 +852,11 @@ class DungeonManager {
  */
  _desenharEscada(ctx) {
  if (!window.escadaGrid) return;
- if (!this.imgEscada.complete || this.imgEscada.naturalWidth === 0) return;
+ const sobe = window.escadaGrid.direcao === "subir";
+ const img = sobe ? this.imgEscadaSubida : this.imgEscada;
+ if (!img || !img.complete || img.naturalWidth === 0) return;
  ctx.drawImage(
- this.imgEscada,
+ img,
  window.escadaGrid.x * this.tamanhoBloco,
  window.escadaGrid.y * this.tamanhoBloco,
  this.tamanhoBloco,

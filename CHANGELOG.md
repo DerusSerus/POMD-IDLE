@@ -18,6 +18,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-25) - Escadas de subida conforme o PMDO
+- `scripts/gerar_zone_spawns.cjs`: extrai dos GenSteps canonicos (`MapTileStep` e `FloorStairsStep`) o `Tile.ID` `stairs_go_up` / `stairs_go_down` de cada piso e grava o campo `escadas` por zona. O `Key.str` do GenStep e a prioridade do step, nao o piso; o piso vem do indice de `Floors`.
+- `data/zone_spawns.json`: campo `escadas` inserido nas 45 zonas com geracao de escada (747 entradas), preservando todos os demais campos versionados.
+- `src/data/ZoneLoader.js`: `direcaoEscadaDoAndar(zona, andar)` resolve subida/descida pelo piso 0-indexado do PMDO; cache-bust do JSON atualizado.
+- `src/world/dungeon.js`: carrega `Stairs_Up.png` e `Stairs_Down.png`, grava `direcao` em `mapaAtual.escada` / `window.escadaGrid` e desenha a sprite correta.
+- `jogo.html`: `mudarAndar(delta)` generaliza a transicao; `descerAndar` e `usarEscada` avancam sempre o indice do andar (canonico `NextFloorEvent`), concluindo no ultimo andar tanto em dungeons ascendentes quanto descendentes. `rotuloAndarPMD` mostra `1F/2F` nas ascendentes e `B1F/B2F` nas descendentes. Cache-busts atualizados.
+- `src/ui/menuGround.js`: menu da escada mostra `Subir` nas dungeons ascendentes e a descricao indica corretamente o andar final; confirmar usa `usarEscada`.
+- `src/input/controles.js`, `src/ui/hud.js`, `src/debug/dev.js`: hotkey F, modo automatico, HUD e cheat de proximo andar passam a usar a escada e o rotulo canonico.
+- Validacao no navegador: `wisdom_road` comeca em `1F`, usar escada leva a `2F` sem salvar, ultimo andar `12F` conclui com checkpoint; `secret_garden` permanece `B1F -> B2F`. Somas de pixels da escada divergem entre as duas sprites (25792 vs 35680). Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
 ### Alterado (2026-11-24) - Loja Kecleon: pegar no tapete, pagar ao falar e sem ataque no F
 - `src/world/shopSystem.js`: checkout da loja passa a considerar itens nao pagos na bolsa (`shopUnpaid`) e venda de itens sem preco colocados no tapete. `interagirComKecleon` inicia conversa/pagamento: cobra itens pegos, vende itens no tapete e registra log do Kecleon. `getCartPrice` prioriza total nao pago.
 - `src/world/itensChao.js`: item de loja no chao nao e cobrado automaticamente ao pisar; ao pisar abre menu da loja, e ao escolher Pegar o item vai para a bolsa como nao pago (`shopUnpaid/shopPrice`). `adicionarAoInventario` aceita metadados de item de loja.

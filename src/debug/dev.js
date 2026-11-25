@@ -641,8 +641,8 @@ class DeveloperSandbox {
  }
 
   async executarCheatProximoAndar() {
-    if (typeof window.descerAndar !== 'function') {
-      this.enviarMensagemDevLog(' PROXIMO ANDAR: descerAndar indisponivel.');
+    if (typeof window.usarEscada !== 'function') {
+      this.enviarMensagemDevLog(' PROXIMO ANDAR: usarEscada indisponivel.');
       return;
     }
     if (!window.jogoIniciado) {
@@ -650,13 +650,14 @@ class DeveloperSandbox {
       return;
     }
     const andarAntes = window.andarAtual;
-    await window.descerAndar();
+    await window.usarEscada();
     const zona = window.zoneLoader?.obterDungeonSelecionada?.();
     const maxAndar = zona ? window.zoneLoader.maxAndarDaZona(zona) : 0;
+    const rot = (n) => window.rotuloAndarPMD ? window.rotuloAndarPMD(n) : `B${n}F`;
     if (maxAndar > 0 && window.andarAtual >= maxAndar) {
-      this.enviarMensagemDevLog(` PROXIMO ANDAR: B${andarAntes}F -> B${window.andarAtual}F (ultimo andar; a proxima descida conclui).`);
+      this.enviarMensagemDevLog(` PROXIMO ANDAR: ${rot(andarAntes)} -> ${rot(window.andarAtual)} (ultimo andar; a proxima escada conclui).`);
     } else {
-      this.enviarMensagemDevLog(` PROXIMO ANDAR: B${andarAntes}F -> B${window.andarAtual}F.`);
+      this.enviarMensagemDevLog(` PROXIMO ANDAR: ${rot(andarAntes)} -> ${rot(window.andarAtual)}.`);
     }
   }
 

@@ -150,6 +150,41 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   }
   reposicao.sort((a, b) => a.piso - b.piso);
   populacaoInicial.sort((a, b) => a.piso - b.piso);
+
+  // Direção da escada por andar. Fonte canônica: GenSteps de cada piso com
+  // MapTileStep (Tile.ID) ou FloorStairsStep (Exits[].Tile.ID). O índice em
+  // Key.str[0] é o piso 0-indexado do PMDO (piso 0 = B1F/1F do jogador).
+  const escadas = [];
+  const pisosVistos = new Set();
+  for (const seg of obj.Segments || []) {
+    const raw = seg.Floors;
+    const pisos = Array.isArray(raw)
+      ? raw.map((floor, i) => ({ floor, piso: i }))
+      : Object.entries(raw || {}).map(([k, floor]) => ({ floor, piso: Number(k) }));
+    for (const { floor, piso } of pisos) {
+      if (!Number.isFinite(piso) || pisosVistos.has(piso)) continue;
+      pisosVistos.add(piso);
+      for (const gs of floor?.GenSteps || []) {
+        const v = gs?.Value;
+        const tipo = String(v?.['$type'] || '');
+        let id = '';
+        if (tipo.includes('MapTileStep')) id = String(v?.Tile?.ID || '');
+        else if (tipo.includes('FloorStairsStep')) id = String(v?.Exits?.[0]?.Tile?.ID || '');
+        if (id !== 'stairs_go_up' && id !== 'stairs_go_down') continue;
+        // O Key.str do GenStep e a PRIORIDADE do step (ex.: 2), nao o piso.
+        // O piso vem do indice do array Floors (ou da chave do objeto).
+        escadas.push({
+          piso,
+          id,
+          tileStates: Array.isArray(v?.Tile?.TileStates)
+            ? v.Tile.TileStates.map(st => String(st?.['$type'] || '').split('.').pop().split(',')[0]).filter(Boolean)
+            : []
+        });
+      }
+    }
+  }
+  escadas.sort((a, b) => a.piso - b.piso);
+
   const ativas = equipe.filter(e => e.gen === 1 && e.chave).length;
   zonas.push({
     id: f.replace(/\.json$/, ''),
@@ -159,6 +194,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     especificos,
     reposicao,
     populacaoInicial,
+    escadas,
     gen1Ativas: ativas,
   });
 }
@@ -172,7 +208,7 @@ const saida = {
   zonas,
 };
 fs.mkdirSync(path.dirname(SAIDA), { recursive: true });
-fs.writeFileSync(SAIDA, JSON.stringify(saida));
+fs.writeFileSync(SAIDA, JSON.stringify(saida, null, 2));
 console.log('zonas:', zonas.length, '| arquivo:', SAIDA, '| KB:', Math.round(fs.statSync(SAIDA).size / 1024));
 for (const z of zonas) {
   const rp = z.reposicao || [];

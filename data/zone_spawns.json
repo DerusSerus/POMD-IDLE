@@ -416,7 +416,74 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "guildmaster_island",
@@ -426,7 +493,8 @@
       "especificos": [],
       "reposicao": [],
       "populacaoInicial": [],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": []
     },
     {
       "id": "cave_of_whispers",
@@ -710,7 +778,89 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "eon_island",
@@ -773,7 +923,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "guildmaster_trail",
@@ -5161,7 +5328,159 @@
           ]
         }
       ],
-      "gen1Ativas": 43
+      "gen1Ativas": 43,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 27,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 28,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 29,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "labyrinth_of_the_lost",
@@ -5224,7 +5543,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "secret_garden",
@@ -9400,7 +9736,144 @@
           ]
         }
       ],
-      "gen1Ativas": 43
+      "gen1Ativas": 43,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "the_neverending_tale",
@@ -9463,7 +9936,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "tiny_tunnel",
@@ -10117,7 +10607,49 @@
           ]
         }
       ],
-      "gen1Ativas": 3
+      "gen1Ativas": 3,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "tropical_path",
@@ -10407,7 +10939,29 @@
           ]
         }
       ],
-      "gen1Ativas": 2
+      "gen1Ativas": 2,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "bramble_woods",
@@ -11045,7 +11599,44 @@
           ]
         }
       ],
-      "gen1Ativas": 12
+      "gen1Ativas": 12,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "faded_trail",
@@ -11522,7 +12113,44 @@
           ]
         }
       ],
-      "gen1Ativas": 3
+      "gen1Ativas": 3,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "prism_isles",
@@ -11585,7 +12213,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "training_maze",
@@ -11595,7 +12240,8 @@
       "especificos": [],
       "reposicao": [],
       "populacaoInicial": [],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": []
     },
     {
       "id": "faultline_ridge",
@@ -11967,7 +12613,59 @@
           ]
         }
       ],
-      "gen1Ativas": 2
+      "gen1Ativas": 2,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "fertile_valley",
@@ -12657,7 +13355,49 @@
           ]
         }
       ],
-      "gen1Ativas": 5
+      "gen1Ativas": 5,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "bravery_road",
@@ -12873,7 +13613,69 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "flyaway_cliffs",
@@ -13367,7 +14169,59 @@
           ]
         }
       ],
-      "gen1Ativas": 3
+      "gen1Ativas": 3,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "geode_crevice",
@@ -14811,7 +15665,74 @@
           ]
         }
       ],
-      "gen1Ativas": 6
+      "gen1Ativas": 6,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "lava_floe_island",
@@ -15972,7 +16893,89 @@
           ]
         }
       ],
-      "gen1Ativas": 8
+      "gen1Ativas": 8,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "overgrown_wilds",
@@ -16872,7 +17875,69 @@
           ]
         }
       ],
-      "gen1Ativas": 4
+      "gen1Ativas": 4,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "trickster_woods",
@@ -17717,7 +18782,59 @@
           ]
         }
       ],
-      "gen1Ativas": 6
+      "gen1Ativas": 6,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "wayward_wetlands",
@@ -18923,7 +20040,89 @@
           ]
         }
       ],
-      "gen1Ativas": 9
+      "gen1Ativas": 9,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "copper_quarry",
@@ -19795,7 +20994,64 @@
           ]
         }
       ],
-      "gen1Ativas": 8
+      "gen1Ativas": 8,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "depleted_basin",
@@ -20328,7 +21584,54 @@
           ]
         }
       ],
-      "gen1Ativas": 2
+      "gen1Ativas": 2,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "deserted_fortress",
@@ -20646,7 +21949,99 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "moonlit_courtyard",
@@ -21728,7 +23123,79 @@
           ]
         }
       ],
-      "gen1Ativas": 4
+      "gen1Ativas": 4,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "sickly_hollow",
@@ -22824,7 +24291,89 @@
           ]
         }
       ],
-      "gen1Ativas": 7
+      "gen1Ativas": 7,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "ambush_forest",
@@ -23841,7 +25390,109 @@
           ]
         }
       ],
-      "gen1Ativas": 7
+      "gen1Ativas": 7,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "castaway_cave",
@@ -24761,7 +26412,8 @@
           ]
         }
       ],
-      "gen1Ativas": 4
+      "gen1Ativas": 4,
+      "escadas": []
     },
     {
       "id": "forsaken_desert",
@@ -25256,7 +26908,8 @@
         }
       ],
       "populacaoInicial": [],
-      "gen1Ativas": 5
+      "gen1Ativas": 5,
+      "escadas": []
     },
     {
       "id": "sleeping_caldera",
@@ -26684,7 +28337,8 @@
           ]
         }
       ],
-      "gen1Ativas": 16
+      "gen1Ativas": 16,
+      "escadas": []
     },
     {
       "id": "thunderstruck_pass",
@@ -27206,7 +28860,79 @@
           ]
         }
       ],
-      "gen1Ativas": 6
+      "gen1Ativas": 6,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "wisdom_road",
@@ -27422,7 +29148,69 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "energy_garden",
@@ -27638,7 +29426,69 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "relic_tower",
@@ -28338,7 +30188,74 @@
           ]
         }
       ],
-      "gen1Ativas": 1
+      "gen1Ativas": 1,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "starfall_heights",
@@ -28401,7 +30318,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "veiled_ridge",
@@ -29403,7 +31337,89 @@
           ]
         }
       ],
-      "gen1Ativas": 4
+      "gen1Ativas": 4,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "barren_tundra",
@@ -30668,7 +32684,159 @@
           ]
         }
       ],
-      "gen1Ativas": 4
+      "gen1Ativas": 4,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 27,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 28,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 29,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "hope_road",
@@ -30918,7 +33086,79 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "snowbound_path",
@@ -31881,7 +34121,99 @@
           ]
         }
       ],
-      "gen1Ativas": 5
+      "gen1Ativas": 5,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "treacherous_mountain",
@@ -32823,7 +35155,109 @@
           ]
         }
       ],
-      "gen1Ativas": 3
+      "gen1Ativas": 3,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "champions_road",
@@ -34610,7 +37044,124 @@
           ]
         }
       ],
-      "gen1Ativas": 5
+      "gen1Ativas": 5,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "sacred_tower",
@@ -35812,7 +38363,359 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 27,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 28,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 29,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 30,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 31,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 32,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 33,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 34,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 35,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 36,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 37,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 38,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 39,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 40,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 41,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 42,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 43,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 44,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 45,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 46,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 47,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 48,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 49,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 50,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 51,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 52,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 53,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 54,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 55,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 56,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 57,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 58,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 59,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 60,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 61,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 62,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 63,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 64,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 65,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 66,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 67,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 68,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 69,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "uncharted_waters",
@@ -37592,7 +40495,59 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_down",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_down",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "inscribed_cave",
@@ -37655,7 +40610,24 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "the_sky",
@@ -38177,7 +41149,159 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 27,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 28,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 29,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "cave_of_solace",
@@ -38614,7 +41738,134 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "royal_halls",
@@ -39051,7 +42302,134 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     },
     {
       "id": "the_abyss",
@@ -40593,7 +43971,459 @@
           ]
         }
       ],
-      "gen1Ativas": 0
+      "gen1Ativas": 0,
+      "escadas": [
+        {
+          "piso": 0,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 1,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 2,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 3,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 4,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 5,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 6,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 7,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 8,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 9,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 10,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 11,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 12,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 13,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 14,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 15,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 16,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 17,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 18,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 19,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 20,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 21,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 22,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 23,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 24,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 25,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 26,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 27,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 28,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 29,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 30,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 31,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 32,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 33,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 34,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 35,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 36,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 37,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 38,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 39,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 40,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 41,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 42,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 43,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 44,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 45,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 46,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 47,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 48,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 49,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 50,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 51,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 52,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 53,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 54,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 55,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 56,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 57,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 58,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 59,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 60,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 61,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 62,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 63,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 64,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 65,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 66,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 67,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 68,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 69,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 70,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 71,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 72,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 73,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 74,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 75,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 76,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 77,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 78,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 79,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 80,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 81,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 82,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 83,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 84,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 85,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 86,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 87,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 88,
+          "id": "stairs_go_up",
+          "tileStates": []
+        },
+        {
+          "piso": 89,
+          "id": "stairs_go_up",
+          "tileStates": []
+        }
+      ]
     }
   ]
 }
