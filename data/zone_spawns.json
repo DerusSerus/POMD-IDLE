@@ -1,6 +1,6 @@
 {
-  "geradoEm": "2026-11-11",
-  "fonte": "PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep) + Data/Monster (IndexNum)",
+  "geradoEm": "2026-11-25",
+  "fonte": "PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep) + Data/Monster (IndexNum)",
   "geracoesAtivas": [
     1
   ],
@@ -483,6 +483,162 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -494,7 +650,8 @@
       "reposicao": [],
       "populacaoInicial": [],
       "gen1Ativas": 0,
-      "escadas": []
+      "escadas": [],
+      "visao": []
     },
     {
       "id": "cave_of_whispers",
@@ -860,6 +1017,120 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -939,6 +1210,29 @@
           "piso": 2,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -5480,6 +5774,218 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -5559,6 +6065,29 @@
           "piso": 2,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -9873,6 +10402,288 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 30,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 31,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 32,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 33,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 34,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 35,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 36,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 37,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 38,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 39,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -9952,6 +10763,29 @@
           "piso": 2,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -10649,6 +11483,64 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -10960,6 +11852,36 @@
           "piso": 3,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -11636,6 +12558,78 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -12150,6 +13144,78 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -12230,6 +13296,29 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -12241,7 +13330,37 @@
       "reposicao": [],
       "populacaoInicial": [],
       "gen1Ativas": 0,
-      "escadas": []
+      "escadas": [],
+      "visao": [
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 49,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
+      ]
     },
     {
       "id": "faultline_ridge",
@@ -12664,6 +13783,78 @@
           "piso": 9,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -13397,6 +14588,99 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -13674,6 +14958,92 @@
           "piso": 11,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -14220,6 +15590,78 @@
           "piso": 9,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -15732,6 +17174,99 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -16975,6 +18510,190 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -17937,6 +19656,120 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -18833,6 +20666,106 @@
           "piso": 9,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 0,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -20122,6 +22055,120 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -21051,6 +23098,113 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -21631,6 +23785,99 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -22040,6 +24287,134 @@
           "piso": 17,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -23194,6 +25569,148 @@
           "piso": 13,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -24373,6 +26890,120 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -25492,6 +28123,148 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -26413,7 +29186,93 @@
         }
       ],
       "gen1Ativas": 4,
-      "escadas": []
+      "escadas": [],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
+      ]
     },
     {
       "id": "forsaken_desert",
@@ -26909,7 +29768,37 @@
       ],
       "populacaoInicial": [],
       "gen1Ativas": 5,
-      "escadas": []
+      "escadas": [],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
+      ]
     },
     {
       "id": "sleeping_caldera",
@@ -28338,7 +31227,135 @@
         }
       ],
       "gen1Ativas": 16,
-      "escadas": []
+      "escadas": [],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
+      ]
     },
     {
       "id": "thunderstruck_pass",
@@ -28932,6 +31949,106 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -29210,6 +32327,92 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -29487,6 +32690,92 @@
           "piso": 11,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -30255,6 +33544,99 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -30334,6 +33716,29 @@
           "piso": 2,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -31418,6 +34823,162 @@
           "piso": 15,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -32836,6 +36397,218 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -33157,6 +36930,106 @@
           "piso": 13,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -34213,6 +38086,176 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -35256,6 +39299,148 @@
           "piso": 19,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -37161,6 +41346,197 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -38714,6 +43090,498 @@
           "piso": 69,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 30,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 31,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 32,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 33,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 34,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 35,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 36,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 37,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 38,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 39,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 40,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 41,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 42,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 43,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 44,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 45,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 46,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 47,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 48,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 49,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 50,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 51,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 52,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 53,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 54,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 55,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 56,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 57,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 58,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 59,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 60,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 61,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 62,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 63,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 64,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 65,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 66,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 67,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 68,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 69,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -40547,6 +45415,736 @@
           "id": "stairs_go_down",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 30,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 31,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 32,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 33,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 34,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 35,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 36,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 37,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 38,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 39,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 40,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 41,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 42,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 43,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 44,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 45,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 46,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 47,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 48,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 49,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 50,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 51,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 52,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 53,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 54,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 55,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 56,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 57,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 58,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 59,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 60,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 61,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 62,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 63,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 64,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 65,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 66,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 67,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 68,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 69,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 70,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 71,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 72,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 73,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 74,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 75,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 76,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 77,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 78,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 79,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 80,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 81,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 82,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 83,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 84,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 85,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 86,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 87,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 88,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 89,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 90,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 91,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 92,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 93,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 94,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 95,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 96,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 97,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 98,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 99,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 100,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 101,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 102,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 103,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -40626,6 +46224,29 @@
           "piso": 2,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -41301,6 +46922,218 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -41865,6 +47698,183 @@
           "id": "stairs_go_up",
           "tileStates": []
         }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        }
       ]
     },
     {
@@ -42428,6 +48438,183 @@
           "piso": 24,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 0,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     },
@@ -44422,6 +50609,638 @@
           "piso": 89,
           "id": "stairs_go_up",
           "tileStates": []
+        }
+      ],
+      "visao": [
+        {
+          "piso": 0,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 1,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 2,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 3,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 4,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 5,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 6,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 7,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 8,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 9,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 10,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 11,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 12,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 13,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 14,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 15,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 16,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 17,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 18,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 19,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 20,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 21,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 22,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 23,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 24,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 25,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 26,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 27,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 28,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 29,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 30,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 31,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 32,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 33,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 34,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 35,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 36,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 37,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 38,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 39,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 40,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 41,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 42,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 43,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 44,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 45,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 46,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 47,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 48,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 49,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 50,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 51,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 52,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 53,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 54,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 55,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 56,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 57,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 58,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 59,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 60,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 61,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 62,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 63,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 64,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 65,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 66,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 67,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 68,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 69,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 70,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 71,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 72,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 73,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 74,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 75,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 76,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 77,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 78,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 79,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 80,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 81,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 82,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 83,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 84,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 85,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 86,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 87,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 88,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
+        },
+        {
+          "piso": 89,
+          "tileSight": 1,
+          "charSight": 1,
+          "tileSightRadius": -1,
+          "charSightRadius": -1
         }
       ]
     }

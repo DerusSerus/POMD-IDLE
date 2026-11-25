@@ -47,15 +47,20 @@ class LobbyCena {
         return true;
     }
 
-    async definirEquipe(nomeLider, nomesAliados, configLider) {
-        const lista = [{ nome: nomeLider, config: configLider || null, lider: true }];
+    async definirEquipe(nomeLider, nomesAliados, configLider, dtos) {
+        const lista = [{ nome: nomeLider, config: configLider || null, lider: true, dto: dtos && dtos.lider }];
+        let indiceAliado = 0;
         for (const aliado of (nomesAliados || [])) {
             if (!aliado) continue;
             if (typeof aliado === "string") {
-                lista.push({ nome: aliado, config: null, lider: false });
+                lista.push({ nome: aliado, config: null, lider: false, dto: null });
             } else if (aliado.nome) {
-                lista.push({ nome: aliado.nome, config: aliado.config || null, lider: false });
+                const dtoAliado = dtos && Array.isArray(dtos.aliados)
+                    ? dtos.aliados[indiceAliado]
+                    : null;
+                lista.push({ nome: aliado.nome, config: aliado.config || null, lider: false, dto: dtoAliado });
             }
+            indiceAliado++;
         }
 
         const posicoes = [
@@ -81,6 +86,11 @@ class LobbyCena {
             ator.teleportarPara(posicao.x, posicao.y);
             ator.atualizarDirecaoOlhar(0, 1);
             ator.definirAnimacao("Idle", { loop: true });
+            // No login com checkpoint, replica nivel/HP/EXP no ator da casa para
+            // que os cards laterais nao mostrem valores genericos.
+            if (item.dto) {
+                try { ator.aplicarSaveDTO(item.dto); } catch (_) { }
+            }
             ator._esperaLobby = 20 + indice * 12;
             ator._destinoLobby = null;
             novos.push(ator);

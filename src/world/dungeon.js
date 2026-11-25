@@ -556,6 +556,15 @@ class DungeonManager {
  this.direcaoEscadaAtual = direcaoEscada;
  if (this.mapaAtual && this.mapaAtual.escada) this.mapaAtual.escada.direcao = direcaoEscada;
 
+ // Visibilidade real do andar (canonico MapDataStep.TileSight/CharSight).
+ // O MapStatus "fog" continua cosmético; aqui entra a escuridão que afeta
+ // FOV, renderização e percepção da IA.
+ const visaoAndar = window.zoneLoader?.visaoDoAndar?.(zonaEscada, andarEscada) || null;
+ if (window.visao && typeof window.visao.definirVisao === 'function') {
+   window.visao.definirVisao(visaoAndar);
+ }
+ this.visaoDoAndar = visaoAndar;
+
  // Fonte oficial do marcador de escada no minimap (quadrado azul-ciano):
  // atualiza o window.escadaGrid a cada andar regenerado (Zone.GetMap canônico)
  window.escadaGrid = (this.mapaAtual && this.mapaAtual.escada) ? this.mapaAtual.escada : null;

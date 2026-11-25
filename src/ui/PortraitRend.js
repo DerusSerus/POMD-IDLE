@@ -192,8 +192,12 @@ class PortraitRenderer {
         }
     }
 
-    _obterAliadosSlots() {
-        const lista = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+    _obterAliadosSlots(listaFonte) {
+        // Durante o lobby sem sessao ativa, a cena da casa fornece a equipe do
+        // checkpoint; em jogo, continua usando as entidades reais.
+        const lista = Array.isArray(listaFonte)
+            ? listaFonte
+            : (Array.isArray(window.listaAliados) ? window.listaAliados : []);
         const vivos = [];
         const agora = Date.now();
         for (let i = 0; i < lista.length; i++) {
@@ -362,7 +366,7 @@ class PortraitRenderer {
         this._desenharRetrato(ids.canvas, aliado);
     }
 
-    atualizarMiniaturaLider(forcar) {
+    atualizarMiniaturaLider(forcar, fallback) {
         if (!window.jogoIniciado && !forcar) return;
 
         const coluna = document.getElementById("coluna-cards-equipe");
@@ -370,15 +374,23 @@ class PortraitRenderer {
         const painelLider = document.getElementById("painel-lider-pmd");
         if (painelLider) painelLider.style.display = "flex";
 
-        if (window.player) {
-            this._desenharRetrato("miniCanvasAvatar", window.player);
+        // Apos refresh com checkpoint, window.player/listaAliados ainda nao foram
+        // reconstruidos; o fallback sao as entidades jacriadas pela cena do lobby.
+        const lider = window.player || (fallback && fallback.lider) || null;
+        if (lider) {
+            this._desenharRetrato("miniCanvasAvatar", lider);
             const nomeEl = document.getElementById("hud-txt-nome");
             const lvEl = document.getElementById("hud-txt-lv");
-            if (nomeEl && window.player.nome) nomeEl.innerText = String(window.player.nome).toUpperCase();
-            if (lvEl && Number.isFinite(window.player.nivel)) lvEl.innerText = String(window.player.nivel);
+            if (nomeEl && lider.nome) nomeEl.innerText = String(lider.nome).toUpperCase();
+            if (lvEl && Number.isFinite(lider.nivel)) lvEl.innerText = String(lider.nivel);
+        } else {
+            this._limparRetrato("miniCanvasAvatar");
         }
 
-        const slots = this._obterAliadosSlots();
+        const slotsFallback = !window.player && fallback && Array.isArray(fallback.aliados)
+            ? fallback.aliados
+            : null;
+        const slots = this._obterAliadosSlots(slotsFallback);
         for (let i = 0; i < this.maxAliados; i++) {
             this._atualizarCardAliadoSlot(i + 1, slots[i]);
         }

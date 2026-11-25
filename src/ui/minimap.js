@@ -109,7 +109,13 @@ class MiniMapManager {
             const sala = typeof window.dungeon.obterSalaEm === "function"
                 ? window.dungeon.obterSalaEm(jogador.gridX, jogador.gridY)
                 : null;
-            if (sala) this.revelarSalaInteira(sala);
+            // MapDataStep.TileSight = Dark: revela só o FOV da equipe, não a sala inteira.
+            if (window.visao && typeof window.visao.visiveisDaEquipe === "function" && window.visao.ehEscuro("tile")) {
+                for (const chave of window.visao.visiveisDaEquipe("tile")) {
+                    const [vx, vy] = chave.split(",").map(Number);
+                    if (Number.isFinite(vx) && Number.isFinite(vy)) this.revelarTile(vx, vy);
+                }
+            } else if (sala) this.revelarSalaInteira(sala);
             else this.revelarTile(jogador.gridX, jogador.gridY);
         }
 
@@ -217,6 +223,9 @@ class MiniMapManager {
             for (const inimigo of window.listaInimigos) {
                 if (!inimigo || inimigo.estaMorrendo || this._ocultoPorCharge(inimigo)) continue;
                 if (!this.tilesRevelados.has(`${inimigo.gridX},${inimigo.gridY}`)) continue;
+                // CharSight = Dark: inimigo fora do FOV atual nao aparece, mesmo em tile ja explorado.
+                if (window.visao && typeof window.visao.podeVer === "function"
+                    && !window.visao.podeVer(jogador, inimigo, "char")) continue;
                 const distancia = Math.hypot(inimigo.gridX - jogador.gridX, inimigo.gridY - jogador.gridY);
                 if (distancia > ALCANCE_DETECCAO_INIMIGO) continue;
                 this._desenharMarcador(inimigo.gridX, inimigo.gridY, "#f85040");

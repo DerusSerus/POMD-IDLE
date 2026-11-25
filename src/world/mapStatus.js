@@ -1,11 +1,11 @@
 // =========================================================================
 // MOTOR DE MAP STATUS / CLIMA (canônico PMDO)
 // Equivalente reduzido ao MapStatusData + GiveMapStatusEvent ("Sunny Day"/"Rain Dance"/...):
-// Sunny Day / Rain Dance / Hail / Sandstorm / Gravity / Terrains (Electric/Grassy/Misty/Psychic)
+// Sunny Day / Rain Dance / Hail / Sandstorm / Fog / Gravity / Terrains (Electric/Grassy/Misty/Psychic)
 // O jogo ainda não tem terrenos/gravidade mecânicos reais — eles viram CLIMA cosmético com tint no mundo.
 //
 // Squinha própria com nada mais: janela `window.mapStatus`
-// { id: 'sunny'|'rain'|'sandstorm'|'hail'|null, turns: N, ultimaRodada: rodada }
+// { id: 'sunny'|'rain'|'sandstorm'|'hail'|'fog'|null, turns: N, ultimaRodada: rodada }
 // Canônico (MapStatusInfo.cs / MapStatusCountDownEvent / MapTickEvent):
 //   MapCountDownState.Counter = 50 por padrão (GiveMapStatusEvent.Counter = 0 nos
 //   13 golpes do dump usa esse default), decrementado 1 por rodada;
@@ -21,6 +21,9 @@ const MAP_STATUS_DEF = Object.freeze({
  rain: { nomePt: 'Chuva', tint: 'rgba(80, 140, 255, 0.13)', icone: '' },
  sandstorm: { nomePt: 'Tempestade de Areia', icone: '', tint: 'rgba(190, 150, 60, 0.16)' },
  hail: { nomePt: 'Granizo', tint: 'rgba(150, 200, 255, 0.14)', icone: '' },
+ // Canonico (Data/MapStatus/fog.json): OverlayEmitter AnimIndex "Fog",
+ // Color 51,51,51,102 (0.4), Layer 4 (Topo), FrameTime 3, 50 turnos.
+ fog: { nomePt: 'Neblina', tint: 'rgba(51, 51, 51, 0.4)', icone: '', overlay: 'fog' },
  gravity: { nomePt: 'Gravidade', tint: 'rgba(150, 150, 150, 0.12)', icone: '' },
  electric_terrain: { nomePt: 'Terreno Elétrico', tint: 'rgba(255, 240, 120, 0.12)', icone: '' },
  grassy_terrain: { nomePt: 'Terreno Grama', tint: 'rgba(120, 220, 120, 0.12)', icone: '' },
@@ -32,9 +35,9 @@ const MAP_STATUS_DEF = Object.freeze({
 window.MAP_STATUS_DEF = MAP_STATUS_DEF;
 
 // MapWeatherState do dump: identifica os MapStatus que ReplaceStatusGroupEvent
-// (Defog/Clear) remove. Electric/Grassy/Misty/Psychic Terrain também têm o estado.
+// (Defog/Clear) remove. Fog e Electric/Grassy/Misty/Psychic Terrain também têm o estado.
 const MAP_WEATHER_IDS = new Set([
-  'sunny', 'rain', 'sandstorm', 'hail',
+  'sunny', 'rain', 'sandstorm', 'hail', 'fog',
   'electric_terrain', 'grassy_terrain', 'misty_terrain', 'psychic_terrain'
 ]);
 // RepeatMethod MapStatusToggleEvent: usar a sala de novo desliga o efeito.
@@ -50,6 +53,26 @@ class MapStatusEngine {
  this.ultimaRodada = -1;
  this.tickCounter = 0;
  this.tickDaRodada = 0;
+ // OverlayEmitter canonico de fog.json: BGAnim "Fog" (128x128, 1 frame),
+ // Color 51,51,51,102. O PNG e convertido de Content/BG/Fog.dir para
+ // assets/particle/Fog.png; aqui ele recebe a tinta canonica e vira pattern.
+ this._fogTile = null;
+ if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+  const img = new Image();
+  img.onload = () => {
+   const off = document.createElement('canvas');
+   off.width = 128;
+   off.height = 128;
+   const offCtx = off.getContext('2d');
+   if (!offCtx) return;
+   offCtx.drawImage(img, 0, 0, 128, 128);
+   offCtx.globalCompositeOperation = 'source-in';
+   offCtx.fillStyle = 'rgb(51, 51, 51)';
+   offCtx.fillRect(0, 0, 128, 128);
+   this._fogTile = off;
+  };
+  img.src = 'assets/particle/Fog.png';
+ }
  }
 
  // Aplica (ou estende) o clima — GiveMapStatusEvent canônico
@@ -87,7 +110,11 @@ class MapStatusEngine {
  this.tickDaRodada = 0;
  this.ultimaRodada = -1;
  if (!def) return { ok: true, generico: true };
- window.hud?.enviarMensagemLog(` <span style="color:#ffd76a"><b>${def.icone} ${def.nomePt.toUpperCase()}</b></span> surgiu no andar!`);
+ if (id === 'fog') {
+  window.hud?.enviarMensagemLog(' <span style="color:#c8c8c8"><b>NEBLINA</b></span> envolveu o andar!');
+ } else {
+  window.hud?.enviarMensagemLog(` <span style="color:#ffd76a"><b>${def.icone} ${def.nomePt.toUpperCase()}</b></span> surgiu no andar!`);
+ }
  return { ok: true };
  }
 
@@ -126,8 +153,11 @@ class MapStatusEngine {
  this.tickCounter = (this.tickCounter + 1) % 10;
  this.turns--;
  if (this.turns <= 0) {
- const def = MAP_STATUS_DEF[this.id];
- window.hud?.enviarMensagemLog(` O clima <b>${def ? def.nomePt : this.id}</b> acabou.`);
+ const idAtual = this.id;
+ const def = MAP_STATUS_DEF[idAtual];
+ window.hud?.enviarMensagemLog(idAtual === 'fog'
+  ? ' A neblina se dissipou.'
+  : ` O clima <b>${def ? def.nomePt : idAtual}</b> acabou.`);
  this.id = null;
  this.turns = 0;
  this.tickCounter = 0;
@@ -178,13 +208,16 @@ class MapStatusEngine {
  window.hud?.enviarMensagemLog(' Defog não afeta Gravidade nem Salas.');
  return false;
  }
- const def = MAP_STATUS_DEF[this.id];
+ const idAtual = this.id;
+ const def = MAP_STATUS_DEF[idAtual];
  this.id = null;
  this.turns = 0;
  this.tickCounter = 0;
  this.tickDaRodada = 0;
  this.ultimaRodada = -1;
- window.hud?.enviarMensagemLog(` O clima <b>${def ? def.nomePt : ''}</b> foi dissipado!`);
+ window.hud?.enviarMensagemLog(idAtual === 'fog'
+  ? ' A neblina se dissipou.'
+  : ` O clima <b>${def ? def.nomePt : ''}</b> foi dissipado!`);
  return true;
  }
 
@@ -193,6 +226,19 @@ class MapStatusEngine {
  if (!this.id || !ctx) return;
  const def = MAP_STATUS_DEF[this.id];
  if (!def) return;
+ // fog.json usa OverlayEmitter com BGAnim "Fog": repetition em X/Y, sem
+ // movimento e alpha 102/255. Enquanto o PNG nao carregar, usa o tint simples.
+ if (this.id === 'fog' && this._fogTile && ctx.createPattern) {
+  const pattern = ctx.createPattern(this._fogTile, 'repeat');
+  if (pattern) {
+   ctx.save();
+   ctx.globalAlpha = 102 / 255;
+   ctx.fillStyle = pattern;
+   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+   ctx.restore();
+   return;
+  }
+ }
  ctx.save();
  ctx.fillStyle = def.tint;
  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);

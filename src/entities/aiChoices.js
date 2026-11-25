@@ -258,6 +258,19 @@ class AIChoiceEngine {
         return false;
     }
 
+    // Status puro (categoria Status/None ou basePower 0) nao e ofensiva: Leer/Growl/
+    // Focus Energy nao causam dano e nao devem contar como "potencial de ataque".
+    static _ehStatusSemDano(ficha) {
+        if (!ficha) return false;
+        const cat = AIChoiceEngine._catCode(ficha);
+        return cat === AIChoiceEngine.CATEGORIA_STATUS || (Number(ficha.basePower) || 0) === 0;
+    }
+
+    static choiceEhStatusSemDano(choice) {
+        if (!choice || choice.skillId === null || choice.skillId === undefined) return false;
+        return AIChoiceEngine._ehStatusSemDano(AIChoiceEngine._ficha(choice.skillId));
+    }
+
     // Potencial ofensivo: existe move ofensiva usavel (PP/status ok) cujo alcance cobre a distancia atual,
     // mesmo que exija reposicionamento/alinhamento para acertar neste turno.
     static hasOffensivePotential(ator, alvo) {
@@ -269,6 +282,7 @@ class AIChoiceEngine {
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
+            if (AIChoiceEngine._ehStatusSemDano(ficha)) continue;
             const range = Math.max(1, Number(ficha.range) || 1);
             if (range < dist) continue;
             const align = Number(ficha.targetAlignments) || 4;
@@ -375,7 +389,11 @@ class AIChoiceEngine {
             }
             if (aliadoOuSelf) {
                 if (!abandon && ranges.selfStatusRange > 0 && dist > ranges.selfStatusRange) return 0;
-                const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
+                // Canonico (AIPlan.cs:GetTargetBattleDataEffect): buff de self/aliado
+                // e avaliado no proprio usuario, nunca no oponente. Consultar o alvo
+                // inimigo fazia Focus Energy manter peso 100 mesmo ja ativo.
+                const alvoStatus = ator || alvo;
+                const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvoStatus, id) : 0;
                 if (valor > 0) return valor;
                 return 0;
             }
@@ -493,8 +511,10 @@ class AIChoiceEngine {
                 const valor = AIChoiceEngine.calcularStatusStackWorth(ef.status, stack, existente);
                 total += Math.floor((valor * chance) / 100);
             } else if (ef.k === 'status') {
-                // Status de baseline (poison/burn/paralyze/sleep...): vale enquanto o alvo ainda nao tem
-                if (alvo.statusAtual === ef.status) continue;
+                // Status de baseline: vale enquanto o alvo ainda nao tem (SameStatusCheck).
+                // Volateis (ex.: protect/taunted) vivem em alvo.volateis, nao em statusAtual.
+                const jaTem = alvo && (alvo.statusAtual === ef.status || (alvo.volateis && alvo.volateis[ef.status]));
+                if (jaTem) continue;
                 total += Math.floor((100 * chance) / 100);
             }
             // user_hp_damage / maxhp_damage / knockback nao sao status; ignorados aqui
@@ -539,7 +559,7 @@ class AIChoiceEngine {
         return dist <= range;
     }
 
-    static escolher(pattern, ator, alvo, ranges, abandon) {
+    static escolher(pattern, ator, alvo, ranges, abandon, apenasOfensivos = false) {
         ranges = ranges || { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
         const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
             .filter(e => e !== null && e !== undefined).map(Number);
@@ -547,6 +567,7 @@ class AIChoiceEngine {
         for (const id of equipadas) {
             const ficha = AIChoiceEngine._ficha(id);
             if (!ficha) continue;
+            if (apenasOfensivos && AIChoiceEngine._ehStatusSemDano(ficha)) continue;
             // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
             if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
             if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;

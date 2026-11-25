@@ -34,7 +34,7 @@ class ZoneLoader {
 
     async _lerArquivo() {
         try {
-            const resposta = await fetch('data/zone_spawns.json?v=20261125_escada_subida');
+            const resposta = await fetch('data/zone_spawns.json?v=20261125_fov_visao');
             if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
             this.dados = await resposta.json();
         } catch (e) {
@@ -138,6 +138,33 @@ class ZoneLoader {
             .sort((a, b) => Number(b.piso) - Number(a.piso))[0];
         return anterior && anterior.id === 'stairs_go_up' ? 'subir' : 'descer';
     }
+
+    // Visibilidade por andar (canonico MapDataStep: TileSight/CharSight e raios).
+    // piso = andar-1 (B1F = 0). Sem dado explicito, mantem o comportamento
+    // legado do motor: tiles e personagens com visao livre.
+    visaoDoAndar(zona, andar) {
+        const padrao = { tileSight: 0, charSight: 0, tileSightRadius: -1, charSightRadius: -1 };
+        const pisos = (zona && Array.isArray(zona.visao)) ? zona.visao : [];
+        if (pisos.length === 0) return padrao;
+        const alvo = Math.max(0, (Number(andar) || 1) - 1);
+        let escolhido = null;
+        for (const entrada of pisos) {
+            if (Number(entrada.piso) <= alvo) escolhido = entrada;
+            else break;
+        }
+        if (!escolhido) escolhido = pisos[0];
+        const numeroOu = (valor, fallback) => {
+            const numero = Number(valor);
+            return Number.isFinite(numero) ? numero : fallback;
+        };
+        return {
+            tileSight: numeroOu(escolhido.tileSight, padrao.tileSight),
+            charSight: numeroOu(escolhido.charSight, padrao.charSight),
+            tileSightRadius: numeroOu(escolhido.tileSightRadius, padrao.tileSightRadius),
+            charSightRadius: numeroOu(escolhido.charSightRadius, padrao.charSightRadius)
+        };
+    }
+
     temaBaseDaZona(zona) {
         if (!zona) return null;
         const tabela = this.temasPorAndar && this.temasPorAndar[zona.id];

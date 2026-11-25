@@ -95,6 +95,8 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   // Pisos em array (LayeredSegment) são sequenciais (piso 0 = B1F); pisos em
   // objeto (StairsFloorGen, ex.: Training Maze) trazem o índice na chave.
   const reposicao = [];
+  // Visibilidade por piso (canonico MapDataStep: TileSight/CharSight e raios).
+  const visao = [];
   let pisoGlobal = 0;
   for (const seg of obj.Segments || []) {
     const raw = seg.Floors;
@@ -137,6 +139,20 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
           }
           continue;
         }
+        if (t.includes('MapDataStep')) {
+          const lerSight = (valor, padrao) => {
+            const numero = Number(valor);
+            return Number.isFinite(numero) ? numero | 0 : padrao;
+          };
+          visao.push({
+            piso: Number.isFinite(piso) ? piso : 0,
+            tileSight: lerSight(v.TileSight, 0),
+            charSight: lerSight(v.CharSight, 0),
+            tileSightRadius: lerSight(v.TileSightRadius, -1),
+            charSightRadius: lerSight(v.CharSightRadius, -1),
+          });
+          continue;
+        }
         if (!t.includes('MobSpawnSettingsStep')) continue;
         const rep = v.Respawn || {};
         reposicao.push({
@@ -150,6 +166,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   }
   reposicao.sort((a, b) => a.piso - b.piso);
   populacaoInicial.sort((a, b) => a.piso - b.piso);
+  visao.sort((a, b) => a.piso - b.piso);
 
   // Direção da escada por andar. Fonte canônica: GenSteps de cada piso com
   // MapTileStep (Tile.ID) ou FloorStairsStep (Exits[].Tile.ID). O índice em
@@ -195,6 +212,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     reposicao,
     populacaoInicial,
     escadas,
+    visao,
     gen1Ativas: ativas,
   });
 }
@@ -203,7 +221,7 @@ zonas.sort((a, b) => (a.nivelPMDO - b.nivelPMDO) || String(a.nome).localeCompare
 
 const saida = {
   geradoEm: new Date().toISOString().slice(0, 10),
-  fonte: 'PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep) + Data/Monster (IndexNum)',
+  fonte: 'PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep) + Data/Monster (IndexNum)',
   geracoesAtivas: [1],
   zonas,
 };

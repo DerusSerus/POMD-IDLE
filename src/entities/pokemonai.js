@@ -51,8 +51,13 @@ if (!dungeon || typeof dungeon.isChao !== 'function') return true;
 }
 
 // "Viu o alvo?" - mesma decisão para detecção de todos os planos de combate.
+// Com visão limitada (MapDataStep.CharSight = Dark), usa o FOV canonico;
+// sem modulo de visao ou com CharSight = Clear, preserva a linha reta legada.
 function _mesmaSala(ator, alvo) {
  if (!ator || !alvo) return true;
+ if (window.visao && typeof window.visao.podeVer === 'function') {
+  return window.visao.podeVer(ator, alvo, 'char');
+ }
  return _temLinhaDeVisao(window.dungeon, ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 }
 
@@ -191,10 +196,13 @@ class AttackFoesPlan {
   // Tenta usar move utilizavel agora (ofensiva ou status util) antes de se mover.
   const choiceAgora = (typeof window !== 'undefined' && window.AIChoiceEngine)
    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
+  const soStatusSemDano = !!(window.AIChoiceEngine && typeof window.AIChoiceEngine.choiceEhStatusSemDano === 'function'
+   ? window.AIChoiceEngine.choiceEhStatusSemDano(choiceAgora) : false);
 
-  // Sem potencial ofensivo alcancavel: prioriza aproximacao/reposicionamento; evita spam inutil de debuffs.
+  // Sem potencial ofensivo alcancavel: prioriza aproximacao em vez de repetir
+  // status puro (Leer/Growl/Focus Energy) de longe.
   if (!temPotencialOfensivo) {
-   if (choiceAgora) {
+   if (choiceAgora && !soStatusSemDano) {
     return {
      tipo: "ATTACK",
      alvo: alvo,
@@ -206,9 +214,30 @@ class AttackFoesPlan {
    if (passoAp) {
     return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy, posicaoDesejada: { x: passoAp.x, y: passoAp.y } };
    }
+   if (choiceAgora) {
+    return {
+     tipo: "ATTACK",
+     alvo: alvo,
+     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+     skillId: choiceAgora.skillId
+    };
+   }
    return null;
   }
   const position = Number(this.positionPattern) || 1;
+  // Ha ataque ofensivo disponivel: prefere dano a status sem dano (ex.: Leer no Spearow).
+  if (soStatusSemDano) {
+   const soAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine)
+    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon, true) : null;
+   if (soAtaque) {
+    return {
+     tipo: "ATTACK",
+     alvo: alvo,
+     direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+     skillId: soAtaque.skillId
+    };
+   }
+  }
   // Se pode atacar agora, prioriza o ataque (evita desperdic ar turno de acerto valido).
   if (choiceAgora) {
    return {
@@ -782,6 +811,11 @@ class FleeStairsPlan {
  _visivel(ator, esc) {
   if (this.omniscient) return true;
   if (!ator || !window.dungeon) return true;
+  // Canonico (FleeStairsPlan.cs): CanSeeTileLoc. Com TileSight = Dark,
+  // a escada so e considerada visivel dentro do FOV do ator.
+  if (window.visao && typeof window.visao.podeVer === 'function') {
+   return window.visao.podeVer(ator, { gridX: esc.x, gridY: esc.y }, 'tile');
+  }
   try {
    if (typeof window.dungeon.obterSalaEm === 'function') {
     const sa = window.dungeon.obterSalaEm(ator.gridX, ator.gridY);
@@ -1053,7 +1087,12 @@ class ThiefPlan {
     // Canonico (PMDC ThiefPlan): foge usando Avoid se carrega item diferente do original.
     if (!this._temItemRoubado(ator)) return null;
     const foes = [];
-    const linhaDeVisao = (x1, y1, x2, y2) => (typeof _temLinhaDeVisao === 'function' ? _temLinhaDeVisao(window.dungeon, x1, y1, x2, y2) : true);
+    const linhaDeVisao = (x1, y1, x2, y2) => {
+     if (window.visao && typeof window.visao.podeVer === 'function') {
+      return window.visao.podeVer({ gridX: x1, gridY: y1, ehInimigo: true }, { gridX: x2, gridY: y2, ehInimigo: false }, 'char');
+     }
+     return (typeof _temLinhaDeVisao === 'function' ? _temLinhaDeVisao(window.dungeon, x1, y1, x2, y2) : true);
+    };
     const considera = (ent) => { if (ent && !ent.estaMorrendo && linhaDeVisao(ator.gridX, ator.gridY, ent.gridX, ent.gridY)) foes.push(ent); };
     if (window.player && !window.player.estaMorrendo) considera(window.player);
     for (const al of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) considera(al);
@@ -2010,6 +2049,10 @@ class PokemonAI {
   const vivos = [];
   for (const c of candidatos) {
    if (!c || c === ator || c.estaMorrendo) continue;
+   // Shopkeeper pacifico (loja ativa, sem roubo) nao e alvo de IA: o Kecleon
+   // vende itens e so reage quando shopSystem.thief e ativado. Mesmo padrao
+   // de controles.js, turnos.js e entidades.js:receberDano.
+   if (c._shopkeeper && window.shopSystem && !window.shopSystem.thief) continue;
    if (ehFoe) {
     if (c === lider && (Number(window.heroiHP) <= 0)) continue;
     const oculto = c.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[c.statusAtual] && window.STATUS_PMDO[c.statusAtual].oculto;
@@ -2023,6 +2066,13 @@ class PokemonAI {
 
  _ehFoe(ator) {
   return Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
+ }
+
+ // Shopkeeper pacifico (loja ativa, sem roubo) nao e alvo hostil para a IA.
+ // Mesmo criterio de controles.js, turnos.js e entidades.js:receberDano.
+ _ehAlvoHostil(ator) {
+  if (!this._ehFoe(ator)) return false;
+  return !(ator._shopkeeper && window.shopSystem && !window.shopSystem.thief);
  }
 
  escolherAlvoFoe(ator) {
@@ -2195,8 +2245,8 @@ class PokemonAI {
    if (!ator && window.player && !window.player.estaMorrendo && window.player.gridX === gx && window.player.gridY === gy) ator = window.player;
    if (ator) {
     if (ator === aliado) continue;
-    const ehFoe = Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator);
-    return ehFoe; // anti-desperdicio: so arremessa se o primeiro atingido for inimigo
+    const ehFoe = this._ehAlvoHostil(ator);
+    return ehFoe; // anti-desperdicio: so arremessa se o primeiro atingido for inimigo hostil
    }
   }
   return false;
@@ -2212,7 +2262,8 @@ class PokemonAI {
   const taticaId = String(aliado.taticaId || (aliado.tatica && aliado.tatica.id) || 'stick_together').toLowerCase();
   const cauteloso = taticaId === 'avoid_trouble' || taticaId === 'get_away' || taticaId === 'wait_there';
   const hpAliado = this._hpFracao(aliado);
-  const inimigos = Array.isArray(window.listaInimigos) ? window.listaInimigos.filter(e => e && !e.estaMorrendo) : [];
+  const inimigos = Array.isArray(window.listaInimigos)
+   ? window.listaInimigos.filter(e => e && !e.estaMorrendo && this._ehAlvoHostil(e)) : [];
 
   if (itemId === 'orb_rebound') {
    let inimigosProximos = 0;

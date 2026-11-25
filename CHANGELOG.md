@@ -18,6 +18,46 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-25) - Visão limitada por andar (Map.SightRange.Dark)
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Maps/Map.cs:22-44` define `Any=-1`, `Clear=0`, `Dark=1`, `Murky=2`, `Blind=3`; `MapDataStep.cs:73-94` aplica `TileSight`/`CharSight` e raios por andar; `Fov.cs` e `DSceneMap.VisionBlocked` definem o shadowcasting; `DSceneMap.CanTeamSeeLoc/CanTeamSeeChar` usam a uniao dos membros vivos e `DungeonScene.PostDraw` desenha o escuro com alpha 0.5. Isso e distinto do MapStatus `fog`, que continua apenas cosmético.
+- `scripts/gerar_zone_spawns.cjs` e `data/zone_spawns.json`: novo campo `visao` por piso, extraido de `MapDataStep` nos JSON canonicos (960 andares em 49 zonas; `guildmaster_island` nao tem o step). Raios ausentes nos JSONs viram `-1`, como no construtor C#. Os 829 spawns, 747 escadas e demais campos versionados foram preservados.
+- `src/data/ZoneLoader.js`: `visaoDoAndar(zona, andar)` resolve o piso 0-indexado com o mesmo clamp de `reposicaoDoAndar`; fallback `0/0` (comportamento legado). Cache-bust do JSON e do loader atualizados.
+- `src/world/visao.js`: modulo novo com `SIGHT`, `definirVisao`, `calcularFOV` (shadowcast em 8 octantes, paredes bloqueiam), `podeVer` (TileSight para terreno/escada, CharSight para personagens, mesmo time sempre visivel), `visiveisDaEquipe` e `desenharEscuridao` (alpha canonico 0.5).
+- `src/world/dungeon.js`: aplica a visao do andar junto com a resolucao da escada; `jogo.html` reaplica apos carregar o `zone_spawns`, inclui o modulo, desenha a escuridao dentro da camera (abaixo do tint de clima e do HUD) e atualiza cache-busts de `dungeon.js`, `minimap.js` e `pokemonai.js`.
+- `src/entities/pokemonai.js`: deteccao de alvos, planos que usavam `_mesmaSala`, visibilidade da escada em `FleeStairsPlan` e `ThiefPlan` passam a consumir `podeVer`. As correcoes recentes de shopkeeper pacifico e status sem dano nao foram alteradas.
+- `src/ui/minimap.js`: com `TileSight = Dark`, revela o FOV da equipe em vez da sala inteira e nao mostra inimigos fora do `CharSight` corrente, mesmo em tiles ja explorados.
+- Validacao pendente no navegador: `node --check` e `git diff --check` apos integracao; cenario de zona escura (ex.: `bravery_road` com `1/1`, `castaway_cave` com `0/1`) a confirmar pelo teste do usuario.
+
+### Adicionado (2026-11-25) - MapStatus `fog` canonico do PMDO
+- Consulta canonica: `third_party/PMDOSetup/PMDO/Data/MapStatus/fog.json` define `**Fog` como MapStatus inativo (`Released: false`) com `OverlayEmitter` (`AnimIndex: "Fog"`, `Color: 51,51,51,102`, `Layer: 4`), `MapWeatherState`, contador de 50 turnos e logs `MSG_FOG_START`/`MSG_FOG_END`. Nenhuma zona do PMDO 0.8.12 aplica `fog`; o clima por andar vem de `DefaultMapStatusStep`, e a escuridao real de `MapDataStep.CharSight/TileSight`.
+- `assets/particle/Fog.png`: PNG extraido de `third_party/PMDOSetup/PMDO/Content/BG/Fog.dir` (128x128, 1 frame), o mesmo BGAnim usado pelo `OverlayEmitter` de `fog.json`.
+- `src/world/mapStatus.js`: `fog` passa a ter definicao propria, mensagens de inicio/fim em portugues e entra em `MAP_WEATHER_IDS`, para `Defog`/`clear` remove-lo como no canonico (`ReplaceStatusGroupEvent` sobre `MapWeatherState`). O desenho usa o padrao `Fog` repetido com a cor canonica `51,51,51` e alpha `102/255`; enquanto a imagem carrega, cai no tint cinza equivalente. Sem efeito em acerto, visibilidade ou IA, exatamente como o `fog.json` original.
+- `jogo.html`: cache-bust de `mapStatus.js` atualizado para `20261125_fog_mapstatus`.
+- Validacao: `node --check`, `git diff --check`, testes headless de menu/save e cenario no navegador com `mapStatus.aplicar('fog')`, overlay/tint ativo, expiracao por contador e `limpar()` removendo o status.
+
+### Corrigido (2026-11-25) - Aliado nao ataca o Kecleon enquanto ele e lojista
+- `src/entities/pokemonai.js`: `obterAlvosAceitaveis` exclui `_shopkeeper` enquanto `shopSystem` esta ativo e `thief` e falso; `_ehAlvoHostil` tambem e usado no arremesso de item (`ammo_stick`) e na contagem de pressao do `orb_rebound`.
+- Antes, o aliado via o lojista como `listaInimigos` e o escolhia como alvo (inclusive com fogo concentrado). Com a correcao, ele so vira alvo apos roubo (`shopSystem.thief = true`), mesmo criterio ja usado por `controles.js`, `turnos.js` e `entidades.js:receberDano`.
+- `jogo.html`: cache-bust de `pokemonai.js` atualizado para `20261125_ia_shopkeeper_pacifico`.
+- Validacao: `node --check`, `git diff --check`, testes headless de menu/save e console sem erros.
+
+### Corrigido (2026-11-25) - IA nao repete status sem dano de longe (Leer/Growl/Focus Energy)
+- `src/entities/aiChoices.js`: `hasOffensivePotential` ignora moves de status puro (categoria Status/None ou `basePower` 0), entao `Leer`, `Growl` e `Focus Energy` nao contam como "potencial ofensivo". Novos auxiliares `_ehStatusSemDano` e `choiceEhStatusSemDano`; `escolher` aceita `apenasOfensivos` para preferir dano quando ha ataque disponivel.
+- `src/entities/pokemonai.js`: quando nao ha potencial ofensivo alcancavel, `AttackFoesPlan.executar` caminha em vez de gastar o turno repetindo status sem dano; quando ha ataque ofensivo, prefere o dano ao status.
+- Range do Leer verificada contra o canonico: `third_party/PMDOSetup/PMDO/Data/Skill/leer.json` tem `Range: 8` e `StatusStackBattleEvent(mod_defense, Stack -1)`. O hitbox do motor (`ProjectileAction`) respeita a direcao (`linha`) e paredes (`stopAtWall`), entao o alcance real e 8 tiles em linha reta livre, interrompido por paredes.
+- `jogo.html`: cache-bust de `aiChoices.js` e `pokemonai.js` atualizado para `20261125_ia_status_spam`.
+- Validacao no navegador: Rattata com `[116, 33]` decidiu `ATTACK/116` uma vez, `MOVE` nos tres turnos seguintes e `ATTACK/33` ao ficar adjacente. Spearow com `[43, 64]` decidiu `MOVE` a 4, 3 e 2 tiles e `ATTACK` ao ficar adjacente, sem repetir `Leer` de longe. `node --check`, `git diff --check`, blocos inline, testes headless e console com 0 erros.
+
+### Corrigido (2026-11-25) - IA nao repete Focus Energy e volta a atacar
+- `src/entities/aiChoices.js`: `valorMove` avalia buffs de Self/Friend no proprio usuario (canonico `AIPlan.cs:GetTargetBattleDataEffectWithRangeLimit`), nao no oponente; `calcularValorStatus` tambem reconhece volateis em `alvo.volateis` como status ja ativo.
+- Antes, `Focus Energy` mantinha peso 100 mesmo depois de aplicado, entao `wander_normal` (`RandomAttack`) escolhia aquele buff todo turno e `AttackFoesPlan` nunca caminhava. Com a correcao, o inimigo usa o buff uma vez, aproxima-se e ataca.
+- `jogo.html`: cache-bust de `aiChoices.js` atualizado para `20261125_ia_selfbuff_alvo` (posteriormente unificado para `20261125_ia_status_spam`).
+- Validacao no navegador: Rattata com `[116, 33]` a 4 tiles do lider decidiu `ATTACK/116` uma vez, `MOVE` nos tres turnos seguintes e `ATTACK/33` ao ficar adjacente. `node --check`, blocos inline, testes headless e console com 0 erros.
+
+### Corrigido (2026-11-25) - Retratos do lider e aliados no refresh
+- `jogo.html`, `src/ui/lobby.js`, `src/ui/PortraitRend.js`: cards laterais passam a usar os atores da cena do lobby como fallback quando `window.player`/`window.listaAliados` ainda nao existem apos recarregar a pagina, e sao redesenhados apos o carregamento das folhas de sprite.
+- Validacao com save injetado e recarga: `PIKACHU Nv 5` e `CHARMANDER Nv 5` com pixels nao-fundo (136 e 248); cards persistiram ao entrar e sair da dungeon.
+
 ### Adicionado (2026-11-25) - Escadas de subida conforme o PMDO
 - `scripts/gerar_zone_spawns.cjs`: extrai dos GenSteps canonicos (`MapTileStep` e `FloorStairsStep`) o `Tile.ID` `stairs_go_up` / `stairs_go_down` de cada piso e grava o campo `escadas` por zona. O `Key.str` do GenStep e a prioridade do step, nao o piso; o piso vem do indice de `Floors`.
 - `data/zone_spawns.json`: campo `escadas` inserido nas 45 zonas com geracao de escada (747 entradas), preservando todos os demais campos versionados.
