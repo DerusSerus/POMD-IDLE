@@ -640,6 +640,26 @@ class DeveloperSandbox {
  }
  }
 
+  async executarCheatProximoAndar() {
+    if (typeof window.descerAndar !== 'function') {
+      this.enviarMensagemDevLog(' PROXIMO ANDAR: descerAndar indisponivel.');
+      return;
+    }
+    if (!window.jogoIniciado) {
+      this.enviarMensagemDevLog(' PROXIMO ANDAR: entre em uma dungeon primeiro.');
+      return;
+    }
+    const andarAntes = window.andarAtual;
+    await window.descerAndar();
+    const zona = window.zoneLoader?.obterDungeonSelecionada?.();
+    const maxAndar = zona ? window.zoneLoader.maxAndarDaZona(zona) : 0;
+    if (maxAndar > 0 && window.andarAtual >= maxAndar) {
+      this.enviarMensagemDevLog(` PROXIMO ANDAR: B${andarAntes}F -> B${window.andarAtual}F (ultimo andar; a proxima descida conclui).`);
+    } else {
+      this.enviarMensagemDevLog(` PROXIMO ANDAR: B${andarAntes}F -> B${window.andarAtual}F.`);
+    }
+  }
+
   async executarCheatMapaDebug30() {
     if (!window.dungeon || typeof window.dungeon.gerarMapaDebugSalaUnica !== 'function') {
       this.enviarMensagemDevLog(' DEBUG MAPA: dungeon.js sem gerarMapaDebugSalaUnica.');

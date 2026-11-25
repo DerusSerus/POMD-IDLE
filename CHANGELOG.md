@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-24) - Botão PROXIMO ANDAR e progresso de Lv/EXP ao voltar ao lobby
+- `src/debug/dev.js`: novo `executarCheatProximoAndar()` no DevSandbox. Exige partida ativa, chama `window.descerAndar()` e registra no log a transição `BnF -> Bn+1F`, avisando quando o andar atual é o último (a próxima descida conclui a dungeon).
+- `jogo.html`: botão `PROXIMO ANDAR` adicionado ao DevToolkit ao lado de `MAPA DEBUG 30x30`; cache-bust de `dev.js` atualizado para `20261124_prox_andar`.
+- `jogo.html`: `sairDaDungeon` passou a regravar o checkpoint em TODOS os motivos (`fugir`, `sair` e `concluida`), não só em `sair`. Antes da mudança, `FUGIR` e a conclusão mantinham o checkpoint antigo e a EXP/nível ganhos na dungeon podiam ser perdidos ao usar `CONTINUAR`. A penalidade de 50% continua exclusiva de `SAIR`.
+- Canônico consultado: a equipe da dungeon é o próprio `Save.ActiveTeam` (`DSceneZone.cs:21-30`, `Map.cs:352-359`), o ganho de EXP acontece nesse objeto (`DSceneMap.cs:803-823`), e `MainProgress.EndGame` grava o save principal com `SaveMainGameState()` (`GameProgress.cs:1303-1319`). `FullStateRestore` (`GameProgress.cs:957-975`) não toca em Level/EXP, e a penalidade só altera dinheiro/itens (`debug_tools/init.lua:135-161`). Por isso nível e EXP são preservados em `Cleared`, `Escaped` e `GaveUp`.
+- Validação: `node --check` em `dev.js`, blocos inline de `jogo.html`, `git diff --check`, testes headless do Menu e do Save passando. Smoke test no navegador: botão presente e funcional (B1F -> B2F com checkpoint `escada`), FUGIR gravou nível 13/EXP 55 com Orbe consumido, SAIR gravou nível 15/EXP 77 com penalidade (101 -> 50 de ouro), conclusão gravou nível 11/EXP 99 com motivo `concluida`; 0 erros e 0 avisos no console.
+
 ### Corrigido (2026-11-24) - Retorno ao lobby ao concluir a dungeon
 - `jogo.html`: ao tentar descer do último andar, o código apenas exibia `DUNGEON CONCLUÍDA!` e retornava, mantendo `jogoIniciado = true` e o jogador preso no mapa. O ramo de conclusão agora chama `sairDaDungeon('concluida')`, que faz a transição explícita para o lobby reaproveitando a saída já usada por FUGIR e SAIR, sem penalidade e sem apagar ou regravar o checkpoint.
 - `sairDaDungeon`: motivo normalizado em `motivoNormalizado`; só `sair` aplica a penalidade de 50%, e `concluida` não emite o log genérico `SAIU DA DUNGEON` para não duplicar a mensagem de conclusão.
