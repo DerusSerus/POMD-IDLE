@@ -1585,16 +1585,41 @@ constructor() {
     return true;
   }
 
-  _playOrbUseVfx(usuario, id) {
+  _playOrbUseVfx(usuario, id, opts = {}) {
     try {
       const em = window.effectManager;
       if (!em || typeof em.playEffect !== 'function') return;
-      const cx = Math.round((usuario?.x ?? ((usuario?.gridX || 0) * 24 + 12)));
-      const cy = Math.round((usuario?.y ?? ((usuario?.gridY || 0) * 24 + 12)));
-      const dir = usuario?.linha || 2;
-      // VFX generico de uso de orbe (fallback visual; canonico varia por item).
-      em.playEffect('Charge_Up', { x: cx, y: cy, dir, delay: 0 });
-      em.playEffect('Circle_Small_Blue_In', { x: cx, y: cy, dir, delay: 0 });
+      const alvo = opts && opts.alvo ? opts.alvo : null;
+      const playHit = !opts || opts.playHit !== false;
+      const playPreAction = !opts || opts.playPreAction !== false;
+      const playOn = (who, fx) => {
+        if (!who || !fx || !fx.animIndex) return;
+        const cx = Math.round((who?.x ?? ((who?.gridX || 0) * 24 + 12)));
+        const cy = Math.round((who?.y ?? ((who?.gridY || 0) * 24 + 12)));
+        const dir = who?.linha || 2;
+        em.playEffect(fx.animIndex, {
+          x: cx, y: cy, dir,
+          delay: Math.max(0, Number(fx.delay) || 0),
+          frameTime: fx.frameTime,
+          alpha: fx.alpha,
+          layer: fx.layer,
+          locHeight: fx.locHeight,
+          cycles: fx.cycles,
+          totalTime: fx.totalTime,
+          animDir: fx.animDir,
+          sound: fx.sound
+        });
+      };
+      const data = (typeof window !== 'undefined' && window.ORB_USE_FX) ? window.ORB_USE_FX[String(id || '')] : null;
+      if (data) {
+        if (playPreAction) {
+          for (const fx of (Array.isArray(data.pre) ? data.pre : [])) playOn(usuario, fx);
+          if (data.action) playOn(usuario, data.action);
+        }
+        if (playHit && data.hit) playOn(alvo || usuario, data.hit);
+        return;
+      }
+      if (playPreAction) playOn(usuario, { animIndex: 'Charge_Up', frameTime: 3, cycles: 1, alpha: 255, layer: 2 });
     } catch (_) {}
   }
 
@@ -1628,13 +1653,14 @@ constructor() {
       window.sairDaDungeon?.('fugir');
       return true;
     }
-    this._playOrbUseVfx(usuario, k);
+    this._playOrbUseVfx(usuario, k, { playHit:false });
     if (efeitos.some(e=>e.t==='CleanseTeamEvent')) {
       const equipe=[window.player,...(Array.isArray(window.listaAliados)?window.listaAliados:[])].filter(a=>a&&!a.estaMorrendo);
       for (const a of equipe) {
         if (window.statusEngine?.limparStatusNegativos) window.statusEngine.limparStatusNegativos(a);
         else if (a.statusAtual) { if (window.statusEngine?.removerStatus) window.statusEngine.removerStatus(a,a.statusAtual,{silencioso:true}); else a.statusAtual=null; }
       }
+      this._playOrbUseVfx(usuario, k, { playPreAction:false, playHit:true });
       this.removerDoInventario(k,1);
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e purificou a equipe!`);
       return true;
@@ -1647,13 +1673,19 @@ constructor() {
         try { ok = this._aplicarEfeitoChaoOrb(k, usuario, ef) || ok; } catch (_) {}
       }
       if (!ok) return false;
+      this._playOrbUseVfx(usuario, k, { playPreAction:false, playHit:true });
       this.removerDoInventario(k,1);
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
       return true;
     }
     const alvos = this._alvosOrbWand(usuario, meta.alvo, meta.range);
     let ok=false;
-    for (const alvo of alvos) for (const ef of efeitos) { try { ok=this._aplicarEfeitoOrbWand(k,usuario,alvo,ef)||ok; } catch(_){} }
+    for (const alvo of alvos) {
+      let okAlvo=false;
+      for (const ef of efeitos) { try { okAlvo=this._aplicarEfeitoOrbWand(k,usuario,alvo,ef)||okAlvo; } catch(_){} }
+      if (okAlvo) this._playOrbUseVfx(usuario, k, { alvo, playPreAction:false, playHit:true });
+      ok = okAlvo || ok;
+    }
     if (!ok && alvos.length===0) { window.hud?.enviarMensagemLog(` <b>${nome}</b> não encontrou alvos.`); return false; }
     this.removerDoInventario(k,1);
     window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);

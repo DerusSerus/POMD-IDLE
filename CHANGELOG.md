@@ -28,9 +28,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - `src/world/shopSystem.js`: `reset()` limpa `mapStatus` de thief/shopping ao trocar de andar, evitando vazar estado de roubo para a loja do andar seguinte.
 - `src/world/renderer.js`: sombra dourada de equipe n?o ? aplicada a `_shopkeeper/_shopGuard` neutros.
 
-### Corrigido (2026-11-24) - VFX generico ao usar Orbs
-- `src/world/itensChao.js`: `usarOrb` agora dispara VFX generico de uso (`Charge_Up` + `Circle_Small_Blue_In`) no usuario, incluindo `orb_escape`; antes o efeito era aplicado sem feedback visual.
-- `jogo.html`: cache-bust de `itensChao.js`.
+### Corrigido (2026-11-24) - VFX canonico ao usar Orbs
+- `data/orb_use_fx_data.js`: mapa gerado a partir de `third_party/PMDOSetup/PMDO/Data/Item/orb_*.json` com PreActions/ActionFX/HitFX canonicos dos Orbs.
+- `src/world/itensChao.js`: `usarOrb` reproduz VFX canonicos do item (pre/action no usuario, hit no alvo/usuario conforme o caso) em vez de aplicar sem feedback visual.
+- `src/effects/effectManager.js`: `playEffect` aceita parametros canonicos extras (frameTime, alpha, layer, locHeight, cycles, totalTime, animDir, sound).
+- `jogo.html`: inclui `orb_use_fx_data.js` e atualiza cache-bust de itens/efeitos.
 
 ### Corrigido (2026-11-24) - VFX do Water Gun e fallback de sprite por nome
 - `src/effects/effectManager.js`: particulas direcionais com `dirs <= 1` em movimento agora rotacionam pelo `dir` do projetil, corrigindo Water Gun/Hydro Pump usando a mesma sprite em todas as direcoes.

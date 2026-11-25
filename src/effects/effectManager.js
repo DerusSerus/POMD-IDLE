@@ -1966,6 +1966,13 @@ class EffectManager {
             const { x = 0, y = 0, dir = 2, delay = 0 } = opts;
             const img = this._obterImg(nome);
             if (!img) return null;
+            const frameTime = Math.max(1, Math.floor(Number(opts.frameTime) || 2));
+            const alpha = Math.max(0, Math.min(255, Math.floor(Number(opts.alpha ?? 255))));
+            const layer = Number.isFinite(Number(opts.layer)) ? Number(opts.layer) : 2;
+            const locHeight = Math.max(0, Number(opts.locHeight) || 0);
+            const cycles = Number.isFinite(Number(opts.cycles)) ? Math.max(0, Math.floor(Number(opts.cycles))) : undefined;
+            const totalTime = Number.isFinite(Number(opts.totalTime)) ? Math.max(0, Math.floor(Number(opts.totalTime))) : undefined;
+            const animDir = Number.isFinite(Number(opts.animDir)) ? Number(opts.animDir) : undefined;
             const fx = {
                 nome, img, x, y, dir,
                 frame: 0, frameTick: 0,
@@ -1973,9 +1980,15 @@ class EffectManager {
                 lifetime: 0,
                 delayFrames: Math.max(0, Math.floor(delay || 0)),
                 g: this._geom(nome),
-                cfg: { animIndex: nome, frameTime: 2, alpha: 255, layer: 2 }
+                cfg: { animIndex: nome, frameTime, alpha, layer, locHeight }
             };
+            if (cycles !== undefined) fx.cfg.cycles = cycles;
+            if (totalTime !== undefined) fx.cfg.totalTime = totalTime;
+            if (animDir !== undefined) fx.cfg.animDir = animDir;
             this._fx.push(fx);
+            if (opts.sound && window.audio && typeof window.audio.tocarSFX === 'function') {
+                try { window.audio.tocarSFX(opts.sound); } catch (_) {}
+            }
             return fx;
         } catch (e) {
             console.warn('[EFFECT] playEffect falhou:', nome, e);
