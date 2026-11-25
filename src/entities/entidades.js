@@ -390,6 +390,7 @@ class Personagem {
     // InflictDamage can�nico: hp<0 = dano infinito; endure segura em 1 HP
     receberDano(qtd, opcoes) {
         if (this.estaMorrendo || this.dead) return;
+        if (this._shopkeeper && window.shopSystem && !window.shopSystem.thief) return;
         this.foiAlvejado = true; // WaitUntilAttackedPlan / last_targeted_by (weird_tree)
         this._foiFeridoNesteTurno = true; // was_hurt_last_turn (tit_for_tat)
         const danoQueVeio = Number(qtd);

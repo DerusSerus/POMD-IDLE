@@ -158,11 +158,10 @@ class MenuGround extends window.MenuBolsa {
             this._tileInfo = {
                 titulo: 'Loja',
                 item: nome,
-                descricao: preco > 0 ? `Item ? venda por ${preco} ouro. Pague antes de sair da loja.` : 'Item da loja.'
+                descricao: preco > 0 ? `Item da loja por ${preco} ouro. Pegue e fale com o Kecleon para pagar.` : 'Item da loja.'
             };
             this.opcoes = [
-                { rotulo: `Comprar (${preco})`, acao: 'pegar', destaque: true, desativado: preco <= 0 },
-                { rotulo: 'Roubar', acao: 'roubar' },
+                { rotulo: 'Pegar', acao: 'pegar', destaque: true },
                 { rotulo: 'Sair', acao: 'sair' }
             ];
         } else if (contexto === 'item_cheio') {

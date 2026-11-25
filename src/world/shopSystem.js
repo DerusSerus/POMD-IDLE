@@ -95,7 +95,10 @@
     }
 
     getCartPrice() {
-      // PMDO: preço = Amount - soma de itens com preço ainda sobre o tapete.
+      // Preco devido: soma itens nao pagos na bolsa (pegar -> pagar ao falar com Kecleon).
+      const unpaid = this.totalNaoPago();
+      if (unpaid > 0) return unpaid;
+      // Compat: itens com preco ainda contabilizados no tapete.
       let onMat = 0;
       for (const info of this.itens.values()) {
         if (!info) continue;
@@ -116,6 +119,28 @@
         total += Math.floor(p / 2); // aproximação: sell = 50% do preço
       }
       return Math.max(0, total);
+    }
+
+    registrarCarrinhoItem(item, x, y, price) {
+      if (!this.ativa || this.thief) return;
+      this.cart = Math.max(0, this.getCartPrice());
+    }
+
+    temItensNaoPagos() {
+      const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+      return inv.some(it => it && it.shopUnpaid && Number(it.shopPrice) > 0);
+    }
+
+    totalNaoPago() {
+      const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+      return inv.reduce((acc, it) => acc + ((it && it.shopUnpaid) ? Math.max(0, Number(it.shopPrice) || 0) * Math.max(1, Number(it.qtd)||1) : 0), 0);
+    }
+
+    limparNaoPagos() {
+      const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+      for (const it of inv) {
+        if (it && it.shopUnpaid) { delete it.shopUnpaid; delete it.shopPrice; }
+      }
     }
 
     marcarThief(reason) {
@@ -153,9 +178,15 @@
       if (!this.ativa || this.thief) return { ok: true, pago: 0 };
       const price = this.getCartPrice();
       const sell = this.getSellPrice();
-      if (price <= 0 && sell <= 0) return { ok: true, pago: 0 };
+      if (price <= 0 && sell <= 0) {
+        this.limparNaoPagos();
+        this.shopping = false;
+        try { window.mapStatus?.limpar?.(); } catch (_) {}
+        return { ok: true, pago: 0, vendido: 0 };
+      }
+      let vendido = 0;
       if (sell > 0) {
-        // vende itens no tapete sem preço
+        // vende itens no tapete sem preco
         if (window.itensChaoManager && Array.isArray(window.itensChaoManager.itens)) {
           const restantes = [];
           for (const item of window.itensChaoManager.itens) {
@@ -165,7 +196,8 @@
               const p = precoItem(item.id);
               const ganho = Math.floor(p / 2);
               adicionarOuro(ganho);
-              this.amount += ganho; // aproximação de contabilidade
+              vendido += ganho;
+              this.amount += ganho;
               log(` Vendeu <b>${nomeItem(item.id)}</b> por <b style="color:#ffd700">${ganho}</b> ouro.`);
               continue;
             }
@@ -179,11 +211,12 @@
       const due = this.getCartPrice();
       if (due > 0) {
         if (obterOuro() < due) {
-          log(` Você não tem ouro suficiente para pagar <b style="color:#ffd700">${due}</b>.`);
-          return { ok: false, devido: due };
+          log(` Voce nao tem ouro suficiente para pagar <b style="color:#ffd700">${due}</b>.`);
+          return { ok: false, devido: due, vendido };
         }
         adicionarOuro(-due);
-        // limpa preços dos itens que saíram do tapete
+        this.limparNaoPagos();
+        // limpa precos dos itens que sairam do tapete
         for (const [k, info] of Array.from(this.itens.entries())) {
           if (!this.tiles.has(k)) this.itens.delete(k);
         }
@@ -195,10 +228,26 @@
         this.recalcularAmount();
         this.cart = 0;
         log(` Pagou <b style="color:#ffd700">${due}</b> ouro pela compra.`);
+      } else {
+        this.limparNaoPagos();
+        this.cart = 0;
       }
       this.shopping = false;
       try { window.mapStatus?.limpar?.(); } catch (_) {}
-      return { ok: true, pago: due };
+      return { ok: true, pago: due, vendido };
+    }
+
+    interagirComKecleon(ator) {
+      if (!this.ativa || this.thief) return { ok: false, motivo: 'indisponivel' };
+      const due = this.getCartPrice();
+      const sell = this.getSellPrice();
+      if (due <= 0 && sell <= 0) {
+        log(` <b style="color:#ffd700">Kecleon:</b> Volte sempre!`);
+        return { ok: true, nada: true };
+      }
+      if (due > 0) log(` <b style="color:#ffd700">Kecleon:</b> Isso sera <b style="color:#ffd700">${due}</b> ouro.`);
+      if (sell > 0) log(` <b style="color:#ffd700">Kecleon:</b> Posso comprar os itens no tapete por <b style="color:#ffd700">${sell}</b> ouro.`);
+      return this.tentarPagarCarrinho();
     }
 
     onLiderMove(x, y) {

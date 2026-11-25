@@ -3158,6 +3158,11 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Alterado (2026-11-24) - Troca da borda do menu movida para OPCOES
+- `src/ui/menuPausa.js`: o submenu OPCOES ganhou a entrada `BORDA: <variante>`; confirma-la chama `menuBolsa.ciclarBorda()` e registra o novo nome no log. O rotulo mostra a variante atual, calculada a partir de `BorderStyle` (0..4) e `BorderFlash` (0..2) do MenuBase.cs, sem depender do botao do DevToolkit.
+- `jogo.html`: botao `BORDA` e a secao `Menu Debug`, que ficou vazia, removidos do DevToolkit; cache-bust de `menuPausa.js` atualizado.
+- `tools/test_menu_pausa_headless.cjs`: submenu OPCOES passou a incluir a borda; o teste verifica a rotacao do estilo e o log da nova variante.
+- Validacao no navegador: o botao do DevToolkit nao existe mais, OPCOES listou `BORDA: VERDE CLÁSSICO` e, ao confirma-la, o estilo passou de 0 para 1, o rotulo virou `BORDA: AÇO NOTURNO` e o log registrou a troca. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
 ### Corrigido (2026-11-24) - Opções FUGIR e SAIR do Menu de pausa
 - `src/ui/menuPausa.js`: `SAIR` agora apenas fecha o menu e mantem o jogador no andar atual, sem confirmacao e sem perda. `FUGIR` sai da dungeon sem exigir Orbe e passa `penalidade: true` para a integracao; a antiga subtela `confirmar_sair` e a exigencia de Orbe foram removidas.
 - `jogo.html`: `sairDaDungeon(motivo, opcoes)` aplica a penalidade de metade dos itens e do ouro somente quando `opcoes.penalidade === true`. O Orbe de Fuga da bolsa continua chamando `sairDaDungeon('fugir')` sem essa opcao e mantem o resultado Escaped canonico, sem perda. O checkpoint e regravado depois da penalidade.

@@ -393,23 +393,35 @@ class AnimDataLoader {
 
     // Retorna a pasta canônica de sprites para um Pokémon (SpriteCollab/sprite/<dex>).
     obterCaminho(nomePokemon) {
-        const chave = String(nomePokemon).toLowerCase().trim();
-        if (this.pastas[chave]) return this.pastas[chave];
+        const norm = (v) => String(v || '')
+            .replace(/[♀\u2640]/g, '_f').replace(/[♂\u2642]/g, '_m')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().trim();
+        const chave = norm(nomePokemon);
+        const chaveUnd = chave.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        const chaveFlat = chave.replace(/[^a-z0-9]+/g, '');
+        const candidatos = [chave, chaveUnd, chaveFlat].filter(Boolean);
+        for (const c of candidatos) {
+            if (this.pastas[c]) return this.pastas[c];
+        }
         // tentativa direta por número dex
         if (/^\d+$/.test(chave)) return `SpriteCollab/sprite/${chave.padStart(4, '0')}`;
         // fallback: resolve por id/dex nos dados de espécie (MONSTER_STATS ou MONSTERS_GEN1)
-        const stats = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS[chave] : null;
-        const dex = stats && Number.isFinite(Number(stats.id)) ? Number(stats.id) : null;
+        const statsDb = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS : null;
+        const gen1Db = (typeof window !== 'undefined' && window.MONSTERS_GEN1) ? window.MONSTERS_GEN1 : null;
+        const resolverDex = (db) => {
+            if (!db) return null;
+            for (const c of candidatos) {
+                const st = db[c];
+                const dex = st && Number.isFinite(Number(st.id ?? st.dex)) ? Number(st.id ?? st.dex) : null;
+                if (dex && dex > 0) return dex;
+            }
+            return null;
+        };
+        const dex = resolverDex(statsDb) ?? resolverDex(gen1Db);
         if (dex && dex > 0) {
             const caminho = `SpriteCollab/sprite/${String(dex).padStart(4, '0')}`;
-            this.pastas[chave] = caminho;
-            return caminho;
-        }
-        const gen1 = (typeof window !== 'undefined' && window.MONSTERS_GEN1) ? window.MONSTERS_GEN1[chave] : null;
-        const dexGen1 = gen1 && Number.isFinite(Number(gen1.id || gen1.dex)) ? Number(gen1.id || gen1.dex) : null;
-        if (dexGen1 && dexGen1 > 0) {
-            const caminho = `SpriteCollab/sprite/${String(dexGen1).padStart(4, '0')}`;
-            this.pastas[chave] = caminho;
+            this.pastas[chaveUnd || chave] = caminho;
             return caminho;
         }
         // fallback final: substitute (SpriteCollab é numerado)

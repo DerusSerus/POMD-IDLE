@@ -349,24 +349,30 @@ class GerenciadorControles {
  if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER" || !this.validarProntoParaAgir()) return;
 
  // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)
- if (chave === "f" || e.code === "KeyF") {
- e.preventDefault();
- const itemChao = (window.itensChaoManager && window.player && typeof window.itensChaoManager.obterItemEm === "function")
- ? window.itensChaoManager.obterItemEm(window.player.gridX, window.player.gridY)
- : null;
- if (itemChao && window.menuGround && typeof window.menuGround.abrir === "function") {
- const cheio = typeof window.itensChaoManager.inventarioCheio === "function"
- ? window.itensChaoManager.inventarioCheio()
- : (Array.isArray(window.inventarioJogador) && window.menuBolsa && window.inventarioJogador.length >= (Number(window.menuBolsa.capacidade) || 20));
- if (cheio) {
- window.menuGround.abrir("item_cheio", itemChao);
- return;
- }
- // Bolsa não cheia: item no chão é coletado ao pisar (auto-pickup); sem menu, F ataca
- }
- this.executarAtaqueBasicoDirecional();
- return;
- }
+  if (chave === "f" || e.code === "KeyF") {
+  e.preventDefault();
+  const itemChao = (window.itensChaoManager && window.player && typeof window.itensChaoManager.obterItemEm === "function")
+  ? window.itensChaoManager.obterItemEm(window.player.gridX, window.player.gridY)
+  : null;
+  if (itemChao && window.menuGround && typeof window.menuGround.abrir === "function") {
+   const shop = window.shopSystem;
+   const precoLoja = (shop && !shop.thief) ? Math.max(0, Number(itemChao.price || itemChao.shopPrice) || 0) : 0;
+   if (precoLoja > 0) {
+    window.menuGround.abrir("item_loja", itemChao);
+    return;
+   }
+   const cheio = typeof window.itensChaoManager.inventarioCheio === "function"
+   ? window.itensChaoManager.inventarioCheio()
+   : (Array.isArray(window.inventarioJogador) && window.menuBolsa && window.inventarioJogador.length >= (Number(window.menuBolsa.capacidade) || 20));
+   if (cheio) {
+   window.menuGround.abrir("item_cheio", itemChao);
+   return;
+   }
+   // Bolsa nao cheia: item no chao e coletado ao pisar (auto-pickup); sem menu, F ataca
+  }
+  this.executarAtaqueBasicoDirecional();
+  return;
+  }
 
  if (e.key === " " || e.code === "Space") {
  e.preventDefault();
@@ -446,6 +452,7 @@ class GerenciadorControles {
   const l = atorLider.gridX, t0 = atorLider.gridY;
   const alinhados = window.listaInimigos.filter(e => {
   if (!e || e.estaMorrendo) return false;
+  if (e._shopkeeper && window.shopSystem && !window.shopSystem.thief) return false;
   const dx = e.gridX - l;
   const dy = e.gridY - t0;
   const distancia = Math.hypot(dx, dy);
@@ -634,6 +641,24 @@ class GerenciadorControles {
  const inimigoAlvo = (typeof window.alvoNaVisaoDoOlhar === "function")
  ? window.alvoNaVisaoDoOlhar(window.player) // mesmo checador do DevTool — inimigo à frente na reta
  : window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === alvoX && e.gridY === alvoY);
+
+  // F perto do Kecleon: conversa/pagamento em vez de atacar (can?nico de loja).
+  if (inimigoAlvo && inimigoAlvo._shopkeeper && window.shopSystem && !window.shopSystem.thief) {
+    window.shopSystem.interagirComKecleon(window.player);
+    window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+    return;
+  }
+  if (!inimigoAlvo && window.shopSystem && window.shopSystem.ativa && !window.shopSystem.thief) {
+    const sk = window.shopSystem._obterLojista?.();
+    if (sk && !sk.estaMorrendo) {
+      const dist = Math.max(Math.abs(sk.gridX - window.player.gridX), Math.abs(sk.gridY - window.player.gridY));
+      if (dist <= 1) {
+        window.shopSystem.interagirComKecleon(window.player);
+        window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+        return;
+      }
+    }
+  }
 
  if (inimigoAlvo) {
  // Modo METRONOME: líder executa uma skill aleatória (testee pode ouvir o SFX de cada uma).

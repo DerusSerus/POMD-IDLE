@@ -2271,7 +2271,16 @@ class EffectManager {
             const rawLocH = Math.max(0, (fx.cfg && fx.cfg.locHeight) || 0);
             const locH = rawLocH > 0 ? Math.max(0, rawLocH - 4) : 0;
             const dx = Math.floor(fx.x - dw / 2), dy = Math.floor(fx.y - dh / 2 - locH);
-            if (flip) {
+            const rotDir = ((g.dirs || 0) <= 1 && fx.dir != null && (fx.move || fx.moveTicks > 0 || fx.heightMove)) ? ((fx.dir | 0) & 7) : null;
+            const ang = rotDir != null ? ((2 - rotDir) * Math.PI / 4) : 0;
+            if (rotDir != null && ang !== 0) {
+                ctx.save();
+                ctx.translate(dx + dw / 2, dy + dh / 2);
+                ctx.rotate(ang);
+                if (flip) ctx.scale(-1, 1);
+                ctx.drawImage(img, sx, sy, fw, fh, -dw / 2, -dh / 2, dw, dh);
+                ctx.restore();
+            } else if (flip) {
                 ctx.save();
                 ctx.translate(dx + dw / 2, dy);
                 ctx.scale(-1, 1);

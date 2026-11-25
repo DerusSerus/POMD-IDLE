@@ -29,7 +29,7 @@ class MenuPausa extends window.MenuBolsa {
             { rotulo: 'BOLSA', acao: 'bolsa', desc: 'Abre a bolsa da equipe.' },
             { rotulo: 'TIME', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
             { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
-            { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico e idioma dos itens.' },
+            { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico, idioma dos itens e borda do menu.' },
             { rotulo: 'FUGIR', acao: 'fugir', desc: 'Sai da dungeon e perde metade dos itens e do ouro.' },
             { rotulo: 'SAIR', acao: 'sair', desc: 'Fecha este menu e continua no andar atual.' }
         ];
@@ -40,10 +40,21 @@ class MenuPausa extends window.MenuBolsa {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
                 { rotulo: 'IDIOMA DOS ITENS', acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
+                { rotulo: `BORDA: ${this._nomeBordaAtual()}`, acao: 'borda', desc: 'Alterna a moldura do menu entre as 15 variantes do MenuBorder.png.' },
                 { rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' }
             ];
         }
         return [];
+    }
+
+    // Nome da variante atual da moldura, reaproveitando o estado do MenuBolsa
+    // (BorderStyle 0..4 e BorderFlash 0..2, conforme MenuBase.cs).
+    _nomeBordaAtual() {
+        const bolsa = window.menuBolsa;
+        if (!bolsa || typeof bolsa.ciclarBorda !== 'function') return 'INDISPONIVEL';
+        const nomes = Array.isArray(bolsa.nomesBorda) ? bolsa.nomesBorda : [];
+        const indice = (Number(bolsa.bordaFlash) || 0) * 5 + (Number(bolsa.bordaEstilo) || 0);
+        return nomes[indice] ? String(nomes[indice]).toUpperCase() : `VARIANTE ${indice + 1}`;
     }
 
     // Nenhum overlord: o Menu so abre quando nenhum outro menu/prompt esta na tela.
@@ -159,6 +170,14 @@ class MenuPausa extends window.MenuBolsa {
                 if (window.menuBolsa && typeof window.menuBolsa.alternarIdiomaItens === 'function') {
                     const idioma = window.menuBolsa.alternarIdiomaItens();
                     window.hud?.enviarMensagemLog?.(` Idioma dos itens: ${idioma === 'en' ? 'EN' : 'PT'}.`);
+                }
+                return true;
+            }
+            if (opt.acao === 'borda') {
+                if (window.menuBolsa && typeof window.menuBolsa.ciclarBorda === 'function') {
+                    const info = window.menuBolsa.ciclarBorda();
+                    const nome = info && info.nome ? String(info.nome).toUpperCase() : 'INDISPONIVEL';
+                    window.hud?.enviarMensagemLog?.(` Borda do menu: ${nome} (estilo ${info.estilo}, flash ${info.flash}).`);
                 }
                 return true;
             }

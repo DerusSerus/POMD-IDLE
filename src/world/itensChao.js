@@ -303,26 +303,30 @@ constructor() {
 
  // Adiciona item ao inventÃ¡rio real (empilha por id quando jÃ¡ existe).
  // Retorna false se a bolsa estiver cheia e o item for um novo slot.
- adicionarAoInventario(id, qtd = 1) {
- if (!id) return false;
- if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
- const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
- const sprite = db ? (db.sprite || "") : "";
- const existente = window.inventarioJogador.find(it => it.id === id);
- if (existente) {
- existente.qtd = (existente.qtd || 0) + qtd;
- } else {
- if (window.inventarioJogador.length >= this.obterCapacidadeBolsa()) {
- return false; // bolsa cheia: nÃ£o cria novo slot
- }
- window.inventarioJogador.push({ id, sprite, qtd });
- }
- // Garante que a bolsa tenha o Ã­cone em cache
- if (window.menuBolsa && typeof window.menuBolsa._obterImgItem === "function") {
- window.menuBolsa._obterImgItem(sprite);
- }
- return true;
- }
+  adicionarAoInventario(id, qtd = 1, opts = {}) {
+  if (!id) return false;
+  if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
+  const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+  const sprite = db ? (db.sprite || "") : "";
+  const shopUnpaid = !!(opts && opts.shopUnpaid);
+  const shopPrice = Math.max(0, Math.floor(Number(opts && opts.shopPrice) || 0));
+  const existente = !shopUnpaid ? window.inventarioJogador.find(it => it && it.id === id && !it.shopUnpaid) : null;
+  if (existente) {
+  existente.qtd = (existente.qtd || 0) + qtd;
+  } else {
+  if (window.inventarioJogador.length >= this.obterCapacidadeBolsa()) {
+  return false; // bolsa cheia: nao cria novo slot
+  }
+  const slot = { id, sprite, qtd };
+  if (shopUnpaid && shopPrice > 0) { slot.shopUnpaid = true; slot.shopPrice = shopPrice; }
+  window.inventarioJogador.push(slot);
+  }
+  // Garante que a bolsa tenha o icone em cache
+  if (window.menuBolsa && typeof window.menuBolsa._obterImgItem === "function") {
+  window.menuBolsa._obterImgItem(sprite);
+  }
+  return true;
+  }
 
 
   obterItemEm(x, y) {
@@ -369,36 +373,28 @@ constructor() {
    return true;
  }
 
- if (emLoja && !shop.thief) {
-   const preco = Math.max(0, Number(item.price || item.shopPrice) || 0);
-   if (preco > 0 && (Math.max(0, Number(window.ouro) || 0) < preco)) {
-     window.hud?.enviarMensagemLog?.(` Voc? precisa de <b style="color:#ffd700">${preco}</b> ouro para comprar <b>${nome}</b>.`);
-     if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: preco });
-     return false;
-   }
- }
- const adicionado = this.adicionarAoInventario(item.id, 1);
- if (!adicionado) {
- window.hud?.enviarMensagemLog?.(` A bolsa est? cheia! N?o foi poss?vel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
- if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
- return false;
- }
- if (emLoja && !shop.thief) {
-   const res = shop.cobrarItemColetado(item, x, y);
-   if (!res.ok) {
-     const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
-     const idxInv = inv.findIndex(s => s && String(s.id || s) === String(item.id));
-     if (idxInv >= 0) { const s0=inv[idxInv]; if(s0 && (s0.qtd||1)>1) s0.qtd=(s0.qtd||1)-1; else inv.splice(idxInv,1); }
-     window.hud?.enviarMensagemLog?.(` N?o foi poss?vel comprar <b>${nome}</b>.`);
-     return false;
-   }
- }
- this.itens.splice(idx, 1);
- if (emLoja) try { shop.limparRegistroItem(x, y); } catch (_) {}
- if (!(emLoja && !shop.thief && Number(item.price || item.shopPrice) > 0)) {
-   window.hud?.enviarMensagemLog?.(` Coletou <b>${nome}</b>.`);
- }
- return true;
+  const precoLoja = (emLoja && !shop.thief) ? Math.max(0, Number(item.price || item.shopPrice) || 0) : 0;
+  if (precoLoja > 0 && !opts.naoAbrirMenu) {
+    if (window.menuGround?.abrir) window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: precoLoja });
+    return false;
+  }
+  const adicionado = this.adicionarAoInventario(item.id, 1, (precoLoja > 0) ? { shopUnpaid: true, shopPrice: precoLoja } : undefined);
+  if (!adicionado) {
+    window.hud?.enviarMensagemLog?.(` A bolsa esta cheia! Nao foi possivel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
+    if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
+    return false;
+  }
+  if (precoLoja > 0) {
+    try { shop.registrarCarrinhoItem?.(item, x, y, precoLoja); } catch (_) {}
+  }
+  this.itens.splice(idx, 1);
+  if (emLoja) try { shop.limparRegistroItem(x, y); } catch (_) {}
+  if (precoLoja > 0) {
+    window.hud?.enviarMensagemLog?.(` Pegou <b>${nome}</b> (${precoLoja} ouro). Fale com o Kecleon para pagar.`);
+  } else {
+    window.hud?.enviarMensagemLog?.(` Coletou <b>${nome}</b>.`);
+  }
+  return true;
  }
 
  // API usada pelo menu GROUND (opÃ§Ã£o "PICK UP" com a bolsa cheia)
@@ -1183,6 +1179,29 @@ constructor() {
  return this.usarItemDoInventario(item.id);
  }
 
+  _droparItemNoChao(id, gridX, gridY) {
+    const db = (typeof window !== 'undefined' && window.ITENS_PMDO) ? window.ITENS_PMDO[id] : null;
+    const sprite = db ? (db.sprite || '') : '';
+    if (!sprite) return null;
+    const gx = Math.floor(Number(gridX)), gy = Math.floor(Number(gridY));
+    const g = (typeof window !== 'undefined') ? window._gradeAtual : null;
+    const livre = (x, y) => {
+      if (!g || !g[y] || g[y][x] == null) return false;
+      if (g[y][x] === 0) return false;
+      return !this.itens.some(it => it && Math.floor(Number(it.x ?? it.gridX)) === x && Math.floor(Number(it.y ?? it.gridY)) === y);
+    };
+    let tile = { x: gx, y: gy };
+    if (!livre(tile.x, tile.y)) {
+      const viz = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]];
+      const achou = viz.find(([dx,dy]) => livre(gx+dx, gy+dy));
+      if (achou) tile = { x: gx+achou[0], y: gy+achou[1] };
+      else if (!g || !g[tile.y] || g[tile.y][tile.x] === 0) return null;
+    }
+    const item = { id, sprite, x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y };
+    this.itens.push(item);
+    return item;
+  }
+
  spawnEspecificoAoLadoDoLider(id) {
  const db = (typeof window !== 'undefined' && window.ITENS_PMDO) ? window.ITENS_PMDO[id] : null;
  if (!db) return null;
@@ -1840,7 +1859,15 @@ constructor() {
             window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);
             try { this._aplicarEfeitoSemente(id, alvo, {}); } catch (_) {}
           } else if (String(id).startsWith('apricorn_')) {
-            try { esperaAposAplicarMs = Math.max(0, Number(this._tentarRecrutarComApricorn(usuario, alvo, id, nome)) || 0); } catch (e) { console.error('[apricorn]', e); window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas algo deu errado.`); }
+            try {
+              const res = this._tentarRecrutarComApricorn(usuario, alvo, id, nome) || {};
+              esperaAposAplicarMs = Math.max(0, Number(res.esperaMs ?? res) || 0);
+              if (res && res.drop) {
+                const dx = Number.isFinite(alvo?.gridX) ? alvo.gridX : (Number.isFinite(destino?.x) ? destino.x : null);
+                const dy = Number.isFinite(alvo?.gridY) ? alvo.gridY : (Number.isFinite(destino?.y) ? destino.y : null);
+                if (dx != null && dy != null) this._droparItemNoChao(id, dx, dy);
+              }
+            } catch (e) { console.error('[apricorn]', e); window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas algo deu errado.`); }
           } else {
             const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
             if (typeof alvo.receberDano === "function") {
@@ -1910,37 +1937,37 @@ constructor() {
     };
     if (!alvo || alvo.estaMorrendo) {
       hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b>, mas não acertou nada.`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     // Canônico PMDO (RecruitmentEvent): mostra "question" por ~60 frames antes do resultado.
     playEmote("Emote_Question", alvo, { cycles: 8, lifeTicks: 60 });
     if (!alvo.ehInimigo || alvo.ehAliado) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b> em <b>${nomeAlvo}</b>, mas não teve efeito.`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     if (alvo.unrecruitable || (Array.isArray(alvo.spawnFeatures) && alvo.spawnFeatures.includes('MobSpawnUnrecruitable'))) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     if (alvo.ehChefe || alvo.isBoss || String(alvo.taticaId||'').includes('boss')) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     const aliados = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
     const maxAliados = 3;
     if (aliados.length >= maxAliados) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` A equipe já está cheia! <b>${nomeAlvo}</b> não pôde entrar.`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     const joinRate = this._obterJoinRateAlvo(alvo);
     if (joinRate <= -999) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não pode ser recrutado!`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     const boost = this._obterBoostRecrutamentoApricorn(id, alvo);
     const hp = Math.max(0, Number(alvo.hpAtual ?? alvo.hp ?? 0));
@@ -1952,25 +1979,25 @@ constructor() {
     if (lvlA > lvlU + 5) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> está em nível alto demais para ser recrutado!`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     hud?.enviarMensagemLog?.(` <b>${usuario?.nome || 'Alguém'}</b> arremessou <b>${nomeApricorn}</b> em <b>${nomeAlvo}</b>!`);
     if (totalRate <= 0) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> recusou o convite.`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     const roll = Math.random() * 100;
     if (roll >= totalRate) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
       hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> não quis entrar para a equipe.`);
-      return esperaMs;
+      return { esperaMs, drop: true };
     }
     playEmote("Emote_Glowing", alvo, { delay: 60 });
     alvo._ocultarHudAte = Date.now() + Math.max(esperaMs, 2200) + 300;
     this._converterInimigoEmAliado(alvo);
     hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
-    return esperaMs;
+    return { esperaMs, drop: false };
   }
 
   _obterJoinRateAlvo(alvo) {

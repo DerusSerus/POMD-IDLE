@@ -50,7 +50,7 @@
       noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
       lv: 'Lv.', move: 'Move', cat: 'Cat.', power: 'Power', acc: 'Acc', pp: 'PP', range: 'Range', desc: 'Description',
       hp: 'HP', atk: 'Attack', def: 'Defense', spatk: 'Sp. Atk', spdef: 'Sp. Def', speed: 'Speed',
-      expTable: 'EXP Table', expYield: 'EXP Yield', totalBase: 'Base Total',
+      expTable: 'EXP Table', expYield: 'EXP Yield', totalBase: 'Base Total', recruitRate: 'Recruit Rate', recruitRateNote: 'Base species rate (JoinRate). Final rate = (JoinRate + Boost) * (MaxHP*2 - HP) / MaxHP; recruit roll: rand(0-99) < final rate.',
       noPokemonSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this species.',
       noItemSpawn: 'No spawn found in <code>data/zone_spawns.json</code> for this item.',
       pokeSpawnNote: 'Source: <code>data/zone_spawns.json</code>. "PMDO Floor" is the zone level in the dataset; "Floor" is the floor interval inside the zone.',
@@ -77,7 +77,7 @@
       noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
       lv: 'Nv.', move: 'Golpe', cat: 'Cat.', power: 'Poder', acc: 'Acc', pp: 'PP', range: 'Alc.', desc: 'Descrição',
       hp: 'HP', atk: 'Ataque', def: 'Defesa', spatk: 'At. Esp.', spdef: 'Def. Esp.', speed: 'Velocidade',
-      expTable: 'Tabela EXP', expYield: 'EXP Yield', totalBase: 'Total Base',
+      expTable: 'Tabela EXP', expYield: 'EXP Yield', totalBase: 'Total Base', recruitRate: 'Taxa de Recrutamento', recruitRateNote: 'Taxa base da espécie (JoinRate). Taxa final = (JoinRate + Boost) * (MaxHP*2 - HP) / MaxHP; rolagem: rand(0-99) < taxa final.',
       noPokemonSpawn: 'Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para esta espécie.',
       noItemSpawn: 'Nenhuma aparição encontrada em <code>data/zone_spawns.json</code> para este item.',
       pokeSpawnNote: 'Fonte: <code>data/zone_spawns.json</code>. "Andar PMDO" é o nível da zona no dataset; "Alcance" é o intervalo de andares dentro da zona.',
@@ -176,6 +176,15 @@
 
   function buildMonsters(monsterData) {
     const intrinsics = window.GEN1_SPECIES_INTRINSICS || {};
+    const joinRates = window.MONSTER_JOIN_RATES || {};
+    const joinRateFor = (key, m) => {
+      const cands = [key, m.speciesFile, m.nome, m.name, m.idName, m.internalName].filter(Boolean).map(v => norm(v));
+      cands.push(norm(key).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+      for (const c of cands) {
+        if (Object.prototype.hasOwnProperty.call(joinRates, c)) return joinRates[c];
+      }
+      return null;
+    };
     const list = Object.entries(monsterData).map(([key, m]) => {
       const nkey = norm(key);
       const intr = intrinsics[nkey] || intrinsics[norm(m.speciesFile)] || null;
@@ -184,6 +193,7 @@
         key: nkey, rawKey: key, id: m.id, nome: m.nome || titleCase(key), types,
         stats: { hp: m.baseHP, atk: m.baseAtk, def: m.baseDef, spAtk: m.baseMAtk, spDef: m.baseMDef, speed: m.baseSpeed },
         expTable: m.expTable || '-', expYield: m.expYield ?? '-',
+        joinRate: joinRateFor(key, m),
         levelSkills: Array.isArray(m.levelSkills) ? m.levelSkills : [],
         intrinsics: intr ? [intr.i1, intr.i2, intr.i3].filter(Boolean) : [],
         appearances: state.appearancesBySpecies.get(nkey) || [],
@@ -556,6 +566,7 @@
           <div><span class="meta-label">${esc(t('expTable'))}</span><span class="meta-value">${esc(titleCase(m.expTable))}</span></div>
           <div><span class="meta-label">${esc(t('expYield'))}</span><span class="meta-value">${esc(m.expYield)}</span></div>
           <div><span class="meta-label">${esc(t('totalBase'))}</span><span class="meta-value">${total}</span></div>
+          <div><span class="meta-label">${esc(t('recruitRate'))}</span><span class="meta-value" title="${esc(t('recruitRateNote'))}">${m.joinRate == null ? '-' : `${esc(m.joinRate)}%`}</span></div>
         </div>
       </div>
       <div class="cards">
