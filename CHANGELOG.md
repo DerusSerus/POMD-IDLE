@@ -18,17 +18,21 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-25) - Apenas um baú na tela do lobby
+- `src/ui/lobby.js`: removido o baú da direita (512,312); resta apenas o baú normal em (72,144), que continua clicável e abre o armazenamento de itens.
+- `jogo.html`: cache-bust atualizado para `20261125_bau_unico`. Validacao: `node --check` e teste headless confirmando um unico retangulo clicavel passaram.
+
 ### Ajustado (2026-11-25) - Bau do lobby sem distinção de lider
-- `src/ui/lobby.js`: o baú da direita deixou de ser identificado como `BAU DO LIDER`; agora os dois baús tem a mesma etiqueta `BAU` e abrem o mesmo armazenamento normal de itens.
+- `src/ui/lobby.js`: o baú da direita deixou de ser identificado como `BAU DO LIDER`; os baús passaram a ter a mesma etiqueta `BAU` e abrir o mesmo armazenamento normal de itens.
 - `src/ui/menuBau.js`: titulo simplificado para `BAU` e subtitulo para `GUARDE E RETIRE ITENS`, sem referencia a lider.
-- `jogo.html`: cache-bust unificado para `20261125_bau_comum`. Validacao: `node --check` e testes headless de clique e deposito passaram.
+- `jogo.html`: cache-bust unificado para `20261125_bau_comum` (posteriormente atualizado para `20261125_bau_unico`). Validacao: `node --check` e testes headless de clique e deposito passaram.
 
 ### Adicionado (2026-11-25) - Bau clicavel no lobby para guardar itens
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Team.cs:396-407` define `ExplorerTeam.Storage` e `BoxStorage`; `Team.cs:508-582` implementa `TakeItems`/`StoreItems`, sem limite proprio para o storage; `Lua/ScriptGameInventory.cs:232-326` expoe contagem, deposito, retirada e `DepositAll`; `Data/Script/origin/common.lua:1008-1050` liga o objeto `Storage` do base camp ao menu da equipe.
-- `src/ui/lobby.js`: os dois baús do lobby agora tem hit-test via `pointerdown`, realce no cursor e etiqueta `BAU`. Clique em qualquer um abre o mesmo menu de armazenamento. O modal passa a ser desenhado pelo proprio loop da casa e a caminhada dos atores pausa enquanto ele esta aberto.
+- `src/ui/lobby.js`: os baús do lobby passaram a ter hit-test via `pointerdown`, realce no cursor e etiqueta `BAU`. O clique abre o menu de armazenamento. O modal passa a ser desenhado pelo proprio loop da casa e a caminhada dos atores pausa enquanto ele esta aberto.
 - `src/ui/menuBau.js`: modulo novo com janelas em 9-patch do PMDO, duas colunas (bolsa e baú), paginacao, selecao por clique, guardar 1, guardar tudo, retirar 1 e fechar com ESC. O storage e ilimitado como no canonico; a retirada reusa `itensChaoManager.adicionarAoInventario` para respeitar os 20 slots da bolsa.
 - `src/core/saveSystem.js`: `global.armazenamento` agora faz parte do checkpoint, com migracao para saves antigos. `jogo.html`: carrega o storage no boot e ao retomar, preserva alteracoes feitas no lobby antes de continuar o save e limpa o baú em nova partida. Cache-busts atualizados para `20261125_bau_lobby`, `20261125_bau_clicavel` e `20261125_bau_storage`.
-- Validacao: `node --check` dos arquivos alterados passou; instrumentacao headless confirmou clique nos retangulos 72,144 e 512,312, desenho dos botoes, deposito, retirada e persistencia no checkpoint. Teste visual no navegador pendente.
+- Validacao: `node --check` dos arquivos alterados passou; instrumentacao headless confirmou clique no retangulo 72,144, desenho dos botoes, deposito, retirada e persistencia no checkpoint. Teste visual no navegador pendente.
 
 ### Adicionado (2026-11-25) - Icones de tipagem no menu de habilidades
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Data/BattleData.cs:72-77` define o campo `Element` e `SkillData.cs:99` o mantem em `Data`; `SkillData.cs:125-134` monta `GetIconName()` com o simbolo do elemento antes do nome, e `Menu/Skills/SkillSummary.cs:46-56` mostra esse valor no menu de skills. Os PNGs por elemento sao o mecanismo do editor (`RogueEssence.Editor.Avalonia/DevDataManager.cs:66-75` e `:267-277`, com fallback `none`), correspondendo aos 19 arquivos `assets/ui/type_icons/Type_*.png` ja presentes no projeto.

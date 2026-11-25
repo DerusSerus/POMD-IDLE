@@ -18,10 +18,9 @@ class LobbyCena {
             { x1: 22, y1: 6, x2: 22, y2: 6 },
             { x1: 22, y1: 12, x2: 22, y2: 12 }
         ];
-        // Baús da casa: ambos abrem o mesmo storage normal de itens.
+        // Único baú da casa: ponto de armazenamento normal de itens.
         this.baus = [
-            { id: "esquerdo", nome: "BAU", x: 72, y: 144, largura: 40, altura: 40 },
-            { id: "direito", nome: "BAU", x: 512, y: 312, largura: 40, altura: 40 }
+            { id: "unico", nome: "BAU", x: 72, y: 144, largura: 40, altura: 40 }
         ];
         this.bauSobCursor = null;
         this._precarregarImagens();
@@ -298,7 +297,6 @@ class LobbyCena {
         this._desenharImagem("cadeira", 344, 192);
         this._desenharImagem("mesa", 288, 192);
         this._desenharImagem("baul", 72, 144);
-        this._desenharImagem("baul", 512, 312);
         this._desenharDicasBaus();
 
         ctx.fillStyle = "#2b1b10";
