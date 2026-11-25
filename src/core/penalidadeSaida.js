@@ -1,7 +1,8 @@
-// Penalidade da saida garantida pelo Menu de pausa.
+// Penalidade da opcao FUGIR do Menu de pausa.
 // Canonico PMD/RogueEssence: abandonar a dungeon sem o Orbe de Fuga custa metade
-// dos itens e do dinheiro; o teleporte com Orbe (orb_escape.json ->
-// PMDC.Dungeon.ExitDungeonEvent) nao perde nada.
+// dos itens e do dinheiro. Aqui FUGIR aplica essa perda sem exigir item; o Orbe
+// de Fuga usado pela bolsa (orb_escape.json -> PMDC.Dungeon.ExitDungeonEvent)
+// mantem o resultado Escaped e nao perde nada.
 //
 // Regra transposta: cada pilha do inventario fica com metade da quantidade
 // (arredondando para baixo); pilhas que chegam a zero sao removidas. O ouro

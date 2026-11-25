@@ -3158,3 +3158,9 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Corrigido (2026-11-24) - Opções FUGIR e SAIR do Menu de pausa
+- `src/ui/menuPausa.js`: `SAIR` agora apenas fecha o menu e mantem o jogador no andar atual, sem confirmacao e sem perda. `FUGIR` sai da dungeon sem exigir Orbe e passa `penalidade: true` para a integracao; a antiga subtela `confirmar_sair` e a exigencia de Orbe foram removidas.
+- `jogo.html`: `sairDaDungeon(motivo, opcoes)` aplica a penalidade de metade dos itens e do ouro somente quando `opcoes.penalidade === true`. O Orbe de Fuga da bolsa continua chamando `sairDaDungeon('fugir')` sem essa opcao e mantem o resultado Escaped canonico, sem perda. O checkpoint e regravado depois da penalidade.
+- `src/core/penalidadeSaida.js`: comentario atualizado para descrever a nova ligacao com `FUGIR` e a excecao do Orbe.
+- `tools/test_menu_pausa_headless.cjs`: testes reescritos para FUGIR com penalidade (com e sem Orbe) e para SAIR que apenas fecha o menu. Todos passando.
+- Validacao no navegador: `SAIR` fechou o menu com partida ativa, andar 1 e ouro 101 intactos; `FUGIR` sem Orbe voltou ao lobby com 4 itens -> 1 e ouro 101 -> 50, checkpoint com motivo `fugir` e nivel 6/EXP 9; o Orbe pela bolsa voltou ao lobby com ouro 101 preservado. Console com 0 erros e 0 avisos; `node --check`, blocos inline de `jogo.html` e testes headless passaram.

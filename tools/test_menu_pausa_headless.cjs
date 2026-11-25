@@ -1,4 +1,4 @@
-// Teste headless do Menu de Pausa (Esc sem nada na tela, fugir com Orbe e sair).
+// Teste headless do Menu de Pausa (Esc sem nada na tela, FUGIR com penalidade e SAIR so fecha).
 // Uso: node tools/test_menu_pausa_headless.cjs
 const fs = require('fs');
 const path = require('path');
@@ -70,10 +70,11 @@ window.itensChaoManager = {
         return true;
     }
 };
-// Stub da integracao de jogo.html: so SAIR aplica a penalidade; FUGIR com Orbe nao perde nada.
-window.sairDaDungeon = motivo => {
-    saidas.push(motivo);
-    if (String(motivo) === 'sair') window.penalidadeSaida.aplicar();
+// Stub da integracao de jogo.html: FUGIR do menu passa penalidade explicita;
+// o Orbe de Fuga chama sairDaDungeon sem penalidade.
+window.sairDaDungeon = (motivo, opcoes) => {
+    saidas.push({ motivo: String(motivo), penalidade: !!(opcoes && opcoes.penalidade) });
+    if (opcoes && opcoes.penalidade) window.penalidadeSaida.aplicar();
     return true;
 };
 window.alternarModoJogo = () => { alternouModo++; window.modoAutomatico = !window.modoAutomatico; };
@@ -138,49 +139,43 @@ menu.moverCursor(0, 1);
 menu.confirmar();
 assert(menu.subtela === null, 'VOLTAR fecha o submenu de opcoes');
 
-// 5. FUGIR sem Orbe: avisa e nao sai.
+// 5. FUGIR nao exige Orbe: sai da dungeon e aplica a penalidade de 50%.
 mover(1);
 assert(menu.opcoes[menu.cursor].acao === 'fugir', 'cursor posicionado em FUGIR');
+window.inventarioJogador = [];
+window.ouro = 101;
 menu.confirmar();
-assert(saidas.length === 0 && menu.aviso.indexOf('Sem Orbe de Fuga') >= 0, 'FUGIR sem orbe avisa e nao sai');
-assert(menu.aberto === true, 'menu permanece aberto apos falha no orbe');
+assert(saidas[saidas.length - 1].motivo === 'fugir' && saidas[saidas.length - 1].penalidade === true,
+    'FUGIR chama saida com motivo fugir e penalidade explicita');
+assert(menu.aberto === false, 'FUGIR fecha o menu');
+assert(window.inventarioJogador.length === 0 && window.ouro === 50, 'FUGIR sem itens reduz o ouro pela metade');
 
-// 6. FUGIR com Orbe: consome 1 e sai pela acao de fugir, sem penalidade.
+// 6. FUGIR com Orbe na bolsa nao consome item extra: a perda ja inclui o Orbe.
 window.inventarioJogador = [{ id: 'orb_escape', sprite: 'Orb_Blue', qtd: 2 }];
 window.ouro = 100;
-menu.confirmar();
-assert(window.inventarioJogador.length === 1 && window.inventarioJogador[0].qtd === 1, 'FUGIR consome exatamente 1 Orbe de Fuga');
-assert(window.ouro === 100, 'FUGIR com Orbe nao reduz o ouro');
-assert(saidas[saidas.length - 1] === 'fugir', 'FUGIR chama saida com motivo fugir');
-assert(menu.aberto === false, 'FUGIR fecha o menu');
-window.inventarioJogador = [{ id: 'orb_escape', sprite: 'Orb_Blue', qtd: 1 }];
 menu.abrir();
 mover(4);
 menu.confirmar();
-assert(window.inventarioJogador.length === 0, 'ultimo Orbe remove o slot da bolsa');
+assert(window.inventarioJogador.length === 1 && window.inventarioJogador[0].qtd === 1,
+    'FUGIR nao consome Orbe alem da penalidade de metade da pilha');
+assert(window.ouro === 50, 'FUGIR reduz o ouro de 100 para 50');
+assert(saidas[saidas.length - 1].motivo === 'fugir', 'FUGIR com Orbe continua com motivo fugir');
 
-// 7. SAIR exige confirmacao explicita, aplica a penalidade e nao apaga o checkpoint.
+// 7. SAIR apenas fecha o menu: nao sai da dungeon, nao pede confirmacao e nao perde nada.
 window.inventarioJogador = [
     { id: 'orb_escape', sprite: 'Orb_Blue', qtd: 3 },
-    { id: 'potion', sprite: 'Orb_Red', qtd: 2 },
-    { id: 'rare', sprite: 'Orb_Gold', qtd: 1 }
+    { id: 'potion', sprite: 'Orb_Red', qtd: 2 }
 ];
 window.ouro = 101;
+const saidasAntesSair = saidas.length;
 menu.abrir();
 mover(5);
 assert(menu.opcoes[menu.cursor].acao === 'sair', 'cursor posicionado em SAIR');
 menu.confirmar();
-assert(menu.subtela === 'confirmar_sair' && menu.cursorSub === 1, 'SAIR abre confirmacao com NAO selecionado');
-menu.confirmar();
-assert(saidas[saidas.length - 1] === 'fugir' && menu.subtela === null, 'confirmacao NAO nao sai da dungeon');
-assert(menu.opcoes[menu.cursor].acao === 'sair', 'cursor permanece em SAIR apos cancelar');
-menu.confirmar();
-mover(-1);
-menu.confirmar();
-assert(saidas[saidas.length - 1] === 'sair', 'confirmacao SIM sai com motivo sair');
-assert(window.inventarioJogador.length === 2, 'SAIR remove pilhas que chegam a zero');
-assert(window.inventarioJogador[0].qtd === 1 && window.inventarioJogador[1].qtd === 1, 'SAIR reduz cada pilha pela metade');
-assert(window.ouro === 50, 'SAIR reduz o ouro de 101 para 50');
+assert(menu.subtela === null, 'SAIR nao abre mais tela de confirmacao');
+assert(menu.aberto === false && window.menuPausaAberto === false, 'SAIR fecha o menu de pausa');
+assert(saidas.length === saidasAntesSair, 'SAIR nao chama a saida da dungeon');
+assert(window.inventarioJogador[0].qtd === 3 && window.ouro === 101, 'SAIR nao aplica penalidade');
 assert(apagouSave === false, 'menu nunca apaga o checkpoint');
 
 // 8. Desenho com canvas e moldura fallback nao lanca excecao.
@@ -193,7 +188,7 @@ const ctx = {
 let erroDesenho = null;
 try { menu.desenhar(ctx); } catch (e) { erroDesenho = e; }
 assert(erroDesenho === null, 'desenho do menu funciona com a moldura fallback');
-assert(logs.some(t => t.indexOf('Orbe de Fuga') >= 0), 'log registra o uso do Orbe de Fuga');
+assert(logs.some(t => t.indexOf('fugiu da dungeon') >= 0), 'log registra a fuga pelo menu');
 
 // 9. Regras da penalidade: arredondamento, metadados e itens sem quantidade.
 window.inventarioJogador = [

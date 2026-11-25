@@ -3,11 +3,10 @@
 // está na pilha; MainMenu.SetupChoices monta Skills/Inventory/Tactics/Team/Ground/Others.
 // Aqui a pilha é reduzida a BOLSA, TIME, MOVES, OPCOES, FUGIR e SAIR.
 //
-// FUGIR = usar 1 Orbe de Fuga (PMDO Data/Item/orb_escape.json: UseAction SelfAction,
-// UseEvent.OnHits -> PMDC.Dungeon.ExitDungeonEvent): teleporte imediato da equipe
-// para fora da dungeon, sem perder itens, ouro nem o checkpoint do andar.
-// SAIR = saida garantida com confirmacao (sem exigir item), mas custa metade dos
-// itens e do dinheiro; a penalidade tambem fica registrada no checkpoint do andar.
+// FUGIR = saida da dungeon sem exigir item. Aplica a penalidade canonica de abandono
+// (metade dos itens e do ouro) e preserva o checkpoint do andar ja com a perda registrada.
+// SAIR = apenas fecha o menu e continua no andar atual; nao sai da dungeon e nao perde nada.
+// O Orbe de Fuga usado pela bolsa segue o resultado Escaped canonico (sem penalidade).
 //
 // Cabeçalho mostra DUNGEON/JORNADA, o nome da zona ativa e o andar (BnF), para o
 // jogador saber qual mapa escolheu mesmo depois de descer muitos andares.
@@ -17,7 +16,7 @@ class MenuPausa extends window.MenuBolsa {
         super();
         this.aberto = false;
         this.cursor = 0;
-        this.subtela = null;       // null | 'time' | 'opcoes' | 'confirmar_sair'
+        this.subtela = null;       // null | 'time' | 'opcoes'
         this.cursorSub = 0;
         this.aviso = '';
         this.avisoAte = 0;
@@ -31,18 +30,12 @@ class MenuPausa extends window.MenuBolsa {
             { rotulo: 'TIME', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
             { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
             { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico e idioma dos itens.' },
-            { rotulo: 'FUGIR', acao: 'fugir', desc: 'Usa 1 Orbe de Fuga e volta a casa da equipe.' },
-            { rotulo: 'SAIR', acao: 'sair', desc: 'Volta a casa da equipe, mas perde metade dos itens e do dinheiro.' }
+            { rotulo: 'FUGIR', acao: 'fugir', desc: 'Sai da dungeon e perde metade dos itens e do ouro.' },
+            { rotulo: 'SAIR', acao: 'sair', desc: 'Fecha este menu e continua no andar atual.' }
         ];
     }
 
     get opcoesSub() {
-        if (this.subtela === 'confirmar_sair') {
-            return [
-                { rotulo: 'SIM', acao: 'sim', desc: 'Sai perdendo 50% dos itens e do ouro. Checkpoint do andar preservado.' },
-                { rotulo: 'NAO', acao: 'nao', desc: 'Cancela e volta ao menu de pausa.' }
-            ];
-        }
         if (this.subtela === 'opcoes') {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
@@ -153,18 +146,6 @@ class MenuPausa extends window.MenuBolsa {
             return true;
         }
 
-        if (this.subtela === 'confirmar_sair') {
-            const opt = this.opcoesSub[this.cursorSub];
-            if (!opt) return false;
-            this.subtela = null;
-            this.cursorSub = 0;
-            if (opt.acao === 'sim') {
-                this.fechar();
-                return window.sairDaDungeon ? window.sairDaDungeon('sair') !== false : false;
-            }
-            return true;
-        }
-
         if (this.subtela === 'opcoes') {
             const opt = this.opcoesSub[this.cursorSub];
             if (!opt) return false;
@@ -210,8 +191,7 @@ class MenuPausa extends window.MenuBolsa {
             return true;
         }
         if (opt.acao === 'sair') {
-            this.subtela = 'confirmar_sair';
-            this.cursorSub = 1; // "NAO" e o padrao: saida exige confirmacao explicita
+            this.fechar();
             return true;
         }
         if (opt.acao === 'fugir') return this._fugir();
@@ -219,22 +199,12 @@ class MenuPausa extends window.MenuBolsa {
     }
 
     _fugir() {
-        const idOrbe = 'orb_escape';
-        const bolsa = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
-        const temOrbe = bolsa.some(it => it && it.id === idOrbe && (it.qtd || 1) > 0);
-        if (!temOrbe) {
-            this.mostrarAviso('Sem Orbe de Fuga na bolsa. Use SAIR para voltar a casa.');
-            return false;
-        }
-        if (!window.itensChaoManager || typeof window.itensChaoManager.removerDoInventario !== 'function'
-            || !window.itensChaoManager.removerDoInventario(idOrbe, 1)) {
-            this.mostrarAviso('Nao foi possivel usar o Orbe de Fuga.');
-            return false;
-        }
         const nome = window.player && window.player.nome ? window.player.nome : 'Lider';
-        window.hud?.enviarMensagemLog?.(` <b>${nome}</b> usou <b>Orbe de Fuga</b> e voltou a casa da equipe.`);
+        window.hud?.enviarMensagemLog?.(` <b>${nome}</b> fugiu da dungeon.`);
         this.fechar();
-        return window.sairDaDungeon ? window.sairDaDungeon('fugir') !== false : false;
+        // A penalidade e aplicada pela integracao em jogo.html, que tambem regrava
+        // o checkpoint. O Orbe de Fuga da bolsa nao passa essa opcao e sai sem perda.
+        return window.sairDaDungeon ? window.sairDaDungeon('fugir', { penalidade: true }) !== false : false;
     }
 
     // === Desenho: cabeçalho da dungeon + lista + rodapé (moldura canônica 9-patch) ===
@@ -294,8 +264,7 @@ class MenuPausa extends window.MenuBolsa {
 
         // Lista principal ou submenu ativo.
         const tituloLista = this.subtela === 'time' ? 'TIME'
-            : this.subtela === 'opcoes' ? 'OPCOES'
-            : this.subtela === 'confirmar_sair' ? 'SAIR DA DUNGEON' : 'MENU';
+            : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
         ctx.textAlign = 'left';
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = '#8fd3ff';
