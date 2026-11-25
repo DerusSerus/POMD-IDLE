@@ -344,9 +344,11 @@ class MenuPausa extends window.MenuBolsa {
             : (this.subtela ? this.opcoesSub : this.opcoes);
         const cursorAtivo = this.subtela ? this.cursorSub : this.cursor;
 
-        // Layout pedido: opcoes no topo a esquerda, nome da dungeon e andar no topo a direita
-        // e apenas o balao INFO na parte de baixo (o balao de equipe foi removido).
-        const menuX = 12, menuY = 12, menuW = 230;
+        // Na subtela de taticas o balao da dungeon sai e a lista ocupa toda a largura
+        // disponivel, para nao cortar "NOME : TATICA" dos aliados.
+        const taticas = this.subtela === 'taticas';
+        const menuX = 12, menuY = 12;
+        const menuW = taticas ? larguraCanvas - 24 : 230;
         const menuH = 34 + itensDesenho.length * 28 + 10;
         const infoW = 300, infoH = 96;
         const infoX = larguraCanvas - infoW - 12, infoY = 12;
@@ -355,11 +357,9 @@ class MenuPausa extends window.MenuBolsa {
         const descW = Math.min(280, larguraCanvas - 24), descH = bottomH;
         const descX = larguraCanvas - descW - 12, descY = bottomY;
 
-        const caixas = [
-            [menuX, menuY, menuW, Math.min(menuH, bottomY - 24)],
-            [infoX, infoY, infoW, infoH],
-            [descX, descY, descW, descH]
-        ];
+        const caixas = [[menuX, menuY, menuW, Math.min(menuH, bottomY - 24)]];
+        if (!taticas) caixas.push([infoX, infoY, infoW, infoH]);
+        caixas.push([descX, descY, descW, descH]);
         if (pronto) {
             ctx.globalAlpha = 0.78; // igual a bolsa: fundo translucido, mundo aparece por tras
             for (const [x,y,w,h] of caixas) this.desenhar9Patch(ctx, this.img.bg, x, y, w, h, 0, 0);
@@ -371,20 +371,22 @@ class MenuPausa extends window.MenuBolsa {
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
 
-        // Info (dungeon/andar/dinheiro/clima)
-        ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
-        ctx.fillText(info.tipo, infoX + 12, infoY + 18);
-        ctx.font = "10px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(this.truncarTexto(ctx, info.nome.toUpperCase(), infoW - 24), infoX + 12, infoY + 40);
-        ctx.font = "10px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#3fd8e8';
-        ctx.fillText(`B${info.andar}F`, infoX + 12, infoY + 62);
-        const dinheiro = Number(window.dinheiro ?? window.player?.dinheiro ?? 0) || 0;
-        ctx.font = "8px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#ffd76a';
-        ctx.fillText(`DINHEIRO: ${dinheiro}`, infoX + 12, infoY + 82);
+        // Info (dungeon/andar/dinheiro) some apenas na subtela de taticas.
+        if (!taticas) {
+            ctx.font = "9px 'Press Start 2P', monospace";
+            ctx.fillStyle = '#8fd3ff';
+            ctx.fillText(info.tipo, infoX + 12, infoY + 18);
+            ctx.font = "10px 'Press Start 2P', monospace";
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(this.truncarTexto(ctx, info.nome.toUpperCase(), infoW - 24), infoX + 12, infoY + 40);
+            ctx.font = "10px 'Press Start 2P', monospace";
+            ctx.fillStyle = '#3fd8e8';
+            ctx.fillText(`B${info.andar}F`, infoX + 12, infoY + 62);
+            const dinheiro = Number(window.dinheiro ?? window.player?.dinheiro ?? 0) || 0;
+            ctx.font = "8px 'Press Start 2P', monospace";
+            ctx.fillStyle = '#ffd76a';
+            ctx.fillText(`DINHEIRO: ${dinheiro}`, infoX + 12, infoY + 82);
+        }
 
         // Menu
         const tituloLista = this.subtela === 'time' ? 'TIME'

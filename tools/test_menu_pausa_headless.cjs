@@ -174,6 +174,17 @@ assert(menu.subtela === 'taticas', 'TATICAS abre a lista da equipe');
 assert(menu.opcoesSub[0].lider === true && menu.opcoesSub[0].acao === 'tatica', 'lider ocupa a primeira linha de taticas');
 assert(menu.opcoesSub[1].ator === window.listaAliados[0], 'aliado aparece abaixo do lider');
 assert(menu.opcoesSub[1].rotulo.indexOf('FIQUEM JUNTOS') >= 0, 'rotulo do aliado mostra a tatica atual');
+const textosTaticas = [];
+const ctxTaticas = {
+    canvas: { width: 640, height: 480 }, save() {}, restore() {},
+    fillRect() {}, fillText(texto) { textosTaticas.push(String(texto)); }, drawImage() {},
+    measureText() { return { width: 10 }; },
+    beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}
+};
+menu.desenhar(ctxTaticas);
+assert(textosTaticas.includes('TATICAS'), 'subtela de taticas desenha o titulo');
+assert(!textosTaticas.some(t => t === 'JORNADA' || t === 'DUNGEON' || /^B\d+F$/.test(t)),
+    'subtela de taticas nao desenha o balao de dungeon');
 menu.confirmar();
 assert(window.listaAliados[0].taticaId === 'stick_together', 'ENTER no lider nao altera tatica');
 menu.moverCursor(0, 1);

@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-25) - Balao de taticas expandido
+- `src/ui/menuPausa.js`: ao abrir TATICAS, o balao de nome da dungeon, andar e dinheiro nao e desenhado e a lista passa a ocupar `larguraCanvas - 24` (616 px em uma tela de 640 px), evitando que `NOME : TATICA` dos aliados fique cortado. O balao INFO inferior continua visivel.
+- `tools/test_menu_pausa_headless.cjs`: teste extra confirma que a subtela desenha o titulo e nao emite `JORNADA`, `DUNGEON` ou `BnF`.
+- `jogo.html`: cache-bust do menu atualizado para `20261125_taticas_largas`.
+- Validacao: instrumentacao do desenho mostrou apenas as caixas 616x156 (taticas) e 280x132 (INFO), sem a caixa 300x96 da dungeon.
+
 ### Adicionado (2026-11-25) - Taticas no menu ESC
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Menu/Team/TacticsMenu.cs:21-70` monta uma linha por membro, com o lider primeiro e a tatica atual como valor, e `BaseSettingsMenu.cs:45-68` alterna a opcao com esquerda/direita. `third_party/PMDODump/DataGenerator/Data/AIInfo.cs:21-89` e `AIInfo.cs:430-436` definem as seis táticas atribuiveis; os rotulos pt-BR estao em `Data/AI/*.json` e `strings.pt.resx` (`MENU_TACTICS_TITLE = Táticas`).
 - `src/ui/menuPausa.js`: nova opcao TATICAS entre MOVES e OPCOES. A subtela mostra o nome do lider em azul na primeira linha, os aliados vivos abaixo com a tatica atual e a linha VOLTAR. ENTER (igual ao submenu OPCOES) e as setas A/D alternam a tatica do aliado destacado, usando `AITactic.ciclarTaticaEquipe` e `definirTaticaAliado` — a mesma ordem e efeito das teclas T/Y. O cursor tambem sincroniza `indiceAliadoTaticaSelecionado` com o atalho de teclado.
