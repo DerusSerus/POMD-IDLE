@@ -178,6 +178,50 @@ assert(p7.obterSkillDoSlot(1) === 45, 'obterSkillDoSlot(1) retorna Growl(45)');
 p7.equipadas[1] = null;
 assert(p7.obterSkillDoSlot(1) === 0, 'Slot vazio retorna Attack básico (id 0)');
 
+// ---------- Ícones de tipagem no menu de habilidades ----------
+assert(menu._chaveTipoSkill('fire') === 'fire', 'chave canonica fire permanece fire');
+assert(menu._chaveTipoSkill('FOGO') === 'fire', 'rotulo FOGO mapeia para fire');
+assert(menu._chaveTipoSkill('electric') === 'electric', 'chave canonica electric permanece electric');
+assert(menu._chaveTipoSkill('unknown') === 'none', 'elemento desconhecido usa o icone none');
+assert(menu._obterImgTipo('fire').src === 'assets/ui/type_icons/Type_Fire.png',
+    'icone de fogo aponta para Type_Fire.png');
+assert(menu._obterImgTipo('water').src === 'assets/ui/type_icons/Type_Water.png',
+    'icone de agua aponta para Type_Water.png');
+assert(menu._obterImgTipo('unknown').src === 'assets/ui/type_icons/Type_None.png',
+    'fallback de icone aponta para Type_None.png');
+
+const desenhosTipo = [];
+const ctxDesenho = {
+    canvas: { width: 640, height: 480 },
+    save() {}, restore() {}, fillRect() {}, strokeRect() {}, rect() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {},
+    fillText() {}, drawImage(img) {
+        if (img && img._src && img._src.indexOf('type_icons') >= 0) desenhosTipo.push(img._src);
+    },
+    measureText(t) { return { width: String(t).length * 6 }; }
+};
+menu.alternar();
+menu.painelFoco = 'aprendidas';
+menu.cursorApreendida = 0;
+menu.desenhar(ctxDesenho);
+menu.alternar();
+const iconesUsados = Array.from(new Set(desenhosTipo));
+assert(desenhosTipo.length >= 3, 'desenho emitiu icones para slots, aprendidas e descricao');
+assert(iconesUsados.every(src => src.startsWith('assets/ui/type_icons/Type_')),
+    'todos os icones desenhados vem da pasta de tipagem');
+
+const pIconeFogo = new global.Player(8, 8, 'Charmander', xmlConfig);
+while (pIconeFogo.nivel < 7) pIconeFogo.subirNivel();
+window.player = pIconeFogo;
+desenhosTipo.length = 0;
+menu.alternar();
+menu.painelFoco = 'aprendidas';
+menu.cursorApreendida = 0;
+menu.desenhar(ctxDesenho);
+menu.alternar();
+assert(desenhosTipo.includes('assets/ui/type_icons/Type_Fire.png'),
+    'Ember aprendido gera o icone Type_Fire.png na lista');
+
 // ---------- Elementos: mapeamento EN→PT e matchup ----------
 assert(window.elementoSkillParaPt('electric') === 'ELÉTRICO', 'electric → ELÉTRICO');
 assert(window.elementoSkillParaPt('fire') === 'FOGO', 'fire → FOGO');

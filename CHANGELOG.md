@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-25) - Icones de tipagem no menu de habilidades
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Data/BattleData.cs:72-77` define o campo `Element` e `SkillData.cs:99` o mantem em `Data`; `SkillData.cs:125-134` monta `GetIconName()` com o simbolo do elemento antes do nome, e `Menu/Skills/SkillSummary.cs:46-56` mostra esse valor no menu de skills. Os PNGs por elemento sao o mecanismo do editor (`RogueEssence.Editor.Avalonia/DevDataManager.cs:66-75` e `:267-277`, com fallback `none`), correspondendo aos 19 arquivos `assets/ui/type_icons/Type_*.png` ja presentes no projeto.
+- `src/ui/menuHabilidades.js`: `ficha.element` (chave canonica `fire`, `electric`, `none` etc.) agora escolhe `Type_<Elemento>.png`. Os icones 54x54 sao desenhados em 14 px a frente do nome em EQUIPADAS, APRENDIDAS e na linha de descricao; o antigo chip colorido com texto foi removido das linhas. Ha mapeamento para rotulos PT e fallback para `Type_None.png`, além de um quadrado colorido enquanto a imagem nao carrega.
+- `tools/test_skills_headless.cjs`: testes do mapeamento de chaves, dos caminhos dos PNGs e do desenho real, incluindo Ember gerando `Type_Fire.png`.
+- `jogo.html`: cache-bust do menu de habilidades atualizado para `20261125_icones_tipagem`.
+- Validacao: `node --check` e `node tools/test_skills_headless.cjs` passaram; a instrumentacao headless capturou quatro chamadas de icone com `assets/ui/type_icons/Type_*.png`.
+
 ### Ajustado (2026-11-25) - Balao de taticas expandido
 - `src/ui/menuPausa.js`: ao abrir TATICAS, o balao de nome da dungeon, andar e dinheiro nao e desenhado e a lista passa a ocupar `larguraCanvas - 24` (616 px em uma tela de 640 px), evitando que `NOME : TATICA` dos aliados fique cortado. O balao INFO inferior continua visivel.
 - `tools/test_menu_pausa_headless.cjs`: teste extra confirma que a subtela desenha o titulo e nao emite `JORNADA`, `DUNGEON` ou `BnF`.

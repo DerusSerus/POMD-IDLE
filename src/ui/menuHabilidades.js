@@ -11,6 +11,15 @@
 // - Não existe "slot ativo" — canônico PMDO: F = Attack básico; ALT + WASD dispara a skill do slot na hora.
 // - R em EQUIPADAS remove a skill do slot.
 // - L alterna o idioma (PT/EN) dos nomes/descrições, como a bolsa (items).
+// - Ícones de tipagem: assets/ui/type_icons/Type_<Elemento>.png, em frente ao nome.
+
+// Chaves canônicas de Data/Element (ElementInfo.cs:17-38) para os PNGs do editor.
+const ICONES_TIPO_SKILL = {
+  none: "None", bug: "Bug", dark: "Dark", dragon: "Dragon", electric: "Electric",
+  fairy: "Fairy", fighting: "Fighting", fire: "Fire", flying: "Flying", ghost: "Ghost",
+  grass: "Grass", ground: "Ground", ice: "Ice", normal: "Normal", poison: "Poison",
+  psychic: "Psychic", rock: "Rock", steel: "Steel", water: "Water"
+};
 
 class MenuHabilidades {
  constructor() {
@@ -33,6 +42,9 @@ class MenuHabilidades {
  imagem.src = src;
  this.img[chave] = imagem;
  }
+ // Ícones de tipagem elementais, pré-carregados para evitar piscada ao abrir o menu.
+ this.imgTipos = {};
+ for (const chave of Object.keys(ICONES_TIPO_SKILL)) this._obterImgTipo(chave);
  window.menuHabilidadesAberto = false;
  }
 
@@ -69,6 +81,32 @@ class MenuHabilidades {
  dark: "#705848", steel: "#B8B8D0", fairy: "#EE99AC"
  };
  return cores[chave] || "#A8A878";
+ }
+
+ // O campo SkillData.Data.Element do PMDO é uma chave minúscula (fire, none...).
+ // Aceita também os rótulos PT usados pela TABELA_EFETIVIDADE, para robustez.
+ _chaveTipoSkill(el) {
+ let chave = String(el == null ? "none" : el).trim().toLowerCase()
+ .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+ if (ICONES_TIPO_SKILL[chave]) return chave;
+ const aliases = {
+ fogo: "fire", agua: "water", planta: "grass", gelo: "ice", eletrico: "electric",
+ voador: "flying", venenoso: "poison", terra: "ground", lutador: "fighting",
+ psiquico: "psychic", inseto: "bug", pedra: "rock", fantasma: "ghost",
+ dragao: "dragon", sombrio: "dark", metal: "steel", fada: "fairy",
+ nenhum: "none", sem: "none", desconhecido: "none", unknown: "none"
+ };
+ return aliases[chave] || "none";
+ }
+
+ _obterImgTipo(el) {
+ const chave = this._chaveTipoSkill(el);
+ if (!this.imgTipos[chave]) {
+ const imagem = new Image();
+ imagem.src = "assets/ui/type_icons/Type_" + ICONES_TIPO_SKILL[chave] + ".png";
+ this.imgTipos[chave] = imagem;
+ }
+ return this.imgTipos[chave];
  }
 
  _categoriaTexto(cat) {
@@ -224,25 +262,29 @@ class MenuHabilidades {
  return linhas.slice(0, maxLinhas);
  }
 
- // Chip de elemento (quadrado colorido com o nome, estilo "badge" do PMDO)
- _desenharChipElemento(ctx, x, cy, texto, cor) {
- const larguraTexto = ctx.measureText(texto).width;
- const w = Math.max(34, larguraTexto + 12);
- const h = 12;
+ // Ícone de tipagem em frente ao nome do golpe, como o glyph de SkillData.GetIconName().
+ // Usa os PNGs 54x54 de assets/ui/type_icons; se ainda não carregou, desenha um quadrado
+ // colorido com a inicial do elemento para não deixar espaço vazio.
+ _desenharIconeTipo(ctx, el, x, cy, tamanho) {
+ const tam = Number(tamanho) || 14;
+ const img = this._obterImgTipo(el);
  ctx.save();
- ctx.fillStyle = "rgba(0,0,0,0.55)";
- ctx.strokeStyle = cor;
- ctx.lineWidth = 1.5;
- ctx.beginPath();
- if (ctx.roundRect) ctx.roundRect(x, cy - h / 2, w, h, 3); else ctx.rect(x, cy - h / 2, w, h);
- ctx.fill();
- ctx.stroke();
+ if (img && img.complete && img.naturalWidth > 0) {
+ ctx.imageSmoothingEnabled = false;
+ ctx.drawImage(img, 0, 0, 54, 54, x, cy - tam / 2, tam, tam);
+ } else {
+ const cor = this._corElemento(el);
+ const inicial = String(this._nomeCurtoElemento(el) || "N").charAt(0);
  ctx.fillStyle = cor;
+ ctx.fillRect(x, cy - tam / 2, tam, tam);
+ ctx.fillStyle = "#101010";
  ctx.textAlign = "center";
- ctx.font = "7px 'Press Start 2P', monospace";
- ctx.fillText(texto, x + w / 2, cy + 1);
+ ctx.textBaseline = "middle";
+ ctx.font = "bold " + Math.max(7, Math.floor(tam * 0.65)) + "px 'Press Start 2P', monospace";
+ ctx.fillText(inicial, x + tam / 2, cy + 1);
+ }
  ctx.restore();
- return w;
+ return tam;
  }
 
  // Item destacado no momento (para a descrição)
@@ -369,7 +411,9 @@ class MenuHabilidades {
  const cargaTexto = carga.max === 0 ? "∞" : `${carga.left}/${carga.max}`;
  const unusable = !(uso && uso.pode !== false && uso.ok !== false);
  ctx.fillStyle = selecionado ? "#FFFFFF" : (unusable ? "#ff9999" : "#cfcfcf");
- ctx.fillText(this._truncar(ctx, nome, 108), equipX + 36, ry + rowH / 2 + 1);
+ const fichaEquip = this._ficha(id) || {};
+ this._desenharIconeTipo(ctx, fichaEquip.element, equipX + 22, ry + rowH / 2 + 1, 14);
+ ctx.fillText(this._truncar(ctx, nome, 104), equipX + 42, ry + rowH / 2 + 1);
  // PP/estado à direita
  ctx.textAlign = "right";
  let rotuloDir = cargaTexto;
@@ -421,14 +465,12 @@ class MenuHabilidades {
  ctx.fillStyle = estaEquipada ? "#8affa0" : "#3f3f3f";
  ctx.fillText(estaEquipada ? "" : "·", aprendidasX + 8, ry + rowH / 2 + 1);
 
+ // Ícone da tipagem à frente do nome (SkillData.GetIconName)
+ this._desenharIconeTipo(ctx, ficha.element, aprendidasX + 18, ry + rowH / 2 + 1, 14);
+
  // Nome da skill
  ctx.fillStyle = selecionado ? "#FFFFFF" : "#cfcfcf";
- ctx.fillText(this._truncar(ctx, this._nomeDe(id), 108), aprendidasX + 24, ry + rowH / 2 + 1);
-
- // Chip de elemento à direita do nome
- const el = String(ficha.element || "normal").toLowerCase();
- this._desenharChipElemento(ctx, aprendidasX + painelLargura - 64, ry + rowH / 2 + 1,
- this._nomeCurtoElemento(el), this._corElemento(el));
+ ctx.fillText(this._truncar(ctx, this._nomeDe(id), painelLargura - 54), aprendidasX + 38, ry + rowH / 2 + 1);
  }
  }
 
@@ -491,9 +533,10 @@ class MenuHabilidades {
  const alcance = Number(ficha.range) || 1;
  const charges = Number(ficha.charges) || 0;
 
- // Linha 1: NOME — elemento | categoria
+ // Linha 1: icone da tipagem + NOME [elemento | categoria]
+ this._desenharIconeTipo(ctx, ficha.element, x + 35, descY + 14, 14);
  ctx.fillStyle = "#FFCEFF";
- ctx.fillText(this._truncar(ctx, `${nome.toUpperCase()} [${el} · ${cat}]`, largura - 56), x + 28, descY + 8);
+ ctx.fillText(this._truncar(ctx, `${nome.toUpperCase()} [${el} · ${cat}]`, largura - 78), x + 50, descY + 8);
 
  // Linha 2: stats
  ctx.fillStyle = "#8af4ff";
