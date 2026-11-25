@@ -3158,6 +3158,10 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Ajustado (2026-11-24) - Clique no canvas do lobby nao retoma mais o save
+- `jogo.html`: removido o listener de clique em `#lobby-canvas` que chamava `continuarSave()`; o canvas voltou a ser apenas a cena da casa, sem cursor de clique.
+- O lobby segue com apenas `ABRIR MAPAS`. Nivel e EXP continuam preservados ao iniciar outro mapa.
+- Validacao no navegador: apos fugir com 7 EXP, clicar no canvas manteve o lobby aberto e `jogoIniciado = false`; abrir mapas e escolher dungeon manteve Nv 5 com 7 EXP. Console com 0 erros e 0 avisos; blocos inline verificados.
 ### Corrigido (2026-11-24) - Nivel e EXP preservados ao iniciar outro mapa
 - `jogo.html`: `selecionarDungeon` e `selecionarModoJornada` passam o checkpoint salvo para `iniciarPartidaComDungeon`, com motivo `novo_mapa`, andar 1 e a dungeon escolhida. O Save.ActiveTeam canonico (nivel/EXP, skills, aliados, inventario e ouro) atravessa dungeons; o mapa e sempre gerado de novo.
 - `jogo.html`: a entrada em novo mapa grava o checkpoint com motivo `novo_mapa`, mostra o nivel preservado na mensagem de entrada e nao indica retomada de checkpoint.
