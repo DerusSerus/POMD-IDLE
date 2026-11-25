@@ -45,9 +45,21 @@ const logs = [];
 const saidas = [];
 let alternouModo = 0;
 let apagouSave = false;
+let bordasCicladas = 0;
 
 window.hud = { enviarMensagemLog: texto => logs.push(texto) };
 window.menuBolsa = {
+    nomesBorda: ['VERDE CLASSICO', 'ACO NOTURNO', 'DOURADO OLIVA'],
+    bordaEstilo: 0,
+    bordaFlash: 0,
+    ciclarBorda() {
+        bordasCicladas++;
+        const proximo = (this.bordaFlash * 5 + this.bordaEstilo + 1) % 15;
+        this.bordaFlash = Math.floor(proximo / 5);
+        this.bordaEstilo = proximo % 5;
+        const nome = this.nomesBorda[proximo] || 'VARIANTE ' + (proximo + 1);
+        return { indice: proximo, estilo: this.bordaEstilo, flash: this.bordaFlash, nome };
+    },
     alternarIdiomaItens: () => {
         window.idiomaItens = window.idiomaItens === 'en' ? 'pt' : 'en';
         return window.idiomaItens;
@@ -124,17 +136,23 @@ assert(menu.subtela === null && menu.aberto === true, 'ESC no submenu volta ao m
 menu.voltar();
 assert(menu.aberto === false && window.menuPausaAberto === false, 'ESC no menu principal fecha');
 
-// 4. Opcoes: modo automatico e idioma, sem gravar/apagar checkpoint.
+// 4. Opcoes: modo automatico, idioma e borda do menu, sem gravar/apagar checkpoint.
 menu.abrir();
 mover(3);
 assert(menu.opcoes[menu.cursor].acao === 'opcoes', 'cursor posicionado em OPCOES');
 menu.confirmar();
 assert(menu.subtela === 'opcoes', 'OPCOES abre o submenu');
+assert(menu.opcoesSub.map(o => o.acao).join(',') === 'modo,idioma,borda,voltar', 'submenu OPCOES inclui a borda');
+assert(menu.opcoesSub[2].rotulo.indexOf('BORDA') === 0, 'rotulo da borda mostra a variante atual');
 menu.confirmar();
 assert(alternouModo === 1 && window.modoAutomatico === true, 'OPCOES alterna o modo automatico');
 menu.moverCursor(0, 1);
 menu.confirmar();
 assert(window.idiomaItens === 'en', 'OPCOES alterna o idioma dos itens');
+menu.moverCursor(0, 1);
+menu.confirmar();
+assert(bordasCicladas === 1 && window.menuBolsa.bordaEstilo === 1, 'OPCOES cicla a borda do menu');
+assert(logs.some(t => t.indexOf('Borda do menu') >= 0), 'log registra a nova borda');
 menu.moverCursor(0, 1);
 menu.confirmar();
 assert(menu.subtela === null, 'VOLTAR fecha o submenu de opcoes');
