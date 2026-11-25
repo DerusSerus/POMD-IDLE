@@ -39,7 +39,7 @@ class MenuPausa extends window.MenuBolsa {
         if (this.subtela === 'opcoes') {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
-                { rotulo: 'IDIOMA DOS ITENS', acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
+                { rotulo: `Idioma: ${(window.idiomaItens === 'en') ? 'EN' : 'PT'}`, acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
                 { rotulo: `BORDA: ${this._nomeBordaAtual()}`, acao: 'borda', desc: 'Alterna a moldura do menu entre as 15 variantes do MenuBorder.png.' },
                 { rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' }
             ];
@@ -174,9 +174,16 @@ class MenuPausa extends window.MenuBolsa {
                 return true;
             }
             if (opt.acao === 'borda') {
-                if (window.menuBolsa && typeof window.menuBolsa.ciclarBorda === 'function') {
-                    const info = window.menuBolsa.ciclarBorda();
-                    const nome = info && info.nome ? String(info.nome).toUpperCase() : 'INDISPONIVEL';
+                const alvo = (window.menuBolsa && typeof window.menuBolsa.ciclarBorda === 'function') ? window.menuBolsa : this;
+                const info = typeof alvo.ciclarBorda === 'function' ? alvo.ciclarBorda() : null;
+                if (info) {
+                    const menus = [window.menuBolsa, window.menuPausa, window.menuGround, window.menuHabilidades, window.skillWheel];
+                    for (const m of menus) {
+                        if (!m) continue;
+                        if ('bordaEstilo' in m) m.bordaEstilo = info.estilo;
+                        if ('bordaFlash' in m) m.bordaFlash = info.flash;
+                    }
+                    const nome = info.nome ? String(info.nome).toUpperCase() : 'INDISPONIVEL';
                     window.hud?.enviarMensagemLog?.(` Borda do menu: ${nome} (estilo ${info.estilo}, flash ${info.flash}).`);
                 }
                 return true;
@@ -234,61 +241,11 @@ class MenuPausa extends window.MenuBolsa {
         const larguraCanvas = ctx.canvas.width;
         const alturaCanvas = ctx.canvas.height;
         ctx.save();
-        ctx.fillStyle = 'rgba(3, 6, 16, 0.62)';
+        ctx.fillStyle = 'rgba(3, 6, 16, 0.45)';
         ctx.fillRect(0, 0, larguraCanvas, alturaCanvas);
 
         const pronto = this.imagensProntas();
-        const cabecalhoX = 16;
-        const cabecalhoY = 16;
-        const cabecalhoW = Math.min(350, larguraCanvas - 260);
-        const cabecalhoH = 128;
-        const listaW = 256;
-        const listaX = cabecalhoX + cabecalhoW + 10;
-        const listaY = cabecalhoY;
-        const listaH = 276;
-        const rodX = 16;
-        const rodH = 96;
-        const rodY = alturaCanvas - rodH - 12;
-        const rodW = larguraCanvas - 32;
-
-        if (pronto) {
-            ctx.globalAlpha = 0.9;
-            this.desenhar9Patch(ctx, this.img.bg, cabecalhoX, cabecalhoY, cabecalhoW, cabecalhoH, 0, 0);
-            this.desenhar9Patch(ctx, this.img.bg, listaX, listaY, listaW, listaH, 0, 0);
-            this.desenhar9Patch(ctx, this.img.bg, rodX, rodY, rodW, rodH, 0, 0);
-            ctx.globalAlpha = 1;
-        } else {
-            this.desenharJanelaFallback(ctx, cabecalhoX, cabecalhoY, cabecalhoW, cabecalhoH);
-            this.desenharJanelaFallback(ctx, listaX, listaY, listaW, listaH);
-            this.desenharJanelaFallback(ctx, rodX, rodY, rodW, rodH);
-        }
-
-        ctx.textBaseline = 'middle';
-        ctx.textAlign = 'left';
-
-        // Cabeçalho: qual mapa foi escolhido e em que andar o jogador está.
         const info = this.obterInfoDungeon();
-        ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
-        ctx.fillText(info.tipo, cabecalhoX + 14, cabecalhoY + 18);
-        ctx.font = "11px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(this.truncarTexto(ctx, info.nome.toUpperCase(), cabecalhoW - 28), cabecalhoX + 14, cabecalhoY + 50);
-        ctx.font = "11px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#3fd8e8';
-        ctx.fillText(`ANDAR B${info.andar}F`, cabecalhoX + 14, cabecalhoY + 82);
-        ctx.font = "8px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#ffd76a';
-        ctx.fillText('ESC ABRE ESTE MENU', cabecalhoX + 14, cabecalhoY + 108);
-
-        // Lista principal ou submenu ativo.
-        const tituloLista = this.subtela === 'time' ? 'TIME'
-            : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
-        ctx.textAlign = 'left';
-        ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
-        ctx.fillText(tituloLista, listaX + 14, listaY + 16);
-
         const itensDesenho = this.subtela === 'time'
             ? this.obterMembrosEquipe().map(m => ({
                 rotulo: `${m.lider ? 'LIDER ' : 'ALIADO '}${this.truncarTexto(ctx, String(m.nome || '?').toUpperCase(), 18)}`,
@@ -296,39 +253,102 @@ class MenuPausa extends window.MenuBolsa {
             }))
             : (this.subtela ? this.opcoesSub : this.opcoes);
         const cursorAtivo = this.subtela ? this.cursorSub : this.cursor;
-        const maxLinhas = 8;
-        const inicio = Math.max(0, Math.min(cursorAtivo - maxLinhas + 1, itensDesenho.length - maxLinhas));
-        const fim = Math.min(inicio + maxLinhas, itensDesenho.length);
-        const rowH = 30;
-        const listaTopo = listaY + 34;
 
+        // Layout PMDO-like: info top-left, menu top-right, party bottom-left, desc bottom-right
+        const infoX = 12, infoY = 12, infoW = 300, infoH = 96;
+        const menuW = 230, menuX = larguraCanvas - menuW - 12, menuY = 12;
+        const menuH = 34 + itensDesenho.length * 28 + 10;
+        const bottomH = 132;
+        const bottomY = alturaCanvas - bottomH - 12;
+        const partyX = 12, partyW = Math.floor((larguraCanvas - 36) * 0.58), partyH = bottomH;
+        const descY = bottomY;
+        const descX = partyX + partyW + 12, descW = larguraCanvas - descX - 12, descH = bottomH;
+
+        const caixas = [
+            [infoX, infoY, infoW, infoH],
+            [menuX, menuY, menuW, Math.min(menuH, bottomY - 24)],
+            [partyX, bottomY, partyW, partyH],
+            [descX, bottomY, descW, descH]
+        ];
+        if (pronto) {
+            ctx.globalAlpha = 0.92;
+            for (const [x,y,w,h] of caixas) this.desenhar9Patch(ctx, this.img.bg, x, y, w, h, 0, 0);
+            ctx.globalAlpha = 1;
+        } else {
+            for (const [x,y,w,h] of caixas) this._desenharJanelaComBordaFallback(ctx, x, y, w, h);
+        }
+
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+
+        // Info (dungeon/andar/dinheiro/clima)
+        ctx.font = "9px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#8fd3ff';
+        ctx.fillText(info.tipo, infoX + 12, infoY + 18);
+        ctx.font = "10px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(this.truncarTexto(ctx, info.nome.toUpperCase(), infoW - 24), infoX + 12, infoY + 40);
+        ctx.font = "10px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#3fd8e8';
+        ctx.fillText(`B${info.andar}F`, infoX + 12, infoY + 62);
+        const dinheiro = Number(window.dinheiro ?? window.player?.dinheiro ?? 0) || 0;
+        ctx.font = "8px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#ffd76a';
+        ctx.fillText(`DINHEIRO: ${dinheiro}`, infoX + 12, infoY + 82);
+
+        // Menu
+        const tituloLista = this.subtela === 'time' ? 'TIME' : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
+        ctx.font = "9px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#8fd3ff';
+        ctx.fillText(tituloLista, menuX + 14, menuY + 16);
+        const maxLinhas = Math.max(1, Math.floor((Math.min(menuH, bottomY - 24) - 44) / 28));
+        const inicio = Math.max(0, Math.min(cursorAtivo - maxLinhas + 1, Math.max(0, itensDesenho.length - maxLinhas)));
+        const fim = Math.min(inicio + maxLinhas, itensDesenho.length);
+        const rowH = 28;
+        const listaTopo = menuY + 32;
         for (let i = inicio; i < fim; i++) {
             const item = itensDesenho[i];
             const ry = listaTopo + (i - inicio) * rowH;
             const selecionado = i === cursorAtivo;
             if (selecionado) {
                 ctx.fillStyle = 'rgba(0, 255, 255, 0.14)';
-                ctx.fillRect(listaX + 8, ry, listaW - 16, rowH - 2);
+                ctx.fillRect(menuX + 8, ry, menuW - 16, rowH - 2);
             }
             ctx.font = "10px 'Press Start 2P', monospace";
             ctx.fillStyle = selecionado ? '#ffe67a' : '#ffffff';
-            ctx.fillText(`${selecionado ? '>' : ' '} ${item.rotulo}`, listaX + 18, ry + rowH / 2);
+            ctx.fillText(`${selecionado ? '>' : ' '} ${item.rotulo}`, menuX + 18, ry + rowH / 2);
             if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
-                if (pronto) {
-                    ctx.drawImage(this.img.cursor, 0, 0, 11, 11, listaX + 2, ry + (rowH - 16) / 2, 16, 16);
-                } else {
-                    ctx.fillStyle = '#00ffff';
-                    ctx.beginPath();
-                    ctx.moveTo(listaX + 3, ry + rowH / 2 - 5);
-                    ctx.lineTo(listaX + 12, ry + rowH / 2);
-                    ctx.lineTo(listaX + 3, ry + rowH / 2 + 5);
-                    ctx.closePath();
-                    ctx.fill();
+                if (pronto && this.img.cursor) {
+                    ctx.drawImage(this.img.cursor, 0, 0, 11, 11, menuX + 2, ry + (rowH - 16) / 2, 16, 16);
                 }
             }
         }
 
-        // Rodapé: descrição da opção, aviso de Fugir e teclas.
+        // Party (bottom-left)
+        ctx.font = "9px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#8fd3ff';
+        ctx.fillText('EQUIPE', partyX + 12, bottomY + 16);
+        const membros = this.obterMembrosEquipe().slice(0, 4);
+        for (let i = 0; i < membros.length; i++) {
+            const m = membros[i];
+            const my = bottomY + 34 + i * 24;
+            const nome = this.truncarTexto(ctx, String(m.nome || '?').toUpperCase(), 12);
+            ctx.font = "8px 'Press Start 2P', monospace";
+            ctx.fillStyle = m.lider ? '#ffe67a' : '#ffffff';
+            ctx.fillText(nome, partyX + 12, my);
+            const hp = Math.max(0, Number(m.vida ?? m.hp ?? 0));
+            const hpMax = Math.max(1, Number(m.vidaMaxima ?? m.hpMax ?? m.maxHp ?? 1));
+            const pct = Math.max(0, Math.min(1, hp / hpMax));
+            const barX = partyX + 150, barW = partyW - 170, barH = 8;
+            ctx.fillStyle = '#333';
+            ctx.fillRect(barX, my - 4, barW, barH);
+            ctx.fillStyle = pct > 0.5 ? '#4cd964' : pct > 0.25 ? '#ffd76a' : '#ff5a5a';
+            ctx.fillRect(barX, my - 4, Math.floor(barW * pct), barH);
+            ctx.fillStyle = '#d7d7d7';
+            ctx.fillText(`${hp}/${hpMax}`, barX + barW + 6, my);
+        }
+
+        // Description (bottom-right)
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         const itemAtual = itensDesenho[cursorAtivo] || null;
@@ -336,27 +356,47 @@ class MenuPausa extends window.MenuBolsa {
             ? 'TIME mostra o lider e os aliados vivos deste andar.'
             : (itemAtual && itemAtual.desc ? itemAtual.desc : '');
         ctx.font = "9px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#8fd3ff';
+        ctx.fillText('INFO', descX + 12, descY + 8);
         ctx.fillStyle = '#d7d7d7';
-        const linhas = this._quebrarTexto(descricao, 66, 3);
-        for (let i = 0; i < linhas.length; i++) ctx.fillText(linhas[i], rodX + 14, rodY + 10 + i * 16);
+        const linhas = this._quebrarTexto(descricao, 28, 4);
+        for (let i = 0; i < linhas.length; i++) ctx.fillText(linhas[i], descX + 12, descY + 30 + i * 16);
         if (this.aviso && Date.now() < this.avisoAte) {
             ctx.fillStyle = '#ff9d5c';
-            ctx.fillText(this.truncarTexto(ctx, this.aviso, rodW - 28), rodX + 14, rodY + 60);
+            ctx.fillText(this.truncarTexto(ctx, this.aviso, descW - 24), descX + 12, descY + descH - 34);
         }
-        ctx.textAlign = 'center';
-        ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = '#5f6b93';
-        ctx.fillText('W/S: NAVEGAR  ENTER/F: CONFIRMAR  ESC: VOLTAR', rodX + rodW / 2, rodY + rodH - 14);
+        ctx.fillText('W/S: NAVEGAR', descX + 12, descY + descH - 18);
+        ctx.fillText('ENTER/F: OK ESC: VOLTAR', descX + 12, descY + descH - 8);
 
-        // MenuBase.Draw: borda 9-patch por cima de todos os elementos.
+        // Borda 9-patch do MenuBorder.png por cima de todos os elementos (MenuBase.Draw).
+        // Forca alpha 1 para a moldura nao herdar a transparencia do fundo 9-patch.
+        ctx.globalAlpha = 1;
         if (pronto) {
             const origemX = this.bordaEstilo * 24;
             const origemY = this.bordaFlash * 24;
-            this.desenhar9Patch(ctx, this.img.borda, cabecalhoX, cabecalhoY, cabecalhoW, cabecalhoH, origemX, origemY);
-            this.desenhar9Patch(ctx, this.img.borda, listaX, listaY, listaW, listaH, origemX, origemY);
-            this.desenhar9Patch(ctx, this.img.borda, rodX, rodY, rodW, rodH, origemX, origemY);
+            for (const [x,y,w,h] of caixas) this.desenhar9Patch(ctx, this.img.borda, x, y, w, h, origemX, origemY);
+        } else {
+            // Sem sprite carregada, o fallback tambem desenha a moldura das janelas.
+            for (const [x,y,w,h] of caixas) this._desenharBordaFallback(ctx, x, y, w, h);
         }
         ctx.restore();
+    }
+
+    _desenharJanelaComBordaFallback(ctx, x, y, largura, altura) {
+        ctx.fillStyle = 'rgba(32, 32, 32, 0.78)';
+        ctx.fillRect(x, y, largura, altura);
+        this._desenharBordaFallback(ctx, x, y, largura, altura);
+    }
+
+    // Moldura de emergencia usando apenas fillRect, compativel com o canvas headless.
+    _desenharBordaFallback(ctx, x, y, largura, altura) {
+        const espessura = 2;
+        ctx.fillStyle = '#2fa84f';
+        ctx.fillRect(x, y, largura, espessura);
+        ctx.fillRect(x, y + altura - espessura, largura, espessura);
+        ctx.fillRect(x, y, espessura, altura);
+        ctx.fillRect(x + largura - espessura, y, espessura, altura);
     }
 
     _quebrarTexto(texto, maxChars, maxLinhas) {

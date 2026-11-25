@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-25) - Borda do menu ESC restaurada no layout atual
+- `src/ui/menuPausa.js`: mantido o layout de quatro caixas (info, menu, equipe e descricao) e restaurada a moldura `MenuBorder.png` 9-patch por cima de todos os elementos, com `globalAlpha = 1` para nao herdar a transparencia do fundo. O caminho sem sprite carregada tambem desenha a moldura, agora com `fillRect` para funcionar no canvas headless. Corrigida tambem a variavel `descY` ausente, que impedia o desenho da secao de descricao.
+- `jogo.html`: cache-bust do menu atualizado para `20261125_borda_restaurada`, garantindo a recarga da versao corrigida.
+- Validacao: `node --check src/ui/menuPausa.js` e `node tools/test_menu_pausa_headless.cjs` passaram, incluindo o teste `desenho do menu funciona com a moldura fallback`.
+
 ### Adicionado (2026-11-25) - Visão limitada por andar (Map.SightRange.Dark)
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Maps/Map.cs:22-44` define `Any=-1`, `Clear=0`, `Dark=1`, `Murky=2`, `Blind=3`; `MapDataStep.cs:73-94` aplica `TileSight`/`CharSight` e raios por andar; `Fov.cs` e `DSceneMap.VisionBlocked` definem o shadowcasting; `DSceneMap.CanTeamSeeLoc/CanTeamSeeChar` usam a uniao dos membros vivos e `DungeonScene.PostDraw` desenha o escuro com alpha 0.5. Isso e distinto do MapStatus `fog`, que continua apenas cosmético.
 - `scripts/gerar_zone_spawns.cjs` e `data/zone_spawns.json`: novo campo `visao` por piso, extraido de `MapDataStep` nos JSON canonicos (960 andares em 49 zonas; `guildmaster_island` nao tem o step). Raios ausentes nos JSONs viram `-1`, como no construtor C#. Os 829 spawns, 747 escadas e demais campos versionados foram preservados.
