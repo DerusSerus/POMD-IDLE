@@ -654,7 +654,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  }
  window.jogoIniciado = true;
  canvas.focus();
- desenhoCompletoLoop();
+ // Um unico loop de desenho para toda a sessao: ele se reagenda mesmo fora da
+ // dungeon, entao chama-lo a cada mapa duplicava animacao/fisica (2x, 3x ...).
+ if (window.__idLoopDesenho != null) cancelAnimationFrame(window.__idLoopDesenho);
+ window.__idLoopDesenho = requestAnimationFrame(desenhoCompletoLoop);
  }
  window.iniciarPartidaComDungeon = iniciarPartidaComDungeon;
 
@@ -894,7 +897,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
 
  function desenhoCompletoLoop() {
  // Reagenda sempre: ao sair da dungeon o loop nao pode morrer, senao o CONTINUAR nao desenha mais.
- requestAnimationFrame(desenhoCompletoLoop);
+ window.__idLoopDesenho = requestAnimationFrame(desenhoCompletoLoop);
  if (!window.jogoIniciado) return;
 
  // Limpa o Canvas com o tom escuro atmosférico da caverna

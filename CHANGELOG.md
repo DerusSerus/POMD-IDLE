@@ -3158,6 +3158,10 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Corrigido (2026-11-24) - Segundo mapa nao acelera mais
+- `jogo.html`: `desenhoCompletoLoop` guarda o id do `requestAnimationFrame` em `window.__idLoopDesenho`. `iniciarPartidaComDungeon` cancela o frame pendente antes de agendar o proximo, garantindo um unico loop por sessao.
+- Antes, cada mapa novo chamava `desenhoCompletoLoop()` sem cancelar o anterior; como a funcao se reagenda, o segundo mapa rodava animacao e fisica duas vezes por frame, causando a sensacao de velocidade 2x.
+- Validacao no navegador: medindo `player.atualizarEAnimar` durante 1 segundo, o primeiro mapa registrou 61 chamadas e o segundo 60 (60 fps). Console com 0 erros e 0 avisos; blocos inline e testes headless passaram.
 ### Ajustado (2026-11-24) - Save apenas ao encerrar a dungeon; refresh conta como fuga
 - `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp` nao regrava mais o checkpoint. Ganhar EXP no meio do andar nao cria progresso persistido.
 - `jogo.html`: removidos os saves automaticos de entrada de dungeon e de descida de escada. O checkpoint so e gravado ao fugir (com perda de 50% de itens e ouro), concluir a dungeon ou usar o Orbe de Fuga (sem perda).
