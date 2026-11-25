@@ -1585,6 +1585,19 @@ constructor() {
     return true;
   }
 
+  _playOrbUseVfx(usuario, id) {
+    try {
+      const em = window.effectManager;
+      if (!em || typeof em.playEffect !== 'function') return;
+      const cx = Math.round((usuario?.x ?? ((usuario?.gridX || 0) * 24 + 12)));
+      const cy = Math.round((usuario?.y ?? ((usuario?.gridY || 0) * 24 + 12)));
+      const dir = usuario?.linha || 2;
+      // VFX generico de uso de orbe (fallback visual; canonico varia por item).
+      em.playEffect('Charge_Up', { x: cx, y: cy, dir, delay: 0 });
+      em.playEffect('Circle_Small_Blue_In', { x: cx, y: cy, dir, delay: 0 });
+    } catch (_) {}
+  }
+
   usarOrb(id, usuario) {
     const k = String(id||'');
     if (!usuario) return false;
@@ -1609,11 +1622,13 @@ constructor() {
         window.hud?.enviarMensagemLog(` <b>${nome}</b> so pode ser usado dentro da dungeon.`);
         return false;
       }
+      this._playOrbUseVfx(usuario, k);
       if (!this.removerDoInventario(k, 1)) return false;
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>!`);
       window.sairDaDungeon?.('fugir');
       return true;
     }
+    this._playOrbUseVfx(usuario, k);
     if (efeitos.some(e=>e.t==='CleanseTeamEvent')) {
       const equipe=[window.player,...(Array.isArray(window.listaAliados)?window.listaAliados:[])].filter(a=>a&&!a.estaMorrendo);
       for (const a of equipe) {
