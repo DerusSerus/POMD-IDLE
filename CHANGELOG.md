@@ -3158,6 +3158,11 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Corrigido (2026-11-24) - Retrato do lider volta a aparecer no lobby
+- `src/ui/PortraitRend.js`: `atualizarMiniaturaLider` aceita o parametro opcional `forcar`; com ele, atualiza o retrato mesmo com `jogoIniciado = false`.
+- `jogo.html`: `mostrarLobby` chama `atualizarMiniaturaLider(true)`, reexibindo o card do lider apos a saida da dungeon (antes, `sairDaDungeon` escondia o painel e a casa nao o restaurava).
+- `jogo.html`: cache-bust de `PortraitRend.js` atualizado.
+- Validacao no navegador: apos concluir um mapa, o lobby mostrou `painel-lider-pmd` com `display: flex`, 2288 pixels no canvas do retrato, nome PIKACHU e Nv 5. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
 ### Corrigido (2026-11-24) - Segundo mapa nao acelera mais
 - `jogo.html`: `desenhoCompletoLoop` guarda o id do `requestAnimationFrame` em `window.__idLoopDesenho`. `iniciarPartidaComDungeon` cancela o frame pendente antes de agendar o proximo, garantindo um unico loop por sessao.
 - Antes, cada mapa novo chamava `desenhoCompletoLoop()` sem cancelar o anterior; como a funcao se reagenda, o segundo mapa rodava animacao e fisica duas vezes por frame, causando a sensacao de velocidade 2x.

@@ -362,8 +362,8 @@ class PortraitRenderer {
         this._desenharRetrato(ids.canvas, aliado);
     }
 
-    atualizarMiniaturaLider() {
-        if (!window.jogoIniciado) return;
+    atualizarMiniaturaLider(forcar) {
+        if (!window.jogoIniciado && !forcar) return;
 
         const coluna = document.getElementById("coluna-cards-equipe");
         if (coluna) coluna.style.display = "flex";
