@@ -218,11 +218,9 @@ class Player extends Personagem {
  // Atualiza a barra de EXP do card do líder (PortraitRend)
  if (window.hud) window.hud.atualizarHPDisplay();
 
- // Canonico: a equipe da dungeon e o proprio Save.ActiveTeam. Regrava o checkpoint
- // apos o ganho para nivel/EXP serem progressivos mesmo antes da proxima escada.
- if (typeof window !== "undefined" && window.jogoIniciado && window.saveSystem && typeof window.saveSystem.salvar === "function") {
- window.saveSystem.salvar("experiencia");
- }
+ // O progresso so e gravado ao encerrar a dungeon (fuga, conclusao ou Orbe de
+ // Fuga). Ganhar EXP no meio do andar NAO cria checkpoint: recarregar a pagina
+ // dentro da dungeon nao pode preservar este nivel.
  }
 
  subirNivel() {

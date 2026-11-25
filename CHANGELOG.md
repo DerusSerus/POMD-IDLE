@@ -3158,6 +3158,12 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Ajustado (2026-11-24) - Save apenas ao encerrar a dungeon; refresh conta como fuga
+- `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp` nao regrava mais o checkpoint. Ganhar EXP no meio do andar nao cria progresso persistido.
+- `jogo.html`: removidos os saves automaticos de entrada de dungeon e de descida de escada. O checkpoint so e gravado ao fugir (com perda de 50% de itens e ouro), concluir a dungeon ou usar o Orbe de Fuga (sem perda).
+- `jogo.html`: `beforeunload`/`pagehide` dentro da dungeon aplicam a penalidade de fuga e gravam o checkpoint com motivo `fugir`. Recarregar o navegador dentro da dungeon agora conta como fuga; fora dela nada e gravado.
+- `jogo.html`: cache-bust de `player.js` e `entidades.js` atualizado.
+- Validacao no navegador: apos ganhar EXP e descer escada, `saveSystem.carregar()` continuou `null`. Recarregar dentro da dungeon gravou `fugir`, manteve Nv 5/7 EXP, reduziu ouro de 101 para 50 e itens de 4 para 2. Orbe manteve itens/ouro e gravou EXP 17; FUGIR do menu reduziu 101 para 50 e 4 para 2 com EXP 22; conclusao gravou `concluida` com EXP 25 e sem perda. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
 ### Ajustado (2026-11-24) - Clique no canvas do lobby nao retoma mais o save
 - `jogo.html`: removido o listener de clique em `#lobby-canvas` que chamava `continuarSave()`; o canvas voltou a ser apenas a cena da casa, sem cursor de clique.
 - O lobby segue com apenas `ABRIR MAPAS`. Nivel e EXP continuam preservados ao iniciar outro mapa.

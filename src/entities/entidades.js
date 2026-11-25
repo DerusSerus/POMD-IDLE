@@ -2088,12 +2088,8 @@ class InimigoSelvagem extends Personagem {
         }
         // PP canônico: descanso ao ganhar EXP/nível
         this.restaurarCargas();
-        // Canonico: a equipe da dungeon e o proprio Save.ActiveTeam, entao nivel e EXP
-        // ja estao no objeto persistido. Regrava o checkpoint aqui para o progresso ser
-        // acumulativo mesmo se o jogador sair antes da proxima escada.
-        if (typeof window !== "undefined" && window.jogoIniciado && window.saveSystem && typeof window.saveSystem.salvar === "function") {
-            window.saveSystem.salvar("experiencia");
-        }
+        // Ganhar EXP no meio do andar NAO grava checkpoint. O progresso so e
+        // persistido ao encerrar a dungeon (fuga, conclusao, Orbe ou recarga).
     }
 
     subirNivelAliado() {
