@@ -18,6 +18,50 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Alterado (2026-11-24) - Loja Kecleon: pegar no tapete, pagar ao falar e sem ataque no F
+- `src/world/shopSystem.js`: checkout da loja passa a considerar itens nao pagos na bolsa (`shopUnpaid`) e venda de itens sem preco colocados no tapete. `interagirComKecleon` inicia conversa/pagamento: cobra itens pegos, vende itens no tapete e registra log do Kecleon. `getCartPrice` prioriza total nao pago.
+- `src/world/itensChao.js`: item de loja no chao nao e cobrado automaticamente ao pisar; ao pisar abre menu da loja, e ao escolher Pegar o item vai para a bolsa como nao pago (`shopUnpaid/shopPrice`). `adicionarAoInventario` aceita metadados de item de loja.
+- `src/ui/menuGround.js`: contexto `item_loja` mostra apenas `Pegar` e `Sair`, com texto indicando pagamento ao falar com o Kecleon.
+- `src/input/controles.js`: F sobre item de loja abre o menu `item_loja`; F perto/voltado para Kecleon lojista (sem estado `thief`) inicia conversa/pagamento em vez de atacar. Mira nao trava no Kecleon lojista enquanto nao e ladrao.
+- `src/entities/entidades.js`: Kecleon lojista nao recebe dano enquanto a loja nao esta em estado `thief`.
+- `jogo.html`: cache-bust dos scripts de loja/input/item/menu/entidades.
+- `src/world/shopSystem.js`: `reset()` limpa `mapStatus` de thief/shopping ao trocar de andar, evitando vazar estado de roubo para a loja do andar seguinte.
+- `src/world/renderer.js`: sombra dourada de equipe n?o ? aplicada a `_shopkeeper/_shopGuard` neutros.
+
+### Corrigido (2026-11-24) - VFX do Water Gun e fallback de sprite por nome
+- `src/effects/effectManager.js`: particulas direcionais com `dirs <= 1` em movimento agora rotacionam pelo `dir` do projetil, corrigindo Water Gun/Hydro Pump usando a mesma sprite em todas as direcoes.
+- `src/data/AnimDataLoader.js`: normalizacao de nome de especie (acentos, pontuacao, simbolos F/M) e fallback por dex em `MONSTER_STATS/MONSTERS_GEN1`, evitando cair em `substitute` para nomes como Mr. Mime, Farfetch'd, Ho-Oh, Porygon-Z e Type: Null.
+- `jogo.html`: cache-bust de `effectManager.js` e `AnimDataLoader.js`.
+- Validacao: `node --check` nos arquivos alterados; teste visual no navegador pendente.
+
+### Ajustado (2026-11-24) - Clique no canvas do lobby nao retoma mais o save
+- `jogo.html`: removido o listener de clique em `#lobby-canvas` que chamava `continuarSave()`; o canvas voltou a ser apenas a cena da casa, sem cursor de clique.
+- O lobby segue com apenas `ABRIR MAPAS`. Nivel e EXP continuam preservados ao iniciar outro mapa.
+- Validacao no navegador: apos fugir com 7 EXP, clicar no canvas manteve o lobby aberto e `jogoIniciado = false`; abrir mapas e escolher dungeon manteve Nv 5 com 7 EXP. Console com 0 erros e 0 avisos; blocos inline verificados.
+
+### Corrigido (2026-11-24) - Nivel e EXP preservados ao iniciar outro mapa
+- `jogo.html`: `selecionarDungeon` e `selecionarModoJornada` passam o checkpoint salvo para `iniciarPartidaComDungeon`, com motivo `novo_mapa`, andar 1 e a dungeon escolhida. O Save.ActiveTeam canonico (nivel/EXP, skills, aliados, inventario e ouro) atravessa dungeons; o mapa e sempre gerado de novo.
+- `jogo.html`: a entrada em novo mapa grava o checkpoint com motivo `novo_mapa`, mostra o nivel preservado na mensagem de entrada e nao indica retomada de checkpoint.
+- Validacao no navegador: apos subir para o Nv 6 com 9 EXP e fugir, escolher TROPICAL PATH e depois SECRET GARDEN manteve Nv 6 com 9 EXP, andar 1 e o `dungeonId` correto no save. Console com 0 erros e 0 avisos; blocos inline verificados.
+
+### Corrigido (2026-11-24) - EXP preservada na fuga e lobby sem botoes de CONTINUAR/VOLTAR
+- `jogo.html`: `sairDaDungeon` registra no log o nivel e o EXP gravados no checkpoint, deixando explicita a preservacao da progressao tanto no FUGIR do menu quanto no Orbe de Fuga da bolsa. O texto do lobby passa a mostrar o EXP salvo ao lado do nivel.
+- `jogo.html`: removidos os botoes `CONTINUAR` e `VOLTAR` do lobby; um clique no canvas da casa retoma o checkpoint (`continuarSave`). O botao `ABRIR MAPAS` continua disponivel.
+- Validacao no navegador: apos ganhar 7 EXP, o Orbe de Fuga gravou `Nv 5 - 7 EXP` no checkpoint e o lobby mostrou o mesmo texto; o clique no canvas retomou o andar com 7 EXP. No FUGIR do menu, 4 itens viraram 2 e 101 ouro virou 50, com `Nv 5 com 7 EXP preservados` no log. Console com 0 erros e 0 avisos; blocos inline e testes headless passaram.
+
+### Alterado (2026-11-24) - Troca da borda do menu movida para OPCOES
+- `src/ui/menuPausa.js`: o submenu OPCOES ganhou a entrada `BORDA: <variante>`; confirma-la chama `menuBolsa.ciclarBorda()` e registra o novo nome no log. O rotulo mostra a variante atual, calculada a partir de `BorderStyle` (0..4) e `BorderFlash` (0..2) do MenuBase.cs, sem depender do botao do DevToolkit.
+- `jogo.html`: botao `BORDA` e a secao `Menu Debug`, que ficou vazia, removidos do DevToolkit; cache-bust de `menuPausa.js` atualizado.
+- `tools/test_menu_pausa_headless.cjs`: submenu OPCOES passou a incluir a borda; o teste verifica a rotacao do estilo e o log da nova variante.
+- Validacao no navegador: o botao do DevToolkit nao existe mais, OPCOES listou `BORDA: VERDE CLÁSSICO` e, ao confirma-la, o estilo passou de 0 para 1, o rotulo virou `BORDA: AÇO NOTURNO` e o log registrou a troca. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
+
+### Corrigido (2026-11-24) - Opções FUGIR e SAIR do Menu de pausa
+- `src/ui/menuPausa.js`: `SAIR` agora apenas fecha o menu e mantem o jogador no andar atual, sem confirmacao e sem perda. `FUGIR` sai da dungeon sem exigir Orbe e passa `penalidade: true` para a integracao; a antiga subtela `confirmar_sair` e a exigencia de Orbe foram removidas.
+- `jogo.html`: `sairDaDungeon(motivo, opcoes)` aplica a penalidade de metade dos itens e do ouro somente quando `opcoes.penalidade === true`. O Orbe de Fuga da bolsa continua chamando `sairDaDungeon('fugir')` sem essa opcao e mantem o resultado Escaped canonico, sem perda. O checkpoint e regravado depois da penalidade.
+- `src/core/penalidadeSaida.js`: comentario atualizado para descrever a nova ligacao com `FUGIR` e a excecao do Orbe.
+- `tools/test_menu_pausa_headless.cjs`: testes reescritos para FUGIR com penalidade (com e sem Orbe) e para SAIR que apenas fecha o menu. Todos passando.
+- Validacao no navegador: `SAIR` fechou o menu com partida ativa, andar 1 e ouro 101 intactos; `FUGIR` sem Orbe voltou ao lobby com 4 itens -> 1 e ouro 101 -> 50, checkpoint com motivo `fugir` e nivel 6/EXP 9; o Orbe pela bolsa voltou ao lobby com ouro 101 preservado. Console com 0 erros e 0 avisos; `node --check`, blocos inline de `jogo.html` e testes headless passaram.
+
 ### Corrigido (2026-11-24) - Orbe de Fuga pela bolsa e progresso de nível no mapa
 - `src/world/itensChao.js`: `usarOrb` tinha um bloqueio explícito para `ExitDungeonEvent` (`ainda não tem efeito implementado neste modo`). Agora `orb_escape` consome 1 unidade e chama `sairDaDungeon('fugir')`, preservando itens e ouro conforme o resultado canônico `Escaped`. Os demais orbes com `ExitDungeonEvent` continuam bloqueados.
 - `src/ui/menuBolsa.js`: `confirmarAcaoItem` não registra turno extra quando o item usado é `orb_escape`, pois o evento canônico marca `TurnCancel.Cancel`.
@@ -3158,41 +3202,3 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
-### Corrigido (2026-11-24) - Retrato do lider volta a aparecer no lobby
-- `src/ui/PortraitRend.js`: `atualizarMiniaturaLider` aceita o parametro opcional `forcar`; com ele, atualiza o retrato mesmo com `jogoIniciado = false`.
-- `jogo.html`: `mostrarLobby` chama `atualizarMiniaturaLider(true)`, reexibindo o card do lider apos a saida da dungeon (antes, `sairDaDungeon` escondia o painel e a casa nao o restaurava).
-- `jogo.html`: cache-bust de `PortraitRend.js` atualizado.
-- Validacao no navegador: apos concluir um mapa, o lobby mostrou `painel-lider-pmd` com `display: flex`, 2288 pixels no canvas do retrato, nome PIKACHU e Nv 5. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
-### Corrigido (2026-11-24) - Segundo mapa nao acelera mais
-- `jogo.html`: `desenhoCompletoLoop` guarda o id do `requestAnimationFrame` em `window.__idLoopDesenho`. `iniciarPartidaComDungeon` cancela o frame pendente antes de agendar o proximo, garantindo um unico loop por sessao.
-- Antes, cada mapa novo chamava `desenhoCompletoLoop()` sem cancelar o anterior; como a funcao se reagenda, o segundo mapa rodava animacao e fisica duas vezes por frame, causando a sensacao de velocidade 2x.
-- Validacao no navegador: medindo `player.atualizarEAnimar` durante 1 segundo, o primeiro mapa registrou 61 chamadas e o segundo 60 (60 fps). Console com 0 erros e 0 avisos; blocos inline e testes headless passaram.
-### Ajustado (2026-11-24) - Save apenas ao encerrar a dungeon; refresh conta como fuga
-- `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp` nao regrava mais o checkpoint. Ganhar EXP no meio do andar nao cria progresso persistido.
-- `jogo.html`: removidos os saves automaticos de entrada de dungeon e de descida de escada. O checkpoint so e gravado ao fugir (com perda de 50% de itens e ouro), concluir a dungeon ou usar o Orbe de Fuga (sem perda).
-- `jogo.html`: `beforeunload`/`pagehide` dentro da dungeon aplicam a penalidade de fuga e gravam o checkpoint com motivo `fugir`. Recarregar o navegador dentro da dungeon agora conta como fuga; fora dela nada e gravado.
-- `jogo.html`: cache-bust de `player.js` e `entidades.js` atualizado.
-- Validacao no navegador: apos ganhar EXP e descer escada, `saveSystem.carregar()` continuou `null`. Recarregar dentro da dungeon gravou `fugir`, manteve Nv 5/7 EXP, reduziu ouro de 101 para 50 e itens de 4 para 2. Orbe manteve itens/ouro e gravou EXP 17; FUGIR do menu reduziu 101 para 50 e 4 para 2 com EXP 22; conclusao gravou `concluida` com EXP 25 e sem perda. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
-### Ajustado (2026-11-24) - Clique no canvas do lobby nao retoma mais o save
-- `jogo.html`: removido o listener de clique em `#lobby-canvas` que chamava `continuarSave()`; o canvas voltou a ser apenas a cena da casa, sem cursor de clique.
-- O lobby segue com apenas `ABRIR MAPAS`. Nivel e EXP continuam preservados ao iniciar outro mapa.
-- Validacao no navegador: apos fugir com 7 EXP, clicar no canvas manteve o lobby aberto e `jogoIniciado = false`; abrir mapas e escolher dungeon manteve Nv 5 com 7 EXP. Console com 0 erros e 0 avisos; blocos inline verificados.
-### Corrigido (2026-11-24) - Nivel e EXP preservados ao iniciar outro mapa
-- `jogo.html`: `selecionarDungeon` e `selecionarModoJornada` passam o checkpoint salvo para `iniciarPartidaComDungeon`, com motivo `novo_mapa`, andar 1 e a dungeon escolhida. O Save.ActiveTeam canonico (nivel/EXP, skills, aliados, inventario e ouro) atravessa dungeons; o mapa e sempre gerado de novo.
-- `jogo.html`: a entrada em novo mapa grava o checkpoint com motivo `novo_mapa`, mostra o nivel preservado na mensagem de entrada e nao indica retomada de checkpoint.
-- Validacao no navegador: apos subir para o Nv 6 com 9 EXP e fugir, escolher TROPICAL PATH e depois SECRET GARDEN manteve Nv 6 com 9 EXP, andar 1 e o `dungeonId` correto no save. Console com 0 erros e 0 avisos; blocos inline verificados.
-### Corrigido (2026-11-24) - EXP preservada na fuga e lobby sem botoes de CONTINUAR/VOLTAR
-- `jogo.html`: `sairDaDungeon` registra no log o nivel e o EXP gravados no checkpoint, deixando explicita a preservacao da progressao tanto no FUGIR do menu quanto no Orbe de Fuga da bolsa. O texto do lobby passa a mostrar o EXP salvo ao lado do nivel.
-- `jogo.html`: removidos os botoes `CONTINUAR` e `VOLTAR` do lobby; um clique no canvas da casa retoma o checkpoint (`continuarSave`). O botao `ABRIR MAPAS` continua disponivel.
-- Validacao no navegador: apos ganhar 7 EXP, o Orbe de Fuga gravou `Nv 5 - 7 EXP` no checkpoint e o lobby mostrou o mesmo texto; o clique no canvas retomou o andar com 7 EXP. No FUGIR do menu, 4 itens viraram 2 e 101 ouro virou 50, com `Nv 5 com 7 EXP preservados` no log. Console com 0 erros e 0 avisos; blocos inline e testes headless passaram.
-### Alterado (2026-11-24) - Troca da borda do menu movida para OPCOES
-- `src/ui/menuPausa.js`: o submenu OPCOES ganhou a entrada `BORDA: <variante>`; confirma-la chama `menuBolsa.ciclarBorda()` e registra o novo nome no log. O rotulo mostra a variante atual, calculada a partir de `BorderStyle` (0..4) e `BorderFlash` (0..2) do MenuBase.cs, sem depender do botao do DevToolkit.
-- `jogo.html`: botao `BORDA` e a secao `Menu Debug`, que ficou vazia, removidos do DevToolkit; cache-bust de `menuPausa.js` atualizado.
-- `tools/test_menu_pausa_headless.cjs`: submenu OPCOES passou a incluir a borda; o teste verifica a rotacao do estilo e o log da nova variante.
-- Validacao no navegador: o botao do DevToolkit nao existe mais, OPCOES listou `BORDA: VERDE CLÁSSICO` e, ao confirma-la, o estilo passou de 0 para 1, o rotulo virou `BORDA: AÇO NOTURNO` e o log registrou a troca. Console com 0 erros e 0 avisos; `node --check`, blocos inline e testes headless passaram.
-### Corrigido (2026-11-24) - Opções FUGIR e SAIR do Menu de pausa
-- `src/ui/menuPausa.js`: `SAIR` agora apenas fecha o menu e mantem o jogador no andar atual, sem confirmacao e sem perda. `FUGIR` sai da dungeon sem exigir Orbe e passa `penalidade: true` para a integracao; a antiga subtela `confirmar_sair` e a exigencia de Orbe foram removidas.
-- `jogo.html`: `sairDaDungeon(motivo, opcoes)` aplica a penalidade de metade dos itens e do ouro somente quando `opcoes.penalidade === true`. O Orbe de Fuga da bolsa continua chamando `sairDaDungeon('fugir')` sem essa opcao e mantem o resultado Escaped canonico, sem perda. O checkpoint e regravado depois da penalidade.
-- `src/core/penalidadeSaida.js`: comentario atualizado para descrever a nova ligacao com `FUGIR` e a excecao do Orbe.
-- `tools/test_menu_pausa_headless.cjs`: testes reescritos para FUGIR com penalidade (com e sem Orbe) e para SAIR que apenas fecha o menu. Todos passando.
-- Validacao no navegador: `SAIR` fechou o menu com partida ativa, andar 1 e ouro 101 intactos; `FUGIR` sem Orbe voltou ao lobby com 4 itens -> 1 e ouro 101 -> 50, checkpoint com motivo `fugir` e nivel 6/EXP 9; o Orbe pela bolsa voltou ao lobby com ouro 101 preservado. Console com 0 erros e 0 avisos; `node --check`, blocos inline de `jogo.html` e testes headless passaram.

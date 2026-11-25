@@ -53,6 +53,7 @@
       this.spawnCounter = 0;
       this.greetingDone = false;
       this.suspectWarned = false;
+      try { window.mapStatus?.limpar?.(); } catch (_) {}
     }
 
     chave(x, y) { return `${x},${y}`; }

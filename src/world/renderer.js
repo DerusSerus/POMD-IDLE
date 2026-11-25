@@ -176,7 +176,7 @@ class Renderer {
             || entidade.ehAliado
             || entidade.ehEquipe
             || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
-            || entidade.ehInimigo === false
+            || (entidade.ehInimigo === false && !entidade._shopkeeper && !entidade._shopGuard)
         );
         const chave = `${entidade.acaoAtual}:${largura}:${altura}:${coluna}:${linha}:${tamanhoSombra}:${ehSombraDourada ? 1 : 0}`;
         if (cache.has(chave)) return cache.get(chave);
@@ -402,7 +402,7 @@ class Renderer {
             || entidade.ehAliado
             || entidade.ehEquipe
             || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
-            || entidade.ehInimigo === false
+            || (entidade.ehInimigo === false && !entidade._shopkeeper && !entidade._shopGuard)
         );
 
         this.ctx.save();
