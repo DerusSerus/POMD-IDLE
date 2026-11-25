@@ -245,6 +245,56 @@ assert(ultimo && Array.isArray(ultimo.habilidades), 'hudLevelUp recebeu campo ha
 const nomes = ultimo.habilidades.join(',').toLowerCase();
 assert(nomes.includes('brasa') || nomes.includes('ember'), 'hudLevelUp listou EMBER/Brasa como aprendida no lv 7 (atual=' + JSON.stringify(ultimo.habilidades) + ')');
 
+// ---------- Recarga de PP no inicio de novo mapa ----------
+const pRecarga = new global.Player(9, 9, 'Bulbasaur', xmlConfig);
+const maxTackle = pRecarga._cargasMaxSkill(33);
+pRecarga.skillCharges[33] = 0;
+pRecarga.restaurarCargas();
+assert(pRecarga.skillCharges[33] === maxTackle, 'restaurarCargas devolve Tackle ao maximo no novo mapa');
+
+const aliadoRecarga = new global.InimigoSelvagem(9, 10, 'Bulbasaur', () => xmlConfig, null, 5, [45]);
+aliadoRecarga.ehInimigo = false;
+aliadoRecarga.ehAliado = true;
+const maxAliado = aliadoRecarga._cargasMaxSkill(45);
+aliadoRecarga.skillCharges[45] = 0;
+aliadoRecarga.restaurarCargas();
+assert(aliadoRecarga.skillCharges[45] === maxAliado, 'restaurarCargas devolve PP do aliado ao maximo no novo mapa');
+
+// ---------- Skill sem PP nao marca turno ----------
+load('src/input/controles.js');
+const turnosRegistrados = [];
+const controlesTeste = Object.create(window.GerenciadorControles.prototype);
+controlesTeste.validarProntoParaAgir = () => true;
+const playerAnterior = window.player;
+const hudAnterior = window.hud;
+window.heroiHP = 10;
+window.player = pRecarga;
+window.turnos = { estadoAtual: 'AGUARDANDO_PLAYER', registrarAcaoJogador: (...args) => turnosRegistrados.push(args) };
+window.statusEngine = { podeAgir: () => ({ pode: true }), podeUsarSkill: () => ({ pode: true }) };
+window.hud = { enviarMensagemLog: (m) => logs.push(String(m).replace(/<[^>]+>/g, '')) };
+window.vetorDoOlhar = () => ({ dx: 0, dy: 1 });
+window.alvoNaVisaoDoOlhar = () => null;
+window.listaInimigos = [];
+let disparosMotor = 0;
+window.skillLogicEngine = { calcularEExecutarAtaque: () => { disparosMotor++; return false; } };
+
+window.skillSchema = { podeUsarSkill: () => ({ pode: false, motivo: 'sem_pp' }) };
+controlesTeste.executarAtaqueBasicoDirecional(33);
+assert(turnosRegistrados.length === 0, 'Skill sem PP nao registra acao de turno');
+assert(disparosMotor === 0, 'Skill sem PP nao dispara o motor de combate');
+
+window.skillSchema = { podeUsarSkill: () => ({ pode: false, motivo: 'taunted' }) };
+controlesTeste.executarAtaqueBasicoDirecional(33);
+assert(turnosRegistrados.length === 1, 'Bloqueio por Taunt continua consumindo turno');
+
+window.skillSchema = null;
+window.statusEngine.podeUsarSkill = () => ({ pode: false, motivo: 'sem_pp' });
+controlesTeste.executarAtaqueBasicoDirecional(33);
+assert(turnosRegistrados.length === 1, 'Fallback sem skillSchema tambem nao gasta turno sem PP');
+
+window.player = playerAnterior;
+window.hud = hudAnterior;
+
 // ---------- Estatísticas gerais ----------
 const cst = window.SKILLS_LEARNSET;
 let totalEntries = 0;

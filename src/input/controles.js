@@ -620,6 +620,9 @@ class GerenciadorControles {
     else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
     else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
     else if (uso.motivo === "sem_pp") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> nao tem PP para esse golpe!`);
+    // Canonico: PreSkillEvent cancela em InitActionData, antes de FinishTurn.
+    // Sem PP a acao falha e nao marca turno; o jogador pode escolher outro golpe.
+    if (uso.motivo === "sem_pp") return;
     window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
     return;
    }
@@ -629,6 +632,7 @@ class GerenciadorControles {
     if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
     else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
     else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
+    if (uso.motivo === "sem_pp") return;
     window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
     return;
    }

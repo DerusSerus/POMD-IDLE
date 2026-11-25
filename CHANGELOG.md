@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-25) - PP recarregado no inicio de novo mapa e skill sem PP nao gasta turno
+- `jogo.html`: `iniciarPartidaComDungeon` chama `restaurarCargas()` do lider e dos aliados somente na entrada de um novo mapa (`!checkpoint` ou `checkpoint.motivo === 'novo_mapa'`). Retomar checkpoint e descer andar continuam preservando o PP gasto, como no cânone PMDO (`FullStateRestore` ao encerrar a expedicao anterior e `maintainMaximums` bloqueado por `MidAdventure`).
+- `src/input/controles.js`: a recusa por `sem_pp` retorna antes de `registrarAcaoJogador`, entao o turno nao e consumido e o jogador pode escolher outra acao. Bloqueios por Taunt, Encore, Disable e status continuam gastando turno. O fallback sem `skillSchema` recebe a mesma regra.
+- `tools/test_skills_headless.cjs`: testes de `restaurarCargas()` e do gate de skill sem PP no controle manual.
+
 ### Corrigido (2026-11-25) - Voltar dos mapas retorna ao lobby
 - `jogo.html`: a tela de selecao de dungeons agora registra a origem da abertura. Quando aberta por `ABRIR MAPAS` no lobby, o botao `VOLTAR` chama `mostrarLobby()` e reativa a cena da casa. Quando aberta no fluxo inicial de escolha do lider, o botao continua voltando para a selecao do lider.
 - `jogo.html`: `mostrarSelecaoDungeon(origem)` recebe explicitamente `lider` no fallback inicial e `lobby` no botao do lobby; `voltarSelecaoLider` mantem compatibilidade com o nome antigo e apenas decide o destino pela origem registrada.
