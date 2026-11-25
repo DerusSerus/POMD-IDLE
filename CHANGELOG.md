@@ -18,6 +18,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Adicionado (2026-11-25) - Taticas no menu ESC
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Menu/Team/TacticsMenu.cs:21-70` monta uma linha por membro, com o lider primeiro e a tatica atual como valor, e `BaseSettingsMenu.cs:45-68` alterna a opcao com esquerda/direita. `third_party/PMDODump/DataGenerator/Data/AIInfo.cs:21-89` e `AIInfo.cs:430-436` definem as seis táticas atribuiveis; os rotulos pt-BR estao em `Data/AI/*.json` e `strings.pt.resx` (`MENU_TACTICS_TITLE = Táticas`).
+- `src/ui/menuPausa.js`: nova opcao TATICAS entre MOVES e OPCOES. A subtela mostra o nome do lider em azul na primeira linha, os aliados vivos abaixo com a tatica atual e a linha VOLTAR. ENTER (igual ao submenu OPCOES) e as setas A/D alternam a tatica do aliado destacado, usando `AITactic.ciclarTaticaEquipe` e `definirTaticaAliado` — a mesma ordem e efeito das teclas T/Y. O cursor tambem sincroniza `indiceAliadoTaticaSelecionado` com o atalho de teclado.
+- `tools/test_menu_pausa_headless.cjs`: novos testes da opcao TATICAS, da linha do lider e da troca por ENTER e por seta horizontal; indices das opcoes seguintes ajustados para a lista de sete itens.
+- `jogo.html`: cache-bust do menu atualizado para `20261125_taticas_menu`.
+- Validacao: `node --check`, `node tools/test_menu_pausa_headless.cjs` e instrumentacao do desenho confirmaram lider em `#5aa9ff` e aliados como `BULBASAUR : FIQUEM JUNTOS` e `CHARMANDER : ESPEREM AI`.
+
 ### Ajustado (2026-11-25) - Opacidade e posicoes dos baloes do menu ESC
 - `src/ui/menuPausa.js`: fundo dos baloes agora usa `globalAlpha = 0.78`, o mesmo valor da bolsa, e o veu escuro global foi removido. A moldura `MenuBorder.png` continua opaca e desenhada por cima de tudo.
 - Balao de equipe removido; apenas o balao `INFO` permanece na parte inferior direita. O balao de opcoes foi movido para o topo a esquerda e o nome da dungeon, andar e dinheiro para o topo a direita.

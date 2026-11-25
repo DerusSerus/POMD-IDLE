@@ -1,7 +1,7 @@
 // --- MENU DE PAUSA — Esc sem nada na tela (canônico RogueEssence/Menu/MainMenu.cs) ---
 // No PMDO, EngineServiceEvents.MenuButtonPressed só abre MainMenu quando nenhum menu
 // está na pilha; MainMenu.SetupChoices monta Skills/Inventory/Tactics/Team/Ground/Others.
-// Aqui a pilha é reduzida a BOLSA, TIME, MOVES, OPCOES, FUGIR e SAIR.
+// Aqui a pilha é reduzida a BOLSA, TIME, MOVES, TATICAS, OPCOES, FUGIR e SAIR.
 //
 // FUGIR = saida da dungeon sem exigir item. Aplica a penalidade canonica de abandono
 // (metade dos itens e do ouro) e preserva o checkpoint do andar ja com a perda registrada.
@@ -16,7 +16,7 @@ class MenuPausa extends window.MenuBolsa {
         super();
         this.aberto = false;
         this.cursor = 0;
-        this.subtela = null;       // null | 'time' | 'opcoes'
+        this.subtela = null;       // null | 'time' | 'taticas' | 'opcoes'
         this.cursorSub = 0;
         this.aviso = '';
         this.avisoAte = 0;
@@ -29,6 +29,7 @@ class MenuPausa extends window.MenuBolsa {
             { rotulo: 'BOLSA', acao: 'bolsa', desc: 'Abre a bolsa da equipe.' },
             { rotulo: 'TIME', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
             { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
+            { rotulo: 'TATICAS', acao: 'taticas', desc: 'Altera a tatica de cada aliado da equipe.' },
             { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico, idioma dos itens e borda do menu.' },
             { rotulo: 'FUGIR', acao: 'fugir', desc: 'Sai da dungeon e perde metade dos itens e do ouro.' },
             { rotulo: 'SAIR', acao: 'sair', desc: 'Fecha este menu e continua no andar atual.' }
@@ -36,6 +37,26 @@ class MenuPausa extends window.MenuBolsa {
     }
 
     get opcoesSub() {
+        // TacticsMenu.cs: uma linha por membro, lider primeiro, com a tatica atual
+        // como valor da linha. Aqui o nome do lider e azul e os aliados vem abaixo.
+        if (this.subtela === 'taticas') {
+            const itens = this.obterMembrosEquipe().map(m => {
+                const tatica = this._nomeTatica(m.ator);
+                return {
+                    rotulo: m.lider
+                        ? String(m.nome || 'LIDER').toUpperCase()
+                        : `${String(m.nome || 'ALIADO').toUpperCase()} : ${tatica.toUpperCase()}`,
+                    desc: m.lider
+                        ? 'O lider comanda a equipe. Escolha um aliado abaixo para trocar a tatica.'
+                        : `Tatica atual: ${tatica}. ENTER ou A/D alterna para a proxima.`,
+                    lider: m.lider,
+                    ator: m.ator,
+                    acao: 'tatica'
+                };
+            });
+            itens.push({ rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' });
+            return itens;
+        }
         if (this.subtela === 'opcoes') {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
@@ -55,6 +76,49 @@ class MenuPausa extends window.MenuBolsa {
         const nomes = Array.isArray(bolsa.nomesBorda) ? bolsa.nomesBorda : [];
         const indice = (Number(bolsa.bordaFlash) || 0) * 5 + (Number(bolsa.bordaEstilo) || 0);
         return nomes[indice] ? String(nomes[indice]).toUpperCase() : `VARIANTE ${indice + 1}`;
+    }
+
+    // Nome da tatica atual do aliado, reaproveitando AITactic (mesma fonte dos logs T/Y).
+    _nomeTatica(ator) {
+        const id = ator && (ator.taticaId || (ator.tatica && ator.tatica.id)) || 'stick_together';
+        const info = (window.AITactic && typeof window.AITactic.obterTaticaEquipe === 'function')
+            ? window.AITactic.obterTaticaEquipe(id) : null;
+        return info && info.nome ? info.nome : String(id);
+    }
+
+    // Alterna a tatica do aliado usando a ordem estavel de AITactic.ciclarTaticaEquipe.
+    _alternarTaticaDe(ator, delta) {
+        if (!ator) return false;
+        const idAtual = ator.taticaId || (ator.tatica && ator.tatica.id) || 'stick_together';
+        const prox = (window.AITactic && typeof window.AITactic.ciclarTaticaEquipe === 'function')
+            ? window.AITactic.ciclarTaticaEquipe(idAtual, delta) : null;
+        if (!prox) return false;
+        if (typeof window.definirTaticaAliado === 'function') {
+            return window.definirTaticaAliado(ator, prox.id) !== false;
+        }
+        ator.taticaId = prox.id;
+        ator.tatica = prox.tatica || ator.tatica;
+        ator.ultimaAcaoIA = null;
+        window.hud?.enviarMensagemLog?.(` Tatica de <b>${ator.nome}</b>: <b>${prox.nome}</b>`);
+        return true;
+    }
+
+    _alternarTaticaSelecionada(delta) {
+        const opt = this.opcoesSub[this.cursorSub];
+        if (!opt || !opt.ator || opt.lider) {
+            this.mostrarAviso('Escolha um aliado para alternar a tatica.');
+            return false;
+        }
+        return this._alternarTaticaDe(opt.ator, delta);
+    }
+
+    // Mantem o atalho T/Y em sincronia com o aliado destacado no menu.
+    _sincronizarAliadoTatica() {
+        const opt = this.opcoesSub[this.cursorSub];
+        if (!opt || !opt.ator || opt.lider) return;
+        if (typeof window._aliadosVivosTatica !== 'function') return;
+        const idx = window._aliadosVivosTatica().indexOf(opt.ator);
+        if (idx >= 0) window.indiceAliadoTaticaSelecionado = idx;
     }
 
     // Nenhum overlord: o Menu so abre quando nenhum outro menu/prompt esta na tela.
@@ -119,7 +183,12 @@ class MenuPausa extends window.MenuBolsa {
     }
 
     moverCursor(dx, dy) {
-        if (!this.aberto || dy === 0) return;
+        if (!this.aberto) return;
+        if (this.subtela === 'taticas' && dx !== 0 && dy === 0) {
+            this._alternarTaticaSelecionada(dx > 0 ? 1 : -1);
+            return;
+        }
+        if (dy === 0) return;
         if (this.subtela === 'time') {
             const total = this.obterMembrosEquipe().length;
             if (total > 0) this.cursorSub = (this.cursorSub + (dy > 0 ? 1 : -1) + total) % total;
@@ -130,6 +199,7 @@ class MenuPausa extends window.MenuBolsa {
             const total = this.opcoes.length;
             this.cursor = (this.cursor + (dy > 0 ? 1 : -1) + total) % total;
         }
+        if (this.subtela === 'taticas') this._sincronizarAliadoTatica();
         this.cursorTick = 0;
     }
 
@@ -155,6 +225,22 @@ class MenuPausa extends window.MenuBolsa {
             this.subtela = null;
             this.cursorSub = 0;
             return true;
+        }
+
+        if (this.subtela === 'taticas') {
+            const opt = this.opcoesSub[this.cursorSub];
+            if (!opt) return false;
+            if (opt.acao === 'voltar' || !opt.ator) {
+                this.subtela = null;
+                this.cursorSub = 0;
+                return true;
+            }
+            if (opt.lider) {
+                this.mostrarAviso('A tatica do lider e fixa; escolha um aliado abaixo.');
+                return true;
+            }
+            this._sincronizarAliadoTatica();
+            return this._alternarTaticaDe(opt.ator, 1);
         }
 
         if (this.subtela === 'opcoes') {
@@ -209,6 +295,12 @@ class MenuPausa extends window.MenuBolsa {
         if (opt.acao === 'time') {
             this.subtela = 'time';
             this.cursorSub = 0;
+            return true;
+        }
+        if (opt.acao === 'taticas') {
+            this.subtela = 'taticas';
+            this.cursorSub = 0;
+            this._sincronizarAliadoTatica();
             return true;
         }
         if (opt.acao === 'opcoes') {
@@ -295,7 +387,9 @@ class MenuPausa extends window.MenuBolsa {
         ctx.fillText(`DINHEIRO: ${dinheiro}`, infoX + 12, infoY + 82);
 
         // Menu
-        const tituloLista = this.subtela === 'time' ? 'TIME' : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
+        const tituloLista = this.subtela === 'time' ? 'TIME'
+            : this.subtela === 'taticas' ? 'TATICAS'
+            : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = '#8fd3ff';
         ctx.fillText(tituloLista, menuX + 14, menuY + 16);
@@ -313,7 +407,8 @@ class MenuPausa extends window.MenuBolsa {
                 ctx.fillRect(menuX + 8, ry, menuW - 16, rowH - 2);
             }
             ctx.font = "10px 'Press Start 2P', monospace";
-            ctx.fillStyle = selecionado ? '#ffe67a' : '#ffffff';
+            ctx.fillStyle = (this.subtela === 'taticas' && item.lider)
+                ? '#5aa9ff' : (selecionado ? '#ffe67a' : '#ffffff');
             ctx.fillText(`${selecionado ? '>' : ' '} ${item.rotulo}`, menuX + 18, ry + rowH / 2);
             if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
                 if (pronto && this.img.cursor) {

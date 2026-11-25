@@ -68,7 +68,36 @@ window.menuBolsa = {
     fechar() {}
 };
 window.player = { nome: 'Pikachu' };
-window.listaAliados = [{ nome: 'Bulbasaur', hpAtual: 30, estaMorrendo: false }];
+window.listaAliados = [{ nome: 'Bulbasaur', hpAtual: 30, estaMorrendo: false, taticaId: 'stick_together' }];
+window.AITactic = {
+    TATICAS_EQUIPE: [
+        { id: 'stick_together', nome: 'Fiquem juntos' },
+        { id: 'go_after_foes', nome: 'Vao atras dos inimigos' },
+        { id: 'avoid_trouble', nome: 'Evitem problemas' },
+        { id: 'get_away', nome: 'Fujam' },
+        { id: 'split_up', nome: 'Separar' },
+        { id: 'wait_there', nome: 'Esperem ai' }
+    ],
+    obterTaticaEquipe(id) {
+        const chave = String(id || '').toLowerCase();
+        return this.TATICAS_EQUIPE.find(t => t.id === chave) || this.TATICAS_EQUIPE[0];
+    },
+    ciclarTaticaEquipe(id, delta) {
+        const lista = this.TATICAS_EQUIPE;
+        let indice = lista.findIndex(t => t.id === String(id || '').toLowerCase());
+        if (indice < 0) indice = 0;
+        indice = (indice + (Number(delta) >= 0 ? 1 : -1) + lista.length) % lista.length;
+        return lista[indice];
+    }
+};
+window._aliadosVivosTatica = () => (Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : []);
+window.definirTaticaAliado = (ator, id) => {
+    if (!ator) return false;
+    const info = window.AITactic.obterTaticaEquipe(id);
+    ator.taticaId = info.id;
+    ator.tatica = info;
+    return true;
+};
 window.zoneLoader = {
     obterDungeonSelecionada: () => null,
     zonaDoAndar: andar => ({ nome: 'Ambush Forest', id: 'ambush_forest', andar })
@@ -125,7 +154,7 @@ assert(info.nome === 'Crag of Time' && info.tipo === 'DUNGEON', 'cabecalho prior
 window.zoneLoader.obterDungeonSelecionada = () => null;
 
 // 3. Navegacao, submenu TIME e prioridade do ESC.
-assert(menu.opcoes.map(o => o.rotulo).join(',') === 'BOLSA,TIME,MOVES,OPCOES,FUGIR,SAIR', 'seis opcoes do menu na ordem pedida');
+assert(menu.opcoes.map(o => o.rotulo).join(',') === 'BOLSA,TIME,MOVES,TATICAS,OPCOES,FUGIR,SAIR', 'sete opcoes do menu na ordem pedida');
 menu.moverCursor(0, 1);
 assert(menu.cursor === 1, 'seta para baixo move o cursor');
 menu.confirmar();
@@ -136,9 +165,31 @@ assert(menu.subtela === null && menu.aberto === true, 'ESC no submenu volta ao m
 menu.voltar();
 assert(menu.aberto === false && window.menuPausaAberto === false, 'ESC no menu principal fecha');
 
-// 4. Opcoes: modo automatico, idioma e borda do menu, sem gravar/apagar checkpoint.
+// 3b. Taticas: lider em azul na primeira linha, aliados abaixo e troca igual as opcoes.
 menu.abrir();
 mover(3);
+assert(menu.opcoes[menu.cursor].acao === 'taticas', 'cursor posicionado em TATICAS');
+menu.confirmar();
+assert(menu.subtela === 'taticas', 'TATICAS abre a lista da equipe');
+assert(menu.opcoesSub[0].lider === true && menu.opcoesSub[0].acao === 'tatica', 'lider ocupa a primeira linha de taticas');
+assert(menu.opcoesSub[1].ator === window.listaAliados[0], 'aliado aparece abaixo do lider');
+assert(menu.opcoesSub[1].rotulo.indexOf('FIQUEM JUNTOS') >= 0, 'rotulo do aliado mostra a tatica atual');
+menu.confirmar();
+assert(window.listaAliados[0].taticaId === 'stick_together', 'ENTER no lider nao altera tatica');
+menu.moverCursor(0, 1);
+menu.confirmar();
+assert(window.listaAliados[0].taticaId === 'go_after_foes', 'ENTER no aliado alterna a tatica');
+menu.moverCursor(1, 0);
+assert(window.listaAliados[0].taticaId === 'avoid_trouble', 'seta direita alterna a tatica do aliado');
+menu.moverCursor(-1, 0);
+assert(window.listaAliados[0].taticaId === 'go_after_foes', 'seta esquerda volta uma tatica');
+menu.voltar();
+assert(menu.subtela === null, 'ESC no submenu de taticas volta ao menu');
+menu.voltar();
+
+// 4. Opcoes: modo automatico, idioma e borda do menu, sem gravar/apagar checkpoint.
+menu.abrir();
+mover(4);
 assert(menu.opcoes[menu.cursor].acao === 'opcoes', 'cursor posicionado em OPCOES');
 menu.confirmar();
 assert(menu.subtela === 'opcoes', 'OPCOES abre o submenu');
@@ -172,7 +223,7 @@ assert(window.inventarioJogador.length === 0 && window.ouro === 50, 'FUGIR sem i
 window.inventarioJogador = [{ id: 'orb_escape', sprite: 'Orb_Blue', qtd: 2 }];
 window.ouro = 100;
 menu.abrir();
-mover(4);
+mover(5);
 menu.confirmar();
 assert(window.inventarioJogador.length === 1 && window.inventarioJogador[0].qtd === 1,
     'FUGIR nao consome Orbe alem da penalidade de metade da pilha');
@@ -187,7 +238,7 @@ window.inventarioJogador = [
 window.ouro = 101;
 const saidasAntesSair = saidas.length;
 menu.abrir();
-mover(5);
+mover(6);
 assert(menu.opcoes[menu.cursor].acao === 'sair', 'cursor posicionado em SAIR');
 menu.confirmar();
 assert(menu.subtela === null, 'SAIR nao abre mais tela de confirmacao');
