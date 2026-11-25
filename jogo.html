@@ -414,7 +414,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.carregandoLider = false;
  const tl = document.getElementById('tela-lider'); if (tl) tl.style.display = 'none';
  if (typeof window.mostrarLobby === 'function') await window.mostrarLobby();
- else if (typeof window.mostrarSelecaoDungeon === 'function') await window.mostrarSelecaoDungeon();
+ else if (typeof window.mostrarSelecaoDungeon === 'function') await window.mostrarSelecaoDungeon('lider');
  else { const ts = document.getElementById('tela-selecao'); if (ts) ts.style.display = 'flex'; }
  }
 
@@ -474,7 +474,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  if (window.lobbyCena) window.lobbyCena.parar();
  const telaLobby = document.getElementById('tela-lobby');
  if (telaLobby) telaLobby.style.display = 'none';
- if (typeof window.mostrarSelecaoDungeon === 'function') window.mostrarSelecaoDungeon();
+ if (typeof window.mostrarSelecaoDungeon === 'function') window.mostrarSelecaoDungeon('lobby');
  };
 
  window.voltarLiderDesdeLobby = function() {
@@ -1144,7 +1144,9 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
   var telaLider=document.getElementById('tela-lider');
   var telaLobby=document.getElementById('tela-lobby');
   window._dungeonSelecionadaId = null;
-  async function mostrarSelecaoDungeon() {
+  window._selecaoDungeonOrigem = 'lider';
+  async function mostrarSelecaoDungeon(origem) {
+   window._selecaoDungeonOrigem = origem === 'lobby' ? 'lobby' : 'lider';
    try {
     if (window.zoneLoader?.carregar) await window.zoneLoader.carregar();
     const lista = window.zoneLoader?.listarDungeonsSelecionaveis?.() || [];
@@ -1188,9 +1190,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
    await iniciarPartidaComDungeon(null, checkpointParaNovoMapa(null));
   };
   window.voltarSelecaoLider = function() {
+   if (sel) sel.style.display = 'none';
+   if (window._selecaoDungeonOrigem === 'lobby' && typeof window.mostrarLobby === 'function') {
+    window.mostrarLobby();
+    return;
+   }
    if (window.lobbyCena) window.lobbyCena.parar();
    if (telaLobby) telaLobby.style.display = 'none';
-   if (sel) sel.style.display = 'none';
    if (telaLider) telaLider.style.display = 'flex';
   };
   window.mostrarSelecaoDungeon = mostrarSelecaoDungeon;

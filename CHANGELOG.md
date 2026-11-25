@@ -18,6 +18,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-25) - Voltar dos mapas retorna ao lobby
+- `jogo.html`: a tela de selecao de dungeons agora registra a origem da abertura. Quando aberta por `ABRIR MAPAS` no lobby, o botao `VOLTAR` chama `mostrarLobby()` e reativa a cena da casa. Quando aberta no fluxo inicial de escolha do lider, o botao continua voltando para a selecao do lider.
+- `jogo.html`: `mostrarSelecaoDungeon(origem)` recebe explicitamente `lider` no fallback inicial e `lobby` no botao do lobby; `voltarSelecaoLider` mantem compatibilidade com o nome antigo e apenas decide o destino pela origem registrada.
+
 ### Corrigido (2026-11-25) - Captura com Purple Apricorn
 - Consulta canonica: `third_party/PMDC/PMDC/Dungeon/GameEffects/BattleEvent/RecruitmentBattleEvent.cs:194-218` calcula `(JoinRate + RecruitBoost) * (2*HPmax - HP) / HPmax` e usa `Rand.Next(100) < totalRate`; `RecruitmentBattleEvent.cs:83-91` da `+40` quando o tipo bate; `third_party/PMDOSetup/PMDO/Data/Item/apricorn_purple.json:120-149` mira Poison/Psychic; `third_party/PMDOSetup/PMDO/Data/Monster/nidoran_m.json:39,321` tem `JoinRate 70` e tipo Poison. Assim, Nidoran macho com HP cheio tem taxa 110 e captura garantida.
 - `jogo.html` e `src/world/respawn.js`: spawn e reposicao passam a usar o campo logico `especie` de `zone_spawns.json` (`nidoran_m`/`nidoran_f`) em vez do alias de sprite (`nidoran_halo`/`nidoran`). Isso tambem corrige `polywag`, `dudodo`, `magnetron` e `mrmime`.
