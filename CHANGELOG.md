@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Ajustado (2026-11-25) - Opacidade e posicoes dos baloes do menu ESC
+- `src/ui/menuPausa.js`: fundo dos baloes agora usa `globalAlpha = 0.78`, o mesmo valor da bolsa, e o veu escuro global foi removido. A moldura `MenuBorder.png` continua opaca e desenhada por cima de tudo.
+- Balao de equipe removido; apenas o balao `INFO` permanece na parte inferior direita. O balao de opcoes foi movido para o topo a esquerda e o nome da dungeon, andar e dinheiro para o topo a direita.
+- `jogo.html`: cache-bust do menu atualizado para `20261125_layout_opcoes_esq`.
+- Validacao: `node --check src/ui/menuPausa.js` e `node tools/test_menu_pausa_headless.cjs` passaram.
+
 ### Corrigido (2026-11-25) - Borda do menu ESC restaurada no layout atual
 - `src/ui/menuPausa.js`: mantido o layout de quatro caixas (info, menu, equipe e descricao) e restaurada a moldura `MenuBorder.png` 9-patch por cima de todos os elementos, com `globalAlpha = 1` para nao herdar a transparencia do fundo. O caminho sem sprite carregada tambem desenha a moldura, agora com `fillRect` para funcionar no canvas headless. Corrigida tambem a variavel `descY` ausente, que impedia o desenho da secao de descricao.
 - `jogo.html`: cache-bust do menu atualizado para `20261125_borda_restaurada`, garantindo a recarga da versao corrigida.

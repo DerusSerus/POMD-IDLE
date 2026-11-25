@@ -233,7 +233,7 @@ class MenuPausa extends window.MenuBolsa {
         return window.sairDaDungeon ? window.sairDaDungeon('fugir', { penalidade: true }) !== false : false;
     }
 
-    // === Desenho: cabeçalho da dungeon + lista + rodapé (moldura canônica 9-patch) ===
+    // === Desenho: opcoes a esquerda, dungeon/andar a direita e INFO abaixo (moldura 9-patch) ===
     desenhar(ctx) {
         if (!this.aberto) return;
         this.cursorTick++;
@@ -241,8 +241,6 @@ class MenuPausa extends window.MenuBolsa {
         const larguraCanvas = ctx.canvas.width;
         const alturaCanvas = ctx.canvas.height;
         ctx.save();
-        ctx.fillStyle = 'rgba(3, 6, 16, 0.45)';
-        ctx.fillRect(0, 0, larguraCanvas, alturaCanvas);
 
         const pronto = this.imagensProntas();
         const info = this.obterInfoDungeon();
@@ -254,24 +252,24 @@ class MenuPausa extends window.MenuBolsa {
             : (this.subtela ? this.opcoesSub : this.opcoes);
         const cursorAtivo = this.subtela ? this.cursorSub : this.cursor;
 
-        // Layout PMDO-like: info top-left, menu top-right, party bottom-left, desc bottom-right
-        const infoX = 12, infoY = 12, infoW = 300, infoH = 96;
-        const menuW = 230, menuX = larguraCanvas - menuW - 12, menuY = 12;
+        // Layout pedido: opcoes no topo a esquerda, nome da dungeon e andar no topo a direita
+        // e apenas o balao INFO na parte de baixo (o balao de equipe foi removido).
+        const menuX = 12, menuY = 12, menuW = 230;
         const menuH = 34 + itensDesenho.length * 28 + 10;
+        const infoW = 300, infoH = 96;
+        const infoX = larguraCanvas - infoW - 12, infoY = 12;
         const bottomH = 132;
         const bottomY = alturaCanvas - bottomH - 12;
-        const partyX = 12, partyW = Math.floor((larguraCanvas - 36) * 0.58), partyH = bottomH;
-        const descY = bottomY;
-        const descX = partyX + partyW + 12, descW = larguraCanvas - descX - 12, descH = bottomH;
+        const descW = Math.min(280, larguraCanvas - 24), descH = bottomH;
+        const descX = larguraCanvas - descW - 12, descY = bottomY;
 
         const caixas = [
-            [infoX, infoY, infoW, infoH],
             [menuX, menuY, menuW, Math.min(menuH, bottomY - 24)],
-            [partyX, bottomY, partyW, partyH],
-            [descX, bottomY, descW, descH]
+            [infoX, infoY, infoW, infoH],
+            [descX, descY, descW, descH]
         ];
         if (pronto) {
-            ctx.globalAlpha = 0.92;
+            ctx.globalAlpha = 0.78; // igual a bolsa: fundo translucido, mundo aparece por tras
             for (const [x,y,w,h] of caixas) this.desenhar9Patch(ctx, this.img.bg, x, y, w, h, 0, 0);
             ctx.globalAlpha = 1;
         } else {
@@ -322,30 +320,6 @@ class MenuPausa extends window.MenuBolsa {
                     ctx.drawImage(this.img.cursor, 0, 0, 11, 11, menuX + 2, ry + (rowH - 16) / 2, 16, 16);
                 }
             }
-        }
-
-        // Party (bottom-left)
-        ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
-        ctx.fillText('EQUIPE', partyX + 12, bottomY + 16);
-        const membros = this.obterMembrosEquipe().slice(0, 4);
-        for (let i = 0; i < membros.length; i++) {
-            const m = membros[i];
-            const my = bottomY + 34 + i * 24;
-            const nome = this.truncarTexto(ctx, String(m.nome || '?').toUpperCase(), 12);
-            ctx.font = "8px 'Press Start 2P', monospace";
-            ctx.fillStyle = m.lider ? '#ffe67a' : '#ffffff';
-            ctx.fillText(nome, partyX + 12, my);
-            const hp = Math.max(0, Number(m.vida ?? m.hp ?? 0));
-            const hpMax = Math.max(1, Number(m.vidaMaxima ?? m.hpMax ?? m.maxHp ?? 1));
-            const pct = Math.max(0, Math.min(1, hp / hpMax));
-            const barX = partyX + 150, barW = partyW - 170, barH = 8;
-            ctx.fillStyle = '#333';
-            ctx.fillRect(barX, my - 4, barW, barH);
-            ctx.fillStyle = pct > 0.5 ? '#4cd964' : pct > 0.25 ? '#ffd76a' : '#ff5a5a';
-            ctx.fillRect(barX, my - 4, Math.floor(barW * pct), barH);
-            ctx.fillStyle = '#d7d7d7';
-            ctx.fillText(`${hp}/${hpMax}`, barX + barW + 6, my);
         }
 
         // Description (bottom-right)
