@@ -1767,8 +1767,17 @@ class InimigoSelvagem extends Personagem {
         // Tipos elementais da especie (MONSTER_STATS: element1/element2 do dump)
         // - Ex.: Gyarados = water/flying; Venonat = bug/poison
         try {
-            const chave = String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-            const stats = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS[chave] : null;
+            // Chaves canonicas (nidoran_m, mr_mime) usam underscore; aliases de sprite nao.
+            const bruta = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '').replace(/[^a-z0-9_]/g, '');
+            const semUnderscore = bruta.replace(/_/g, '');
+            const aliases = {
+                nidoranhalo: 'nidoran_m', nidoran: 'nidoran_f',
+                polywag: 'poliwag', dudodo: 'doduo',
+                magnetron: 'magneton', mrmime: 'mr_mime'
+            };
+            const statsDb = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS : null;
+            const chave = (statsDb && statsDb[bruta]) ? bruta : (aliases[semUnderscore] || aliases[bruta] || semUnderscore);
+            const stats = statsDb ? statsDb[chave] : null;
             if (stats) {
                 const elems = [stats.element1, stats.element2]
                     .map(e => String(e || '').trim().toLowerCase())

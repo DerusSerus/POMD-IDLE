@@ -14,6 +14,26 @@ class GerenciadorItensChao {
  berry_leppa: { tipo: "pp", valor: 10 }
  };
 
+  // Aliases de sprite usados em zone_spawns.json que nao sao chaves de dados.
+  // O cânone usa nidoran_m/nidoran_f; os demais sao grafias antigas da especie.
+  static ALIASES_ESPECIE = {
+    nidoranhalo: 'nidoran_m',
+    nidoran: 'nidoran_f',
+    polywag: 'poliwag',
+    dudodo: 'doduo',
+    magnetron: 'magneton',
+    mrmime: 'mr_mime'
+  };
+
+  // tiposElementais usa rotulos PT (SkillData.js); os Apricorns comparam IDs EN.
+  static ELEMENTO_PT_PARA_EN = {
+    NORMAL: 'normal', LUTADOR: 'fighting', FOGO: 'fire', GELO: 'ice',
+    ELETRICO: 'electric', VOADOR: 'flying', PLANTA: 'grass', TERRA: 'ground',
+    VENENOSO: 'poison', INSETO: 'bug', SOMBRIO: 'dark', AGUA: 'water',
+    PSIQUICO: 'psychic', DRAGAO: 'dragon', PEDRA: 'rock', FANTASMA: 'ghost',
+    FADA: 'fairy', METAL: 'steel'
+  };
+
   // Sementes (PMDO: EdibleState/SeedState, UsageType 4 - comer ou lançar).
   // Efeitos implementados de forma pragmática; casos complexos usam fallback seguro.
   static EFEITOS_SEMENTES = {
@@ -2047,8 +2067,30 @@ constructor() {
     return { esperaMs, drop: false };
   }
 
+  _chaveEspecieCaptura(alvo) {
+    const bruta = String(alvo?.especie || alvo?.speciesName || alvo?.nome || '');
+    const base = bruta.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,'').replace(/[^a-z0-9_]/g,'');
+    const rates = window.MONSTER_JOIN_RATES || null;
+    if (rates && Object.prototype.hasOwnProperty.call(rates, base)) return base;
+    const semUnderscore = base.replace(/_/g, '');
+    return GerenciadorItensChao.ALIASES_ESPECIE[semUnderscore] || GerenciadorItensChao.ALIASES_ESPECIE[base] || semUnderscore;
+  }
+
+  _tiposParaApricorn(alvo, chaveEspecie) {
+    let tipos = Array.isArray(alvo?.tiposElementais) ? alvo.tiposElementais.slice() : [];
+    if (!tipos.length) {
+      const stats = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS[chaveEspecie] : null;
+      if (stats) tipos = [stats.element1, stats.element2].filter(e => e && String(e).toLowerCase() !== 'none');
+    }
+    return tipos.map(t => {
+      const raw = String(t || '').trim();
+      const upper = raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+      return GerenciadorItensChao.ELEMENTO_PT_PARA_EN[upper] || raw.toLowerCase();
+    }).filter(Boolean);
+  }
+
   _obterJoinRateAlvo(alvo) {
-    const key = String(alvo?.nome || alvo?.speciesName || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const key = this._chaveEspecieCaptura(alvo);
     const rates = window.MONSTER_JOIN_RATES || null;
     if (rates && Object.prototype.hasOwnProperty.call(rates, key)) return Number(rates[key]);
     return 10;
@@ -2056,7 +2098,7 @@ constructor() {
 
   _obterBoostRecrutamentoApricorn(id, alvo) {
     const aid = String(id || '').toLowerCase();
-    const tipos = Array.isArray(alvo?.tiposElementais) ? alvo.tiposElementais.map(t => String(t||'').toLowerCase()) : [];
+    const tipos = this._tiposParaApricorn(alvo, this._chaveEspecieCaptura(alvo));
     const skin = String(alvo?.skin || alvo?.visualSkin || 'normal').toLowerCase();
     const isShiny = skin && skin !== 'normal';
     const byType = (els, boost=40, fail=-50) => els.some(e => tipos.includes(e)) ? boost : fail;

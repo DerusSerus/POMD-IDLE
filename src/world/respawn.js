@@ -124,8 +124,9 @@ class RespawnInimigos {
  }
  const ancora = livres[Math.floor(Math.random() * livres.length)];
  const escolha = window.zoneLoader.sortearEspecieDoAndar(zona, window.andarAtual);
- const especie = escolha
- ? escolha.chave.charAt(0).toUpperCase() + escolha.chave.slice(1)
+ const chaveEspecie = escolha ? String(escolha.especie || escolha.chave || '') : '';
+ const especie = chaveEspecie
+ ? chaveEspecie.charAt(0).toUpperCase() + chaveEspecie.slice(1)
  : (Math.random() < 0.5 ? "Bulbasaur" : "Squirtle");
  const taticaReposicao = (escolha && escolha.tatica) ? escolha.tatica : null;
  const nivelEscolha = (escolha && escolha.nivelMin) ? Math.max(1, Number(escolha.nivelMin) || 1) : null;

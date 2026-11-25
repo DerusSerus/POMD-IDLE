@@ -34,6 +34,7 @@ load('data/skill_stats_auto_data.js');
 load('data/skill_learnsets_data.js');
 load('data/monsters_gen1_data.js');
 load('data/monster_stats_data.js');
+load('data/monster_join_rates.js');
 load('data/growth_tables_data.js');
 load('src/data/speciesData.js');
 load('src/combat/SkillData.js');
@@ -180,6 +181,40 @@ window.inventarioJogador = [{ id: 'berry_pecha', sprite: 'Pecha_Berry', qtd: 1 }
 assert(window.itensChaoManager.usarItemDoInventario('berry_pecha') === true, 'Pecha consumida com veneno');
 assert(window.player.statusAtual === null, 'Pecha limpou o veneno');
 assert(window.inventarioJogador.length === 0, 'Pecha saiu da bolsa');
+
+// ---------- 6. Captura com Purple Apricorn ----------
+const nidoranMachoAlias = {
+    nome: 'Nidoran_halo',
+    ehInimigo: true,
+    ehAliado: false,
+    unrecruitable: false,
+    hpAtual: 20,
+    vidaMaxima: 20,
+    nivel: 6,
+    tiposElementais: []
+};
+assert(window.itensChaoManager._obterJoinRateAlvo(nidoranMachoAlias) === 70, 'Nidoran_halo usa joinRate de nidoran_m (70)');
+assert(window.itensChaoManager._obterBoostRecrutamentoApricorn('apricorn_purple', nidoranMachoAlias) === 40, 'Purple Apricorn da +40 em Nidoran macho (Poison)');
+assert(window.itensChaoManager._obterJoinRateAlvo({ nome: 'Nidoran_m' }) === 70, 'Nidoran_m canonico usa joinRate 70');
+
+const nidoranComTipoPt = { nome: 'nidoran_m', tiposElementais: ['VENENOSO'] };
+assert(window.itensChaoManager._obterBoostRecrutamentoApricorn('apricorn_purple', nidoranComTipoPt) === 40, 'Tipo PT VENENOSO e reconhecido como Poison');
+
+const nidoranSpawn = new window.InimigoSelvagem(0, 0, 'Nidoran_m', () => xmlConfig);
+assert(nidoranSpawn.tiposElementais.includes('VENENOSO'), 'Spawn Nidoran_m recebe tipo VENENOSO');
+const nidoranAliasSpawn = new window.InimigoSelvagem(0, 0, 'Nidoran_halo', () => xmlConfig);
+assert(nidoranAliasSpawn.tiposElementais.includes('VENENOSO'), 'Alias Nidoran_halo recebe tipo VENENOSO');
+
+window.listaInimigos = [nidoranMachoAlias];
+window.listaAliados = [];
+window.player = p;
+const randomOriginal = Math.random;
+Math.random = () => 0;
+const capturou = window.itensChaoManager._tentarRecrutarComApricorn(p, nidoranMachoAlias, 'apricorn_purple', 'Apricorn Roxo');
+Math.random = randomOriginal;
+assert(capturou.drop === false, 'Captura bem-sucedida nao devolve o Apricorn');
+assert(window.listaAliados.includes(nidoranMachoAlias), 'Nidoran macho entrou na equipe');
+assert(!window.listaInimigos.includes(nidoranMachoAlias), 'Nidoran macho saiu da lista de inimigos');
 
 // ---------- Resumo ----------
 const idSet = new Set(dropTable.map(e => e.id));

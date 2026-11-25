@@ -18,6 +18,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado] - 2026-11-16
 
+### Corrigido (2026-11-25) - Captura com Purple Apricorn
+- Consulta canonica: `third_party/PMDC/PMDC/Dungeon/GameEffects/BattleEvent/RecruitmentBattleEvent.cs:194-218` calcula `(JoinRate + RecruitBoost) * (2*HPmax - HP) / HPmax` e usa `Rand.Next(100) < totalRate`; `RecruitmentBattleEvent.cs:83-91` da `+40` quando o tipo bate; `third_party/PMDOSetup/PMDO/Data/Item/apricorn_purple.json:120-149` mira Poison/Psychic; `third_party/PMDOSetup/PMDO/Data/Monster/nidoran_m.json:39,321` tem `JoinRate 70` e tipo Poison. Assim, Nidoran macho com HP cheio tem taxa 110 e captura garantida.
+- `jogo.html` e `src/world/respawn.js`: spawn e reposicao passam a usar o campo logico `especie` de `zone_spawns.json` (`nidoran_m`/`nidoran_f`) em vez do alias de sprite (`nidoran_halo`/`nidoran`). Isso tambem corrige `polywag`, `dudodo`, `magnetron` e `mrmime`.
+- `src/entities/entidades.js` e `src/world/itensChao.js`: normalizacao de nomes passa a preservar underscores das chaves canonicas (`nidoran_m`, `mr_mime`) e a resolver aliases antigos (`nidoran_halo`, `nidoran`, `polywag`, `dudodo`, `magnetron`, `mrmime`). Os rotulos PT de `tiposElementais` sao convertidos para os IDs EN canonicos antes de comparar com o Apricorn. Com isso, o bonus de Poison/Psychic e aplicado; sem a correcao, a taxa ficava `10 - 50 = -40` e a recusa era deterministica.
+- `tools/test_itens_headless.cjs`: novo teste cobre `Nidoran_m` e `Nidoran_halo` + `apricorn_purple`, verificando joinRate 70, bonus +40, tipo VENENOSO no spawn e transicao para `listaAliados`. Validacao: `node --check` e teste headless passaram. Cache-bust atualizado para `20261125_captura_apricorn`.
+
 ### Corrigido (2026-11-25) - Derrotar inimigo nao restaura PP
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneAction.cs:141-148` deduz 1 carga antes da execucao da skill; `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/Character.cs:890-922` e `Character.cs:710-731` preservam as cargas na morte (`RestoreForm(false)` com "old use count"); `third_party/PMDOSetup/PMDO/Data/Universal.json:725-773` nao inclui evento de PP. `RestorePPEvent` aparece apenas em itens como Leppa Berry, Elixir e Max Elixir, e `DeepBreathEvent` em itens exclusivos.
 - `src/entities/player.js` e `src/entities/entidades.js`: `ganharExp()` nao chama mais `restaurarCargas()`. O level up continua dando cargas cheias apenas as skills recem-aprendidas, como no canonico.
