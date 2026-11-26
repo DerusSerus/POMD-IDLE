@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-25
 
+### Corrigido (2026-11-25) -- Seguidores em fila como o PMDO
+
+- Consulta canonica: `third_party/PMDC/PMDC/Dungeon/AI/FollowLeaderPlan.cs:27-107` percorre `MemberTeam.IterateByRank()`, coleta companheiros visiveis e tenta o primeiro alvo alcancavel; `tryDir` (linhas 109-147) retorna `Wait` quando o destino e o tile do alvo escolhido e ignora pares no `preThink`. `AIPlan.cs:192-225` aplica `yieldToTeam` so na fase de acao.
+- `src/entities/pokemonai.js` -- `FollowLeaderPlan` reescrito: alvos por ordem de rank (lider, aliado 1, 2, 3), filtro da janela de 7x5 tiles do `GetGlobalSightDims`, A* com `freeGoal` e `respectPeers: false`, e desvios diagonais/de 45 graus antes de passar ao proximo companheiro. Removidos os atalhos `dist <= 1`, `distanciaIdeal` e o `WAIT` imediato do commit `348c88b1`, que parava a fila ao encontrar aliado no proximo passo.
+- `src/entities/pokemonai.js` -- `processarIAAliado` decide em duas fases: `preThink` (companheiros nao bloqueiam e somente ranks superiores entram na lista) e reavaliacao na fase de acao se o tile ainda estiver livre, reproduzindo o movimento simultaneo do RogueEssence.
+- `jogo.html` -- cache-bust do `pokemonai.js` atualizado para `20261125_follow_rank_prethink`.
+- Validacao: `node --check`, simulacao headless da fila (lider e tres aliados alinhados apos o avanco do lider) e as suites `test_organizacao_headless.cjs`, `test_itens_headless.cjs`, `test_skills_headless.cjs` e `test_status_headless.cjs` passaram. O teste `test_menu_pausa_headless.cjs` ja falhava no HEAD por stub de canvas sem `strokeRect` (pendencia preexistente, fora desta alteracao).
+
 ### Corrigido (2026-11-25) -- Janela de recrutamento com a equipe cheia
 
 - **`src/world/itensChao.js`** -- com a equipe cheia, a janela para trocar ou mandar o recruta para a base so aparece depois do brilho de sucesso (`Emote_Glowing` com 60 frames de delay). O callback fica registrado antes e a pendencia do turno termina 250 ms depois da abertura, para nenhum turno avancar durante a animacao.

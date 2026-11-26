@@ -281,259 +281,256 @@ class AttackFoesPlan {
 
 }
 class FollowLeaderPlan {
- constructor(config = {}) {
-  this.distanciaIdeal = config.distanciaIdeal;
-  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
-  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
- }
-
- executar(ator, alvo, ai, extra) {
-  const lider = (extra && extra.lider) || alvo || (typeof window !== 'undefined' ? window.player : null);
-  if (!ator || !lider || lider === ator || !window.dungeon) return null;
-  if (ator.estaAndando || ator.movendo) return null;
-
-  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, lider.gridX, lider.gridY);
-  if (dist <= 1) return { tipo: "WAIT" };
-  if (typeof this.distanciaIdeal === 'number' && dist <= this.distanciaIdeal) return null;
-
-  // PMDC FollowLeaderPlan: gravita para o líder por caminho; direção vem do avanço no caminho
-  // (ou direta se não houver caminho útil) e tenta direções alternativas ao bloquear.
-  const dirCaminho = this._obterDirecaoParaLider(ator, lider, ai);
-  if (!dirCaminho) return null;
-
-  const tentativa = this._tentarDir(ator, lider, dirCaminho, ai);
-  if (tentativa) return tentativa;
-
-  // Se o caminho A* existe mas o proximo passo esta bloqueado por aliado da mesma equipe,
-  // espera em vez de desviar para rota alternativa longa (evita vagar no corredor).
-  {
-   const bx = ator.gridX + Math.sign(dirCaminho.x || 0);
-   const by = ator.gridY + Math.sign(dirCaminho.y || 0);
-   const ocup = window.dungeon && window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(bx, by, ator) : null;
-   if (ocup && !ocup.estaMorrendo) {
-    const atorEhAliado = (ator === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
-    const ocupEhAliado = (ocup === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ocup));
-    if (atorEhAliado && ocupEhAliado) return { tipo: "WAIT" };
-   }
+  constructor(config = {}) {
+   this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+   this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
   }
 
-  if (dirCaminho.x !== 0 && dirCaminho.y !== 0) {
-   const diffX = lider.gridX - ator.gridX;
-   const diffY = lider.gridY - ator.gridY;
-   const horiz = { x: dirCaminho.x, y: 0 };
-   const vert = { x: 0, y: dirCaminho.y };
-   const primeiro = (Math.abs(diffX) < Math.abs(diffY)) ? vert : horiz;
-   const segundo = (primeiro === vert) ? horiz : vert;
-   const t1 = this._tentarDir(ator, lider, primeiro, ai);
-   if (t1) return t1;
-   const t2 = this._tentarDir(ator, lider, segundo, ai);
-   if (t2) return t2;
-  } else {
-   const d1 = this._girarDir8(dirCaminho, 1);
-   const d2 = this._girarDir8(dirCaminho, -1);
-   if (d1) {
-    const t1 = this._tentarDir(ator, lider, d1, ai);
-    if (t1) return t1;
-   }
-   if (d2) {
-    const t2 = this._tentarDir(ator, lider, d2, ai);
-    if (t2) return t2;
-   }
-  }
-  return null;
- }
+  // PMDC FollowLeaderPlan.Think (FollowLeaderPlan.cs 19-107): percorre a equipe
+  // em ordem de rank e gravitita para o primeiro companheiro visivel alcancavel.
+  // preThink e a decisao simultanea do RogueEssence: so ranks superiores entram
+  // na lista e os pares nao bloqueiam, para a fila andar junta. Na fase de acao
+  // os pares bloqueiam e companheiros de rank inferior tambem podem ser alvo.
+  executar(ator, alvo, ai, extra) {
+   const preThink = !!(extra && extra.preThink);
+   const lider = (extra && extra.lider) || alvo || (typeof window !== 'undefined' ? window.player : null);
+   if (!ator || !lider || !window.dungeon) return null;
+   if (ator.estaAndando || ator.movendo) return null;
+   if (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
+    && window.statusEngine.naoPodeAndar(ator)) return null;
 
+   for (const companheiro of this._companheirosPorRank(ator, lider, preThink)) {
+    const dirCaminho = this._obterDirecaoPara(ator, companheiro, ai);
+    if (!dirCaminho) continue;
 
- _obterDirecaoParaLider(ator, lider, ai) {
-  const caminho = this._buscarCaminhoParaLider(ator, lider, ai, this);
-  if (caminho && caminho.length > 0) {
-   const passo = caminho[0];
-   const dx = Math.sign((passo.x - ator.gridX) || passo.dx || 0);
-   const dy = Math.sign((passo.y - ator.gridY) || passo.dy || 0);
-   if (dx !== 0 || dy !== 0) return { x: dx, y: dy };
-  }
-  // Fallback: direção direta ao líder (GetClosestDir8 aproximada)
-  if (typeof _dir8Aproximada === 'function') {
-   const d = _dir8Aproximada(lider.gridX - ator.gridX, lider.gridY - ator.gridY);
-   if (d) return { x: d.x, y: d.y };
-  }
-  const dx = Math.sign(lider.gridX - ator.gridX);
-  const dy = Math.sign(lider.gridY - ator.gridY);
-  if (dx === 0 && dy === 0) return null;
-  return { x: dx, y: dy };
- }
+    const tentativa = this._tentarDir(ator, companheiro, dirCaminho, ai, !preThink);
+    if (tentativa) return tentativa;
 
- _tentarDir(ator, lider, dir, ai) {
-  if (!dir) return null;
-  const dx = Math.sign(dir.x || 0);
-  const dy = Math.sign(dir.y || 0);
-  if (dx === 0 && dy === 0) return null;
-  const endX = ator.gridX + dx;
-  const endY = ator.gridY + dy;
-
-  // Não pisa no tile do líder: se o destino é o líder, espera.
-  if (endX === lider.gridX && endY === lider.gridY) return { tipo: "WAIT" };
-
-  if (!this._podeMoverPara(ator, lider, endX, endY, dx, dy, ai)) return null;
-  return { tipo: "MOVE", x: endX, y: endY, dx, dy };
- }
-
- _podeMoverPara(ator, lider, nx, ny, dx, dy, ai = null) {
-  if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
-  if (!window.dungeon.isChao(nx, ny)) return false;
-  // Evita armadilhas ja reveladas (visiveis): nao pisa nelas ao seguir o lider.
-  const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
-  if (trap && trap.revelada) return false;
-  // Bloqueio por ator: ignora o próprio ator; o tile do líder é tratado como WAIT antes.
-  const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
-  if (ocupante && !ocupante.estaMorrendo) {
-   // Permite apenas se for o próprio líder no destino (já tratado como WAIT), senão bloqueia.
-   if (!(lider && ocupante === lider && nx === lider.gridX && ny === lider.gridY)) return false;
-  }
-  // Evita "cortar quina" em diagonal quando ambos os lados adjacentes são parede.
-  if (dx !== 0 && dy !== 0) {
-   const parede1 = !window.dungeon.isChao(ator.gridX + dx, ator.gridY);
-   const parede2 = !window.dungeon.isChao(ator.gridX, ator.gridY + dy);
-   if (parede1 && parede2) return false;
-  }
-  return true;
- }
-
- _girarDir8(dir, passos) {
-  const dirs = [
-   { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
-   { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
-  ];
-  const idx = dirs.findIndex(d => d.x === dir.x && d.y === dir.y);
-  if (idx < 0) return null;
-  const n = dirs.length;
-  const ni = ((idx + passos) % n + n) % n;
-  return dirs[ni];
- }
-
- _buscarCaminhoParaLider(ator, lider, ai, plan = null) {
-  // Caminho A* até o tile do líder; o tile do líder é aceito como objetivo (terminal),
-  // mas não como tile intermediário transitável (não pisamos nele).
-  if (!ator || !lider || !window.dungeon) return null;
-  const ox = ator.gridX, oy = ator.gridY;
-  const tx = lider.gridX, ty = lider.gridY;
-  if (ox === tx && oy === ty) return [];
-
-  const dirs = [
-   { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
-   { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
-  ];
-  const chave = (x, y) => `${x},${y}`;
-  const h = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty));
-  const he = (x, y) => { const dx = x - tx, dy = y - ty; return dx * dx + dy * dy; };
-
-  const heap = [];
-  const push = (no) => {
-   heap.push(no);
-   let i = heap.length - 1;
-   while (i > 0) {
-    const p = (i - 1) >> 1;
-    const a = heap[i], b = heap[p];
-    if (b.f < a.f || (b.f === a.f && (b.h < a.h || (b.h === a.h && b.he <= a.he)))) break;
-    heap[p] = a; heap[i] = b; i = p;
-   }
-  };
-  const pop = () => {
-   if (!heap.length) return null;
-   const top = heap[0];
-   const last = heap.pop();
-   if (heap.length) {
-    heap[0] = last;
-    let i = 0;
-    for (;;) {
-     const l = 2 * i + 1, r = 2 * i + 2; let m = i;
-     if (l < heap.length) { const e = heap[l], mm = heap[m]; if (e.f < mm.f || (e.f === mm.f && (e.h < mm.h || (e.h === mm.h && e.he < mm.he)))) m = l; }
-     if (r < heap.length) { const d = heap[r], mm = heap[m]; if (d.f < mm.f || (d.f === mm.f && (d.h < mm.h || (d.h === mm.h && d.he < mm.he)))) m = r; }
-     if (m === i) break;
-     const tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp; i = m;
-    }
-   }
-   return top;
-  };
-
-  const melhor = new Map([[chave(ox, oy), 0]]);
-  const prev = new Map();
-  push({ x: ox, y: oy, g: 0, h: h(ox, oy), he: he(ox, oy), f: h(ox, oy) });
-  let fim = null;
-  let iter = 0;
-  while (heap.length && iter < 1500) {
-   iter++;
-   const cur = pop();
-   if (!cur) break;
-   const ck = chave(cur.x, cur.y);
-   const bg = melhor.get(ck);
-   if (bg !== undefined && cur.g > bg) continue;
-   if (ck === chave(tx, ty)) { fim = ck; break; }
-
-   for (const dir of dirs) {
-    const nx = cur.x + dir.x;
-    const ny = cur.y + dir.y;
-    const nk = chave(nx, ny);
-    const ng = cur.g + 1;
-    if (ng >= (melhor.get(nk) ?? Infinity)) continue;
-    const ehLider = (nx === tx && ny === ty);
-
-    if (!ehLider) {
-      let pode = ai && ai.podePisarTileIA ? ai.podePisarTileIA(nx, ny, ator, plan) : true;
-      if (!pode) {
-       // Canonico PMDC GetPaths(respectPeers=false): ignora peers no pathfinding.
-       // Se o unico bloqueio for aliado da mesma equipe, permite no grafo;
-       // o bloqueio real e tratado no passo (tryDir/_podeMoverPara).
-       const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
-       if (ocup && !ocup.estaMorrendo) {
-        const atorEhAliado = (ator === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
-        const ocupEhAliado = (ocup === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ocup));
-        if (atorEhAliado && ocupEhAliado) {
-         const mapa = window.dungeon;
-         const chaoOk = !!(mapa && typeof mapa.isChao === 'function' && mapa.isChao(nx, ny));
-         const trapOk = !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny));
-         const mobOk = !(ai && ai.tileBloqueadoPorRestricaoMobility && ai.tileBloqueadoPorRestricaoMobility(nx, ny, ator, plan));
-         pode = chaoOk && trapOk && mobOk;
-        }
-       }
-      }
-      if (!pode) continue;
-     } else {
-     // Permite o tile do líder como destino terminal (não intermediário válido para seguir adiante).
-     if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(nx, ny)) {
-      // ainda assim pode ser alcançável como alvo lógico; mas normalmente líder está em chão
+    // Mesma ordem de tentativas do canonico: componentes da diagonal ou offsets
+    // de 45 graus; se nada der, passa para o proximo companheiro da lista.
+    if (dirCaminho.x !== 0 && dirCaminho.y !== 0) {
+     const diffX = companheiro.gridX - ator.gridX;
+     const diffY = companheiro.gridY - ator.gridY;
+     const horiz = { x: dirCaminho.x, y: 0 };
+     const vert = { x: 0, y: dirCaminho.y };
+     const primeiro = (Math.abs(diffX) < Math.abs(diffY)) ? vert : horiz;
+     const segundo = (primeiro === vert) ? horiz : vert;
+     const t1 = this._tentarDir(ator, companheiro, primeiro, ai, !preThink);
+     if (t1) return t1;
+     const t2 = this._tentarDir(ator, companheiro, segundo, ai, !preThink);
+     if (t2) return t2;
+    } else {
+     const d1 = this._girarDir8(dirCaminho, 1);
+     const d2 = this._girarDir8(dirCaminho, -1);
+     if (d1) {
+      const t1 = this._tentarDir(ator, companheiro, d1, ai, !preThink);
+      if (t1) return t1;
+     }
+     if (d2) {
+      const t2 = this._tentarDir(ator, companheiro, d2, ai, !preThink);
+      if (t2) return t2;
      }
     }
-
-    if (dir.x !== 0 && dir.y !== 0) {
-     const parede1 = !window.dungeon.isChao(cur.x + dir.x, cur.y);
-     const parede2 = !window.dungeon.isChao(cur.x, cur.y + dir.y);
-     if (parede1 && parede2) continue;
-    }
-
-    melhor.set(nk, ng);
-    prev.set(nk, { de: ck, passo: { x: nx, y: ny, dx: dir.x, dy: dir.y } });
-    const nh = h(nx, ny), nhe = he(nx, ny);
-    push({ x: nx, y: ny, g: ng, h: nh, he: nhe, f: ng + nh });
-    if (ehLider) { /* será capturado ao expandir/retirar se for o melhor */ }
    }
+   return null;
   }
 
-  // Se não alcançou extraindo o líder, verifique se foi registrado (caso de heurística)
-  if (!fim && melhor.has(chave(tx, ty))) fim = chave(tx, ty);
-  if (!fim) return null;
+  // IterateByRank(): lider, aliado 1, aliado 2... CanSeeScreenLoc limita a
+  // lista a janela global de 7x5 tiles (Character.GetGlobalSightDims).
+  _companheirosPorRank(ator, lider, preThink) {
+   let time;
+   if (ator === window.player || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator))) {
+    time = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+   } else if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) {
+    time = window.listaInimigos.slice();
+   } else {
+    time = [lider];
+   }
 
-  const caminho = [];
-  let curK = fim;
-  let guard = 0;
-  while (curK && curK !== chave(ox, oy) && guard++ < 2000) {
-   const info = prev.get(curK);
-   if (!info) break;
-   caminho.unshift(info.passo);
-   curK = info.de;
+   const visivel = (m) => m && m !== ator && !m.estaMorrendo
+    && Number.isFinite(m.gridX) && Number.isFinite(m.gridY)
+    && Math.abs(m.gridX - ator.gridX) <= 7
+    && Math.abs(m.gridY - ator.gridY) <= 5;
+
+   const superiores = [];
+   const inferiores = [];
+   let passouPeloAtor = false;
+   for (const membro of time) {
+    if (membro === ator) { passouPeloAtor = true; continue; }
+    if (!visivel(membro)) continue;
+    if (!passouPeloAtor) superiores.push(membro);
+    else inferiores.push(membro);
+   }
+   if (preThink) return superiores;
+   // Fase de acao: so considera inferiores se algum superior estava visivel.
+   return superiores.length ? superiores.concat(inferiores) : [];
   }
-  return caminho;
- }
+
+  _obterDirecaoPara(ator, companheiro, ai) {
+   const caminho = this._buscarCaminhoPara(ator, companheiro, ai, this);
+   if (caminho && caminho.length > 0) {
+    const passo = caminho[0];
+    const dx = Math.sign((passo.x - ator.gridX) || passo.dx || 0);
+    const dy = Math.sign((passo.y - ator.gridY) || passo.dy || 0);
+    if (dx !== 0 || dy !== 0) return { x: dx, y: dy };
+   }
+   // Sem caminho util: GetClosestDir8 direto para o companheiro.
+   if (typeof _dir8Aproximada === 'function') {
+    const d = _dir8Aproximada(companheiro.gridX - ator.gridX, companheiro.gridY - ator.gridY);
+    if (d) return { x: d.x, y: d.y };
+   }
+   const dx = Math.sign(companheiro.gridX - ator.gridX);
+   const dy = Math.sign(companheiro.gridY - ator.gridY);
+   if (dx === 0 && dy === 0) return null;
+   return { x: dx, y: dy };
+  }
+
+  _tentarDir(ator, companheiro, dir, ai, respectPeers) {
+   if (!dir) return null;
+   const dx = Math.sign(dir.x || 0);
+   const dy = Math.sign(dir.y || 0);
+   if (dx === 0 && dy === 0) return null;
+   const endX = ator.gridX + dx;
+   const endY = ator.gridY + dy;
+
+   // tryDir: chegar ao tile do companheiro escolhido e Wait, nunca pisa nele.
+   if (endX === companheiro.gridX && endY === companheiro.gridY) return { tipo: "WAIT" };
+
+   if (!this._podeMoverPara(ator, endX, endY, dx, dy, ai, respectPeers)) return null;
+   return { tipo: "MOVE", x: endX, y: endY, dx, dy };
+  }
+
+  _podeMoverPara(ator, nx, ny, dx, dy, ai = null, respectPeers = true) {
+   if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
+   if (!window.dungeon.isChao(nx, ny)) return false;
+   const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
+   if (trap && trap.revelada) return false;
+   // No preThink o RogueEssence nao chama canPassChar: pares e inimigos sao
+   // ignorados no tryDir. Na fase de acao qualquer ator no destino bloqueia.
+   if (respectPeers) {
+    const ocupante = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
+    if (ocupante && !ocupante.estaMorrendo) return false;
+   }
+   // Evita "cortar quina" em diagonal quando ambos os lados adjacentes sao parede.
+   if (dx !== 0 && dy !== 0) {
+    const parede1 = !window.dungeon.isChao(ator.gridX + dx, ator.gridY);
+    const parede2 = !window.dungeon.isChao(ator.gridX, ator.gridY + dy);
+    if (parede1 && parede2) return false;
+   }
+   return true;
+  }
+
+  _girarDir8(dir, passos) {
+   const dirs = [
+    { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
+    { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
+   ];
+   const idx = dirs.findIndex(d => d.x === dir.x && d.y === dir.y);
+   if (idx < 0) return null;
+   const n = dirs.length;
+   const ni = ((idx + passos) % n + n) % n;
+   return dirs[ni];
+  }
+
+  _buscarCaminhoPara(ator, companheiro, ai, plan = null) {
+   // GetPaths(..., freeGoal: true, respectPeers: false): pares nao bloqueiam o
+   // grafo; o tile do companheiro e aceito como objetivo terminal.
+   if (!ator || !companheiro || !window.dungeon) return null;
+   const ox = ator.gridX, oy = ator.gridY;
+   const tx = companheiro.gridX, ty = companheiro.gridY;
+   if (ox === tx && oy === ty) return [];
+
+   const dirs = [
+    { x: 0, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 1, y: -1 },
+    { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
+   ];
+   const chave = (x, y) => `${x},${y}`;
+   const h = (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty));
+   const he = (x, y) => { const dx = x - tx, dy = y - ty; return dx * dx + dy * dy; };
+
+   const heap = [];
+   const push = (no) => {
+    heap.push(no);
+    let i = heap.length - 1;
+    while (i > 0) {
+     const p = (i - 1) >> 1;
+     const a = heap[i], b = heap[p];
+     if (b.f < a.f || (b.f === a.f && (b.h < a.h || (b.h === a.h && b.he <= a.he)))) break;
+     heap[p] = a; heap[i] = b; i = p;
+    }
+   };
+   const pop = () => {
+    if (!heap.length) return null;
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+     heap[0] = last;
+     let i = 0;
+     for (;;) {
+      const l = 2 * i + 1, r = 2 * i + 2; let m = i;
+      if (l < heap.length) { const e = heap[l], mm = heap[m]; if (e.f < mm.f || (e.f === mm.f && (e.h < mm.h || (e.h === mm.h && e.he < mm.he)))) m = l; }
+      if (r < heap.length) { const d = heap[r], mm = heap[m]; if (d.f < mm.f || (d.f === mm.f && (d.h < mm.h || (d.h === mm.h && d.he < mm.he)))) m = r; }
+      if (m === i) break;
+      const tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp; i = m;
+     }
+    }
+    return top;
+   };
+
+   const melhor = new Map([[chave(ox, oy), 0]]);
+   const prev = new Map();
+   push({ x: ox, y: oy, g: 0, h: h(ox, oy), he: he(ox, oy), f: h(ox, oy) });
+   let fim = null;
+   let iter = 0;
+   while (heap.length && iter < 1500) {
+    iter++;
+    const cur = pop();
+    if (!cur) break;
+    const ck = chave(cur.x, cur.y);
+    const bg = melhor.get(ck);
+    if (bg !== undefined && cur.g > bg) continue;
+    if (ck === chave(tx, ty)) { fim = ck; break; }
+
+    for (const dir of dirs) {
+     const nx = cur.x + dir.x;
+     const ny = cur.y + dir.y;
+     const nk = chave(nx, ny);
+     const ng = cur.g + 1;
+     if (ng >= (melhor.get(nk) ?? Infinity)) continue;
+     const ehAlvo = (nx === tx && ny === ty);
+
+     if (!ehAlvo) {
+      const pode = ai && ai.podePisarTileIA ? ai.podePisarTileIA(nx, ny, ator, plan) : true;
+      if (!pode) continue;
+     }
+
+     if (dir.x !== 0 && dir.y !== 0) {
+      const parede1 = !window.dungeon.isChao(cur.x + dir.x, cur.y);
+      const parede2 = !window.dungeon.isChao(cur.x, cur.y + dir.y);
+      if (parede1 && parede2) continue;
+     }
+
+     melhor.set(nk, ng);
+     prev.set(nk, { de: ck, passo: { x: nx, y: ny, dx: dir.x, dy: dir.y } });
+     const nh = h(nx, ny), nhe = he(nx, ny);
+     push({ x: nx, y: ny, g: ng, h: nh, he: nhe, f: ng + nh });
+    }
+   }
+
+   if (!fim && melhor.has(chave(tx, ty))) fim = chave(tx, ty);
+   if (!fim) return null;
+
+   const caminho = [];
+   let curK = fim;
+   let guard = 0;
+   while (curK && curK !== chave(ox, oy) && guard++ < 2000) {
+    const info = prev.get(curK);
+    if (!info) break;
+    caminho.unshift(info.passo);
+    curK = info.de;
+   }
+   return caminho;
+  }
 }
 
 class ExplorePlan {
@@ -1259,7 +1256,7 @@ class AvoidAlliesPlan extends AvoidPlan {
 // PrepareWithLeaderPlan (PMDC): segue o lider; se nao pode avancar, ataca um inimigo de onde esta.
 class PrepareWithLeaderPlan {
  constructor(config = {}) {
-  this.follow = new FollowLeaderPlan({ distanciaIdeal: config.distanciaIdeal });
+  this.follow = new FollowLeaderPlan();
   this.attackPattern = config.attackPattern ?? 4;
  }
 
@@ -2346,7 +2343,17 @@ class PokemonAI {
    return;
   }
 
-  const acao = tatica.processarTurno(aliado, foe, this, { lider, foe });
+  const extra = { lider, foe };
+  // PMDO decide o movimento em duas fases: preThink ignora outros atores para
+  // que a fila ande junta; a fase de acao reavalia se o tile ainda esta livre.
+  let acao = tatica.processarTurno(aliado, foe, this, { ...extra, preThink: true });
+  if (acao && acao.tipo === "MOVE") {
+   const ocup = window.dungeon && typeof window.dungeon.obterAtorEm === 'function'
+    ? window.dungeon.obterAtorEm(acao.x, acao.y, aliado) : null;
+   if (ocup && !ocup.estaMorrendo) {
+    acao = tatica.processarTurno(aliado, foe, this, { ...extra, preThink: false });
+   }
+  }
   this._aplicarAcaoIA(aliado, acao);
  }
 }
