@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Adicionado (2026-11-26) -- Prototipos visuais do lobby e da selecao de mapas
+
+- `docs/prototipos-ui-comum.js` (novo) -- base compartilhada dos prototipos, nao carregada pelo jogo: dados reais das 28 dungeons da jornada (`src/data/ZoneLoader.js` / `data/zone_spawns.json`), sprites de `assets/object/` e retrato do Kecleon, e moldura verde canonica desenhada por 9-patch de 8 px de `assets/ui/pmdo/MenuBorder.png`, variante verde (0,0) com `BorderStyle=0` e `BorderFlash=0`, sobre `MenuBG.png` com opacidade 0.78. Baloes, botoes e painel reaproveitam a mesma moldura.
+- `docs/prototipo-lobby-1-baloes-estacao.html`, `docs/prototipo-lobby-2-painel-lateral.html` e `docs/prototipo-lobby-3-hub-destinos.html` (novos) -- tres propostas clicaveis para o lobby: baloes nas estacoes da sala, menu lateral de acoes e hub com ligacoes a partir do lider. A sala mantem os sprites e as posicoes de `src/ui/lobby.js`.
+- `docs/prototipo-mapas-1-grade-cards.html`, `docs/prototipo-mapas-2-lista-preview.html` e `docs/prototipo-mapas-3-constelacao.html` (novos) -- tres propostas para escolher mapas: grade paginada de cards, lista com preview do tema e constelacao agrupada por nivel. As tres usam os 28 destinos reais com nome, nivel, andares, tema e especies ativas.
+- Validacao: lista embutida comparada com `data/zone_spawns.json` (28 dungeons, zero divergencias); os seis HTMLs foram abertos no navegador com o helper, 12 imagens carregadas e canvas renderizado, e cliques sem erro de script. O unico erro do console foi `favicon.ico` 404 do servidor estatico temporario usado na validacao, sem relacao com os prototipos.
+
 ### Adicionado (2026-11-26) -- Loja do Kecleon da cidade e protecao canonica do lojista
 
 - Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Script/origin/ground/base_camp_2/init.lua:651-825` (`Shop_Action`: Comprar/Vender/Info/Sair), `common.lua:1327-1370` (`SV.base_shop`), `common_shop.lua:6-91` (categorias e precos), `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/InvItem.cs:136-146` (`GetSellValue = Price * Amount`), `DSceneAction.cs:676-711` (`GetMatchup`) e `event_misc.lua:28-45` (`SetShopkeeperHostile`). O lojista da cidade e um `GroundChar`, sem `Faction`/`Alignment` de batalha; na dungeon ele pertence a `Faction.Friend` ate o roubo.

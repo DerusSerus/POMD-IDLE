@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 3 - Seletor de mapas em constelacao de progressao</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>MAPAS 3 - CONSTELACAO DE PROGRESSAO</h1>
+<p>Os destinos sao agrupados por nivel recomendado em anéis concentricos. A base fica no centro; quanto mais longe, maior o desafio. Clique em um destino para ver os detalhes no balao inferior.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. Mesmos 28 destinos da jornada atual, com borda verde canonica.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const grupos = [];
+  const nos = [];
+  let selecionado = null;
+
+  for (const d of PT.DUNGEONS) {
+    let grupo = grupos.find(g => g.nivel === d.nivel);
+    if (!grupo) { grupo = { nivel: d.nivel, itens: [] }; grupos.push(grupo); }
+    grupo.itens.push(d);
+  }
+  grupos.sort((a, b) => a.nivel - b.nivel);
+
+  const centros = [
+    { x: 320, y: 232 }
+  ];
+  for (let i = 0; i < grupos.length; i++) {
+    const raio = 62 + i * 17;
+    const total = grupos[i].itens.length;
+    for (let j = 0; j < total; j++) {
+      const angulo = (-Math.PI / 2) + (Math.PI * 2 * j / total);
+      const x = centros[0].x + Math.cos(angulo) * raio * 1.55;
+      const y = centros[0].y + Math.sin(angulo) * raio;
+      nos.push({ x: x, y: y, w: 76, h: 24, d: grupos[i].itens[j], nivel: grupos[i].nivel });
+    }
+  }
+
+  function curto(nome) {
+    const partes = String(nome).replace(/'/g, '').split(' ');
+    return partes[0].toUpperCase();
+  }
+
+  function desenhar() {
+    ctx.fillStyle = '#0d1728';
+    ctx.fillRect(0, 0, 640, 480);
+    PT.texto(ctx, 'JORNADA POR NIVEL', 320, 10, 9, PT.cores.dourado, 'center');
+    PT.texto(ctx, 'A BASE FICA NO CENTRO', 320, 26, 6, PT.cores.cinza, 'center');
+
+    for (let i = 0; i < grupos.length; i++) {
+      ctx.strokeStyle = i % 2 === 0 ? '#1d3b2a' : '#174033';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(centros[0].x, centros[0].y, (62 + i * 17) * 1.55, 62 + i * 17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      PT.texto(ctx, 'NV ' + grupos[i].nivel, 320 + (62 + i * 17) * 1.55 - 22, centros[0].y - 4, 6, PT.cores.verdeEscuro);
+    }
+
+    const atual = nos.find(n => n.d.id === selecionado);
+    if (atual) {
+      ctx.strokeStyle = PT.cores.dourado;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(centros[0].x, centros[0].y);
+      ctx.lineTo(atual.x, atual.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    for (const no of nos) {
+      const ativo = no.d.id === selecionado;
+      ctx.strokeStyle = ativo ? PT.cores.dourado : PT.cores.verdeEscuro;
+      ctx.lineWidth = ativo ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(centros[0].x, centros[0].y);
+      ctx.lineTo(no.x, no.y);
+      ctx.stroke();
+      PT.balao(ctx, no.x - no.w / 2, no.y - no.h / 2, no.w, no.h, curto(no.d.nome), {
+        cauda: null,
+        tamanho: 6,
+        selecionado: ativo,
+        cor: ativo ? PT.cores.dourado : PT.cores.verdeTexto
+      });
+    }
+
+    PT.painel(ctx, 280, 214, 80, 36, { selecionado: true });
+    PT.texto(ctx, 'BASE', 320, 226, 7, PT.cores.dourado, 'center');
+
+    ctx.fillStyle = 'rgba(10,18,32,0.92)';
+    ctx.fillRect(8, 404, 624, 68);
+    if (atual) {
+      PT.balao(ctx, 16, 410, 608, 56, [
+        atual.d.nome.toUpperCase() + '  -  NIVEL ' + atual.d.nivel,
+        'B' + atual.d.andares + 'F  |  TEMA ' + atual.d.tema + '  |  ESPECIES ' + atual.d.especies
+      ], { cauda: null, tamanho: 7, selecionado: true });
+    } else {
+      PT.balao(ctx, 16, 410, 608, 56, 'Selecione um destino para ver nivel, andares e tema.', {
+        cauda: null, tamanho: 7, cor: PT.cores.cinza
+      });
+    }
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    for (const no of nos) {
+      if (PT.dentro(x, y, { x: no.x - no.w / 2, y: no.y - no.h / 2, w: no.w, h: no.h })) {
+        selecionado = no.d.id;
+        break;
+      }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>

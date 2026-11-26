@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 3 - Lobby com hub de destinos</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>LOBBY 3 - HUB DE DESTINOS</h1>
+<p>A sala vira um hub: o lider fica no centro e cada destino e um balao ligado por uma linha. Clique em um destino para destacar a ligacao e confirmar a acao.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. Todos os baloes usam a moldura verde canonica.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const centro = { x: 320, y: 240 };
+  const destinos = [
+    { id: 'bau', nome: 'BAU', descricao: 'Abrir a caixa da equipe.', x: 44, y: 60, w: 156, h: 66, cauda: 'baixo', pos: 0.5 },
+    { id: 'mapas', nome: 'MAPAS', descricao: 'Escolher a jornada.', x: 440, y: 60, w: 156, h: 66, cauda: 'baixo', pos: 0.5 },
+    { id: 'loja', nome: 'LOJA KECLEON', descricao: 'Comprar e vender itens.', x: 44, y: 322, w: 180, h: 74, cauda: 'cima', pos: 0.5 },
+    { id: 'time', nome: 'TIME', descricao: 'Organizar a equipe.', x: 416, y: 322, w: 180, h: 74, cauda: 'cima', pos: 0.5 }
+  ];
+  let selecionado = null;
+
+  function desenhar() {
+    ctx.fillStyle = '#0d1728';
+    ctx.fillRect(0, 0, 640, 480);
+    ctx.globalAlpha = 0.22;
+    PT.sala(ctx);
+    ctx.globalAlpha = 1;
+
+    for (const destino of destinos) {
+      const ativo = selecionado === destino.id;
+      ctx.strokeStyle = ativo ? PT.cores.dourado : PT.cores.verdeEscuro;
+      ctx.lineWidth = ativo ? 3 : 2;
+      ctx.setLineDash([6, 4]);
+      const alvoX = destino.x + destino.w / 2;
+      const alvoY = destino.y + destino.h / 2;
+      ctx.beginPath();
+      ctx.moveTo(centro.x, centro.y);
+      ctx.lineTo(alvoX, alvoY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    PT.painel(ctx, 284, 204, 72, 72, { selecionado: true });
+    PT.tokenAliado(ctx, 320, 232, '#5489d6', '');
+    PT.texto(ctx, 'VOCE', 320, 262, 6, PT.cores.dourado, 'center');
+
+    for (const destino of destinos) {
+      const ativo = selecionado === destino.id;
+      PT.balao(ctx, destino.x, destino.y, destino.w, destino.h, destino.nome, {
+        selecionado: ativo,
+        cauda: destino.cauda,
+        caudaPosicao: destino.pos,
+        tamanho: 7,
+        cor: ativo ? PT.cores.dourado : PT.cores.verdeTexto
+      });
+    }
+    if (PT.imagens.kecleon) ctx.drawImage(PT.imagens.kecleon, 134, 350);
+
+    const atual = destinos.find(d => d.id === selecionado);
+    PT.balao(ctx, 168, 122, 304, 60, atual ? atual.descricao : 'Selecione um destino para continuar.', {
+      cauda: null,
+      tamanho: 7,
+      cor: atual ? PT.cores.verdeTexto : PT.cores.cinza,
+      selecionado: !!atual
+    });
+    PT.texto(ctx, 'HUB DA CASA DA EQUIPE', 320, 468, 7, PT.cores.dourado, 'center');
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    for (const destino of destinos) {
+      if (PT.dentro(x, y, destino)) { selecionado = selecionado === destino.id ? null : destino.id; break; }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 2 - Seletor de mapas com lista e preview</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>MAPAS 2 - LISTA COM PREVIEW</h1>
+<p>A escolha acontece na lista da esquerda. O painel da direita mostra nivel, andares, tema, especies e uma previa abstrata do tema. Os dois painéis usam a moldura verde canonica.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. A previa do mapa e abstrata, gerada de forma deterministica a partir do ID.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const linhasPorPagina = 8;
+  const totalPaginas = Math.ceil(PT.DUNGEONS.length / linhasPorPagina);
+  let pagina = 0;
+  let selecionado = 0;
+  const linhas = [];
+  const subir = { x: 20, y: 424, w: 130, h: 32 };
+  const descer = { x: 162, y: 424, w: 130, h: 32 };
+  const entrar = { x: 420, y: 424, w: 200, h: 32 };
+
+  function hash(texto) {
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function previa(d) {
+    const x = 306, y = 268, w = 296, h = 128;
+    PT.painel(ctx, x, y, w, h);
+    const semente = hash(d.id);
+    const tile = 16;
+    for (let yy = 0; yy < 7; yy++) {
+      for (let xx = 0; xx < 17; xx++) {
+        const v = hash(d.id + ':' + xx + ':' + yy) % 7;
+        ctx.fillStyle = v === 0 ? '#1d3326' : (v === 1 ? '#2f5f3a' : (v === 2 ? '#3f718c' : '#263f36'));
+        ctx.fillRect(x + 8 + xx * tile, y + 8 + yy * tile, tile - 1, tile - 1);
+      }
+    }
+    ctx.fillStyle = PT.cores.dourado;
+    ctx.fillRect(x + 8 + (semente % 14) * tile, y + 8 + ((semente >> 4) % 5) * tile, tile - 1, tile - 1);
+    PT.texto(ctx, 'PREVIA DO TEMA', x + 8, y + h - 18, 6, PT.cores.cinza);
+  }
+
+  function desenhar() {
+    ctx.fillStyle = '#0d1728';
+    ctx.fillRect(0, 0, 640, 480);
+    PT.texto(ctx, 'SELECAO DE JORNADA', 320, 12, 9, PT.cores.dourado, 'center');
+    PT.painel(ctx, 12, 32, 292, 382);
+    linhas.length = 0;
+    const inicio = pagina * linhasPorPagina;
+    const lista = PT.DUNGEONS.slice(inicio, inicio + linhasPorPagina);
+    for (let i = 0; i < lista.length; i++) {
+      const r = { x: 20, y: 40 + i * 45, w: 276, h: 39, d: lista[i], indice: inicio + i };
+      linhas.push(r);
+      PT.balao(ctx, r.x, r.y, r.w, r.h, [
+        lista[i].nome.toUpperCase(),
+        'NIVEL ' + lista[i].nivel + ' - B' + lista[i].andares + 'F'
+      ], { cauda: null, tamanho: 6, selecionado: selecionado === r.indice, cor: selecionado === r.indice ? PT.cores.dourado : PT.cores.verdeTexto });
+    }
+    const d = PT.DUNGEONS[selecionado];
+    PT.painel(ctx, 314, 32, 314, 230);
+    PT.balao(ctx, 326, 44, 290, 90, [
+      d.nome.toUpperCase(),
+      'TEMA: ' + d.tema,
+      'ESPECIES ATIVAS: ' + d.especies
+    ], { cauda: null, tamanho: 7, selecionado: true });
+    PT.texto(ctx, 'NIVEL PMDO  ' + d.nivel, 326, 152, 7, PT.cores.verdeTexto);
+    PT.texto(ctx, 'ANDARES     ' + d.andares, 326, 168, 7, PT.cores.verdeTexto);
+    PT.texto(ctx, 'ID          ' + d.id, 326, 184, 6, PT.cores.cinza);
+    previa(d);
+    PT.botao(ctx, subir.x, subir.y, subir.w, subir.h, 'ANTERIOR', pagina === 0);
+    PT.botao(ctx, descer.x, descer.y, descer.w, descer.h, 'PROXIMA', pagina === totalPaginas - 1);
+    PT.botao(ctx, entrar.x, entrar.y, entrar.w, entrar.h, 'ENTRAR', false);
+    PT.texto(ctx, 'PAGINA ' + (pagina + 1) + '/' + totalPaginas, 292, 464, 6, PT.cores.cinza);
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    if (PT.dentro(x, y, subir) && pagina > 0) { pagina--; desenhar(); return; }
+    if (PT.dentro(x, y, descer) && pagina < totalPaginas - 1) { pagina++; desenhar(); return; }
+    for (const linha of linhas) {
+      if (PT.dentro(x, y, linha)) { selecionado = linha.indice; break; }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>

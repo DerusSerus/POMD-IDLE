@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 1 - Seletor de mapas em grade de cards</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>MAPAS 1 - GRADE DE CARDS</h1>
+<p>O seletor deixa de ser uma lista simples e passa a mostrar 9 destinos por pagina, com nivel, andares e tema. Clique em um card para escolher e use os botoes para mudar de pagina.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. Dados reais de data/zone_spawns.json.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const porPagina = 9;
+  const totalPaginas = Math.ceil(PT.DUNGEONS.length / porPagina);
+  let pagina = 0;
+  let selecionado = null;
+  const cards = [];
+  const anterior = { x: 20, y: 432, w: 150, h: 32 };
+  const proxima = { x: 470, y: 432, w: 150, h: 32 };
+
+  function desenhar() {
+    ctx.fillStyle = '#0d1728';
+    ctx.fillRect(0, 0, 640, 480);
+    PT.texto(ctx, 'JORNADA - ESCOLHA A DUNGEON', 320, 14, 9, PT.cores.dourado, 'center');
+    PT.texto(ctx, 'PAGINA ' + (pagina + 1) + ' DE ' + totalPaginas, 320, 32, 6, PT.cores.cinza, 'center');
+    cards.length = 0;
+    const inicio = pagina * porPagina;
+    const lista = PT.DUNGEONS.slice(inicio, inicio + porPagina);
+    for (let i = 0; i < lista.length; i++) {
+      const d = lista[i];
+      const col = i % 3;
+      const linha = Math.floor(i / 3);
+      const r = { x: 20 + col * 200, y: 48 + linha * 124, w: 190, h: 112 };
+      r.dungeon = d;
+      cards.push(r);
+      PT.balao(ctx, r.x, r.y, r.w, r.h, [
+        d.nome.toUpperCase(),
+        'NIVEL ' + d.nivel + ' | B' + d.andares + 'F',
+        'TEMA ' + d.tema
+      ], { cauda: null, tamanho: 6, selecionado: selecionado === d.id, cor: selecionado === d.id ? PT.cores.dourado : PT.cores.verdeTexto });
+    }
+    PT.botao(ctx, anterior.x, anterior.y, anterior.w, anterior.h, 'ANTERIOR', pagina === 0);
+    PT.botao(ctx, proxima.x, proxima.y, proxima.w, proxima.h, 'PROXIMA', pagina === totalPaginas - 1);
+    const atual = PT.DUNGEONS.find(d => d.id === selecionado);
+    PT.texto(ctx, atual ? 'ESCOLHIDA: ' + atual.nome.toUpperCase() : 'NENHUMA ESCOLHIDA', 320, 404, 6, PT.cores.cinza, 'center');
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    if (PT.dentro(x, y, anterior) && pagina > 0) { pagina--; desenhar(); return; }
+    if (PT.dentro(x, y, proxima) && pagina < totalPaginas - 1) { pagina++; desenhar(); return; }
+    for (const card of cards) {
+      if (PT.dentro(x, y, card)) { selecionado = card.dungeon.id; break; }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>

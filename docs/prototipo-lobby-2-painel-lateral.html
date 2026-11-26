@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 2 - Lobby com painel lateral de acoes</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>LOBBY 2 - PAINEL LATERAL DE ACOES</h1>
+<p>A sala permanece visivel, mas as acoes saem do rodape e viram um menu na lateral direita. Cada item selecionado abre um balao explicativo com a borda verde canonica.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. O menu usa MenuBG com opacidade e MenuBorder verde por cima.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const acoes = [
+    { id: 'bau', nome: 'BAU', texto: 'Guardar e retirar itens da caixa da equipe.' },
+    { id: 'mapas', nome: 'MAPAS', texto: 'Escolher a proxima dungeon da jornada.' },
+    { id: 'loja', nome: 'LOJA KECLEON', texto: 'Comprar e vender itens no balcao da cidade.' },
+    { id: 'time', nome: 'TIME', texto: 'Organizar a equipe antes de entrar.' }
+  ];
+  let selecionado = 1;
+  const botoes = acoes.map((acao, i) => ({ id: acao.id, x: 406, y: 42 + i * 52, w: 214, h: 42 }));
+
+  function desenhar() {
+    PT.sala(ctx);
+    ctx.fillStyle = 'rgba(10,18,32,0.42)';
+    ctx.fillRect(0, 0, 396, 480);
+    PT.tokenAliado(ctx, 92, 300, '#5489d6', 'LIDER');
+    PT.tokenAliado(ctx, 176, 312, '#d67b54', '');
+    PT.tokenAliado(ctx, 260, 300, '#7ec86a', '');
+    if (PT.imagens.kecleon) ctx.drawImage(PT.imagens.kecleon, 330, 280);
+
+    PT.painel(ctx, 394, 24, 228, 444);
+    PT.texto(ctx, 'ACOES DA CASA', 508, 36, 8, PT.cores.dourado, 'center');
+    for (let i = 0; i < botoes.length; i++) {
+      PT.botao(ctx, botoes[i].x, botoes[i].y, botoes[i].w, botoes[i].h, acoes[i].nome, selecionado === i);
+    }
+    const atual = acoes[selecionado];
+    PT.balao(ctx, 410, 272, 196, 116, [
+      atual.nome,
+      '',
+      PT.quebrar(ctx, atual.texto, 168, 7).join(' ')
+    ], { cauda: 'cima', caudaPosicao: 0.5, tamanho: 7, selecionado: true });
+    PT.texto(ctx, 'CASA DA EQUIPE', 12, 452, 7, PT.cores.dourado);
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    for (let i = 0; i < botoes.length; i++) {
+      if (PT.dentro(x, y, botoes[i])) { selecionado = i; break; }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>

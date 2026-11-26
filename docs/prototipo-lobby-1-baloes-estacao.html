@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo 1 - Lobby com baloes de estacao</title>
+<style>
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin.woff2') format('woff2'); }
+@font-face { font-family:'Press Start 2P'; src:url('../assets/ui/press-start-2p-latin-ext.woff2') format('woff2'); unicode-range: U+0100-024F; }
+body { margin:0; padding:16px; background:#0a1220; color:#d8ecf3; font-family:'Press Start 2P', monospace; }
+h1 { font-size:12px; color:#ffe6a8; margin:0 0 10px; }
+p { font-size:8px; line-height:1.8; color:#9fc8d8; margin:0 0 12px; max-width:640px; }
+canvas { image-rendering:pixelated; border:2px solid #2fa84f; background:#0f1a2e; display:block; }
+.legenda { font-size:7px; color:#9fc8d8; margin-top:10px; line-height:1.8; }
+</style>
+<script src="prototipos-ui-comum.js"></script>
+</head>
+<body>
+<h1>LOBBY 1 - BALOES DE ESTACAO</h1>
+<p>A sala continua a mesma do jogo. Cada ponto de interacao ganha um balao com a moldura verde canonica do MenuBorder.png. Clique em um balao para ver a acao.</p>
+<canvas id="c" width="640" height="480"></canvas>
+<div class="legenda">PROTOTIPO VISUAL - NAO ALTERA O JOGO. MOLDURA: MenuBorder.png variante verde (0,0), 9-patch de 8 px.</div>
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const estacoes = [
+    { id: 'bau', nome: 'BAU', descricao: 'Guardar e retirar itens da caixa da equipe.', x: 16, y: 48, w: 140, h: 62, cauda: 'baixo', pos: 0.35 },
+    { id: 'mapas', nome: 'MAPAS', descricao: 'Escolher a proxima dungeon da jornada.', x: 452, y: 48, w: 168, h: 62, cauda: 'baixo', pos: 0.5 },
+    { id: 'loja', nome: 'LOJA KECLEON', descricao: 'Comprar e vender itens no balcao da cidade.', x: 424, y: 196, w: 196, h: 74, cauda: 'esquerda', pos: 0.5 },
+    { id: 'time', nome: 'TIME', descricao: 'Organizar quem entra na exploracao.', x: 268, y: 52, w: 150, h: 56, cauda: 'baixo', pos: 0.5 }
+  ];
+  let selecionado = null;
+
+  function desenhar() {
+    PT.sala(ctx);
+    if (PT.imagens.kecleon) ctx.drawImage(PT.imagens.kecleon, 482, 282);
+    PT.tokenAliado(ctx, 196, 310, '#5489d6', 'LIDER');
+    PT.tokenAliado(ctx, 284, 322, '#d67b54', '');
+    PT.tokenAliado(ctx, 372, 310, '#7ec86a', '');
+    ctx.fillStyle = 'rgba(10,18,32,0.55)';
+    ctx.fillRect(0, 0, 640, 136);
+    for (const estacao of estacoes) {
+      const ativo = selecionado === estacao.id;
+      PT.balao(ctx, estacao.x, estacao.y, estacao.w, estacao.h, estacao.nome, {
+        selecionado: ativo,
+        cauda: estacao.cauda,
+        caudaPosicao: estacao.pos,
+        tamanho: 7,
+        cor: ativo ? PT.cores.dourado : PT.cores.verdeTexto
+      });
+    }
+    ctx.fillStyle = 'rgba(10,18,32,0.88)';
+    ctx.fillRect(12, 400, 616, 62);
+    const escolhida = estacoes.find(e => e.id === selecionado);
+    PT.balao(ctx, 20, 404, 600, 54, escolhida ? escolhida.descricao : 'Clique em um balao para ver a acao disponivel.', {
+      cauda: null,
+      tamanho: 7,
+      cor: escolhida ? PT.cores.verdeTexto : PT.cores.cinza,
+      selecionado: !!escolhida
+    });
+  }
+
+  canvas.addEventListener('click', function (evento) {
+    const r = canvas.getBoundingClientRect();
+    const x = (evento.clientX - r.left) * canvas.width / r.width;
+    const y = (evento.clientY - r.top) * canvas.height / r.height;
+    for (const estacao of estacoes) {
+      if (PT.dentro(x, y, estacao)) { selecionado = estacao.id; break; }
+    }
+    desenhar();
+  });
+
+  PT.pronto().then(desenhar);
+})();
+</script>
+</body>
+</html>
