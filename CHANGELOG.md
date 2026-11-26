@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-25
 
+### Corrigido (2026-11-25) -- Fila de seguidores no corredor (OrganizeAIMovement)
+
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneZone.cs:944-945` chama `OrganizeAIMovement` antes de cada turno de IA; `DSceneZone.cs:1014-1049` obtem a intencao com `preThink: true` e, quando o `Move` mira um tile ocupado por ator ainda elegivel na fila, puxa esse bloqueador para a frente da fila, recursivamente. O `ProcessAI` da linha 149 so executa com `preThink: false` depois, com o tile ja desocupado.
+- `src/turns/turnos.js` -- novo `_organizarMovimentoIA(depth)` espelha `OrganizeAIMovement`: reordena `turnToChar` e usa o ator reorganizado tanto no batch rapido quanto no fluxo normal. Respeita `IsEligibleToMove` (tier/faccao/turno) e mantem motor local em cache para o caso de o turno disparar antes de `window.aiInimigo` existir. Sem isso, o aliado de tras decidia com `preThink: true` e reavaliava com `preThink: false` enquanto a frente ainda ocupava o tile, caindo nos desvios de 45 graus e procurando rota alternativa no corredor.
+- `src/entities/pokemonai.js` -- `processarIAAliado` volta a decidir uma unica vez na fase de acao (`preThink: false`); removida a reavaliacao artificial que fazia o aliado desistir da fila.
+- `jogo.html` -- cache-busts de `pokemonai.js` e `turnos.js` atualizados para `20261125_follow_organize_queue`.
+- Validacao: `node --check` e simulacao headless com fila invertida (`aliado3 | aliado2 | aliado1`) mostrando a reordenacao para `aliado1 | aliado2 | aliado3` e as posicoes finais `11,5 | 10,5 | 9,5 | 8,5`, sem desvio lateral. As demais suites headless passaram; `test_menu_pausa_headless.cjs` segue falhando por stub de canvas sem `strokeRect` (preexistente).
+
 ### Corrigido (2026-11-25) -- Seguidores em fila como o PMDO
 
 - Consulta canonica: `third_party/PMDC/PMDC/Dungeon/AI/FollowLeaderPlan.cs:27-107` percorre `MemberTeam.IterateByRank()`, coleta companheiros visiveis e tenta o primeiro alvo alcancavel; `tryDir` (linhas 109-147) retorna `Wait` quando o destino e o tile do alvo escolhido e ignora pares no `preThink`. `AIPlan.cs:192-225` aplica `yieldToTeam` so na fase de acao.

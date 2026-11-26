@@ -2344,16 +2344,12 @@ class PokemonAI {
   }
 
   const extra = { lider, foe };
-  // PMDO decide o movimento em duas fases: preThink ignora outros atores para
-  // que a fila ande junta; a fase de acao reavalia se o tile ainda esta livre.
-  let acao = tatica.processarTurno(aliado, foe, this, { ...extra, preThink: true });
-  if (acao && acao.tipo === "MOVE") {
-   const ocup = window.dungeon && typeof window.dungeon.obterAtorEm === 'function'
-    ? window.dungeon.obterAtorEm(acao.x, acao.y, aliado) : null;
-   if (ocup && !ocup.estaMorrendo) {
-    acao = tatica.processarTurno(aliado, foe, this, { ...extra, preThink: false });
-   }
-  }
+  // RogueEssence DSceneZone.cs:1014 (OrganizeAIMovement) ja puxou para a
+  // frente da fila quem ocupava o tile do proximo passo. Esta e a fase de
+  // acao (preThink=false). Reavaliar com preThink=true e desistir da fila
+  // para procurar rota alternativa seria exatamente o comportamento que o
+  // canonico evita ao reordenar os turnos antes do ProcessAI.
+  const acao = tatica.processarTurno(aliado, foe, this, extra);
   this._aplicarAcaoIA(aliado, acao);
  }
 }

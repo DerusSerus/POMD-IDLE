@@ -883,6 +883,43 @@ class TurnManager {
     requestAnimationFrame(step);
   }
 
+  // RogueEssence DSceneZone.cs:1014-1049 (OrganizeAIMovement).
+  // A intencao de movimento (preThink) pode mirar o tile de um companheiro
+  // que ainda vai agir nesta rodada. Puxa esse bloqueador para a frente da
+  // fila, recursivamente, para que a fila ande junta no corredor e ninguem
+  // procure rota alternativa.
+  _organizarMovimentoIA(depth = 0) {
+   if (depth > 16) return;
+   const atual = this.getCurrentTurnChar();
+   if (!atual || this.getFactionOfActor(atual) === TurnManager.Faction.PLAYER) return;
+   const tatica = (window.AITactic && typeof window.AITactic.obter === 'function'
+    ? window.AITactic.obter(atual.taticaId) : null) || atual.tatica || null;
+   if (!tatica || typeof tatica.processarTurno !== 'function') return;
+   // PrepareWithLeaderPlan consulta ai.distanciaChebyshev mesmo quando apenas a
+   // intencao de seguir o lider esta sendo avaliada. Se o turno disparar antes
+   // do init (window.aiInimigo ainda nulo), mantem um motor local em cache.
+   const ai = window.aiInimigo || this._aiOrganizacao
+    || (this._aiOrganizacao = (window.PokemonAI && window.player ? new window.PokemonAI(window.player, false) : null));
+   const acao = tatica.processarTurno(atual, null, ai, { lider: window.player, preThink: true });
+   if (!acao || acao.tipo !== 'MOVE') return;
+   const dest = window.dungeon && typeof window.dungeon.obterAtorEm === 'function'
+    ? window.dungeon.obterAtorEm(acao.x, acao.y, atual) : null;
+   if (!dest || dest.estaMorrendo) return;
+   // IsEligibleToMove (DSceneZone.cs:1023): so puxa quem ainda pode agir neste
+   // tier/faccao nesta rodada; ator que ja agiu nao deve ser reposicionado.
+   this.ensureTurnProps(dest);
+   if (dest.turnUsed || !this.canActorTakeAnotherTurnThisRound(dest)
+    || !this.canCharacterMoveOnTier(dest, this.turnState.currentOrder.turnTier)) return;
+   const list = this.turnState.turnToChar || [];
+   const idxAtual = this.turnState.currentOrder.turnIndex || 0;
+   const idxBloqueador = list.indexOf(dest);
+   if (idxBloqueador > idxAtual + depth) {
+    list.splice(idxBloqueador, 1);
+    list.splice(idxAtual, 0, dest);
+    this._organizarMovimentoIA(depth + 1);
+   }
+  }
+
   processNext() {
     if (this._processing) return;
     this._processing = true;
@@ -921,18 +958,21 @@ class TurnManager {
           return;
         }
 
+        this._organizarMovimentoIA(0);
+        const atorAtual = this.getCurrentTurnChar() || ator;
+
         const podeBatch = this._contextoFastBatchNpc();
         if (!podeBatch) {
-          this._syncStateWithCurrentActor(ator);
-          this._startNpcAction(ator, { immediate: false });
+          this._syncStateWithCurrentActor(atorAtual);
+          this._startNpcAction(atorAtual, { immediate: false });
           return;
         }
 
         // Fast-batch canônico: resolve movimento/espera trivial de NPCs no mesmo ciclo,
         // sem monitor/RAF/setTimeout por ator. Para ao encontrar ação que exige espera
         // (skill/ataque/projétil/resolução pendente/charge/dash) ou ao chegar no jogador.
-        this._syncStateWithCurrentActor(ator, { silent: true });
-        const res = this._startNpcAction(ator, { immediate: true });
+        this._syncStateWithCurrentActor(atorAtual, { silent: true });
+        const res = this._startNpcAction(atorAtual, { immediate: true });
         if (!res || !res.completed) {
           // Entrou no fluxo normal de espera/monitoramento para este ator.
           return;
