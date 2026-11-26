@@ -1,4 +1,4 @@
-// Camada de normalização de parâmetros de skills (Fase 0 - plano canônico)
+﻿// Camada de normalização de parâmetros de skills (Fase 0 - plano canônico)
 // Fonte de dados atual: SkillDataBank (hardcoded), SKILLS_AUTO, SKILLS_EFFECTS, SKILLS_STATUSES,
 // SKILLS_DASH, SKILLS_EMITTER_FX. Expõe um modelo interno único e compatível com o motor atual.
 (function () {
@@ -102,6 +102,18 @@
       }
     }
     return def;
+  }
+
+  function obterSkillState(skillStates, nome) {
+    if (!Array.isArray(skillStates)) return null;
+    for (const s of skillStates) {
+      if (nomeState(s) === nome) return s;
+    }
+    return null;
+  }
+
+  function listarSkillStates(skillStates) {
+    return Array.isArray(skillStates) ? skillStates.slice() : [];
   }
 
   function normalizar(id) {
@@ -587,6 +599,11 @@
     obterTargetAlignments,
     alinhamentoPermite,
     obterAlinhamentoExplosao,
-    normalizarExplosao
+    normalizarExplosao,
+    temSkillState,
+    valorSkillState,
+    obterSkillState,
+    listarSkillStates,
+    nomeState
   };
 })();

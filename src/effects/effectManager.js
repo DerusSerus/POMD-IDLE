@@ -1,4 +1,4 @@
-// --- EFFECT MANAGER (VFX) — POMD IDLE / EMISSÃO INFUSED DO PMDO ---
+﻿// --- EFFECT MANAGER (VFX) — POMD IDLE / EMISSÃO INFUSED DO PMDO ---
 // Carrega a tabela skills_emitter_fx (data/skills_emitter_fx.json, gerada por tools/export_emitter_fx.js)
 // e reproduz os mesmos "passos" do motor PMDO: PreActions → Stream → Explosion → HitFX.
 // Desenha sobre a camada 4.5 (entre itens no chão e atores).
@@ -97,6 +97,9 @@ class EffectManager {
         this._skillsEmitterFxPromise = null;
         this._skillsFx = null;
         this._skillsFxPromise = null;
+        // Item 4: registro generico de emitters por $type/tipo + fallback seguro.
+        this._emitterHandlers = new Map();
+        this._emitterTiposAvisados = new Set();
         window.effectManager = this;
         this.carregarSkillsFx();
         this.carregarSkillsEmitterFx();
@@ -1557,11 +1560,45 @@ class EffectManager {
         }
     }
 
+    obterTipoEmitter(em) {
+        if (!em || typeof em !== 'object') return '';
+        const t = em.$type || em.emitterType || em.type || '';
+        return String(t);
+    }
+
+    registrarEmitterHandler(tipo, fn) {
+        const k = String(tipo || '').trim();
+        if (!k || typeof fn !== 'function') return false;
+        this._emitterHandlers.set(k, fn);
+        return true;
+    }
+
+    _dispararEmitterGenerico(em, positions, baseDelay, coneDirs) {
+        const tipo = this.obterTipoEmitter(em);
+        if (!tipo) return false;
+        const curto = tipo.split(',')[0].split('.').pop();
+        const handler = this._emitterHandlers.get(tipo) || this._emitterHandlers.get(curto);
+        if (handler) {
+            try { return !!handler.call(this, em, positions, baseDelay, coneDirs, tipo); } catch (_) { return false; }
+        }
+        return false;
+    }
+
     _dispararListEmitters(emList, positions, baseDelay, coneDirs) {        // positions: { srcPos, dstPos } — em.useDest ditada pelo dump canônico
         // Canônico (RogueEssence/Hitbox.cs): SetupEmit(MapLoc, user.MapLoc) — o Origin é o tile do
         // hitbox (onde o golpe toca), o Destination é o caster. UseDest=true → caster; false/omitido → alvo.
         for (const em of (emList || [])) {
-            if (!em || !em.animIndex) continue;
+            if (!em) continue;
+            // Item 4: registro generico por $type/tipo antes do fallback.
+            if (this._dispararEmitterGenerico(em, positions, baseDelay, coneDirs)) continue;
+            if (!em.animIndex) {
+                const tipo = this.obterTipoEmitter(em);
+                if (tipo && !this._emitterTiposAvisados.has(tipo)) {
+                    this._emitterTiposAvisados.add(tipo);
+                    try { console.warn('[EFFECT] emitter sem animIndex/handler:', tipo); } catch (_) {}
+                }
+                continue;
+            }
             // Canônico: FiniteOverlayEmitter é tela inteira (Leaf Storm, Blizzard, Psychic...) —
             // ignora useDest/position e dispara a overlayFX no canvas, pendurada ao dono (atacante).
             if (em.overlay && em.overlay.isOverlay) {
@@ -1760,9 +1797,9 @@ class EffectManager {
                     ? skill.actionFx.emitters.find(e => e && e.emitterType === 'MoveTo') : null;
                 if (mover) {
                     const delay = introTicks + ticksAtePassedVfx + Math.max(0, (Number(mover.lingerStart) || 0) + (Number(mover.moveTime) || 0));
-                    this._agendar(delay, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir));
+                    this._agendar(delay, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir, idSkill));
                 } else {
-                    this._agendar(introTicks + ticksAtePassedVfx, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir));
+                    this._agendar(introTicks + ticksAtePassedVfx, () => this._dispararExplosaoSkill(skill.explosion, positionsExp, alvo, atacante, dir, idSkill));
                 }
             }
 
@@ -1804,19 +1841,14 @@ class EffectManager {
         return { intensidade: s.min + s.max * t };
     }
     // (habilidades não-Throw) ou pelo playSkillExplosao (ThrowAction, via onLanding).
-    _dispararExplosaoSkill(explosion, positions, alvo, atacante, dir) {
+    _dispararExplosaoSkill(explosion, positions, alvo, atacante, dir, idSkill) {
         if (!explosion) return;
-        // ScreenMovement canônico: a tela treme (ex.: Gigaton Hammer, Crush Grip, Superpower)
         if (explosion.screenMovement) {
             this.acionarShake(Number(explosion.screenMovement.maxShake) || 0, Number(explosion.screenMovement.maxShakeTime) || 0, Number(explosion.screenMovement.minShake) || 0);
         }
         if (explosion.sound) {
             this._agendar(0, () => this._tocarSfx(explosion.sound));
         }
-        // explosion.anim: animacao secundaria de impacto do objeto arremessado
-        // (ex.: Egg Bomb -> animIndex 'Blast_Seed'). Dispara exatamente no destino.
-        // Se o mesmo AnimIndex ja faz parte de explosion.emitters (que roda com emittersDelay
-        // canonico do dump), nao toca de novo — evita disparar a mesma partícula duas vezes.
         const emittersExp = Array.isArray(explosion.emitters) ? explosion.emitters : [];
         const animDuplicadoEmEmitters = !!(explosion.anim && explosion.anim.animIndex &&
             emittersExp.some(e => e && e.animIndex === explosion.anim.animIndex));
@@ -1836,19 +1868,10 @@ class EffectManager {
             tExIntro = abs ? Math.max(tExIntro, d) : (tExIntro + d);
         }
         if (explosion.areaFx && Array.isArray(explosion.areaFx.anims) && explosion.areaFx.anims.length) {
-            // Centro da explosao = ponto de impacto (dstPos): sem alvo, toca no SQM a frente
-            // na direcao de olhar, nao no caster - canonico PMDO (o golpe cai na direcao).
             const centroArea = alvo || { pixelX: positions.dstPos.x - 12, pixelY: positions.dstPos.y - 12 };
             this._dispararAreaFx(explosion.areaFx, centroArea, dir, null);
         }
-        // Canônico (ExplosionData.cs: SetupEmit(tile, user.MapLoc, dir)):
-        //   Origin    = tile da explosao (positions.dstPos)
-        //   Destination = caster (positions.srcPos) — usado por SingleEmitter UseDest=true
         const dst = { srcPos: positions.srcPos, dstPos: positions.dstPos, atacante };
-        // ExplosionData.ReleaseExplosion (RogueEssence): o emitter do ExplodeFX e
-        // criado IMEDIATAMENTE; o campo Delay do dump vira a espera da HITBOX da
-        // explosao (quem aplica cura/dano), tratada pela fila de strikes
-        // (action.delayExplosao). Nao atrasar o visual do pouso.
         const exDelay = 0;
         const outras = [];
         for (const em of (explosion.emitters || [])) {
@@ -1861,7 +1884,27 @@ class EffectManager {
             if (this._beamInfo(em.animIndex)) this._dispararBeam(em, positions.dstPos);
             else outrasTile.push(em);
         }
-        if (outrasTile.length) this._dispararListEmitters(outrasTile, dst, 0);
+        if (outrasTile.length) {
+            // Canonico: TileEmitter e emitido por tile coberto pela explosao.
+            let tileTargets = [dst];
+            try {
+                const fichaSkill = (idSkill != null && typeof window !== 'undefined' && window.SKILLS_AUTO && window.SKILLS_AUTO[String(idSkill)])
+                    ? window.SKILLS_AUTO[String(idSkill)] : null;
+                if (fichaSkill && window.hitboxEngine && typeof window.hitboxEngine.tilesDaExplosao === 'function') {
+                    const centroGrid = { x: Math.floor((Number(positions.dstPos.x)||0)/24), y: Math.floor((Number(positions.dstPos.y)||0)/24) }; const tiles = window.hitboxEngine.tilesDaExplosao(atacante, alvo, alvo ? [alvo] : [], fichaSkill, [centroGrid]);
+                    if (Array.isArray(tiles) && tiles.length) {
+                        tileTargets = tiles.map(t => {
+                            const gx = Number(t && (t.x != null ? t.x : (typeof t === 'string' ? String(t).split(',')[0] : 0))) || 0;
+                            const gy = Number(t && (t.y != null ? t.y : (typeof t === 'string' ? String(t).split(',')[1] : 0))) || 0;
+                            const px = gx * 24 + 12;
+                            const py = gy * 24 + 12;
+                            return { srcPos: positions.srcPos, dstPos: { x: px, y: py, dir }, atacante };
+                        });
+                    }
+                }
+            } catch (_) {}
+            for (const tt of tileTargets) this._dispararListEmitters(outrasTile, tt, 0);
+        }
     }
 
     // Dispara a explosão de uma skill no momento em que a hitbox/ExplodeFX atinge o tile.
@@ -1883,7 +1926,7 @@ class EffectManager {
             const origem = this._origemExplosaoCanonica(fichaSkill && fichaSkill.hitboxType, atacante, alvo, dir);
             const dstPos = { x: origem.x, y: origem.y, dir };
             const positions = { srcPos, dstPos, atacante };
-            this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir);
+            this._dispararExplosaoSkill(skill.explosion, positions, alvo, atacante, dir, idSkill);
         } catch (e) {
             console.warn('[EFFECT] playSkillExplosao falhou:', idSkill, e);
         }

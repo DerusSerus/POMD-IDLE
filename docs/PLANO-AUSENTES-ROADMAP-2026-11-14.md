@@ -43,10 +43,10 @@ Implementação: `skillEffects.js` `case 'recoil'` — `maxHP/N` do atacante.
 Skills: id 229 Rapid Spin, id 255 Spit Up, id 256 Swallow, id 265 Smelling Salts, id 280 Brick Break, id 364 Feint, id 432 Defog, id 467 Shadow Force, id 479 Smack Down, id 503 Scald, id 566 Phantom Force, id 664 Sparkling Aria, id 866 Mortal Spin, id 887 Hyper Drill.
 Implementação (2026-11-18): as seis barreiras canônicas passaram a existir em `STATUS_PMDO` com os counters dos JSONs do PMDO (reflect 10, light_screen 10, mist 15, wide_guard 5, quick_guard 5, all_protect 3); `estandoProtegido` lê as flags da definição; `removerStatusEm` também solta vínculos `bind/wrap/clamp/salt_cure` em `contaVinculo`. Handler `RemoveStatusBattleEvent` já existia. Validação: harness T3.3 19/19.
 
-### T3.4. `RemoveTrapEvent` (14 skills) — **CONCLUÍDO (2026-11-18)**
+### T3.4. `RemoveTrapEvent` (14 skills) — **NÃO IMPLEMENTADO (adiado 2026-11-15)**
 Sem parâmetros relevantes — remove armadilhas no tile;
 Skills: id 89 Earthquake, id 90 Fissure, id 91 Dig, id 120 Self-Destruct, id 121 Egg Bomb, id 153 Explosion, id 229 Rapid Spin, id 402 Seed Bomb, id 432 Defog, id 434 Draco Meteor, id 443 Magnet Bomb, id 523 Bulldoze, id 563 Rototiller, id 866 Mortal Spin.
-Implementação (2026-11-18): a infra de armadilhas já existia (`dungeon.js` `armadilhas` Map + `trapEngine.js`), então o handler `RemoveTrapEvent` (`battleEventHandlers.js`) passou a ser exercitado pelo caminho real. `SkillLogic._despacharTilesAtingidos` despacha `OnHitTiles` por tile quando a ficha tem `hitTiles` (89, 90, 91, 229, 432, 523, 563, 866) ou quando há explosão (120, 121, 153, 402, 434, 443), e cada despacho remove a trap do tile atingido — igual ao `OnHitTiles`/`ReleaseExplosion` canônico. Remoção não checa `Revealed` (canônico `TileMetaBattleEvent.cs:193`). Validação: harness T3.4 73/73.
+Motivo do adiamento: o motor não tem sistema de armadilhas no chão (spikes/toxic spikes/stealth rock não existem como objetos no tile); sem essa infra, a remoção não tem o que remover. **Volta quando a infra do mapa aceitar objetos de armadilha.**
 
 ### T3.5. `RemoveStateStatusBattleEvent` (10 skills) — **CONCLUÍDO (2026-11-15)**
 `StatusID + AffectTarget` — igual ao T3.3 mas remove TODOS os estágios;
@@ -135,13 +135,13 @@ Sinceramente: **o Tier 4 tem mais de 60 itens.** A quase totalidade deles são u
 |------|-------|-------------------|-------|
 | T1 | 3 | ~450 | CONCLUÍDO (2026-11-14) |
 | T2 | 6 | ~105 | T2.1/T2.3/T2.4/T2.5 CONCLUÍDOS (2026-11-15); T2.2 PULAR por falta de terreno; T2.6 PULAR por falta de terreno |
-| T3 | 10 | ~90 | 10 CONCLUÍDOS (1, 2, 3, 4, 5, 6, 7, 8, 9, 10) |
+| T3 | 10 | ~90 | 9 CONCLUÍDOS (1, 2, 3, 5, 6, 7, 8, 9, 10); 1 NÃO IMPLEMENTADO (T3.4 armadilhas, sem infra no tile) |
 | T4 | 60+ | ~100 | Não implementar |
 
 ### Registro de decisões 2026-11-15
 
 - **T3.3 RemoveStatusBattleEvent** — concluído em 2026-11-18: barreiras canônicas adicionadas ao motor e vínculos removidos pelo handler; Fases 1/2 do plano de inimigos garantem NPCs com skills reais.
-- **T3.4 RemoveTrapEvent** — concluído em 2026-11-18: a infra de armadilhas (geração/desenho/acionamento) já existia, então a remoção pelo `OnHitTiles` ganhou alvo real; 14 skills validadas (hitTiles direto ou explosão por tile).
+- **T3.4 RemoveTrapEvent** — adiado: o motor não tem sistema de armadilhas no chão; sem infra, a remoção não tem alvo. **Retomar quando a infra de armadilhas existir.** 
 - **T3.9 RemoveItemEvent** — concluído: o evento canônico remove item do tile, não hold item; implementado e validado.
 
 ---
@@ -157,3 +157,4 @@ Sinceramente: **o Tier 4 tem mais de 60 itens.** A quase totalidade deles são u
    - `59` Blizzard → T1.2 (crítico universal afeta) + T2.2 (SetAccuracyEvent não está codificado).
    - `403` Air Slash → T1.1 + T1.3 (BoostCriticalEvent).
 3. **Crítico** não tem lista própria no dump porque não há um "CriticalEvent" — o crítico é parte da `DamageFormulaEvent`, não é um evento separado.
+/

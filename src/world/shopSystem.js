@@ -17,7 +17,7 @@
 
   function nomeItem(id) {
     const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
-    return db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || id) : id;
+    return window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(id) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || id) : id);
   }
 
   function log(msg) {

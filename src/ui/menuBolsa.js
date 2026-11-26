@@ -773,5 +773,31 @@ class MenuBolsa {
 }
 
 window.MenuBolsa = MenuBolsa;
+window.obterNomeItemPorIdioma = function(itemOrId) {
+    const item = (itemOrId && typeof itemOrId === 'object') ? itemOrId : { id: String(itemOrId || '') };
+    const id = String(item.id || itemOrId || '');
+    const db = window.ITENS_PMDO && window.ITENS_PMDO[id];
+    const idioma = window.idiomaItens === 'en' ? 'en' : 'pt';
+    if (db) {
+        const pt = String(db.nomePt || '').trim();
+        const en = String(db.nomeEn || '').trim();
+        if (idioma === 'en') return en || pt || item.nome || id || '';
+        return pt || en || item.nome || id || '';
+    }
+    return item.nome || id || '';
+};
+window.obterNomeSkillPorIdioma = function(skillOrId) {
+    const skill = (skillOrId && typeof skillOrId === 'object') ? skillOrId : null;
+    const id = skill ? (skill.id ?? skill.internalName ?? skill.name ?? '') : String(skillOrId || '');
+    const ficha = skill || (window.obterSkill ? window.obterSkill(id) : null) || (window.SKILL_DATA && window.SKILL_DATA[id]) || (window.SKILLS_AUTO && window.SKILLS_AUTO[id]) || null;
+    const idioma = window.idiomaItens === 'en' ? 'en' : 'pt';
+    if (ficha) {
+        const pt = String(ficha.nomePt || ficha.nomePT || '').trim();
+        const en = String(ficha.nomeEn || ficha.nomeEN || ficha.nome || ficha.name || '').trim();
+        if (idioma === 'en') return en || pt || String(id || '');
+        return pt || en || String(id || '');
+    }
+    return String(id || '');
+};
 window.menuBolsa = new MenuBolsa();
 window.menuBolsaAberto = window.menuBolsa.aberto;

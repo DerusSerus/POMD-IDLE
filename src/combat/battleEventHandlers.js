@@ -315,7 +315,6 @@
      'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
      'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn j� tratado por pendenteOcultoCharge (SkillLogic)
      'PMDC.Dungeon.WatchOrStrikeEvent',         // ciclo de 2 turnos em SkillLogic (chargeInfo) + FollowUp em statusEngine
-     'PMDC.Dungeon.AddElementEvent',            // requer ElementsState com AddElement Eventy neste ponto (adiado)
      // ElementEffectEvent (PMDC GameEffects/ElementEffectEvent.cs): modificadores
      // de eficacia de tipo aplicados por PreTypeEvent, NAO eventos de batalha.
      // O motor usa combate.TABELA_EFETIVIDADE; dispatchar como BattleEvent geraria
@@ -640,6 +639,37 @@
            if (!ctx.estado || typeof ctx.estado !== 'object') ctx.estado = Object.create(null);
            ctx.estado.CritLevel = (Number(ctx.estado.CritLevel) || 0) + add;
            return { ok: true, critLevel: ctx.estado.CritLevel };
+         }
+         // PMDC StatusBattleEvent.cs: AffectHighestStatBattleEvent escolhe o maior
+         // entre Atk/Def/SpAtk/SpDef do alvo e aplica Stack no status correspondente.
+         if (t === 'PMDC.Dungeon.AffectHighestStatBattleEvent') {
+           const sse = (typeof window !== 'undefined') ? window.statStageEngine : null;
+           for (const alvo of alvosEvento(ctx, ev)) {
+             if (!alvo) continue;
+             const atk = Number(alvo.atkFisicoUsuario) || 0;
+             const def = Number(alvo.defFisicaAlvo) || 0;
+             const spAtk = Number(alvo.atkMagicoUsuario) || 0;
+             const spDef = Number(alvo.defMagicaAlvo) || 0;
+             const atkStat = String(pick(ev, ['AtkStat'], 'mod_attack') || 'mod_attack');
+             const defStat = String(pick(ev, ['DefStat'], 'mod_defense') || 'mod_defense');
+             const spAtkStat = String(pick(ev, ['SpAtkStat'], 'mod_special_attack') || 'mod_special_attack');
+             const spDefStat = String(pick(ev, ['SpDefStat'], 'mod_special_defense') || 'mod_special_defense');
+             const stack = Number(pick(ev, ['Stack', 'Delta', 'Stages'], 1)) || 1;
+             let bestPhysId = atkStat; let bestPhysVal = atk;
+             let bestSpecId = spAtkStat; let bestSpecVal = spAtk;
+             if (def > atk) { bestPhysId = defStat; bestPhysVal = def; }
+             if (spDef > spAtk) { bestSpecId = spDefStat; bestSpecVal = spDef; }
+             let bestId = bestPhysId; let bestVal = bestPhysVal;
+             if (bestSpecVal > bestPhysVal) { bestId = bestSpecId; bestVal = bestSpecVal; }
+             if (sse && typeof sse.aplicarEstagio === 'function') {
+               const st = (typeof MOD_PARA_STAT !== 'undefined' && MOD_PARA_STAT) ? MOD_PARA_STAT[String(bestId)] : null;
+               if (st) { try { sse.aplicarEstagio(alvo, st, stack, {}); ok = true; } catch (_) {} }
+               else { try { ok = alterarStages(alvo, { StatusID: bestId, Stack: stack }) || ok; } catch (_) {} }
+             } else {
+               ok = alterarStages(alvo, { StatusID: bestId, Stack: stack }) || ok;
+             }
+           }
+           return { ok };
          }
          for (const alvo of alvosEvento(ctx, ev)) ok = alterarStages(alvo, ev) || ok;
          return { ok };
@@ -2243,6 +2273,23 @@
               const m={normal:'NORMAL',fire:'FOGO',water:'AGUA',grass:'PLANTA',electric:'ELETRICO',ice:'GELO',fighting:'LUTADOR',poison:'VENENOSO',ground:'TERRA',flying:'VOADOR',psychic:'PSIQUICO',bug:'INSETO',rock:'PEDRA',ghost:'FANTASMA',dragon:'DRAGAO',dark:'SOMBRIO',steel:'ACO',fairy:'FADA'};
               const k=String(el||'').toLowerCase(); return m[k] || String(el||'').toUpperCase();
             }
+            d.registrarHandler('PMDC.Dungeon.AddElementEvent', function (ctx, ev) {
+              const alvo = alvoPrincipal(ctx, ev);
+              if (!alvo) return { ok:false, motivo:'sem_alvo' };
+              const el = pick(ev,['TargetElement','Element'], null);
+              if (!el) return { ok:false, motivo:'sem_elemento' };
+              const elPt = _elPt(el);
+              if (!Array.isArray(alvo.tiposElementais)) alvo.tiposElementais = [];
+              const jaTem = alvo.tiposElementais.some(t => String(t).toUpperCase() === String(elPt).toUpperCase());
+              if (jaTem) return { ok:false, motivo:'ja_tem_elemento', element: elPt };
+              if (alvo.tiposElementais.length === 0) alvo.tiposElementais.push('NORMAL');
+              alvo.tiposElementais.push(elPt);
+              if (alvo.tiposElementais.length > 2) alvo.tiposElementais = alvo.tiposElementais.slice(0, 2);
+              if (typeof window !== 'undefined' && window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+                try { window.hud.enviarMensagemLog(' <b>' + String(alvo.nome||'').toUpperCase() + '</b> ganhou o tipo ' + elPt + '!'); } catch(_) {}
+              }
+              return { ok:true, tipo: elPt };
+            });
             d.registrarHandler('PMDC.Dungeon.ChangeToElementEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };

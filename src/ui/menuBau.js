@@ -14,6 +14,7 @@ class MenuBau {
         this.paginaBolsa = 0;
         this.paginaBau = 0;
         this.linhasPorPagina = 12;
+        this.abaBau = "todos";
         this.mensagem = "";
         this.botoes = [];
         this.janela = { x: 36, y: 28, largura: 568, altura: 424 };
@@ -127,7 +128,7 @@ class MenuBau {
 
     _limitarCursors() {
         const totalBolsa = this.bolsa.length;
-        const totalBau = this.armazenamento.length;
+        const totalBau = this._bauFiltradoEntries().length;
         const paginasBolsa = Math.max(1, Math.ceil(totalBolsa / this.linhasPorPagina));
         const paginasBau = Math.max(1, Math.ceil(totalBau / this.linhasPorPagina));
         this.cursorBolsa = totalBolsa === 0 ? 0 : Math.max(0, Math.min(this.cursorBolsa, totalBolsa - 1));
@@ -156,6 +157,38 @@ class MenuBau {
             return String(nome || id);
         }
         return id || "ITEM";
+    }
+
+    _abasBauDef() {
+        return [
+            { id: "todos", label: "TODOS" },
+            { id: "fruta", label: "FRUTA" },
+            { id: "apricorn", label: "APRICORN" },
+            { id: "usaveis", label: "USAVEIS" },
+            { id: "tm", label: "TM" }
+        ];
+    }
+
+    _itemCorrespondeAbaBau(item, aba) {
+        const id = String((item && item.id) || "").toLowerCase();
+        if (aba === "fruta") return /^(berry_|food_.*apple|food_apple|apple_|gummi_)/i.test(id);
+        if (aba === "apricorn") return /^apricorn_/i.test(id);
+        if (aba === "usaveis") return /^(seed_|orb_|wand_|ammo_)/i.test(id);
+        if (aba === "tm") return /^tm_/i.test(id);
+        return true;
+    }
+
+    _bauFiltradoEntries() {
+        const aba = String(this.abaBau || "todos");
+        return this.armazenamento
+            .map((item, idxReal) => ({ item, idxReal }))
+            .filter(({ item }) => aba === "todos" ? true : this._itemCorrespondeAbaBau(item, aba));
+    }
+
+    _indiceRealBau(indiceFiltrado) {
+        const entries = this._bauFiltradoEntries();
+        const entry = entries[indiceFiltrado];
+        return entry ? entry.idxReal : -1;
     }
 
     _chaveItem(item) {
@@ -208,8 +241,10 @@ class MenuBau {
         return alterou;
     }
 
-    retirar(indice, persistir = true) {
+    retirar(indiceFiltrado, persistir = true) {
         this._garantirArrays();
+        const indice = this._indiceRealBau(indiceFiltrado);
+        if (indice < 0) return false;
         const selecionado = this.armazenamento[indice];
         if (!selecionado) return false;
         const gerenciador = window.itensChaoManager;
@@ -282,28 +317,70 @@ class MenuBau {
     _desenharLista(ctx, titulo, lista, cursor, pagina, x, largura, tipo) {
         const y = this.janela.y + 84;
         const alturaLinha = 16;
+        const ehBau = tipo === "bau";
+        const listaBase = ehBau ? this.armazenamento : lista;
+        const entries = lista.map((raw, i) => (raw && raw.item && raw.idxReal !== undefined) ? raw : { item: raw, idxReal: i });
+
         ctx.font = "10px 'Press Start 2P', monospace";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#ffd97a";
         ctx.fillText(titulo, x + 8, this.janela.y + 68);
+
+        if (ehBau) {
+            const abas = this._abasBauDef();
+            ctx.font = "5px 'Press Start 2P', monospace";
+            let tx = x + 44;
+            for (const aba of abas) {
+                const tw = Math.ceil(ctx.measureText(aba.label).width) + 6;
+                const th = 14;
+                const ty = this.janela.y + 60;
+                const ativa = String(this.abaBau || "todos") === aba.id;
+                ctx.fillStyle = ativa ? "#3a5f8a" : "#24324d";
+                ctx.fillRect(tx, ty, tw, th);
+                ctx.strokeStyle = ativa ? "#9fc0ff" : "#5d738b";
+                ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+                ctx.fillStyle = ativa ? "#ffffff" : "#dce8f5";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(aba.label, tx + tw / 2, ty + th / 2 + 0.5);
+                this.botoes.push({
+                    id: "aba-bau-" + aba.id,
+                    x: tx, y: ty, largura: tw, altura: th, ativo: true,
+                    acao: () => {
+                        if (this.abaBau === aba.id) return;
+                        this.abaBau = aba.id;
+                        this.cursorBau = 0;
+                        this.paginaBau = 0;
+                        this.mensagem = "ABA: " + aba.label;
+                    }
+                });
+                tx += tw + 2;
+            }
+        }
+
         ctx.font = "7px 'Press Start 2P', monospace";
         ctx.fillStyle = "#b8c8b8";
-        ctx.fillText(String(lista.length) + " ITEM(S)", x + largura - 8, this.janela.y + 68);
+        ctx.textAlign = "right";
+        if (!ehBau) {
+            ctx.fillText(String(entries.length) + " ITEM(S)", x + largura - 8, this.janela.y + 68);
+        }
 
         const inicio = pagina * this.linhasPorPagina;
-        const totalPaginas = Math.max(1, Math.ceil(lista.length / this.linhasPorPagina));
-        const linhas = Math.min(this.linhasPorPagina, Math.max(0, lista.length - inicio));
+        const totalPaginas = Math.max(1, Math.ceil(entries.length / this.linhasPorPagina));
+        const linhas = Math.min(this.linhasPorPagina, Math.max(0, entries.length - inicio));
         if (linhas === 0) {
             ctx.font = "8px 'Press Start 2P', monospace";
             ctx.fillStyle = "#9aa89a";
             ctx.textAlign = "center";
-            ctx.fillText(tipo === "bolsa" ? "BOLSA VAZIA" : "BAU VAZIO", x + largura / 2, y + 32);
+            const vazio = tipo === "bolsa" ? "BOLSA VAZIA" : (listaBase.length > 0 ? "NENHUM ITEM NESTA ABA" : "BAU VAZIO");
+            ctx.fillText(vazio, x + largura / 2, y + 32);
         }
 
         for (let linha = 0; linha < linhas; linha++) {
             const indice = inicio + linha;
-            const item = lista[indice];
+            const entry = entries[indice];
+            const item = entry ? entry.item : null;
             const linhaY = y + linha * alturaLinha;
             if (indice === cursor) {
                 ctx.fillStyle = "rgba(90, 169, 255, 0.22)";
@@ -322,7 +399,7 @@ class MenuBau {
             ctx.fillText(nome.slice(0, 22), x + 26, linhaY + 8);
             ctx.textAlign = "right";
             ctx.fillStyle = "#ffd97a";
-            ctx.fillText("x" + Math.max(1, Math.trunc(Number(item.qtd) || 1)), x + largura - 10, linhaY + 8);
+            ctx.fillText("x" + Math.max(1, Math.trunc(Number(item && item.qtd) || 1)), x + largura - 10, linhaY + 8);
             this.botoes.push({
                 id: tipo + "-item",
                 x: x + 4,
@@ -402,12 +479,14 @@ class MenuBau {
         ctx.font = "7px 'Press Start 2P', monospace";
         ctx.fillStyle = "#b8c8b8";
         ctx.textAlign = "right";
-        ctx.fillText("GUARDE E RETIRE ITENS", janela.x + janela.largura - 24, janela.y + 28);
+        const contagemTopo = this._bauFiltradoEntries().length + "/" + this.armazenamento.length + " ITENS";
+        ctx.fillText(contagemTopo, janela.x + janela.largura - 24, janela.y + 28);
 
         const colunaEsquerda = janela.x + 28;
         const colunaDireita = janela.x + janela.largura - 28 - 240;
+        const bauFiltrado = this._bauFiltradoEntries();
         this._desenharLista(ctx, "BOLSA", this.bolsa, this.cursorBolsa, this.paginaBolsa, colunaEsquerda, 240, "bolsa");
-        this._desenharLista(ctx, "BAU", this.armazenamento, this.cursorBau, this.paginaBau, colunaDireita, 240, "bau");
+        this._desenharLista(ctx, "BAU", bauFiltrado, this.cursorBau, this.paginaBau, colunaDireita, 240, "bau");
 
         const linhaBotoes = janela.y + 306;
         this._botao(ctx, "guardar", colunaEsquerda, linhaBotoes, 112, 28, "GUARDAR 1",
@@ -415,7 +494,7 @@ class MenuBau {
         this._botao(ctx, "guardar-tudo", colunaEsquerda + 120, linhaBotoes, 120, 28, "GUARDAR TUDO",
             () => this.guardarTudo(), this.bolsa.length > 0);
         this._botao(ctx, "retirar", colunaDireita, linhaBotoes, 112, 28, "RETIRAR 1",
-            () => this.retirar(this.cursorBau), this.armazenamento.length > 0);
+            () => this.retirar(this.cursorBau), bauFiltrado.length > 0);
         this._botao(ctx, "fechar", colunaDireita + 120, linhaBotoes, 120, 28, "FECHAR",
             () => this.fechar(), true);
 

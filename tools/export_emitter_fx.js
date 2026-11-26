@@ -624,7 +624,7 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
     out[String(id)] = habEntry;
 
     // --- Gera também a tabela de stats unificada (nome, element, charges, power, etc.) ---
-    if (obj.Released) {
+    {
         const data = obj.Data || {};
         const basePower = ((data.SkillStates || []).find(s => s && s.$type && s.$type.includes('BasePower')) || {}).Power || 0;
         const preSound = (hb.PreActions || []).map(p => p.Sound).filter(Boolean)[0];
@@ -664,7 +664,7 @@ for (const f of fs.readdirSync(SRC).filter(x => x.endsWith('.json'))) {
             actionProcess: poseCanonica === null && ehProcess ? String(hb.CharAnimData.Process ?? '0') : null,
             coverage: coverage,
             targetAlignments: targetAlignments,
-            isReleased: true,
+            isReleased: !!obj.Released,
             ...(OVERRIDES_HITBOX[String(id)] || {})
         };
     }
@@ -682,5 +682,5 @@ fs.writeFileSync(DEST_STATS_JS,
     'window.SKILLS_AUTO = ' + JSON.stringify(skillStats) + ';\n');
 
 console.log('Demo: skills parsed:', total, '| sem FX:', semFx, '| parse errors:', falhou);
-console.log('Released stats:', Object.keys(skillStats).length);
+console.log('Skill stats:', Object.keys(skillStats).length, '(released+unreleased)');
 console.log('Gerado:', DEST, '(' + fs.statSync(DEST).size + ' bytes) | Stats:', DEST_STATS_JSON, '(' + fs.statSync(DEST_STATS_JSON).size + ' bytes)');

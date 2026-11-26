@@ -12,6 +12,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -48,6 +49,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Pound",
         "emitters": []
       }
@@ -84,6 +86,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Attack_Charge",
         "emitters": []
       }
@@ -155,6 +158,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": [
           {
@@ -1000,6 +1004,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Icicle_Spear",
         "emitters": []
       }
@@ -1322,6 +1327,7 @@
       "chargePreActions": [
         {
           "delay": 0,
+          "absoluteDelay": false,
           "sound": "DUN_Fly",
           "emitters": []
         }
@@ -1452,6 +1458,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -2338,6 +2345,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Rage",
         "emitters": [
           {
@@ -2450,6 +2458,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Tail_Whip",
         "emitters": []
       }
@@ -2649,6 +2658,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Leer_2",
         "emitters": [
           {
@@ -3040,6 +3050,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Psycho_Shift",
         "emitters": [
           {
@@ -4175,6 +4186,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Peck",
         "emitters": []
       }
@@ -4251,6 +4263,7 @@
     "preActions": [
       {
         "delay": 7,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -4384,6 +4397,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -4468,6 +4482,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -4709,6 +4724,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -5077,6 +5093,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Petal_Dance",
         "emitters": []
       }
@@ -5365,6 +5382,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -5456,6 +5474,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -5606,6 +5625,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -5863,6 +5883,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Dig",
         "emitters": [
           {
@@ -6026,6 +6047,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -6101,6 +6123,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Confusion",
         "emitters": [
           {
@@ -6188,6 +6211,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -6289,6 +6313,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -6343,11 +6368,13 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Double_Team",
         "emitters": []
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Identify_2",
         "emitters": []
       }
@@ -6384,6 +6411,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -6471,6 +6499,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -6671,6 +6700,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Double_Team",
         "emitters": []
       }
@@ -6707,6 +6737,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Absorb",
         "emitters": [
           {
@@ -6767,6 +6798,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Harden",
         "emitters": [
           {
@@ -6821,6 +6853,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wing_Attack",
         "emitters": [
           {
@@ -7415,6 +7448,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wing_Attack",
         "emitters": []
       }
@@ -7521,6 +7555,7 @@
     "preActions": [
       {
         "delay": 50,
+        "absoluteDelay": false,
         "sound": "DUN_Metronome",
         "emitters": [
           {
@@ -7978,6 +8013,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -8584,6 +8620,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Curse",
         "emitters": [
           {
@@ -8666,6 +8703,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Confusion",
         "emitters": [
           {
@@ -8881,6 +8919,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Leer_2",
         "emitters": [
           {
@@ -8956,6 +8995,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Curse",
         "emitters": [
           {
@@ -9134,6 +9174,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -9443,6 +9484,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -9823,6 +9865,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -9859,6 +9902,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Toxic",
         "emitters": [
           {
@@ -9913,6 +9957,7 @@
     "preActions": [
       {
         "delay": 7,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -10170,6 +10215,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -10815,6 +10861,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -10988,6 +11035,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Thief",
         "emitters": []
       }
@@ -11106,6 +11154,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_String_Shot",
         "emitters": []
       }
@@ -11271,6 +11320,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Thief",
         "emitters": []
       }
@@ -11411,6 +11461,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -11465,6 +11516,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "EVT_Emote_Sweating",
         "emitters": [
           {
@@ -11488,6 +11540,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Spin_Trap",
         "emitters": []
       }
@@ -11737,6 +11790,7 @@
     "preActions": [
       {
         "delay": 8,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -11845,6 +11899,7 @@
       },
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Reversal",
         "emitters": []
       }
@@ -12142,6 +12197,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -12217,6 +12273,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Feint_Attack",
         "emitters": [
           {
@@ -12347,6 +12404,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Belly_Drum",
         "emitters": [
           {
@@ -12411,6 +12469,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -12736,6 +12795,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -12821,6 +12881,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wing_Attack",
         "emitters": [
           {
@@ -13279,6 +13340,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Rage",
         "emitters": [
           {
@@ -13367,6 +13429,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -13494,6 +13557,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -13761,6 +13825,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Rage",
         "emitters": [
           {
@@ -13866,6 +13931,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Spark",
         "emitters": [
           {
@@ -14017,6 +14083,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -14107,6 +14174,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -14283,6 +14351,7 @@
     "preActions": [
       {
         "delay": 30,
+        "absoluteDelay": false,
         "sound": "DUN_Heal_Bell",
         "emitters": [
           {
@@ -14358,6 +14427,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -14483,6 +14553,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Taunt",
         "emitters": [
           {
@@ -14622,6 +14693,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -14735,6 +14807,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Sacred_Fire",
         "emitters": []
       }
@@ -15204,6 +15277,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Encore",
         "emitters": [
           {
@@ -15296,6 +15370,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -15319,6 +15394,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Payback_2",
         "emitters": [
           {
@@ -15492,6 +15568,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -15567,6 +15644,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -15618,6 +15696,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Thief",
         "emitters": []
       }
@@ -15664,6 +15743,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -15699,6 +15779,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -15804,6 +15885,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -15839,6 +15921,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Moonlight",
         "emitters": [
           {
@@ -15921,6 +16004,7 @@
     "preActions": [
       {
         "delay": 12,
+        "absoluteDelay": false,
         "sound": "DUN_Hidden_Power",
         "emitters": [
           {
@@ -15950,6 +16034,7 @@
       },
       {
         "delay": 4,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -16128,6 +16213,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -16182,6 +16268,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -16602,6 +16689,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Copycat_2",
         "emitters": []
       }
@@ -16659,6 +16747,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -16782,6 +16871,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Rollcall_Orb",
         "emitters": [
           {
@@ -16846,6 +16936,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Leer",
         "emitters": [
           {
@@ -17301,6 +17392,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -17355,6 +17447,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Torment",
         "emitters": [
           {
@@ -17587,6 +17680,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Flare_Blitz_2",
         "emitters": [
           {
@@ -17651,6 +17745,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Fake_Tears",
         "emitters": [
           {
@@ -17705,6 +17800,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Heave_Up",
         "emitters": []
       }
@@ -17827,6 +17923,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -18045,6 +18142,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Taunt",
         "emitters": [
           {
@@ -18178,6 +18276,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -18352,6 +18451,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wish",
         "emitters": [
           {
@@ -18457,6 +18557,7 @@
     "preActions": [
       {
         "delay": 40,
+        "absoluteDelay": false,
         "sound": "DUN_Pitfall_Trap",
         "emitters": [
           {
@@ -18572,6 +18673,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Superpower",
         "emitters": [
           {
@@ -18716,6 +18818,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -18828,6 +18931,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -18906,6 +19010,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -18929,6 +19034,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Confusion",
         "emitters": [
           {
@@ -19041,6 +19147,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Fake_Tears",
         "emitters": [
           {
@@ -19126,6 +19233,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "EVT_Tower_Quake",
         "emitters": [
           {
@@ -19180,6 +19288,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -19307,6 +19416,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Sealed",
         "emitters": []
       }
@@ -19364,6 +19474,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Water_Sport",
         "emitters": [
           {
@@ -19519,6 +19630,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -19573,6 +19685,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -19613,6 +19726,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Dive",
         "emitters": [
           {
@@ -19758,6 +19872,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wing_Attack",
         "emitters": []
       }
@@ -19873,6 +19988,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -19908,6 +20024,7 @@
       },
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Tail_Glow",
         "emitters": [
           {
@@ -20118,6 +20235,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Teeter_Dance",
         "emitters": []
       }
@@ -20276,6 +20394,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Ice_Ball",
         "emitters": [
           {
@@ -20316,6 +20435,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": []
       }
@@ -20506,6 +20626,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "_UNK_EVT_016",
         "emitters": []
       }
@@ -20763,6 +20884,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Energy",
         "emitters": [
           {
@@ -20991,6 +21113,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Astonish_2",
         "emitters": [
           {
@@ -21127,6 +21250,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -21195,6 +21319,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Fake_Tears",
         "emitters": [
           {
@@ -21413,6 +21538,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -21768,6 +21894,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Cosmic_Power",
         "emitters": [
           {
@@ -21803,6 +21930,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -21867,6 +21995,7 @@
     "preActions": [
       {
         "delay": 24,
+        "absoluteDelay": false,
         "sound": "DUN_Water_Spout",
         "emitters": [
           {
@@ -22014,6 +22143,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Night_Shade_2",
         "emitters": [
           {
@@ -22095,6 +22225,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Confusion",
         "emitters": [
           {
@@ -22172,6 +22303,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -22247,6 +22379,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Sand_Tomb",
         "emitters": [
           {
@@ -22591,6 +22724,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -22645,6 +22779,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Mind_Reader",
         "emitters": [
           {
@@ -22668,6 +22803,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -22722,6 +22858,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -22879,6 +23016,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Fire_Spin",
         "emitters": [
           {
@@ -22975,6 +23113,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -23057,6 +23196,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wing_Attack",
         "emitters": []
       }
@@ -23132,6 +23272,7 @@
       "chargePreActions": [
         {
           "delay": 0,
+          "absoluteDelay": false,
           "sound": "DUN_Fly",
           "emitters": []
         }
@@ -23193,6 +23334,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -23293,6 +23435,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Fury_Cutter",
         "emitters": []
       }
@@ -23361,6 +23504,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Sweet_Kiss",
         "emitters": [
           {
@@ -23425,6 +23569,7 @@
     "preActions": [
       {
         "delay": 30,
+        "absoluteDelay": false,
         "sound": "DUN_Flash_Cannon",
         "emitters": [
           {
@@ -23612,6 +23757,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -23647,6 +23793,7 @@
       },
       {
         "delay": 30,
+        "absoluteDelay": false,
         "sound": "_UNK_EVT_073",
         "emitters": [
           {
@@ -23701,6 +23848,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -23776,6 +23924,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Dragon_Dance",
         "emitters": [
           {
@@ -23956,6 +24105,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -24021,6 +24171,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Psycho_Shift",
         "emitters": [
           {
@@ -24160,6 +24311,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Psycho_Boost",
         "emitters": [
           {
@@ -24431,6 +24583,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -24603,6 +24756,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Heave_Up",
         "emitters": []
       }
@@ -24677,6 +24831,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Gyro_Ball",
         "emitters": [
           {
@@ -24794,6 +24949,7 @@
     "preActions": [
       {
         "delay": 30,
+        "absoluteDelay": false,
         "sound": "DUN_Healing_Wish",
         "emitters": [
           {
@@ -24941,6 +25097,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -25010,6 +25167,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Natural_Gift",
         "emitters": [
           {
@@ -25074,6 +25232,7 @@
     "preActions": [
       {
         "delay": 24,
+        "absoluteDelay": false,
         "sound": "DUN_Feint",
         "emitters": [
           {
@@ -25149,6 +25308,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -25383,6 +25543,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -25707,6 +25868,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -25761,6 +25923,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Roar_of_Time",
         "emitters": [
           {
@@ -26121,6 +26284,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Petrify_Orb",
         "emitters": [
           {
@@ -26213,6 +26377,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Pound",
         "emitters": []
       }
@@ -26323,6 +26488,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Copycat_2",
         "emitters": [
           {
@@ -26377,6 +26543,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -26504,6 +26671,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -26717,6 +26885,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Last_Resort",
         "emitters": [
           {
@@ -27211,6 +27380,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Flare_Blitz",
         "emitters": [
           {
@@ -27774,6 +27944,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Aqua_Tail_3",
         "emitters": [
           {
@@ -28249,6 +28420,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Hurl_2",
         "emitters": []
       }
@@ -28344,6 +28516,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Power_Gem",
         "emitters": [
           {
@@ -28755,6 +28928,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Brave_Bird",
         "emitters": []
       }
@@ -28892,6 +29066,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -29083,6 +29258,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Nasty_Plot",
         "emitters": [
           {
@@ -29137,6 +29313,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -29747,6 +29924,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -29828,6 +30006,7 @@
     "preActions": [
       {
         "delay": 16,
+        "absoluteDelay": false,
         "sound": "DUN_Safeguard",
         "emitters": [
           {
@@ -29923,6 +30102,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Zen_Headbutt",
         "emitters": [
           {
@@ -30009,6 +30189,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Mirror_Shot",
         "emitters": [
           {
@@ -30383,6 +30564,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -30437,6 +30619,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -30460,6 +30643,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -30766,6 +30950,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Leaf_Storm_3",
         "emitters": [
           {
@@ -31240,6 +31425,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Magnet_Rise",
         "emitters": [
           {
@@ -31386,6 +31572,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Captivate",
         "emitters": [
           {
@@ -31450,6 +31637,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Throw_Start",
         "emitters": []
       }
@@ -31725,6 +31913,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -31843,6 +32032,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Avalanche",
         "emitters": []
       }
@@ -32372,6 +32562,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -32407,6 +32598,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -32503,6 +32695,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Crush_Grip",
         "emitters": []
       }
@@ -32574,6 +32767,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -32944,6 +33138,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Fury_Cutter",
         "emitters": [
           {
@@ -33214,6 +33409,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -33427,6 +33623,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Rustle",
         "emitters": []
       }
@@ -33484,6 +33681,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Leer_2",
         "emitters": [
           {
@@ -33541,6 +33739,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -33868,6 +34067,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -33922,6 +34122,7 @@
     "preActions": [
       {
         "delay": 4,
+        "absoluteDelay": false,
         "sound": "DUN_Rock_Throw",
         "emitters": []
       }
@@ -34108,6 +34309,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -34187,6 +34389,7 @@
     "preActions": [
       {
         "delay": 18,
+        "absoluteDelay": false,
         "sound": "DUN_Fire_Spin",
         "emitters": [
           {
@@ -34311,6 +34514,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Conversion2",
         "emitters": [
           {
@@ -34521,6 +34725,7 @@
     "preActions": [
       {
         "delay": 4,
+        "absoluteDelay": false,
         "sound": "DUN_Secret_Power",
         "emitters": []
       }
@@ -34866,6 +35071,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Thief",
         "emitters": []
       }
@@ -34987,6 +35193,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Power_Gem",
         "emitters": [
           {
@@ -35243,6 +35450,7 @@
     "preActions": [
       {
         "delay": 5,
+        "absoluteDelay": false,
         "sound": "DUN_Clamp",
         "emitters": [
           {
@@ -35389,6 +35597,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Night_Shade",
         "emitters": []
       }
@@ -35446,6 +35655,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Deep_Fall",
         "emitters": []
       }
@@ -35607,6 +35817,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": [
           {
@@ -35682,6 +35893,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Thief",
         "emitters": []
       }
@@ -35868,6 +36080,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -36277,6 +36490,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Magnet_Rise",
         "emitters": [
           {
@@ -36548,6 +36762,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Psycho_Boost",
         "emitters": []
       }
@@ -36660,6 +36875,7 @@
     "preActions": [
       {
         "delay": 5,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -37016,6 +37232,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Hurl_2",
         "emitters": []
       }
@@ -37345,6 +37562,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -38111,6 +38329,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Assurance",
         "emitters": []
       }
@@ -38211,6 +38430,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -38438,6 +38658,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Snadow_Sneak_2",
         "emitters": [
           {
@@ -38470,6 +38691,7 @@
       "chargePreActions": [
         {
           "delay": 0,
+          "absoluteDelay": false,
           "sound": "DUN_Curse",
           "emitters": []
         }
@@ -38549,6 +38771,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Nightmare",
         "emitters": [
           {
@@ -38584,6 +38807,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -38900,6 +39124,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Sleep",
         "emitters": [
           {
@@ -38999,6 +39224,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Cotton_Spore",
         "emitters": []
       }
@@ -39123,6 +39349,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Tickle",
         "emitters": []
       }
@@ -39272,6 +39499,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Aromatherapy",
         "emitters": [
           {
@@ -39338,6 +39566,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -39392,6 +39621,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -39476,6 +39706,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wake_Up_Slap",
         "emitters": []
       }
@@ -39573,6 +39804,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -39596,6 +39828,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -39729,6 +39962,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Focus_Blast_3",
         "emitters": [
           {
@@ -39752,6 +39986,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -40773,6 +41008,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Nasty_Plot_Start",
         "emitters": [
           {
@@ -40967,6 +41203,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -41445,6 +41682,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -41527,6 +41765,7 @@
     "preActions": [
       {
         "delay": 5,
+        "absoluteDelay": false,
         "sound": "DUN_Metal_Burst",
         "emitters": [
           {
@@ -41658,6 +41897,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Tickle",
         "emitters": [
           {
@@ -41722,6 +41962,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -42060,6 +42301,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Lunar_Dance",
         "emitters": [
           {
@@ -42844,6 +43086,7 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Leer",
         "emitters": [
           {
@@ -42938,6 +43181,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -42961,6 +43205,7 @@
       },
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Dark_Pulse",
         "emitters": [
           {
@@ -43209,6 +43454,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Spray_2",
         "emitters": [
           {
@@ -43731,6 +43977,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -43947,6 +44194,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Growth_2",
         "emitters": [
           {
@@ -44461,6 +44709,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Wonder_Tile",
         "emitters": [
           {
@@ -44935,6 +45184,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Attack",
         "emitters": []
       }
@@ -45003,6 +45253,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Rock_Wrecker",
         "emitters": []
       }
@@ -45250,6 +45501,7 @@
     "preActions": [
       {
         "delay": 20,
+        "absoluteDelay": false,
         "sound": "DUN_Astonish",
         "emitters": [
           {
@@ -45273,6 +45525,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Tri_Attack_2",
         "emitters": [
           {
@@ -45355,6 +45608,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Charge_Beam",
         "emitters": [
           {
@@ -46724,6 +46978,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Energy",
         "emitters": []
       }
@@ -47519,6 +47774,7 @@
     "preActions": [
       {
         "delay": 15,
+        "absoluteDelay": false,
         "sound": "DUN_Ember_2",
         "emitters": [
           {
@@ -47556,6 +47812,7 @@
       },
       {
         "delay": 6,
+        "absoluteDelay": false,
         "sound": "DUN_Blaze_Kick",
         "emitters": [
           {
@@ -47593,6 +47850,7 @@
       },
       {
         "delay": 4,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -47630,6 +47888,7 @@
       },
       {
         "delay": 9,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -47667,6 +47926,7 @@
       },
       {
         "delay": 6,
+        "absoluteDelay": false,
         "sound": "DUN_Blaze_Kick",
         "emitters": [
           {
@@ -47704,6 +47964,7 @@
       },
       {
         "delay": 4,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -47741,6 +48002,7 @@
       },
       {
         "delay": 9,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -47778,6 +48040,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Flare_Blitz",
         "emitters": [
           {
@@ -48043,6 +48306,7 @@
     "preActions": [
       {
         "delay": 12,
+        "absoluteDelay": false,
         "sound": "DUN_Food",
         "emitters": [
           {
@@ -48066,6 +48330,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Food",
         "emitters": [
           {
@@ -48276,11 +48541,13 @@
     "preActions": [
       {
         "delay": 10,
+        "absoluteDelay": false,
         "sound": "DUN_Healing_Wish_2",
         "emitters": []
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Natural_Gift",
         "emitters": []
       }
@@ -48737,6 +49004,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Grass_Knot",
         "emitters": []
       }
@@ -49424,6 +49692,7 @@
     "preActions": [
       {
         "delay": 30,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Energy",
         "emitters": [
           {
@@ -49719,6 +49988,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Water_Spout",
         "emitters": []
       }
@@ -49851,6 +50121,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Absorb",
         "emitters": []
       }
@@ -50091,6 +50362,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "_UNK_DUN_Throw",
         "emitters": []
       }
@@ -51265,6 +51537,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -51300,6 +51573,7 @@
       },
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -51855,6 +52129,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": []
       }
@@ -51912,6 +52187,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -52145,6 +52421,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Foggy",
         "emitters": [
           {
@@ -52168,6 +52445,7 @@
       },
       {
         "delay": 40,
+        "absoluteDelay": false,
         "sound": null,
         "emitters": [
           {
@@ -52400,6 +52678,7 @@
     "preActions": [
       {
         "delay": 0,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {
@@ -52550,6 +52829,7 @@
     "preActions": [
       {
         "delay": 12,
+        "absoluteDelay": false,
         "sound": "DUN_Move_Start",
         "emitters": [
           {

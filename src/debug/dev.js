@@ -372,7 +372,7 @@ class DeveloperSandbox {
   if (!db || typeof db !== "object") { this.enviarMensagemDevLog("DevTool: ITENS_PMDO vazio."); return; }
   const entradas = Object.keys(db).sort().map(id => {
     const d = db[id] || {};
-    const nome = String(d.nomePt || d.nomeEn || id);
+    const nome = window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma({ id: String(id), ...d }) : String(d.nomeEn || d.nomePt || id);
     return { id: String(id), nome, categoria: String(d.categoria || "") };
   });
   window.__devItensEntradas = entradas;
@@ -455,9 +455,9 @@ class DeveloperSandbox {
   if (!input || !lista) { this.enviarMensagemDevLog("DevTool: dev-skill-search não carregado."); return; }
   const auto = (typeof window !== "undefined" && window.SKILLS_AUTO) || null;
   if (!auto || typeof auto !== "object") { this.enviarMensagemDevLog("DevTool: SKILLS_AUTO vazio."); return; }
-  const entradas = Object.values(auto).filter(d => d && d.isReleased)
-    .sort((a, b) => String(a.nome).localeCompare(String(b.nome)))
-    .map(d => ({ id: Number(d.id), nome: String(d.nome || ""), nomePt: String(d.nomePt || ""), element: d.element || "" }));
+  const entradas = Object.values(auto).filter(d => d && d.id != null)
+    .sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')))
+    .map(d => ({ id: Number(d.id), nome: String(d.nome || ""), nomePt: String(d.nomePt || ""), element: d.element || "", isReleased: !!d.isReleased }));
 
   window.__devSkillsEntradas = entradas;
   window.__devSkillSelecionada = null;
@@ -479,7 +479,7 @@ class DeveloperSandbox {
       lista.style.display = "block";
       return;
     }
-    lista.innerHTML = filtradas.map(e => '<button class="dev-skill-sugestao" data-id="' + e.id + '" style="display: block; width: 100%; padding: 6px 8px; background: transparent; color: #fff; border: none; text-align: left; cursor: pointer; font-family: inherit; font-size: 7px;">#' + e.id + ' ' + e.nome + (e.element ? ' <span style="color: #8ab4d8;">(' + e.element + ')</span>' : '') + '</button>').join("");
+    lista.innerHTML = filtradas.map(e => '<button class="dev-skill-sugestao" data-id="' + e.id + '" style="display: block; width: 100%; padding: 6px 8px; background: transparent; color: #fff; border: none; text-align: left; cursor: pointer; font-family: inherit; font-size: 7px;">#' + e.id + ' ' + e.nome + (e.element ? ' <span style="color: #8ab4d8;">(' + e.element + ')</span>' : '') + (!e.isReleased ? ' <span style="color:#ffcc66;">[unreleased]</span>' : '') + '</button>').join("");
     lista.style.display = "block";
     lista.querySelectorAll(".dev-skill-sugestao").forEach((btn) => {
       btn.addEventListener("click", () => {

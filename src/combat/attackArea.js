@@ -1,4 +1,4 @@
-// NOTA 2026-11-12: arquivo renomeado de src/combat/hitbox.js → src/combat/attackArea.js
+﻿// NOTA 2026-11-12: arquivo renomeado de src/combat/hitbox.js → src/combat/attackArea.js
 // (ERR_BLOCKED_BY_CLIENT em extensões anti-anúncio do navegador do usuário, que bloqueiam URLs com "hitbox").
 // Global continua `window.hitboxEngine`; classe segue `HitboxEngine`.
 // =========================================================================
@@ -196,10 +196,11 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
   const x = sx + dx * i;
   const y = sy + dy * i;
   if (invest.stopAtWall && !isChaoMapa(x, y)) { parada = 'wall'; break; }
-  if (isDiag && invest.stopAtWall) {
+  if (isDiag && invest.stopAtWall && invest.blockedDiagonal) {
    const ortA = isChaoMapa(prevX + dx, prevY);
    const ortB = isChaoMapa(prevX, prevY + dy);
    // Quina: bloqueia apenas com ambos ortogonais fechados (canto real).
+    // PMDC/RE: GetRangeBlock recebe blockedDiagonal = (WideAngle == Front).
    const cornerBlocked = !ortA && !ortB;
    if (cornerBlocked) { parada = 'wall-corner'; break; }
   }
@@ -429,7 +430,8 @@ class HitboxEngine {
  const wideW = !!(hbW.wide || ficha.wide || (Number(hbW.wideAngle) > 0));
  // Linger do WaveMotion é temporal no canônico; o resolver atual é estático por tiles.
  // Mantemos cobertura por tiles e propagamos linger para o pipeline de timing/FX.
- const baseWave = linhaCanonica(atacante, atacante && atacante.linha, range, { vivos: candidatos, stopAtHit: stopAtHitW, stopAtWall: stopAtWallW });
+ // RE WaveMotionAction: GetModifiedRange(..., false) -> blockedDiagonal false.
+ const baseWave = linhaCanonica(atacante, atacante && atacante.linha, range, { vivos: candidatos, stopAtHit: stopAtHitW, stopAtWall: stopAtWallW, blockedDiagonal: false });
  if (wideW) {
   const v = vetorDoOlhar(atacante && atacante.linha);
   const px = -v.dy, py = v.dx;
@@ -604,12 +606,18 @@ class HitboxEngine {
   const dy = Number(dirVec && dirVec.dy) || 0;
   let x = Number(atacante && atacante.gridX) || 0;
   let y = Number(atacante && atacante.gridY) || 0;
+  const isDiag = (dx !== 0 && dy !== 0);
   for (let i = 0; i < max; i++) {
    const nx = x + dx;
    const ny = y + dy;
-   x = nx; y = ny;
    // PMDC OffsetAction.GetLanding: para quando o tile alvo esta bloqueado.
-   if (this._tileEhParede(x, y)) break;
+   if (this._tileEhParede(nx, ny)) break;
+   if (isDiag) {
+     const ortA = !this._tileEhParede(x + dx, y);
+     const ortB = !this._tileEhParede(x, y + dy);
+     if (!ortA && !ortB) break; // quina fechada
+   }
+   x = nx; y = ny;
   }
   return { x: x + (Number(hitOffsetX) || 0), y: y + (Number(hitOffsetY) || 0) };
  }
@@ -627,10 +635,9 @@ class HitboxEngine {
  const cx = centro.x;
  const cy = centro.y;
  const lista = [];
- const r = Math.max(0, Number(range)); // ±Range — canonico IsInSquareHitbox Full (Range 2 = 5x5 = 25 tiles)
+ const r = Math.max(0, Number(range)); // IsInSquareHitbox Full: quadrado Chebyshev (Range 2 = 5x5)
  for (let dy = -r; dy <= r; dy++) {
  for (let dx = -r; dx <= r; dx++) {
- if (!_inCircleRange(dx, dy, range * 2)) continue;
  const x = cx + dx, y = cy + dy;
  for (const e of vivos) if (e.gridX === x && e.gridY === y) lista.push(e);
  }
@@ -685,39 +692,56 @@ class HitboxEngine {
  if (mesmaSQM) return [alvo];
  const coverageRaw = (ficha && (ficha.coverage != null ? ficha.coverage : (ficha.hitbox && ficha.hitbox.coverage != null ? ficha.hitbox.coverage : 1)));
  const coverage = Number.isFinite(Number(coverageRaw)) ? Number(coverageRaw) : 1; // 0=Single,1=Line,2=WideAngle
- // Single: apenas tile alvo (se elegivel e no alcance)
- if (coverage === 0) {
-  if (alvo && vivos.includes(alvo)) {
-   const dist = Math.max(Math.abs(alvo.gridX - atacante.gridX), Math.abs(alvo.gridY - atacante.gridY));
-   if (dist <= range) return [alvo];
-  }
-  return [];
- }
- const dirs = [];
- const baseDir = vetorDoOlhar(atacante.linha);
- dirs.push(baseDir);
- if (coverage === 2) { // WideAngle: inclui diagonais adjacentes a direcao
-  const l = (Number(atacante.linha) + 1) & 7;
-  const r = (Number(atacante.linha) + 7) & 7;
-  const dl = vetorDoOlhar(l), dr = vetorDoOlhar(r);
-  dirs.push(dl, dr);
- }
  const isChao = (x, y) => {
   if (typeof window === "undefined" || !window.dungeon || typeof window.dungeon.isChao !== "function") return true;
   return !!window.dungeon.isChao(x, y);
  };
- for (const d of dirs) {
-  const dx = Number(d.dx) || 0, dy = Number(d.dy) || 0;
-  if (dx === 0 && dy === 0) continue;
-  for (let i = 1; i <= range; i++) {
-   const x = atacante.gridX + dx * i;
-   const y = atacante.gridY + dy * i;
-   if (!isChao(x, y)) break;
-   const personagem = vivos.find(e => e.gridX === x && e.gridY === y);
-   if (personagem) return [personagem];
-  }
+ const baseDir = Number(atacante.linha) | 0;
+ const vBase = vetorDoOlhar(baseDir);
+ const dirs = [vBase];
+ if (coverage === 2) { // WideAngle: inclui diagonais adjacentes
+  dirs.push(vetorDoOlhar((baseDir + 1) & 7));
+  dirs.push(vetorDoOlhar((baseDir + 7) & 7));
  }
- return [];
+
+ // PMDC ThrowAction.GetTarget: procura alvo elegivel mais proximo na area de cobertura.
+ // ArcingHitbox pousa no tile; nao acerta personagens ao longo do arco.
+ const buscarAlvo = () => {
+  for (let i = 1; i <= range; i++) {
+   for (const d of dirs) {
+    const dx = Number(d.dx) || 0, dy = Number(d.dy) || 0;
+    if (dx === 0 && dy === 0) continue;
+    const x = atacante.gridX + dx * i;
+    const y = atacante.gridY + dy * i;
+    const personagem = vivos.find(e => e && e.gridX === x && e.gridY === y);
+    if (personagem) return personagem;
+   }
+  }
+  return null;
+ };
+ const farthestLanding = () => {
+  const dx = Number(vBase.dx) || 0, dy = Number(vBase.dy) || 0;
+  let lx = atacante.gridX, ly = atacante.gridY;
+  for (let i = 0; i < range; i++) {
+   const nx = lx + dx, ny = ly + dy;
+   if (!isChao(nx, ny)) break; // TileBlocked para pouso
+   lx = nx; ly = ny;
+  }
+  return { x: lx, y: ly };
+ };
+
+ if (coverage === 0) {
+  // Single: sem busca de alvo; pousa no ponto mais distante valido.
+  const land = farthestLanding();
+  const p = vivos.find(e => e && e.gridX === land.x && e.gridY === land.y);
+  return p ? [p] : [];
+ }
+
+ const alvoEncontrado = buscarAlvo();
+ if (alvoEncontrado) return [alvoEncontrado];
+ const land = farthestLanding();
+ const p = vivos.find(e => e && e.gridX === land.x && e.gridY === land.y);
+ return p ? [p] : [];
  }
 
  // Para habilidades AoE que não são lineares (área circular centrada no atacante)
@@ -731,25 +755,39 @@ class HitboxEngine {
  // EXPLOSAO CANONICA (RogueEssence.Dungeon.ExplosionData)
  // LIMITACAO CONSCIENTE: flood fill por parede está aproximado; cobrir Shape/AreaLimit completo exige portagem dedicada.
  // =====================================================================
- _explosaoCanonica(ficha) {
-  if (!ficha || !ficha.explosion || typeof ficha.explosion !== 'object') return null;
-  const e = ficha.explosion;
-  const rangeBruto = (e.range != null) ? e.range : e.Range;
-  const range = Math.max(0, Math.trunc(Number(rangeBruto) || 0));
-  if (!(range > 0)) return null;
-  const faBruto = (e.targetAlignments != null) ? e.targetAlignments : e.TargetAlignments;
-  const fa = Number(faBruto);
-  const hitBruto = (e.hitTiles != null) ? e.hitTiles : e.HitTiles;
-  const speedBruto = (e.speed != null) ? e.speed : e.Speed;
-  return {
-   range,
-   speed: Math.max(0, Math.trunc(Number(speedBruto) || 0)),
-   hitTiles: !!hitBruto,
-   targetAlignments: Number.isFinite(fa) ? Math.trunc(fa) : 4
-  };
- }
+  _explosaoCanonica(ficha) {
+   if (!ficha || !ficha.explosion || typeof ficha.explosion !== 'object') return null;
+   const e = ficha.explosion;
+   const rangeBruto = (e.range != null) ? e.range : e.Range;
+   const range = Math.max(0, Math.trunc(Number(rangeBruto) || 0));
+   if (!(range > 0)) return null;
+   const faBruto = (e.targetAlignments != null) ? e.targetAlignments : e.TargetAlignments;
+   const fa = Number(faBruto);
+   const hitBruto = (e.hitTiles != null) ? e.hitTiles : e.HitTiles;
+   const speedBruto = (e.speed != null) ? e.speed : e.Speed;
+   const areaLimitBruto = (e.areaLimit != null) ? e.areaLimit : e.AreaLimit;
+   const areaLimit = Math.max(0, Math.trunc(Number(areaLimitBruto) || 0));
+   const burstOnWallBruto = (e.burstOnWall != null) ? e.burstOnWall : e.BurstOnWall;
+   const burstOnWall = !!burstOnWallBruto;
+   const explodeFx = (e.explodeFX && typeof e.explodeFX === 'object') ? e.explodeFX : (e.ExplodeFX && typeof e.ExplodeFX === 'object' ? e.ExplodeFX : null);
+   const explodeDelay = explodeFx ? Math.max(0, Math.trunc(Number(explodeFx.delay != null ? explodeFx.delay : explodeFx.Delay) || 0)) : 0;
+   return {
+    range,
+    speed: Math.max(0, Math.trunc(Number(speedBruto) || 0)),
+    hitTiles: !!hitBruto,
+    targetAlignments: Number.isFinite(fa) ? Math.trunc(fa) : 4,
+    areaLimit,
+    burstOnWall,
+    explodeDelay
+   };
+  }
 
- _chaoDaExplosao(x, y) {
+explodeDelayDaFicha(ficha) {
+  const exp = this._explosaoCanonica(ficha);
+  return exp ? (Number(exp.explodeDelay) || 0) : 0;
+}
+
+_chaoDaExplosao(x, y) {
   if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
   return !!window.dungeon.isChao(x, y);
  }
@@ -893,10 +931,18 @@ class HitboxEngine {
     const burstCentros = this.centrosBurstTiles(atacante, alvoPrincipal, base, ficha, centrosOpcionais);
     if (Array.isArray(burstCentros) && burstCentros.length) centros = burstCentros;
   }
-  const tiles = new Set();
+  let tilesArr = [];
+  const seenTiles = new Set();
   for (const c of centros) {
-   for (const k of this._tilesDaExplosao(c, exp.range)) tiles.add(k);
+   for (const k of this._tilesDaExplosao(c, exp.range)) {
+     if (seenTiles.has(k)) continue;
+     seenTiles.add(k);
+     tilesArr.push(k);
+   }
   }
+  // PMDO ExplosionData.AreaLimit: limita total de tiles da explosao (0 = sem limite).
+  if (exp.areaLimit > 0 && tilesArr.length > exp.areaLimit) tilesArr = tilesArr.slice(0, exp.areaLimit);
+  const tiles = new Set(tilesArr);
   const candidatosExp = (typeof window !== 'undefined' && window.skillSchema && typeof window.skillSchema.candidatosPorAlinhamento === 'function')
    ? window.skillSchema.candidatosPorAlinhamento(atacante, exp.targetAlignments)
    : candidatosPorAlinhamento(atacante, exp.targetAlignments);
@@ -906,7 +952,7 @@ class HitboxEngine {
    if (!tiles.has(alvo.gridX + ',' + alvo.gridY)) continue;
    if (!atingidos.includes(alvo)) atingidos.push(alvo);
   }
-  // LIMITACAO: ExplosionData.BurstOnWall/AreaLimit/TileEmitter/IntroFX/ExplodeFX não são 1:1 aqui.
+  // LIMITACAO: ExplosionData.BurstOnWall/TileEmitter/IntroFX/ExplodeFX timeline completa nao sao 1:1 aqui.
   return atingidos;
  }
 
@@ -923,11 +969,17 @@ class HitboxEngine {
     const burstCentros = this.centrosBurstTiles(atacante, alvoPrincipal, base, ficha, centrosOpcionais);
     if (Array.isArray(burstCentros) && burstCentros.length) centros = burstCentros;
   }
-  const tiles = new Set();
+  let tilesArr = [];
+  const seenTiles = new Set();
   for (const c of centros) {
-   for (const k of this._tilesDaExplosao(c, exp.range)) tiles.add(k);
+   for (const k of this._tilesDaExplosao(c, exp.range)) {
+     if (seenTiles.has(k)) continue;
+     seenTiles.add(k);
+     tilesArr.push(k);
+   }
   }
-  return Array.from(tiles);
+  if (exp.areaLimit > 0 && tilesArr.length > exp.areaLimit) tilesArr = tilesArr.slice(0, exp.areaLimit);
+  return tilesArr;
  }
 
  // =====================================================================

@@ -147,7 +147,7 @@ class MenuGround extends window.MenuBolsa {
             ];
         } else if (contexto === 'item_chao') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
-            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const nome = (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item')));
             const idItem = item && item.id ? String(item.id) : '';
             const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.ehComestivel === 'function' && window.itensChaoManager.ehComestivel(idItem));
             this._tileInfo = {
@@ -163,7 +163,7 @@ class MenuGround extends window.MenuBolsa {
             ];
                 } else if (contexto === 'item_loja') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
-            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const nome = (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item')));
             const preco = Math.max(0, Number(item?.price || item?.shopPrice) || 0);
             this._tileInfo = {
                 titulo: 'Loja',
@@ -176,7 +176,7 @@ class MenuGround extends window.MenuBolsa {
             ];
         } else if (contexto === 'item_cheio') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
-            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const nome = (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item')));
             const idItem = item && item.id ? String(item.id) : '';
             const podeLancar = !!(window.itensChaoManager && typeof window.itensChaoManager.podeLancarInventario === 'function' && window.itensChaoManager.podeLancarInventario(idItem));
             const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.podeComerInventario === 'function'
@@ -195,7 +195,7 @@ class MenuGround extends window.MenuBolsa {
             this.opcoes = opcoes;
         } else if (contexto === 'substituir') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
-            const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const nome = (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item')));
             this._tileInfo = {
                 titulo: 'Substituir',
                 item: nome,
