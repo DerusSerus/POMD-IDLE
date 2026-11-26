@@ -1,5 +1,13 @@
 ﻿## [Nao Lancado] - 2026-11-26
 
+### Corrigido (2026-11-26) -- Blast Seed remove paredes e varinhas consomem turno
+
+- Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Item/seed_blast.json` (`OnHitTiles` com `RemoveTerrainStateEvent` e `States = [WallTerrainState, FoliageTerrainState]`) e `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/Character.cs` (`HitTile()` dispara `OnHitTiles` uma vez por tile atingido).
+- `src/world/itensChao.js` -- o handler `explosao` do Blast Seed despacha `RemoveTerrainStateEvent` nos tiles do raio ja usado pelo dano (Chebyshev 1) e reaproveita o handler canonico registrado em `src/combat/battleEventHandlers.js`. Paredes internas viram chao, paredes de borda (`unbreakable`) permanecem intactas e `FoliageTerrainState` e no-op fiel ao mapa binario. Dano, VFX, log e PP permanecem inalterados.
+- `src/world/itensChao.js` -- `usarWand()` deixou de decidir o sucesso antes do `onLanding` do projetil. Com efeito implementado, o item e o turno sao consumidos no disparo e o efeito e aplicado no landing; `wand_totter` (`IndisponivelEvent`) continua sem consumir item nem turno. Antes, usar uma varinha pela bolsa nao fechava o menu, nao registrava turno e nao consumia o item.
+- `jogo.html` -- cache-bust `20261126_paredes_turno_varinhas` em `src/world/itensChao.js`.
+- Validacao: `test-blast-seed-parede.js` (RED sem despacho e com parede intacta; GREEN com 9 despachos, parede removida, borda preservada e dano 10 inalterado) e `test-varinha-turno.js` (RED com `wand_fear` sem turno e sem consumo; GREEN com as tres varinhas no esperado e landing confirmado), ambos no navegador via Playwright, `node --check src/world/itensChao.js` sem erros e zero erros de console. O usuario informou que nao pode testar manualmente; a validacao automatizada permanece como evidencia.
+
 ### Adicionado (2026-11-26) -- Parametros canonicos ausentes no motor
 
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Characters/CharAction.cs` (`DashAppearance`/`CharAnimProcess`) e `third_party/PMDC/RogueEssence/RogueEssence/Content/Animation/Emitters/SwingSwitchEmitter.cs` com `SwingAnim.cs`.
