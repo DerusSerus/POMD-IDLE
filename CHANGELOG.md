@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Adicionado (2026-11-26) -- Portraits do SpriteCollab na lista de pokemons do mapa
+
+- `src/ui/seletorMapas.js` -- a lista `POKEMON DO MAPA` do painel superior direito agora mostra o portrait de cada especie ao lado do nome: uma grade de 3 colunas por 2 linhas com retratos de 30x30 e nome abreviado. A imagem vem de `SpriteCollab/portrait/<dex com 4 digitos>/Normal.png` (40x40 RGBA, mesma fonte usada pelo Kecleon da cidade em `kecleonCidade.js`). `pokemonsDaDungeon()` passou a devolver `{ nome, dex }` e tambem exige `chave`, igual a `_estaAtiva()` do `ZoneLoader`. Carga unica por dex com redesenho so quando a dungeon aberta continua a mesma; se o arquivo faltar, aparece um quadrado de reserva. O painel superior foi compactado (detalhes 70 px, nivel/andares/ID em 120/134/148) para abrir espaco para os retratos.
+- `jogo.html` -- cache-bust do seletor atualizado para `20261126_portraits_lista`. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros; os 115 dex das especies ativas tem `Normal.png` conferidos no disco. No navegador, `secret_garden` carregou os retratos 0010/0013/0050/0066/0043/0023 e `tiny_tunnel` acrescentou 0021/0048/0019 com redesenho automatico; amostragem de pixels mostrou 15 cores no retrato (contra 2 do quadrado de reserva), sem erros de console. Suites `test_organizacao_headless.cjs` e `test_minimap_headless.cjs` (48 verificacoes, 0 falhas) sem regressao.
+
 ### Alterado (2026-11-26) -- Baloes do seletor com informacao enxuta
 
 - `src/ui/seletorMapas.js` -- os baloes da lista da esquerda agora mostram apenas o nome do mapa e `LV <nivel>`; a faixa de andares (`B<n>F`) foi removida. No painel superior direito, abaixo do ID, foi acrescentada a lista `POKEMON DO MAPA` com as especies ativas da dungeon. A lista vem de `window.zoneLoader.obterZonaPorId(id).equipe` filtrada por `GERACOES_ATIVAS` (a mesma regra de `listarDungeonsSelecionaveis()`), com nomes duplicados removidos porque a mesma especie aparece em varios pisos. Mostra ate 9 nomes em ate 3 linhas e, quando ha mais, um rodape `+ N OUTROS`.

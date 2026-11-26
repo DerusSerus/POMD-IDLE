@@ -34,11 +34,13 @@
     fundo: 'assets/ui/pmdo/MenuBG.png'
   };
   const imagens = {};
+  const cachePortraits = {};
 
   let dungeons = [];
   let origem = 'lider';
   let pagina = 0;
   let selecionado = 0;
+  let dungeonAtualId = null;
   const areas = { linhas: [], anterior: null, proxima: null, entrar: null, jornada: null, voltar: null };
 
   for (const chave of Object.keys(CAMINHOS)) {
@@ -323,15 +325,44 @@
     const zona = window.zoneLoader?.obterZonaPorId?.(d?.id);
     const gens = window.zoneLoader?.GERACOES_ATIVAS || [];
     const vistos = new Set();
-    const nomes = [];
+    const lista = [];
     for (const e of (zona?.equipe || [])) {
-      if (!gens.includes(e.gen)) continue;
+      if (!gens.includes(e.gen) || !e.chave) continue;
       const nome = String(e.nome || e.especie || '');
       if (!nome || vistos.has(nome)) continue;
       vistos.add(nome);
-      nomes.push(nome);
+      lista.push({ nome, dex: Number(e.dex) || 0 });
     }
-    return nomes;
+    return lista;
+  }
+
+  // Portrait canonico do SpriteCollab: SpriteCollab/portrait/<dex 4 digitos>/Normal.png
+  // (40x40 RGBA). Carga unica por dex e redesenho somente se a dungeon aberta
+  // ainda for a mesma; sem arquivo, mostra um quadrado de reserva.
+  function desenharPortrait(p, x, y) {
+    const dex = String(p.dex).padStart(4, '0');
+    const registro = cachePortraits[dex];
+    if (registro?.estado === 'ok') {
+      ctx.drawImage(registro.img, x, y, 30, 30);
+      return;
+    }
+    ctx.fillStyle = '#1d3326';
+    ctx.fillRect(x, y, 30, 30);
+    ctx.strokeStyle = CORES.cinza;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, 29, 29);
+    if (!registro) {
+      const img = new Image();
+      const dungeonNoPedido = dungeonAtualId;
+      cachePortraits[dex] = { img, estado: 'carregando' };
+      const concluir = estado => {
+        cachePortraits[dex].estado = estado;
+        if (dungeonAtualId === dungeonNoPedido) desenhar();
+      };
+      img.onload = () => concluir('ok');
+      img.onerror = () => concluir('erro');
+      img.src = 'SpriteCollab/portrait/' + dex + '/Normal.png';
+    }
   }
 
   function selecionar(indice) {
@@ -362,29 +393,32 @@
     }
 
     const atual = dungeons[selecionado] || dungeons[inicio] || null;
+    dungeonAtualId = atual?.id || null;
     if (atual) {
       painel(314, 32, 314, 230);
-      balao(326, 44, 290, 90, [
+      balao(326, 44, 290, 70, [
         String(atual.nome).toUpperCase(),
         'TEMA: ' + temaLegivel(atual),
         'ESPECIES ATIVAS: ' + (Number(atual.totalEspecies) || 0)
       ], { tamanho: 7, selecionado: true });
-      texto('NIVEL PMDO  ' + (Number(atual.nivelPMDO) || 0), 326, 152, 7, CORES.verdeTexto);
-      texto('ANDARES     ' + (Number(atual.maxAndar) || 1), 326, 168, 7, CORES.verdeTexto);
-      texto('ID          ' + atual.id, 326, 184, 6, CORES.cinza);
-      const nomes = pokemonsDaDungeon(atual);
-      const limite = 9;
-      const linhas = quebrar(nomes.slice(0, limite).join(', '), 286, 6).slice(0, 3);
-      texto('POKEMON DO MAPA', 326, 198, 6, CORES.dourado);
-      if (linhas.length) {
-        for (let i = 0; i < linhas.length; i++) {
-          texto(linhas[i], 326, 210 + i * 10, 6, CORES.verdeTexto);
-        }
-        if (nomes.length > limite) {
-          texto('+ ' + (nomes.length - limite) + ' OUTROS', 326, 210 + linhas.length * 10, 6, CORES.cinza);
-        }
-      } else {
-        texto('NENHUM ATIVO', 326, 210, 6, CORES.cinza);
+      texto('NIVEL PMDO  ' + (Number(atual.nivelPMDO) || 0), 326, 120, 7, CORES.verdeTexto);
+      texto('ANDARES     ' + (Number(atual.maxAndar) || 1), 326, 134, 7, CORES.verdeTexto);
+      texto('ID          ' + atual.id, 326, 148, 6, CORES.cinza);
+      texto('POKEMON DO MAPA', 326, 164, 6, CORES.dourado);
+      const pokes = pokemonsDaDungeon(atual);
+      const limite = 6;
+      for (let i = 0; i < Math.min(pokes.length, limite); i++) {
+        const col = i % 3;
+        const lin = Math.floor(i / 3);
+        const cx = 326 + col * 96;
+        const cy = 176 + lin * 34;
+        desenharPortrait(pokes[i], cx, cy);
+        texto(pokes[i].nome.toUpperCase().slice(0, 11), cx + 33, cy + 11, 5, CORES.verdeTexto);
+      }
+      if (pokes.length > limite) {
+        texto('+ ' + (pokes.length - limite) + ' OUTROS', 326, 244, 6, CORES.cinza);
+      } else if (!pokes.length) {
+        texto('NENHUM ATIVO', 326, 176, 6, CORES.cinza);
       }
       previa(atual);
     }
