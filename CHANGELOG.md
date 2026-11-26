@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Corrigido (2026-11-26) -- Borda do preview alinhada ao painel superior
+
+- `src/ui/seletorMapas.js` -- o painel da previa passou a comecar em `x=314`, o mesmo `x` do painel de detalhes acima (`painel(314, 32, 314, 230)`), com a mesma largura de 314 px. Antes ficava 8 px deslocado para a esquerda (`x=306`). O rotulo com o nome do tema no rodape do balao inferior foi removido; o nome continua no painel superior, na linha `TEMA:`.
+- `jogo.html` -- cache-bust do seletor atualizado para `20261126_previa_borda_alinhada`. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros. Amostragem de pixels no navegador confirmou que as bordas esquerda dos dois paineis teem a mesma cor em `x=314` (74,189,74) e que `x=306` e fundo nos dois (13,23,40); zero pixels do antigo rotulo na faixa inferior, sem erros de console.
+
 ### Corrigido (2026-11-26) -- Previa do seletor usa os tiles reais do tema
 
 - Consulta canonica: `tools/preview_temas.html:63-163` (POS/POSQ/POSB/POSR, tabela `PAPEL_PAREDE`, `mascaraParede`, `chaveChao`, ReNoise murmur3 x64 128 e `desenhaMock`), `src/world/dungeon.js:234-297` (`_extrairTilesDeImagem`) e `:313-337` (`temaDoAndar`), `src/data/ZoneLoader.js:77-86,168-189` (`temaDoAndarDaZona`/`temaBaseDaZona`) e `assets/tiles/temas/temas.js` (`window.TEMAS_MANIFEST`, versao `20261110_mascaras_raras_variantes`).

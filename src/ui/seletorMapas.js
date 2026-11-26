@@ -278,7 +278,7 @@
   }
 
   function previa(d) {
-    const x = 306, y = 266, w = 314, h = 148;
+    const x = 314, y = 266, w = 314, h = 148;
     painel(x, y, w, h);
     const id = String(d.temaId || d.tema || '');
     const tema = TEMAS.find(t => t.id === id) || null;
@@ -307,8 +307,6 @@
         img.src = 'assets/tiles/temas/' + encodeURIComponent(id) + '.png?v=' + VERSAO_TEMAS;
       }
     }
-    const rotulo = tema ? String(tema.nome).toUpperCase().slice(0, 40) : id.toUpperCase().slice(0, 40);
-    texto(rotulo, x + 8, y + h - 13, 6, CORES.cinza);
   }
 
   function temaLegivel(d) {
