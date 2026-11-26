@@ -432,6 +432,21 @@ class FollowLeaderPlan {
    return dirs[ni];
   }
 
+  // GetPaths (AIPlan.cs:495-518) so chama BlockedByChar quando respectPeers e
+  // true; FollowLeaderPlan sempre passa false. O grafo ignora TODOS os atores:
+  // so parede, armadilha revelada e restricao de mobilidade bloqueiam. Usar
+  // ai.podePisarTileIA aqui transformaria companheiros em obstaculos e faria o
+  // aliado procurar via paralela ao entrar no corredor.
+  _tileCaminhavelSemAtores(ai, x, y, ator, plan) {
+   if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
+   if (!window.dungeon.isChao(x, y)) return false;
+   if (ai && typeof ai.tileBloqueadoPorArmadilhaRevelada === 'function'
+    && ai.tileBloqueadoPorArmadilhaRevelada(x, y)) return false;
+   if (ai && typeof ai.tileBloqueadoPorRestricaoMobility === 'function'
+    && ai.tileBloqueadoPorRestricaoMobility(x, y, ator, plan)) return false;
+   return true;
+  }
+
   _buscarCaminhoPara(ator, companheiro, ai, plan = null) {
    // GetPaths(..., freeGoal: true, respectPeers: false): pares nao bloqueiam o
    // grafo; o tile do companheiro e aceito como objetivo terminal.
@@ -500,7 +515,7 @@ class FollowLeaderPlan {
      const ehAlvo = (nx === tx && ny === ty);
 
      if (!ehAlvo) {
-      const pode = ai && ai.podePisarTileIA ? ai.podePisarTileIA(nx, ny, ator, plan) : true;
+      const pode = this._tileCaminhavelSemAtores(ai, nx, ny, ator, plan);
       if (!pode) continue;
      }
 

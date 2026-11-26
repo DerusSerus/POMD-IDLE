@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-25
 
+### Corrigido (2026-11-25) -- Entrada no corredor sem rota alternativa
+
+- Consulta canonica: `AIPlan.cs:485-518` (`GetPaths`) so chama `BlockedByChar` quando `respectPeers` e true, e `FollowLeaderPlan.cs:57` sempre passa `false`. Companheiros nunca entram no grafo do A*, mesmo com a fila ainda se formando; o bloqueio so ocorre no `tryDir` (`FollowLeaderPlan.cs:109-147`), conforme `preThink`.
+- `src/entities/pokemonai.js` -- novo `_tileCaminhavelSemAtores` no A* do `FollowLeaderPlan`, substituindo `ai.podePisarTileIA` (que chama `dungeon.verificarChaoCaminhavel` e transforma qualquer ator em obstaculo). Parede, armadilha revelada e restricao de mobilidade continuam bloqueando.
+- `jogo.html` -- cache-bust do `pokemonai.js` atualizado para `20261125_follow_nopath_peers`.
+- Validacao: teste headless reproduziu a entrada no corredor com via paralela em y=6; antes `aliado2 -> (9,6)`, depois `aliado1 -> (10,5)`, `aliado2 -> (9,5)`, `aliado3 -> (8,5)`. Fila invertida e posicoes finais `11,5 | 10,5 | 9,5 | 8,5` continuaram passando.
+
 ### Corrigido (2026-11-25) -- Fila de seguidores no corredor (OrganizeAIMovement)
 
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneZone.cs:944-945` chama `OrganizeAIMovement` antes de cada turno de IA; `DSceneZone.cs:1014-1049` obtem a intencao com `preThink: true` e, quando o `Move` mira um tile ocupado por ator ainda elegivel na fila, puxa esse bloqueador para a frente da fila, recursivamente. O `ProcessAI` da linha 149 so executa com `preThink: false` depois, com o tile ja desocupado.
