@@ -2060,7 +2060,12 @@ constructor() {
       try { proj = window.effectManager.dispararArremesso(origem,destino,{spriteItem:((window.ITENS_PMDO?.[k]?.sprite)||'Wand_Blue')+'.png', onLanding:()=>{ once(); }}); } catch(_) { proj = null; }
       // O uso e valido no disparo: item e turno sao consumidos agora, enquanto
       // o efeito e o log de acerto ficam para o onLanding do projetil.
-      if (proj && !semEfeito) return concluirUso();
+      if (proj) {
+        if (!semEfeito) return concluirUso();
+        // Sem efeito implementado, o landing continua sendo o unico aplicador,
+        // como antes da correcao; nenhum item ou turno e consumido.
+        return false;
+      }
     }
     const aplicou = once();
     if (semEfeito || aplicou === false) return false;
