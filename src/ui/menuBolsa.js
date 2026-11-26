@@ -242,6 +242,8 @@ class MenuBolsa {
         this.bordaFlash = Math.floor(proximo / 5);
         this.bordaEstilo = proximo % 5;
         const nome = this.nomesBorda[proximo];
+        // Painel de organizacao e balao de recrutamento acompanham a mesma borda.
+        window.organizacaoEquipe?.atualizarBorda?.();
         return { indice: proximo, estilo: this.bordaEstilo, flash: this.bordaFlash, nome };
     }
 

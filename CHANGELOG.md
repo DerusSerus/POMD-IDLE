@@ -1,3 +1,16 @@
+### Adicionado (2026-11-25) -- Organizacao de equipe antes da dungeon e base de aliados
+
+- **`jogo.html`** -- ao escolher uma dungeon ou JORNADA, abre o painel de organizacao com o time ativo e a base. O painel e o balao de recrutamento usam a variante de `MenuBorder.png` escolhida no menu (`bordaEstilo`/`bordaFlash` de `menuBolsa`).
+- **`src/ui/organizacaoEquipe.js`** -- novo modulo com reordenacao, troca de lider, movimentacao entre time e base e limite de 10 aliados; time ativo com ate 4 membros (lider + 3, `ExplorerTeam.MAX_TEAM_SLOTS`).
+- **`src/ui/organizacaoEquipe.js`** -- cards com retrato dos Pokemon (`PortraitRend` + `AnimDataLoader`), clique no retrato para promover ou puxar da guild, slots vazios ate completar o time e a guild, e titulo `GUILD` com os 10 aliados.
+- **`src/ui/PortraitRend.js`** -- `desenharRetrato(canvas, entidade)` exposto para desenhar em canvas ja existente; aceita id ou elemento.
+- **`src/ui/menuBolsa.js`** -- ao ciclar a borda, o painel e o balao de recrutamento atualizam para a mesma variante de `MenuBorder.png` (inclusive a verde classica do menu).
+- **`src/core/saveSystem.js`** -- campo `baseAliados` no checkpoint, migracao de saves antigos e metodo `salvarOrganizacao()` que troca a composicao sem apagar o progresso; `_coletar()` grava a base.
+- **`src/world/itensChao.js`** -- captura com time cheio abre prompt para trocar com um aliado ou mandar o recruta para a base; o substituido vai para a base e nao e excluido.
+- **`src/input/controles.js`** e **`src/turns/turnos.js`** -- teclado e turnos bloqueados enquanto o prompt de recrutamento esta aberto.
+- **`src/debug/dev.js`** -- cheat de aliado respeita os limites de time e base e envia o excesso para a base.
+- **`tools/test_organizacao_headless.cjs`** e **`tools/test_itens_headless.cjs`** -- testes das regras de organizacao, persistencia e troca na captura com time cheio.
+
 # Changelog
 
 Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.

@@ -1,14 +1,16 @@
 // Organizacao da equipe antes de entrar na dungeon. Equivalente local ao
 // AssemblyMenu/TeamMenu do PMDO (RogueEssence/Menu/Team/AssemblyMenu.cs):
 // time ativo com ate 4 membros (lider + 3 aliados, ExplorerTeam.MAX_TEAM_SLOTS)
-// e base com o restante, ate 10 aliados no total.
+// e guild/base com o restante, ate 10 aliados no total.
 (function () {
   const LIMITE_TIME = 4;
   const LIMITE_TOTAL_ALIADOS = 10;
+  const SLOTS_GUILD = LIMITE_TOTAL_ALIADOS - (LIMITE_TIME - 1);
 
   const regras = {
     LIMITE_TIME,
     LIMITE_TOTAL_ALIADOS,
+    SLOTS_GUILD,
 
     clonar(dto) {
       return dto && typeof dto === 'object' ? JSON.parse(JSON.stringify(dto)) : {};
@@ -57,6 +59,8 @@
   let estado = { time: [], base: [], dungeonId: null, semCheckpoint: true, origem: 'lider' };
   let resolvedorPrompt = null;
   let bordaAplicada = null;
+  const atoresPorNome = new Map();
+  const pendenciasRetrato = new WeakSet();
 
   function el(id) {
     return typeof document !== 'undefined' && document && document.getElementById
@@ -64,10 +68,13 @@
       : null;
   }
 
+  function chaveNome(nome) {
+    return String(nome || '').trim().toLowerCase();
+  }
+
   // Reaproveita a variante de MenuBorder.png escolhida no menu (menuBolsa:
   // bordaEstilo 0..4, bordaFlash 0..2). O tile 24x24 e recortado da folha e
-  // usado como border-image 9-patch; a cor do primeiro pixel opaco serve de
-  // fallback caso a sprite ainda nao tenha carregado.
+  // usado como border-image 9-patch; a cor do contorno serve de fallback.
   function aplicarTemaBorda() {
     if (typeof document === 'undefined' || !document.createElement) return;
     const bolsa = window.menuBolsa || window.menuBau;
@@ -94,6 +101,8 @@
           ctx.drawImage(imagem, estilo * 24, flash * 24, 24, 24, 0, 0, 24, 24);
           url = 'url("' + canvas.toDataURL('image/png') + '")';
           const dados = ctx.getImageData(0, 0, 24, 24).data;
+          // Primeiro pixel opaco do contorno: na variante verde (flash 0) esta
+          // e a cor da borda da sprite, nao o branco do interior do tile.
           for (let p = 0; p < dados.length; p += 4) {
             if (dados[p + 3] > 200) {
               cor = 'rgb(' + dados[p] + ',' + dados[p + 1] + ',' + dados[p + 2] + ')';
@@ -108,6 +117,9 @@
       node.style.setProperty('--cor-borda', cor);
       if (url) node.style.setProperty('--borda-imagem', url);
       else node.style.removeProperty('--borda-imagem');
+    }
+    for (const card of document.querySelectorAll('.org-card')) {
+      card.style.setProperty('--cor-borda', cor);
     }
   }
 
@@ -148,6 +160,76 @@
     return { time, base, semCheckpoint };
   }
 
+  // ------------------------------------------------------------------------
+  // Retratos: reaproveita Personagem + PortraitRend. Quando so se tem um DTO
+  // do checkpoint, o nome e resolvido pelo AnimDataLoader (mesmo caminho usado
+  // pelo lobby) para chegar as folhas Idle do SpriteCollab.
+  // ------------------------------------------------------------------------
+  function obterSheet(entidade) {
+    if (!entidade) return null;
+    const folhas = entidade.animationSheets;
+    return (folhas && (folhas.Idle || folhas.Walk || folhas.Attack)) || entidade.sheetAtual || null;
+  }
+
+  function entidadePorNome(chave) {
+    if (!chave) return null;
+    const vivo = (lista) => (Array.isArray(lista) ? lista : [])
+      .find(a => a && chaveNome(a.nome) === chave && (obterSheet(a) || a.animationSheets));
+    const encontrada = vivo([window.player])
+      || vivo(window.listaAliados)
+      || vivo(window.baseAliados);
+    return encontrada || atoresPorNome.get(chave) || null;
+  }
+
+  async function prepararAtor(dto) {
+    const chave = chaveNome(dto && dto.nome);
+    if (!chave || typeof window.Personagem !== 'function') return null;
+    try {
+      const cfg = await window.animDataLoader?.carregar?.(dto.nome);
+      if (!cfg) return null;
+      const ator = new window.Personagem(0, 0, dto.nome, () => cfg);
+      if (typeof ator.definirAnimacao === 'function') ator.definirAnimacao('Idle', { loop: true });
+      if (typeof ator.aplicarSaveDTO === 'function') {
+        try { ator.aplicarSaveDTO(dto); } catch (_) {}
+      }
+      return ator;
+    } catch (_) { return null; }
+  }
+
+  function registrarRedesenho(sheet, chave) {
+    if (!sheet || sheet.complete || pendenciasRetrato.has(sheet)) return;
+    pendenciasRetrato.add(sheet);
+    sheet.addEventListener('load', () => {
+      const ator = atoresPorNome.get(chave);
+      if (!ator) return;
+      for (const canvas of document.querySelectorAll('.org-retrato[data-nome]')) {
+        if (canvas.dataset.nome === chave) window.portraitRend?.desenharRetrato?.(canvas, ator);
+      }
+    }, { once: true });
+  }
+
+  function desenharRetrato(canvas, dto) {
+    if (!canvas) return;
+    const chave = chaveNome(dto && dto.nome);
+    canvas.dataset.nome = chave;
+    const entidade = entidadePorNome(chave);
+    if (entidade) {
+      atoresPorNome.set(chave, entidade);
+      window.portraitRend?.desenharRetrato?.(canvas, entidade);
+      registrarRedesenho(obterSheet(entidade), chave);
+      return;
+    }
+    window.portraitRend?.desenharRetrato?.(canvas, null);
+    if (!chave) return;
+    prepararAtor(dto).then(ator => {
+      if (!ator) return;
+      atoresPorNome.set(chave, ator);
+      if (!canvas.isConnected) return;
+      window.portraitRend?.desenharRetrato?.(canvas, ator);
+      registrarRedesenho(obterSheet(ator), chave);
+    }).catch(() => {});
+  }
+
   function botaoRotulo(texto, acao) {
     const btn = typeof document !== 'undefined' && document.createElement
       ? document.createElement('button')
@@ -157,11 +239,11 @@
     return btn;
   }
 
-  function cartao(dto, tipo, indice, total) {
+  function cartao(dto, tipo, indice, total, vazio) {
     const card = typeof document !== 'undefined' && document.createElement
       ? document.createElement('div')
       : { className: '', appendChild() {} };
-    card.className = 'org-card' + (tipo === 'time' && indice === 0 ? ' lider' : '');
+    card.className = 'org-card' + (tipo === 'time' && indice === 0 ? ' lider' : '') + (vazio ? ' vazio' : '');
 
     function linha(texto, classe) {
       const node = typeof document !== 'undefined' && document.createElement
@@ -175,34 +257,53 @@
       ? document.createElement('div') : { appendChild() {} };
     botoes.className = 'org-botoes';
 
-    if (tipo === 'time') {
-      if (indice === 0) {
-        botoes.appendChild(linha('LIDER', 'org-meta'));
-      } else {
+    const canvas = typeof document !== 'undefined' && document.createElement
+      ? document.createElement('canvas')
+      : { dataset: {}, getContext() { return null; } };
+    canvas.className = 'org-retrato';
+    canvas.width = 44;
+    canvas.height = 52;
+
+    if (!vazio) {
+      let escolher = null;
+      if (tipo === 'time' && indice > 0) {
+        escolher = () => { if (regras.tornarLider(estado.time, indice)) renderizar(); };
+        canvas.title = 'Tornar lider';
         botoes.appendChild(botaoRotulo('SUBIR', () => {
           if (regras.moverTime(estado.time, indice, indice - 1)) renderizar();
         }));
-        botoes.appendChild(botaoRotulo('LIDER', () => {
-          if (regras.tornarLider(estado.time, indice)) renderizar();
-        }));
+        botoes.appendChild(botaoRotulo('LIDER', escolher));
         botoes.appendChild(botaoRotulo('BASE', () => {
           if (regras.paraBase(estado.time, estado.base, indice)) renderizar();
         }));
+        if (indice > 0 && indice < estado.time.length - 1) {
+          botoes.appendChild(botaoRotulo('DESCER', () => {
+            if (regras.moverTime(estado.time, indice, indice + 1)) renderizar();
+          }));
+        }
+      } else if (tipo === 'base') {
+        escolher = () => { if (regras.paraTime(estado.time, estado.base, indice)) renderizar(); };
+        canvas.title = 'Colocar no time';
+        botoes.appendChild(botaoRotulo('TIME', escolher));
+      } else {
+        canvas.title = 'Lider da equipe';
+        botoes.appendChild(linha('LIDER', 'org-meta'));
       }
-      if (indice > 0 && indice < estado.time.length - 1) {
-        botoes.appendChild(botaoRotulo('DESCER', () => {
-          if (regras.moverTime(estado.time, indice, indice + 1)) renderizar();
-        }));
-      }
-    } else {
-      botoes.appendChild(botaoRotulo('TIME', () => {
-        if (regras.paraTime(estado.time, estado.base, indice)) renderizar();
-      }));
+      canvas.onclick = escolher;
+      if (escolher) canvas.classList.add('clicavel');
     }
 
-    card.appendChild(linha(String((dto && dto.nome) || '?').toUpperCase(), 'org-nome'));
-    card.appendChild(linha('NV ' + (Number(dto && dto.nivel) || 1) + '  ID ' + (indice + 1), 'org-meta'));
-    card.appendChild(botoes);
+    const info = typeof document !== 'undefined' && document.createElement
+      ? document.createElement('div') : { appendChild() {} };
+    info.className = 'org-info';
+    info.appendChild(linha(vazio ? 'SLOT ' + (indice + 1) : String((dto && dto.nome) || '?').toUpperCase(), 'org-nome'));
+    info.appendChild(linha(vazio ? 'VAZIO' : 'NV ' + (Number(dto && dto.nivel) || 1) + '  ID ' + (indice + 1), 'org-meta'));
+    info.appendChild(botoes);
+
+    card.appendChild(canvas);
+    card.appendChild(info);
+    if (!vazio) desenharRetrato(canvas, dto);
+    else window.portraitRend?.desenharRetrato?.(canvas, null);
     return card;
   }
 
@@ -215,12 +316,26 @@
 
     const total = regras.totalAliados(estado.time, estado.base);
     if (tituloTime) tituloTime.textContent = 'TIME (' + estado.time.length + '/' + LIMITE_TIME + ')';
-    if (tituloBase) tituloBase.textContent = 'BASE (' + total + '/' + LIMITE_TOTAL_ALIADOS + ' aliados)';
+    if (tituloBase) tituloBase.textContent = 'GUILD (' + total + '/' + LIMITE_TOTAL_ALIADOS + ' aliados)';
 
     listaTime.innerHTML = '';
-    estado.time.forEach((dto, i) => listaTime.appendChild(cartao(dto, 'time', i, total)));
+    estado.time.forEach((dto, i) => listaTime.appendChild(cartao(dto, 'time', i, total, false)));
+    for (let i = estado.time.length; i < LIMITE_TIME; i++) {
+      listaTime.appendChild(cartao(null, 'time', i, total, true));
+    }
+
     listaBase.innerHTML = '';
-    estado.base.forEach((dto, i) => listaBase.appendChild(cartao(dto, 'base', i, total)));
+    estado.base.forEach((dto, i) => listaBase.appendChild(cartao(dto, 'base', i, total, false)));
+    const slotsGuild = Math.max(SLOTS_GUILD, estado.base.length);
+    for (let i = estado.base.length; i < slotsGuild; i++) {
+      listaBase.appendChild(cartao(null, 'base', i, total, true));
+    }
+
+    const painel = el('painel-organizacao');
+    const cor = painel?.style?.getPropertyValue?.('--cor-borda');
+    if (cor) {
+      for (const card of document.querySelectorAll('.org-card')) card.style.setProperty('--cor-borda', cor);
+    }
   }
 
   function alternarVisibilidade(visivel) {
@@ -249,6 +364,11 @@
 
   function fechar() {
     alternarVisibilidade(false);
+  }
+
+  function atualizarBorda() {
+    aplicarTemaBorda();
+    if (estado.time.length) renderizar();
   }
 
   async function confirmar() {
@@ -297,9 +417,20 @@
     lista.innerHTML = '';
     resolvedorPrompt = callback;
     (Array.isArray(window.listaAliados) ? window.listaAliados : []).forEach((aliado, indice) => {
-      lista.appendChild(botaoRotulo('TROCAR COM ' + String(aliado?.nome || '?').toUpperCase(), () => {
-        resolverPrompt({ acao: 'trocar', indice, alvo });
-      }));
+      const btn = typeof document !== 'undefined' && document.createElement
+        ? document.createElement('button') : { appendChild() {}, textContent: '' };
+      btn.className = 'org-escolha';
+      const canvas = document.createElement('canvas');
+      canvas.className = 'org-retrato';
+      canvas.width = 44;
+      canvas.height = 52;
+      const rotulo = document.createElement('span');
+      rotulo.textContent = 'TROCAR COM ' + String(aliado?.nome || '?').toUpperCase();
+      btn.appendChild(canvas);
+      btn.appendChild(rotulo);
+      btn.onclick = () => resolverPrompt({ acao: 'trocar', indice, alvo });
+      lista.appendChild(btn);
+      desenharRetrato(canvas, aliado);
     });
     const btnBase = el('prompt-recrutamento-base');
     if (btnBase) btnBase.onclick = () => resolverPrompt({ acao: 'base', alvo });
@@ -320,6 +451,7 @@
     abrir,
     fechar,
     confirmar,
+    atualizarBorda,
     promptRecrutamentoEquipe,
     instalar
   };

@@ -218,7 +218,7 @@ class PortraitRenderer {
     }
 
     _limparRetrato(canvasId) {
-        const miniCanvas = document.getElementById(canvasId);
+        const miniCanvas = (typeof canvasId === 'string') ? document.getElementById(canvasId) : canvasId;
         const miniCtx = miniCanvas ? miniCanvas.getContext("2d") : null;
         if (!miniCtx) return;
         if (miniCanvas.width !== 44 || miniCanvas.height !== 52) {
@@ -237,11 +237,17 @@ class PortraitRenderer {
         miniCtx.strokeRect(1, 1, 42, 50);
     }
 
+    // Desenha o retrato em um canvas ja existente (usado pelos cards da aba de
+    // organizacao). Aceita tanto um id quanto o proprio elemento canvas.
+    desenharRetrato(canvas, personagem) {
+        this._desenharRetrato(canvas, personagem);
+    }
+
     _desenharRetrato(canvasId, personagem) {
-        const miniCanvas = document.getElementById(canvasId);
+        const miniCanvas = (typeof canvasId === 'string') ? document.getElementById(canvasId) : canvasId;
         const miniCtx = miniCanvas ? miniCanvas.getContext("2d") : null;
         if (!miniCtx || !personagem) {
-            this._limparRetrato(canvasId);
+            this._limparRetrato(miniCanvas);
             return;
         }
 
@@ -250,7 +256,7 @@ class PortraitRenderer {
         const sheet = (personagem.animationSheets && (personagem.animationSheets.Idle || personagem.animationSheets.Walk || personagem.animationSheets.Attack))
             || personagem.sheetAtual || null;
         if (!sheet || !sheet.complete || sheet.naturalWidth === 0) {
-            this._limparRetrato(canvasId);
+            this._limparRetrato(miniCanvas);
             return;
         }
 
@@ -296,7 +302,7 @@ class PortraitRenderer {
                 Math.floor(posX), Math.floor(posY), fwReal, fhReal
             );
         } catch (_) {
-            this._limparRetrato(canvasId);
+            this._limparRetrato(miniCanvas);
             miniCtx.strokeStyle = "#f8e0a0";
             miniCtx.lineWidth = 2;
             miniCtx.strokeRect(1, 1, 42, 50);
