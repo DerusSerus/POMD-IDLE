@@ -93,6 +93,14 @@ class MenuBau {
         }
     }
 
+    _setLobbyBotoesVisiveis(visivel) {
+        const rodape = document.getElementById("lobby-rodape");
+        const acoes = document.getElementById("lobby-acoes");
+        const display = visivel ? "" : "none";
+        if (rodape) rodape.style.display = display;
+        if (acoes) acoes.style.display = display;
+    }
+
     abrir(origem = null) {
         this._carregarDoSaveSeNecessario();
         this._garantirArrays();
@@ -100,11 +108,16 @@ class MenuBau {
         this.aberto = true;
         this.mensagem = "CLIQUE EM UM ITEM E DEPOIS EM GUARDAR OU RETIRAR";
         this._limitarCursors();
+        this._setLobbyBotoesVisiveis(false);
     }
 
     fechar() {
         this.aberto = false;
         this.origem = null;
+        const lobbyVisivel = document.getElementById("tela-lobby");
+        if (lobbyVisivel && lobbyVisivel.style.display !== "none") {
+            this._setLobbyBotoesVisiveis(true);
+        }
     }
 
     alternar() {
