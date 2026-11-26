@@ -95,27 +95,51 @@ class LobbyCena {
         });
     }
 
-    async definirEquipe(nomeLider, nomesAliados, configLider, dtos) {
+    // A casa mostra o elenco inteiro: lider, aliados do time ativo e os
+    // integrantes da guild/base (ExplorerTeam.Storage do PMDO). Os da base
+    // entram depois dos quatro do time e usam posicoes proprias para nao
+    // sobrepor nenhum sprite.
+    async definirEquipe(nomeLider, nomesAliados, configLider, dtos, nomesBase) {
         const lista = [{ nome: nomeLider, config: configLider || null, lider: true, dto: dtos && dtos.lider }];
-        let indiceAliado = 0;
-        for (const aliado of (nomesAliados || [])) {
-            if (!aliado) continue;
-            if (typeof aliado === "string") {
-                lista.push({ nome: aliado, config: null, lider: false, dto: null });
-            } else if (aliado.nome) {
-                const dtoAliado = dtos && Array.isArray(dtos.aliados)
-                    ? dtos.aliados[indiceAliado]
-                    : null;
-                lista.push({ nome: aliado.nome, config: aliado.config || null, lider: false, dto: dtoAliado });
+        const nomesVistos = new Set();
+        if (nomeLider) nomesVistos.add(String(nomeLider).toLowerCase());
+
+        const adicionar = (origem, destino, chaveDto, naBase) => {
+            let indice = 0;
+            for (const aliado of (origem || [])) {
+                if (!aliado) { indice++; continue; }
+                const nome = typeof aliado === "string" ? aliado : aliado.nome;
+                if (!nome) { indice++; continue; }
+                const chave = String(nome).toLowerCase();
+                if (nomesVistos.has(chave)) { indice++; continue; }
+                nomesVistos.add(chave);
+                const dto = dtos && Array.isArray(dtos[chaveDto]) ? dtos[chaveDto][indice] : null;
+                destino.push({
+                    nome,
+                    config: (typeof aliado === "string") ? null : (aliado.config || null),
+                    lider: false,
+                    naBase: !!naBase,
+                    dto
+                });
+                indice++;
             }
-            indiceAliado++;
-        }
+        };
+
+        adicionar(nomesAliados, lista, "aliados", false);
+        adicionar(nomesBase, lista, "base", true);
 
         const posicoes = [
             { x: 7, y: 12 },
             { x: 10, y: 13 },
             { x: 13, y: 12 },
-            { x: 16, y: 13 }
+            { x: 16, y: 13 },
+            { x: 6, y: 10 },
+            { x: 9, y: 10 },
+            { x: 18, y: 10 },
+            { x: 21, y: 10 },
+            { x: 6, y: 14 },
+            { x: 14, y: 14 },
+            { x: 23, y: 14 }
         ];
         const novos = [];
 
@@ -127,9 +151,10 @@ class LobbyCena {
                 catch (_) { config = null; }
             }
             const ator = new Personagem(0, 0, item.nome, () => config);
-            const posicao = posicoes[indice % posicoes.length];
+            const posicao = posicoes[Math.min(indice, posicoes.length - 1)];
             ator.ehLider = item.lider;
             ator.ehAliado = !item.lider;
+            ator.naBase = item.naBase;
             ator.podePegarItens = false;
             ator.teleportarPara(posicao.x, posicao.y);
             ator.atualizarDirecaoOlhar(0, 1);
@@ -353,7 +378,7 @@ class LobbyCena {
             const y = Math.round(ator.pixelY + 30);
             ctx.fillStyle = "rgba(12, 18, 26, 0.8)";
             ctx.fillRect(x - 44, y - 7, 88, 13);
-            ctx.fillStyle = ator.ehLider ? "#ffe67a" : "#d9eef5";
+            ctx.fillStyle = ator.ehLider ? "#ffe67a" : (ator.naBase ? "#9fc8d8" : "#d9eef5");
             ctx.fillText(texto, x, y);
         }
         ctx.restore();
