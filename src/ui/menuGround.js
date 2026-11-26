@@ -177,16 +177,22 @@ class MenuGround extends window.MenuBolsa {
         } else if (contexto === 'item_cheio') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
             const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
+            const idItem = item && item.id ? String(item.id) : '';
+            const podeLancar = !!(window.itensChaoManager && typeof window.itensChaoManager.podeLancarInventario === 'function' && window.itensChaoManager.podeLancarInventario(idItem));
+            const comestivel = !!(window.itensChaoManager && typeof window.itensChaoManager.podeComerInventario === 'function'
+                ? window.itensChaoManager.podeComerInventario(idItem)
+                : (typeof window.itensChaoManager?.ehComestivel === 'function' && window.itensChaoManager.ehComestivel(idItem)));
             this._tileInfo = {
                 titulo: 'Bolsa Cheia',
                 item: nome,
-                descricao: 'A bolsa est? cheia - escolha o que fazer com o item no ch?o.'
+                descricao: 'A bolsa esta cheia - escolha o que fazer com o item no chao.'
             };
-            this.opcoes = [
-                { rotulo: 'Lan?ar', acao: 'lancar', destaque: true },
-                { rotulo: 'Substituir', acao: 'substituir' },
-                { rotulo: 'Sair', acao: 'sair' }
-            ];
+            const opcoes = [];
+            if (podeLancar) opcoes.push({ rotulo: 'Lancar', acao: 'lancar', destaque: true });
+            if (comestivel) opcoes.push({ rotulo: 'Comer', acao: 'comer', destaque: !podeLancar });
+            opcoes.push({ rotulo: 'Substituir', acao: 'substituir' });
+            opcoes.push({ rotulo: 'Sair', acao: 'sair' });
+            this.opcoes = opcoes;
         } else if (contexto === 'substituir') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
             const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item');
@@ -255,14 +261,45 @@ class MenuGround extends window.MenuBolsa {
             return true;
         }
 
-        if ((this.contexto === 'item_cheio' || this.contexto === 'item_chao') && opt.acao === 'lancar') {
+        if (this.contexto === 'item_cheio' && opt.acao === 'lancar') {
+            const item = this._itemDoContexto;
+            const idItem = item && item.id ? String(item.id) : '';
+            const nome = (item && item.nome) ? item.nome : (item && item.id) || 'item';
+            const podeLancar = !!(window.itensChaoManager && typeof window.itensChaoManager.podeLancarInventario === 'function' && window.itensChaoManager.podeLancarInventario(idItem));
+            if (!podeLancar) {
+                window.hud?.enviarMensagemLog?.(` <b>${nome}</b> nao pode ser lancado.`);
+                return false;
+            }
+            let sumiu = true;
+            if (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function') {
+                try { sumiu = window.itensChaoManager.removerDoChao(item) !== false; } catch (_) { sumiu = false; }
+            }
+            if (!sumiu) {
+                window.hud?.enviarMensagemLog?.(` Nao foi possivel lancar <b>${nome}</b>.`);
+                return false;
+            }
+            let lancou = false;
+            try {
+                lancou = !!window.itensChaoManager.usarItemArremessado(window.player, idItem, { naoConsumirInventario: true });
+            } catch (_) { lancou = false; }
+            if (!lancou) {
+                // Falhou ao lancar: devolve o item ao chao para nao perder.
+                try { window.itensChaoManager.largarItemNoChao(item.x, item.y, idItem); } catch (_) {}
+                window.hud?.enviarMensagemLog?.(` <b>${nome}</b> nao pode ser lancado agora.`);
+                return false;
+            }
+            this.fechar();
+            return true;
+        }
+
+        if (this.contexto === 'item_chao' && opt.acao === 'lancar') {
             const item = this._itemDoContexto;
             const nome = (item && item.nome) ? item.nome : (item && item.id) || 'item';
             let sumiu = true;
             if (window.itensChaoManager && typeof window.itensChaoManager.removerDoChao === 'function') {
                 try { sumiu = window.itensChaoManager.removerDoChao(item) !== false; } catch (_) { sumiu = false; }
             }
-            window.hud?.enviarMensagemLog(` <b>${nome}</b> foi lançado fora da masmorra${sumiu ? '.' : '!'}`);
+            window.hud?.enviarMensagemLog(` <b>${nome}</b> foi lancado fora da masmorra${sumiu ? '.' : '!'}`);
             this.fechar();
             return true;
         }
@@ -322,12 +359,28 @@ class MenuGround extends window.MenuBolsa {
             const nomeChao = (item && item.nome) ? item.nome : (item && item.id) || 'item';
             if (alvo && item) {
                 const nomeBolsa = (window.menuBolsa && typeof window.menuBolsa.obterNomeItem === 'function') ? window.menuBolsa.obterNomeItem(alvo) : (alvo.nome || alvo.id);
-                try { window.itensChaoManager.removerDoInventario(alvo.id, 1); } catch (_) {}
+                const alvoId = alvo.id;
+                const alvoSprite = alvo.sprite;
+                const dropX = Number.isFinite(item.x) ? item.x : (Number.isFinite(item.gridX) ? item.gridX : null);
+                const dropY = Number.isFinite(item.y) ? item.y : (Number.isFinite(item.gridY) ? item.gridY : null);
+                try { window.itensChaoManager.removerDoInventario(alvoId, 1); } catch (_) {}
                 let entrou = false;
                 try { entrou = !!window.itensChaoManager.adicionarAoInventario(item.id, 1); } catch (_) {}
                 let sumiuChao = true;
                 try { sumiuChao = window.itensChaoManager.removerDoChao(item) !== false; } catch (_) { sumiuChao = false; }
-                window.hud?.enviarMensagemLog(` <b>${nomeBolsa}</b> foi substituído por <b>${nomeChao}</b>${entrou ? '.' : '!'}`);
+                let caiuNoChao = false;
+                if (sumiuChao && dropX !== null && dropY !== null) {
+                    try {
+                        // Devolve o item da bolsa ao chao no mesmo SQM (swap 1x1).
+                        caiuNoChao = !!window.itensChaoManager.largarItemNoChao(dropX, dropY, alvoId);
+                        if (!caiuNoChao && Array.isArray(window.itensChaoManager.itens)) {
+                            const db = (window.ITENS_PMDO && window.ITENS_PMDO[alvoId]) || null;
+                            window.itensChaoManager.itens.push({ id: String(alvoId), sprite: alvoSprite || (db && db.sprite) || '', x: dropX, y: dropY, gridX: dropX, gridY: dropY });
+                            caiuNoChao = true;
+                        }
+                    } catch (_) {}
+                }
+                window.hud?.enviarMensagemLog?.(` Trocou <b>${nomeBolsa}</b> por <b>${nomeChao}</b>${caiuNoChao ? ' (item da bolsa caiu no chao).' : (entrou ? '.' : '!')}`);
             }
             this.fechar();
             return true;
