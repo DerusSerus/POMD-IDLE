@@ -1,4 +1,10 @@
-## [Nao Lancado] - 2026-11-26
+﻿## [Nao Lancado] - 2026-11-26
+
+### Corrigido (2026-11-26) -- Icones da wiki recortados pelo conteudo visivel
+
+- `src/wiki/wiki.js` -- `drawPokemonIcon()` agora calcula a bbox do conteudo visivel do frame (alpha > 0) em um canvas temporario e desenha apenas essa regiao no canvas 40x40 da wiki, com pequena margem e ancoragem na base. Antes o desenho usava o frame inteiro (`fw/fh`), incluindo padding transparente, o que fazia alguns sprites (ex.: Sunkern #191, Nidoran F #029, Nidoran M #032) parecerem pequenos/deslocados/quebrados; outros ficavam normais por terem menos padding.
+- `wiki.html` -- cache-bust do script da wiki atualizado para `20261126_wiki41`.
+- Validacao: verificacao por pixel no navegador (Playwright) confirmou aumento de preenchimento dos icones apos a correcao (Sunkern 191: 186 -> 666 px nao transparentes; Nidoran 29: 229 -> 554; Nidoran 32: 227 -> 882). Pendente validacao visual do usuario no navegador (Ctrl+F5).
 
 ### Adicionado (2026-11-26) -- Gen 2 e Gen 3 habilitadas nos mapas
 

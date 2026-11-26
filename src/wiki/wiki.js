@@ -1,4 +1,4 @@
-/* Wiki do POMD Idle - Pokémon e Itens, leitura estática dos dados do projeto. */
+﻿/* Wiki do POMD Idle - Pokémon e Itens, leitura estática dos dados do projeto. */
 (() => {
   'use strict';
 
@@ -378,31 +378,59 @@
     const dex = canvas.dataset.dex;
     const meta = await loadIdleMeta(dex);
     if (!meta || !meta.ok) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      canvas.dataset.done = '1';
       const fw = meta.fw, fh = meta.fh;
       const cols = Math.max(1, Math.floor(img.naturalWidth / fw));
       const rows = Math.max(1, Math.floor(img.naturalHeight / fh));
-      // Preferencia: SO/baixo-esquerda (7), depois Baixo(0), SE(1), Esq(6), Dir(2), Cima(4), NO(5), NE(3)
       const pref = [7,0,1,6,2,4,5,3];
-      let dir = 0;
-      for (const d of pref) { if (d < rows) { dir = d; break; } }
-      const frame = 0;
-      const sx = frame * fw;
-      const sy = dir * fh;
-      if (sx + fw > img.naturalWidth || sy + fh > img.naturalHeight) return;
-      const cw = canvas.width, ch = canvas.height;
-      ctx.clearRect(0,0,cw,ch);
+      const dirRow = pref.find(r => r < rows) ?? 0;
+      const sx = 0;
+      const sy = dirRow * fh;
+      const cw = canvas.width || 40, ch = canvas.height || 40;
+      ctx.clearRect(0, 0, cw, ch);
       ctx.imageSmoothingEnabled = false;
-      const scale = Math.min(cw / fw, ch / fh, 1);
-      const dw = Math.max(1, Math.floor(fw * scale));
-      const dh = Math.max(1, Math.floor(fh * scale));
-      const dx = Math.floor((cw - dw) / 2);
-      const dy = Math.floor((ch - dh) / 2);
-      ctx.drawImage(img, sx, sy, fw, fh, dx, dy, dw, dh);    };
+
+      // Recorta pelo conteudo visivel do frame (ignora padding transparente),
+      // evitando icones pequenos/deslocados em sprites com frame alto.
+      let bx = 0, by = 0, bw = fw, bh = fh;
+      try {
+        const tmp = document.createElement('canvas');
+        tmp.width = fw; tmp.height = fh;
+        const tctx = tmp.getContext('2d', { willReadFrequently: true });
+        tctx.imageSmoothingEnabled = false;
+        tctx.drawImage(img, sx, sy, fw, fh, 0, 0, fw, fh);
+        const data = tctx.getImageData(0, 0, fw, fh).data;
+        let minX = fw, minY = fh, maxX = -1, maxY = -1;
+        for (let y = 0; y < fh; y++) {
+          for (let x = 0; x < fw; x++) {
+            if (data[(y * fw + x) * 4 + 3] > 0) {
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX >= minX && maxY >= minY) {
+          bx = minX; by = minY; bw = maxX - minX + 1; bh = maxY - minY + 1;
+        }
+      } catch (_) {}
+
+      const pad = 2;
+      const availW = Math.max(1, cw - pad * 2);
+      const availH = Math.max(1, ch - pad * 2);
+      const scale = Math.min(availW / bw, availH / bh);
+      const dw = Math.max(1, Math.round(bw * scale));
+      const dh = Math.max(1, Math.round(bh * scale));
+      const dx = Math.round((cw - dw) / 2);
+      const dy = Math.round(ch - pad - dh); // ancora na base com pequena margem
+      ctx.drawImage(img, sx + bx, sy + by, bw, bh, dx, dy, dw, dh);
+    };
     img.src = meta.src;
   }
   function hydratePokemonIcons() {
