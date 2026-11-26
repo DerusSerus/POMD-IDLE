@@ -134,36 +134,187 @@
       ativo ? CORES.dourado : CORES.verdeTexto, 'center');
   }
 
-  function hash(valor) {
-    let h = 2166136261;
-    for (let i = 0; i < valor.length; i++) {
-      h ^= valor.charCodeAt(i);
-      h = Math.imul(h, 16777619);
+  // ===========================================================================
+  // PREVIA COM OS TILES REAIS DO TEMA.
+  // Porta exata da logica canonica de tools/preview_temas.html, que por sua
+  // vez replica o dungeon.js: autotiling da camada de parede/chao sobre um
+  // mock pequeno, variantes decorativas escolhidas pelo ReNoise e recorte
+  // do mini-sheet assets/tiles/temas/<id>.png (433x612, pitch 25, tiles 24).
+  // A dungeon ja fornece temaId (B1F) em listarDungeonsSelecionaveis().
+  // ===========================================================================
+  const MANIFESTO = window.TEMAS_MANIFEST;
+  const TEMAS = (MANIFESTO && Array.isArray(MANIFESTO.temas)) ? MANIFESTO.temas : [];
+  const VERSAO_TEMAS = encodeURIComponent(MANIFESTO?.versao || '1');
+  const cacheTemas = {};
+  let temaPreviaAtual = null;
+
+  const POS = { SE: [0, 0], S: [1, 0], SO: [2, 0], L: [0, 1], Centro: [1, 1], O: [2, 1], NE: [0, 2], N: [1, 2], NO: [2, 2] };
+  const POSQ = { QSE: [3, 0], QSO: [4, 0], QNE: [3, 1], QNO: [4, 1] };
+  const POSB = { BCima: [3, 0], BDir: [4, 0], BEsq: [3, 1], BBaixo: [4, 1] };
+  const POSR = {
+    FinaH: [3, 2], FinaV: [4, 2], Pilar: [0, 3], PontaBaixo: [1, 3], PontaEsq: [2, 3],
+    PontaCima: [3, 3], PontaDir: [4, 3], DobraVSO: [0, 4], DobraVNO: [1, 4],
+    DobraVNE: [2, 4], DobraVSE: [3, 4], DobraHNO: [4, 4], DobraHNE: [0, 5]
+  };
+  const PAPEL_PAREDE = {
+    0xFF: 'Centro', 0x6E: 'N', 0x9B: 'S', 0xCD: 'L', 0x37: 'O',
+    0x26: 'NO', 0x4C: 'NE', 0x13: 'SO', 0x89: 'SE',
+    0xDF: 'QNO', 0xBF: 'QNE', 0xEF: 'QSO', 0x7F: 'QSE',
+    0x00: 'Pilar', 0x01: 'PontaBaixo', 0x02: 'PontaEsq', 0x04: 'PontaCima', 0x08: 'PontaDir',
+    0x05: 'FinaV', 0x0A: 'FinaH',
+    0x17: 'DobraVSO', 0x27: 'DobraVNO', 0x4D: 'DobraVNE', 0x8D: 'DobraVSE',
+    0x2E: 'DobraHNO', 0x4E: 'DobraHNE'
+  };
+  const XB = 9, YB = 163, PITCH = 25, SALTO_P = 75, SALTO_C = 300;
+  // Recorte 12x5 do MOCK canonico: sala com quinas e corredor vertical.
+  const MOCK_PREVIA = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1]
+  ];
+
+  const ehChao = (m, x, y) => y >= 0 && y < m.length && x >= 0 && x < m[0].length && m[y][x] === 0;
+  function mascaraParede(m, x, y) {
+    const p = (xx, yy) => !ehChao(m, xx, yy);
+    let k = 0;
+    if (p(x, y + 1)) k |= 0x01;
+    if (p(x - 1, y)) k |= 0x02;
+    if (p(x, y - 1)) k |= 0x04;
+    if (p(x + 1, y)) k |= 0x08;
+    if ((k & 0x03) === 0x03 && p(x - 1, y + 1)) k |= 0x10;
+    if ((k & 0x06) === 0x06 && p(x - 1, y - 1)) k |= 0x20;
+    if ((k & 0x0C) === 0x0C && p(x + 1, y - 1)) k |= 0x40;
+    if ((k & 0x09) === 0x09 && p(x + 1, y + 1)) k |= 0x80;
+    return k;
+  }
+  function chaveParede(m, x, y) {
+    return PAPEL_PAREDE[mascaraParede(m, x, y)] || 'Centro';
+  }
+  function chaveChao(m, x, y) {
+    const pC = !ehChao(m, x, y - 1), pB = !ehChao(m, x, y + 1);
+    const pE = !ehChao(m, x - 1, y), pD = !ehChao(m, x + 1, y);
+    if (pC && pE && !pB && !pD) return 'NO';
+    if (pC && pD && !pB && !pE) return 'NE';
+    if (pB && pE && !pC && !pD) return 'SO';
+    if (pB && pD && !pC && !pE) return 'SE';
+    if (pC && !pB) return 'S';
+    if (pB && !pC) return 'N';
+    if (pE && !pD) return 'L';
+    if (pD && !pE) return 'O';
+    const pNO = !ehChao(m, x - 1, y - 1), pNE = !ehChao(m, x + 1, y - 1);
+    const pSO = !ehChao(m, x - 1, y + 1), pSE = !ehChao(m, x + 1, y + 1);
+    if (!pC && !pB && !pE && !pD) {
+      if (pNO && pNE && !pSO && !pSE) return 'BCima';
+      if (pSO && pSE && !pNO && !pNE) return 'BBaixo';
+      if (pNO && pSO && !pNE && !pSE) return 'BEsq';
+      if (pNE && pSE && !pNO && !pSO) return 'BDir';
     }
-    return h >>> 0;
+    return 'Centro';
   }
 
-  // Previa abstrata e deterministica: o mesmo algoritmo do prototipo 2.
-  // Nao le tiles reais; serve apenas para diferenciar visualmente os temas.
-  function previa(d) {
-    const x = 306, y = 268, w = 296, h = 128;
-    painel(x, y, w, h);
-    const semente = hash(String(d.id));
-    const tile = 16;
-    for (let yy = 0; yy < 7; yy++) {
-      for (let xx = 0; xx < 17; xx++) {
-        const v = hash(String(d.id) + ':' + xx + ':' + yy) % 7;
-        ctx.fillStyle = v === 0 ? '#1d3326' : (v === 1 ? '#2f5f3a' : (v === 2 ? '#3f718c' : '#263f36'));
-        ctx.fillRect(x + 8 + xx * tile, y + 8 + yy * tile, tile - 1, tile - 1);
+  // ReNoise canônico do RogueEssence (murmur3 x64 128), seed fixa de previa.
+  const M64 = (1n << 64n) - 1n;
+  const rotl64 = (v, k) => ((v << k) | (v >> (64n - k))) & M64;
+  const fmix64 = k => {
+    k ^= k >> 33n;
+    k = (k * 0xFF51AFD7ED558CCDn) & M64;
+    k ^= k >> 33n;
+    k = (k * 0xC4CEB9FE1A85EC53n) & M64;
+    k ^= k >> 33n;
+    return k;
+  };
+  const bswap64 = v => {
+    let r = 0n;
+    for (let i = 0n; i < 8n; i++) r |= ((v >> (i * 8n)) & 0xFFn) << (56n - i * 8n);
+    return r;
+  };
+  function renoiseGet2D(seed, x, y) {
+    const C1 = 0x87C37B91114253D5n, C2 = 0x4CF5AD432745937Fn;
+    const k1 = bswap64(BigInt.asUintN(64, BigInt(x)));
+    const k2 = bswap64(BigInt.asUintN(64, BigInt(y)));
+    let h1 = seed & M64, h2 = seed & M64;
+    let a1 = (k1 * C1) & M64;
+    a1 = (rotl64(a1, 31n) * C2) & M64;
+    h1 ^= a1;
+    h1 = (((rotl64(h1, 27n) + h2) & M64) * 5n + 0x52DCE729n) & M64;
+    let a2 = (k2 * C2) & M64;
+    a2 = (rotl64(a2, 33n) * C1) & M64;
+    h2 ^= a2;
+    h2 = (((rotl64(h2, 31n) + h1) & M64) * 5n + 0x38495AB5n) & M64;
+    h1 ^= 16n; h2 ^= 16n;
+    h1 = (h1 + h2) & M64; h2 = (h2 + h1) & M64;
+    h1 = fmix64(h1); h2 = fmix64(h2);
+    h1 = (h1 + h2) & M64; h2 = (h2 + h1) & M64;
+    return h1;
+  }
+  const SEED_PREVIA = 20261110n;
+  function varianteDe(x, y, n) {
+    if (n < 2) return 0;
+    let r = renoiseGet2D(SEED_PREVIA, x, y), v = 0;
+    for (let i = 0; i < n - 1; i++) {
+      if (r % 2n === 0n) { v++; r >>= 1n; } else break;
+    }
+    return v;
+  }
+  const nVariantes = (tema, tipo, papel) =>
+    (tema?.var && tema.var[tipo] && tema.var[tipo][papel]) || 1;
+  function src(papel, tipo, v) {
+    const c = POS[papel] || POSQ[papel] || POSB[papel] || POSR[papel];
+    return [XB + c[0] * PITCH + (tipo === 'parede' ? SALTO_P : SALTO_C), YB + (c[1] + 6 * v) * PITCH];
+  }
+
+  function desenharTilesTema(img, tema, x0, y0) {
+    for (let y = 0; y < MOCK_PREVIA.length; y++) {
+      for (let x = 0; x < MOCK_PREVIA[y].length; x++) {
+        const chao = MOCK_PREVIA[y][x] === 0;
+        const papel = chao ? chaveChao(MOCK_PREVIA, x, y) : chaveParede(MOCK_PREVIA, x, y);
+        const tipo = chao ? 'chao' : 'parede';
+        const s = src(papel, tipo, varianteDe(x, y, nVariantes(tema, tipo, papel)));
+        ctx.drawImage(img, s[0], s[1], 24, 24, x0 + x * 24, y0 + y * 24, 24, 24);
       }
     }
-    ctx.fillStyle = CORES.dourado;
-    ctx.fillRect(x + 8 + (semente % 14) * tile, y + 8 + ((semente >> 4) % 5) * tile, tile - 1, tile - 1);
-    texto('PREVIA DO TEMA', x + 8, y + h - 18, 6, CORES.cinza);
+  }
+
+  function previa(d) {
+    const x = 306, y = 266, w = 314, h = 148;
+    painel(x, y, w, h);
+    const id = String(d.temaId || d.tema || '');
+    const tema = TEMAS.find(t => t.id === id) || null;
+    temaPreviaAtual = id;
+    const x0 = x + 8 + Math.floor((w - 16 - 288) / 2);
+    const y0 = y + 8 + Math.floor((h - 16 - 120) / 2);
+    const registro = cacheTemas[id];
+
+    if (registro?.estado === 'ok') {
+      desenharTilesTema(registro.img, tema, x0, y0);
+    } else if (registro?.estado === 'erro' || !tema) {
+      texto('PREVIA INDISPONIVEL', x0 + 60, y0 + 48, 6, CORES.cinza);
+    } else {
+      texto('CARREGANDO TEMA...', x0 + 58, y0 + 48, 6, CORES.cinza);
+      if (!registro) {
+        const img = new Image();
+        cacheTemas[id] = { img, estado: 'carregando' };
+        img.onload = () => {
+          cacheTemas[id].estado = 'ok';
+          if (temaPreviaAtual === id) desenhar();
+        };
+        img.onerror = () => {
+          cacheTemas[id].estado = 'erro';
+          if (temaPreviaAtual === id) desenhar();
+        };
+        img.src = 'assets/tiles/temas/' + encodeURIComponent(id) + '.png?v=' + VERSAO_TEMAS;
+      }
+    }
+    const rotulo = tema ? String(tema.nome).toUpperCase().slice(0, 40) : id.toUpperCase().slice(0, 40);
+    texto(rotulo, x + 8, y + h - 13, 6, CORES.cinza);
   }
 
   function temaLegivel(d) {
-    return String(d.temaId || d.tema || '?').replace(/_/g, ' ');
+    const id = String(d.temaId || d.tema || '?');
+    const tema = TEMAS.find(t => t.id === id);
+    return tema ? tema.nome : id.replace(/_/g, ' ');
   }
 
   function selecionar(indice) {
