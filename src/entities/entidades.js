@@ -1068,6 +1068,13 @@ class Personagem {
                 if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
                     try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
                     try { window.shopSystem?.onLiderMove?.(this.gridX, this.gridY); } catch (_) {}
+                } else if (!this.ehLider && Array.isArray(window.listaAliados) && window.listaAliados.includes(this)
+                    && window.itensChaoManager && typeof window.itensChaoManager.possuiDinheiroNo === 'function'
+                    && typeof window.itensChaoManager.coletarDinheiroNo === 'function'
+                    && window.itensChaoManager.possuiDinheiroNo(this.gridX, this.gridY)) {
+                    // ArriveOnTile (DSceneMap.cs:227-257): qualquer membro da ExplorerTeam
+                    // coleta IsMoney ao chegar no tile, sem abrir prompt nem exigir espaco na bolsa.
+                    try { window.itensChaoManager.coletarDinheiroNo(this.gridX, this.gridY); } catch (_) {}
                 } else if (!this.ehLider && this.podePegarItens && !this.equipadoItem && window.itensChaoManager && typeof window.itensChaoManager.coletarItemNoChao === 'function') {
                     // NPC com FindItemPlan equipa o item ao pisar no SQM (canonico RogueEssence Tile event)
                     try {

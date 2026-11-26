@@ -1,3 +1,13 @@
+## [Nao Lancado] - 2026-11-26
+
+### Adicionado (2026-11-26) -- Aliados coletam dinheiro ao pisar no tile
+
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneMap.cs:227-257` (`ArriveOnTile`) permite que qualquer membro da `ExplorerTeam` colete um item `IsMoney`, sem exigir espaco na bolsa nem abrir prompt; a restricao de espaco so vale para itens comuns.
+- `src/world/itensChao.js` -- novos `possuiDinheiroNo(x, y)` e `coletarDinheiroNo(x, y)`: soma `amount` a `window.ouro`, atualiza `#txt-ouro`, registra o log e remove o item do chao.
+- `src/entities/entidades.js` -- no aterrissagem (`_atualizarMovimento`), aliados ativos em `window.listaAliados` coletam dinheiro antes do ramo que equipa itens de NPC; itens comuns continuam com o comportamento anterior.
+- `jogo.html` -- cache-busts de `itensChao.js` e `entidades.js` atualizados para `20261126_aliado_coleta_dinheiro`.
+- Validacao: teste headless confirmou aliado coletando 25 Poke (10 -> 35), lider continuando a coletar (35 -> 40) e item comum permanecendo no chao.
+
 ## [Nao Lancado] - 2026-11-25
 
 ### Corrigido (2026-11-25) -- Entrada no corredor sem rota alternativa

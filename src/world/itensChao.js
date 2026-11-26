@@ -375,6 +375,25 @@ constructor() {
   }
 
  // Coleta item no tile (x,y), se houver. Chamado ao l?der aterrissar no SQM.
+ // Canonico DSceneMap.cs:227-238 (ArriveOnTile): item.IsMoney pode ser coletado
+ // por qualquer membro da ExplorerTeam, sem exigir espaco na bolsa nem abrir
+ // prompt. Usado pelos aliados ao aterrissar no SQM.
+ possuiDinheiroNo(x, y) {
+  return this.itens.some(it => it && it.x === x && it.y === y && (it.isMoney || it.id === 'money'));
+ }
+
+ coletarDinheiroNo(x, y) {
+  const idx = this.itens.findIndex(it => it && it.x === x && it.y === y && (it.isMoney || it.id === 'money'));
+  if (idx === -1) return false;
+  const item = this.itens[idx];
+  const amt = Math.max(1, Number(item.amount) || 0);
+  window.ouro = Math.max(0, Math.floor(Number(window.ouro) || 0) + amt);
+  const el = document.getElementById('txt-ouro'); if (el) el.innerText = String(window.ouro);
+  this.itens.splice(idx, 1);
+  window.hud?.enviarMensagemLog?.(` Pegou <b style="color:#ffd700">${amt}</b> Poke!`);
+  return true;
+ }
+
  tentarColetarNo(x, y, opts = {}) {
  const idx = this.itens.findIndex(it => it.x === x && it.y === y);
  if (idx === -1) return false;
