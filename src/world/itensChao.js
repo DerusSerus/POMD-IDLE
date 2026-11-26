@@ -1136,6 +1136,24 @@ constructor() {
         if (typeof e.receberDano === 'function') e.receberDano(dano, { atacante: alvo, contact: false });
         atingidos++;
       }
+      // OnHitTiles do seed_blast.json: RemoveTerrainStateEvent com Wall e
+      // Foliage. O handler canonico verifica terrenoEstados() e chama
+      // alterarTerreno(), preservando paredes de borda (unbreakable). Foliage
+      // e no-op fiel porque o mapa deste motor e binario (chao/parede).
+      if (window.battleEventDispatcher?.despacharEvento && window.dungeon?.terrenoTipo) {
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const gx = (alvo.gridX || 0) + dx, gy = (alvo.gridY || 0) + dy;
+            if (window.dungeon.terrenoTipo(gx, gy) === null) continue;
+            try {
+              window.battleEventDispatcher.despacharEvento(
+                { atacante: alvo, fase: 'onHitTiles', tile: { x: gx, y: gy }, explosao: true },
+                { $type: 'PMDC.Dungeon.RemoveTerrainStateEvent', States: ['WallTerrainState', 'FoliageTerrainState'], RemoveSound: '' }
+              );
+            } catch (_) {}
+          }
+        }
+      }
       if (window.effectManager?.playEffect) { try { window.effectManager.playEffect('Explosion', { x: (alvo.pixelX || (alvo.gridX || 0) * 24), y: (alvo.pixelY || (alvo.gridY || 0) * 24), dir: alvo.linha || 2, delay: 0 }); } catch (_) {} }
       log(` <b>${nomeItem}</b> explodiu e atingiu ${atingidos} alvo(s)!`);
       return { ok: true, aplicado: true };
