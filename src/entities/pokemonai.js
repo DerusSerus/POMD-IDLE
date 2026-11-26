@@ -304,8 +304,20 @@ class FollowLeaderPlan {
   const tentativa = this._tentarDir(ator, lider, dirCaminho, ai);
   if (tentativa) return tentativa;
 
+  // Se o caminho A* existe mas o proximo passo esta bloqueado por aliado da mesma equipe,
+  // espera em vez de desviar para rota alternativa longa (evita vagar no corredor).
+  {
+   const bx = ator.gridX + Math.sign(dirCaminho.x || 0);
+   const by = ator.gridY + Math.sign(dirCaminho.y || 0);
+   const ocup = window.dungeon && window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(bx, by, ator) : null;
+   if (ocup && !ocup.estaMorrendo) {
+    const atorEhAliado = (ator === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
+    const ocupEhAliado = (ocup === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ocup));
+    if (atorEhAliado && ocupEhAliado) return { tipo: "WAIT" };
+   }
+  }
+
   if (dirCaminho.x !== 0 && dirCaminho.y !== 0) {
-   // Diagonal: tenta componentes separadas priorizando o eixo de maior distância.
    const diffX = lider.gridX - ator.gridX;
    const diffY = lider.gridY - ator.gridY;
    const horiz = { x: dirCaminho.x, y: 0 };
@@ -317,7 +329,6 @@ class FollowLeaderPlan {
    const t2 = this._tentarDir(ator, lider, segundo, ai);
    if (t2) return t2;
   } else {
-   // Cardinal: tenta offsets laterais (dir + 45° e dir - 45°).
    const d1 = this._girarDir8(dirCaminho, 1);
    const d2 = this._girarDir8(dirCaminho, -1);
    if (d1) {
@@ -329,9 +340,9 @@ class FollowLeaderPlan {
     if (t2) return t2;
    }
   }
-
   return null;
  }
+
 
  _obterDirecaoParaLider(ator, lider, ai) {
   const caminho = this._buscarCaminhoParaLider(ator, lider, ai, this);
@@ -468,9 +479,25 @@ class FollowLeaderPlan {
     const ehLider = (nx === tx && ny === ty);
 
     if (!ehLider) {
-      if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, plan)) continue;
-      const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
-      if (ocup && !ocup.estaMorrendo) continue;
+      let pode = ai && ai.podePisarTileIA ? ai.podePisarTileIA(nx, ny, ator, plan) : true;
+      if (!pode) {
+       // Canonico PMDC GetPaths(respectPeers=false): ignora peers no pathfinding.
+       // Se o unico bloqueio for aliado da mesma equipe, permite no grafo;
+       // o bloqueio real e tratado no passo (tryDir/_podeMoverPara).
+       const ocup = window.dungeon.obterAtorEm ? window.dungeon.obterAtorEm(nx, ny, ator) : null;
+       if (ocup && !ocup.estaMorrendo) {
+        const atorEhAliado = (ator === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
+        const ocupEhAliado = (ocup === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ocup));
+        if (atorEhAliado && ocupEhAliado) {
+         const mapa = window.dungeon;
+         const chaoOk = !!(mapa && typeof mapa.isChao === 'function' && mapa.isChao(nx, ny));
+         const trapOk = !(ai && ai.tileBloqueadoPorArmadilhaRevelada && ai.tileBloqueadoPorArmadilhaRevelada(nx, ny));
+         const mobOk = !(ai && ai.tileBloqueadoPorRestricaoMobility && ai.tileBloqueadoPorRestricaoMobility(nx, ny, ator, plan));
+         pode = chaoOk && trapOk && mobOk;
+        }
+       }
+      }
+      if (!pode) continue;
      } else {
      // Permite o tile do líder como destino terminal (não intermediário válido para seguir adiante).
      if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(nx, ny)) {
