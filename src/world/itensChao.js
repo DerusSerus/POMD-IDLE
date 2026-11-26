@@ -401,7 +401,7 @@ constructor() {
  if (idx === -1) return false;
  const item = this.itens[idx];
  const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
- const nome = (item.isMoney || item.id === 'money') ? (Math.max(1, Number(item.amount)||0) + ' Poke') : (db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id);
+ const nome = (item.isMoney || item.id === 'money') ? (Math.max(1, Number(item.amount)||0) + ' Poke') : (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || item.id) : item.id));
  const shop = window.shopSystem;
  const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
 
@@ -451,7 +451,7 @@ constructor() {
   if (!item || item.x == null || item.y == null) return false;
   const x = item.x, y = item.y;
   const db = window.ITENS_PMDO && window.ITENS_PMDO[item.id];
-  const nome = db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : (item.id || 'Item');
+  const nome = window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : (item.id || 'Item'));
   const shop = window.shopSystem;
   const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
   if (!emLoja) { window.hud?.enviarMensagemLog?.(' <b>' + nome + '</b> nao e um item da loja.'); return false; }
@@ -648,7 +648,7 @@ constructor() {
 
     const ficha = window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function'
       ? window.skillDataBank.obterFichaTecnica(skillId) : null;
-    const nomeSkill = ficha ? String(ficha.nomePt || ficha.nome || skillId).toUpperCase() : String(skillId);
+    const nomeSkill = ficha ? String(window.obterNomeSkillPorIdioma ? window.obterNomeSkillPorIdioma(ficha) : (ficha.nomePt || ficha.nome || skillId)).toUpperCase() : String(skillId);
 
     // PMDC TMEvent: CanLearnSkill falha => CancelState.Cancel = true, yield break.
     // O uso e cancelado ANTES de qualquer consumo: o TM permanece no inventario.
@@ -1404,7 +1404,7 @@ constructor() {
  if (!sprite) return null;
  const item = { id, sprite, x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y };
  this.itens.push(item);
- const nome = (db.nomePt && db.nomePt.trim()) || db.nomeEn || id;
+ const nome = window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(id) : ((db.nomePt && db.nomePt.trim()) || db.nomeEn || id);
  return { item, nome };
  }
 
@@ -1419,7 +1419,7 @@ constructor() {
  if (!sprite) return null;
  const item = { id, sprite, x: tile.x, y: tile.y, gridX: tile.x, gridY: tile.y };
  this.itens.push(item);
- const nome = db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || id) : id;
+ const nome = window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(id) : (db ? ((db.nomePt && db.nomePt.trim()) || db.nomeEn || id) : id);
  return { item, nome };
  }
 
@@ -1817,17 +1817,16 @@ constructor() {
     const t = String(ef?.t || '');
     const nome = this._nomeItemUso(id);
     const map = window.dungeon?.mapaAtual;
-    // MapOutEvent/Scanner/RevealFloorEvent: marca as salas desconhecidas como
-    // descobertas no minimapa. O motor expoe revelarTile/revelarSalaInteira.
-    const revelarAndar = () => {
-      if (!map || !window.miniMap?.revelarTile) return 0;
+    // TileMetaBattleEvent.cs:457-521 -- MapOutEvent/MapOutRadiusEvent marcam
+    // None -> Hinted (so geografia). RevealFloorEvent/Scanner marcam Traversed.
+    const revelarAndar = (hinted = false) => {
+      const mm = window.minimap || window.miniMap;
+      if (!map || !mm) return 0;
+      const revelar = (hinted && typeof mm.hintarTile === 'function') ? mm.hintarTile : mm.revelarTile;
+      if (typeof revelar !== 'function') return 0;
       let n = 0;
-      const salas = (window.dungeon?.salas && typeof window.dungeon.salas.forEach === 'function') ? window.dungeon.salas : null;
-      if (salas) {
-        salas.forEach((sala) => { if (sala && window.miniMap.revelarSalaInteira(sala) !== false) n++; });
-      }
       for (let y = 0; y < (map.altura || 0); y++) for (let x = 0; x < (map.largura || 0); x++) {
-        if (window.dungeon?.isChao && window.dungeon.isChao(x, y)) { window.miniMap.revelarTile(x, y); n++; }
+        if (window.dungeon?.isChao && window.dungeon.isChao(x, y) && revelar.call(mm, x, y) !== false) n++;
       }
       return n;
     };
@@ -1853,7 +1852,7 @@ constructor() {
       return true;
     }
     if (t === 'RevealFloorEvent' || t === 'MapOutEvent') {
-      const n = revelarAndar();
+      const n = revelarAndar(t === 'MapOutEvent');
       window.hud?.enviarMensagemLog(n > 0 ? ' O layout do andar foi revelado!' : ' O andar ja estava todo revelado.');
       return true;
     }

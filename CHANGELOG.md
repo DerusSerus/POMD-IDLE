@@ -1,5 +1,15 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Adicionado (2026-11-26) -- Minimapa com os tiles canonicos do Map.png
+
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DungeonScene.cs:1095-1286`, `Content/GraphicsManager.cs:497`, `Content/TileSheet.cs:130-136`, `Settings.cs:46-51,104,218-221,234`, `Dungeon/Maps/Map.cs:46-51,515-534`, `TileMetaBattleEvent.cs:457-521` e `third_party/PMDOSetup/PMDO/Data/Tile/*.json`. Nenhuma cor, icone ou regra de visibilidade foi inventado.
+- `assets/ui/Map.png` -- copia da folha canonica 20x8 (10 tiles de 4x4) usada pelo `GraphicsManager.MapSheet`.
+- `src/ui/minimap.js` -- reescrito com tile 4x4, `DiscoveryState` None/Hinted/Traversed, bordas de parede por `TerrainBlocked`, EffectTiles pelo `MinimapIcon`/`MinimapColor` do JSON, itens ciano `(3,0)`, inimigos pela skin (normal vermelho, shiny magenta), aliados de mapa verde, convidados laranja e lider branco com o frame `(3,1)` alternado a cada 10 quadros. Removidos o fundo proprio, o preenchimento cinza do chao, o X das armadilhas e o raio fixo de 8 SQMs. Paletas White/DarkGray, Black e Blue com `mapVis` configuravel.
+- `src/world/itensChao.js` e `src/combat/battleEventHandlers.js` -- `MapOutEvent`/`MapOutRadiusEvent` marcam Hinted (so geografia); `RevealFloorEvent`/Scanner continuam marcando Traversed. Corrigido o acesso ao minimapa (`window.minimap`, antes `window.miniMap`, que nao existia em runtime).
+- `jogo.html` -- cache-bust `20261126_minimap_map_png` em `minimap.js`, `itensChao.js` e `battleEventHandlers.js`.
+- `docs/preview-minimap.html` -- previa atualizada para o desenho canonico: 168x128 px, 4 px por SQM, tiles do `Map.png`, neblina Hinted/Traversed e sem X de armadilha.
+- Validacao: `tools/test_minimap_headless.cjs` (novo) passou com 42 verificacoes cobrindo dimensoes, descobrimento, cores, EffectTiles, personagens e eventos de revelacao; `tools/test_itens_canonicos_headless.cjs` permaneceu em 169 verificacoes e 0 falhas. Demais suites headless passaram, exceto `test_menu_pausa_headless.cjs`, que ja falhava no HEAD por taticas e `ctx.strokeRect`.
+
 ### Adicionado (2026-11-26) -- Itens usaveis canonicos e icones de espada
 
 - Consulta canonica: `third_party/PMDODump/DataGenerator/Data/ItemInfo.cs`, `third_party/PMDOSetup/PMDO/Data/Item/seed_*.json`, `wand_*.json`, `orb_*.json` e `third_party/PMDOSetup/PMDO/Data/Status/` (emoticons `Sword_*`, `InverseEvent`, `CleanseTeamEvent`, `CounterCategoryEvent`). Nenhuma formula ou contador foi inventado: IDs, eventos e `Released` foram lidos dos JSONs antes da transposicao.

@@ -2486,12 +2486,14 @@
               const user = ctx && ctx.atacante;
               if (!user) return { ok:false, motivo:'sem_user' };
               const radius = Math.max(1, Math.min(80, Number(pick(ev,['Radius'], 10)) || 10));
-              const mm = (typeof window !== 'undefined') ? window.minimap : null;
-              if (!mm || typeof mm.revelarTile !== 'function') return { ok:false, noop:true, motivo:'sem_minimap' };
+              const mm = (typeof window !== 'undefined') ? (window.minimap || window.miniMap) : null;
+              // TileMetaBattleEvent.cs:478-521 -- MapOutRadiusEvent marca Hinted.
+              const revelar = mm && typeof mm.hintarTile === 'function' ? mm.hintarTile : (mm && mm.revelarTile);
+              if (typeof revelar !== 'function') return { ok:false, noop:true, motivo:'sem_minimap' };
               let n=0;
               for (let dy=-radius; dy<=radius; dy++) for (let dx=-radius; dx<=radius; dx++) {
                 if (dx*dx+dy*dy > radius*radius) continue;
-                mm.revelarTile((Number(user.gridX)||0)+dx, (Number(user.gridY)||0)+dy); n++;
+                if (revelar.call(mm, (Number(user.gridX)||0)+dx, (Number(user.gridY)||0)+dy) !== false) n++;
               }
               return { ok:true, revelados:n,  };
             });

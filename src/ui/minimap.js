@@ -1,252 +1,389 @@
-﻿// --- MINIMAP CANÔNICO PMDO (SEMPRE ATIVO + FOG OF WAR POR EXPLORAÇÃO) ---
+﻿// --- MINIMAPA CANONICO PMDO (DungeonScene.cs:1095-1286) ---
 // Quadrado lateral entre o canvas do jogo e o Dev Toolkit.
 //
-// Marcadores canônicos:
-// - JOGADOR: pontinho BRANCO com borda preta, piscando (~2x por segundo)
-// - ALIADOS: pontinho AMARELO
-// - INIMIGOS: pontinho VERMELHO (somente em tiles já revelados)
-// - ITENS: pontinho AZUL-CIANO
-// - ARMADILHA RUIM: X vermelho
-// - ESCADA: quadrado AZUL-CIANO com centro transparente
-// - ARMADILHA BOA: um único pixel azul-ciano
+// Transposicao visual do desenho canonico:
+// - tile 4x4 de Content/UI/Map.png (copiado para assets/ui/Map.png);
+// - DiscoveryState: None (nao desenha), Hinted (so geografia na cor nao
+//   explorada) e Traversed (geografia + EffectTile + itens + personagens);
+// - ordem: bordas de parede -> EffectTile -> itens ciano -> inimigos pela cor
+//   da skin -> aliados de mapa verde -> convidados laranja -> time do jogador
+//   (lider branco com frame piscando, demais amarelo);
+// - a moldura e do HTML, nao do desenho. Nao ha fundo, X de armadilha nem
+//   raio fixo de deteccao dentro do minimapa.
 //
-// Fog of War canônico: só aparece o que o personagem já explorou.
-// - Ao entrar em uma SALA: a sala inteira é revelada de uma vez (PMDO).
-// - Em CORREDOR: revela apenas o SQM por onde o líder passa.
+// As mascaras vetoriais abaixo sao as mesmas 10 celulas 4x4 do Map.png e
+// servem de fallback enquanto a imagem nao carrega.
+
+const MASCARAS_MAPA = Object.freeze({
+  '0,0': [[0, 0], [1, 0], [2, 0], [3, 0]],
+  '0,1': [[0, 3], [1, 3], [2, 3], [3, 3]],
+  '1,0': [[0, 0], [0, 1], [0, 2], [0, 3]],
+  '1,1': [[3, 0], [3, 1], [3, 2], [3, 3]],
+  '2,0': [[1, 1], [2, 1], [1, 2], [2, 2]],
+  '2,1': [[0, 0], [3, 0], [1, 1], [2, 1], [1, 2], [2, 2], [0, 3], [3, 3]],
+  '3,0': [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [1, 3], [2, 3]],
+  '3,1': [[1, 0, '#000080'], [2, 0, '#000080'], [0, 1, '#000080'], [1, 1], [2, 1], [3, 1, '#000080'],
+    [0, 2, '#000080'], [1, 2], [2, 2], [3, 2, '#000080'], [1, 3, '#000080'], [2, 3, '#000080']],
+  '4,0': [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [3, 1], [0, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]],
+  '4,1': [[1, 0], [2, 0], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]]
+});
+
+// MinimapIcon/MinimapColor lidos de Data/Tile/*.json (PMDO 0.8.12).
+const ICONES_TILE = Object.freeze({
+  none: { ix: 2, iy: 0, cor: '#ff0000' },
+  trap_poison: { ix: 2, iy: 1, cor: '#ff0000' },
+  trap_spikes: { ix: 2, iy: 1, cor: '#ff0000' },
+  trap_trip: { ix: 2, iy: 1, cor: '#ff0000', exposed: true },
+  trap_explosion: { ix: 2, iy: 1, cor: '#ff0000' },
+  trap_slow: { ix: 2, iy: 1, cor: '#ff0000' },
+  trap_mud: { ix: 2, iy: 1, cor: '#ff0000' },
+  tile_wonder: { ix: 2, iy: 0, cor: '#00ffff', exposed: true },
+  stairs_go_down: { ix: 4, iy: 0, cor: '#00ffff' },
+  stairs_go_up: { ix: 4, iy: 0, cor: '#00ffff' }
+});
+
+// Settings.cs:218-221 -- (explorado, nao explorado); Settings.cs:234 -- Minimap = 100.
+const ESTILOS_MINIMAPA = Object.freeze([
+  { explorado: '#ffffff', naoExplorado: '#a9a9a9' },
+  { explorado: '#696969', naoExplorado: '#a9a9a9' },
+  { explorado: '#0000ff', naoExplorado: '#a9a9a9' }
+]);
+
+function rgbDeHex(cor) {
+  const texto = String(cor || '#ffffff').replace('#', '');
+  return [
+    parseInt(texto.slice(0, 2), 16) & 255,
+    parseInt(texto.slice(2, 4), 16) & 255,
+    parseInt(texto.slice(4, 6), 16) & 255
+  ];
+}
+
 class MiniMapManager {
-    constructor() {
-        this.escala = 3; // 3 px por SQM (mapa 42x32 => 126x96 px)
+  constructor() {
+    this.escala = 4; // GraphicsManager.cs:497 -- MapSheet importado com tiles 4x4
 
-        this.canvas = document.getElementById("minimap-canvas");
-        this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
+    this.canvas = document.getElementById("minimap-canvas");
+    this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
 
-        // Camada offscreen do chão revelado: pintada incrementalmente a cada
-        // tile revelado (o desenho por frame apenas a copia por cima do fundo).
-        this.camadaChao = document.createElement("canvas");
-        this.ctxCamada = this.camadaChao.getContext("2d");
+    this._mapSheet = null;
+    this._cacheTiles = new Map();
 
-        this.tilesRevelados = new Set();
-        this.refPlayerVisto = null;
-        this.ultimoGridX = null;
-        this.ultimoGridY = null;
+    // DiscoveryArray simplificado: Traversed e Hinted (None = ausente).
+    this.tilesRevelados = new Set();
+    this.tilesHinted = new Set();
+    this.refPlayerVisto = null;
+    this.ultimoGridX = null;
+    this.ultimoGridY = null;
 
-        // Piscar do pontinho do jogador (~500ms por estado)
-        this.acumuladorPiscar = 0;
-        this.jogadorVisivel = true;
-        this.ultimoTimestamp = 0;
+    this.quadro = 0;
+    this.frameLider = 0;
+    this.estilo = 0;
+    this.opacidade = 1;
 
-        this._configurarDimensoes(42, 32);
+    this._configurarDimensoes(42, 32);
+    this._carregarMapSheet();
 
-        if (this.ctx) {
-            this.ctx.imageSmoothingEnabled = false;
-            this.iniciarLoop();
-        }
+    if (this.ctx) {
+      this.ctx.imageSmoothingEnabled = false;
+      this.iniciarLoop();
+    }
+  }
+
+  _carregarMapSheet() {
+    if (typeof Image !== 'function') return;
+    try {
+      const img = new Image();
+      img.onload = () => { this._cacheTiles.clear(); };
+      img.onerror = () => { this._mapSheet = null; };
+      img.src = 'assets/ui/Map.png';
+      this._mapSheet = img;
+    } catch (_) {
+      this._mapSheet = null;
+    }
+  }
+
+  _imagemPronta() {
+    const img = this._mapSheet;
+    return !!(img && img.complete && img.naturalWidth === 20 && img.naturalHeight === 8);
+  }
+
+  _configurarDimensoes(largura, altura) {
+    this.larguraMapa = largura;
+    this.alturaMapa = altura;
+    const pxLargura = largura * this.escala;
+    const pxAltura = altura * this.escala;
+    if (this.canvas) {
+      this.canvas.width = pxLargura;
+      this.canvas.height = pxAltura;
+    }
+  }
+
+  // Tile 4x4 tingido: o Map.png e branco, entao so os pixels brancos recebem
+  // a cor pedida; os cantos azul-marinho do frame do lider sao preservados.
+  _tileTingido(ix, iy, cor) {
+    const chave = ix + ',' + iy + ',' + cor;
+    if (this._cacheTiles.has(chave)) return this._cacheTiles.get(chave);
+    const folha = document.createElement('canvas');
+    folha.width = 4;
+    folha.height = 4;
+    const ctxFolha = folha.getContext('2d');
+    ctxFolha.imageSmoothingEnabled = false;
+    ctxFolha.drawImage(this._mapSheet, ix * 4, iy * 4, 4, 4, 0, 0, 4, 4);
+    const dados = ctxFolha.getImageData(0, 0, 4, 4);
+    const rgb = rgbDeHex(cor);
+    for (let i = 0; i < dados.data.length; i += 4) {
+      if (dados.data[i + 3] === 0) continue;
+      if (dados.data[i] > 240 && dados.data[i + 1] > 240 && dados.data[i + 2] > 240) {
+        dados.data[i] = rgb[0];
+        dados.data[i + 1] = rgb[1];
+        dados.data[i + 2] = rgb[2];
+      }
+    }
+    ctxFolha.putImageData(dados, 0, 0);
+    this._cacheTiles.set(chave, folha);
+    return folha;
+  }
+
+  _desenharTile(ix, iy, x, y, cor) {
+    if (!this.ctx || this.opacidade <= 0) return;
+    if (this._imagemPronta() && typeof this.ctx.drawImage === 'function') {
+      try {
+        const tile = this._tileTingido(ix, iy, cor);
+        this.ctx.drawImage(tile, x, y);
+        return;
+      } catch (_) {
+        // Imagem indisponivel no ambiente (headless): usa as mascaras abaixo.
+      }
+    }
+    const mascara = MASCARAS_MAPA[ix + ',' + iy] || [];
+    for (const pixel of mascara) {
+      this.ctx.fillStyle = pixel[2] || cor;
+      this.ctx.fillRect(x + pixel[0], y + pixel[1], 1, 1);
+    }
+  }
+
+  definirEstilo(estilo) {
+    const valor = Number(estilo);
+    this.estilo = Number.isFinite(valor) ? Math.max(0, Math.min(ESTILOS_MINIMAPA.length - 1, valor | 0)) : 0;
+    return this.estilo;
+  }
+
+  definirOpacidade(valor) {
+    const numero = Number(valor);
+    this.opacidade = Number.isFinite(numero) ? Math.max(0, Math.min(100, numero)) / 100 : 1;
+    return this.opacidade;
+  }
+
+  reiniciar() {
+    this.tilesRevelados.clear();
+    this.tilesHinted.clear();
+    this.refPlayerVisto = null;
+    this.ultimoGridX = null;
+    this.ultimoGridY = null;
+    this.quadro = 0;
+    this.frameLider = 0;
+    const largura = window.dungeon?.colunasGrid || 42;
+    const altura = window.dungeon?.linhasGrid || 32;
+    this._configurarDimensoes(largura, altura);
+  }
+
+  _chave(x, y) { return x + ',' + y; }
+
+  _tileValido(x, y) {
+    return Number.isInteger(x) && Number.isInteger(y)
+      && !!window.dungeon && typeof window.dungeon.isChao === 'function'
+      && window.dungeon.isChao(x, y);
+  }
+
+  // Map.DiscoveryState.Traversed (UpdateTileSight / revelacao total).
+  revelarTile(x, y) {
+    if (!this._tileValido(x, y)) return false;
+    const chave = this._chave(x, y);
+    if (this.tilesRevelados.has(chave)) return false;
+    this.tilesRevelados.add(chave);
+    this.tilesHinted.delete(chave);
+    return true;
+  }
+
+  // Map.DiscoveryState.Hinted (MapOutEvent / MapOutRadiusEvent): so geografia.
+  hintarTile(x, y) {
+    if (!this._tileValido(x, y)) return false;
+    const chave = this._chave(x, y);
+    if (this.tilesRevelados.has(chave) || this.tilesHinted.has(chave)) return false;
+    this.tilesHinted.add(chave);
+    return true;
+  }
+
+  _descoberta(x, y) {
+    const chave = this._chave(x, y);
+    if (this.tilesRevelados.has(chave)) return 2;
+    if (this.tilesHinted.has(chave)) return 1;
+    return 0;
+  }
+
+  // Mantido para eventos que pedem revelacao explicita de sala; o PMDO nao
+  // revela a sala inteira ao entrar nela.
+  revelarSalaInteira(sala) {
+    if (!sala) return 0;
+    let n = 0;
+    for (let y = sala.y; y < sala.y + sala.h; y++) {
+      for (let x = sala.x; x < sala.x + sala.w; x++) {
+        if (this.revelarTile(x, y)) n++;
+      }
+    }
+    return n;
+  }
+
+  atualizar(dtMs) {
+    const jogador = window.player || window.player;
+    if (!jogador || !window.dungeon || !window.jogoIniciado) return;
+
+    if (this.refPlayerVisto !== jogador) {
+      this.refPlayerVisto = jogador;
+      this.reiniciar();
     }
 
-    _configurarDimensoes(largura, altura) {
-        this.larguraMapa = largura;
-        this.alturaMapa = altura;
-        const pxLargura = largura * this.escala;
-        const pxAltura = altura * this.escala;
-        if (this.canvas) {
-            this.canvas.width = pxLargura;
-            this.canvas.height = pxAltura;
+    // UpdateTileSight: a uniao do campo de visao da equipe marca Traversed.
+    if (jogador.gridX !== this.ultimoGridX || jogador.gridY !== this.ultimoGridY) {
+      this.ultimoGridX = jogador.gridX;
+      this.ultimoGridY = jogador.gridY;
+      const visiveis = window.visao && typeof window.visao.visiveisDaEquipe === 'function'
+        ? window.visao.visiveisDaEquipe('tile') : null;
+      if (visiveis && visiveis.size) {
+        for (const chave of visiveis) {
+          const partes = String(chave).split(',').map(Number);
+          if (partes.length === 2 && Number.isFinite(partes[0]) && Number.isFinite(partes[1])) {
+            this.revelarTile(partes[0], partes[1]);
+          }
         }
-        this.camadaChao.width = pxLargura;
-        this.camadaChao.height = pxAltura;
-        this.ctxCamada.imageSmoothingEnabled = false;
+      } else {
+        this.revelarTile(jogador.gridX, jogador.gridY);
+      }
     }
 
-    reiniciar() {
-        // Nova partida detectada: limpa o fog of war e recalibra as dimensões
-        this.tilesRevelados.clear();
-        const largura = window.dungeon?.colunasGrid || 42;
-        const altura = window.dungeon?.linhasGrid || 32;
-        this._configurarDimensoes(largura, altura);
-        this.ultimoGridX = null;
-        this.ultimoGridY = null;
+    // FrameTick: o frame do lider alterna a cada 10 quadros.
+    this.quadro = (this.quadro + 1) % 20;
+    this.frameLider = this.quadro < 10 ? 0 : 1;
+  }
+
+  // Canonical charge (ChargeOrReleaseEvent): o Pokémon fica oculto e nao
+  // aparece no minimapa.
+  _ocultoPorCharge(entidade) {
+    const st = entidade && entidade.statusAtual;
+    if (!st) return false;
+    const def = (typeof window !== "undefined" && window.STATUS_PMDO) ? window.STATUS_PMDO[st] : null;
+    return !!(def && def.oculto);
+  }
+
+  _bloqueado(x, y) {
+    if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
+    if (x < 0 || y < 0 || x >= this.larguraMapa || y >= this.alturaMapa) return true;
+    return !window.dungeon || !window.dungeon.isChao(x, y);
+  }
+
+  _algumMembroVe(alvo) {
+    const visao = window.visao;
+    if (!visao || typeof visao.podeVer !== 'function') return true;
+    const membros = typeof visao.membrosEquipe === 'function'
+      ? visao.membrosEquipe() : [window.player || window.player];
+    for (const membro of membros) {
+      if (membro && !membro.estaMorring && visao.podeVer(membro, alvo, 'char')) return true;
+    }
+    return false;
+  }
+
+  desenhar() {
+    if (!this.ctx || !this.canvas) return;
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const dungeon = window.dungeon;
+    if (!dungeon) return;
+
+    // mapVis (Settings.cs:234) e aplicado uma vez por frame a todos os desenhos.
+    this.ctx.globalAlpha = this.opacidade;
+
+    const paleta = ESTILOS_MINIMAPA[this.estilo] || ESTILOS_MINIMAPA[0];
+    const explorado = paleta.explorado;
+    const naoExplorado = paleta.naoExplorado;
+    const armadilhasPorTile = new Map();
+    for (const armadilha of (Array.isArray(window.listaArmadilhas) ? window.listaArmadilhas : [])) {
+      if (!armadilha || !Number.isFinite(armadilha.gridX) || !Number.isFinite(armadilha.gridY)) continue;
+      armadilhasPorTile.set(this._chave(armadilha.gridX, armadilha.gridY), armadilha);
     }
 
-    _pintarTileRevelado(x, y) {
-        this.ctxCamada.fillStyle = "#8ba6c8"; // cinza-azulado claro do chão revelado
-        this.ctxCamada.fillRect(x * this.escala, y * this.escala, this.escala, this.escala);
+    // 1. Geografia (bordas dos tiles bloqueados) e EffectTiles.
+    for (let y = 0; y < this.alturaMapa; y++) {
+      for (let x = 0; x < this.larguraMapa; x++) {
+        const descoberta = this._descoberta(x, y);
+        if (!descoberta) continue;
+        const px = x * this.escala;
+        const py = y * this.escala;
+
+        if (dungeon.isChao(x, y)) {
+          const corBorda = descoberta === 2 ? explorado : naoExplorado;
+          if (this._bloqueado(x, y - 1)) this._desenharTile(0, 0, px, py, corBorda);
+          if (this._bloqueado(x, y + 1)) this._desenharTile(0, 1, px, py, corBorda);
+          if (this._bloqueado(x - 1, y)) this._desenharTile(1, 0, px, py, corBorda);
+          if (this._bloqueado(x + 1, y)) this._desenharTile(1, 1, px, py, corBorda);
+        }
+
+        if (descoberta !== 2) continue;
+        const armadilha = armadilhasPorTile.get(this._chave(x, y));
+        if (armadilha) {
+          const entrada = ICONES_TILE[armadilha.id] || null;
+          if (entrada && armadilha.revelada !== false) {
+            this._desenharTile(entrada.ix, entrada.iy, px, py, entrada.cor);
+          } else if (entrada && entrada.exposed) {
+            // Effect.Exposed sem Revealed: desenha o DefaultTile (none.json).
+            this._desenharTile(ICONES_TILE.none.ix, ICONES_TILE.none.iy, px, py, ICONES_TILE.none.cor);
+          }
+        }
+        const escada = window.escadaGrid;
+        if (escada && escada.x === x && escada.y === y) this._desenharTile(4, 0, px, py, '#00ffff');
+      }
     }
 
-    revelarTile(x, y) {
-        const chave = `${x},${y}`;
-        if (this.tilesRevelados.has(chave)) return;
-        if (!window.dungeon?.isChao(x, y)) return;
-        this.tilesRevelados.add(chave);
-        this._pintarTileRevelado(x, y);
+    // 2. Itens no chao: icon (3,0) em ciano, somente em tile Traversed.
+    for (const item of (Array.isArray(window.listaItens) ? window.listaItens : [])) {
+      if (!item || !Number.isFinite(item.gridX) || !Number.isFinite(item.gridY)) continue;
+      if (!this.tilesRevelados.has(this._chave(item.gridX, item.gridY))) continue;
+      this._desenharTile(3, 0, item.gridX * this.escala, item.gridY * this.escala, '#00ffff');
     }
 
-    revelarSalaInteira(sala) {
-        if (!sala) return;
-        for (let y = sala.y; y < sala.y + sala.h; y++) {
-            for (let x = sala.x; x < sala.x + sala.w; x++) {
-                this.revelarTile(x, y);
-            }
-        }
+    // 3. Inimigos: cor da skin (normal vermelho, shiny magenta), sem raio fixo.
+    for (const inimigo of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) {
+      if (!inimigo || inimigo.estaMorring || this._ocultoPorCharge(inimigo)) continue;
+      if (!this._algumMembroVe(inimigo)) continue;
+      const cor = (inimigo.shiny || inimigo.ehShiny) ? '#ff00ff' : '#ff0000';
+      this._desenharTile(3, 0, inimigo.gridX * this.escala, inimigo.gridY * this.escala, cor);
     }
 
-    atualizar(dtMs) {
-        const jogador = window.player || window.player;
-        if (!jogador || !window.dungeon || !window.jogoIniciado) return;
-
-        // Nova partida (novo Player instanciado) => reinicia o fog of war
-        if (this.refPlayerVisto !== jogador) {
-            this.refPlayerVisto = jogador;
-            this.reiniciar();
-        }
-
-        // Revela por onde o personagem passa:
-        // - Em sala: revela a sala inteira de uma vez (comportamento PMDO)
-        // - Em corredor: revela somente o SQM atual
-        if (jogador.gridX !== this.ultimoGridX || jogador.gridY !== this.ultimoGridY) {
-            this.ultimoGridX = jogador.gridX;
-            this.ultimoGridY = jogador.gridY;
-
-            const sala = typeof window.dungeon.obterSalaEm === "function"
-                ? window.dungeon.obterSalaEm(jogador.gridX, jogador.gridY)
-                : null;
-            // MapDataStep.TileSight = Dark: revela só o FOV da equipe, não a sala inteira.
-            if (window.visao && typeof window.visao.visiveisDaEquipe === "function" && window.visao.ehEscuro("tile")) {
-                for (const chave of window.visao.visiveisDaEquipe("tile")) {
-                    const [vx, vy] = chave.split(",").map(Number);
-                    if (Number.isFinite(vx) && Number.isFinite(vy)) this.revelarTile(vx, vy);
-                }
-            } else if (sala) this.revelarSalaInteira(sala);
-            else this.revelarTile(jogador.gridX, jogador.gridY);
-        }
-
-        // Piscar do pontinho do jogador (~2 piscadas por segundo)
-        this.acumuladorPiscar += dtMs;
-        if (this.acumuladorPiscar >= 500) {
-            this.acumuladorPiscar -= 500;
-            this.jogadorVisivel = !this.jogadorVisivel;
-        }
+    // 4. Aliados de mapa (verde) e convidados (laranja), quando presentes.
+    for (const aliado of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) {
+      if (!aliado || aliado.estaMorring || this._ocultoPorCharge(aliado)) continue;
+      const convidado = !!(aliado.ehConvidado || aliado.guest || aliado.isGuest);
+      const aliadoMapa = !!(aliado.allyTeam || aliado.ehAliadoMapa);
+      if (!convidado && !aliadoMapa && !this._algumMembroVe(aliado)) continue;
+      const cor = convidado ? '#ffa500' : (aliadoMapa ? '#00e700' : '#ffff00');
+      this._desenharTile(3, 0, aliado.gridX * this.escala, aliado.gridY * this.escala, cor);
     }
 
-    // Canônico charge (ChargeOrReleaseEvent): o Pokémon fica oculto — nao aparece no minimap
-    _ocultoPorCharge(entidade) {
-        const st = entidade && entidade.statusAtual;
-        if (!st) return false;
-        const def = (typeof window !== "undefined" && window.STATUS_PMDO) ? window.STATUS_PMDO[st] : null;
-        return !!(def && def.oculto);
+    // 5. Lider: frame 0/1 alternado a cada 10 quadros, em branco.
+    const lider = window.player || window.player;
+    if (lider && !lider.estaMorring && !this._ocultoPorCharge(lider)) {
+      this._desenharTile(3, this.frameLider, lider.gridX * this.escala, lider.gridY * this.escala, '#ffffff');
     }
+    this.ctx.globalAlpha = 1;
+  }
 
-    // Marcador padrão de bolinha: contorno de 1px em volta do SQM + miolo colorido.
-    // TODOS os pontinhos de entidades (jogador, aliados, inimigos e itens) usam
-    // exatamente o mesmo tamanho de bolinha para leitura uniforme do minimap.
-    // Borda: o JOGADOR usa contorno preto; aliados/inimigos/itens usam contorno
-    // da MESMA COR do centro (realce da própria cor, como no PMDO).
-    _desenharMarcador(gridX, gridY, cor, visivel = true, corBorda = null) {
-        const px = gridX * this.escala;
-        const py = gridY * this.escala;
-        // Borda de 1 px em volta do SQM de 3x3 => 5x5 total
-        this.ctx.fillStyle = corBorda || cor;
-        this.ctx.fillRect(px - 1, py - 1, this.escala + 2, this.escala + 2);
-        // Miolo colorido (pisca quando visivel = false recebe tom apagado)
-        this.ctx.fillStyle = visivel ? cor : "#707880";
-        this.ctx.fillRect(px, py, this.escala, this.escala);
-    }
-
-    desenhar() {
-        if (!this.ctx) return;
-        const escala = this.escala;
-
-        // 1. Fundo escuro (áreas ainda não exploradas)
-        this.ctx.fillStyle = "#10131c";
-        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-        // 2. Chão revelado (camada incremental copiada por cima do fundo)
-        this.ctx.drawImage(this.camadaChao, 0, 0);
-
-        const jogador = window.player || window.player;
-
-        // 3. ESCADA: quadrado azul-ciano com centro transparente
-        //    (fonte futura: window.escadaGrid = { x, y })
-        if (window.escadaGrid && Number.isFinite(window.escadaGrid.x)) {
-            const px = window.escadaGrid.x * escala;
-            const py = window.escadaGrid.y * escala;
-            this.ctx.strokeStyle = "#3fd8e8";
-            this.ctx.lineWidth = 1;
-            this.ctx.strokeRect(px + 0.5, py + 0.5, escala - 1, escala - 1);
-        }
-
-        // 4. ITENS: bolinha azul-ciano no tamanho padrão — SÓ em tilesRevelados (fog-of-war canônico)
-        if (Array.isArray(window.listaItens)) {
-            for (const item of window.listaItens) {
-                if (!item || !Number.isFinite(item.gridX)) continue;
-                if (!this.tilesRevelados.has(`${item.gridX},${item.gridY}`)) continue; // invisível até ser revelado
-                this._desenharMarcador(item.gridX, item.gridY, "#3fd8e8");
-            }
-        }
-
-        // 5. ARMADILHAS (EffectTile): so aparecem apos revelacao e em tiles
-        //    ja percorridos, como no minimapa canonico (DungeonScene.cs:1160).
-        if (Array.isArray(window.listaArmadilhas)) {
-            for (const armadilha of window.listaArmadilhas) {
-                if (!armadilha || !Number.isFinite(armadilha.gridX)) continue;
-                if (armadilha.revelada === false) continue;
-                if (!this.tilesRevelados.has(`${armadilha.gridX},${armadilha.gridY}`)) continue;
-                const px = armadilha.gridX * escala;
-                const py = armadilha.gridY * escala;
-                if (armadilha.ruim) {
-                    // TRAP RUIM: X vermelho
-                    this.ctx.strokeStyle = "#f85040";
-                    this.ctx.lineWidth = 1;
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(px + 0.5, py + 0.5); this.ctx.lineTo(px + escala - 0.5, py + escala - 0.5);
-                    this.ctx.moveTo(px + escala - 0.5, py + 0.5); this.ctx.lineTo(px + 0.5, py + escala - 0.5);
-                    this.ctx.stroke();
-                } else {
-                    // TRAP BOA: um único pixel azul-ciano no centro do SQM
-                    this.ctx.fillStyle = "#3fd8e8";
-                    this.ctx.fillRect(px + 1, py + 1, 1, 1);
-                }
-            }
-        }
-
-        // 6. ALIADOS: bolinha amarela no tamanho padrão (fonte futura: window.listaAliados)
-        if (Array.isArray(window.listaAliados)) {
-            for (const aliado of window.listaAliados) {
-                if (!aliado || !Number.isFinite(aliado.gridX) || this._ocultoPorCharge(aliado)) continue;
-                this._desenharMarcador(aliado.gridX, aliado.gridY, "#ffd800");
-            }
-        }
-
-        // 7. INIMIGOS: bolinha vermelha no tamanho padrão — apenas se estiverem
-        //    PERTO do líder (~8 SQMs) e em tiles já revelados (detecção PMDO)
-        if (Array.isArray(window.listaInimigos) && jogador) {
-            const ALCANCE_DETECCAO_INIMIGO = 8; // SQMs de proximidade do líder
-            for (const inimigo of window.listaInimigos) {
-                if (!inimigo || inimigo.estaMorrendo || this._ocultoPorCharge(inimigo)) continue;
-                if (!this.tilesRevelados.has(`${inimigo.gridX},${inimigo.gridY}`)) continue;
-                // CharSight = Dark: inimigo fora do FOV atual nao aparece, mesmo em tile ja explorado.
-                if (window.visao && typeof window.visao.podeVer === "function"
-                    && !window.visao.podeVer(jogador, inimigo, "char")) continue;
-                const distancia = Math.hypot(inimigo.gridX - jogador.gridX, inimigo.gridY - jogador.gridY);
-                if (distancia > ALCANCE_DETECCAO_INIMIGO) continue;
-                this._desenharMarcador(inimigo.gridX, inimigo.gridY, "#f85040");
-            }
-        }
-
-        // 8. JOGADOR: bolinha branca no tamanho padrão com BORDA PRETA, piscando (~2x por segundo)
-        if (jogador && !this._ocultoPorCharge(jogador)) {
-            this._desenharMarcador(jogador.gridX, jogador.gridY, "#ffffff", this.jogadorVisivel, "#000000");
-        }
-    }
-
-    iniciarLoop() {
-        const loop = (timestamp) => {
-            const dt = this.ultimoTimestamp ? (timestamp - this.ultimoTimestamp) : 16.7;
-            this.ultimoTimestamp = timestamp;
-            this.atualizar(dt);
-            this.desenhar();
-            requestAnimationFrame(loop);
-        };
-        requestAnimationFrame(loop);
-    }
+  iniciarLoop() {
+    const loop = (timestamp) => {
+      const dt = this.ultimoTimestamp ? (timestamp - this.ultimoTimestamp) : 16.7;
+      this.ultimoTimestamp = timestamp;
+      this.atualizar(dt);
+      this.desenhar();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
 }
 window.minimap = new MiniMapManager();
