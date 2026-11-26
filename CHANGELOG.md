@@ -1,5 +1,10 @@
 ## [Nao Lancado] - 2026-11-25
 
+### Corrigido (2026-11-25) -- Janela de recrutamento com a equipe cheia
+
+- **`src/world/itensChao.js`** -- com a equipe cheia, a janela para trocar ou mandar o recruta para a base so aparece depois do brilho de sucesso (`Emote_Glowing` com 60 frames de delay). O callback fica registrado antes e a pendencia do turno termina 250 ms depois da abertura, para nenhum turno avancar durante a animacao.
+- **`src/ui/organizacaoEquipe.js`** -- `promptRecrutamentoEquipe` aceita `opcoes.atrasoMs`: monta a lista e o callback na hora, mas só mostra o overlay apos o atraso; timers pendentes sao cancelados ao resolver ou ao abrir outro prompt.
+
 ### Adicionado (2026-11-25) -- Animacao de subida do caster no charge do Fly e Bounce
 
 - **`src/entities/entidades.js`** -- `iniciarSubidaCharge(pico, ticks)` e `_atualizarSubidaCharge()` implementam a elevacao gradual do sprite (`alturaVoo`) do caster ao longo do turno de charge de skills aereas (Fly, Bounce). O status `flying`/`bouncing` so e aplicado apos o sprite atingir o pico de altitude (900 px), reproduzindo o `DrawEffect=4` canonico.

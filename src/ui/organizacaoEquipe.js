@@ -58,6 +58,7 @@
 
   let estado = { time: [], base: [], dungeonId: null, semCheckpoint: true, origem: 'lider' };
   let resolvedorPrompt = null;
+  let timerPromptRecrutamento = null;
   let bordaAplicada = null;
   const atoresPorNome = new Map();
   const pendenciasRetrato = new WeakSet();
@@ -436,6 +437,10 @@
   }
 
   function resolverPrompt(escolha) {
+    if (timerPromptRecrutamento) {
+      clearTimeout(timerPromptRecrutamento);
+      timerPromptRecrutamento = null;
+    }
     const resolutor = resolvedorPrompt;
     resolvedorPrompt = null;
     window.promptRecrutamentoAberto = false;
@@ -444,7 +449,7 @@
     if (typeof resolutor === 'function') resolutor(escolha);
   }
 
-  function promptRecrutamentoEquipe(nomeAlvo, alvo, callback) {
+  function promptRecrutamentoEquipe(nomeAlvo, alvo, callback, opcoes = {}) {
     aplicarTemaBorda();
     const overlay = el('prompt-recrutamento');
     const texto = el('prompt-recrutamento-texto');
@@ -474,9 +479,19 @@
     });
     const btnBase = el('prompt-recrutamento-base');
     if (btnBase) btnBase.onclick = () => resolverPrompt({ acao: 'base', alvo });
-    window.promptRecrutamentoAberto = true;
-    overlay.style.display = 'flex';
-    desenharBordas();
+    // A janela so entra depois que o brilho de sucesso termina. O callback ja fica
+    // registrado para o turno nao seguir adiante enquanto a animacao acontece.
+    if (timerPromptRecrutamento) clearTimeout(timerPromptRecrutamento);
+    const mostrar = () => {
+      timerPromptRecrutamento = null;
+      if (resolvedorPrompt !== callback) return;
+      window.promptRecrutamentoAberto = true;
+      overlay.style.display = 'flex';
+      desenharBordas();
+    };
+    const atrasoMs = Math.max(0, Math.floor(Number(opcoes?.atrasoMs) || 0));
+    if (atrasoMs > 0) timerPromptRecrutamento = setTimeout(mostrar, atrasoMs);
+    else mostrar();
   }
 
   function instalar() {

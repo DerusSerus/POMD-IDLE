@@ -2102,6 +2102,9 @@ constructor() {
     playEmote("Emote_Glowing", alvo, { delay: 60 });
     alvo._ocultarHudAte = Date.now() + Math.max(esperaMs, 2200) + 300;
     if (equipeCheia && typeof window.organizacaoEquipe?.promptRecrutamentoEquipe === 'function') {
+      // esperaMs ja inclui os 60 frames de delay + a duracao do Emote_Glowing.
+      // A janela entra um pouco depois do brilho; o turno so termina apos ela abrir.
+      const atrasoPromptMs = Math.max(0, Math.floor(esperaMs)) + 150;
       window.organizacaoEquipe.promptRecrutamentoEquipe(nomeAlvo, alvo, (escolha) => {
         if (!escolha || !escolha.alvo) return;
         const recruta = escolha.alvo;
@@ -2119,8 +2122,8 @@ constructor() {
         if (indiceRecruta >= 0) window.listaAliados.splice(indiceRecruta, 1);
         window.baseAliados.unshift(recruta);
         hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> foi para a base.`);
-      });
-      return { esperaMs, drop: false };
+      }, { atrasoMs: atrasoPromptMs });
+      return { esperaMs: atrasoPromptMs + 250, drop: false };
     }
     this._converterInimigoEmAliado(alvo);
     hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
