@@ -183,6 +183,17 @@ class SkillLogicEngine {
  // Fallback: CharAnimFrameType normal do golpe.
  _definirAnimacaoDeGolpe(atacante, dadosGolpe) {
  if (!atacante || !dadosGolpe) return false;
+ // DashAppearance/AppearanceMod: variantes visuais mapeadas para poses ja existentes.
+ // 0 Normal = sem override | 1 DropDown = Sink | 2 Invisible = fallback atual
+ // 3 Kidnap = Hop | 4 Leap = LeapForth
+ if (dadosGolpe.appearanceMod !== undefined && dadosGolpe.appearanceMod !== null) {
+   const posesMod = { 1: 'Sink', 3: 'Hop', 4: 'LeapForth' };
+   const poseMod = posesMod[Number(dadosGolpe.appearanceMod)] || null;
+   if (poseMod && typeof atacante.definirAnimacao === 'function') {
+     const iniciou = atacante.definirAnimacao(poseMod, { loop: false });
+     if (iniciou) return true;
+   }
+ }
  const proc = dadosGolpe.actionProcess;
  if (proc !== undefined && proc !== null) {
  const pose = String(proc) === '0' ? 'Charge'

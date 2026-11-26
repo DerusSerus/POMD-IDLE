@@ -84,6 +84,34 @@
     return t && typeof t === 'object' ? t : null;
   }
 
+  // AppearanceMod canônico (DashAction/DashAppearance): variante visual da investida.
+  // Ordem de preferencia: ficha normalizada, hitbox bruta, eventos com HitboxAction.
+  // Valores fora de 0..4 sao ignorados (fallback para o comportamento atual).
+  function obterAppearanceMod(id, base) {
+    const candidatos = [];
+    if (base && base.appearanceMod != null) candidatos.push(base.appearanceMod);
+    const t = battleCanonica(id);
+    if (t && t.data && t.data.hitbox && t.data.hitbox.AppearanceMod != null) {
+      candidatos.push(t.data.hitbox.AppearanceMod);
+    }
+    const ev = t && t.data && t.data.events;
+    if (ev && typeof ev === 'object') {
+      for (const fase of Object.keys(ev)) {
+        const lista = ev[fase];
+        if (!Array.isArray(lista)) continue;
+        for (const e of lista) {
+          const hb = e && e.HitboxAction;
+          if (hb && hb.AppearanceMod != null) candidatos.push(hb.AppearanceMod);
+        }
+      }
+    }
+    for (const v of candidatos) {
+      const n = toInt(v, null);
+      if (n !== null && n >= 0 && n <= 4) return n;
+    }
+    return null;
+  }
+
   function nomeState(state) {
     return String((state && state.$type) || '').split(',')[0].split('.').pop();
   }
@@ -154,6 +182,7 @@
     const dash = obterDash(numId);
     const fx = obterFxEmitter(numId);
     const battleCanon = battleCanonica(numId);
+    const appearanceMod = obterAppearanceMod(numId, base);
 
     // SkillStates canonicos do dump (Contact/Sound/Heal/Blade/Fist/Jaw/Pulse/
     // AdditionalEffect/BasePower etc.). Fallback: BasePowerState inferido do basePower
@@ -172,6 +201,7 @@
       coverage,
       animFrameType,
       actionProcess,
+      appearanceMod,
       wideAngle: dash ? toInt(dash.wideAngle, null) : (base.wideAngle != null ? toInt(base.wideAngle, null) : null),
       speed: base.speed != null ? toInt(base.speed, null) : (fx && fx.speed != null ? toInt(fx.speed, null) : null),
       lagBehind: base.lagBehindTime != null ? toInt(base.lagBehindTime, 0) : (fx && fx.lagBehind != null ? toInt(fx.lagBehind, 0) : (dash ? toInt(dash.lagBehindTime, 0) : 0)),
@@ -353,6 +383,7 @@
       coverage,
       animFrameType,
       actionProcess,
+      appearanceMod,
       sound: base.sound || null,
       isReleased,
       internalName: base.internalName || null,
@@ -586,6 +617,7 @@
     obterStatusAplicado,
     obterDash,
     obterFxEmitter,
+    obterAppearanceMod,
     skillUsavelPorFicha,
     skillUsavelPorAtacante,
     podeUsarSkill,

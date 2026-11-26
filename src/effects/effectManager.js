@@ -100,6 +100,8 @@ class EffectManager {
         // Item 4: registro generico de emitters por $type/tipo + fallback seguro.
         this._emitterHandlers = new Map();
         this._emitterTiposAvisados = new Set();
+        // SwingSwitchEmitter (RogueEssence): dois arcos parabólicos (ida e volta).
+        this.registrarEmitterHandler('SwingSwitchEmitter', (em, positions, baseDelay) => this._dispararSwingSwitchEmitter(em, positions, baseDelay));
         window.effectManager = this;
         this.carregarSkillsFx();
         this.carregarSkillsEmitterFx();
@@ -1573,6 +1575,85 @@ class EffectManager {
         return true;
     }
 
+    _numOu(v, def) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : def;
+    }
+
+    // Secoes brutas de IntroFX que o exportador achatou para ParticleAnim.
+    // Mantem o indice original para evitar desenhar o mesmo FX duas vezes.
+    _obterSwingIntroFX(idSkill) {
+        const t = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA && typeof window.SKILLS_BATTLE_DATA === 'object')
+            ? window.SKILLS_BATTLE_DATA[String(idSkill)] : null;
+        const lista = (t && t.data && Array.isArray(t.data.introFX)) ? t.data.introFX : [];
+        const out = [];
+        for (let i = 0; i < lista.length; i++) {
+            const sec = lista[i];
+            const tipo = this.obterTipoEmitter(sec && sec.Emitter);
+            if (tipo && tipo.indexOf('SwingSwitchEmitter') >= 0) out.push({ indice: i, secao: sec, emitter: sec.Emitter });
+        }
+        return out;
+    }
+
+    // SwingAnim.cs: arco de ida e volta com pico em AxisRatio * distancia.
+    // Usa a primitiva de arco existente em _dispararEmitter; sem sprite, retorna sem erro.
+    _dispararSwingSwitchEmitter(em, positions, baseDelay) {
+        const tipo = this.obterTipoEmitter(em);
+        if (!tipo || tipo.indexOf('SwingSwitchEmitter') < 0) return false;
+        const anim = em.Anim || {};
+        const animIndex = anim.AnimIndex || em.animIndex;
+        if (!animIndex) return false;
+        const rot = Math.max(1, Math.floor(this._numOu(em.RotationTime, 20)));
+        const ratioRaw = this._numOu(em.AxisRatio, 0.5);
+        const ratio = ratioRaw > 0 ? ratioRaw : 0.5;
+        const src = (positions && positions.srcPos) || { x: 0, y: 0, dir: 2 };
+        const dst = (positions && positions.dstPos) || src;
+        // SwingSwitchEmitter.cs: Origem/Destino + Dir.GetLoc() * Offset (deslocamento
+        // espacial, nao atraso). Amount/StreamTime nao aparecem no Update canonico.
+        const dir = src.dir != null ? src.dir : (dst.dir != null ? dst.dir : 2);
+        const vRaw = (typeof window !== 'undefined' && typeof window.vetorDoOlhar === 'function')
+            ? window.vetorDoOlhar(dir) : { dx: 0, dy: 1 };
+        const vx = Number(vRaw && (vRaw.x != null ? vRaw.x : vRaw.dx)) || 0;
+        const vy = Number(vRaw && (vRaw.y != null ? vRaw.y : vRaw.dy)) || 0;
+        const tile = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const desloc = Math.trunc(this._numOu(em.Offset, 0)) * tile;
+        const sx = this._numOu(src.x, 0) + vx * desloc;
+        const sy = this._numOu(src.y, 0) + vy * desloc;
+        const tx = this._numOu(dst.x, 0) + vx * desloc;
+        const ty = this._numOu(dst.y, 0) + vy * desloc;
+        const dx = tx - sx;
+        const dy = ty - sy;
+        const hMax = Math.round(Math.sqrt(dx * dx + dy * dy) * ratio);
+        const layer = Math.floor(this._numOu(em.Layer, 2));
+        const cfg = {
+            animIndex,
+            animType: 'ParticleAnim',
+            frameTime: Math.max(1, Math.floor(this._numOu(anim.FrameTime, 3))),
+            startFrame: Math.floor(this._numOu(anim.StartFrame, -1)),
+            endFrame: Math.floor(this._numOu(anim.EndFrame, -1)),
+            animDir: Math.floor(this._numOu(anim.AnimDir, -1)),
+            alpha: Math.floor(this._numOu(anim.Alpha, 255)),
+            animFlip: Math.floor(this._numOu(anim.AnimFlip, 0)),
+            layer: layer > 0 ? layer : 2,
+            cycles: 1,
+            totalTime: 0,
+            locHeight: this._numOu(em.LocHeight, 0),
+            emitterType: 'SwingSwitchEmitter'
+        };
+        const atraso = Math.max(0, Math.floor(this._numOu(baseDelay, 0)));
+        const arco = { hMax, ticks: rot };
+        const optsBase = { delay: atraso, lifeTicks: rot, moveTicks: rot, arco };
+        this._dispararEmitter(cfg, { x: sx, y: sy, dir }, {
+            ...optsBase,
+            move: { sx, sy, tx, ty }
+        });
+        this._dispararEmitter(cfg, { x: tx, y: ty, dir }, {
+            ...optsBase,
+            move: { sx: tx, sy: ty, tx: sx, ty: sy }
+        });
+        return true;
+    }
+
     _dispararEmitterGenerico(em, positions, baseDelay, coneDirs) {
         const tipo = this.obterTipoEmitter(em);
         if (!tipo) return false;
@@ -1686,13 +1767,24 @@ class EffectManager {
                         // 0.5 IntroFX canónico (Data.IntroFX do dump): FX de ABERTURA do golpe —
             // toca no início da ação, antes dos PreActions (o wind-up do ataque).
             if (Array.isArray(skill.introFx) && skill.introFx.length) {
+                const swingSecoes = this._obterSwingIntroFX(idSkill);
+                const swingPorAnim = new Map();
+                for (const s of swingSecoes) {
+                    const a = s.emitter && s.emitter.Anim && s.emitter.Anim.AnimIndex;
+                    if (a) swingPorAnim.set(a, s);
+                }
                 let tIntro = 0;
                 for (const sec of skill.introFx) {
                     const d = Math.max(0, Number(sec && sec.delay) || 0);
                     const abs = !!(sec && sec.absoluteDelay);
                     const tSec = abs ? d : (tIntro + d);
                     if (sec && sec.sound) this._agendar(tSec, () => this._tocarSfx(sec.sound));
-                    if (sec && Array.isArray(sec.emitters) && sec.emitters.length) {
+                    const nomes = (sec && Array.isArray(sec.emitters)) ? sec.emitters.map(e => e && e.animIndex) : [];
+                    const bruta = nomes.map(n => n ? swingPorAnim.get(n) : null).find(Boolean);
+                    if (bruta) {
+                        // Substitui o emitter achatado pelo par de arcos canonico.
+                        this._agendar(tSec, () => this._dispararEmitterGenerico(bruta.emitter, positions, 0, null));
+                    } else if (sec && Array.isArray(sec.emitters) && sec.emitters.length) {
                         this._dispararListEmitters(sec.emitters, positions, tSec);
                     }
                     tIntro = abs ? Math.max(tIntro, d) : (tIntro + d);

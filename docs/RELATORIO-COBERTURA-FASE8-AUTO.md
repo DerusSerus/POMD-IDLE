@@ -2,7 +2,7 @@
 
 ```json
 {
-  "geradoEm": "2026-11-22T16:53:48.863Z",
+  "geradoEm": "2026-11-26T22:04:47.392Z",
   "eventTypes": 138,
   "missingHandlers": [],
   "approxCount": 13,

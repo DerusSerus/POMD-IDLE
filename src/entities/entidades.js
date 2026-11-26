@@ -37,6 +37,23 @@ const GFX_FALLBACKS_POR_INDICE = Object.freeze({
     44: ['Charge'], 45: ['Attack'], 47: ['Walk'], 50: ['None'], 52: ['Hurt']
 });
 
+// CharAnimProcess/CharAnimFrameType do hitCharAction canonico (RogueEssence).
+// noHurt/Process=-1 mantem a pose atual; AnimOverride > 0 tem prioridade sobre Process.
+// Process 0 (None) cai no Hurt padrao; 1/2/3/4 usam poses ja existentes no sprite.
+const POSES_POR_PROCESSO_HIT = Object.freeze({ 1: 'Twirl', 2: 'HitGround', 3: 'Float', 4: 'Hop' });
+function poseParaHitCharAction(hca) {
+    if (!hca || typeof hca !== 'object') return null;
+    if (hca.noHurt) return { manter: true };
+    const proc = Number(hca.Process != null ? hca.Process : hca.process);
+    if (Number.isFinite(proc) && proc === -1) return { manter: true };
+    const ov = Number(hca.AnimOverride != null ? hca.AnimOverride : hca.animOverride);
+    if (Number.isFinite(ov) && ov > 0) return { actionType: Math.trunc(ov) };
+    if (!Number.isFinite(proc)) return null;
+    const nome = POSES_POR_PROCESSO_HIT[Math.trunc(proc)] || null;
+    return nome ? { nome } : null;
+}
+if (typeof window !== 'undefined') window.poseParaHitCharAction = poseParaHitCharAction;
+
 class Personagem {
     // ------------------------------------------------------------------------
     // CharData (ficha) + estado vivo
@@ -421,7 +438,17 @@ class Personagem {
             if (aplicado > 0 && !this.estaMorrendo && typeof this.definirAnimacao === 'function') {
                 const hca = opcoes && opcoes.hitCharAction;
                 let tratado = false;
-                if (hca && typeof hca === 'object') {
+                const poseHit = typeof poseParaHitCharAction === 'function' ? poseParaHitCharAction(hca) : null;
+                if (poseHit && poseHit.manter) {
+                    tratado = true;
+                } else if (poseHit && poseHit.nome) {
+                    this.definirAnimacao(poseHit.nome, { loop: false });
+                    tratado = true;
+                } else if (poseHit && poseHit.actionType != null) {
+                    this.definirAnimacaoParaGolpe(Number(poseHit.actionType), { loop: false });
+                    tratado = true;
+                }
+                if (!tratado && hca && typeof hca === 'object') {
                     if (hca.noHurt || hca.Process === -1 || hca.process === -1) { tratado = true; }
                     else if (Number.isFinite(Number(hca.ActionType ?? hca.actionType))) {
                         this.definirAnimacaoParaGolpe(Number(hca.ActionType ?? hca.actionType), { loop: false });

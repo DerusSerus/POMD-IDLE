@@ -46,6 +46,12 @@
       // CharAnimData / CharAnimProcess / actionProcess (Sky Drop etc.)
       this.actionProcess = (this.ficha.actionProcess != null) ? this.ficha.actionProcess
         : (fx && fx.actionProcess != null ? fx.actionProcess : null);
+      // DashAppearance/AppearanceMod: variante visual da investida (0..4).
+      const amRaw = (this.ficha.hitbox && this.ficha.hitbox.appearanceMod != null)
+        ? this.ficha.hitbox.appearanceMod
+        : this.ficha.appearanceMod;
+      const amNum = Number(amRaw);
+      this.appearanceMod = Number.isFinite(amNum) && amNum >= 0 && amNum <= 4 ? Math.trunc(amNum) : null;
 
       // CombatAction: HitOffset (Loc), LagBehindTime, PreActions, ActionFX, TileEmitter
       this.hitOffset = { x: 0, y: 0 }; // o dump não expõe HitOffset por skill (0 é o valor de dump para a maioria)
