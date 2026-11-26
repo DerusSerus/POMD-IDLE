@@ -321,6 +321,17 @@ window.abilities = (() => {
     if (id === 'weak_armor' && moveCategory(dados)===1) { applyStage(alvo,'def',-1,true); applyStage(alvo,'spd',2,true); return; }
     if (id === 'rattled' && ['dark','ghost','bug'].includes(moveElementCanon(dados, opcoes.tipoAtaquePt))) { applyStage(alvo,'spd',1,true); }
     if (id === 'color_change' && opcoes.tipoAtaquePt) { alvo.tiposElementais = [String(opcoes.tipoAtaquePt).toUpperCase()]; }
+    // Pickpocket (canonico: HitCounterEvent + StealItemEvent, RequireContact/RequireDamage, 100%):
+    // rouba o item equipado do atacante; seed_decoy tem prioridade (PriorityItem do dump).
+    if (id === 'pickpocket' && !alvo.equipadoItem && !atacante.itemSticky) {
+      const item = (atacante.equipadoItem === 'seed_decoy') ? 'seed_decoy' : atacante.equipadoItem;
+      if (item) {
+        atacante.equipadoItem = null;
+        if (atacante.itemSticky) atacante.itemSticky = false;
+        alvo.equipadoItem = item;
+        log(`<b>${nome(alvo)}</b> roubou ${item} de <b>${nome(atacante)}</b>!`);
+      }
+    }
   }
 
   function tickEndTurn(actor){
@@ -339,6 +350,16 @@ window.abilities = (() => {
     if (id === 'dry_skin' && isWeather('sunny')) damage(actor, Math.max(1, Math.floor(hpMax(actor)/8)), null);
     if (id === 'solar_power' && isWeather('sunny')) damage(actor, Math.max(1, Math.floor(hpMax(actor)/8)), null);
     if (id === 'slush_rush' && (isWeather('hail')||isWeather('snow'))) applyStage(actor,'spd',1,true);
+    // Moody (canonico: MoodyEvent em AfterBeingHits/AfterActions): +2 em um
+    // atributo aleatorio e -1 em outro, entre ataque/defesa/especiais.
+    if (id === 'moody' && window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
+      const stats = ['atk','def','spAtk','spDef'];
+      const up = stats[Math.floor(Math.random()*stats.length)];
+      const outras = stats.filter(s => s !== up);
+      const down = outras[Math.floor(Math.random()*outras.length)];
+      window.statStageEngine.aplicarEstagio(actor, up, 2, {});
+      window.statStageEngine.aplicarEstagio(actor, down, -1, {});
+    }
   }
 
   function tickRegenerator(alvo) {
@@ -414,6 +435,10 @@ window.abilities = (() => {
     return m;
   }
 
+  // Prankster (canonico: CategoryAddRangeEvent Category=3 Range=2): +2 no
+  // alcance dos moves de status (categoria 3 do dump).
+  function statusRangeBonus(actor){ return has(actor,'prankster') ? 2 : 0; }
+
   // Expose for debugging / future hooks
   return {
     intrinsicOf, has, dataOf, eventsOf, label,
@@ -425,5 +450,6 @@ window.abilities = (() => {
     onMoveUsed, onFoeFainted,
     onBeforeStatStage, onStatStageChanged,
     preventsCrit, isImmuneToCrit, blocksRecoil, ignoresWeatherDamage, speedMultiplier,
+    statusRangeBonus,
   };
 })();

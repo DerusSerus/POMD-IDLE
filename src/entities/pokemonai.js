@@ -172,7 +172,10 @@ class AttackFoesPlan {
 
   // AbandonRangeOnHit (canônico): foi alvo de ataque -> ignora os ranges
   const abandon = this.abandonRangeOnHit && !!ator.foiAlvejado;
-  const ranges = { attackRange: this.attackRange, statusRange: this.statusRange, selfStatusRange: this.selfStatusRange };
+  // Prankster (canonico CategoryAddRangeEvent Category=3 Range=2): +2 no alcance de status.
+  const bonusStatus = (typeof window !== 'undefined' && window.abilities && typeof window.abilities.statusRangeBonus === 'function')
+   ? window.abilities.statusRangeBonus(ator) : 0;
+  const ranges = { attackRange: this.attackRange, statusRange: this.statusRange + bonusStatus, selfStatusRange: this.selfStatusRange };
   const cantWalk = !!(window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
    ? window.statusEngine.naoPodeAndar(ator)
    : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)));

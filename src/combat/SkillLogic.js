@@ -444,6 +444,11 @@ class SkillLogicEngine {
   if (atacante && atacante.statusAtual === 'focus_energy') {
   pack.critBoost = (pack.critBoost || 0) + 2;
   }
+  // Super Luck (canonico: BoostCriticalEvent AddCrit=1): dobra a chance critica.
+  // Normalize (ChangeMoveElementEvent none->normal) ja e coberto por elementoSkillParaPt.
+  if (atacante && String(atacante.intrinsic || '').toLowerCase() === 'super_luck') {
+  pack.critBoost = (pack.critBoost || 0) + 1;
+  }
   const resultado = window.combate.calcularDanoFinal(pack);
   if (atacante) atacante._foulPlayTemp = false;
  // RepeatHitEvent: dano *= min(max, denom + repeticoes) / denom.

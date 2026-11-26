@@ -1,5 +1,16 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Adicionado (2026-11-26) -- Gen 2 e Gen 3 habilitadas nos mapas
+
+- Consulta canonica: `third_party/PMDODump/DataGenerator/Data/IntrinsicInfo.cs` e os JSONs em `third_party/PMDOSetup/PMDO/Data/Intrinsic/` para os 10 intrinsics que faltavam. Os eventos de referencia foram `StealItemEvent`, `ChangeMoveElementEvent`, `CategoryAddRangeEvent`, `PoisonHealState`, `BoostCriticalEvent` e `MoodyEvent`.
+- `data/gen1_intrinsics_data.js` -- adicionados `huge_power`, `pickpocket`, `speed_boost`, `normalize`, `prankster`, `poison_heal`, `pure_power`, `solid_rock`, `moody` e `super_luck` (132 -> 142 intrinsics). `normalize` nao precisou de efeito novo: `elementoSkillParaPt()` ja converte `none` em `NORMAL`.
+- `src/combat/abilities.js` -- `pickpocket` rouba o item equipado do atacante em contato; `moody` aplica +2 em um estagio e -1 em outro por turno; `statusRangeBonus()` devolve +2 para `prankster`. `huge_power`, `pure_power`, `solid_rock` e `speed_boost` ja tinham fallback direto e apenas passaram a constar na tabela.
+- `src/combat/SkillLogic.js` -- `super_luck` aplica `critBoost` no pacote do golpe. `src/combat/statusEngine.js` -- `poison_heal` cura 1/8 do HP maximo por turno em vez de causar dano de veneno, com cura direta para ignorar `ajustarCura`. `src/entities/aiChoices.js` e `src/entities/pokemonai.js` -- `ranges.statusRange` recebe o bonus de `prankster`.
+- `SpriteCollab/portrait/0305/Normal.png` -- portrait do Lairon obtido do SpriteCollab upstream; o `AnimData.xml` ja existia e so a imagem faltava para a especie aparecer em `copper_quarry/Copper Quarry`.
+- `data/zone_spawns.json` -- 338 campos `chave` preenchidos de forma cirurgica a partir do dex/nome, sem executar o gerador completo; `geracoesAtivas` passou a `[1, 2, 3]`. `src/data/ZoneLoader.js` -- `GERACOES_ATIVAS = [1, 2, 3]` e cache-bust do `zone_spawns.json` atualizado.
+- `jogo.html` -- cache-bust `20261126_gen23` nos oito arquivos alterados. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros nos sete arquivos de codigo/dados alterados. Validador temporario com `[1, 2, 3]`: 28 dungeons, 568 entradas ativas, 289 dex unicos (gen1 230/115, gen2 141/76, gen3 197/98) e zero faltas de `chave`, `anim`, `portrait`, `stats`, `intrinsic` e `golpe`. Teste funcional dos efeitos: 9 verificacoes OK. Suites `test_status_headless.cjs`, `test_skills_headless.cjs`, `test_itens_canonicos_headless.cjs` e `test_regen_headless.cjs` sem regressao. `test_species_headless.cjs` segue com a falha pre-existente do caso `FOGO STAB x2` (o teste espera 16..18 e o motor do HEAD usa `stab = 3/2`); `src/combat/combate.js` nao foi alterado nesta tarefa.
+
 ### Alterado (2026-11-26) -- Painel do seletor com texto reduzido
 
 - `src/ui/seletorMapas.js` -- o rotulo `NIVEL PMDO` foi trocado por `NIVEL RECOMENDADO`. As linhas `TEMA:` e `ESPECIES ATIVAS:` foram removidas do balao superior direito, que agora mostra apenas o nome do mapa e teve a altura reduzida de 70 para 34 px. Com o espaco liberado, `NIVEL RECOMENDADO` e `ANDARES` subiram para `y=84/98`, o titulo `POKEMON DO MAPA` para `y=114`, a grade de retratos comecou em `y=124` (passo 33) e o rodape `+ N OUTROS` em `y=224`. A funcao `temaLegivel()` foi removida por ficar sem uso; a previa continua usando os tiles reais do tema.

@@ -361,6 +361,11 @@ class AIChoiceEngine {
             return 0;
         }
 
+        // Prankster (CategoryAddRangeEvent Category=3 Range=2): estende o alcance
+        // de status na decisao da IA, igual a Compound Eyes/Hustle em _rangeAtaqueOfensiva.
+        const bonusStatus = (typeof window !== 'undefined' && window.abilities && typeof window.abilities.statusRangeBonus === 'function')
+            ? window.abilities.statusRangeBonus(ator) : 0;
+
         const _friendlyFire = () => {
             const motorArea = (typeof window !== 'undefined') ? (window.attackArea || window.hitboxEngine) : null;
             if (!motorArea || typeof motorArea.obterAlvosAfetados !== 'function') return 0;
@@ -381,7 +386,7 @@ class AIChoiceEngine {
             // Move de status: peso = stack/status worth (canonico calculateStatusStackWorth).
             // Sem ganho calculado (status ja ativo, estagio no limite etc.), peso 0 para evitar spam inutil.
             if (atacaFoe) {
-                if (!abandon && ranges.statusRange > 0 && dist > ranges.statusRange) return 0;
+                if (!abandon && ranges.statusRange > 0 && dist > ranges.statusRange + bonusStatus) return 0;
                 if (_friendlyFire() > 0) return 0;
                 const valor = Number(id) >= 0 ? AIChoiceEngine.calcularValorStatus(ator, alvo, id) : 0;
                 if (valor > 0) return valor;

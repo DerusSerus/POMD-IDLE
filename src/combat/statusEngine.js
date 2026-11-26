@@ -1353,6 +1353,30 @@ class StatusEngine {
  // DoT de queimadura e veneno pelo ataque conclu�do � equivalente ao
  // AfterActions -> PoisonEvent/PoisonSingleEvent do PMDO.
  // Devolve a quantidade de dano infligido ao pr�prio atacante.
+ // PoisonHealState (canonico do intrinsic poison_heal): enquanto envenenado,
+ // cura 1/8 do HP maximo por tick e o veneno nao causa dano.
+ _temPoisonHeal(alvo) {
+ return !!(alvo && typeof window !== 'undefined' && window.abilities
+   && typeof window.abilities.intrinsicOf === 'function'
+   && window.abilities.intrinsicOf(alvo) === 'poison_heal');
+ }
+ _curarPoisonHeal(alvo) {
+ // Cura direta: PoisonHealState ignora a reducao de cura do veneno (ajustarCura).
+ const maxHP = this._maxHPDe(alvo);
+ const atual = (typeof alvo._hpAtualDe === 'function')
+   ? Math.max(0, Number(alvo._hpAtualDe(alvo)) || 0)
+   : Math.max(0, Number(alvo.hpAtual) || 0);
+ if (atual >= maxHP) return 0;
+ const novo = Math.min(maxHP, atual + Math.max(1, Math.floor(maxHP / 8)));
+ const aplicado = novo - atual;
+ if (typeof alvo._setHP === 'function') alvo._setHP(alvo, novo);
+ else {
+ alvo.hpAtual = novo; alvo.hp = novo;
+ if (typeof window !== 'undefined' && alvo === window.player) window.heroiHP = novo;
+ }
+ return aplicado;
+ }
+
  registrarAgressao(alvo) {
  if (!alvo || !alvo.statusAtual) return 0;
  const maxHP = this._maxHPDe(alvo);
@@ -1364,6 +1388,7 @@ class StatusEngine {
  return 0;
  }
  if (alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic") {
+ if (this._temPoisonHeal(alvo)) { this._curarPoisonHeal(alvo); alvo.statusAttackedThisTurn = true; return 0; }
  const count = Math.max(2, alvo.statusTickCount | 0);
  const dano = Math.max(1, Math.floor((maxHP * count) / 16));
  this._aplicarDanoStatus(alvo, dano, alvo.statusAtual === "poison_toxic" ? "gravemente envenenado" : "envenenado");
@@ -1383,6 +1408,7 @@ class StatusEngine {
  if (!alvo || !alvo.statusAtual) return;
  alvo.statusWalkedThisTurn = true;
  if (alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic") {
+ if (this._temPoisonHeal(alvo)) { this._curarPoisonHeal(alvo); return; }
  const maxHP = this._maxHPDe(alvo);
  const count = Math.max(2, alvo.statusTickCount | 0);
  const dano = Math.max(1, Math.floor((maxHP * count) / 16));
@@ -1503,9 +1529,12 @@ class StatusEngine {
  // Veneno: tick reduzido no fim da rodada SE n�o atacou e n�o andou
  // (PoisonEndEvent com ReducedDamage � em vez de tick completo)
  if ((alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic") && !atacou && !andou) {
+ if (this._temPoisonHeal(alvo)) this._curarPoisonHeal(alvo);
+ else {
  const ticks = Math.max(1, (alvo.statusTickCount | 0) - 1); // ReducedDamage
  const dano = Math.max(1, Math.floor((maxHP * ticks) / 16));
  this._aplicarDanoStatus(alvo, dano, alvo.statusAtual === "poison_toxic" ? "gravemente envenenado" : "envenenado");
+ }
  }
 
  // Contadores: dormem/congelam/paralisam decrescem a cada rodada.

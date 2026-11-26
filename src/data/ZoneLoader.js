@@ -18,7 +18,7 @@ class ZoneLoader {
         this.erro = null;
         this.carregando = null;
         // Desbloqueio futuro (sprites das demais gens): [1] -> [1, 2] -> ...
-        this.GERACOES_ATIVAS = [1];
+        this.GERACOES_ATIVAS = [1, 2, 3];
         // Zonas de teste/placeholder do PMDO — fora da jornada do IDLE
         // (B1F era o Guildmaster Trail, mapa quebrado/incompleto; a jornada começa no Secret Garden)
         this.ZONAS_EXCLUIDAS = ['Debug Zone', 'Guildmaster Trail'];
@@ -34,7 +34,7 @@ class ZoneLoader {
 
     async _lerArquivo() {
         try {
-            const resposta = await fetch('data/zone_spawns.json?v=20261125_fov_visao');
+            const resposta = await fetch('data/zone_spawns.json?v=20261126_gen23');
             if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
             this.dados = await resposta.json();
         } catch (e) {
