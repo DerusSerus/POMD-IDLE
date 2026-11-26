@@ -120,11 +120,14 @@ class DeveloperSandbox {
  async adicionarAliado(nomeEspecie = "Bulbasaur", gridX = null, gridY = null, tatica = null, nivel = null) {
  if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
  const vivos = window.listaAliados.filter(a => a && !a.estaMorrendo);
- const maxAliados = 3;
- if (vivos.length >= maxAliados) {
-  this.enviarMensagemDevLog(` EQUIPE: limite de ${maxAliados} aliados atingido.`);
+ if (!Array.isArray(window.baseAliados)) window.baseAliados = [];
+ const totalAliados = vivos.length + window.baseAliados.length;
+ const maxAliados = 3; // lider + 3 aliados no time (ExplorerTeam.MAX_TEAM_SLOTS = 4)
+ if (totalAliados >= 10) {
+  this.enviarMensagemDevLog(' EQUIPE: limite de 10 aliados entre time e base atingido.');
   return null;
  }
+ const destinoBase = vivos.length >= maxAliados;
  const antes = Array.isArray(window.listaInimigos) ? window.listaInimigos.length : 0;
  const taticaAliado = tatica || (window.AITactic && window.AITactic.STICK_TOGETHER) || null;
  // O construtor de InimigoSelvagem so resolve tatica por STRING (AITactic.obter);
@@ -141,8 +144,13 @@ class DeveloperSandbox {
  aliado.tatica = taticaAliado;
  // FindItemPlan do stick_together pega/equipa o item do chao (TeamPartner).
  aliado.podePegarItens = true;
- window.listaAliados.push(aliado);
- this.enviarMensagemDevLog(` ALIADO: ${String(nomeEspecie).toUpperCase()} juntou-se a equipe em [${aliado.gridX}, ${aliado.gridY}]`);
+ if (destinoBase) {
+  window.baseAliados.push(typeof aliado.toSaveDTO === 'function' ? aliado.toSaveDTO() : aliado);
+  this.enviarMensagemDevLog(` BASE: ${String(nomeEspecie).toUpperCase()} foi para a base.`);
+ } else {
+  window.listaAliados.push(aliado);
+  this.enviarMensagemDevLog(` ALIADO: ${String(nomeEspecie).toUpperCase()} juntou-se a equipe em [${aliado.gridX}, ${aliado.gridY}]`);
+ }
  return aliado;
  }
 

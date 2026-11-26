@@ -216,6 +216,52 @@ assert(capturou.drop === false, 'Captura bem-sucedida nao devolve o Apricorn');
 assert(window.listaAliados.includes(nidoranMachoAlias), 'Nidoran macho entrou na equipe');
 assert(!window.listaInimigos.includes(nidoranMachoAlias), 'Nidoran macho saiu da lista de inimigos');
 
+// ---------- 7. Captura com o time cheio: trocar ou mandar para a base ----------
+const aliadoFake = (nome) => ({ nome, ehAliado: true, ehInimigo: false, hpAtual: 20, vidaMaxima: 20, nivel: 5 });
+const a1 = aliadoFake('A'), a2 = aliadoFake('B'), a3 = aliadoFake('C');
+const alvoCheio = () => ({
+    nome: 'Nidoran_m', ehInimigo: true, ehAliado: false, unrecruitable: false,
+    hpAtual: 20, vidaMaxima: 20, nivel: 6, tiposElementais: []
+});
+let callbackPrompt = null;
+window.organizacaoEquipe = {
+    promptRecrutamentoEquipe(nome, alvo, callback) { callbackPrompt = callback; }
+};
+
+const preso = alvoCheio();
+window.listaInimigos = [preso];
+window.listaAliados = [a1, a2, a3];
+window.baseAliados = [];
+Math.random = () => 0;
+const resultadoCheio = window.itensChaoManager._tentarRecrutarComApricorn(p, preso, 'apricorn_purple', 'Apricorn Roxo');
+Math.random = randomOriginal;
+assert(resultadoCheio.drop === false, 'Time cheio: captura bem-sucedida nao devolve o Apricorn');
+assert(typeof callbackPrompt === 'function', 'Time cheio: prompt de troca/base foi aberta');
+assert(window.listaAliados.length === 3 && !window.listaAliados.includes(preso),
+    'Time cheio: recruta entra somente depois da escolha');
+
+callbackPrompt({ acao: 'trocar', indice: 1, alvo: preso });
+assert(window.listaAliados.length === 3 && window.listaAliados.includes(preso) && !window.listaAliados.includes(a2),
+    'Troca: recruta entra no time e o aliado escolhido sai');
+assert(window.baseAliados.length === 1 && window.baseAliados[0] === a2,
+    'Troca: substituido vai para a base e nao e excluido');
+assert(!window.listaInimigos.includes(preso), 'Troca: recruta sai da lista de inimigos');
+
+const presoBase = alvoCheio();
+window.listaInimigos = [presoBase];
+window.listaAliados = [a1, a2, a3];
+window.baseAliados = [];
+callbackPrompt = null;
+Math.random = () => 0;
+window.itensChaoManager._tentarRecrutarComApricorn(p, presoBase, 'apricorn_purple', 'Apricorn Roxo');
+Math.random = randomOriginal;
+assert(typeof callbackPrompt === 'function', 'Time cheio: segunda captura tambem abre o prompt');
+callbackPrompt({ acao: 'base', alvo: presoBase });
+assert(window.listaAliados.length === 3 && !window.listaAliados.includes(presoBase),
+    'Base: time cheio permanece inalterado');
+assert(window.baseAliados.length === 1 && window.baseAliados[0] === presoBase,
+    'Base: recruta vai para a base');
+
 // ---------- Resumo ----------
 const idSet = new Set(dropTable.map(e => e.id));
 console.log('\nDrop table:', [...idSet].join(', '));

@@ -49,7 +49,8 @@ class TurnManager {
   }
 
   _jogoPronto() {
-    return !!(window.jogoIniciado && (window.player));
+    // O balao de recrutamento com equipe cheia congela os turnos ate a escolha.
+    return !!(window.jogoIniciado && window.player && !window.promptRecrutamentoAberto);
   }
 
   _garantirInicioSePronto() {

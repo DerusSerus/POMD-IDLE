@@ -126,6 +126,55 @@ class SaveSystem {
         }
     }
 
+    // Troca a composicao da equipe no checkpoint sem apagar o progresso da
+    // aventura (equivalente local ao AssemblyMenu/TeamMenu do PMDO).
+    salvarOrganizacao(lider, aliados, baseAliados) {
+        if (!this.storage || !lider || typeof lider.nome !== "string" || !lider.nome) return false;
+        const envelope = this.carregar() || {
+            saveVersion: SaveSystem.VERSION,
+            gameVersion: SaveSystem.GAME_VERSION,
+            savedAt: new Date().toISOString(),
+            motivo: "organizacao",
+            data: {
+                player: null,
+                aliados: [],
+                baseAliados: [],
+                global: {
+                    andarAtual: 1,
+                    ouro: 0,
+                    dungeonId: null,
+                    inventario: [],
+                    armazenamento: [],
+                    modoAutomatico: false,
+                    _aliadoInicialCriado: false,
+                    mapaDebugSemCriaturas: false
+                }
+            }
+        };
+        const transformar = (lista) => (Array.isArray(lista) ? lista : [])
+            .map(dto => this._clonarDTO(dto))
+            .filter(dto => dto && dto.nome);
+        const time = transformar(aliados).slice(0, 3);
+        const base = transformar(baseAliados).slice(0, Math.max(0, 10 - time.length));
+        envelope.data.player = this._clonarDTO(lider);
+        envelope.data.aliados = time;
+        envelope.data.baseAliados = base;
+        envelope.motivo = "organizacao";
+        envelope.savedAt = new Date().toISOString();
+        if (!this._validar(envelope)) return false;
+        try {
+            this.storage.setItem(SaveSystem.KEY, JSON.stringify(envelope));
+            return true;
+        } catch (erro) {
+            console.warn("[SAVE] falha ao gravar organizacao da equipe:", erro);
+            return false;
+        }
+    }
+
+    _clonarDTO(dto) {
+        return dto && typeof dto === "object" ? JSON.parse(JSON.stringify(dto)) : null;
+    }
+
     resumo() {
         const save = this.carregar();
         if (save) {
@@ -137,18 +186,20 @@ class SaveSystem {
                 andar: data.global.andarAtual,
                 dungeonId: data.global.dungeonId,
                 aliados: data.aliados.length,
+                baseAliados: (Array.isArray(data.baseAliados) ? data.baseAliados : []).length,
                 savedAt: save.savedAt
             };
         }
         const lider = this.carregarLiderSelecionado();
         if (!lider) return null;
-        return { nome: lider.nome, andar: 1, dungeonId: null, aliados: 0, savedAt: lider.savedAt };
+        return { nome: lider.nome, andar: 1, dungeonId: null, aliados: 0, baseAliados: 0, savedAt: lider.savedAt };
     }
 
     _coletar() {
         const globais = (typeof window !== "undefined") ? window : {};
         const player = globais.player;
         const aliados = Array.isArray(globais.listaAliados) ? globais.listaAliados : [];
+        const baseAliados = Array.isArray(globais.baseAliados) ? globais.baseAliados : [];
         const inventario = Array.isArray(globais.inventarioJogador) ? globais.inventarioJogador : [];
         const armazenamento = Array.isArray(globais.armazenamentoJogador) ? globais.armazenamentoJogador : [];
         return {
@@ -156,6 +207,11 @@ class SaveSystem {
             aliados: aliados
                 .filter(a => a && typeof a.toSaveDTO === "function" && !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
                 .map(a => a.toSaveDTO()),
+            baseAliados: baseAliados
+                .filter(a => a && (typeof a.toSaveDTO === "function"
+                    ? (!a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
+                    : !!a.nome))
+                .map(a => (typeof a.toSaveDTO === "function" ? a.toSaveDTO() : this._clonarDTO(a))),
             global: {
                 andarAtual: Number(globais.andarAtual) || 1,
                 ouro: Number(globais.ouro) || 0,
@@ -185,6 +241,7 @@ class SaveSystem {
     _migrar(envelope) {
         const data = envelope.data;
         if (!Array.isArray(data.aliados)) data.aliados = [];
+        if (!Array.isArray(data.baseAliados)) data.baseAliados = [];
         if (!Array.isArray(data.global.inventario)) data.global.inventario = [];
         if (!Array.isArray(data.global.armazenamento)) data.global.armazenamento = [];
         if (!Number.isFinite(Number(data.global.ouro))) data.global.ouro = 0;

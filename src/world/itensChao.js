@@ -2024,12 +2024,16 @@ constructor() {
       return { esperaMs, drop: true };
     }
     const aliados = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
-    const maxAliados = 3;
-    if (aliados.length >= maxAliados) {
+    const baseAtual = Array.isArray(window.baseAliados) ? window.baseAliados.length : 0;
+    // Canonico PMDO (RecruitmentBattleEvent.cs:441): o recruta entra na equipe
+    // e so depois AskToSendHome escolhe quem volta para a base. Aqui o total
+    // de aliados (time + base) e limitado a 10.
+    if (aliados.length + baseAtual >= 10) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
-      hud?.enviarMensagemLog?.(` A equipe já está cheia! <b>${nomeAlvo}</b> não pôde entrar.`);
+      hud?.enviarMensagemLog?.(` A base está cheia! <b>${nomeAlvo}</b> não pôde entrar.`);
       return { esperaMs, drop: true };
     }
+    const equipeCheia = aliados.length >= 3;
     const joinRate = this._obterJoinRateAlvo(alvo);
     if (joinRate <= -999) {
       playEmote("Emote_Angry", alvo, { delay: 60 });
@@ -2062,9 +2066,26 @@ constructor() {
     }
     playEmote("Emote_Glowing", alvo, { delay: 60 });
     alvo._ocultarHudAte = Date.now() + Math.max(esperaMs, 2200) + 300;
-    this._converterInimigoEmAliado(alvo);
-    hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
-    return { esperaMs, drop: false };
+    if (equipeCheia && typeof window.organizacaoEquipe?.promptRecrutamentoEquipe === 'function') {
+      window.organizacaoEquipe.promptRecrutamentoEquipe(nomeAlvo, alvo, (escolha) => {
+        if (!escolha || !escolha.alvo) return;
+        const recruta = escolha.alvo;
+        this._converterInimigoEmAliado(recruta);
+        if (!Array.isArray(window.baseAliados)) window.baseAliados = [];
+        if (escolha.acao === 'trocar' && Number.isInteger(escolha.indice)) {
+          const substituido = window.listaAliados[escolha.indice];
+          if (!substituido || substituido === recruta) return;
+          window.listaAliados.splice(escolha.indice, 1);
+          window.baseAliados.unshift(substituido);
+          hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe! <b>${substituido.nome || ''}</b> voltou para a base.`);
+          return;
+        }
+        const indiceRecruta = window.listaAliados.indexOf(recruta);
+        if (indiceRecruta >= 0) window.listaAliados.splice(indiceRecruta, 1);
+        window.baseAliados.unshift(recruta);
+        hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> foi para a base.`);
+      });
+      return { esperaMs, drop: false };
   }
 
   _chaveEspecieCaptura(alvo) {

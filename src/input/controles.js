@@ -18,6 +18,8 @@ class GerenciadorControles {
 
  capturarTeclado(e) {
   if (window.heroiHP <= 0 || !window.player) return;
+  // Balão de recrutamento com equipe cheia: so os botoes do balao respondem.
+  if (window.promptRecrutamentoAberto) return;
 
   // Foco em campo de texto editável (campo de busca do DevToolkit etc.): deixar digitar normalmente
   const alvo = (e && e.target) || null;
