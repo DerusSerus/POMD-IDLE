@@ -29,6 +29,8 @@ class MenuHabilidades {
  this.cursorEquip = 0; // 0..3 (slot destacado no painel EQUIPADAS; MAX_SKILL_SLOTS=4)
  this.cursorApreendida = 0; // índice na lista de aprendidas
  this.tamanhoTileUI = 8;
+ this.bordaEstilo = 0;
+ this.bordaFlash = 0;
 
  this.img = {};
  const ui = {
@@ -564,7 +566,9 @@ class MenuHabilidades {
 
  // --- BORDA por cima de tudo (MenuBase.Draw: MenuBorder DEPOIS dos elementos) ---
  if (pronto) {
- this.desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, 0, 0);
+ const origemX = this.bordaEstilo * 24;
+ const origemY = this.bordaFlash * 24;
+ this.desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, origemX, origemY);
  }
 
  ctx.restore();

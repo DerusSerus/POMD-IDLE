@@ -242,9 +242,16 @@ class MenuBolsa {
         this.bordaFlash = Math.floor(proximo / 5);
         this.bordaEstilo = proximo % 5;
         const nome = this.nomesBorda[proximo];
+        const info = { indice: proximo, estilo: this.bordaEstilo, flash: this.bordaFlash, nome };
+        const menus = [window.menuBolsa, window.menuPausa, window.menuGround, window.menuHabilidades, window.skillWheel];
+        for (const m of menus) {
+            if (!m) continue;
+            if ('bordaEstilo' in m) m.bordaEstilo = info.estilo;
+            if ('bordaFlash' in m) m.bordaFlash = info.flash;
+        }
         // Painel de organizacao e balao de recrutamento acompanham a mesma borda.
         window.organizacaoEquipe?.atualizarBorda?.();
-        return { indice: proximo, estilo: this.bordaEstilo, flash: this.bordaFlash, nome };
+        return info;
     }
 
     // =========================================================================
