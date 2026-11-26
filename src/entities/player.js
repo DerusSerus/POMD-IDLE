@@ -321,8 +321,10 @@ class Player extends Personagem {
  }
 
  receberDano(quantidade, opcoes) {
- const q = Math.max(0, Number(quantidade) || 0);
+ const q0 = Math.max(0, Number(quantidade) || 0);
  const atualDano = (typeof this._hpAtualDe === "function") ? this._hpAtualDe(this) : (Number(window.heroiHP) || 0);
+ const endure = !!(opcoes && opcoes.endure) || !!(this.volateis && this.volateis.endure);
+ const q = endure ? Math.min(q0, Math.max(0, atualDano - 1)) : q0;
  window.heroiHP = Math.max(0, atualDano - q);
  // Espelha a fonte de verdade (hpAtual/hp) usada por Personagem/SkillLogic.
  this.hpAtual = window.heroiHP;

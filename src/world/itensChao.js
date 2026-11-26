@@ -34,31 +34,33 @@ class GerenciadorItensChao {
     FADA: 'fairy', METAL: 'steel'
   };
 
-  // Sementes (PMDO: EdibleState/SeedState, UsageType 4 - comer ou lançar).
-  // Efeitos implementados de forma pragmática; casos complexos usam fallback seguro.
+  // Sementes canônicas (PMDO 0.8.12: EdibleState/SeedState, UsageType 4).
+  // Valores lidos diretamente de third_party/PMDOSetup/PMDO/Data/Item/seed_*.json.
+  // RestoreBellyEvent: todas curam +3, exceto Hunger Seed (-35).
   static EFEITOS_SEMENTES = {
-    seed_sleep:      { tipo: "status", status: "sleep" },
-    seed_blinker:    { tipo: "status", status: "blinker" },
-    seed_decoy:      { tipo: "status", status: "decoy" },
-    seed_ice:        { tipo: "status", status: "freeze" },
-    seed_vile:       { tipo: "stat", mudancas: [{ stat: "def", delta: -6 }, { stat: "spDef", delta: -6 }] },
-    seed_doom:       { tipo: "level", delta: -1 },
-    seed_joy:        { tipo: "level", delta: 1 },
-    seed_golden:     { tipo: "level", delta: 1 },
-    seed_warp:       { tipo: "warp", modo: "random", grupo: true, distancia: 80, afetarAlvo: true },
-    seed_pure:       { tipo: "warp", modo: "stairs" },
-    seed_hunger:     { tipo: "mensagem", msg: "sentiu muita fome" },
-    seed_blast:      { tipo: "mensagem", msg: "causou uma explosão" },
-    seed_ban:        { tipo: "mensagem", msg: "teve um golpe selado" },
-    seed_last_chance:{ tipo: "mensagem", msg: "entrou em Última Chance" },
-    seed_plain:      { tipo: "mensagem", msg: "não sentiu nada de especial" },
-    seed_reviver:    { tipo: "mensagem", msg: "sentiu um poder revigorante" },
-    seed_spreader:   { tipo: "mensagem", msg: "sentiu o efeito se espalhar" },
-    seed_training:   { tipo: "mensagem", msg: "sentiu vontade de treinar" },
-    seed_vanish:     { tipo: "mensagem", msg: "ficou invisível por um instante" }
+    seed_sleep:       { tipo: "status", status: "sleep", counter: 20, belly: 3 },
+    seed_blinker:     { tipo: "status", status: "blinker", belly: 3 },
+    seed_decoy:       { tipo: "status", status: "decoy", belly: 3 },
+    seed_ice:         { tipo: "status", status: "freeze", counter: 20, belly: 3 },
+    seed_vile:        { tipo: "stat", mudancas: [{ stat: "def", delta: -6 }, { stat: "spDef", delta: -6 }], belly: 3 },
+    seed_doom:        { tipo: "level", delta: -5, belly: 3 },
+    seed_joy:         { tipo: "level", delta: 1, belly: 3 },
+    seed_golden:      { tipo: "level", delta: 3, belly: 3 },
+    seed_warp:        { tipo: "warp", modo: "random", grupo: true, distancia: 80, afetarAlvo: true, belly: 3 },
+    seed_pure:        { tipo: "warp", modo: "stairs", belly: 3 },
+    seed_hunger:      { tipo: "belly", belly: -35, msg: "ficou com muita fome" },
+    seed_blast:       { tipo: "explosao", belly: 3 },
+    seed_ban:         { tipo: "selarGolpe", belly: 3 },
+    seed_last_chance: { tipo: "lastChance", belly: 3 },
+    seed_plain:       { tipo: "belly", belly: 3, msg: "comeu e ficou satisfeito" },
+    seed_reviver:     { tipo: "reviver", belly: 3 },
+    // Released=false no canonico: mantidos como placeholders nao utilizaveis.
+    seed_spreader:    { tipo: "indisponivel", released: false },
+    seed_training:    { tipo: "indisponivel", released: false },
+    seed_vanish:      { tipo: "indisponivel", released: false }
   };
 
-  static EFEITOS_GENERICOS = {"berry_apicot":[{"tipo":"stage","stat":"spDef","delta":6}],"berry_babiri":[{"tipo":"element"}],"berry_charti":[{"tipo":"element"}],"berry_chilan":[{"tipo":"element"}],"berry_chople":[{"tipo":"element"}],"berry_coba":[{"tipo":"element"}],"berry_colbur":[{"tipo":"element"}],"berry_enigma":[{"tipo":"status","status":"weakness_drain"}],"berry_ganlon":[{"tipo":"stage","stat":"def","delta":6}],"berry_haban":[{"tipo":"element"}],"berry_jaboca":[{"tipo":"status","status":"area_counter"}],"berry_kasib":[{"tipo":"element"}],"berry_kebia":[{"tipo":"element"}],"berry_leppa":[{"tipo":"pp","valor":100}],"berry_liechi":[{"tipo":"stage","stat":"atk","delta":6}],"berry_lum":[{"tipo":"full_heal"}],"berry_micle":[{"tipo":"stage","stat":"accuracy","delta":6}],"berry_occa":[{"tipo":"element"}],"berry_oran":[{"tipo":"cura","valor":9999}],"berry_passho":[{"tipo":"element"}],"berry_payapa":[{"tipo":"element"}],"berry_petaya":[{"tipo":"stage","stat":"spAtk","delta":6}],"berry_rindo":[{"tipo":"element"}],"berry_roseli":[{"tipo":"element"}],"berry_rowap":[{"tipo":"status","status":"area_counter"}],"berry_salac":[{"tipo":"stage","stat":"speed","delta":3}],"berry_shuca":[{"tipo":"element"}],"berry_sitrus":[{"tipo":"status","status":"regeneration"}],"berry_starf":[{"tipo":"stage","stat":"speed","delta":2},{"tipo":"stage","stat":"atk","delta":2},{"tipo":"stage","stat":"def","delta":2},{"tipo":"stage","stat":"spAtk","delta":2},{"tipo":"stage","stat":"spDef","delta":2}],"berry_tanga":[{"tipo":"element"}],"berry_wacan":[{"tipo":"element"}],"berry_yache":[{"tipo":"element"}],"boost_calcium":[{"tipo":"vitamin"}],"boost_carbos":[{"tipo":"vitamin"}],"boost_hp_up":[{"tipo":"vitamin"}],"boost_iron":[{"tipo":"vitamin"}],"boost_nectar":[{"tipo":"vitamin"}],"boost_protein":[{"tipo":"vitamin"}],"boost_zinc":[{"tipo":"vitamin"}],"food_apple":[{"tipo":"cura","valor":15}],"food_apple_big":[{"tipo":"cura","valor":60}],"food_apple_golden":[{"tipo":"cura","valor":9999}],"food_apple_huge":[{"tipo":"cura","valor":100}],"food_apple_perfect":[{"tipo":"cura","valor":120}],"food_banana":[{"tipo":"cura","valor":20}],"food_banana_big":[{"tipo":"cura","valor":50}],"food_banana_golden":[{"tipo":"cura","valor":9999}],"food_chestnut":[{"tipo":"cura","valor":30}],"food_grimy":[{"tipo":"cura","valor":15},{"tipo":"mensagem","msg":"tinha um gosto horrÝvel"}],"gummi_black":[{"tipo":"gummi"}],"gummi_blue":[{"tipo":"gummi"}],"gummi_brown":[{"tipo":"gummi"}],"gummi_clear":[{"tipo":"gummi"}],"gummi_foul":[{"tipo":"level","delta":1}],"gummi_gold":[{"tipo":"gummi"}],"gummi_grass":[{"tipo":"gummi"}],"gummi_gray":[{"tipo":"gummi"}],"gummi_green":[{"tipo":"gummi"}],"gummi_magenta":[{"tipo":"gummi"}],"gummi_orange":[{"tipo":"gummi"}],"gummi_pink":[{"tipo":"gummi"}],"gummi_purple":[{"tipo":"gummi"}],"gummi_red":[{"tipo":"gummi"}],"gummi_royal":[{"tipo":"gummi"}],"gummi_silver":[{"tipo":"gummi"}],"gummi_sky":[{"tipo":"gummi"}],"gummi_white":[{"tipo":"gummi"}],"gummi_wonder":[{"tipo":"vitamin"},{"tipo":"cura","valor":20}],"gummi_yellow":[{"tipo":"gummi"}],"herb_mental":[{"tipo":"remove_status","status":"taunted"},{"tipo":"remove_status","status":"encore"},{"tipo":"remove_status","status":"torment"},{"tipo":"remove_status","status":"disable"},{"tipo":"status","status":"mental_charged"}],"herb_power":[{"tipo":"status","status":"power_charged"}],"herb_white":[{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"status","status":"stat_charged"}],"medicine_amber_tear":[{"tipo":"status","status":"recruit_boost"}],"medicine_dire_hit":[{"tipo":"status","status":"focus_energy"}],"medicine_elixir":[{"tipo":"pp","valor":10}],"medicine_full_heal":[{"tipo":"full_heal"}],"medicine_full_restore":[{"tipo":"cura","valor":9999},{"tipo":"full_heal"}],"medicine_guard_spec":[{"tipo":"status","status":"mist"}],"medicine_max_elixir":[{"tipo":"pp","valor":100}],"medicine_max_potion":[{"tipo":"cura","valor":9999}],"medicine_potion":[{"tipo":"cura","valor":9999}],"medicine_x_accuracy":[{"tipo":"stage","stat":"accuracy","delta":2}],"medicine_x_attack":[{"tipo":"stage","stat":"atk","delta":2}],"medicine_x_defense":[{"tipo":"stage","stat":"def","delta":2}],"medicine_x_speed":[{"tipo":"stage","stat":"speed","delta":2}],"medicine_x_sp_atk":[{"tipo":"stage","stat":"spAtk","delta":2}],"medicine_x_sp_def":[{"tipo":"stage","stat":"spDef","delta":2}],"elixir":[{"tipo":"pp","valor":10}],"max_elixir":[{"tipo":"pp","valor":100}]};
+  static EFEITOS_GENERICOS = {"berry_apicot":[{"tipo":"stage","stat":"spDef","delta":6}],"berry_babiri":[{"tipo":"element"}],"berry_charti":[{"tipo":"element"}],"berry_chilan":[{"tipo":"element"}],"berry_chople":[{"tipo":"element"}],"berry_coba":[{"tipo":"element"}],"berry_colbur":[{"tipo":"element"}],"berry_enigma":[{"tipo":"status","status":"weakness_drain"}],"berry_ganlon":[{"tipo":"stage","stat":"def","delta":6}],"berry_haban":[{"tipo":"element"}],"berry_jaboca":[{"tipo":"status","status":"area_counter"}],"berry_kasib":[{"tipo":"element"}],"berry_kebia":[{"tipo":"element"}],"berry_leppa":[{"tipo":"pp","valor":100}],"berry_liechi":[{"tipo":"stage","stat":"atk","delta":6}],"berry_lum":[{"tipo":"full_heal"}],"berry_micle":[{"tipo":"stage","stat":"acc","delta":6}],"berry_occa":[{"tipo":"element"}],"berry_oran":[{"tipo":"cura","valor":9999}],"berry_passho":[{"tipo":"element"}],"berry_payapa":[{"tipo":"element"}],"berry_petaya":[{"tipo":"stage","stat":"spAtk","delta":6}],"berry_rindo":[{"tipo":"element"}],"berry_roseli":[{"tipo":"element"}],"berry_rowap":[{"tipo":"status","status":"area_counter"}],"berry_salac":[{"tipo":"stage","stat":"spd","delta":3}],"berry_shuca":[{"tipo":"element"}],"berry_sitrus":[{"tipo":"status","status":"regeneration"}],"berry_starf":[{"tipo":"stage","stat":"spd","delta":2},{"tipo":"stage","stat":"atk","delta":2},{"tipo":"stage","stat":"def","delta":2},{"tipo":"stage","stat":"spAtk","delta":2},{"tipo":"stage","stat":"spDef","delta":2}],"berry_tanga":[{"tipo":"element"}],"berry_wacan":[{"tipo":"element"}],"berry_yache":[{"tipo":"element"}],"boost_calcium":[{"tipo":"vitamin"}],"boost_carbos":[{"tipo":"vitamin"}],"boost_hp_up":[{"tipo":"vitamin"}],"boost_iron":[{"tipo":"vitamin"}],"boost_nectar":[{"tipo":"vitamin"}],"boost_protein":[{"tipo":"vitamin"}],"boost_zinc":[{"tipo":"vitamin"}],"food_apple":[{"tipo":"cura","valor":15}],"food_apple_big":[{"tipo":"cura","valor":60}],"food_apple_golden":[{"tipo":"cura","valor":9999}],"food_apple_huge":[{"tipo":"cura","valor":100}],"food_apple_perfect":[{"tipo":"cura","valor":120}],"food_banana":[{"tipo":"cura","valor":20}],"food_banana_big":[{"tipo":"cura","valor":50}],"food_banana_golden":[{"tipo":"cura","valor":9999}],"food_chestnut":[{"tipo":"cura","valor":30}],"food_grimy":[{"tipo":"cura","valor":15},{"tipo":"mensagem","msg":"tinha um gosto horrÝvel"}],"gummi_black":[{"tipo":"gummi"}],"gummi_blue":[{"tipo":"gummi"}],"gummi_brown":[{"tipo":"gummi"}],"gummi_clear":[{"tipo":"gummi"}],"gummi_foul":[{"tipo":"level","delta":1}],"gummi_gold":[{"tipo":"gummi"}],"gummi_grass":[{"tipo":"gummi"}],"gummi_gray":[{"tipo":"gummi"}],"gummi_green":[{"tipo":"gummi"}],"gummi_magenta":[{"tipo":"gummi"}],"gummi_orange":[{"tipo":"gummi"}],"gummi_pink":[{"tipo":"gummi"}],"gummi_purple":[{"tipo":"gummi"}],"gummi_red":[{"tipo":"gummi"}],"gummi_royal":[{"tipo":"gummi"}],"gummi_silver":[{"tipo":"gummi"}],"gummi_sky":[{"tipo":"gummi"}],"gummi_white":[{"tipo":"gummi"}],"gummi_wonder":[{"tipo":"vitamin"},{"tipo":"cura","valor":20}],"gummi_yellow":[{"tipo":"gummi"}],"herb_mental":[{"tipo":"remove_status","status":"taunted"},{"tipo":"remove_status","status":"encore"},{"tipo":"remove_status","status":"torment"},{"tipo":"remove_status","status":"disable"},{"tipo":"status","status":"mental_charged"}],"herb_power":[{"tipo":"status","status":"power_charged"}],"herb_white":[{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"reset_neg_stats"},{"tipo":"status","status":"stat_charged"}],"medicine_amber_tear":[{"tipo":"status","status":"recruit_boost"}],"medicine_dire_hit":[{"tipo":"status","status":"focus_energy"}],"medicine_elixir":[{"tipo":"pp","valor":10}],"medicine_full_heal":[{"tipo":"full_heal"}],"medicine_full_restore":[{"tipo":"cura","valor":9999},{"tipo":"full_heal"}],"medicine_guard_spec":[{"tipo":"status","status":"mist"}],"medicine_max_elixir":[{"tipo":"pp","valor":100}],"medicine_max_potion":[{"tipo":"cura","valor":9999}],"medicine_potion":[{"tipo":"cura","valor":9999}],"medicine_x_accuracy":[{"tipo":"stage","stat":"acc","delta":2}],"medicine_x_attack":[{"tipo":"stage","stat":"atk","delta":2}],"medicine_x_defense":[{"tipo":"stage","stat":"def","delta":2}],"medicine_x_speed":[{"tipo":"stage","stat":"spd","delta":2}],"medicine_x_sp_atk":[{"tipo":"stage","stat":"spAtk","delta":2}],"medicine_x_sp_def":[{"tipo":"stage","stat":"spDef","delta":2}],"elixir":[{"tipo":"pp","valor":10}],"max_elixir":[{"tipo":"pp","valor":100}]};
 
 constructor() {
  this.itens = [];
@@ -723,7 +725,9 @@ constructor() {
   // Itens lançáveis / orbes
   // Ammo: "Usar" arremessa. Sementes são comestíveis e também lançáveis - comer é tratado abaixo;
   // lançar sementes usa lancarItemDoInventario/executarAcaoItemInventario(acao='lancar').
-  if (this.podeLancarInventario(id) && !this._ehSemente(id)) {
+  // Somente ammo/apricorn tem "Usar" = arremessar. Orbs e wands tem uso proprio
+  // (UseAction canonico); "Lancar" e uma acao separada no menu.
+  if ((id.startsWith('ammo_') || id.startsWith('apricorn_')) && this.podeLancarInventario(id)) {
     return this.usarItemArremessado(lider, id);
   }
   if (id === "orb_rebound") {
@@ -964,14 +968,28 @@ constructor() {
     const silencioso = !!opcoes.silencioso;
     const log = (msg) => { if (!silencioso) window.hud?.enviarMensagemLog(msg); };
     if (!alvo || alvo.estaMorrendo) return { ok: false, motivo: 'alvo_invalido' };
+    // RestoreBellyEvent canonico: todas as sementes restauram 3 de barriga
+    // (Hunger Seed subtrai 35). O POMD IDLE ainda nao tem HUD de fome, mas o
+    // valor e guardado no ator para os sistemas futuros e para os testes.
+    const aplicarBelly = (delta) => {
+      const d = Number(delta);
+      if (!Number.isFinite(d) || d === 0) return;
+      const atual = Number.isFinite(Number(alvo.belly)) ? Number(alvo.belly) : 100;
+      alvo.belly = Math.max(0, Math.min(100, atual + d));
+    };
+    aplicarBelly(def && def.belly);
     if (!def) {
       log(` <b>${nomeAlvo}</b> comeu <b>${nomeItem}</b>, mas nada aconteceu.`);
       return { ok: true, aplicado: false };
     }
+    if (def.released === false || def.tipo === 'indisponivel') {
+      log(` <b>${nomeItem}</b> ainda nao foi liberado nesta versao.`);
+      return { ok: false, motivo: 'nao_liberado' };
+    }
     if (def.tipo === 'status') {
       const st = String(def.status || '');
       if (window.statusEngine && typeof window.statusEngine.aplicarStatus === 'function') {
-        const r = window.statusEngine.aplicarStatus(alvo, st, { silencioso: false });
+        const r = window.statusEngine.aplicarStatus(alvo, st, { counter: def.counter, silencioso: false });
         if (!r || r.ok === false) log(` <b>${nomeAlvo}</b> não foi afetado por <b>${nomeItem}</b>.`);
       } else {
         alvo.statusAtual = st;
@@ -992,18 +1010,49 @@ constructor() {
     }
     if (def.tipo === 'level') {
       const delta = Number(def.delta || 0);
-      if (delta > 0 && typeof alvo.ganharExperiencia === 'function' && typeof alvo.obterExpParaProximoNivel === 'function') {
-        // aproximação: sobe 1 nível dando EXP necessária
-        try {
-          const falta = Math.max(1, (alvo.obterExpParaProximoNivel() || 1) - (alvo.experiencia || 0));
-          alvo.ganharExperiencia(falta);
-          log(` <b>${nomeAlvo}</b> subiu de nível com <b>${nomeItem}</b>!`);
-        } catch (_) { log(` <b>${nomeAlvo}</b> sentiu o poder de <b>${nomeItem}</b>.`); }
+      const ehLider = alvo === window.player;
+      // LevelChangeEvent canonico (Data/Item/seed_*.json): Level = delta.
+      // O motor nao expoe ganharExperiencia/obterExpParaProximoNivel: a subida
+      // de nivel real passa por Player.subirNivel()/Personagem.subirNivelAliado().
+      const recalcularStats = () => {
+        const stats = (typeof window !== 'undefined' && window.speciesData && typeof window.speciesData.statsDeEspecie === 'function')
+          ? window.speciesData.statsDeEspecie(alvo.nome, alvo.nivel) : null;
+        if (stats) {
+          alvo.vidaMaximaBase = stats.hp;
+          alvo.atkFisicoUsuario = stats.atk;
+          alvo.atkMagicoUsuario = stats.matk;
+          alvo.defFisicaAlvo = stats.def;
+          alvo.defMagicaAlvo = stats.mdef;
+          if (stats.speed != null) alvo.velocidade = Number(stats.speed);
+          const fnExp = ehLider ? alvo.calcularExpNecessaria : alvo.calcularExpNecessariaAliado;
+          if (typeof fnExp === 'function') alvo.expProximoNivel = fnExp.call(alvo, alvo.nivel);
+          if (typeof alvo.obterVidaMaxima === 'function') {
+            const max = alvo.obterVidaMaxima();
+            alvo.hpAtual = max; alvo.hp = max;
+            if (ehLider) window.heroiHP = max;
+          }
+        }
+      };
+      if (delta > 0) {
+        let subiu = 0;
+        for (let i = 0; i < delta; i++) {
+          try {
+            if (ehLider && typeof alvo.subirNivel === 'function') alvo.subirNivel();
+            else if (typeof alvo.subirNivelAliado === 'function') alvo.subirNivelAliado();
+            else if (typeof alvo.subirNivel === 'function') alvo.subirNivel();
+            else { alvo.nivel = (Number(alvo.nivel) || 1) + 1; recalcularStats(); }
+            subiu++;
+          } catch (_) { alvo.nivel = (Number(alvo.nivel) || 1) + 1; recalcularStats(); subiu++; }
+        }
+        log(subiu > 0 ? ` <b>${nomeAlvo}</b> subiu ${subiu} nivel(is) com <b>${nomeItem}</b>!`
+          : ` <b>${nomeAlvo}</b> sentiu o poder de <b>${nomeItem}</b>.`);
       } else if (delta < 0) {
-        if (Number.isFinite(alvo.nivel) && alvo.nivel > 1) {
-          alvo.nivel = Math.max(1, alvo.nivel - 1);
-          if (typeof alvo._recalcularStatsPorNivel === 'function') { try { alvo._recalcularStatsPorNivel(); } catch (_) {} }
-          log(` <b>${nomeAlvo}</b> perdeu um nível por causa de <b>${nomeItem}</b>!`);
+        const atual = Number.isFinite(alvo.nivel) ? alvo.nivel : 1;
+        if (atual > 1) {
+          const perdidos = Math.min(-delta, atual - 1); // Doom Seed: Level -5
+          alvo.nivel = atual - perdidos;
+          recalcularStats();
+          log(` <b>${nomeAlvo}</b> perdeu ${perdidos} nivel(is) por causa de <b>${nomeItem}</b>!`);
         } else {
           log(` <b>${nomeAlvo}</b> resistiu ao efeito de <b>${nomeItem}</b>.`);
         }
@@ -1071,6 +1120,74 @@ constructor() {
       log(` <b>${nomeAlvo}</b> não conseguiu se teletransportar com <b>${nomeItem}</b>.`);
       return { ok: true, aplicado: false };
     }
+    if (def.tipo === 'belly') {
+      log(` <b>${nomeAlvo}</b> ${def.msg || (def.belly >= 0 ? 'comeu e ficou satisfeito' : 'ficou com fome')}.`);
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'explosao') {
+      // Blast Seed: LevelDamageEvent Numerator 2 / Denominator 1 (AffectTarget false).
+      const nivel = Number(alvo.nivel) || 1;
+      const dano = Math.max(1, Math.floor(nivel * 2));
+      const inimigos = (Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(e => e && !e.estaMorrendo);
+      let atingidos = 0;
+      for (const e of inimigos) {
+        const d = Math.max(Math.abs((e.gridX || 0) - (alvo.gridX || 0)), Math.abs((e.gridY || 0) - (alvo.gridY || 0)));
+        if (d > 1) continue;
+        if (typeof e.receberDano === 'function') e.receberDano(dano, { atacante: alvo, contact: false });
+        atingidos++;
+      }
+      if (window.effectManager?.playEffect) { try { window.effectManager.playEffect('Explosion', { x: (alvo.pixelX || (alvo.gridX || 0) * 24), y: (alvo.pixelY || (alvo.gridY || 0) * 24), dir: alvo.linha || 2, delay: 0 }); } catch (_) {} }
+      log(` <b>${nomeItem}</b> explodiu e atingiu ${atingidos} alvo(s)!`);
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'selarGolpe') {
+      // BanMoveEvent: sela um slot de golpe via status disable (canonico).
+      const slots = [];
+      for (let i = 0; i < (alvo.equipadas || []).length; i++) if (alvo.equipadas[i] != null) slots.push(i);
+      if (slots.length && window.statusEngine?.aplicarStatus) {
+        const slot = slots[Math.floor(Math.random() * slots.length)];
+        const r = window.statusEngine.aplicarStatus(alvo, 'disable', { slot, silencioso: false });
+        log(` <b>${nomeAlvo}</b> teve um golpe selado por <b>${nomeItem}</b>!`);
+        return { ok: true, aplicado: !!(r && r.ok) };
+      }
+      log(` <b>${nomeAlvo}</b> nao tinha golpes para selar.`);
+      return { ok: true, aplicado: false };
+    }
+    if (def.tipo === 'lastChance') {
+      // PPTo1Event + StatusStackBattleEvent Stack 3 em spd/atk/spAtk.
+      if (Array.isArray(alvo.moveSlots)) {
+        for (const s of alvo.moveSlots) if (s) s.pp = 1;
+      }
+      if (window.skillSchema && typeof window.skillSchema.restaurarCargaSkill === 'function' && Array.isArray(alvo.learnedSkillIds)) {
+        for (const sk of alvo.learnedSkillIds) { try { window.skillSchema.restaurarCargaSkill(alvo, sk, 1, { fixar: 1 }); } catch (_) {} }
+      }
+      if (window.statStageEngine?.aplicarEstagio) {
+        for (const st of ['spd', 'atk', 'spAtk']) { try { window.statStageEngine.aplicarEstagio(alvo, st, 3, { silencioso: false }); } catch (_) {} }
+      }
+      log(` <b>${nomeAlvo}</b> entrou em Ultima Chance com <b>${nomeItem}</b>!`);
+      return { ok: true, aplicado: true };
+    }
+    if (def.tipo === 'reviver') {
+      // AutoReviveEvent: revive aliados caidos com HP cheio.
+      const equipe = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])]
+        .filter(a => a && (a.estaMorrendo || a.dead || (Number(a.hpAtual ?? window.heroiHP) <= 0)));
+      let revividos = 0;
+      for (const a of equipe) {
+        try {
+          if (typeof a.reviver === 'function') a.reviver();
+          else {
+            a.estaMorrendo = false; a.dead = false;
+            const max = (typeof a.obterVidaMaxima === 'function') ? a.obterVidaMaxima() : (a.vidaMaximaBase || 45);
+            if (typeof a._setHP === 'function') a._setHP(a, max); else a.hpAtual = max;
+            if (a === window.player) window.heroiHP = max;
+          }
+          revividos++;
+        } catch (_) {}
+      }
+      log(revividos > 0 ? ` <b>${nomeAlvo}</b> usou <b>${nomeItem}</b> e reviveu ${revividos} aliado(s)!`
+        : ` <b>${nomeItem}</b> nao encontrou ninguem para reviver.`);
+      return { ok: true, aplicado: revividos > 0 };
+    }
     log(` <b>${nomeAlvo}</b> usou <b>${nomeItem}</b>: ${def.msg || 'efeito aplicado'}.`);
     return { ok: true, aplicado: true };
   }
@@ -1105,6 +1222,9 @@ constructor() {
     if (k.startsWith('ammo_')) return true;
     if (this._ehSemente(k)) return true;
     if (k.startsWith('apricorn_')) return true;
+    // Canonico (DSceneAction.ProcessThrowItem): qualquer item pode ser lancado.
+    // Orbs e wands usam UsageType.Use: dano fisico 30 e nenhum efeito de uso.
+    if (k.startsWith('orb_') || k.startsWith('wand_')) return true;
     return false;
   }
 
@@ -1167,8 +1287,9 @@ constructor() {
     const usavel = this.podeUsarInventario(k);
     const temAliado = Array.isArray(window.listaAliados) && window.listaAliados.some(a => a && !a.estaMorrendo);
     const podeLancar = this.podeLancarInventario(k);
-    // "Usar" e "Lançar" são a mesma ação para ammo/arremessáveis simples; evitar duplicar.
-    const usarEhLancar = podeLancar && usavel && !comestivel;
+    // Canonico: somente ammo tem "Usar" = arremessar. Orbs/wands tem "Usar"
+    // propio (UseAction) e "Lancar" separado (dano fisico 30, sem efeito).
+    const usarEhLancar = podeLancar && usavel && !comestivel && k.startsWith('ammo_');
     const acoes = [];
     if (comestivel) {
       acoes.push({ rotulo: 'Comer', acao: 'comer', desativado: false });
@@ -1376,8 +1497,12 @@ constructor() {
     if (t === 'StatusBattleEvent' || t === 'StatusStateBattleEvent') {
       const st = String(efeito.StatusID || '');
       if (st && window.statusEngine?.aplicarStatus) {
-        window.statusEngine.aplicarStatus(alvo, st, { silencioso: false });
-        return true;
+        const counter = Number(efeito.Counter);
+        const r = window.statusEngine.aplicarStatus(alvo, st, {
+          counter: Number.isFinite(counter) ? counter : undefined,
+          silencioso: false
+        });
+        return !!(r && r.ok !== false);
       }
     }
     if (t === 'StatusStackBattleEvent') {
@@ -1385,7 +1510,7 @@ constructor() {
       const stack = Number(efeito.Stack || 0);
       if (st && window.statStageEngine?.aplicarEstagio) {
         // map mod_speed/mod_evasion/mod_accuracy/mod_attack etc
-        const map = { mod_speed:'speed', mod_evasion:'evasion', mod_accuracy:'accuracy', mod_attack:'atk', mod_defense:'def', mod_special_attack:'spAtk', mod_special_defense:'spDef' };
+        const map = { mod_speed:'spd', mod_evasion:'eva', mod_accuracy:'acc', mod_attack:'atk', mod_defense:'def', mod_special_attack:'spAtk', mod_special_defense:'spDef' };
         const stat = map[st] || st.replace('mod_','');
         window.statStageEngine.aplicarEstagio(alvo, stat, stack, { silencioso: false });
         return true;
@@ -1453,69 +1578,237 @@ constructor() {
       }
       return false;
     }
+    // === Efeitos canonicos adicionais (orb/wand) ===
+    if (t === 'DisableBattleEvent') {
+      // DisableBattleEvent: sela o ultimo golpe usado (slot 0 se desconhecido).
+      const slot = Number.isFinite(Number(alvo._ultimoSlotUsado)) ? Number(alvo._ultimoSlotUsado) : 0;
+      const r = window.statusEngine?.aplicarStatus?.(alvo, 'disable', { slot, silencioso: false });
+      return !!(r && r.ok !== false);
+    }
+    if (t === 'TypeWeatherEvent') {
+      // TypeWeatherEvent: o clima e escolhido pelo tipo primario do usuario.
+      const TIPO_CLIMA = {
+        fire:'sunny', water:'rain', rock:'sandstorm', ground:'sandstorm', steel:'sandstorm',
+        ice:'hail', grass:'sunny', fighting:'sunny', bug:'sunny'
+      };
+      const tipos = (Array.isArray(usuario.tiposElementais) ? usuario.tiposElementais : []).map(String);
+      let clima = null;
+      for (const tp of tipos) if (TIPO_CLIMA[tp.toLowerCase()]) { clima = TIPO_CLIMA[tp.toLowerCase()]; break; }
+      if (!clima) clima = 'rain';
+      if (window.mapStatus?.aplicar) {
+        window.mapStatus.aplicar(clima, 50);
+        window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> mudou o clima para ${clima}!`);
+        return true;
+      }
+      return false;
+    }
+    if (t === 'RemoveTerrainStateEvent') {
+      // RemoveTerrainStateEvent no tile atingido. Water/Lava/Abyss/Foliage
+      // sao no-ops neste motor (ver dungeon.js); Wall e convertido em chao.
+      const estados = (Array.isArray(ef.States) ? ef.States : [])
+        .map(s => String((s && typeof s === 'object') ? (s.type || s.name || '') : s));
+      const removeWall = estados.some(s => /WallTerrainState/i.test(s));
+      const x = Number.isInteger(alvo.gridX) ? alvo.gridX : 0;
+      const y = Number.isInteger(alvo.gridY) ? alvo.gridY : 0;
+      if (removeWall && window.dungeon?.alterarTerreno && window.dungeon.terrenoTipo(x, y) === 'wall') {
+        return window.dungeon.alterarTerreno(x, y, 'floor');
+      }
+      return true;
+    }
+    if (t === 'DevolveEvent') {
+      const anterior = alvo.promoteFrom || alvo._evolucaoAnterior || alvo.especieAnterior;
+      if (!anterior) {
+        window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> nao tem uma forma anterior.`);
+        return false;
+      }
+      alvo.nome = anterior;
+      alvo._devolvido = true;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> voltou para ${anterior}!`);
+      return true;
+    }
+    if (t === 'ItemizerEvent') {
+      // ItemizerEvent: transforma o alvo em um item no chao (aproximacao: dropa o item que segura).
+      const item = alvo.equipadoItem || null;
+      if (!item) {
+        window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> nao segurava um item para itemizar.`);
+        return false;
+      }
+      this._droparItemNoChao(item, alvo.gridX || 0, alvo.gridY || 0);
+      alvo.equipadoItem = null;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> foi transformado em item!`);
+      return true;
+    }
+    if (t === 'MugItemEvent') {
+      // MugItemEvent: rouba o item segurado pelo inimigo e entrega ao usuario.
+      const item = alvo.equipadoItem || null;
+      if (!item) {
+        window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> nao segurava nada para roubar.`);
+        return false;
+      }
+      alvo.equipadoItem = null;
+      if (this.adicionarAoInventario && this.adicionarAoInventario(item, 1) === false) this._droparItemNoChao(item, usuario.gridX || 0, usuario.gridY || 0);
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> roubou <b>${item}</b> de <b>${nomeAlvo}</b>!`);
+      return true;
+    }
+    if (t === 'ChangeToAbilityEvent') {
+      // Canonico orb_nullify.json: TargetAbility = "none".
+      const ability = String(efeito.TargetAbility || efeito.AbilityID || 'none');
+      alvo.intrinsic = ability;
+      if ('ability' in alvo) alvo.ability = ability;
+      if ('habilidade' in alvo) alvo.habilidade = ability;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> teve sua habilidade anulada!`);
+      return true;
+    }
+    if (t === 'LureEvent') {
+      // LureEvent: atrai inimigos da vicinity para perto do usuario.
+      for (const e of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) {
+        if (!e || e.estaMorrendo || e === alvo) continue;
+        const d = Math.max(Math.abs((e.gridX || 0) - (alvo.gridX || 0)), Math.abs((e.gridY || 0) - (alvo.gridY || 0)));
+        if (d > 8) continue;
+        if (typeof e.moverPara === 'function') { try { e.moverPara(alvo.gridX || 0, alvo.gridY || 0, { forcar: true, semOnWalk: true }); } catch (_) {} }
+      }
+      window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> atraiu os inimigos!`);
+      return true;
+    }
+    if (t === 'SwitcherEvent') {
+      const ax = usuario.gridX || 0, ay = usuario.gridY || 0;
+      const bx = alvo.gridX || 0, by = alvo.gridY || 0;
+      usuario.gridX = bx; usuario.gridY = by; alvo.gridX = ax; alvo.gridY = ay;
+      if (Number.isFinite(usuario.x)) { usuario.x = bx * 24; usuario.y = by * 24; }
+      if (Number.isFinite(alvo.x)) { alvo.x = ax * 24; alvo.y = ay * 24; }
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> trocou de lugar com <b>${nomeAlvo}</b>!`);
+      return true;
+    }
+    if (t === 'ReverseStateStatusBattleEvent' || t === 'AdNihiloEvent' || t === 'RemoveStateStatusBattleEvent') {
+      // Topsy-Turvy inverte estagios; Purge (AdNihilo) zera todos.
+      const sse = window.statStageEngine;
+      if (!sse || typeof sse.obterEstagio !== 'function') return false;
+      const stats = ['atk', 'def', 'spAtk', 'spDef', 'spd', 'acc', 'eva'];
+      for (const st of stats) {
+        const v = Number(sse.obterEstagio(alvo, st) || 0);
+        if (v === 0) continue;
+        if (sse.definirEstagio) sse.definirEstagio(alvo, st, t === 'ReverseStateStatusBattleEvent' ? -v : 0);
+        else if (sse.aplicarEstagio) sse.aplicarEstagio(alvo, st, -v, { silencioso: true });
+      }
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> teve os estagios ${t === 'ReverseStateStatusBattleEvent' ? 'invertidos' : 'removidos'}!`);
+      return true;
+    }
+    if (t === 'TransformEvent') {
+      // Transfer Wand: copia os tipos do usuario para o alvo (TransformEvent canonico).
+      const tipos = Array.isArray(usuario.tiposElementais) ? usuario.tiposElementais.slice() : null;
+      if (tipos) alvo.tiposElementais = tipos;
+      alvo.transformadoDe = usuario.nome || true;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> copiou os tipos de <b>${usuario.nome}</b>!`);
+      return true;
+    }
+    if (t === 'RestoreHPEvent') {
+      const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || 45);
+      if (typeof alvo._setHP === 'function') alvo._setHP(alvo, max);
+      else alvo.hpAtual = max;
+      if (alvo === window.player) window.heroiHP = max;
+      window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> recuperou todo o HP!`);
+      return true;
+    }
+    if (t === 'IndisponivelEvent') {
+      window.hud?.enviarMensagemLog(` <b>${nomeItem}</b> ainda nao foi liberado nesta versao.`);
+      return false;
+    }
     return false;
   }
 
   _efeitosItemMagico(id) {
-    // Mapeamento pragmático por ID (baseado em dados PMDO). Fallback seguro para não implementados.
+    // Transcricao dos UseEvent/ProximityEvent dos JSONs canonicos do PMDO 0.8.12.
+    // Contadores e stacks conferidos em third_party/PMDOSetup/PMDO/Data/Item/.
     const M = {
-      orb_petrify:      [{t:'StatusStateBattleEvent',StatusID:'paralyze'}],
-      orb_slumber:      [{t:'StatusStateBattleEvent',StatusID:'sleep'}],
-      orb_totter:       [{t:'StatusStateBattleEvent',StatusID:'confuse'}],
-      orb_freeze:       [{t:'StatusStateBattleEvent',StatusID:'freeze'}],
-      orb_foe_hold:     [{t:'StatusStateBattleEvent',StatusID:'immobilized'}],
-      orb_slow:         [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
-      orb_halving:      [{t:'CutHPDamageEvent',HPFraction:2}],
-      orb_one_shot:     [{t:'OHKODamageEvent'}],
-      orb_spurn:        [{t:'RandomWarpEvent'}],
-      orb_stayaway:     [{t:'StatusStateBattleEvent',StatusID:'sleep'},{t:'WarpToEndEvent'}],
-      orb_all_aim:      [{t:'StatusBattleEvent',StatusID:'sure_shot'}],
-      orb_all_dodge:    [{t:'StatusStackBattleEvent',StatusID:'mod_evasion',Stack:6}],
-      orb_endure:       [{t:'StatusStateBattleEvent',StatusID:'endure'}],
-      orb_invisify:     [{t:'StatusBattleEvent',StatusID:'invisible'}],
-      orb_mobile:       [{t:'StatusBattleEvent',StatusID:'super_mobile'}],
-      orb_pierce:       [{t:'StatusBattleEvent',StatusID:'pierce'}],
-      orb_mirror:       [{t:'StatusStateBattleEvent',StatusID:'magic_coat'}],
-      orb_all_protect:  [{t:'StatusStateBattleEvent',StatusID:'all_protect'}],
-      orb_cleanse:      [{t:'CleanseTeamEvent'}],
-      orb_escape:       [{t:'ExitDungeonEvent'}],
-      // Orbes de chão/utilidade
-      orb_trap_see:     [{t:'RevealTrapsEvent'}],
-      orb_trapbust:     [{t:'RemoveTrapsEvent'}],
-      orb_scanner:      [{t:'RevealFloorEvent'}],
-      orb_luminous:     [{t:'RevealFloorEvent'}],
-      orb_trawl:        [{t:'TrawlEvent'}],
-      orb_rollcall:     [{t:'WarpAlliesToUserEvent'}],
-      orb_weather:      [{t:'RandomWeatherEvent'}],
-      orb_invert:       [{t:'InvertMapEvent'}],
-      orb_fill_in:      [{t:'FillInEvent'}],
-      orb_one_room:     [{t:'OneRoomEvent'}],
-      wand_fear:        [{t:'StatusStateBattleEvent',StatusID:'flinch'}],
-      wand_slow:        [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
-      wand_totter:      [{t:'StatusStateBattleEvent',StatusID:'confuse'}],
-      wand_vanish:      [{t:'StatusBattleEvent',StatusID:'invisible'}],
-      wand_warp:        [{t:'RandomWarpEvent'}],
-      wand_whirlwind:   [{t:'KnockBackEvent',Distance:8}],
-      wand_lob:         [{t:'DamageFormulaEvent'}],
-      wand_pounce:      [{t:'PounceEvent'}],
+      // === Orbs liberadas ===
+      orb_petrify:     [{t:'StatusStateBattleEvent',StatusID:'paralyze',Counter:11}],
+      orb_slumber:     [{t:'StatusStateBattleEvent',StatusID:'sleep',Counter:15}],
+      orb_totter:      [{t:'StatusStateBattleEvent',StatusID:'confuse',Counter:15}],
+      orb_freeze:      [{t:'StatusStateBattleEvent',StatusID:'freeze',Counter:10}],
+      orb_foe_hold:    [{t:'StatusStateBattleEvent',StatusID:'immobilized',Counter:20}],
+      orb_slow:        [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
+      orb_halving:     [{t:'CutHPDamageEvent',HPFraction:2}],
+      orb_one_shot:    [{t:'OHKODamageEvent'}],
+      orb_spurn:       [{t:'RandomWarpEvent'}],
+      orb_stayaway:    [{t:'StatusStateBattleEvent',StatusID:'sleep',Counter:-1},{t:'WarpToEndEvent'}],
+      orb_all_aim:     [{t:'StatusBattleEvent',StatusID:'sure_shot'}],
+      orb_all_dodge:   [{t:'StatusStackBattleEvent',StatusID:'mod_evasion',Stack:6}],
+      orb_endure:      [{t:'StatusStateBattleEvent',StatusID:'endure',Counter:11}],
+      orb_invisify:    [{t:'StatusBattleEvent',StatusID:'invisible'}],
+      orb_mobile:      [{t:'StatusBattleEvent',StatusID:'super_mobile'}],
+      orb_pierce:      [{t:'StatusBattleEvent',StatusID:'pierce'}],
+      orb_mirror:      [{t:'StatusStateBattleEvent',StatusID:'magic_coat',Counter:30}],
+      orb_all_protect: [{t:'StatusStateBattleEvent',StatusID:'all_protect',Counter:4}],
+      orb_cleanse:     [{t:'CleanseTeamEvent'}],
+      orb_escape:      [{t:'ExitDungeonEvent'}],
+      orb_rebound:     [{t:'StatusBattleEvent',StatusID:'mini_counter',Counter:50}],
+      orb_devolve:     [{t:'DevolveEvent'}],
+      orb_foe_seal:    [{t:'DisableBattleEvent'}],
+      orb_itemizer:    [{t:'ItemizerEvent'}],
+      orb_monster:     [{t:'MonsterHouseOwnerEvent'}],
+      orb_mug:         [{t:'MugItemEvent'}],
+      orb_nullify:     [{t:'ChangeToAbilityEvent'}],
+      orb_revival:     [{t:'ReviveAllEvent'}],
+      // Orbs de chao/utilidade (UseEvent/ProximityEvent do JSON).
+      orb_trap_see:    [{t:'RevealTrapsEvent'}],
+      orb_trapbust:    [{t:'RemoveTrapsEvent'}],
+      orb_scanner:     [{t:'GiveMapStatusEvent',StatusID:'scanner'}],
+      orb_luminous:    [{t:'MapOutEvent'},{t:'LuminousEvent'}],
+      orb_trawl:       [{t:'TrawlEvent'}],
+      orb_rollcall:    [{t:'WarpHereEvent'}],
+      orb_weather:     [{t:'TypeWeatherEvent'}],
+      orb_invert:      [{t:'GiveMapStatusEvent',StatusID:'inverse'}],
+      orb_fill_in:     [{t:'RemoveTerrainStateEvent',States:['WaterTerrainState','LavaTerrainState','AbyssTerrainState']}],
+      orb_one_room:    [{t:'RemoveTerrainStateEvent',States:['WallTerrainState','FoliageTerrainState']},{t:'MapOutEvent'}],
+      // Released=false no canonico: efeitos aproximados, mantidos para o modo dev.
+      orb_all_hit:     [{t:'StatusStackBattleEvent',StatusID:'mod_accuracy',Stack:6}],
+      orb_all_power_up:[{t:'StatusStackBattleEvent',StatusID:'mod_attack',Stack:6},{t:'StatusStackBattleEvent',StatusID:'mod_special_attack',Stack:6}],
+      orb_health:      [{t:'RestoreHPEvent'}],
+      // === Wands liberadas ===
+      wand_fear:       [{t:'StatusStateBattleEvent',StatusID:'flinch',Counter:4}],
+      wand_lob:        [{t:'DamageFormulaEvent',Damage:30}],
+      wand_lure:       [{t:'LureEvent'}],
+      wand_path:       [{t:'RemoveTrapsEvent'},{t:'RemoveTerrainStateEvent'}],
+      wand_pounce:     [{t:'PounceEvent'}],
+      wand_purge:      [{t:'AdNihiloEvent'},{t:'RemoveStateStatusBattleEvent'}],
+      wand_slow:       [{t:'StatusStackBattleEvent',StatusID:'mod_speed',Stack:-1}],
+      wand_switcher:   [{t:'SwitcherEvent'}],
+      wand_topsy_turvy:[{t:'ReverseStateStatusBattleEvent'}],
+      wand_transfer:   [{t:'TransformEvent'}],
+      wand_vanish:     [{t:'StatusBattleEvent',StatusID:'invisible'}],
+      wand_warp:       [{t:'RandomWarpEvent'}],
+      wand_whirlwind:  [{t:'KnockBackEvent',Distance:8}],
+      // Released=false no canonico
+      wand_totter:     [{t:'IndisponivelEvent'}],
     };
     return M[String(id||'')] || null;
   }
 
   _metaItemMagico(id) {
-    // alvoTipo/range simplificados do PMDO
+    // TargetAlignments/Range lidos do UseAction dos JSONs canonicos.
+    // 1=self, 2=ally, 3=team, 4=enemy, 6=ally+enemy, 7=all, 0=floor/tile.
     const META = {
-      orb_petrify:{alvo:4,range:5}, orb_slumber:{alvo:4,range:5}, orb_totter:{alvo:4,range:5}, orb_freeze:{alvo:4,range:5},
-      orb_foe_hold:{alvo:4,range:5}, orb_slow:{alvo:4,range:5}, orb_halving:{alvo:4,range:5}, orb_one_shot:{alvo:4,range:5},
-      orb_spurn:{alvo:4,range:5}, orb_stayaway:{alvo:4,range:5}, orb_all_aim:{alvo:3,range:5}, orb_all_dodge:{alvo:3,range:5},
-      orb_endure:{alvo:3,range:5}, orb_invisify:{alvo:3,range:5}, orb_mobile:{alvo:3,range:5}, orb_pierce:{alvo:3,range:5},
-      orb_mirror:{alvo:3,range:5}, orb_all_protect:{alvo:3,range:5}, orb_cleanse:{alvo:3,range:5}, orb_escape:{alvo:1,range:0},
-      orb_trap_see:{alvo:0,range:80}, orb_trapbust:{alvo:0,range:80}, orb_scanner:{alvo:0,range:80}, orb_luminous:{alvo:0,range:80},
-      orb_trawl:{alvo:0,range:80}, orb_rollcall:{alvo:0,range:80}, orb_weather:{alvo:0,range:80}, orb_invert:{alvo:0,range:80},
+      orb_petrify:{alvo:4,range:5}, orb_slumber:{alvo:4,range:5}, orb_totter:{alvo:4,range:5},
+      orb_freeze:{alvo:4,range:5}, orb_foe_hold:{alvo:4,range:5}, orb_foe_seal:{alvo:4,range:5},
+      orb_slow:{alvo:4,range:5}, orb_halving:{alvo:4,range:5}, orb_one_shot:{alvo:4,range:5},
+      orb_spurn:{alvo:4,range:5}, orb_stayaway:{alvo:4,range:5}, orb_devolve:{alvo:4,range:5},
+      orb_itemizer:{alvo:4,range:1}, orb_mug:{alvo:4,range:80}, orb_nullify:{alvo:4,range:80},
+      orb_all_aim:{alvo:3,range:5}, orb_all_dodge:{alvo:3,range:5}, orb_all_hit:{alvo:3,range:5},
+      orb_all_power_up:{alvo:3,range:5}, orb_endure:{alvo:3,range:5}, orb_invisify:{alvo:3,range:5},
+      orb_mobile:{alvo:3,range:5}, orb_pierce:{alvo:3,range:5}, orb_mirror:{alvo:3,range:5},
+      orb_all_protect:{alvo:3,range:5}, orb_rebound:{alvo:3,range:5}, orb_health:{alvo:3,range:5},
+      orb_cleanse:{alvo:1,range:0}, orb_escape:{alvo:1,range:0}, orb_invert:{alvo:1,range:0},
+      orb_weather:{alvo:1,range:0}, orb_revival:{alvo:1,range:0}, orb_monster:{alvo:1,range:0},
+      orb_scanner:{alvo:1,range:80}, orb_trawl:{alvo:1,range:80}, orb_rollcall:{alvo:2,range:80},
+      orb_trap_see:{alvo:0,range:80}, orb_trapbust:{alvo:0,range:80}, orb_luminous:{alvo:0,range:80},
       orb_fill_in:{alvo:0,range:80}, orb_one_room:{alvo:0,range:80},
-      wand_fear:{alvo:7,range:80,wand:true}, wand_slow:{alvo:7,range:80,wand:true}, wand_totter:{alvo:7,range:80,wand:true},
-      wand_vanish:{alvo:7,range:80,wand:true}, wand_warp:{alvo:7,range:80,wand:true}, wand_whirlwind:{alvo:7,range:80,wand:true},
+      wand_fear:{alvo:7,range:80,wand:true}, wand_slow:{alvo:7,range:80,wand:true},
+      wand_totter:{alvo:7,range:80,wand:true}, wand_vanish:{alvo:7,range:80,wand:true},
+      wand_warp:{alvo:7,range:80,wand:true}, wand_whirlwind:{alvo:7,range:80,wand:true},
       wand_lob:{alvo:7,range:80,wand:true}, wand_pounce:{alvo:7,range:80,wand:true},
+      wand_lure:{alvo:7,range:80,wand:true}, wand_path:{alvo:6,range:8,wand:true},
+      wand_purge:{alvo:7,range:80,wand:true}, wand_switcher:{alvo:7,range:80,wand:true},
+      wand_topsy_turvy:{alvo:7,range:80,wand:true}, wand_transfer:{alvo:7,range:80,wand:true},
     };
     return META[String(id||'')] || (String(id||'').startsWith('wand_') ? {alvo:7,range:80,wand:true} : {alvo:4,range:5,wand:false});
   }
@@ -1524,6 +1817,20 @@ constructor() {
     const t = String(ef?.t || '');
     const nome = this._nomeItemUso(id);
     const map = window.dungeon?.mapaAtual;
+    // MapOutEvent/Scanner/RevealFloorEvent: marca as salas desconhecidas como
+    // descobertas no minimapa. O motor expoe revelarTile/revelarSalaInteira.
+    const revelarAndar = () => {
+      if (!map || !window.miniMap?.revelarTile) return 0;
+      let n = 0;
+      const salas = (window.dungeon?.salas && typeof window.dungeon.salas.forEach === 'function') ? window.dungeon.salas : null;
+      if (salas) {
+        salas.forEach((sala) => { if (sala && window.miniMap.revelarSalaInteira(sala) !== false) n++; });
+      }
+      for (let y = 0; y < (map.altura || 0); y++) for (let x = 0; x < (map.largura || 0); x++) {
+        if (window.dungeon?.isChao && window.dungeon.isChao(x, y)) { window.miniMap.revelarTile(x, y); n++; }
+      }
+      return n;
+    };
     if (t === 'RevealTrapsEvent') {
       let n=0;
       const traps = window.dungeon?.armadilhas;
@@ -1545,13 +1852,36 @@ constructor() {
       window.hud?.enviarMensagemLog(n>0 ? ` Armadilhas destruídas: ${n}.` : ' Nenhuma armadilha para destruir.');
       return true;
     }
-    if (t === 'RevealFloorEvent') {
-      if (map && window.miniMap?.revelar) {
-        for (let y=0;y<(map.altura||0);y++) for (let x=0;x<(map.largura||0);x++) {
-          if (window.dungeon.isChao(x,y)) window.miniMap.revelar(x,y);
+    if (t === 'RevealFloorEvent' || t === 'MapOutEvent') {
+      const n = revelarAndar();
+      window.hud?.enviarMensagemLog(n > 0 ? ' O layout do andar foi revelado!' : ' O andar ja estava todo revelado.');
+      return true;
+    }
+    if (t === 'GiveMapStatusEvent') {
+      const st = String(ef.StatusID || '');
+      if (st === 'scanner') {
+        // MapStatusInfo.cs ii==41: visao total de personagens, itens e armadilhas.
+        revelarAndar();
+        const armadilhas = window.dungeon?.armadilhas;
+        if (armadilhas && typeof armadilhas.forEach === 'function') {
+          armadilhas.forEach((tr) => { if (tr) tr.revelada = true; });
         }
+        if (window.mapStatus?.aplicar) window.mapStatus.aplicar('scanner', 0);
+        window.hud?.enviarMensagemLog(' <b>Scanner</b>: o andar foi totalmente revelado!');
+        return true;
       }
-      window.hud?.enviarMensagemLog(' O layout do andar foi revelado!');
+      if (window.mapStatus?.aplicar) {
+        window.mapStatus.aplicar(st, 50);
+        window.hud?.enviarMensagemLog(` <b>${nome}</b> ativou ${st} no andar!`);
+        return true;
+      }
+      return false;
+    }
+    if (t === 'LuminousEvent') {
+      // LuminousEvent: CharSight/TileSight = Clear, raio -1. Aqui: revela o
+      // andar e torna visiveis itens e personagens (o minimapa ja faz isso).
+      revelarAndar();
+      window.hud?.enviarMensagemLog(' <b>Luminous Orb</b>: visao total do andar!');
       return true;
     }
     if (t === 'TrawlEvent') {
@@ -1606,9 +1936,47 @@ constructor() {
       if (window.mapStatus?.limpar) { window.mapStatus.limpar(); window.hud?.enviarMensagemLog(' O status do mapa foi invertido/limpo.'); return true; }
       return false;
     }
-    if (t === 'FillInEvent' || t === 'OneRoomEvent') {
-      window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não tem efeito implementado neste modo.`);
-      return false;
+    if (t === 'RemoveTerrainStateEvent') {
+      // Fill In remove Water/Lava/Abyss; One Room remove Wall/Foliage. O mapa
+      // deste motor e binario (chao/parede), entao Water/Lava/Abyss e Foliage
+      // sao no-ops fiéis (ver dungeon.js:617-619). Wall remove as paredes internas.
+      const estados = (Array.isArray(ef.States) ? ef.States : [])
+        .map(s => String((s && typeof s === 'object') ? (s.type || s.name || '') : s));
+      const removeWall = estados.some(s => /WallTerrainState/i.test(s));
+      let n = 0;
+      if (removeWall && window.dungeon?.alterarTerreno) {
+        for (let y = 1; y < (window.dungeon.linhasGrid || 0) - 1; y++) {
+          for (let x = 1; x < (window.dungeon.colunasGrid || 0) - 1; x++) {
+            if (window.dungeon.terrenoTipo(x, y) === 'wall' && window.dungeon.alterarTerreno(x, y, 'floor')) n++;
+          }
+        }
+      }
+      window.hud?.enviarMensagemLog(removeWall
+        ? ` <b>${nome}</b> removeu ${n} parede(s); o andar virou uma sala unica.`
+        : ` <b>${nome}</b> nao encontrou terreno para preencher.`);
+      return true;
+    }
+    if (t === 'WarpHereEvent') {
+      const aliados = (Array.isArray(window.listaAliados) ? window.listaAliados : []).filter(a => a && !a.estaMorrendo);
+      const px = usuario.gridX || 0, py = usuario.gridY || 0;
+      let n = 0;
+      for (const a of aliados) {
+        let colocado = false;
+        for (let r = 1; r <= 4 && !colocado; r++) {
+          for (let dx = -r; dx <= r && !colocado; dx++) for (let dy = -r; dy <= r && !colocado; dy++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const nx = px + dx, ny = py + dy;
+            if (!window.dungeon?.isChao(nx, ny)) continue;
+            if (window.dungeon?.obterAtorEm && window.dungeon.obterAtorEm(nx, ny)) continue;
+            a.gridX = nx; a.gridY = ny;
+            if (Number.isFinite(a.x)) a.x = nx * 24;
+            if (Number.isFinite(a.y)) a.y = ny * 24;
+            n++; colocado = true;
+          }
+        }
+      }
+      window.hud?.enviarMensagemLog(n > 0 ? ` <b>${nome}</b> reuniu ${n} aliado(s).` : ` <b>${nome}</b> nao encontrou aliados para reunir.`);
+      return true;
     }
     return false;
   }
@@ -1622,6 +1990,24 @@ constructor() {
     // mira na direção frontal (como wands PMDO: projectile)
     let dx=0,dy=1; if (typeof usuario.obterVetorFrente==='function') { const v=usuario.obterVetorFrente()||{}; dx=Math.sign(v.x||0); dy=Math.sign(v.y||0); }
     if (dx===0 && dy===0) dy=1;
+    // Path Wand (canonico: ProjectileAction HitTiles=true, Range=8,
+    // StopAtWall=false): atravessa paredes e remove armadilhas/terreno em
+    // cada tile do caminho. Nao exige um ator como alvo.
+    if (k === 'wand_path') {
+      let n = 0;
+      for (let i = 1; i <= 8; i++) {
+        const gx = (usuario.gridX || 0) + dx * i, gy = (usuario.gridY || 0) + dy * i;
+        if (!window.dungeon?.isChao || !Number.isInteger(gx) || !Number.isInteger(gy)) break;
+        if (gx < 0 || gy < 0 || gx >= window.dungeon.colunasGrid || gy >= window.dungeon.linhasGrid) break;
+        if (window.dungeon.removerArmadilha) { try { window.dungeon.removerArmadilha(gx, gy); } catch (_) {} }
+        if (window.dungeon.alterarTerreno && window.dungeon.terrenoTipo(gx, gy) === 'wall') {
+          if (window.dungeon.alterarTerreno(gx, gy, 'floor')) n++;
+        }
+      }
+      if (!this.removerDoInventario(k, 1)) return false;
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e abriu ${n} tile(s).`);
+      return true;
+    }
     let alvo=null; let tx=usuario.gridX, ty=usuario.gridY;
     const alcanceMax = Math.min(12, Math.max(1, Number(meta.range||80)));
     for (let i=1;i<=alcanceMax;i++){
@@ -1727,18 +2113,25 @@ constructor() {
     }
     this._playOrbUseVfx(usuario, k, { playHit:false });
     if (efeitos.some(e=>e.t==='CleanseTeamEvent')) {
+      // CleanseTeamEvent (canonico, ItemMetaBattleEvent.cs:880): nao limpa status;
+      // desgruda os itens da equipe (Cursed -> false) e do inventario.
       const equipe=[window.player,...(Array.isArray(window.listaAliados)?window.listaAliados:[])].filter(a=>a&&!a.estaMorrendo);
+      let n = 0;
       for (const a of equipe) {
-        if (window.statusEngine?.limparStatusNegativos) window.statusEngine.limparStatusNegativos(a);
-        else if (a.statusAtual) { if (window.statusEngine?.removerStatus) window.statusEngine.removerStatus(a,a.statusAtual,{silencioso:true}); else a.statusAtual=null; }
+        if (a.itemSticky) { a.itemSticky = false; n++; }
+        if (a.statuses?.itemSticky) { delete a.statuses.itemSticky; n++; }
+        if (a.equipadoItem?.cursed) { a.equipadoItem.cursed = false; n++; }
+      }
+      for (const slot of (Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [])) {
+        if (slot && slot.cursed) { slot.cursed = false; n++; }
       }
       this._playOrbUseVfx(usuario, k, { playPreAction:false, playHit:true });
       this.removerDoInventario(k,1);
-      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e purificou a equipe!`);
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e desafixou ${n} item(ns)!`);
       return true;
     }
     // Efeitos de chão/utilidade
-    const temChao = efeitos.some(e=>['RevealTrapsEvent','RemoveTrapsEvent','RevealFloorEvent','TrawlEvent','WarpAlliesToUserEvent','RandomWeatherEvent','InvertMapEvent','FillInEvent','OneRoomEvent'].includes(e.t));
+    const temChao = efeitos.some(e=>['RevealTrapsEvent','RemoveTrapsEvent','RevealFloorEvent','MapOutEvent','GiveMapStatusEvent','LuminousEvent','RemoveTerrainStateEvent','TrawlEvent','WarpAlliesToUserEvent','WarpHereEvent','TypeWeatherEvent'].includes(e.t));
     if (temChao) {
       let ok=false;
       for (const ef of efeitos) {
@@ -1822,7 +2215,7 @@ constructor() {
         const st=String(e.status||''); if (st && window.statusEngine?.removerStatus) { window.statusEngine.removerStatus(lider, st, {silencioso:false}); teveEfeito=true; }
       } else if (tipo === 'vitamin') {
         // PMDO VitaminEvent: aumento permanente de stat (BoostedStat + Change). Aproximação: +4 no stat base.
-        const map={boost_protein:'atk',boost_iron:'def',boost_calcium:'spAtk',boost_zinc:'spDef',boost_carbos:'speed',boost_hp_up:'hp',boost_nectar:'spAtk'};
+        const map={boost_protein:'atk',boost_iron:'def',boost_calcium:'spAtk',boost_zinc:'spDef',boost_carbos:'spd',boost_hp_up:'hp',boost_nectar:'spAtk'};
         const st=map[k];
         const delta = Math.max(1, Number(e.valor||4));
         if (st==='hp') {
@@ -1839,13 +2232,13 @@ constructor() {
           if (typeof lider.atkMagicoUsuario==='number') { lider.atkMagicoUsuario += delta; teveEfeito=true; }
         } else if (st==='spDef') {
           if (typeof lider.defMagicaAlvo==='number') { lider.defMagicaAlvo += delta; teveEfeito=true; }
-        } else if (st==='speed') {
+        } else if (st==='spd') {
           // PMDO VitaminEvent(Stat.Speed,4): aumento permanente de Speed.
           if (typeof lider.velocidade === 'number') { lider.velocidade += delta; teveEfeito=true; }
           else { lider.velocidade = 10 + delta; teveEfeito=true; }
         }
         if (teveEfeito && st !== 'hp') {
-          const nomes={atk:'Ataque',def:'Defesa',spAtk:'Ataque Especial',spDef:'Defesa Especial',speed:'Velocidade'};
+          const nomes={atk:'Ataque',def:'Defesa',spAtk:'Ataque Especial',spDef:'Defesa Especial',spd:'Velocidade'};
           window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> teve ${nomes[st]||st} aumentado permanentemente!`);
         } else if (!teveEfeito) {
           window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> sentiu-se mais forte com <b>${nome}</b>.`);
@@ -1987,6 +2380,17 @@ constructor() {
                 if (dx != null && dy != null) this._droparItemNoChao(id, dx, dy);
               }
             } catch (e) { console.error('[apricorn]', e); window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>, mas algo deu errado.`); }
+          } else if (String(id).startsWith('orb_') || String(id).startsWith('wand_')) {
+            // Canonico (SystemBattleEvent.cs:491-510): UsageType.Use vira ataque
+            // fisico BasePower 30, sem usar o UseEvent do item. BreakOnThrow=false
+            // (LandItemEvent): o item cai no chao no tile atingido.
+            if (alvo && !alvo.estaMorrendo && typeof alvo.receberDano === 'function') {
+              try { alvo.receberDano(30, { atacante: usuario, contact: false, origemItem: id }); } catch (_) {}
+            }
+            const dropX = alvo && Number.isInteger(alvo.gridX) ? alvo.gridX : tx;
+            const dropY = alvo && Number.isInteger(alvo.gridY) ? alvo.gridY : ty;
+            if (this._droparItemNoChao) this._droparItemNoChao(id, dropX, dropY);
+            window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>${alvo ? ` em <b>${alvo.nome || 'alvo'}</b>` : ''}!`);
           } else {
             const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
             if (typeof alvo.receberDano === "function") {

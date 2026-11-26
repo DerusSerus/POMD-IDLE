@@ -312,8 +312,9 @@ var STATUS_PMDO = {
   // Canonico PMDO 0.8.12 (Data/Status/mini_counter.json, Data/Item/orb_rebound.json): Counter 50.
   mini_counter: {
   id: "mini_counter", nomePt: "Mini-Contra-Ataque", nomeEn: "Mini-Counter",
-  icone: "", cor: "#7fc0ff",
+  icone: "Sword_Shield_Blue", cor: "#7fc0ff",
   major: false, counter: 50, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", refleteTudo: 1,
   descPt: "Reflete o dano dos ataques recebidos de volta ao atacante. Expira apos 50 turnos."
   },
   decoy: {
@@ -363,7 +364,82 @@ var STATUS_PMDO = {
   fire_pledge: { id: "fire_pledge", nomePt: "Prontid�o", nomeEn: "Pledge", icone: "", cor: "#a0c0ff",
   major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." },
   grass_pledge: { id: "grass_pledge", nomePt: "Prontid�o", nomeEn: "Pledge", icone: "", cor: "#a0c0ff",
-  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." }
+  major: false, counter: 6, ehCharge: true, oculto: false, descPt: "Aguarda um inimigo atacar para revidar por ate 6 turnos." },
+  // === Statuses canonicos de seeds/wands/orbs (Data/Status/*.json do PMDO 0.8.12) ===
+  // TransferStatusState sem CountDownState nao expira por contagem (counter 0).
+  // Emoticons Sword_* registrados em statusIcons.js.
+  pierce: {
+   id: "pierce", nomePt: "Perfurante", nomeEn: "Pierce",
+   icone: "Sword_LightBlue", cor: "#b0e0ff", major: false, counter: 0, tipoImune: [],
+   volatil: true, quandoConta: "nenhum", perfura: true,
+   descPt: "Golpes e itens perfuram varios alvos e paredes. Nao expira por contagem."
+  },
+  sure_shot: {
+   id: "sure_shot", nomePt: "Cerfuração", nomeEn: "Sure Shot",
+   icone: "Sword_LightBlue", cor: "#b0e0ff", major: false, counter: 25, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", acertoCerto: true,
+   descPt: "Os golpes do portador nao erram (SureShotEvent). Expira em 25 turnos."
+  },
+  counter: {
+   id: "counter", nomePt: "Contra-Ataque", nomeEn: "Counter",
+   icone: "Sword_Shield_Brown", cor: "#d0a070", major: false, counter: 4, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", refleteFisico: 2,
+   descPt: "Devolve o dobro do dano fisico ao atacante (CounterCategoryEvent 2/1, Category 1)."
+  },
+  mirror_coat: {
+   id: "mirror_coat", nomePt: "Espelho Magico", nomeEn: "Mirror Coat",
+   icone: "Sword_Shield_Pink", cor: "#ffb0d0", major: false, counter: 4, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", refleteEspecial: 2,
+   descPt: "Devolve o dobro do dano especial ao atacante (CounterCategoryEvent 2/1, Category 2)."
+  },
+  metal_burst: {
+   id: "metal_burst", nomePt: "Explosao Metalica", nomeEn: "Metal Burst",
+   icone: "Sword_Shield_White", cor: "#e0e0e0", major: false, counter: 4, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", refleteTudo: 1,
+   descPt: "Reflete todo o dano recebido ao atacante (ReflectAllEvent 1/1)."
+  },
+  area_counter: {
+   id: "area_counter", nomePt: "Contra-Ataque Area", nomeEn: "Area Counter",
+   icone: "Sword_Shield_Green", cor: "#90d090", major: false, counter: 15, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", refleteTudo: 1,
+   descPt: "Reflete o dano de golpes de area ao atacante (ReflectAllEvent 1/1)."
+  },
+  magic_coat: {
+   id: "magic_coat", nomePt: "Manto Magico", nomeEn: "Magic Coat",
+   icone: "Shield_Green", cor: "#90d090", major: false, counter: 15, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", devolveStatus: true,
+   descPt: "Devolve golpes de status ao usuario (BounceStatusEvent); Infiltrator atravessa."
+  },
+  type_converted: {
+   id: "type_converted", nomePt: "Tipo Convertido", nomeEn: "Type Converted",
+   icone: "Sword_Yellow", cor: "#ffe070", major: false, counter: 0, tipoImune: [],
+   volatil: true, quandoConta: "nenhum", marcador: true,
+   descPt: "Marcador canonico de Conversion/Conversion2 (TransferStatusState); sem efeito proprio."
+  },
+  invisible: {
+   id: "invisible", nomePt: "Invisivel", nomeEn: "Invisible",
+   icone: "", cor: "#b0a0d0", major: false, counter: 30, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", invisivel: true,
+   descPt: "Invisivel por 30 turnos: nao pode ser escolhido como alvo pela IA."
+  },
+  endure: {
+   id: "endure", nomePt: "Resistencia", nomeEn: "Endure",
+   icone: "Exclaim_Red", cor: "#e0a0a0", major: false, counter: 11, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", endurece: true,
+   descPt: "Sobrevive a qualquer golpe com pelo menos 1 PS por 11 turnos."
+  },
+  super_mobile: {
+   id: "super_mobile", nomePt: "Mobilidade Total", nomeEn: "Super Mobile",
+   icone: "", cor: "#a0e0b0", major: false, counter: 0, tipoImune: [],
+   volatil: true, quandoConta: "nenhum", superMovel: true,
+   descPt: "Atravessa paredes, armadilhas e terrenos. Nao expira por contagem."
+  },
+  blinker: {
+   id: "blinker", nomePt: "Cegueira", nomeEn: "Blinker",
+   icone: "Blind_Blue", cor: "#9090b0", major: false, counter: 50, tipoImune: [],
+   volatil: true, quandoConta: "fimRodada", reduceAlcance: 3,
+   descPt: "Reduz o alcance de visao e de golpes em 3. Expira em 50 turnos."
+  }
 };
 window.STATUS_PMDO = STATUS_PMDO;
 
@@ -927,7 +1003,8 @@ class StatusEngine {
   }
   // 2a leva: CountDownRemoveEvent de fim de rodada. safeguard.json usa
   // OnTurnStarts; neste motor a rodada inteira serve de barreira (ver cabecalho).
-  for (const id of ["immobilized", "ingrain", "chasing", "enraged", "exposed", "follow_me", "destiny_bond", "decoy", "safeguard"]) {
+  for (const id of ["immobilized", "ingrain", "chasing", "enraged", "exposed", "follow_me", "destiny_bond", "decoy", "safeguard",
+                    "sure_shot", "counter", "mirror_coat", "metal_burst", "area_counter", "magic_coat", "invisible", "endure", "blinker"]) {
    const reg = vol[id];
    if (!reg) continue;
    reg.counter--;
@@ -948,14 +1025,30 @@ class StatusEngine {
   const vol = entidade.volateis;
   const atacante = opcoes && opcoes.atacante ? opcoes.atacante : null;
 
-  // mini_counter (Rebound Orb): reflete o dano recebido de volta ao atacante.
-  // Canonico: Data/Status/mini_counter.json (CounterCategoryEvent Numerator/Denominator 1/1).
-  if (atacante && atacante !== entidade && !atacante.estaMorrendo && !window.__miniCounterEmAndamento) {
-   const temMiniCounter = entidade.statusAtual === 'mini_counter' || (vol && vol.mini_counter);
-   if (temMiniCounter) {
-    window.__miniCounterEmAndamento = true;
+  // AfterBeingHits -> CounterCategoryEvent / ReflectAllEvent (canonico PMDO 0.8.12):
+  // counter (fisico 2/1), mirror_coat (especial 2/1), metal_burst (tudo 1/1),
+  // area_counter (tudo 1/1) e mini_counter (tudo 1/1). Todos consomem o status
+  // via CountDownRemoveEvent. Guarda de reentrancia evita reflexo em cadeia.
+  if (atacante && atacante !== entidade && !atacante.estaMorrendo && !window.__reflectEmAndamento) {
+   const categoria = Number(opcoes.categoria ?? opcoes.category ??
+    (opcoes.dadosGolpe && opcoes.dadosGolpe.category) ??
+    (opcoes.ficha && opcoes.ficha.category) ?? window.ultimaCategoriaGolpe ?? 1);
+   let escolhido = null;
+   for (const id of ['metal_burst', 'counter', 'mirror_coat', 'area_counter', 'mini_counter']) {
+    const def = STATUS_PMDO[id];
+    if (!def || !(vol && vol[id])) continue;
+    if (def.refleteFisico && categoria !== 1) continue;
+    if (def.refleteEspecial && categoria !== 2) continue;
+    escolhido = id;
+    break;
+   }
+   if (escolhido) {
+    const fator = Number(STATUS_PMDO[escolhido].refleteFisico || STATUS_PMDO[escolhido].refleteEspecial ||
+     STATUS_PMDO[escolhido].refleteTudo || 1);
+    const reflexo = Math.max(1, Math.floor(dano * fator));
+    window.__reflectEmAndamento = true;
     try {
-     window.hud?.enviarMensagemLog(`<b>${atacante.nome || 'Alvo'}</b> sofreu o dano refletido!`);
+     window.hud?.enviarMensagemLog(`<b>${atacante.nome || 'Alvo'}</b> recebeu <b>${STATUS_PMDO[escolhido].nomePt}</b> (${reflexo})!`);
      try {
       if (window.effectManager && typeof window.effectManager.playEffect === 'function') {
        const cx = Math.round((Number(atacante.pixelX) || 0) + 12);
@@ -964,11 +1057,12 @@ class StatusEngine {
       }
      } catch (_) { }
      if (typeof atacante.receberDano === 'function') {
-      atacante.receberDano(dano, {});
+      atacante.receberDano(reflexo, {});
      } else if (typeof atacante._setHP === 'function') {
-      atacante._setHP(atacante, Math.max(0, (atacante.hpAtual || 0) - dano));
+      atacante._setHP(atacante, Math.max(0, (atacante.hpAtual || 0) - reflexo));
      }
-    } catch (_) { } finally { window.__miniCounterEmAndamento = false; }
+     this.removerVolatil(entidade, escolhido, { silencioso: true });
+    } catch (_) { } finally { window.__reflectEmAndamento = false; }
    }
   }
 

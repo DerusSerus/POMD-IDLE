@@ -128,6 +128,14 @@ class CalculadoraCombate {
         // ingrain TypeVulnerableEvent ground: imune a Terra passa a neutro.
         if (dadosCombate.alvoEnraizado && String(tipoAtaque).toUpperCase() === 'TERRA' && M === 0.0) M = 1.0;
 
+        // Inverse Orb / MapStatus inverse (canonico InverseEvent em
+        // third_party/PMDC/.../ElementEffectEvent.cs): N_E e NVE viram S_E,
+        // S_E vira NVE. A imunidade deixa de existir enquanto o status atua.
+        if (typeof window !== "undefined" && window.mapStatus?.obterId?.() === "inverse") {
+            if (M === 0.0 || (M > 0 && M < 1.0)) M = 2.0;
+            else if (M > 1.0) M = 0.5;
+        }
+
         // Dry Skin fogo: tratado pelo hook de abilities.modifyDamageTaken.
 
         // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)

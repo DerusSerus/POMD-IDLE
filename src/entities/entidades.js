@@ -396,7 +396,7 @@ class Personagem {
         const danoQueVeio = Number(qtd);
         const infinito = Number.isFinite(danoQueVeio) ? (danoQueVeio < 0) : false;
         const dano = infinito ? this.obterVidaMaxima() : Math.max(0, Math.trunc(danoQueVeio || 0));
-        const endure = !!(opcoes && opcoes.endure);
+        const endure = !!(opcoes && opcoes.endure) || !!(this.volateis && this.volateis.endure);
         let aplicado = dano;
         if (endure) aplicado = Math.min(aplicado, Math.max(0, this._hpAtualDe(this) - 1));
         // Vida infinita (Substitute do DevTool): nunca cai abaixo de 1 HP (como pedia o dev.js)

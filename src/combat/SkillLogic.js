@@ -507,6 +507,8 @@ class SkillLogicEngine {
   if (typeof clima === 'number') return clima;
  }
  if (alvo && alvo.volateis && alvo.volateis.exposed) return 101;
+ // SureShotEvent (Data/Status/sure_shot.json): o portador nunca erra.
+ if (atacante && atacante.volateis && atacante.volateis.sure_shot) return 101;
  let h = Number(ficha && ficha.hitRate);
  h = Number.isFinite(h) && h > 0 ? h : 100;
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyAccuracy === 'function') {

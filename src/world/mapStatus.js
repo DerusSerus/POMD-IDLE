@@ -30,7 +30,13 @@ const MAP_STATUS_DEF = Object.freeze({
  misty_terrain: { nomePt: 'Terreno Névoa', tint: 'rgba(255, 150, 220, 0.12)', icone: '' },
  psychic_terrain: { nomePt: 'Terreno Psíquico', tint: 'rgba(180, 120, 255, 0.12)', icone: '' },
  magic_room: { nomePt: 'Sala Mágica', tint: 'rgba(120, 240, 255, 0.10)', icone: '' },
- trick_room: { nomePt: 'Sala Trick', tint: 'rgba(220, 120, 255, 0.12)', icone: '' }
+ trick_room: { nomePt: 'Sala Trick', tint: 'rgba(220, 120, 255, 0.12)', icone: '' },
+  // Canonico (Data/MapStatus/inverse.json): InverseEvent inverte a efetividade
+  // de tipos (N_E/NVE -> S_E, S_E -> NVE). Aplicado em combate.js.
+  inverse: { nomePt: 'Inversao', tint: 'rgba(76, 76, 76, 0.30)', icone: '' },
+  // Canonico (MapStatusInfo.cs ii==41): Scanner da visao total a Faction.Player
+  // (SetSight Clear + SeeChars + SeeItems). Sem overlay/tint.
+  scanner: { nomePt: 'Scanner', tint: 'rgba(0, 0, 0, 0)', icone: '' }
 });
 window.MAP_STATUS_DEF = MAP_STATUS_DEF;
 
