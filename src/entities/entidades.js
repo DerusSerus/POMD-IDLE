@@ -1632,8 +1632,10 @@ class Personagem {
             return;
         }
         // A. Aplicar a carga oculta pendente (pendenteOcultoCharge)
+        // flying e bouncing: sobem visivelmente antes de ficarem ocultos (canonico: DrawEffect=4 no status)
         if (this.pendenteOcultoCharge && typeof window !== 'undefined' && window.statusEngine && typeof window.statusEngine.temStatus === 'function') {
-            const _ehSubidaAerea = String(this.pendenteOcultoCharge) === 'flying';
+            const _statusAereo = String(this.pendenteOcultoCharge);
+            const _ehSubidaAerea = _statusAereo === 'flying' || _statusAereo === 'bouncing';
             if (_ehSubidaAerea && !(this._subidaChargeVelocidade > 0) && this.alturaVoo < 900) {
                 this.iniciarSubidaCharge(900, 48);
             } else if (!_ehSubidaAerea || (this._subidaChargeVelocidade <= 0 && this.alturaVoo >= 900)) {
@@ -1768,7 +1770,7 @@ class InimigoSelvagem extends Personagem {
         // - Ex.: Gyarados = water/flying; Venonat = bug/poison
         try {
             // Chaves canonicas (nidoran_m, mr_mime) usam underscore; aliases de sprite nao.
-            const bruta = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '').replace(/[^a-z0-9_]/g, '');
+            const bruta = String(nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, '').replace(/[^a-z0-9_]/g, '');
             const semUnderscore = bruta.replace(/_/g, '');
             const aliases = {
                 nidoranhalo: 'nidoran_m', nidoran: 'nidoran_f',

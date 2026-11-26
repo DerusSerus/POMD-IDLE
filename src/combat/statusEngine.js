@@ -349,7 +349,7 @@ var STATUS_PMDO = {
   diving: { id: "diving", nomePt: "Escondido", nomeEn: "Diving", icone: "", cor: "#a0c0ff",
   major: false, counter: 0, ehCharge: true, oculto: true, descPt: "Escondido sob a �gua; ataca no pr�ximo turno." },
   bouncing: { id: "bouncing", nomePt: "Pulando", nomeEn: "Bouncing", icone: "", cor: "#a0c0ff",
-  major: false, counter: 0, ehCharge: true, oculto: false, descPt: "Est� esperando na posi��o; ataca no pr�ximo turno." },
+  major: false, counter: 0, ehCharge: true, oculto: true, descPt: "Esta esperando na posicao; ataca no proximo turno." },
   shadow_force: { id: "shadow_force", nomePt: "Escondido", nomeEn: "Shadow Force", icone: "", cor: "#a0c0ff",
   major: false, counter: 0, ehCharge: true, oculto: true, descPt: "Escondido nas sombras; ataca no pr�ximo turno." },
   phantom_force: { id: "phantom_force", nomePt: "Escondido", nomeEn: "Phantom Force", icone: "", cor: "#a0c0ff",

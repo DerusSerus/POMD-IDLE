@@ -1,3 +1,12 @@
+## [Nao Lancado] - 2026-11-25
+
+### Adicionado (2026-11-25) -- Animacao de subida do caster no charge do Fly e Bounce
+
+- **`src/entities/entidades.js`** -- `iniciarSubidaCharge(pico, ticks)` e `_atualizarSubidaCharge()` implementam a elevacao gradual do sprite (`alturaVoo`) do caster ao longo do turno de charge de skills aereas (Fly, Bounce). O status `flying`/`bouncing` so e aplicado apos o sprite atingir o pico de altitude (900 px), reproduzindo o `DrawEffect=4` canonico.
+- **`src/entities/entidades.js`** -- `atualizarEAnimar` ampliado: status `bouncing` tratado igual ao `flying` no bloco de subida gradual.
+- **`src/combat/SkillLogic.js`** -- Turno 2 (release) de Fly e Bounce: apos remover o status de charge, chama `iniciarDescentePraAtaque(900, 24, 'Attack')` para ambos os status aereos, reproduzindo a queda visual canonica antes de acertar o golpe.
+- **`src/combat/statusEngine.js`** -- `bouncing.oculto` corrigido de `false` para `true` (canonico PMDO: `DrawEffect=4` em `bouncing.json`, igual ao `flying`).
+
 ### Adicionado (2026-11-25) -- Organizacao de equipe antes da dungeon e base de aliados
 
 - **`jogo.html`** -- ao escolher uma dungeon ou JORNADA, abre o painel de organizacao com o time ativo e a base. O painel e o balao de recrutamento usam a variante de `MenuBorder.png` escolhida no menu (`bordaEstilo`/`bordaFlash` de `menuBolsa`).

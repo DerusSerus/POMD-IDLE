@@ -1198,7 +1198,9 @@ class SkillLogicEngine {
        return true;
    }
    window.statusEngine.removerStatus(atacante, chargeInfo.chargeStatus, { silencioso: false });
-   if (String(chargeInfo.chargeStatus) === 'flying' && typeof atacante.iniciarDescentePraAtaque === 'function') {
+   // Fly e Bounce: o caster desceu do ar; acerta o alvo em queda (canonico)
+   const _statusRelease = String(chargeInfo.chargeStatus);
+   if ((_statusRelease === 'flying' || _statusRelease === 'bouncing') && typeof atacante.iniciarDescentePraAtaque === 'function') {
      atacante.iniciarDescentePraAtaque(900, 24, 'Attack');
    }
  }
