@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Alterado (2026-11-26) -- Seletor de mapas em lista com preview
+
+- `src/ui/seletorMapas.js` (novo) -- implementacao jogavel do prototipo 2: lista paginada de 8 dungeons a esquerda, painel com nome/tema/especies/nivel/andares/ID e previa deterministica do tema a direita. Botoes ANTERIOR/PROXIMA/ENTRAR/JORNADA/VOLTAR desenhados no canvas com a moldura verde canonica de `MenuBorder.png` (variante 0,0, 9-patch de 8 px sobre `MenuBG.png`). A previa e apenas visual, gerada por hash do id, sem ler tiles reais.
+- `jogo.html` -- `#dungeon-lista` passa a abrigar o canvas `dungeon-canvas`; titulo e botoes externos da tela de selecao ficam ocultos porque o canvas ja contem titulo e acoes. `mostrarSelecaoDungeon()` deixou de criar botoes `.btn-dungeon` e chama `window.seletorMapas.abrir(lista, origem)`. Cache-bust `20261126_seletor_lista_preview` em `organizacaoEquipe.js` e `20261126_seletor_clique_round` no novo modulo. As duas linhas pendentes do usuario no HTML foram preservadas.
+- `src/ui/organizacaoEquipe.js` -- `alternarVisibilidade()` mantem `#dungeon-acoes` oculto e alterna o titulo da tela somente quando o painel de organizacao abre, evitando acoes duplicadas sobre o canvas.
+- Validacao: `node --check` nos dois JS e suites `test_organizacao_headless.cjs` e `test_minimap_headless.cjs` (48 verificacoes, 0 falhas) sem regressao. Smoke no navegador com 28 dungeons, selecao por clique (inclusive na borda da linha), paginacao 0/1/0, ENTRAR abrindo o painel, retorno do painel e botoes JORNADA/VOLTAR do canvas, com 0 erros de console.
+
 ### Adicionado (2026-11-26) -- Prototipos visuais do lobby e da selecao de mapas
 
 - `docs/prototipos-ui-comum.js` (novo) -- base compartilhada dos prototipos, nao carregada pelo jogo: dados reais das 28 dungeons da jornada (`src/data/ZoneLoader.js` / `data/zone_spawns.json`), sprites de `assets/object/` e retrato do Kecleon, e moldura verde canonica desenhada por 9-patch de 8 px de `assets/ui/pmdo/MenuBorder.png`, variante verde (0,0) com `BorderStyle=0` e `BorderFlash=0`, sobre `MenuBG.png` com opacidade 0.78. Baloes, botoes e painel reaproveitam a mesma moldura.

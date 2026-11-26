@@ -386,9 +386,13 @@
     const painel = el('painel-organizacao');
     const lista = el('dungeon-lista');
     const acoes = el('dungeon-acoes');
+    const titulo = document.querySelector('#tela-selecao > h2');
     if (painel) painel.style.display = visivel ? 'flex' : 'none';
     if (lista) lista.style.display = visivel ? 'none' : 'grid';
-    if (acoes) acoes.style.display = visivel ? 'none' : 'flex';
+    // O seletor de mapas desenha JORNADA/VOLTAR dentro do canvas; manter os
+    // botoes externos ocultos evita duplicar acoes nas duas telas.
+    if (acoes) acoes.style.display = 'none';
+    if (titulo) titulo.style.display = visivel ? 'block' : 'none';
   }
 
   function abrir(dungeonId, origem) {
