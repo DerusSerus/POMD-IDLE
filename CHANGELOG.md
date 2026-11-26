@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Adicionado (2026-11-26) -- Loja do Kecleon da cidade e protecao canonica do lojista
+
+- Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Script/origin/ground/base_camp_2/init.lua:651-825` (`Shop_Action`: Comprar/Vender/Info/Sair), `common.lua:1327-1370` (`SV.base_shop`), `common_shop.lua:6-91` (categorias e precos), `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/InvItem.cs:136-146` (`GetSellValue = Price * Amount`), `DSceneAction.cs:676-711` (`GetMatchup`) e `event_misc.lua:28-45` (`SetShopkeeperHostile`). O lojista da cidade e um `GroundChar`, sem `Faction`/`Alignment` de batalha; na dungeon ele pertence a `Faction.Friend` ate o roubo.
+- `src/world/kecleonCidade.js` (novo) -- modulo independente com `window.KecleonCidade`/`window.kecleonCidade`: estoque sorteado das categorias canonicas, `comprar()` debita o preco do catalogo e entrega os itens, `vender()` credita `Price * Amount` e remove a pilha. Nao reaproveita `shopSystem.js`, que e a loja de dungeon (carrinho, tapete e divida). `criarNpc()` devolve um NPC marcado com `_lojistaCidade` que NAO e colocado em nenhum mapa, lobby ou lista de criaturas.
+- `src/entities/pokemonai.js` -- `ehAlvoHostilParaIA()` centraliza o equivalente do `GetMatchup`: lojista pacifico e NPC da cidade sao Friend e nunca alvo; apos `shopSystem.thief` o lojista volta a ser Foe. `obterAlvosAceitaveis()` passou a usar o predicado.
+- `src/turns/turnos.js` -- o fallback de `ATTACK` do turno dos aliados tambem filtra o alvo com o predicado. Era por esse caminho que o aliado atacava o Kecleon ao chegar perto, mesmo depois de a IA ter descartado o lojista como alvo.
+- `jogo.html` -- script `kecleonCidade.js` carregado com cache-bust `20261126_loja_cidade`. As duas linhas pendentes do usuario no HTML foram preservadas.
+- Validacao: `node --check` nos tres arquivos JS e testes headless temporarios confirmaram compra (ouro debitado, item na bolsa, estoque decrementado), venda (credito de `Price * Amount` e item removido), estado/UI da loja e o ataque do aliado (nenhum ataque ao lojista pacifico; ataque liberado apos `thief`).
+
 ### Corrigido (2026-11-26) -- Exploracao persistente do minimapa e botao TIME da organizacao
 
 - `src/ui/minimap.js` -- `atualizar()` agora chama `reiniciar()` antes de atribuir `refPlayerVisto`. Como `reiniciar()` zera o detector, a ordem antiga criava um loop que apagava `tilesRevelados`/`tilesHinted` a cada quadro; os tiles ja visitados permanecem marcados enquanto a mesma partida continua. Trocar a instancia de `window.player` continua reiniciando a partida.

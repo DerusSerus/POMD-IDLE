@@ -1686,6 +1686,18 @@ AITactic.ciclarTaticaEquipe = function (idAtual, delta) {
 // MOTOR CENTRAL DE IA (POKEMON AI ENGINE)
 // =========================================================================
 
+// Equivalente do GetMatchup canonico (DSceneAction.cs:676-711): ate o roubo, o
+// lojista pertence a Faction.Friend, entao Alignment.Friend e a IA nunca o vê
+// como alvo. SetShopkeeperHostile (event_misc.lua:28-45) move o lojista para
+// Faction.Foe ao ativar thief. O Kecleon da cidade e GroundChar: nao tem
+// Faction, Alignment ou Tatica de batalha e nunca entra nas listas de combate.
+function ehAlvoHostilParaIA(ator, alvo) {
+  if (!alvo || alvo === ator) return false;
+  if (alvo._lojistaCidade) return false;
+  if (alvo._shopkeeper && !(window.shopSystem && window.shopSystem.thief)) return false;
+  return true;
+}
+
 class PokemonAI {
  constructor(referenciaPlayer, isLider = false) {
  this.player = referenciaPlayer || window.player;
@@ -2088,10 +2100,10 @@ class PokemonAI {
   const vivos = [];
   for (const c of candidatos) {
    if (!c || c === ator || c.estaMorrendo) continue;
-   // Shopkeeper pacifico (loja ativa, sem roubo) nao e alvo de IA: o Kecleon
+   // GetMatchup canonico: lojista pacifico e Faction.Friend (nao e alvo); o da cidade e GroundChar.
    // vende itens e so reage quando shopSystem.thief e ativado. Mesmo padrao
    // de controles.js, turnos.js e entidades.js:receberDano.
-   if (c._shopkeeper && window.shopSystem && !window.shopSystem.thief) continue;
+   if (!ehAlvoHostilParaIA(ator, c)) continue;
    if (ehFoe) {
     if (c === lider && (Number(window.heroiHP) <= 0)) continue;
     const oculto = c.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[c.statusAtual] && window.STATUS_PMDO[c.statusAtual].oculto;
@@ -2387,6 +2399,7 @@ window.FindItemPlan = FindItemPlan;
 window.ThiefPlan = ThiefPlan;
 window.AITactic = AITactic;
 window.PokemonAI = PokemonAI;
+window.ehAlvoHostilParaIA = ehAlvoHostilParaIA;
 
 // --- Troca de tatica em runtime por aliado (Ponto 4) ---
 (function registrarControleTaticaAliado() {

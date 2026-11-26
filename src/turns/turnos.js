@@ -642,9 +642,17 @@ class TurnManager {
             return { completed: false, needsWait: true, action: true, moved: false, item: true };
           }
           if (ator.ultimaAcaoIA === "ATTACK") {
-            const alvo = (ator.ultimoAlvoIA && !ator.ultimoAlvoIA.estaMorrendo)
+            // Canonico DSceneAction.cs:676-711: lojista pacifico e Faction.Friend,
+            // logo GetMatchup devolve Friend e a IA nao o escolhe como alvo.
+            // So vira Foe quando SetShopkeeperHostile dispara (shopSystem.thief).
+            const ehAlvoPermitido = (e) => {
+              if (!e || e.estaMorrendo) return false;
+              if (typeof window.ehAlvoHostilParaIA === 'function') return window.ehAlvoHostilParaIA(ator, e);
+              return !(e._shopkeeper && window.shopSystem && !window.shopSystem.thief);
+            };
+            const alvo = (ator.ultimoAlvoIA && ehAlvoPermitido(ator.ultimoAlvoIA))
               ? ator.ultimoAlvoIA
-              : (window.listaInimigos || []).find(e => e && !e.estaMorrendo);
+              : (window.listaInimigos || []).find(ehAlvoPermitido);
             if (alvo) {
               this._performNpcMeleeAttack(ator, alvo);
               ator.ultimaAcaoIA = null;
