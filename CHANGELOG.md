@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Alterado (2026-11-26) -- ID do mapa removido do painel do seletor
+
+- `src/ui/seletorMapas.js` -- a linha `ID` foi removida do painel superior direito. Com o espaco liberado, o titulo `POKEMON DO MAPA` subiu para `y=150`, o limite da grade passou de 6 para 8 retratos (3 colunas por 3 linhas, passo vertical 31 px a partir de `y=160`) e o rodape `+ N OUTROS` foi reposicionado para `x=551, y=233`, alinhado a direita da ultima coluna.
+- `jogo.html` -- cache-bust do seletor atualizado para `20261126_sem_id_mapa`. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros. No navegador, a faixa onde ficava o ID (`y=146..158`) ficou com zero pixels da cor do texto cinza; `secret_garden` desenhou 8 retratos e o rodape `+ 31 OUTROS` (158 pixels), enquanto `tiny_tunnel` mostrou apenas seus 3 retratos e nenhum excedente, sem erros de console. Suites `test_organizacao_headless.cjs` e `test_minimap_headless.cjs` (48 verificacoes, 0 falhas) sem regressao.
+
 ### Adicionado (2026-11-26) -- Portraits do SpriteCollab na lista de pokemons do mapa
 
 - `src/ui/seletorMapas.js` -- a lista `POKEMON DO MAPA` do painel superior direito agora mostra o portrait de cada especie ao lado do nome: uma grade de 3 colunas por 2 linhas com retratos de 30x30 e nome abreviado. A imagem vem de `SpriteCollab/portrait/<dex com 4 digitos>/Normal.png` (40x40 RGBA, mesma fonte usada pelo Kecleon da cidade em `kecleonCidade.js`). `pokemonsDaDungeon()` passou a devolver `{ nome, dex }` e tambem exige `chave`, igual a `_estaAtiva()` do `ZoneLoader`. Carga unica por dex com redesenho so quando a dungeon aberta continua a mesma; se o arquivo faltar, aparece um quadrado de reserva. O painel superior foi compactado (detalhes 70 px, nivel/andares/ID em 120/134/148) para abrir espaco para os retratos.

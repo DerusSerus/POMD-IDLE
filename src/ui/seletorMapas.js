@@ -403,22 +403,21 @@
       ], { tamanho: 7, selecionado: true });
       texto('NIVEL PMDO  ' + (Number(atual.nivelPMDO) || 0), 326, 120, 7, CORES.verdeTexto);
       texto('ANDARES     ' + (Number(atual.maxAndar) || 1), 326, 134, 7, CORES.verdeTexto);
-      texto('ID          ' + atual.id, 326, 148, 6, CORES.cinza);
-      texto('POKEMON DO MAPA', 326, 164, 6, CORES.dourado);
+      texto('POKEMON DO MAPA', 326, 150, 6, CORES.dourado);
       const pokes = pokemonsDaDungeon(atual);
-      const limite = 6;
+      const limite = 8;
       for (let i = 0; i < Math.min(pokes.length, limite); i++) {
         const col = i % 3;
         const lin = Math.floor(i / 3);
         const cx = 326 + col * 96;
-        const cy = 176 + lin * 34;
+        const cy = 160 + lin * 31;
         desenharPortrait(pokes[i], cx, cy);
         texto(pokes[i].nome.toUpperCase().slice(0, 11), cx + 33, cy + 11, 5, CORES.verdeTexto);
       }
       if (pokes.length > limite) {
-        texto('+ ' + (pokes.length - limite) + ' OUTROS', 326, 244, 6, CORES.cinza);
+        texto('+ ' + (pokes.length - limite) + ' OUTROS', 551, 233, 6, CORES.cinza);
       } else if (!pokes.length) {
-        texto('NENHUM ATIVO', 326, 176, 6, CORES.cinza);
+        texto('NENHUM ATIVO', 326, 160, 6, CORES.cinza);
       }
       previa(atual);
     }
