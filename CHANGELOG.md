@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Alterado (2026-11-26) -- Painel do seletor com texto reduzido
+
+- `src/ui/seletorMapas.js` -- o rotulo `NIVEL PMDO` foi trocado por `NIVEL RECOMENDADO`. As linhas `TEMA:` e `ESPECIES ATIVAS:` foram removidas do balao superior direito, que agora mostra apenas o nome do mapa e teve a altura reduzida de 70 para 34 px. Com o espaco liberado, `NIVEL RECOMENDADO` e `ANDARES` subiram para `y=84/98`, o titulo `POKEMON DO MAPA` para `y=114`, a grade de retratos comecou em `y=124` (passo 33) e o rodape `+ N OUTROS` em `y=224`. A funcao `temaLegivel()` foi removida por ficar sem uso; a previa continua usando os tiles reais do tema.
+- `jogo.html` -- cache-bust do seletor atualizado para `20261126_painel_enxuto`. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros. Varredura linha a linha dos pixels do painel confirmou que o balao termina em `y=75` e que nao ha mais nenhum texto de tema/especies: as unicas linhas de tinta sao o nome (50-59), `NIVEL RECOMENDADO` (83-89), `ANDARES` (97-103) e `POKEMON DO MAPA` (113+). Os 8 retratos e o `+ 31 OUTROS` continuam aparecendo, sem erros de console. Suites `test_organizacao_headless.cjs` e `test_minimap_headless.cjs` (48 verificacoes, 0 falhas) sem regressao.
+
 ### Alterado (2026-11-26) -- ID do mapa removido do painel do seletor
 
 - `src/ui/seletorMapas.js` -- a linha `ID` foi removida do painel superior direito. Com o espaco liberado, o titulo `POKEMON DO MAPA` subiu para `y=150`, o limite da grade passou de 6 para 8 retratos (3 colunas por 3 linhas, passo vertical 31 px a partir de `y=160`) e o rodape `+ N OUTROS` foi reposicionado para `x=551, y=233`, alinhado a direita da ultima coluna.

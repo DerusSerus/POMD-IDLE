@@ -311,12 +311,6 @@
     }
   }
 
-  function temaLegivel(d) {
-    const id = String(d.temaId || d.tema || '?');
-    const tema = TEMAS.find(t => t.id === id);
-    return tema ? tema.nome : id.replace(/_/g, ' ');
-  }
-
   // Especies ativas da dungeon na ordem do zone_spawns.json: a equipe da zona
   // filtrada por GERACOES_ATIVAS, a mesma regra usada por
   // listarDungeonsSelecionaveis() para contar totalEspecies. Duplicatas sao
@@ -396,28 +390,25 @@
     dungeonAtualId = atual?.id || null;
     if (atual) {
       painel(314, 32, 314, 230);
-      balao(326, 44, 290, 70, [
-        String(atual.nome).toUpperCase(),
-        'TEMA: ' + temaLegivel(atual),
-        'ESPECIES ATIVAS: ' + (Number(atual.totalEspecies) || 0)
-      ], { tamanho: 7, selecionado: true });
-      texto('NIVEL PMDO  ' + (Number(atual.nivelPMDO) || 0), 326, 120, 7, CORES.verdeTexto);
-      texto('ANDARES     ' + (Number(atual.maxAndar) || 1), 326, 134, 7, CORES.verdeTexto);
-      texto('POKEMON DO MAPA', 326, 150, 6, CORES.dourado);
+      balao(326, 44, 290, 34, [String(atual.nome).toUpperCase()],
+        { tamanho: 7, selecionado: true });
+      texto('NIVEL RECOMENDADO  ' + (Number(atual.nivelPMDO) || 0), 326, 84, 7, CORES.verdeTexto);
+      texto('ANDARES            ' + (Number(atual.maxAndar) || 1), 326, 98, 7, CORES.verdeTexto);
+      texto('POKEMON DO MAPA', 326, 114, 6, CORES.dourado);
       const pokes = pokemonsDaDungeon(atual);
       const limite = 8;
       for (let i = 0; i < Math.min(pokes.length, limite); i++) {
         const col = i % 3;
         const lin = Math.floor(i / 3);
         const cx = 326 + col * 96;
-        const cy = 160 + lin * 31;
+        const cy = 124 + lin * 33;
         desenharPortrait(pokes[i], cx, cy);
         texto(pokes[i].nome.toUpperCase().slice(0, 11), cx + 33, cy + 11, 5, CORES.verdeTexto);
       }
       if (pokes.length > limite) {
-        texto('+ ' + (pokes.length - limite) + ' OUTROS', 551, 233, 6, CORES.cinza);
+        texto('+ ' + (pokes.length - limite) + ' OUTROS', 551, 224, 6, CORES.cinza);
       } else if (!pokes.length) {
-        texto('NENHUM ATIVO', 326, 160, 6, CORES.cinza);
+        texto('NENHUM ATIVO', 326, 124, 6, CORES.cinza);
       }
       previa(atual);
     }
