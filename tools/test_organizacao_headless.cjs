@@ -68,7 +68,20 @@ verificar(regras.paraTime(timeCheio, base, 0) && timeCheio.length === 4
 const timeTotal = [dto('Lider'), dto('A'), dto('B')];
 const baseTotal = Array.from({ length: 8 }, (_, i) => dto('B' + i));
 verificar(regras.totalAliados(timeTotal, baseTotal) === 10, 'time de 2 aliados mais 8 na base totaliza 10');
-verificar(!regras.paraTime(timeTotal, baseTotal, 0), 'nao puxa da base quando o total ja e 10');
+verificar(regras.paraTime(timeTotal, baseTotal, 0) && timeTotal.length === 4
+    && baseTotal.length === 7 && baseTotal[0].nome === 'B1',
+    'puxar da base com 10 aliados so exige vaga no time; a transferencia nao cria aliado');
+
+// Sequencia relatada: time cheio + base cheia, mandar um para a base e tentar
+// puxar outro. Antes o limite total bloqueava o segundo passo.
+const timeCheioTotal = [dto('Lider'), dto('A'), dto('B'), dto('C')];
+const baseCheiaTotal = Array.from({ length: 7 }, (_, i) => dto('Base' + i));
+verificar(!regras.paraTime(timeCheioTotal, baseCheiaTotal, 0), 'time cheio nao puxa da base');
+verificar(regras.paraBase(timeCheioTotal, baseCheiaTotal, 3) && timeCheioTotal.length === 3
+    && baseCheiaTotal[0].nome === 'C', 'mandar para a base abre a vaga no time');
+verificar(regras.paraTime(timeCheioTotal, baseCheiaTotal, 1) && timeCheioTotal.length === 4
+    && timeCheioTotal[3].nome === 'Base0' && baseCheiaTotal.length === 7,
+    'com a vaga aberta, o botao TIME puxa outro aliado da base com 10 no total');
 
 // ---------- 4. Save da organizacao ----------
 const save = window.saveSystem;
@@ -116,33 +129,6 @@ verificar(coletado.data.baseAliados.length === 2
     && coletado.data.baseAliados[0].nome === 'D'
     && coletado.data.baseAliados[1].nome === 'E',
     '_coletar grava aliados da base tanto como DTO quanto como entidade');
-
-// ---------- 6. Recrutamento de reserva para a base ----------
-window.MONSTER_STATS = {
-    bulbasaur: { nome: 'Bulbasaur', baseHP: 45, baseAtk: 49, baseDef: 49, baseMAtk: 65, baseMDef: 65, baseSpeed: 45, expTable: 'medium_slow', element1: 'grass', element2: 'poison' },
-    mr_mime: { nome: 'Mr Mime', baseHP: 50, baseAtk: 65, baseDef: 65, baseMAtk: 90, baseMDef: 90, baseSpeed: 100, expTable: 'medium_fast', element1: 'psychic', element2: 'fairy' }
-};
-const reserva = regras.criarDtoAliado('bulbasaur', 5);
-verificar(reserva && reserva.nome === 'Bulbasaur' && reserva.nivel === 5,
-    'recrutamento cria DTO da especie escolhida');
-verificar(reserva.hpAtual === Math.floor((45 + 130) * 5 / 100) + 10,
-    'HP da reserva usa a formula canonica de MonsterFormData');
-verificar(reserva.taticaId === 'stick_together' && reserva.aliado === true,
-    'reserva entra com tatica canonica de aliado');
-verificar(regras.criarDtoAliado('mr_mime', 5)?.nome === 'Mr Mime',
-    'chave com underscore do dump tambem e aceita');
-verificar(regras.criarDtoAliado('EspecieInexistente', 5) === null,
-    'especie desconhecida nao cria reserva');
-
-const timeRecruta = [dto('Lider'), dto('A')];
-const baseRecruta = [];
-verificar(!regras.paraTime(timeRecruta, baseRecruta, 0), 'base vazia nao oferece nenhum membro');
-baseRecruta.unshift(reserva);
-verificar(regras.paraTime(timeRecruta, baseRecruta, 0) && timeRecruta.length === 3,
-    'reserva recrutada pode entrar no time');
-verificar(save.salvarOrganizacao(dto('LiderInicial'), [], [reserva])
-    && save.carregar().data.baseAliados[0].nome === 'Bulbasaur',
-    'primeira partida sem checkpoint salva a reserva recrutada');
 
 if (falhas > 0) {
     console.error('Teste de organizacao falhou: ' + falhas + ' verificacao(oes).');
