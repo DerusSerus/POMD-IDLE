@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Corrigido (2026-11-26) -- Exploracao persistente do minimapa e recrutamento na organizacao
+
+- `src/ui/minimap.js` -- `atualizar()` agora chama `reiniciar()` antes de atribuir `refPlayerVisto`. Como `reiniciar()` zera o detector, a ordem antiga criava um loop que apagava `tilesRevelados`/`tilesHinted` a cada quadro; os tiles ja visitados permanecem marcados enquanto a mesma partida continua. Trocar a instancia de `window.player` continua reiniciando a partida.
+- `src/ui/organizacaoEquipe.js` -- nova regra `criarDtoAliado()` monta reservas a partir de `window.MONSTER_STATS` com as formulas de `MonsterFormData` ja usadas em `speciesData.js` e tatica `stick_together`. As acoes `abrirRecrutamento`/`confirmarRecrutamento` permitem escolher especie e nivel e enviar a reserva para a GUILD; o botao `TIME` entao a move para o time. `confirmar()` passou a gravar a organizacao mesmo sem checkpoint anterior, para nao perder as reservas na primeira partida. Titulo da GUILD mostra reservas/capacidade reais.
+- `jogo.html` -- botao `RECRUTAR` na tela de organizacao, seletor `prompt-especie` com as 909 especies de `MONSTER_STATS`, estilos dedicados e cache-bust `20261126_minimap_persistencia` em `minimap.js` e `20261126_recrutar_base` em `organizacaoEquipe.js`.
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Menu/Team/AssemblyMenu.cs:43-69,153-165` (time/assembly, limites e escolha), `src/data/speciesData.js:28-53` e `src/entities/entidades.js:1798-1803` (o construtor monta o learnset quando `specifiedSkills` e nulo).
+- Validacao: `tools/test_minimap_headless.cjs` (48 verificacoes) e `tools/test_organizacao_headless.cjs` (inclusive criacao e salvamento de reserva) passaram sem falhas; `test_itens_canonicos_headless.cjs` (169), `test_itens_headless.cjs` e `test_save_headless.cjs` permaneceram verdes. Smoke test no navegador com 0 erros de console: a exploracao acumulou apos mover o jogador e o fluxo RECRUTAR -> TIME -> ENTRAR criou um Bulbasaur Nv 7 com 22 HP e tatica `stick_together` no checkpoint e na dungeon.
+
 ### Adicionado (2026-11-26) -- Minimapa com os tiles canonicos do Map.png
 
 - Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DungeonScene.cs:1095-1286`, `Content/GraphicsManager.cs:497`, `Content/TileSheet.cs:130-136`, `Settings.cs:46-51,104,218-221,234`, `Dungeon/Maps/Map.cs:46-51,515-534`, `TileMetaBattleEvent.cs:457-521` e `third_party/PMDOSetup/PMDO/Data/Tile/*.json`. Nenhuma cor, icone ou regra de visibilidade foi inventado.

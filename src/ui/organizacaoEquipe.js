@@ -53,6 +53,70 @@
       const [dto] = base.splice(indice, 1);
       time.push(dto);
       return true;
+    },
+
+    // Cria uma reserva a partir dos base stats do MONSTER_STATS (dump canônico)
+    // usando as mesmas fórmulas de statsDeEspecie (MonsterFormData.cs). O
+    // construtor de InimigoSelvagem monta o learnset quando specifiedSkills
+    // é nulo, então nenhuma habilidade é inventada aqui.
+    criarDtoAliado(nomeEspecie, nivel) {
+      const bruto = String(nomeEspecie || '').trim();
+      if (!bruto) return null;
+      const banco = (typeof window !== 'undefined' && window.MONSTER_STATS) ? window.MONSTER_STATS : null;
+      if (!banco) return null;
+      const normalizada = bruto.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const especie = banco[bruto] || banco[normalizada] || banco[normalizada.replace(/_/g, '')];
+      if (!especie || !especie.nome) return null;
+      const lvl = Math.max(1, Math.min(100, Math.trunc(Number(nivel)) || 5));
+      const hpMin = (base) => (Number(base) > 1
+        ? Math.floor((Number(base) + 130) * lvl / 100) + 10
+        : Math.floor(lvl / 10) + 1);
+      const statMin = (base) => Math.floor((Number(base) + 30) * lvl / 100) + 5;
+      const elemento = (valor) => {
+        const texto = String(valor || '').trim().toLowerCase();
+        if (!texto || texto === 'none') return null;
+        return (typeof window !== 'undefined' && typeof window.elementoSkillParaPt === 'function')
+          ? window.elementoSkillParaPt(texto) : texto.toUpperCase();
+      };
+      const tipos = [elemento(especie.element1), elemento(especie.element2)].filter(Boolean);
+      let expProximo = 1;
+      try {
+        expProximo = window.speciesData?.expNecessariaEspecie?.(especie.nome, lvl) || 1;
+      } catch (_) {}
+      return {
+        nome: especie.nome,
+        nivel: lvl,
+        expAtual: 0,
+        expProximoNivel: expProximo,
+        hpAtual: hpMin(especie.baseHP),
+        hpRemainder: 0,
+        vidaMaximaBase: hpMin(especie.baseHP),
+        vidaMaximaExtra: 0,
+        atkFisicoUsuario: statMin(especie.baseAtk),
+        atkMagicoUsuario: statMin(especie.baseMAtk),
+        defFisicaAlvo: statMin(especie.baseDef),
+        defMagicaAlvo: statMin(especie.baseMDef),
+        velocidade: statMin(especie.baseSpeed),
+        tiposElementais: tipos.length ? tipos : ['NORMAL'],
+        intrinsic: null,
+        statusAtual: null,
+        statusCount: 0,
+        statusTickCount: 0,
+        gridX: 0,
+        gridY: 0,
+        learnedSkillIds: [],
+        equipadas: [null, null, null, null],
+        skillCharges: {},
+        skillInstances: {},
+        specifiedSkills: null,
+        spawnFeatures: [],
+        itemSpawn: null,
+        taticaId: 'stick_together',
+        ehAliado: true,
+        aliado: true,
+        ehInimigo: false
+      };
     }
   };
 
@@ -354,8 +418,9 @@
     if (!listaTime || !listaBase) return;
 
     const total = regras.totalAliados(estado.time, estado.base);
+    const capacidadeBase = Math.max(0, LIMITE_TOTAL_ALIADOS - Math.max(0, estado.time.length - 1));
     if (tituloTime) tituloTime.textContent = 'TIME (' + estado.time.length + '/' + LIMITE_TIME + ')';
-    if (tituloBase) tituloBase.textContent = 'GUILD (' + total + '/' + LIMITE_TOTAL_ALIADOS + ' aliados)';
+    if (tituloBase) tituloBase.textContent = 'GUILD (' + estado.base.length + '/' + capacidadeBase + ')';
 
     listaTime.innerHTML = '';
     estado.time.forEach((dto, i) => listaTime.appendChild(cartao(dto, 'time', i, total, false)));
@@ -416,9 +481,10 @@
     if (estado.time.length === 0) return;
     const liderAtual = estado.time[0];
 
-    if (!estado.semCheckpoint) {
-      window.saveSystem?.salvarOrganizacao?.(liderAtual, estado.time.slice(1), estado.base);
-    } else {
+    // Mesmo na primeira partida (sem checkpoint) a composicao escolhida precisa
+    // virar checkpoint; salvar apenas o lider descartaria as reservas recrutadas.
+    window.saveSystem?.salvarOrganizacao?.(liderAtual, estado.time.slice(1), estado.base);
+    if (estado.semCheckpoint) {
       const liderAnterior = window._liderSelecionado && window._liderSelecionado.nome;
       if (liderAnterior && liderAnterior !== liderAtual.nome) {
         let xmlConfig = null;
@@ -494,6 +560,44 @@
     else mostrar();
   }
 
+  function abrirRecrutamento() {
+    const overlay = el('prompt-especie');
+    const lista = el('prompt-especie-lista');
+    if (!overlay || !lista || typeof document === 'undefined') return;
+    lista.innerHTML = '';
+    const banco = window.MONSTER_STATS || {};
+    const chaves = Object.keys(banco)
+      .filter(chave => banco[chave] && banco[chave].nome)
+      .sort((a, b) => String(banco[a].nome).localeCompare(String(banco[b].nome)));
+    for (const chave of chaves) {
+      const opcao = document.createElement('option');
+      opcao.value = chave;
+      opcao.textContent = String(banco[chave].nome);
+      lista.appendChild(opcao);
+    }
+    const campoNivel = el('prompt-especie-nivel');
+    if (campoNivel) campoNivel.value = String(Math.max(1, Number(estado.time?.[0]?.nivel) || 5));
+    aplicarTemaBorda();
+    overlay.style.display = 'flex';
+  }
+
+  function fecharRecrutamento() {
+    const overlay = el('prompt-especie');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function confirmarRecrutamento() {
+    const lista = el('prompt-especie-lista');
+    const campoNivel = el('prompt-especie-nivel');
+    const chave = lista ? String(lista.value || '') : '';
+    const dto = regras.criarDtoAliado(chave, campoNivel ? campoNivel.value : estado.time?.[0]?.nivel);
+    if (!dto) return;
+    if (regras.totalAliados(estado.time, estado.base) >= LIMITE_TOTAL_ALIADOS) return;
+    estado.base.unshift(dto);
+    fecharRecrutamento();
+    renderizar();
+  }
+
   function instalar() {
     aplicarTemaBorda();
     const imagem = fonteBorda()?.img?.borda;
@@ -505,6 +609,10 @@
     const btnVoltar = el('org-voltar');
     if (btnEntrar) btnEntrar.onclick = () => { confirmar(); };
     if (btnVoltar) btnVoltar.onclick = () => { fechar(); };
+    const btnEspecieConfirmar = el('prompt-especie-confirmar');
+    const btnEspecieCancelar = el('prompt-especie-cancelar');
+    if (btnEspecieConfirmar) btnEspecieConfirmar.onclick = () => { confirmarRecrutamento(); };
+    if (btnEspecieCancelar) btnEspecieCancelar.onclick = () => { fecharRecrutamento(); };
   }
 
   window.organizacaoEquipe = {
@@ -514,6 +622,9 @@
     confirmar,
     atualizarBorda,
     promptRecrutamentoEquipe,
+    abrirRecrutamento,
+    confirmarRecrutamento,
+    fecharRecrutamento,
     instalar
   };
   if (typeof window.addEventListener === 'function') {

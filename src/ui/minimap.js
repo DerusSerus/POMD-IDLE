@@ -239,8 +239,10 @@ class MiniMapManager {
     if (!jogador || !window.dungeon || !window.jogoIniciado) return;
 
     if (this.refPlayerVisto !== jogador) {
-      this.refPlayerVisto = jogador;
+      // reiniciar() zera refPlayerVisto; atribuir antes criaria um loop que
+      // apagaria os tiles explorados a cada quadro.
       this.reiniciar();
+      this.refPlayerVisto = jogador;
     }
 
     // UpdateTileSight: a uniao do campo de visao da equipe marca Traversed.

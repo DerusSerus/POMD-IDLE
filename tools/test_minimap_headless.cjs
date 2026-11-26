@@ -228,5 +228,26 @@ check(trechoMapOut.includes('mm.hintarTile'), 'MapOutRadiusEvent usa hintarTile 
 const origemItens = fs.readFileSync(path.join(ROOT, 'src/world/itensChao.js'), 'utf8');
 check(origemItens.includes('revelarAndar(t === \'MapOutEvent\')'), 'MapOutEvent da orb pede revelacao Hinted');
 
+// 14. Persistencia da exploracao dentro da mesma partida.
+mm.reiniciar();
+window.visao.visiveisDaEquipe = () => new Set(['2,2', '3,2']);
+window.player = { gridX: 2, gridY: 2, statusAtual: null };
+mm.atualizar(16);
+check(mm.tilesRevelados.has('2,2') && mm.tilesRevelados.has('3,2'), 'FOV inicial marca os tiles Traversed');
+window.visao.visiveisDaEquipe = () => new Set(['8,8', '9,8']);
+window.player.gridX = 8;
+window.player.gridY = 8;
+mm.atualizar(16);
+check(mm.tilesRevelados.has('2,2') && mm.tilesRevelados.has('3,2'), 'tiles antigos permanecem apos mover o jogador');
+check(mm.tilesRevelados.has('8,8') && mm.tilesRevelados.has('9,8'), 'novo FOV e acumulado ao atualizar de novo');
+const totalRevelado = mm.tilesRevelados.size;
+mm.atualizar(16);
+eq(mm.tilesRevelados.size, totalRevelado, 'quadros seguintes nao limpam os tiles ja revelados');
+const novoJogador = { gridX: 12, gridY: 12, statusAtual: null };
+window.player = novoJogador;
+mm.atualizar(16);
+check(!mm.tilesRevelados.has('2,2'), 'trocar a instancia do jogador reinicia a partida');
+eq(mm.refPlayerVisto, novoJogador, 'detector acompanha a nova instancia do jogador');
+
 console.log(`\nTotal de verificacoes: ${total}; falhas: ${falhas}`);
 process.exit(falhas === 0 ? 0 : 1);
