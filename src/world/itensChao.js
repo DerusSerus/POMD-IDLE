@@ -45,7 +45,7 @@ class GerenciadorItensChao {
     seed_doom:       { tipo: "level", delta: -1 },
     seed_joy:        { tipo: "level", delta: 1 },
     seed_golden:     { tipo: "level", delta: 1 },
-    seed_warp:       { tipo: "warp", modo: "random" },
+    seed_warp:       { tipo: "warp", modo: "random", grupo: true, distancia: 80, afetarAlvo: true },
     seed_pure:       { tipo: "warp", modo: "stairs" },
     seed_hunger:     { tipo: "mensagem", msg: "sentiu muita fome" },
     seed_blast:      { tipo: "mensagem", msg: "causou uma explosão" },
@@ -992,29 +992,62 @@ constructor() {
       return { ok: true, aplicado: true };
     }
     if (def.tipo === 'warp') {
+      const aplicarPosWarp = (ent, wx, wy) => {
+        ent.gridX = wx; ent.gridY = wy;
+        const px = wx * 24;
+        const py = wy * 24;
+        if (Number.isFinite(ent.x)) ent.x = px;
+        if (Number.isFinite(ent.y)) ent.y = py;
+        if (Number.isFinite(ent.pixelX) || ent.pixelX === undefined) {
+          ent.pixelX = px; ent.pixelY = py;
+        }
+        if ('destinoPixelX' in ent) { ent.destinoPixelX = px; ent.destinoPixelY = py; }
+        if ('estaAndando' in ent) ent.estaAndando = false;
+        if ('movendo' in ent) ent.movendo = false;
+      };
       if (def.modo === 'stairs' && window.dungeon && window.dungeon.escada) {
         const e = window.dungeon.escada;
         if (Number.isFinite(e.x) && Number.isFinite(e.y)) {
-          alvo.gridX = e.x; alvo.gridY = e.y;
-          if (Number.isFinite(alvo.x)) alvo.x = e.x * 24;
-          if (Number.isFinite(alvo.y)) alvo.y = e.y * 24;
+          aplicarPosWarp(alvo, e.x, e.y);
           log(` <b>${nomeAlvo}</b> foi levado até a escada por <b>${nomeItem}</b>!`);
           return { ok: true, aplicado: true };
         }
       }
-      // warp aleatório simples
+      // warp aleatório simples (canônico seed_warp: RandomGroupWarpEvent, Distance 80, AffectTarget true)
       if (window.dungeon && typeof window.dungeon.isChao === 'function') {
-        for (let t = 0; t < 120; t++) {
-          const rx = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.largura) || 20));
-          const ry = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.altura) || 20));
-          if (window.dungeon.isChao(rx, ry) && !(window.dungeon.ehEscada && window.dungeon.ehEscada(rx, ry))) {
-            alvo.gridX = rx; alvo.gridY = ry;
-            if (Number.isFinite(alvo.x)) alvo.x = rx * 24;
-            if (Number.isFinite(alvo.y)) alvo.y = ry * 24;
-            log(` <b>${nomeAlvo}</b> foi teletransportado por <b>${nomeItem}</b>!`);
-            return { ok: true, aplicado: true };
-          }
+        const distancia = Math.max(0, Number(def.distancia) || 0);
+        let alvosWarp = [alvo];
+        if (def.grupo) {
+          const ehJogador = (alvo === window.player) || (Array.isArray(window.listaAliados) && window.listaAliados.includes(alvo));
+          const grupoBase = ehJogador ? [window.player, ...(window.listaAliados || [])] : (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(alvo) ? [...window.listaInimigos] : [alvo]);
+          alvosWarp = grupoBase.filter(a => a && !a.estaMorrendo && (a === alvo || Math.hypot((a.gridX || 0) - (alvo.gridX || 0), (a.gridY || 0) - (alvo.gridY || 0)) <= distancia));
+          if (def.afetarAlvo === false) alvosWarp = alvosWarp.filter(a => a !== alvo);
+          if (!alvosWarp.length && def.afetarAlvo !== false) alvosWarp = [alvo];
         }
+        const ocupados = new Set();
+        let aplicados = 0;
+        for (const a of alvosWarp) {
+          let warpado = false;
+          for (let t = 0; t < 120; t++) {
+            const rx = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.largura) || 20));
+            const ry = Math.floor(Math.random() * ((window.dungeon.mapaAtual?.altura) || 20));
+            if (!window.dungeon.isChao(rx, ry)) continue;
+            if (window.dungeon.ehEscada && window.dungeon.ehEscada(rx, ry)) continue;
+            const k = rx + ',' + ry;
+            if (ocupados.has(k)) continue;
+            const ocupante = [window.player, ...(window.listaAliados || []), ...(window.listaInimigos || [])]
+              .find(ent => ent && ent !== a && !ent.estaMorrendo && !alvosWarp.includes(ent) && ent.gridX === rx && ent.gridY === ry);
+            if (ocupante) continue;
+            aplicarPosWarp(a, rx, ry);
+            ocupados.add(k);
+            log(` <b>${a.nome || nomeAlvo}</b> foi teletransportado por <b>${nomeItem}</b>!`);
+            aplicados++;
+            warpado = true;
+            break;
+          }
+          if (!warpado) log(` <b>${a.nome || nomeAlvo}</b> não conseguiu se teletransportar com <b>${nomeItem}</b>.`);
+        }
+        if (aplicados > 0) return { ok: true, aplicado: true };
       }
       log(` <b>${nomeAlvo}</b> não conseguiu se teletransportar com <b>${nomeItem}</b>.`);
       return { ok: true, aplicado: false };
@@ -1972,6 +2005,8 @@ constructor() {
     }
     if (opcoes && opcoes.consumirEquipado) {
       if (String(usuario.equipadoItem || "") === id) usuario.equipadoItem = null;
+    } else if (opcoes && opcoes.naoConsumirInventario) {
+      // Item já foi removido do chão pelo chamador (lançamento direto do GROUND).
     } else {
       this.removerDoInventario(id, 1);
     }
@@ -2086,6 +2121,10 @@ constructor() {
         hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> foi para a base.`);
       });
       return { esperaMs, drop: false };
+    }
+    this._converterInimigoEmAliado(alvo);
+    hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
+    return { esperaMs, drop: false };
   }
 
   _chaveEspecieCaptura(alvo) {
@@ -2154,6 +2193,11 @@ constructor() {
     alvo.podePegarItens = true;
     alvo.unrecruitable = true;
     alvo.alvoAtual = null; alvo.alvoAtaque = null; alvo.acaoForcada = null;
+    alvo.estaAndando = false; alvo.movendo = false;
+    if (Array.isArray(alvo.caminho)) alvo.caminho.length = 0;
+    if (Array.isArray(alvo.filaCaminho)) alvo.filaCaminho.length = 0;
+    alvo.caminho = Array.isArray(alvo.caminho) ? alvo.caminho : [];
+    alvo.filaCaminho = Array.isArray(alvo.filaCaminho) ? alvo.filaCaminho : [];
     if (!window.listaAliados.includes(alvo)) window.listaAliados.push(alvo);
     try { window.DevSandbox?.enviarMensagemDevLog?.(` RECRUTADO: ${String(alvo.nome||'Pokemon').toUpperCase()} entrou na equipe.`); } catch (_) {}
   }
