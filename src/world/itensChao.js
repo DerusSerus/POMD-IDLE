@@ -2047,17 +2047,24 @@ constructor() {
       return true;
     };
     const origem={x:(usuario.pixelX||0)+12,y:(usuario.pixelY||0)+12}; const destino={x:(tx||0)*24+12,y:(ty||0)*24+12};
-    let aplicado=false; const once=()=>{ if(aplicado) return true; aplicado=true; const r=aplicar(); return r; };
+    // IndisponivelEvent nao e efeito implementado: nao consome item nem turno.
+    const semEfeito = !efeitos || efeitos.some(ef => ef && ef.t === 'IndisponivelEvent');
+    const concluirUso = () => {
+      if (!this.removerDoInventario(k, 1)) return false;
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>.`);
+      return true;
+    };
+    let aplicado=false; const once=()=>{ if(aplicado) return true; aplicado=true; return aplicar(); };
     if (window.effectManager?.dispararArremesso) {
-      try { const proj=window.effectManager.dispararArremesso(origem,destino,{spriteItem:((window.ITENS_PMDO?.[k]?.sprite)||'Wand_Blue')+'.png', onLanding:()=>{ once(); }}); if(!proj) once(); } catch(_) { once(); }
-    } else { once(); }
-    if (aplicado === false) return false;
-    // se não implementado e sem alvo, não consome? já retornou false no aplicar quando não implementado com alvo; aqui consumimos em uso válido
-    if (!efeitos && !alvo) { /* não consome em falha sem alvo? melhor consumir para ser consistente */ }
-    if (!efeitos && alvo) return false;
-    this.removerDoInventario(k,1);
-    window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>.`);
-    return true;
+      let proj = null;
+      try { proj = window.effectManager.dispararArremesso(origem,destino,{spriteItem:((window.ITENS_PMDO?.[k]?.sprite)||'Wand_Blue')+'.png', onLanding:()=>{ once(); }}); } catch(_) { proj = null; }
+      // O uso e valido no disparo: item e turno sao consumidos agora, enquanto
+      // o efeito e o log de acerto ficam para o onLanding do projetil.
+      if (proj && !semEfeito) return concluirUso();
+    }
+    const aplicou = once();
+    if (semEfeito || aplicou === false) return false;
+    return concluirUso();
   }
 
   _playOrbUseVfx(usuario, id, opts = {}) {
