@@ -101,8 +101,11 @@ class LobbyCena {
     // sobrepor nenhum sprite.
     async definirEquipe(nomeLider, nomesAliados, configLider, dtos, nomesBase) {
         const lista = [{ nome: nomeLider, config: configLider || null, lider: true, dto: dtos && dtos.lider }];
-        const nomesVistos = new Set();
-        if (nomeLider) nomesVistos.add(String(nomeLider).toLowerCase());
+        // Nomes repetidos sao criaturas distintas (o checkpoint nao tem uid).
+        // Deduplica somente a referencia do mesmo DTO, que e o unico caso de
+        // duplicacao real ao mesclar memoria da dungeon com o checkpoint.
+        const dtosVistos = new Set();
+        if (dtos && dtos.lider) dtosVistos.add(dtos.lider);
 
         const adicionar = (origem, destino, chaveDto, naBase) => {
             let indice = 0;
@@ -110,10 +113,9 @@ class LobbyCena {
                 if (!aliado) { indice++; continue; }
                 const nome = typeof aliado === "string" ? aliado : aliado.nome;
                 if (!nome) { indice++; continue; }
-                const chave = String(nome).toLowerCase();
-                if (nomesVistos.has(chave)) { indice++; continue; }
-                nomesVistos.add(chave);
                 const dto = dtos && Array.isArray(dtos[chaveDto]) ? dtos[chaveDto][indice] : null;
+                if (dto && dtosVistos.has(dto)) { indice++; continue; }
+                if (dto) dtosVistos.add(dto);
                 destino.push({
                     nome,
                     config: (typeof aliado === "string") ? null : (aliado.config || null),

@@ -8,6 +8,7 @@
 - **`src/ui/lobby.js`** e **`jogo.html`** -- a casa da equipe mostra o elenco completo: lider, aliados do time e integrantes da guild/base (`baseAliados`/`save.data.baseAliados`), com posicoes proprias para ate 11 sprites e etiquetas dos membros da base em cor distinta.
 - **`jogo.html`** -- fora da dungeon o checkpoint passa a ser a fonte de verdade do lobby: `save.data.aliados` e `save.data.baseAliados` sao lidos mesmo quando a memoria da JORNADA traz apenas o time ativo; corrige o caso de 9 Pokemon do save aparecerem como 5.
 - **`jogo.html`** -- entrar na dungeon pela JORNADA (sem checkpoint) agora restaura `baseAliados` do checkpoint atual, preservando a guild quando `salvar()` grava o resultado da expedicao.
+- **`src/ui/lobby.js`** -- nomes repetidos (por exemplo tres Spearow) deixam de ser removidos como duplicados; a casa agora mostra todas as criaturas do checkpoint.
 - **`src/ui/menuBolsa.js`** -- ao ciclar a borda, o painel e o balao de recrutamento atualizam para a mesma variante de `MenuBorder.png` (inclusive a verde classica do menu).
 - **`src/core/saveSystem.js`** -- campo `baseAliados` no checkpoint, migracao de saves antigos e metodo `salvarOrganizacao()` que troca a composicao sem apagar o progresso; `_coletar()` grava a base.
 - **`src/world/itensChao.js`** -- captura com time cheio abre prompt para trocar com um aliado ou mandar o recruta para a base; o substituido vai para a base e nao e excluido.
