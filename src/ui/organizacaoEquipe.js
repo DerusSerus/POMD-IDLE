@@ -72,25 +72,66 @@
     return String(nome || '').trim().toLowerCase();
   }
 
-  // Reaproveita a variante de MenuBorder.png escolhida no menu (menuBolsa:
-  // bordaEstilo 0..4, bordaFlash 0..2). O tile 24x24 e recortado da folha e
-  // usado como border-image 9-patch; a cor do contorno serve de fallback.
+  // Borda canonica do PMDO: exatamente o 9-patch de MenuBase.DrawMenuPiece usado
+  // pela bolsa e pelas habilidades (4 cantos de 8x8, arestas esticadas e centro).
+  // Reaproveita a propria rotina desenhar9Patch e a variante escolhida no menu.
+  function fonteBorda() {
+    return window.menuBolsa || window.menuHabilidades || window.menuBau || null;
+  }
+
+  function desenharBordas() {
+    if (typeof document === 'undefined') return;
+    const origem = fonteBorda();
+    const estilo = Math.max(0, Math.min(4, Number(origem?.bordaEstilo) || 0));
+    const flash = Math.max(0, Math.min(2, Number(origem?.bordaFlash) || 0));
+    const imagem = origem?.img?.borda;
+    for (const node of [el('painel-organizacao'), el('prompt-recrutamento')]) {
+      if (!node) continue;
+      const largura = node.offsetWidth || node.clientWidth;
+      const altura = node.offsetHeight || node.clientHeight;
+      if (largura < 2 || altura < 2) continue;
+      let canvas = node.querySelector(':scope > canvas.org-borda-canvas');
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvas.className = 'org-borda-canvas';
+        node.insertBefore(canvas, node.firstChild);
+      }
+      if (canvas.width !== largura || canvas.height !== altura) {
+        canvas.width = largura;
+        canvas.height = altura;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.clearRect(0, 0, largura, altura);
+      if (imagem && imagem.complete && imagem.naturalWidth > 0 &&
+          typeof origem.desenhar9Patch === 'function') {
+        origem.desenhar9Patch(ctx, imagem, 0, 0, largura, altura, estilo * 24, flash * 24);
+      } else {
+        ctx.strokeStyle = '#2fa84f';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, largura - 2, altura - 2);
+      }
+    }
+  }
+
   function aplicarTemaBorda() {
     if (typeof document === 'undefined' || !document.createElement) return;
-    const bolsa = window.menuBolsa || window.menuBau;
-    const estilo = Math.max(0, Math.min(4, Number(bolsa?.bordaEstilo) || 0));
-    const flash = Math.max(0, Math.min(2, Number(bolsa?.bordaFlash) || 0));
-    const imagem = bolsa?.img?.borda;
+    const origem = fonteBorda();
+    const estilo = Math.max(0, Math.min(4, Number(origem?.bordaEstilo) || 0));
+    const flash = Math.max(0, Math.min(2, Number(origem?.bordaFlash) || 0));
+    const imagem = origem?.img?.borda;
     const chave = estilo + ':' + flash + ':' + (imagem?.src || '');
-    if (chave === bordaAplicada) return;
+    if (chave === bordaAplicada) {
+      desenharBordas();
+      return;
+    }
     bordaAplicada = chave;
 
     const painel = el('painel-organizacao');
     const prompt = el('prompt-recrutamento');
     if (!painel && !prompt) return;
 
-    let url = null;
-    let cor = '#5ca8c8';
+    let cor = '#2fa84f';
     if (imagem && imagem.complete && imagem.naturalWidth >= 24 && imagem.naturalHeight >= 24) {
       try {
         const canvas = document.createElement('canvas');
@@ -99,10 +140,8 @@
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(imagem, estilo * 24, flash * 24, 24, 24, 0, 0, 24, 24);
-          url = 'url("' + canvas.toDataURL('image/png') + '")';
           const dados = ctx.getImageData(0, 0, 24, 24).data;
-          // Primeiro pixel opaco do contorno: na variante verde (flash 0) esta
-          // e a cor da borda da sprite, nao o branco do interior do tile.
+          // Primeiro pixel opaco do contorno define a cor dos cards.
           for (let p = 0; p < dados.length; p += 4) {
             if (dados[p + 3] > 200) {
               cor = 'rgb(' + dados[p] + ',' + dados[p + 1] + ',' + dados[p + 2] + ')';
@@ -110,17 +149,15 @@
             }
           }
         }
-      } catch (_) { url = null; }
+      } catch (_) { cor = '#2fa84f'; }
     }
     for (const node of [painel, prompt]) {
-      if (!node) continue;
-      node.style.setProperty('--cor-borda', cor);
-      if (url) node.style.setProperty('--borda-imagem', url);
-      else node.style.removeProperty('--borda-imagem');
+      if (node) node.style.setProperty('--cor-borda', cor);
     }
     for (const card of document.querySelectorAll('.org-card')) {
       card.style.setProperty('--cor-borda', cor);
     }
+    desenharBordas();
   }
 
   function obterDados() {
@@ -243,7 +280,8 @@
     const card = typeof document !== 'undefined' && document.createElement
       ? document.createElement('div')
       : { className: '', appendChild() {} };
-    card.className = 'org-card' + (tipo === 'time' && indice === 0 ? ' lider' : '') + (vazio ? ' vazio' : '');
+    card.className = 'org-card ' + (tipo === 'time' ? 'org-time' : 'org-base')
+      + (tipo === 'time' && indice === 0 ? ' lider' : '') + (vazio ? ' vazio' : '');
 
     function linha(texto, classe) {
       const node = typeof document !== 'undefined' && document.createElement
@@ -336,6 +374,7 @@
     if (cor) {
       for (const card of document.querySelectorAll('.org-card')) card.style.setProperty('--cor-borda', cor);
     }
+    desenharBordas();
   }
 
   function alternarVisibilidade(visivel) {
@@ -360,6 +399,7 @@
     };
     renderizar();
     alternarVisibilidade(true);
+    desenharBordas();
   }
 
   function fechar() {
@@ -436,10 +476,16 @@
     if (btnBase) btnBase.onclick = () => resolverPrompt({ acao: 'base', alvo });
     window.promptRecrutamentoAberto = true;
     overlay.style.display = 'flex';
+    desenharBordas();
   }
 
   function instalar() {
     aplicarTemaBorda();
+    const imagem = fonteBorda()?.img?.borda;
+    if (imagem && !imagem.complete && typeof imagem.addEventListener === 'function') {
+      imagem.addEventListener('load', () => { bordaAplicada = null; aplicarTemaBorda(); }, { once: true });
+    }
+    if (typeof window.addEventListener === 'function') window.addEventListener('resize', desenharBordas);
     const btnEntrar = el('org-confirmar');
     const btnVoltar = el('org-voltar');
     if (btnEntrar) btnEntrar.onclick = () => { confirmar(); };

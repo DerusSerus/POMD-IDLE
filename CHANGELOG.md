@@ -4,6 +4,7 @@
 - **`src/ui/organizacaoEquipe.js`** -- novo modulo com reordenacao, troca de lider, movimentacao entre time e base e limite de 10 aliados; time ativo com ate 4 membros (lider + 3, `ExplorerTeam.MAX_TEAM_SLOTS`).
 - **`src/ui/organizacaoEquipe.js`** -- cards com retrato dos Pokemon (`PortraitRend` + `AnimDataLoader`), clique no retrato para promover ou puxar da guild, slots vazios ate completar o time e a guild, e titulo `GUILD` com os 10 aliados.
 - **`src/ui/PortraitRend.js`** -- `desenharRetrato(canvas, entidade)` exposto para desenhar em canvas ja existente; aceita id ou elemento.
+- **`jogo.html`** e **`src/ui/organizacaoEquipe.js`** -- time ativo em quatro retratos de mesmo tamanho alinhados em linha reta; painel e balao usam o 9-patch canonico do PMDO (`MenuBase.DrawMenuPiece`), reaproveitando `desenhar9Patch` da bolsa e das habilidades.
 - **`src/ui/menuBolsa.js`** -- ao ciclar a borda, o painel e o balao de recrutamento atualizam para a mesma variante de `MenuBorder.png` (inclusive a verde classica do menu).
 - **`src/core/saveSystem.js`** -- campo `baseAliados` no checkpoint, migracao de saves antigos e metodo `salvarOrganizacao()` que troca a composicao sem apagar o progresso; `_coletar()` grava a base.
 - **`src/world/itensChao.js`** -- captura com time cheio abre prompt para trocar com um aliado ou mandar o recruta para a base; o substituido vai para a base e nao e excluido.
