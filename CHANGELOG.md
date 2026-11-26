@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-26
 
+### Alterado (2026-11-26) -- Baloes do seletor com informacao enxuta
+
+- `src/ui/seletorMapas.js` -- os baloes da lista da esquerda agora mostram apenas o nome do mapa e `LV <nivel>`; a faixa de andares (`B<n>F`) foi removida. No painel superior direito, abaixo do ID, foi acrescentada a lista `POKEMON DO MAPA` com as especies ativas da dungeon. A lista vem de `window.zoneLoader.obterZonaPorId(id).equipe` filtrada por `GERACOES_ATIVAS` (a mesma regra de `listarDungeonsSelecionaveis()`), com nomes duplicados removidos porque a mesma especie aparece em varios pisos. Mostra ate 9 nomes em ate 3 linhas e, quando ha mais, um rodape `+ N OUTROS`.
+- `jogo.html` -- cache-bust do seletor atualizado para `20261126_lista_pokemon`. As duas linhas pendentes do usuario continuaram fora do commit.
+- Validacao: `node --check` sem erros. No navegador, `secret_garden` (39 especies unicas) desenhou as 3 linhas e o rodape de excedente; `tiny_tunnel` (Spearow, Venonat, Rattata) desenhou apenas os 3 nomes. Contagem de pixels confirmou rotulo e linhas, sem erros de console; paginacao e selecao continuam funcionando.
+
 ### Corrigido (2026-11-26) -- Borda do preview alinhada ao painel superior
 
 - `src/ui/seletorMapas.js` -- o painel da previa passou a comecar em `x=314`, o mesmo `x` do painel de detalhes acima (`painel(314, 32, 314, 230)`), com a mesma largura de 314 px. Antes ficava 8 px deslocado para a esquerda (`x=306`). O rotulo com o nome do tema no rodape do balao inferior foi removido; o nome continua no painel superior, na linha `TEMA:`.

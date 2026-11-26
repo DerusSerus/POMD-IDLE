@@ -315,6 +315,25 @@
     return tema ? tema.nome : id.replace(/_/g, ' ');
   }
 
+  // Especies ativas da dungeon na ordem do zone_spawns.json: a equipe da zona
+  // filtrada por GERACOES_ATIVAS, a mesma regra usada por
+  // listarDungeonsSelecionaveis() para contar totalEspecies. Duplicatas sao
+  // removidas porque a mesma especie pode aparecer em varios pisos.
+  function pokemonsDaDungeon(d) {
+    const zona = window.zoneLoader?.obterZonaPorId?.(d?.id);
+    const gens = window.zoneLoader?.GERACOES_ATIVAS || [];
+    const vistos = new Set();
+    const nomes = [];
+    for (const e of (zona?.equipe || [])) {
+      if (!gens.includes(e.gen)) continue;
+      const nome = String(e.nome || e.especie || '');
+      if (!nome || vistos.has(nome)) continue;
+      vistos.add(nome);
+      nomes.push(nome);
+    }
+    return nomes;
+  }
+
   function selecionar(indice) {
     if (indice < 0 || indice >= dungeons.length) return;
     selecionado = indice;
@@ -338,7 +357,7 @@
       areas.linhas.push({ ...r, indice });
       balao(r.x, r.y, r.w, r.h, [
         String(d.nome).toUpperCase(),
-        'NIVEL ' + (Number(d.nivelPMDO) || 0) + ' - B' + (Number(d.maxAndar) || 1) + 'F'
+        'LV ' + (Number(d.nivelPMDO) || 0)
       ], { tamanho: 6, selecionado: selecionado === indice });
     }
 
@@ -353,6 +372,20 @@
       texto('NIVEL PMDO  ' + (Number(atual.nivelPMDO) || 0), 326, 152, 7, CORES.verdeTexto);
       texto('ANDARES     ' + (Number(atual.maxAndar) || 1), 326, 168, 7, CORES.verdeTexto);
       texto('ID          ' + atual.id, 326, 184, 6, CORES.cinza);
+      const nomes = pokemonsDaDungeon(atual);
+      const limite = 9;
+      const linhas = quebrar(nomes.slice(0, limite).join(', '), 286, 6).slice(0, 3);
+      texto('POKEMON DO MAPA', 326, 198, 6, CORES.dourado);
+      if (linhas.length) {
+        for (let i = 0; i < linhas.length; i++) {
+          texto(linhas[i], 326, 210 + i * 10, 6, CORES.verdeTexto);
+        }
+        if (nomes.length > limite) {
+          texto('+ ' + (nomes.length - limite) + ' OUTROS', 326, 210 + linhas.length * 10, 6, CORES.cinza);
+        }
+      } else {
+        texto('NENHUM ATIVO', 326, 210, 6, CORES.cinza);
+      }
       previa(atual);
     }
 
