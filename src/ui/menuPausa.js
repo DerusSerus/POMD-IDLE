@@ -37,24 +37,36 @@ class MenuPausa extends window.MenuBolsa {
     }
 
     get opcoesSub() {
-        // TacticsMenu.cs: uma linha por membro, lider primeiro, com a tatica atual
-        // como valor da linha. Aqui o nome do lider e azul e os aliados vem abaixo.
+        // Referência PMD: menu "Táticas" com linha Todos + membros e colunas Nome | ► | Tática.
         if (this.subtela === 'taticas') {
-            const itens = this.obterMembrosEquipe().map(m => {
+            const membros = this.obterMembrosEquipe();
+            const taticaTodos = this._nomeTaticaTodos(membros);
+            const itens = [{
+                rotulo: `TODOS: ${taticaTodos.toUpperCase()}`,
+                nomeLabel: 'Todos:',
+                taticaLabel: taticaTodos,
+                desc: 'Aplica a mesma tatica a todos os aliados. ENTER ou A/D alterna.',
+                lider: false,
+                ator: null,
+                todos: true,
+                acao: 'tatica'
+            }];
+            for (const m of membros) {
                 const tatica = this._nomeTatica(m.ator);
-                return {
-                    rotulo: m.lider
-                        ? String(m.nome || 'LIDER').toUpperCase()
-                        : `${String(m.nome || 'ALIADO').toUpperCase()} : ${tatica.toUpperCase()}`,
+                itens.push({
+                    rotulo: `${String(m.nome || (m.lider ? 'LIDER' : 'ALIADO')).toUpperCase()}: ${tatica.toUpperCase()}`,
+                    nomeLabel: `${String(m.nome || (m.lider ? 'Lider' : 'Aliado'))}:`,
+                    taticaLabel: tatica,
                     desc: m.lider
-                        ? 'O lider comanda a equipe. Escolha um aliado abaixo para trocar a tatica.'
+                        ? 'O lider comanda a equipe. Sua tatica fica fixa neste menu.'
                         : `Tatica atual: ${tatica}. ENTER ou A/D alterna para a proxima.`,
-                    lider: m.lider,
+                    lider: !!m.lider,
                     ator: m.ator,
+                    todos: false,
                     acao: 'tatica'
-                };
-            });
-            itens.push({ rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' });
+                });
+            }
+            itens.push({ rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.', nomeLabel: 'Voltar', taticaLabel: '' });
             return itens;
         }
         if (this.subtela === 'opcoes') {
@@ -86,12 +98,38 @@ class MenuPausa extends window.MenuBolsa {
         return info && info.nome ? info.nome : String(id);
     }
 
+    _nomeTaticaTodos(membros) {
+        const aliados = (Array.isArray(membros) ? membros : []).filter(m => m && !m.lider && m.ator);
+        if (aliados.length === 0) return '---';
+        const ids = aliados.map(m => String(m.ator.taticaId || (m.ator.tatica && m.ator.tatica.id) || 'stick_together').toLowerCase());
+        const todosIguais = ids.every(id => id === ids[0]);
+        if (!todosIguais) return '---';
+        return this._nomeTatica(aliados[0].ator);
+    }
+
+    _alternarTaticaTodos(delta) {
+        const membros = this.obterMembrosEquipe().filter(m => m && !m.lider && m.ator);
+        if (membros.length === 0) return false;
+        const ids = membros.map(m => String(m.ator.taticaId || (m.ator.tatica && m.ator.tatica.id) || 'stick_together').toLowerCase());
+        const baseId = ids.every(id => id === ids[0]) ? ids[0] : 'stick_together';
+        const prox = (window.AITactic && typeof window.AITactic.ciclarTaticaEquipe === 'function')
+            ? window.AITactic.ciclarTaticaEquipe(baseId, delta) : null;
+        if (!prox) return false;
+        for (const m of membros) this._alternarTaticaDe(m.ator, 0, prox.id);
+        window.hud?.enviarMensagemLog?.(` Tatica de todos: <b>${prox.nome}</b>`);
+        return true;
+    }
+
     // Alterna a tatica do aliado usando a ordem estavel de AITactic.ciclarTaticaEquipe.
-    _alternarTaticaDe(ator, delta) {
+    _alternarTaticaDe(ator, delta, idForcado = null) {
         if (!ator) return false;
         const idAtual = ator.taticaId || (ator.tatica && ator.tatica.id) || 'stick_together';
-        const prox = (window.AITactic && typeof window.AITactic.ciclarTaticaEquipe === 'function')
-            ? window.AITactic.ciclarTaticaEquipe(idAtual, delta) : null;
+        const prox = idForcado
+            ? ((window.AITactic && typeof window.AITactic.obterTaticaEquipe === 'function')
+                ? (window.AITactic.obterTaticaEquipe(idForcado) || { id: idForcado, nome: idForcado, tatica: null })
+                : { id: idForcado, nome: idForcado, tatica: null })
+            : ((window.AITactic && typeof window.AITactic.ciclarTaticaEquipe === 'function')
+                ? window.AITactic.ciclarTaticaEquipe(idAtual, delta) : null);
         if (!prox) return false;
         if (typeof window.definirTaticaAliado === 'function') {
             return window.definirTaticaAliado(ator, prox.id) !== false;
@@ -99,14 +137,16 @@ class MenuPausa extends window.MenuBolsa {
         ator.taticaId = prox.id;
         ator.tatica = prox.tatica || ator.tatica;
         ator.ultimaAcaoIA = null;
-        window.hud?.enviarMensagemLog?.(` Tatica de <b>${ator.nome}</b>: <b>${prox.nome}</b>`);
+        if (!idForcado) window.hud?.enviarMensagemLog?.(` Tatica de <b>${ator.nome}</b>: <b>${prox.nome}</b>`);
         return true;
     }
 
     _alternarTaticaSelecionada(delta) {
         const opt = this.opcoesSub[this.cursorSub];
-        if (!opt || !opt.ator || opt.lider) {
-            this.mostrarAviso('Escolha um aliado para alternar a tatica.');
+        if (!opt) return false;
+        if (opt.todos) return this._alternarTaticaTodos(delta);
+        if (!opt.ator || opt.lider) {
+            this.mostrarAviso('Escolha "Todos" ou um aliado para alternar a tatica.');
             return false;
         }
         return this._alternarTaticaDe(opt.ator, delta);
@@ -230,13 +270,16 @@ class MenuPausa extends window.MenuBolsa {
         if (this.subtela === 'taticas') {
             const opt = this.opcoesSub[this.cursorSub];
             if (!opt) return false;
-            if (opt.acao === 'voltar' || !opt.ator) {
+            if (opt.acao === 'voltar') {
                 this.subtela = null;
                 this.cursorSub = 0;
                 return true;
             }
-            if (opt.lider) {
-                this.mostrarAviso('A tatica do lider e fixa; escolha um aliado abaixo.');
+            if (opt.todos) {
+                return this._alternarTaticaTodos(1);
+            }
+            if (!opt.ator || opt.lider) {
+                this.mostrarAviso('A tatica do lider e fixa; escolha "Todos" ou um aliado abaixo.');
                 return true;
             }
             this._sincronizarAliadoTatica();
@@ -344,11 +387,14 @@ class MenuPausa extends window.MenuBolsa {
             : (this.subtela ? this.opcoesSub : this.opcoes);
         const cursorAtivo = this.subtela ? this.cursorSub : this.cursor;
 
-        // Na subtela de taticas o balao da dungeon sai e a lista ocupa toda a largura
-        // disponivel, para nao cortar "NOME : TATICA" dos aliados.
-        const taticas = this.subtela === 'taticas';
+        if (this.subtela === 'taticas') {
+            this._desenharSubtelaTaticas(ctx, pronto, itensDesenho, cursorAtivo);
+            ctx.restore();
+            return;
+        }
+
         const menuX = 12, menuY = 12;
-        const menuW = taticas ? larguraCanvas - 24 : 230;
+        const menuW = 230;
         const menuH = 34 + itensDesenho.length * 28 + 10;
         const infoW = 300, infoH = 96;
         const infoX = larguraCanvas - infoW - 12, infoY = 12;
@@ -357,8 +403,7 @@ class MenuPausa extends window.MenuBolsa {
         const descW = Math.min(280, larguraCanvas - 24), descH = bottomH;
         const descX = larguraCanvas - descW - 12, descY = bottomY;
 
-        const caixas = [[menuX, menuY, menuW, Math.min(menuH, bottomY - 24)]];
-        if (!taticas) caixas.push([infoX, infoY, infoW, infoH]);
+        const caixas = [[menuX, menuY, menuW, Math.min(menuH, bottomY - 24)], [infoX, infoY, infoW, infoH]];
         caixas.push([descX, descY, descW, descH]);
         if (pronto) {
             ctx.globalAlpha = 0.78; // igual a bolsa: fundo translucido, mundo aparece por tras
@@ -371,8 +416,8 @@ class MenuPausa extends window.MenuBolsa {
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
 
-        // Info (dungeon/andar/dinheiro) some apenas na subtela de taticas.
-        if (!taticas) {
+        // Info (dungeon/andar/dinheiro)
+        {
             ctx.font = "9px 'Press Start 2P', monospace";
             ctx.fillStyle = '#8fd3ff';
             ctx.fillText(info.tipo, infoX + 12, infoY + 18);
@@ -452,6 +497,115 @@ class MenuPausa extends window.MenuBolsa {
             for (const [x,y,w,h] of caixas) this._desenharBordaFallback(ctx, x, y, w, h);
         }
         ctx.restore();
+    }
+
+    _desenharSubtelaTaticas(ctx, pronto, itens, cursorAtivo) {
+        const larguraCanvas = ctx.canvas.width;
+        const alturaCanvas = ctx.canvas.height;
+        const x = 16;
+        const y = 16;
+        const rowH = 28;
+        const paddingTop = 34;
+        const paddingBottom = 14;
+        const w = Math.min(430, larguraCanvas - 32);
+        const h = Math.min(paddingTop + itens.length * rowH + paddingBottom, alturaCanvas - 32);
+
+        // Fundo
+        if (pronto) {
+            ctx.globalAlpha = 0.92;
+            this.desenhar9Patch(ctx, this.img.bg, x, y, w, h, 0, 0);
+            ctx.globalAlpha = 1;
+        } else {
+            ctx.fillStyle = 'rgba(20, 24, 40, 0.92)';
+            ctx.fillRect(x, y, w, h);
+        }
+
+        // Titulo
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = "10px 'Press Start 2P', monospace";
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('Táticas', x + 14, y + 16);
+
+        const nomeX = x + 34;
+        const setaX = x + Math.floor(w * 0.52);
+        const taticaX = setaX + 28;
+        const taticaMaxW = w - (taticaX - x) - 14;
+
+        const maxLinhas = Math.max(1, Math.floor((h - paddingTop - paddingBottom) / rowH));
+        const inicio = Math.max(0, Math.min(cursorAtivo - maxLinhas + 1, Math.max(0, itens.length - maxLinhas)));
+        const fim = Math.min(inicio + maxLinhas, itens.length);
+
+        for (let i = inicio; i < fim; i++) {
+            const item = itens[i] || {};
+            const ry = y + paddingTop + (i - inicio) * rowH;
+            const selecionado = i === cursorAtivo;
+            const isVoltar = item.acao === 'voltar';
+            const nomeLabel = item.nomeLabel || String(item.rotulo || '');
+            const taticaLabel = item.taticaLabel != null ? String(item.taticaLabel) : '';
+
+            // Destaque de seleção
+            if (selecionado) {
+                ctx.fillStyle = 'rgba(0, 255, 255, 0.10)';
+                ctx.fillRect(x + 8, ry, w - 16, rowH - 2);
+            }
+
+            // Cursor PMDO
+            if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
+                if (pronto && this.img.cursor) {
+                    ctx.drawImage(this.img.cursor, 0, 0, 11, 11, x + 10, ry + (rowH - 16) / 2, 16, 16);
+                } else {
+                    ctx.fillStyle = '#ffe67a';
+                    ctx.fillRect(x + 12, ry + rowH / 2 - 3, 6, 6);
+                }
+            }
+
+            // Cor do nome
+            let corNome = '#ffe67a';
+            if (isVoltar) corNome = selecionado ? '#ffe67a' : '#ffffff';
+            else if (item.todos) corNome = '#ffffff';
+            else if (item.lider) corNome = '#5aa9ff';
+            else if (selecionado) corNome = '#66d9ff';
+            else corNome = '#ffe67a';
+
+            ctx.font = "10px 'Press Start 2P', monospace";
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = corNome;
+            ctx.fillText(this.truncarTexto(ctx, nomeLabel, setaX - nomeX - 8), nomeX, ry + rowH / 2);
+
+            if (!isVoltar) {
+                // Caixa da seta
+                const boxSize = 14;
+                const bx = setaX;
+                const by = ry + (rowH - boxSize) / 2;
+                ctx.fillStyle = 'rgba(70, 70, 70, 0.95)';
+                ctx.fillRect(bx, by, boxSize, boxSize);
+                ctx.strokeStyle = '#9a9a9a';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx + 0.5, by + 0.5, boxSize - 1, boxSize - 1);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = "8px 'Press Start 2P', monospace";
+                ctx.textAlign = 'center';
+                ctx.fillText('>', bx + boxSize / 2 + 0.5, ry + rowH / 2 + 0.5);
+
+                // Tática
+                ctx.textAlign = 'left';
+                ctx.font = "10px 'Press Start 2P', monospace";
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(this.truncarTexto(ctx, taticaLabel, taticaMaxW), taticaX, ry + rowH / 2);
+            }
+        }
+
+        // Borda por cima
+        ctx.globalAlpha = 1;
+        if (pronto) {
+            const origemX = this.bordaEstilo * 24;
+            const origemY = this.bordaFlash * 24;
+            this.desenhar9Patch(ctx, this.img.borda, x, y, w, h, origemX, origemY);
+        } else {
+            this._desenharBordaFallback(ctx, x, y, w, h);
+        }
     }
 
     _desenharJanelaComBordaFallback(ctx, x, y, largura, altura) {
