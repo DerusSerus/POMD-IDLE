@@ -226,7 +226,10 @@ function calcularRotaDash(atacante, alvoPrincipal, ficha) {
   passos = i;
   if (invest.stopAtHit && ocupante) { parada = 'hit'; break; }
  }
- if (parada === 'hit' || parada === 'wall' || parada === 'wall-corner') {
+ // Garante que o tile final do dash nunca seja ocupado (alvo/aliado/parede).
+ // Cobre parada por hit/wall e também fim por range (StopAtHit=false pode terminar
+ // em tile ocupado se não houver espaço para passar).
+ if (passos > 0) {
   let livre = passos;
   for (; livre >= 1; livre--) {
    const tx = sx + dx * livre;
