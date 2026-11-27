@@ -1,7 +1,6 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|todas]
-// As demais partes do plano (geracao e final) serao acrescentadas
-// aqui conforme suas tarefas forem implementadas.
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|todas]
+// A parte final do plano sera acrescentada aqui quando sua tarefa for implementada.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -143,6 +142,68 @@ function testarDados() {
   console.log('dados: ' + total() + ' asserções OK');
 }
 
+function mapaDeTeste() {
+  const armadilhas = new Map();
+  const chave = (x, y) => x + ',' + y;
+  return {
+    linhasGrid: 22,
+    colunasGrid: 22,
+    armadilhas,
+    mapaAtual: { salas: [{ x: 1, y: 1, w: 20, h: 20 }], spawnLider: null },
+    isChao: () => true,
+    ehEscada: () => false,
+    obterArmadilha: (x, y) => armadilhas.get(chave(x, y)) || null,
+    definirArmadilha(x, y, id) {
+      if (armadilhas.has(chave(x, y))) return false;
+      armadilhas.set(chave(x, y), { x, y, id, revelada: false });
+      return true;
+    }
+  };
+}
+
+function testarGeracao() {
+  const { checar, total } = criarChecador();
+  const w = { TRAPS_DATA };
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'trapEngine.js'), 'utf8'))(w);
+  const engine = w.trapEngine;
+
+  checar(Object.keys(engine.TIPOS).length === 29, '29 defs');
+
+  const idsSemSpawn = [...IDS_ORFAOS, 'trap_spikes', 'trap_toxic_spikes', 'trap_stealth_rock'];
+  const pesos = engine.PESOS.map((entrada) => Array.isArray(entrada) ? entrada[0] : entrada.id);
+  checar(
+    idsSemSpawn.every((id) => !pesos.includes(id)),
+    'nenhuma armadilha sem spawn deve entrar em PESOS'
+  );
+
+  const config = {
+    passos: [{
+      modo: 'spaced', min: 2, max: 2,
+      pool: [{ id: 'trap_poison', revealed: false, rate: 10 }]
+    }]
+  };
+  const mapaConfig = mapaDeTeste();
+  engine.gerar(mapaConfig, 1, config);
+  const colocadas = Array.from(mapaConfig.armadilhas.values());
+  checar(
+    colocadas.length === 2
+      && colocadas.every((t) => t.id === 'trap_poison' && t.revelada === false),
+    'passo spaced deve colocar exatamente 2 trap_poison ocultas, sem tile_wonder extra'
+  );
+
+  const mapaFallback = mapaDeTeste();
+  const criadas = engine.gerar(mapaFallback, 1, null);
+  const fallback = Array.from(mapaFallback.armadilhas.values());
+  checar(
+    criadas >= 2 && fallback.length >= 2
+      && fallback.some((t) => t.id === 'tile_wonder'),
+    'fallback deve produzir pelo menos 2 armadilhas e uma tile_wonder'
+  );
+
+  console.log('geracao: ' + total() + ' asserções OK');
+}
+
 async function testarLoader() {
   const { checar, total } = criarChecador();
   const exportacao = require(path.join(__dirname, '..', 'data', 'zone_traps.json'));
@@ -205,7 +266,10 @@ if (parte === 'loader' || parte === 'todas') {
     process.exitCode = 1;
   });
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'todas'].includes(parte)) {
+if (parte === 'geracao' || parte === 'todas') {
+  testarGeracao();
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }

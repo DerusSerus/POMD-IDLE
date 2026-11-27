@@ -18,10 +18,11 @@
 // =============================================================================
 class TrapEngine {
   constructor() {
-    // revealedInicial: segundo argumento de new EffectTile(id, revealed) na
-    // tabela de tiles da zona. oneTime: campo OneTime do JSON.
-    // sprite: arquivo em assets/object (Content/Object do PMDO, 24x24 por frame).
-    this.TIPOS = Object.freeze({
+    // Molde historico: continua valendo quando data/traps_data.js nao carregar.
+    // revealedInicial e o segundo argumento de new EffectTile(id, revealed),
+    // oneTime e o campo OneTime do JSON e sprite vem de Content/Object do PMDO
+    // (24x24 por frame). ruim e efeito sao campos internos do motor.
+    const base = {
       trap_poison:   { id: 'trap_poison',   nome: 'Armadilha de Veneno',  ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison',    sprite: 'Trap_Poison' },
       trap_spikes:   { id: 'trap_spikes',   nome: 'Armadilha de Espinhos', ruim: true,  revealedInicial: false, oneTime: true,  raio: 0, efeito: 'spikes',    sprite: 'Trap_Spikes' },
       trap_trip:     { id: 'trap_trip',     nome: 'Armadilha de Tropeço', ruim: true,  revealedInicial: true,  oneTime: false, raio: 0, efeito: 'trip',       sprite: 'Trap_Trip' },
@@ -29,18 +30,40 @@ class TrapEngine {
       trap_slow:     { id: 'trap_slow',     nome: 'Armadilha de Lentidão', ruim: true, revealedInicial: false, oneTime: false, raio: 1, efeito: 'slow',       sprite: 'Trap_Slow' },
       trap_mud:      { id: 'trap_mud',      nome: 'Armadilha de Lama',    ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'mud',        sprite: 'Trap_Mud' },
       tile_wonder:   { id: 'tile_wonder',   nome: 'Tile Maravilhoso',     ruim: false, revealedInicial: true,  oneTime: false, raio: 1, efeito: 'wonder',     sprite: 'Tile_Wonder' }
-    });
+    };
+
+    // As 29 defs do export canonico substituem o molde; os campos internos
+    // ausentes do export sao herdados das defs historicas. Sem export, o
+    // molde historico permanece intacto como fallback.
+    const tipos = {};
+    for (const [id, def] of Object.entries(base)) tipos[id] = Object.assign({}, def);
+    const exportados = (window.TRAPS_DATA && window.TRAPS_DATA.traps) || null;
+    if (exportados) {
+      for (const [id, dados] of Object.entries(exportados)) {
+        const historico = base[id] || {};
+        tipos[id] = Object.assign({}, dados, {
+          id: dados.id || id,
+          ruim: historico.ruim !== undefined ? historico.ruim : (id !== 'tile_wonder'),
+          efeito: historico.efeito !== undefined ? historico.efeito
+            : (id === 'tile_wonder' ? 'wonder' : id.replace(/^trap_/, ''))
+        });
+      }
+    }
+    this.TIPOS = Object.freeze(tipos);
 
     // TileSpawnZoneStep.cs / ZoneInfoRogue.cs:1032-1056 usam SpawnList com
-    // peso 10 para as armadilhas aleatorias comuns.
-    this.PESOS = Object.freeze([
-      ['trap_poison', 10],
-      ['trap_spikes', 10],
-      ['trap_trip', 10],
-      ['trap_explosion', 10],
-      ['trap_slow', 10],
-      ['trap_mud', 10]
-    ]);
+    // peso 10 para as armadilhas aleatorias comuns. IDs sem spawn ou sem
+    // efeito (orfas e armadilhas de estado ja resolvidas) ficam fora do pool.
+    const pesosPadrao = [
+      ['trap_poison', 10], ['trap_spikes', 10], ['trap_trip', 10],
+      ['trap_explosion', 10], ['trap_slow', 10], ['trap_mud', 10]
+    ];
+    const pesosExport = exportados
+      ? Object.values(exportados)
+        .filter((def) => def.spawn === true && Array.isArray(def.efeitos) && def.efeitos.length > 0)
+        .map((def) => [def.id, 10])
+      : pesosPadrao;
+    this.PESOS = Object.freeze(pesosExport);
 
     // Cache das imagens (Content/Object/Trap_*.png e Tile_Wonder.png).
     this._imagens = new Map();
@@ -82,12 +105,12 @@ class TrapEngine {
   // ---------------------------------------------------------------------------
   // GERACAO (insp. TileSpawnZoneStep / SpacedRoomSpawnStep / RandomRoomSpawnStep
   // / AddSingleTrapStep do PMDO-RogueEssence):
-  //   - "Molde" por andar: quantidade (min/max), pool de tipos com pesos,
-  //     filtros de area (salas vs corredores/halls) e se adiciona tile_wonder.
-  //   - Colocacao aleatoria dentro dos tiles elegiveis (e, no modo "spaced",
-  //     com espacamento minimo entre armadilhas, como SpacedRoomSpawnStep).
+  //   - Passos do piso (zone_traps.json): quantidade (min/max), modo spaced
+  //     ou random, pool com rate e revealed por entrada, includeHalls.
+  //   - Colocacao aleatoria nos tiles elegiveis; spaced mantem distancia
+  //     minima de Chebyshev e random aplica tentativas e SuccessPercent.
   // A configuracao vem de ZoneLoader.armadilhasDoAndar (quando disponivel),
-  // com fallback para um molde padrao por andar.
+  // com o molde antigo por andar apenas como fallback sem passos.
   // ---------------------------------------------------------------------------
   gerar(mapa, andar = 1, configExterna = null) {
     if (!mapa || typeof mapa.definirArmadilha !== 'function') return 0;
@@ -99,7 +122,8 @@ class TrapEngine {
     }
 
     let criadas = 0;
-    const passos = Array.isArray(conf.passos) && conf.passos.length ? conf.passos : [conf];
+    const usaPassos = Array.isArray(conf.passos) && conf.passos.length > 0;
+    const passos = usaPassos ? conf.passos : [conf];
 
     for (const passo of passos) {
       const qtd = this._rolarQuantidade(passo);
@@ -109,27 +133,41 @@ class TrapEngine {
       if (!candidatos.length) continue;
       this._embaralhar(candidatos);
 
-      const spaced = !!passo.spaced;
+      // O modo vem do passo canonico; o molde antigo usa a flag booleana.
+      const modo = (passo.modo === 'spaced' || passo.modo === 'random')
+        ? passo.modo : (passo.spaced === true ? 'spaced' : 'random');
+      const spaced = modo === 'spaced';
       const minDist = Number.isFinite(Number(passo.minDist)) ? Math.max(1, Number(passo.minDist)) : 2;
+      const brutas = Number(passo.tentativas);
+      const tentativas = !spaced && Number.isFinite(brutas) && brutas > 0
+        ? Math.floor(brutas) : candidatos.length;
+      const brutoSucesso = Number(passo.successPercent);
+      const sucesso = Number.isFinite(brutoSucesso)
+        ? Math.max(0, Math.min(100, brutoSucesso)) : 100;
       const colocadas = [];
 
-      for (let i = 0; i < candidatos.length && colocadas.length < qtd; i++) {
+      for (let i = 0; i < candidatos.length && i < tentativas && colocadas.length < qtd; i++) {
         const p = candidatos[i];
         if (mapa.obterArmadilha(p.x, p.y)) continue;
         if (spaced && !this._respeitaEspacamento(p, colocadas, minDist)) continue;
-        const id = this._sortearId(passo.pool);
-        if (!id || !this.TIPOS[id]) continue;
+        // SuccessPercent do RandomRoomSpawnStep: chance de a tentativa vingar.
+        if (!spaced && sucesso < 100 && Math.random() * 100 >= sucesso) continue;
+        const entrada = this._sortearEntrada(passo.pool);
+        const id = this._idDaEntrada(entrada);
+        const def = this.TIPOS[id];
+        if (!def || def.spawn === false) continue;
         if (mapa.definirArmadilha(p.x, p.y, id)) {
           const t = mapa.obterArmadilha(p.x, p.y);
-          if (t) t.revelada = (passo.reveladaInicial != null) ? !!passo.reveladaInicial : !!this.TIPOS[id].revealedInicial;
+          if (t) t.revelada = this._revelacaoInicial(id, entrada, passo);
           colocadas.push(p);
           criadas++;
         }
       }
     }
 
-    // Passo extra (AddSingleTrapStep): Tile Maravilhoso, tipicamente revelado.
-    if (conf.addWonder !== false) {
+    // AddSingleTrapStep: so o molde antigo injeta Tile Maravilhoso; uma zona
+    // com passos proprios ja traz o tile no pool do seu piso.
+    if (!usaPassos && conf.addWonder !== false) {
       const candidatosWonder = this._candidatos(mapa, { includeHalls: false });
       this._embaralhar(candidatosWonder);
       for (let i = 0; i < candidatosWonder.length; i++) {
@@ -138,7 +176,10 @@ class TrapEngine {
         const idWonder = (conf.wonderId && this.TIPOS[conf.wonderId]) ? conf.wonderId : 'tile_wonder';
         if (mapa.definirArmadilha(p.x, p.y, idWonder)) {
           const t = mapa.obterArmadilha(p.x, p.y);
-          if (t) t.revelada = (conf.wonderRevelada != null) ? !!conf.wonderRevelada : true;
+          if (t) {
+            t.revelada = (conf.wonderRevelada != null) ? !!conf.wonderRevelada
+              : this._revelacaoInicial(idWonder, null, conf);
+          }
           criadas++;
         }
         break;
@@ -174,8 +215,18 @@ class TrapEngine {
       spaced: true,
       minDist: 2,
       pool: this.PESOS,
+      // Revelacao historica do molde antigo; nas zonas com dados, o valor
+      // vem de pool[].revealed (decisao do autor do jogo).
+      revelacoes: { trap_trip: true, tile_wonder: true },
       addWonder: true
     };
+  }
+
+  _revelacaoInicial(id, entrada, passo) {
+    if (entrada && !Array.isArray(entrada) && entrada.revealed != null) return !!entrada.revealed;
+    if (passo.reveladaInicial != null) return !!passo.reveladaInicial;
+    if (passo.revelacoes && passo.revelacoes[id] != null) return !!passo.revelacoes[id];
+    return !!this.TIPOS[id].revealedInicial;
   }
 
   _rolarQuantidade(passo) {
@@ -203,28 +254,34 @@ class TrapEngine {
     return false;
   }
 
-  _sortearId(pool) {
+  _idDaEntrada(entrada) {
+    return Array.isArray(entrada) ? entrada[0]
+      : (entrada && (entrada.id || entrada.tile || entrada.spawn));
+  }
+
+  _pesoDaEntrada(entrada) {
+    const w = Array.isArray(entrada) ? Number(entrada[1])
+      : Number(entrada && (entrada.rate ?? entrada.peso ?? entrada.weight ?? 1));
+    return Number.isFinite(w) ? w : 0;
+  }
+
+  // SpawnList.PickIndex: peso rate de cada entrada da tabela de zona.
+  _sortearEntrada(pool) {
     const tabela = Array.isArray(pool) && pool.length ? pool : this.PESOS;
+    if (!tabela.length) return null;
     let total = 0;
-    for (let i = 0; i < tabela.length; i++) {
-      const e = tabela[i];
-      const w = Array.isArray(e) ? Number(e[1]) : Number(e && (e.rate ?? e.peso ?? e.weight ?? 1));
-      total += Math.max(0, Number.isFinite(w) ? w : 0);
-    }
-    if (total <= 0) {
-      const e0 = tabela[0];
-      return Array.isArray(e0) ? e0[0] : (e0 && (e0.id || e0.tile || e0.spawn));
-    }
+    for (const entrada of tabela) total += Math.max(0, this._pesoDaEntrada(entrada));
+    if (total <= 0) return tabela[0];
     let rolagem = Math.random() * total;
-    for (let i = 0; i < tabela.length; i++) {
-      const e = tabela[i];
-      const id = Array.isArray(e) ? e[0] : (e && (e.id || e.tile || e.spawn));
-      const w = Array.isArray(e) ? Number(e[1]) : Number(e && (e.rate ?? e.peso ?? e.weight ?? 1));
-      rolagem -= Math.max(0, Number.isFinite(w) ? w : 0);
-      if (rolagem < 0) return id;
+    for (const entrada of tabela) {
+      rolagem -= Math.max(0, this._pesoDaEntrada(entrada));
+      if (rolagem < 0) return entrada;
     }
-    const eF = tabela[0];
-    return Array.isArray(eF) ? eF[0] : (eF && (eF.id || eF.tile || eF.spawn));
+    return tabela[0];
+  }
+
+  _sortearId(pool) {
+    return this._idDaEntrada(this._sortearEntrada(pool));
   }
 
   // Candidatos de colocacao (insp. MapGenContext.canPlaceItemTile + filtros de sala/hall):
