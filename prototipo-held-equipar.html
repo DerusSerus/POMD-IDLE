@@ -61,7 +61,8 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
 .barra.exp i{background:#56a9d4}
 .linha-held{color:#a8d2df;font-size:10px;margin-top:6px}
 .ficha-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10px;color:#9dc4d2}
-.skill{border:1px solid var(--hud-border);padding:4px;background:#11283b}
+.skill{border:1px solid var(--hud-border);padding:4px;background:#11283b;cursor:pointer}
+.skill.ativa{border-color:var(--hud-accent);color:#e8f6ff}
 .log{height:112px;overflow:auto;background:#0a1420;border:1px solid var(--hud-border);padding:7px;font-size:10px}
 .log div{border-bottom:1px dotted #21425c;padding:2px 0;color:#a8d2df}
 .log b{color:var(--hud-accent)}
@@ -129,7 +130,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
 <section class="painel" style="margin-top:12px">
   <h2>REGISTRO DAS AÇÕES</h2>
   <div class="log" id="log"></div>
-  <div class="rodape">Regras espelhadas do backend: AutoCurse e SetItemStickyEvent gravam o mesmo Cursed do item. MoveLock trava o primeiro golpe apenas do portador; AddSpeed soma velocidade ao portador. TEIA fixa o item atual; LIMPAR simula o Orbe Purificador.</div>
+  <div class="rodape">Regras espelhadas do backend: AutoCurse e SetItemStickyEvent gravam o mesmo Cursed do item. MoveLock so registra o primeiro golpe usado e trava os outros apenas no portador; AddSpeed soma velocidade ao portador. TEIA fixa o item atual; LIMPAR simula o Orbe Purificador.</div>
 </section>
 
 <script>
@@ -176,7 +177,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
   }
   function tags(item) {
     return (item.tags || []).map(function (t) {
-      var rotulo = t === 'lock' ? 'TRAVA 1 GOLPE' : 'PRESO';
+      var rotulo = t === 'lock' ? 'SO 1 GOLPE LIVRE' : 'PRESO';
       return '<span class="tag ' + t + '">' + rotulo + '</span>';
     }).join('');
   }
@@ -234,15 +235,33 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
 
     document.getElementById('fichaNome').textContent = 'Pokemon: ' + lider.nome;
     document.getElementById('fichaVel').textContent = 'Velocidade: ' + lider.speed + (extraVel ? ' + ' + extraVel + ' (held)' : '');
+    var temLock = !!(it && /choice/.test(it.id));
+    var slotRegistrado = temLock && lider.held.slot != null ? lider.held.slot : null;
     document.getElementById('fichaGolpes').innerHTML = golpes.map(function (g, i) {
-      var travado = it && /choice/.test(it.id) && lider.held.slot === i;
-      return '<div class="skill">' + (i + 1) + ' ' + g + (travado ? ' [TRAVADO]' : '') + '</div>';
+      var livre = slotRegistrado === i;
+      var travado = slotRegistrado != null && !livre;
+      return '<div class="skill' + (livre ? ' ativa' : '') + '" data-slot="' + i + '">' + (i + 1) + ' ' + g +
+        (livre ? ' [UNICO PERMITIDO]' : travado ? ' [TRAVADO]' : '') + '</div>';
     }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slot]'), function (el) {
+      el.onclick = function () {
+        var slot = Number(el.getAttribute('data-slot'));
+        var m = TIME[alvoSel];
+        var heldItem = m.held ? achar(m.held.id) : null;
+        if (!heldItem || !/choice/.test(heldItem.id)) {
+          log(m.nome + ' usou ' + golpes[slot] + ' sem MoveLock (o held nao e de escolha).');
+          return;
+        }
+        m.held.slot = slot;
+        log('MoveLock em ' + m.nome + ' registrou o golpe ' + (slot + 1) + ' (' + golpes[slot] + '); os outros tres ficaram travados.');
+        render();
+      };
+    });
     document.getElementById('fichaHeld').textContent = it ? 'HELD: ' + it.nome + ' - ' + it.efeito : 'HELD: vazio';
 
     document.getElementById('orgCard').innerHTML =
       '<div class="membro ativo"><div class="retrato" style="background:' + lider.cor + '">' + lider.sigla + '</div>' +
-      '<div class="dados"><div>' + lider.nome + '</div><div class="tipo">LIDER</div></div>' +
+      '<div class="dados"><div>' + lider.nome + '</div><div class="tipo">MEMBRO SELECIONADO</div></div>' +
       (it ? '<span class="slot cheio">' + img(it) + it.nome + '</span>' : '<span class="slot">sem held</span>') + '</div>';
   }
 
@@ -255,7 +274,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     var it = achar(m.held.id);
     var linhas = ['Item: ' + it.nome, 'Efeito: ' + it.efeito, 'Evento: ' + it.ev];
     if (m.held.cursed) linhas.push('Estado: PRESO (Cursed) - origem: ' + (m.held.origem || 'AutoCurse'));
-    if (m.held.slot != null) linhas.push('MoveLock: slot ' + (m.held.slot + 1) + ' travado');
+    if (m.held.slot != null) linhas.push('MoveLock: golpe ' + (m.held.slot + 1) + ' e o unico permitido');
     document.getElementById('efeitosAtivos').innerHTML = linhas.map(function (x) {
       return '<div class="linha">' + x + '</div>';
     }).join('') + tags(it);
@@ -286,8 +305,8 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
       log(antigo.nome + ' voltou para a bolsa.');
     }
     var cursed = /^held_choice_(band|scarf|specs)$/.test(it.id);
-    m.held = { id:it.id, cursed:cursed, origem:cursed ? 'AutoCurse' : null, slot:(/choice/.test(it.id) ? 0 : null) };
-    log(m.nome + ' equipou ' + it.nome + (cursed ? ' (AutoCurse + MoveLock no slot 1).' : '.'));
+    m.held = { id:it.id, cursed:cursed, origem:cursed ? 'AutoCurse' : null, slot:null };
+    log(m.nome + ' equipou ' + it.nome + (cursed ? ' (AutoCurse; clique em um golpe para registrar o MoveLock).' : '.'));
     render();
   };
 

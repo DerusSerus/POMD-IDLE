@@ -149,6 +149,13 @@ PMDO aplica passivos do item equipado pelo `IteratePassives`. No POMD, não há 
 - Líder, aliados e inimigos podem ter held no modelo/runtime (por DTO/save/spawn/código/eventos).
 - Held persiste em save/load para líder, aliados e base; saves antigos com string continuam válidos.
 - Regras mínimas: `cursed` (único estado de preso/sticky do PMDO) e `CannotDrop` bloqueiam remoção indevida pelos caminhos suportados; helpers retornam resultado claro para uso futuro por UI.
+
+### Decisão aprovada em 2026-11-27 — MoveLock no protótipo visual
+
+- Intenção: o protótipo deve mostrar o comportamento canônico de `MoveLockEvent` e não sugerir que o Cachecol da Escolha trava um slot fixo ao ser equipado.
+- Abordagens consideradas: (1) manter o slot 1 marcado no equipamento, como atalho visual; (2) não marcar nada até o primeiro golpe e, ao usá-lo, marcar apenas os outros como travados. A (1) contradiz `SystemBattleEvent.cs` + `RefreshEvent.cs`; a (2) foi escolhida pelo dono do jogo.
+- Design: os golpes da ficha passam a ser clicáveis. Equipar um item de escolha grava `cursed` mas deixa `slot = null`. O primeiro clique registra o `UsageSlot`; `renderPreviews` mostra o slot registrado como único permitido e os demais como `[TRAVADO]`. O registro de ações explica cada passo.
+- Fora de escopo: mudar o backend (que já faz isso em `HeldSystem.registrarMove` / `canUseMove`) e implementar aquisição do Orbe Purificador no protótipo.
 - Eventos existentes de manipulação de item continuam funcionando (Drop/Knock/Steal/Switch/Beg/UseFoe/Transform/Bestow/Throw/Sticky).
 - Itens do MVP aplicam efeitos canônicos observáveis em teste/headless no Pokémon que segura o item.
 - Sem regressão nos checks/smokes básicos do projeto.
