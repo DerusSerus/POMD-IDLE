@@ -26,8 +26,10 @@ const FASES = [
   'BeforeHits', 'OnHits', 'OnHitTiles', 'AfterActions'
 ];
 
-// Campos relevantes de cada evento: o nome do evento vem do $type e os
-// parametros sao normalizados para camelCase (o mesmo padrao de trap_fx_data).
+// Normalizacao dos nomes com sigla (StatusID -> statusId, HPFraction ->
+// hpFraction). Todos os demais escalares dos eventos sao preservados pela
+// funcao parametrosGenericos; esta tabela apenas define os apelidos usados
+// pelo motor e pelo teste, sem descartar campos funcionais do dump.
 const PARAMETROS = {
   StatusBattleEvent: { StatusID: 'statusId' },
   StatusStackBattleEvent: { StatusID: 'statusId', Stack: 'stack' },
@@ -36,18 +38,18 @@ const PARAMETROS = {
   IndirectDamageEvent: { HPFraction: 'hpFraction' },
   IndirectElementDamageEvent: { HPFraction: 'hpFraction', Element: 'element' },
   CutHPDamageEvent: { HPFraction: 'hpFraction' },
-  TransformItemEvent: { NewItem: 'newItem' },
+  TransformItemEvent: { NewItem: 'newItem', PriorityItem: 'priorityItem' },
   RestoreBellyEvent: { Heal: 'heal' },
   RandomWarpEvent: { Distance: 'distance' },
   LaunchAllEvent: { Distance: 'distance' },
   WarpFoesToTileEvent: { Amount: 'amount', Distance: 'distance' },
   TriggerTrapEvent: { ExceptID: 'exceptId' },
-  SpiteEvent: { PP: 'pp' },
-  DisableBattleEvent: { StatusID: 'statusId' },
+  SpiteEvent: { PP: 'pp', LastSlotStatusID: 'lastSlotStatusId' },
+  DisableBattleEvent: { StatusID: 'statusId', LastSlotStatusID: 'lastSlotStatusId' },
   ChangeToAbilityEvent: { TargetAbility: 'targetAbility' },
-  SetItemStickyEvent: { Sticky: 'sticky' },
+  SetItemStickyEvent: { Sticky: 'sticky', PriorityItem: 'priorityItem' },
   RemoveItemEvent: { BlockedByTerrain: 'blockedByTerrain' },
-  DropItemEvent: {},
+  DropItemEvent: { PriorityItem: 'priorityItem' },
   RemoveTrapEvent: {},
   RemoveTerrainStateEvent: {},
   RemoveStateStatusBattleEvent: {}
@@ -76,26 +78,42 @@ function emOrdem(entradas) {
     .sort((a, b) => prioridade(a) - prioridade(b));
 }
 
-// Eventos ainda nao catalogados sao preservados com seus campos escalares,
-// evitando perder informacao do dump caso o cânone ganhe um evento novo.
+// Converte a chave do dump para camelCase, incluindo siglas no inicio
+// (HPFraction -> hpFraction, PP -> pp, StatusID -> statusID).
+function chaveGenerica(chave) {
+  const sigla = /^[A-Z]+/.exec(chave);
+  if (!sigla) return chave;
+  const frase = sigla[0];
+  if (frase.length === 1) return frase.toLowerCase() + chave.slice(1);
+  if (/[a-z]/.test(chave.charAt(frase.length))) {
+    return frase.slice(0, -1).toLowerCase() + frase.slice(-1) + chave.slice(frase.length);
+  }
+  return frase.toLowerCase() + chave.slice(frase.length);
+}
+
+// Preserva todos os escalares funcionais do evento. O unico campo ignorado
+// explicitamente e $type (ja exportado como "evento"); strings vazias e
+// estruturas aninhadas (Msg, Anims, States) nao sao parametros de execucao.
 function parametrosGenericos(no) {
   const out = {};
   for (const [chave, valor] of Object.entries(no)) {
-    if (chave === '$type' || valor === null) continue;
+    if (chave === '$type' || valor === null || valor === '') continue;
     if (typeof valor !== 'string' && typeof valor !== 'number' && typeof valor !== 'boolean') continue;
-    out[chave.charAt(0).toLowerCase() + chave.slice(1)] = valor;
+    out[chaveGenerica(chave)] = valor;
   }
   return out;
 }
 
 function parametrosEvento(no) {
   const evento = tipoDe(no);
-  const campos = PARAMETROS[evento];
-  const out = campos ? {} : parametrosGenericos(no);
-  if (campos) {
-    for (const [origem, destino] of Object.entries(campos)) {
-      if (no[origem] !== undefined) out[destino] = no[origem];
-    }
+  const campos = PARAMETROS[evento] || {};
+  // Comecamos do dump completo e so renomeamos os campos catalogados: assim
+  // PriorityItem, os quatro stats e LastSlotStatusID nao sao perdidos.
+  const out = parametrosGenericos(no);
+  for (const [origem, destino] of Object.entries(campos)) {
+    if (no[origem] === undefined) continue;
+    delete out[chaveGenerica(origem)];
+    out[destino] = no[origem];
   }
   // StatusStateBattleEvent guarda a duracao em CountDownState.Counter
   // (ex.: immobilized por 5 turnos na trap_sticky).

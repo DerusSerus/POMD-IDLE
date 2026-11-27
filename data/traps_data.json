@@ -14,7 +14,8 @@
       "spawn": true,
       "efeitos": [
         {
-          "evento": "RemoveStateStatusBattleEvent"
+          "evento": "RemoveStateStatusBattleEvent",
+          "affectTarget": true
         }
       ],
       "hitTiles": false,
@@ -38,7 +39,10 @@
       "efeitos": [
         {
           "evento": "TransformItemEvent",
-          "newItem": "food_apple"
+          "topDown": true,
+          "heldOnly": false,
+          "newItem": "food_apple",
+          "priorityItem": "seed_decoy"
         }
       ],
       "hitTiles": false,
@@ -66,6 +70,10 @@
         },
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": true,
+          "anonymous": false,
           "statusId": "flinch"
         }
       ],
@@ -181,10 +189,15 @@
       "efeitos": [
         {
           "evento": "TransformItemEvent",
-          "newItem": "food_grimy"
+          "topDown": true,
+          "heldOnly": false,
+          "newItem": "food_grimy",
+          "priorityItem": "seed_decoy"
         },
         {
           "evento": "ChangeToAbilityEvent",
+          "affectTarget": true,
+          "silentCheck": false,
           "targetAbility": "none"
         }
       ],
@@ -209,6 +222,10 @@
       "efeitos": [
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "grudge"
         }
       ],
@@ -257,6 +274,9 @@
       "efeitos": [
         {
           "evento": "RestoreBellyEvent",
+          "msg": true,
+          "addMaxBelly": 0,
+          "needFullBelly": false,
           "heal": -20
         }
       ],
@@ -281,6 +301,12 @@
       "efeitos": [
         {
           "evento": "AffectHighestStatBattleEvent",
+          "affectTarget": true,
+          "atkStat": "mod_attack",
+          "defStat": "mod_defense",
+          "spAtkStat": "mod_special_attack",
+          "spDefStat": "mod_special_defense",
+          "anonymous": true,
           "stack": -2
         }
       ],
@@ -324,6 +350,10 @@
       "efeitos": [
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "poison"
         }
       ],
@@ -367,7 +397,8 @@
       "efeitos": [
         {
           "evento": "SpiteEvent",
-          "pp": 100
+          "pp": 100,
+          "lastSlotStatusId": "last_used_move_slot"
         }
       ],
       "hitTiles": false,
@@ -391,7 +422,13 @@
       "efeitos": [
         {
           "evento": "DisableBattleEvent",
-          "statusId": "disable"
+          "randomFallback": false,
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
+          "statusId": "disable",
+          "lastSlotStatusId": "last_used_move_slot"
         }
       ],
       "hitTiles": false,
@@ -449,6 +486,10 @@
       "efeitos": [
         {
           "evento": "StatusStackBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "mod_speed",
           "stack": -1
         }
@@ -474,6 +515,10 @@
       "efeitos": [
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "sleep"
         }
       ],
@@ -522,6 +567,10 @@
       "efeitos": [
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "confuse"
         }
       ],
@@ -571,10 +620,17 @@
       "efeitos": [
         {
           "evento": "SetItemStickyEvent",
-          "sticky": true
+          "topDown": true,
+          "heldOnly": false,
+          "sticky": true,
+          "priorityItem": "seed_decoy"
         },
         {
           "evento": "StatusStateBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "immobilized",
           "counter": 5
         }
@@ -625,6 +681,10 @@
       "efeitos": [
         {
           "evento": "StatusBattleEvent",
+          "affectTarget": true,
+          "selfInflicted": false,
+          "silentCheck": false,
+          "anonymous": true,
           "statusId": "poison_toxic"
         }
       ],
@@ -672,7 +732,11 @@
       "spawn": true,
       "efeitos": [
         {
-          "evento": "DropItemEvent"
+          "evento": "DropItemEvent",
+          "silentCheck": false,
+          "topDown": false,
+          "heldOnly": false,
+          "priorityItem": "seed_decoy"
         }
       ],
       "hitTiles": false,
@@ -696,6 +760,7 @@
       "efeitos": [
         {
           "evento": "RandomWarpEvent",
+          "affectTarget": true,
           "distance": 50
         }
       ],

@@ -59,6 +59,26 @@ function testarDados() {
     'as 5 orfas nao devem ter spawn nem efeitos'
   );
   checar(traps.trap_poison.sprite === 'Trap_Poison', 'trap_poison.sprite deve ser Trap_Poison');
+  checar(
+    ['trap_apple', 'trap_grimy', 'trap_trip', 'trap_sticky'].every((id) =>
+      traps[id].efeitos.some((ev) => ev.priorityItem === 'seed_decoy')),
+    'PriorityItem seed_decoy deve ser preservado nos eventos de item'
+  );
+  checar(
+    Object.entries({
+      atkStat: 'mod_attack',
+      defStat: 'mod_defense',
+      spAtkStat: 'mod_special_attack',
+      spDefStat: 'mod_special_defense'
+    }).every(([chave, valor]) =>
+      traps.trap_mud.efeitos.some((ev) => ev[chave] === valor)),
+    'os quatro nomes de stat de trap_mud devem ser preservados'
+  );
+  checar(
+    ['trap_pp_leech', 'trap_seal'].every((id) =>
+      traps[id].efeitos.some((ev) => ev.lastSlotStatusId === 'last_used_move_slot')),
+    'LastSlotStatusID deve ser preservado nos eventos de PP e disable'
+  );
 
   console.log('dados: ' + total + ' asserções OK');
 }
