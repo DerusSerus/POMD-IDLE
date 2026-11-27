@@ -108,7 +108,8 @@ class TrapEngine {
   //   - Passos do piso (zone_traps.json): quantidade (min/max), modo spaced
   //     ou random, pool com rate e revealed por entrada, includeHalls.
   //   - Colocacao aleatoria nos tiles elegiveis; spaced mantem distancia
-  //     minima de Chebyshev e random aplica tentativas e SuccessPercent.
+  //     minima de Chebyshev e random usa tentativas como teto de spawns e
+  //     SuccessPercent como decaimento do peso da entrada apos cada spawn.
   // A configuracao vem de ZoneLoader.armadilhasDoAndar (quando disponivel),
   // com o molde antigo por andar apenas como fallback sem passos.
   // ---------------------------------------------------------------------------
@@ -278,25 +279,48 @@ class TrapEngine {
     return true;
   }
 
-  // SpawnList<RoomHallIndex> do RoomSpawnStep: uma entrada por sala e uma
-  // entrada unica de corredor quando IncludeHalls, todas com peso 100.
+  // SpawnList<RoomHallIndex> do RoomSpawnStep: uma entrada por sala e, quando
+  // IncludeHalls, uma entrada por componente conexo de corredor, todas com
+  // peso 100. Componentes 4-vizinhos aproximam RoomHallIndex(ii, true): o
+  // mapa do prototipo nao persiste uma lista de halls/HallCount.
   _salasParaSpawn(mapa, candidatos, passo) {
     const salas = (mapa && mapa.mapaAtual && Array.isArray(mapa.mapaAtual.salas))
       ? mapa.mapaAtual.salas : [];
     const entradas = salas.map(() => ({ rate: 100, pontos: [], cursor: 0 }));
-    const corredor = { rate: 100, pontos: [], cursor: 0 };
+    const foraDeSala = [];
     for (const p of candidatos) {
-      let destino = null;
       if (this._tileDentroDeSala(mapa, p.x, p.y)) {
         const i = salas.findIndex(s =>
           p.x >= s.x && p.x < s.x + s.w && p.y >= s.y && p.y < s.y + s.h);
-        if (i >= 0) destino = entradas[i];
+        if (i >= 0) {
+          entradas[i].pontos.push(p);
+          continue;
+        }
       }
-      if (!destino && passo.includeHalls === true) destino = corredor;
-      if (destino) destino.pontos.push(p);
+      if (passo.includeHalls === true) foraDeSala.push(p);
     }
+
+    const visitados = new Set(foraDeSala.map((p) => p.x + ',' + p.y));
+    while (visitados.size) {
+      const primeira = visitados.values().next().value;
+      const [x0, y0] = primeira.split(',').map(Number);
+      visitados.delete(primeira);
+      const pontos = [];
+      const fila = [{ x: x0, y: y0 }];
+      for (let i = 0; i < fila.length; i++) {
+        const atual = fila[i];
+        pontos.push(atual);
+        for (const vizinho of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const chave = (atual.x + vizinho[0]) + ',' + (atual.y + vizinho[1]);
+          if (!visitados.has(chave)) continue;
+          visitados.delete(chave);
+          fila.push({ x: atual.x + vizinho[0], y: atual.y + vizinho[1] });
+        }
+      }
+      entradas.push({ rate: 100, pontos, cursor: 0 });
+    }
+
     const ativas = entradas.filter((entrada) => entrada.pontos.length > 0);
-    if (corredor.pontos.length > 0) ativas.push(corredor);
     for (const entrada of ativas) this._embaralhar(entrada.pontos);
     return ativas;
   }

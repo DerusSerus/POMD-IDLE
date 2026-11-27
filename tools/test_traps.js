@@ -142,7 +142,7 @@ function testarDados() {
   console.log('dados: ' + total() + ' asserções OK');
 }
 
-function mapaDeTeste(salas) {
+function mapaDeTeste(salas, ehChao) {
   const armadilhas = new Map();
   const chave = (x, y) => x + ',' + y;
   return {
@@ -153,7 +153,7 @@ function mapaDeTeste(salas) {
       salas: salas || [{ x: 1, y: 1, w: 20, h: 20 }],
       spawnLider: null
     },
-    isChao: () => true,
+    isChao: ehChao || (() => true),
     ehEscada: () => false,
     obterArmadilha: (x, y) => armadilhas.get(chave(x, y)) || null,
     definirArmadilha(x, y, id) {
@@ -218,6 +218,29 @@ function testarGeracao() {
   checar(
     noDecaimento.length === 2 && naPrimeira === 1 && naSegunda === 1,
     'successPercent 0 deve remover a sala apos o spawn e espalhar as armadilhas'
+  );
+
+  // Cada componente conexo de corredor e uma entrada independente; com
+  // successPercent 0, remover um nao pode remover o outro.
+  const corredorA = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 4, y: 2 }];
+  const corredorB = [{ x: 15, y: 15 }, { x: 16, y: 15 }, { x: 17, y: 15 }];
+  const livres = new Set([...corredorA, ...corredorB].map((p) => p.x + ',' + p.y));
+  const mapaCorredores = mapaDeTeste([], (x, y) => livres.has(x + ',' + y));
+  engine.gerar(mapaCorredores, 1, {
+    passos: [{
+      modo: 'random', min: 2, max: 2, tentativas: 2, successPercent: 0,
+      includeHalls: true,
+      pool: [{ id: 'trap_poison', revealed: false, rate: 10 }]
+    }]
+  });
+  const nosCorredores = Array.from(mapaCorredores.armadilhas.values());
+  const emA = nosCorredores.filter((t) =>
+    corredorA.some((p) => p.x === t.x && p.y === t.y)).length;
+  const emB = nosCorredores.filter((t) =>
+    corredorB.some((p) => p.x === t.x && p.y === t.y)).length;
+  checar(
+    nosCorredores.length === 2 && emA === 1 && emB === 1,
+    'corredores desconectados devem ser entradas distintas no SpawnList'
   );
 
   const mapaFallback = mapaDeTeste();
