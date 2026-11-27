@@ -1,5 +1,11 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-27) -- Guia de aprendizagem de prototipos
+
+- Novo `docs/GUIA-APRENDIZAGEM-PROTOTIPO-SIMULACAO.md`: caminho obrigatorio para recriar uma simulacao do jogo em prototipo, na ordem destino (onde a implementacao vai se postar), funcionamento (como a parte funciona no jogo), visual minimo (disposicao e fluxo, nao sprites), simulacao (entrada, acao, regra canonica, estado, tela, registro), validacao e entrega. Cada passo traz o que fazer e como provar.
+- Mapa de destino com exemplos reais do projeto: equipes/held, golpes/combate, dungeon/mapa, itens no chao e loja, status e turnos, cada um com os arquivos a consultar e o visual provavel. Seis armadilhas aprendidas nesta sessao e um checklist final copiavel.
+- Regra persistente em `AGENTS.md`: antes de todo prototipo novo, ler o guia e seguir os seis passos; se algo nao for sabido ou gerar duvida, perguntar ao dono do jogo antes de prosseguir, sem inventar regra canonica.
+
 ### Adicionado (2026-11-27) -- Botao I e bolsa sob demanda
 
 - `prototipo-held-equipar.html`: a bolsa saiu do canto da cena e agora abre so quando o jogador pressiona I ou clica no botao `I - BOLSA` no topo do mapa. A janela fica centralizada sobre a dungeon, como no menu real (`menuBolsa.js` centraliza em relacao ao canvas); I alterna, ESC fecha e ESC dentro da lista de destinatarios volta para os itens. Com a bolsa aberta, cliques em membros, teia e golpes sao ignorados, como o bloqueio de acoes do `controles.js`.
