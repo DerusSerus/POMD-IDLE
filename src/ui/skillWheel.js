@@ -26,18 +26,18 @@ class SkillWheelUI extends window.MenuBolsa {
     toggle() { this.visivel ? this.esconder() : this.mostrar(); }
 
     _nomeSkill(id) {
-        const lider = window.player || window.player;
-        if (!lider || typeof lider._nomeSkill !== 'function') return `#${id}`;
-        return lider._nomeSkill(id);
+        const ator = window.obterAtorControlado?.() || window.player;
+        if (!ator || typeof ator._nomeSkill !== 'function') return `#${id}`;
+        return ator._nomeSkill(id);
     }
 
     _pp(id) {
-        const lider = window.player || window.player;
-        if (!lider) return '—';
-        const max = lider._cargasMaxSkill ? lider._cargasMaxSkill(id) : 0;
+        const ator = window.obterAtorControlado?.() || window.player;
+        if (!ator) return '—';
+        const max = ator._cargasMaxSkill ? ator._cargasMaxSkill(id) : 0;
         if (max === 0) return '∞';
-        const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(lider, id) : null;
-        const rest = _slot ? _slot.charges : (lider.skillCharges && lider.skillCharges[id] !== undefined ? lider.skillCharges[id] : max);
+        const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(ator, id) : null;
+        const rest = _slot ? _slot.charges : (ator.skillCharges && ator.skillCharges[id] !== undefined ? ator.skillCharges[id] : max);
         return `${rest}/${max}`;
     }
 
@@ -69,8 +69,8 @@ class SkillWheelUI extends window.MenuBolsa {
         const nome = vazio ? '???' : String(this._nomeSkill(id)).toUpperCase();
         const pp   = vazio ? '—'   : this._pp(id);
         const pronto = this.imagensProntas();
-        const lider = window.player || window.player;
-        const uso = (!vazio && lider && window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') ? window.skillSchema.podeUsarSkill(lider, Number(id)||0, { ignoraPP:false }) : { ok:true, pode:true };
+        const ator = window.obterAtorControlado?.() || window.player;
+        const uso = (!vazio && ator && window.skillSchema && typeof window.skillSchema.podeUsarSkill === 'function') ? window.skillSchema.podeUsarSkill(ator, Number(id)||0, { ignoraPP:false }) : { ok:true, pode:true };
         const unusable = !vazio && !(uso && uso.pode !== false && uso.ok !== false);
 
         // Moldura 9-patch do menuBolsa (a MESMA moldura do HUD da Bolsa): translúcida
@@ -139,8 +139,8 @@ class SkillWheelUI extends window.MenuBolsa {
     desenhar(ctx) {
         if (!this.visivel) return;
         this.cursorTick++;
-        const lider = window.player || window.player;
-        if (!lider || !lider.equipadas) { this.visivel = false; return; }
+        const ator = window.obterAtorControlado?.() || window.player;
+        if (!ator || !ator.equipadas) { this.visivel = false; return; }
 
         const W = ctx.canvas.width, H = ctx.canvas.height;
         ctx.save();
@@ -148,10 +148,10 @@ class SkillWheelUI extends window.MenuBolsa {
         // Posições em cruz (topo/esquerda/direita/baixo)
         const cx = W / 2;
         const slots = [
-            { tecla: 'W', id: lider.equipadas[0], x: cx - 112, y: 18 },
-            { tecla: 'A', id: lider.equipadas[1], x: 10,       y: H / 2 - 29 },
-            { tecla: 'D', id: lider.equipadas[3], x: W - 234,  y: H / 2 - 29 },
-            { tecla: 'S', id: lider.equipadas[2], x: cx - 112, y: H - 76 }
+            { tecla: 'W', id: ator.equipadas[0], x: cx - 112, y: 18 },
+            { tecla: 'A', id: ator.equipadas[1], x: 10,       y: H / 2 - 29 },
+            { tecla: 'D', id: ator.equipadas[3], x: W - 234,  y: H / 2 - 29 },
+            { tecla: 'S', id: ator.equipadas[2], x: cx - 112, y: H - 76 }
         ];
 
         for (const s of slots) {

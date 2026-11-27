@@ -16,8 +16,15 @@ class GerenciadorControles {
  this.iniciarLoopMovimentoContinuo();
  }
 
+ // O espelho window.heroiHP continua sendo do lider; cada acao usa a vida do ator da vez.
+ _hpDoAtor(ator) {
+  if (!ator) return 0;
+  return typeof ator._hpAtualDe === 'function' ? ator._hpAtualDe(ator) : Number(ator.hpAtual) || 0;
+ }
+
  capturarTeclado(e) {
-  if (window.heroiHP <= 0 || !window.player) return;
+  const ator = window.obterAtorControlado?.() || window.player;
+  if (this._hpDoAtor(ator) <= 0 || !window.player) return;
   // Balão de recrutamento com equipe cheia: so os botoes do balao respondem.
   if (window.promptRecrutamentoAberto) return;
 
@@ -84,7 +91,7 @@ class GerenciadorControles {
  // === Charge gate: durante carga, só ESPACO passa o turno (ou abre menus) ===
  const ehChargeAtual = (typeof window !== 'undefined' && window.statusEngine
   && typeof window.statusEngine.ehCharge === 'function')
-  ? window.statusEngine.ehCharge(window.player) : false;
+  ? window.statusEngine.ehCharge(ator) : false;
  if (ehChargeAtual) {
   // Menus continuam liberados (Q, I, Escape, R, E)
   const ehMenu = (chave === 'q' || e.code === 'KeyQ' || e.code === 'KeyR' || e.key === 'Escape'
@@ -92,7 +99,7 @@ class GerenciadorControles {
   if (e.key === ' ' || e.code === 'Space') {
    e.preventDefault();
    if (e.repeat) return;
-   window.hud.enviarMensagemLog(` <b>${window.player.nome}</b> está carregando...`);
+   window.hud.enviarMensagemLog(` <b>${ator.nome}</b> está carregando...`);
    window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
    return;
   }
@@ -100,7 +107,7 @@ class GerenciadorControles {
    // segue para o fluxo normal
   } else {
    e.preventDefault && e.preventDefault();
-   window.hud.enviarMensagemLog(` <b>${window.player.nome}</b> está carregando...`);
+   window.hud.enviarMensagemLog(` <b>${ator.nome}</b> está carregando...`);
    return;
   }
  }
@@ -126,8 +133,8 @@ class GerenciadorControles {
  if (dir) {
  e.preventDefault();
  const slot = { w: 0, a: 1, s: 2, d: 3 }[dir];
- const idSlot = (window.player && typeof window.player.obterSkillDoSlot === 'function')
- ? window.player.obterSkillDoSlot(slot)
+ const idSlot = (ator && typeof ator.obterSkillDoSlot === 'function')
+ ? ator.obterSkillDoSlot(slot)
  : 0;
  this.executarAtaqueBasicoDirecional(idSlot);
  return;
@@ -337,7 +344,6 @@ class GerenciadorControles {
  if (e.key === "Shift") {
  this.cancelarCorridaLivre('mira');
  if (e.repeat) return; // Evita loop contínuo caso o jogador segure o Shift
- const ator = window.obterAtorControlado?.() || window.player;
  if (ator) {
  ator.segurandoMira = true;
  }
@@ -354,7 +360,6 @@ class GerenciadorControles {
  // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)
   if (chave === "f" || e.code === "KeyF") {
   e.preventDefault();
-  const ator = window.obterAtorControlado?.() || window.player;
   const itemChao = (window.itensChaoManager && ator && typeof window.itensChaoManager.obterItemEm === "function")
   ? window.itensChaoManager.obterItemEm(ator.gridX, ator.gridY)
   : null;
@@ -390,7 +395,6 @@ class GerenciadorControles {
 
  if (intencaoMover) {
  if (e.repeat) return;
- const ator = window.obterAtorControlado?.() || window.player;
  if (ator?.segurandoMira) {
  // Rotação manual por setas com a mira armada: imediata no Idle,
  // mas respeita a fila canônica (a animação atual termina antes de virar).
@@ -599,7 +603,8 @@ class GerenciadorControles {
  // ALT + WASD dispara a skill do slot 1-4 chamando esta mesma função com o id do slot.
  // Passar idSkill = 0 é idêntico ao comportamento canônico do F.
  executarAtaqueBasicoDirecional(idSkill = 0) {
- if (window.heroiHP <= 0 || !window.player) return;
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (this._hpDoAtor(ator) <= 0 || !ator) return;
  if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER") return;
  if (!this.validarProntoParaAgir()) return;
 
@@ -607,7 +612,7 @@ class GerenciadorControles {
  if (window.statusEngine && typeof window.statusEngine.podeAgir === "function") {
   const idDolma = Number(idSkill) || 0;
   const ctxPokeAqui = (window.CONTEXT_STATES && (window.CONTEXT_STATES[idDolma] || window.CONTEXT_STATES[String(idDolma)])) || null;
-  const bloqueio = window.statusEngine.podeAgir(window.player, { silencioso: false,
+  const bloqueio = window.statusEngine.podeAgir(ator, { silencioso: false,
     ignoraSleep: !!(ctxPokeAqui && ctxPokeAqui.sleepAttack),
     ignoraFreeze: !!(ctxPokeAqui && ctxPokeAqui.cureAttack) });
   if (!bloqueio.pode) {
@@ -618,12 +623,12 @@ class GerenciadorControles {
 
   // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
   if (window.skillSchema && typeof window.skillSchema.podeUsarSkill === "function") {
-   const uso = window.skillSchema.podeUsarSkill(window.player, Number(idSkill) || 0, { ignoraPP: false });
+   const uso = window.skillSchema.podeUsarSkill(ator, Number(idSkill) || 0, { ignoraPP: false });
    if (uso && uso.pode === false) {
-    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
-    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
-    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
-    else if (uso.motivo === "sem_pp") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> nao tem PP para esse golpe!`);
+    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> esta provocado e so pode atacar!`);
+    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> esta preso no Encore!`);
+    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> teve esse golpe desabilitado!`);
+    else if (uso.motivo === "sem_pp") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> nao tem PP para esse golpe!`);
     // Canonico: PreSkillEvent cancela em InitActionData, antes de FinishTurn.
     // Sem PP a acao falha e nao marca turno; o jogador pode escolher outro golpe.
     if (uso.motivo === "sem_pp") return;
@@ -631,11 +636,11 @@ class GerenciadorControles {
     return;
    }
   } else if (window.statusEngine && typeof window.statusEngine.podeUsarSkill === "function") {
-   const uso = window.statusEngine.podeUsarSkill(window.player, Number(idSkill) || 0);
+   const uso = window.statusEngine.podeUsarSkill(ator, Number(idSkill) || 0);
    if (uso && uso.pode === false) {
-    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta provocado e so pode atacar!`);
-    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> esta preso no Encore!`);
-    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${window.player.nome}</b> teve esse golpe desabilitado!`);
+    if (uso.motivo === "taunted") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> esta provocado e so pode atacar!`);
+    else if (uso.motivo === "encore") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> esta preso no Encore!`);
+    else if (uso.motivo === "disable") window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> teve esse golpe desabilitado!`);
     if (uso.motivo === "sem_pp") return;
     window.turnos.registrarAcaoJogador(false, { walked: false, action: true, blocked: true });
     return;
@@ -643,26 +648,26 @@ class GerenciadorControles {
   }
 
  // Direção do olhar (vetor 8 vias) — mesmo que o DevTool; consistente com `vetorDoOlhar` em attackArea.js
- const dirOlhar = (window.vetorDoOlhar || (() => ({ dx: 0, dy: 1 })))(window.player.linha);
+ const dirOlhar = (window.vetorDoOlhar || (() => ({ dx: 0, dy: 1 })))(ator.linha);
  const dx = dirOlhar.dx, dy = dirOlhar.dy;
- const alvoX = window.player.gridX + dx;
- const alvoY = window.player.gridY + dy;
+ const alvoX = ator.gridX + dx;
+ const alvoY = ator.gridY + dy;
  const inimigoAlvo = (typeof window.alvoNaVisaoDoOlhar === "function")
- ? window.alvoNaVisaoDoOlhar(window.player) // mesmo checador do DevTool — inimigo à frente na reta
+ ? window.alvoNaVisaoDoOlhar(ator) // mesmo checador do DevTool — inimigo à frente na reta
  : window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === alvoX && e.gridY === alvoY);
 
   // F perto do Kecleon: conversa/pagamento em vez de atacar (can?nico de loja).
   if (inimigoAlvo && inimigoAlvo._shopkeeper && window.shopSystem && !window.shopSystem.thief) {
-    window.shopSystem.interagirComKecleon(window.player);
+    window.shopSystem.interagirComKecleon(ator);
     window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
     return;
   }
   if (!inimigoAlvo && window.shopSystem && window.shopSystem.ativa && !window.shopSystem.thief) {
     const sk = window.shopSystem._obterLojista?.();
     if (sk && !sk.estaMorrendo) {
-      const dist = Math.max(Math.abs(sk.gridX - window.player.gridX), Math.abs(sk.gridY - window.player.gridY));
+      const dist = Math.max(Math.abs(sk.gridX - ator.gridX), Math.abs(sk.gridY - ator.gridY));
       if (dist <= 1) {
-        window.shopSystem.interagirComKecleon(window.player);
+        window.shopSystem.interagirComKecleon(ator);
         window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
         return;
       }
@@ -677,7 +682,7 @@ class GerenciadorControles {
  // Sem matchup por tipo no caminho Metronome: hit sempre neutro
  window.ultimoMultiplicadorCombate = 1.0;
  window.ultimoCriticoCombate = false;
- window.skillLogicEngine.calcularEExecutarAtaque(idAleatorio, window.player, inimigoAlvo);
+ window.skillLogicEngine.calcularEExecutarAtaque(idAleatorio, ator, inimigoAlvo);
  window.turnos.registrarAcaoJogador(true);
  return;
  }
@@ -689,26 +694,26 @@ class GerenciadorControles {
  const ficha = window.skillDataBank.obterFichaTecnica(idDisparo) || window.skillDataBank.obterFichaTecnica(0);
  const tipoAtaquePt = (typeof window.elementoSkillParaPt === "function") ? window.elementoSkillParaPt(ficha.element) : "NORMAL";
  window.pacoteLuta = {
- atacanteRef: window.player, alvoRef: inimigoAlvo,
- nivelAtacante: window.player.nivel || 1,
+ atacanteRef: ator, alvoRef: inimigoAlvo,
+ nivelAtacante: ator.nivel || 1,
  nivelDefensor: inimigoAlvo.nivel || 1,
  poderMagia: idDisparo === 0 ? 0 : (Number(ficha.basePower) || 0),
  tipoAtaque: tipoAtaquePt,
  categoriaAtaque: Number(ficha.category) || 1,
- queimado: window.player && window.player.statusAtual === "burn",
+ queimado: ator && ator.statusAtual === "burn",
  tipo1Alvo: inimigoAlvo.tipoElemental || "NORMAL",
  tipo2Alvo: inimigoAlvo.tipoElemental2 || "NENHUM",
- atkFisicoUsuario: window.player.atkFisicoUsuario,
- atkMagicoUsuario: window.player.atkMagicoUsuario,
+ atkFisicoUsuario: ator.atkFisicoUsuario,
+ atkMagicoUsuario: ator.atkMagicoUsuario,
  defFisicaAlvo: Number.isFinite(inimigoAlvo.defFisicaAlvo) ? inimigoAlvo.defFisicaAlvo : 14,
  defMagicaAlvo: Number.isFinite(inimigoAlvo.defMagicaAlvo) ? inimigoAlvo.defMagicaAlvo : 14,
- tiposAtacante: Array.isArray(window.player.tiposElementais) ? window.player.tiposElementais : []
+ tiposAtacante: Array.isArray(ator.tiposElementais) ? ator.tiposElementais : []
  };
  const resultadoPlano = window.combate.calcularDanoFinal(window.pacoteLuta);
  // Guarda o multiplicador para o som de hit ser tocado na hora certa
  window.ultimoMultiplicadorCombate = resultadoPlano.multiplicador;
 
- const executou = window.skillLogicEngine.calcularEExecutarAtaque(idDisparo, window.player, inimigoAlvo);
+ const executou = window.skillLogicEngine.calcularEExecutarAtaque(idDisparo, ator, inimigoAlvo);
  if (!executou) {
  // Fora de alcance ou sem PP: o turno NÃO é consumido — o jogador pode agir/recuar
  return;
@@ -717,24 +722,24 @@ class GerenciadorControles {
  } else {
  // Fallback legado (não deveria acontecer após o Player novo): ataque básico
  window.pacoteLuta = {
- atacanteRef: window.player, alvoRef: inimigoAlvo,
- nivelAtacante: window.player.nivel || 1,
+ atacanteRef: ator, alvoRef: inimigoAlvo,
+ nivelAtacante: ator.nivel || 1,
  nivelDefensor: inimigoAlvo.nivel || 1,
  poderMagia: 0,
  tipoAtaque: "NORMAL",
  tipo1Alvo: inimigoAlvo.tipoElemental || "NORMAL",
  tipo2Alvo: inimigoAlvo.tipoElemental2 || "NENHUM",
- atkFisicoUsuario: window.player.atkFisicoUsuario,
- atkMagicoUsuario: window.player.atkMagicoUsuario,
+ atkFisicoUsuario: ator.atkFisicoUsuario,
+ atkMagicoUsuario: ator.atkMagicoUsuario,
  defFisicaAlvo: Number.isFinite(inimigoAlvo.defFisicaAlvo) ? inimigoAlvo.defFisicaAlvo : 14,
  defMagicaAlvo: Number.isFinite(inimigoAlvo.defMagicaAlvo) ? inimigoAlvo.defMagicaAlvo : 14,
- tiposAtacante: Array.isArray(window.player.tiposElementais) ? window.player.tiposElementais : []
+ tiposAtacante: Array.isArray(ator.tiposElementais) ? ator.tiposElementais : []
  };
 
  let resultado = window.combate.calcularDanoFinal(window.pacoteLuta);
  window.ultimoMultiplicadorCombate = resultado.multiplicador;
  const fichaAtaqueBasico = window.skillDataBank?.obterFichaTecnica(0);
- window.player.dispararAtaque(inimigoAlvo, resultado.valorDano, fichaAtaqueBasico?.animFrameType ?? 5);
+ ator.dispararAtaque(inimigoAlvo, resultado.valorDano, fichaAtaqueBasico?.animFrameType ?? 5);
 
  window.turnos.registrarAcaoJogador(true);
  }
@@ -744,28 +749,29 @@ class GerenciadorControles {
  const idDisparoSemAlvo = Number(idSkill) || 0;
  if (window.skillDataBank) {
  const ficha = window.skillDataBank.obterFichaTecnica(idDisparoSemAlvo) || window.skillDataBank.obterFichaTecnica(0);
- window.player.alvoParaDarDano = null;
+ ator.alvoParaDarDano = null;
  // Toca VFX do golpe completo (preActions + stream + explosion + hitFx) apontando para o ar.
- const executouSemAlvo = window.skillLogicEngine.calcularEExecutarAtaque(idDisparoSemAlvo, window.player, null);
+ const executouSemAlvo = window.skillLogicEngine.calcularEExecutarAtaque(idDisparoSemAlvo, ator, null);
  if (!executouSemAlvo) {
  // Sem PP/bloqueado: o turno NÃO é consumido (igual ao ramo com alvo)
  return;
  }
- window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> atacou o vento com <b>${(ficha?.nome || 'Attack').toUpperCase()}</b>...`);
+ window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${ator.nome}</span> atacou o vento com <b>${(ficha?.nome || 'Attack').toUpperCase()}</b>...`);
  window.turnos.registrarAcaoJogador(true);
  return;
  }
  // Fallback legado, caso não haja skillDataBank
- window.player.dispararAtaque(null, 0);
- window.player.alvoParaDarDano = null;
- window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${window.player.nome}</span> atacou o vento...`);
+ ator.dispararAtaque(null, 0);
+ ator.alvoParaDarDano = null;
+ window.hud.enviarMensagemLog(`<span style="color: #3498db; font-weight: bold;">${ator.nome}</span> atacou o vento...`);
  window.turnos.registrarAcaoJogador(true);
  }
  }
 
 
  _obterInimigosReveladosCorrida(raio = 8) {
-  const p = window.player;
+ const ator = window.obterAtorControlado?.() || window.player;
+  const p = ator;
   const set = new Set();
   if (!p || !Array.isArray(window.listaInimigos)) return set;
   for (const e of window.listaInimigos) {
@@ -777,10 +783,11 @@ class GerenciadorControles {
  }
 
  iniciarCorridaLivre(dx, dy) {
+ const ator = window.obterAtorControlado?.() || window.player;
   if (!dx && !dy) return;
-  if (window.player && window.player.segurandoMira) return;
+  if (ator && ator.segurandoMira) return;
   if (window.menuBolsaAberto || window.menuHabilidadesAberto || window.menuGroundAberto || window.levelUpAberto || window.promptEscadaAtivo) return;
-  const p = window.player;
+  const p = ator;
   if (!p) return;
   let menor = Infinity;
   if (Array.isArray(window.listaInimigos)) {
@@ -807,8 +814,9 @@ class GerenciadorControles {
  }
 
  _motivoCancelarCorridaLivre(dx, dy) {
-  const p = window.player;
-  if (!p || window.heroiHP <= 0) return 'estado';
+ const ator = window.obterAtorControlado?.() || window.player;
+  const p = ator;
+  if (!p || this._hpDoAtor(ator) <= 0) return 'estado';
   if (window.menuBolsaAberto || window.menuHabilidadesAberto || window.menuGroundAberto || window.levelUpAberto) return 'menu';
   if (window.promptEscadaAtivo) return 'prompt';
   if (p.segurandoMira) return 'mira';
@@ -853,7 +861,8 @@ class GerenciadorControles {
  }
 
  processarLoopAutomatico() {
- if (!window.modoAutomatico || window.heroiHP <= 0) return;
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (!window.modoAutomatico || this._hpDoAtor(ator) <= 0) return;
  // Menu de pausa aberto: o turno automatico espera (como no PMDO com menu aberto).
  if (window.menuPausaAberto) {
  setTimeout(() => this.processarLoopAutomatico(), 120);
@@ -914,21 +923,21 @@ class GerenciadorControles {
 
  const inimigoAlvo = window.listaInimigos
  .filter(enemy => !enemy.estaMorrendo)
- .sort((a, b) => Math.max(Math.abs(window.player.gridX-a.gridX), Math.abs(window.player.gridY-a.gridY)) - Math.max(Math.abs(window.player.gridX-b.gridX), Math.abs(window.player.gridY-b.gridY)))[0];
+ .sort((a, b) => Math.max(Math.abs(ator.gridX-a.gridX), Math.abs(ator.gridY-a.gridY)) - Math.max(Math.abs(ator.gridX-b.gridX), Math.abs(ator.gridY-b.gridY)))[0];
 
  if (inimigoAlvo) {
- const dx = Math.sign(inimigoAlvo.gridX-window.player.gridX);
- const dy = Math.sign(inimigoAlvo.gridY-window.player.gridY);
- const distancia = Math.max(Math.abs(inimigoAlvo.gridX-window.player.gridX), Math.abs(inimigoAlvo.gridY-window.player.gridY));
+ const dx = Math.sign(inimigoAlvo.gridX-ator.gridX);
+ const dy = Math.sign(inimigoAlvo.gridY-ator.gridY);
+ const distancia = Math.max(Math.abs(inimigoAlvo.gridX-ator.gridX), Math.abs(inimigoAlvo.gridY-ator.gridY));
  if (distancia === 1) {
- window.player.atualizarDirecaoOlhar(dx, dy);
+ ator.atualizarDirecaoOlhar(dx, dy);
  this.executarAtaqueBasicoDirecional();
  } else if (distancia > 1) {
  let passo = null;
- if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dx, window.player.gridY + dy)) {
+ if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dx, ator.gridY + dy)) {
  passo = { dx: dx, dy: dy };
  } else if (window.aiLider && typeof window.aiLider.calcularProximoPasso === "function") {
- passo = window.aiLider.calcularProximoPasso(window.player, inimigoAlvo);
+ passo = window.aiLider.calcularProximoPasso(ator, inimigoAlvo);
  }
  if (passo) {
  this.executarRodadaJogo(passo.dx, passo.dy);
@@ -970,7 +979,8 @@ class GerenciadorControles {
  }
 
  executarTrocaComAliado(aliado, destinoX, destinoY) {
- const p = window.player;
+ const ator = window.obterAtorControlado?.() || window.player;
+ const p = ator;
  if (!p || !aliado) return false;
  const origemX = p.gridX, origemY = p.gridY;
  // Canonico: primeiro o personagem principal completa o passo; em seguida o
@@ -988,45 +998,46 @@ class GerenciadorControles {
  }
 
  executarRodadaJogo(dx, dy) {
+ const ator = window.obterAtorControlado?.() || window.player;
  // Sleep/Freeze/Paralyze bloqueiam a ação — o líder simplesmente não se move
  // (o turno só passa ao inimigo quando o jogador confirma um Wait ou ataca de verdade)
- if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && window.player) {
- const bloqueio = window.statusEngine.podeAgir(window.player, { silencioso: true });
+ if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && ator) {
+ const bloqueio = window.statusEngine.podeAgir(ator, { silencioso: true });
  if (!bloqueio.pode) {
  return;
  }
  }
  // Confuso (confuse.json -> MovementScrambleEvent): o passo vira erratico.
  // Canonico: [direcao, +45, -45], sorteando uma das que nao estao bloqueadas.
- if (window.statusEngine && typeof window.statusEngine.embaralharPasso === "function" && window.player) {
- const passo = window.statusEngine.embaralharPasso(window.player, dx, dy);
+ if (window.statusEngine && typeof window.statusEngine.embaralharPasso === "function" && ator) {
+ const passo = window.statusEngine.embaralharPasso(ator, dx, dy);
  dx = passo.dx; dy = passo.dy;
  }
 
  if (dx !== 0 && dy !== 0) {
  // Movimento diagonal (duas direções simultâneas): andar na diagonal e virar o olhar para ela (8 vias).
- window.player.atualizarDirecaoOlhar(dx, dy);
+ ator.atualizarDirecaoOlhar(dx, dy);
  }
 
- let proximoX = window.player.gridX + dx;
- let proximoY = window.player.gridY + dy;
+ let proximoX = ator.gridX + dx;
+ let proximoY = ator.gridY + dy;
 
  let inimigoNoBloco = window.listaInimigos.find(enemy => enemy.gridX === proximoX && enemy.gridY === proximoY && !enemy.estaMorrendo);
 
  if (dx !== 0 || dy !== 0) {
- window.player.atualizarDirecaoOlhar(dx, dy);
+ ator.atualizarDirecaoOlhar(dx, dy);
 
  if (inimigoNoBloco) {
  this.executarAtaqueBasicoDirecional();
  return;
- } else if (window.player.contaVinculo || window.player.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(window.player) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(window.player)))) {
+ } else if (ator.contaVinculo || ator.acumulaBiding || (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function' ? window.statusEngine.naoPodeAndar(ator) : (window.statusEngine && typeof window.statusEngine.ehCharge === 'function' && window.statusEngine.ehCharge(ator)))) {
   // Imobilizado (Bind/Wrap/Clamp/Salt Cure/Bide charge): nao pode andar
-  if (!window.player._presoMsgUntil || Date.now() > window.player._presoMsgUntil) {
-   window.hud?.enviarMensagemLog(`<b>${window.player.nome}</b> esta preso!`);
-   window.player._presoMsgUntil = Date.now() + 1500;
+  if (!ator._presoMsgUntil || Date.now() > ator._presoMsgUntil) {
+   window.hud?.enviarMensagemLog(`<b>${ator.nome}</b> esta preso!`);
+   ator._presoMsgUntil = Date.now() + 1500;
   }
  } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
- window.player.definirDestinoGrid(proximoX, proximoY);
+ ator.definirDestinoGrid(proximoX, proximoY);
  window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
  } else {
  // Chao bloqueado apenas por um aliado: troca de lugar (canonico ProcessWalk)
@@ -1037,11 +1048,12 @@ class GerenciadorControles {
  }
 
  validarProntoParaAgir() {
- if (!window.player || window.player.estaAndando) return false;
- let pikaAlvoX = window.player.gridX * 24;
- let pikaAlvoY = window.player.gridY * 24;
- if (Math.abs(window.player.pixelX - pikaAlvoX) > 0.5 || Math.abs(window.player.pixelY - pikaAlvoY) > 0.5) return false;
- if (window.player.travadoNoAtaque || window.player.travadoNoDano) return false;
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (!ator || ator.estaAndando) return false;
+ let pikaAlvoX = ator.gridX * 24;
+ let pikaAlvoY = ator.gridY * 24;
+ if (Math.abs(ator.pixelX - pikaAlvoX) > 0.5 || Math.abs(ator.pixelY - pikaAlvoY) > 0.5) return false;
+ if (ator.travadoNoAtaque || ator.travadoNoDano) return false;
  return true;
  }
 
@@ -1058,11 +1070,12 @@ class GerenciadorControles {
  iniciarLoopMovimentoContinuo() {
  let atrasoCadencia = 0;
  const loop = () => {
- if (!window.modoAutomatico && window.jogoIniciado && window.player && window.heroiHP > 0) {
- if (!window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !window.player.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (!window.modoAutomatico && window.jogoIniciado && ator && this._hpDoAtor(ator) > 0) {
+ if (!window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !ator.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
  const dir = this.obterDirecaoPressionada();
  // Sleep/Freeze/Paralyze: o l?der n?o se mexe nem parado, nem segurando
- if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && !window.statusEngine.podeAgir(window.player, { silencioso: true }).pode) {
+ if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && !window.statusEngine.podeAgir(ator, { silencioso: true }).pode) {
  this.cancelarCorridaLivre('status');
  atrasoCadencia = 0;
  requestAnimationFrame(loop);
@@ -1082,20 +1095,20 @@ class GerenciadorControles {
  if (atrasoCadencia > 0) {
  atrasoCadencia--;
  } else {
- const proximoX = window.player.gridX + dir.dx;
- const proximoY = window.player.gridY + dir.dy;
+ const proximoX = ator.gridX + dir.dx;
+ const proximoY = ator.gridY + dir.dy;
  const inimigoNoBloco = window.listaInimigos.find(enemy => enemy.gridX === proximoX && enemy.gridY === proximoY && !enemy.estaMorrendo);
  if (dir.dx !== 0 && dir.dy !== 0) {
  // Diagonal: o líder anda e vira o olhar na diagonal
- window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
- if (window.dungeon?.verificarChaoCaminhavel(window.player.gridX + dir.dx, window.player.gridY + dir.dy)
- || this.obterAliadoParaTroca(window.player.gridX + dir.dx, window.player.gridY + dir.dy)) {
+ ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
+ if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dir.dx, ator.gridY + dir.dy)
+ || this.obterAliadoParaTroca(ator.gridX + dir.dx, ator.gridY + dir.dy)) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);
  this.executarRodadaJogo(dir.dx, dir.dy);
  }
  atrasoCadencia = 2;
  } else if (inimigoNoBloco) {
- window.player.atualizarDirecaoOlhar(dir.dx, dir.dy);
+ ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
  } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)
  || this.obterAliadoParaTroca(proximoX, proximoY)) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);

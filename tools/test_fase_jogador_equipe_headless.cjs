@@ -197,5 +197,49 @@ assert(/this\.linha = 0;\s*\n\s*this\.segurandoMira = false;/.test(codigoEntidad
 assert(!/this\.segurandoMira = false;/.test(codigoPlayer),
     'player nao duplica o campo herdado da base');
 
-if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 3 FALHOU ***');
-else console.log('*** TESTE DAS TASKS 1 A 3 PASSOU ***');
+// 7. Ataque e roda de skills no ator da vez (Task 4).
+window.controlarEquipe = true;
+window.heroiHP = 45;
+const chamadasAtaque = [];
+const visao = [];
+window.alvoNaVisaoDoOlhar = (ator) => { visao.push(ator); return inimigo; };
+window.skillLogicEngine = { calcularEExecutarAtaque: (...args) => { chamadasAtaque.push(args); return true; } };
+window.skillDataBank = { obterFichaTecnica: () => ({ element: 'normal', basePower: 10, category: 1, charges: 10 }) };
+window.combate = { calcularDanoFinal: () => ({ multiplicador: 1 }) };
+a3.gridX = 0; a3.gridY = 0;
+a3.pixelX = a3.gridX * 24; a3.pixelY = a3.gridY * 24;
+a3.equipadas = [11, 12, 13, 14];
+a3.obterSkillDoSlot = () => 77;
+
+t.resetRound();
+t.turnState.currentOrder.turnIndex = 3;
+t.estadoAtual = 'AGUARDANDO_PLAYER';
+ctrl.executarAtaqueBasicoDirecional(0);
+assert(chamadasAtaque[0] && chamadasAtaque[0][1] === a3, 'calcularEExecutarAtaque recebe o ator controlado');
+assert(visao[0] === a3, 'alvoNaVisaoDoOlhar recebe o ator controlado');
+assert(window.pacoteLuta.atacanteRef === a3, 'pacote de luta usa o ator controlado');
+
+t.estadoAtual = 'AGUARDANDO_PLAYER';
+t.turnState.currentOrder.turnIndex = 3;
+ctrl.capturarTeclado({ key: 'w', altKey: true, preventDefault() {} });
+assert(chamadasAtaque.some(args => args[0] === 77), 'Alt+W usa a skill do slot do ator');
+
+window.MenuBolsa = class {
+    constructor() { this.img = {}; this.bordaEstilo = 0; this.bordaFlash = 0; }
+    imagensProntas() { return false; }
+    desenhar9Patch() {}
+    desenharJanelaFallback() {}
+};
+const codigoSkillWheel = fs.readFileSync(path.join(ROOT, 'src/ui/skillWheel.js'), 'utf8');
+(0, eval)(codigoSkillWheel + '\nwindow.SkillWheelUI = SkillWheelUI;\n//# sourceURL=src/ui/skillWheel.js');
+const skillWheel = window.skillWheel = new SkillWheelUI();
+skillWheel.mostrar();
+const slotsDesenhados = [];
+skillWheel.imagensProntas = () => false;
+skillWheel._desenharSlot = (ctx, x, y, tecla, id) => slotsDesenhados.push(id);
+t.turnState.currentOrder.turnIndex = 3;
+skillWheel.desenhar({ canvas: { width: 640, height: 480 }, save() {}, restore() {} });
+assert(slotsDesenhados.join(',') === '11,12,14,13', 'roda mostra as skills do ator na ordem W,A,D,S');
+
+if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 4 FALHOU ***');
+else console.log('*** TESTE DAS TASKS 1 A 4 PASSOU ***');
