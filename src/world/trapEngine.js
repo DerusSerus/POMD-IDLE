@@ -22,19 +22,68 @@ class TrapEngine {
     // revealedInicial e o segundo argumento de new EffectTile(id, revealed),
     // oneTime e o campo OneTime do JSON e sprite vem de Content/Object do PMDO
     // (24x24 por frame). ruim e efeito sao campos internos do motor.
+    // efeitos e copia dos arrays de data/traps_data.json para que o molde
+    // continue aplicando os mesmos eventos canonicos sem o export carregado.
     const base = {
-      trap_poison:   { id: 'trap_poison',   nome: 'Armadilha de Veneno',  ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison',    sprite: 'Trap_Poison' },
-      trap_spikes:   { id: 'trap_spikes',   nome: 'Armadilha de Espinhos', ruim: true,  revealedInicial: false, oneTime: true,  raio: 0, efeito: 'spikes',    sprite: 'Trap_Spikes' },
-      trap_trip:     { id: 'trap_trip',     nome: 'Armadilha de Tropeço', ruim: true,  revealedInicial: true,  oneTime: false, raio: 0, efeito: 'trip',       sprite: 'Trap_Trip' },
-      trap_explosion:{ id: 'trap_explosion', nome: 'Armadilha Explosiva', ruim: true,  revealedInicial: false, oneTime: false, raio: 2, efeito: 'explosion',  sprite: 'Trap_Explosion' },
-      trap_slow:     { id: 'trap_slow',     nome: 'Armadilha de Lentidão', ruim: true, revealedInicial: false, oneTime: false, raio: 1, efeito: 'slow',       sprite: 'Trap_Slow' },
-      trap_mud:      { id: 'trap_mud',      nome: 'Armadilha de Lama',    ruim: true,  revealedInicial: false, oneTime: false, raio: 1, efeito: 'mud',        sprite: 'Trap_Mud' },
-      tile_wonder:   { id: 'tile_wonder',   nome: 'Tile Maravilhoso',     ruim: false, revealedInicial: true,  oneTime: false, raio: 1, efeito: 'wonder',     sprite: 'Tile_Wonder' }
+      trap_poison: {
+        id: 'trap_poison', nome: 'Armadilha de Veneno', ruim: true,
+        revealedInicial: false, oneTime: false, raio: 1, efeito: 'poison', sprite: 'Trap_Poison',
+        efeitos: [
+          { evento: 'StatusBattleEvent', affectTarget: true, selfInflicted: false,
+            silentCheck: false, anonymous: true, statusId: 'poison' }
+        ]
+      },
+      trap_spikes: {
+        id: 'trap_spikes', nome: 'Armadilha de Espinhos', ruim: true,
+        revealedInicial: false, oneTime: true, raio: 0, efeito: 'spikes', sprite: 'Trap_Spikes',
+        efeitos: [{ evento: 'IndirectDamageEvent', hpFraction: 8 }]
+      },
+      trap_trip: {
+        id: 'trap_trip', nome: 'Armadilha de Tropeço', ruim: true,
+        revealedInicial: true, oneTime: false, raio: 0, efeito: 'trip', sprite: 'Trap_Trip',
+        efeitos: [
+          { evento: 'DropItemEvent', silentCheck: false, topDown: false,
+            heldOnly: false, priorityItem: 'seed_decoy' }
+        ]
+      },
+      trap_explosion: {
+        id: 'trap_explosion', nome: 'Armadilha Explosiva', ruim: true,
+        revealedInicial: false, oneTime: false, raio: 2, efeito: 'explosion', sprite: 'Trap_Explosion',
+        efeitos: [
+          { evento: 'CutHPDamageEvent', hpFraction: 2 },
+          { evento: 'RemoveTrapEvent' },
+          { evento: 'RemoveItemEvent', blockedByTerrain: true },
+          { evento: 'RemoveTerrainStateEvent' }
+        ]
+      },
+      trap_slow: {
+        id: 'trap_slow', nome: 'Armadilha de Lentidão', ruim: true,
+        revealedInicial: false, oneTime: false, raio: 1, efeito: 'slow', sprite: 'Trap_Slow',
+        efeitos: [
+          { evento: 'StatusStackBattleEvent', affectTarget: true, selfInflicted: false,
+            silentCheck: false, anonymous: true, statusId: 'mod_speed', stack: -1 }
+        ]
+      },
+      trap_mud: {
+        id: 'trap_mud', nome: 'Armadilha de Lama', ruim: true,
+        revealedInicial: false, oneTime: false, raio: 1, efeito: 'mud', sprite: 'Trap_Mud',
+        efeitos: [
+          { evento: 'AffectHighestStatBattleEvent', affectTarget: true,
+            atkStat: 'mod_attack', defStat: 'mod_defense',
+            spAtkStat: 'mod_special_attack', spDefStat: 'mod_special_defense',
+            anonymous: true, stack: -2 }
+        ]
+      },
+      tile_wonder: {
+        id: 'tile_wonder', nome: 'Tile Maravilhoso', ruim: false,
+        revealedInicial: true, oneTime: false, raio: 1, efeito: 'wonder', sprite: 'Tile_Wonder',
+        efeitos: [{ evento: 'RemoveStateStatusBattleEvent', affectTarget: true }]
+      }
     };
 
-    // As 29 defs do export canonico substituem o molde; os campos internos
-    // ausentes do export sao herdados das defs historicas. Sem export, o
-    // molde historico permanece intacto como fallback.
+    // As 29 defs do export canonico substituem o molde, inclusive os efeitos;
+    // os campos internos ausentes do export sao herdados das defs historicas.
+    // Sem export, o molde mantem os eventos acima como fallback completo.
     const tipos = {};
     for (const [id, def] of Object.entries(base)) tipos[id] = Object.assign({}, def);
     const exportados = (window.TRAPS_DATA && window.TRAPS_DATA.traps) || null;
@@ -595,13 +644,10 @@ class TrapEngine {
     switch (ev.evento) {
       case 'StatusBattleEvent':
       case 'DisableBattleEvent': {
-        // DisableBattleEvent fixa o slot usando LastSlotStatusID
-        // (last_used_move_slot). Sem slot conhecido, o statusEngine faz o fallback.
+        // DisableBattleEvent usa LastSlotStatusID (last_used_move_slot) do ALVO.
+        // O slot e resolvido por alvo em statusEngine.js:890; nao repassamos
+        // opcoes.slot para nao sufocar esse fallback com o slot de quem pisou.
         const opcoes = { silencioso: ev.silentCheck === true };
-        if (ev.evento === 'DisableBattleEvent') {
-          const slot = Number(ator && ator._ultimoSlotUsado);
-          if (Number.isFinite(slot)) opcoes.slot = slot;
-        }
         for (const alvo of lista) {
           window.statusEngine?.aplicarStatus?.(alvo, String(ev.statusId || ''), opcoes);
         }
@@ -662,8 +708,22 @@ class TrapEngine {
       }
       case 'RemoveTrapEvent':
       case 'RemoveItemEvent':
-      case 'RemoveTerrainStateEvent':
         return this._limparTilesExplosao(armadilha, ev);
+      case 'RemoveTerrainStateEvent': {
+        // trap_explosion.json:208-218 do PMDO declara
+        // States = [WallTerrainState, FoliageTerrainState]. O export local nao
+        // inclui o campo, entao esse e o fallback canonico quando ausente.
+        const brutos = ev.states || ev.States;
+        const estados = (Array.isArray(brutos) && brutos.length > 0)
+          ? brutos.map((item) => {
+            const cru = (item && typeof item === 'object')
+              ? (item.type || item.fullType || item.FullType || item.ID || item.id || '')
+              : item;
+            return String(cru || '').split('.').pop();
+          }).filter(Boolean)
+          : ['WallTerrainState', 'FoliageTerrainState'];
+        return this._limparTilesExplosao(armadilha, ev, estados);
+      }
       case 'DropItemEvent':
         // trap_trip.json: DropItemEvent + pose Hurt (comportamento anterior preservado).
         this._derrubarItem(ator);
@@ -678,7 +738,7 @@ class TrapEngine {
 
   // Explosao: RemoveTrapEvent / RemoveItemEvent / RemoveTerrainStateEvent
   // limpam as tres categorias no raio da explosao (Data/Tile + PMDC handlers).
-  _limparTilesExplosao(armadilha, ev) {
+  _limparTilesExplosao(armadilha, ev, estadosAlvo = []) {
     const mapa = window.dungeon;
     if (!mapa || !armadilha) return false;
     const def = this.TIPOS[armadilha.id] || {};
@@ -706,7 +766,12 @@ class TrapEngine {
             }
           }
         } else if (ev.evento === 'RemoveTerrainStateEvent') {
-          if (!passavel && typeof mapa.alterarTerreno === 'function'
+          // RemoveTerrainStateEvent do PMDC so altera o tile quando um dos
+          // estados declarados esta presente (battleEventHandlers.js:1327-1330).
+          if (typeof mapa.terrenoEstados !== 'function' || estadosAlvo.length === 0) continue;
+          const presentes = mapa.terrenoEstados(x, y) || [];
+          if (!estadosAlvo.some((s) => presentes.indexOf(s) >= 0)) continue;
+          if (typeof mapa.alterarTerreno === 'function'
             && mapa.alterarTerreno(x, y, 'floor')) alterados++;
         }
       }

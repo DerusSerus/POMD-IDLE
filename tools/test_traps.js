@@ -307,6 +307,7 @@ function testarEfeitos1() {
   const estagiosChamadas = [];
   const redefinicoes = [];
   const danos = [];
+  const alteracoesTerreno = [];
   const armadilhas = new Map();
   const terrenos = new Map();
   const chave = (x, y) => x + ',' + y;
@@ -321,14 +322,19 @@ function testarEfeitos1() {
     },
     removerArmadilha(x, y) { return armadilhas.delete(chave(x, y)); },
     terrenoTipo(x, y) { return terrenos.get(chave(x, y)) || 'floor'; },
+    terrenoEstados(x, y) {
+      return this.terrenoTipo(x, y) === 'wall' ? ['WallTerrainState'] : [];
+    },
     alterarTerreno(x, y, tipo) {
-      if (this.terrenoTipo(x, y) === tipo) return false;
+      alteracoesTerreno.push({ x, y, tipo });
+      const atual = this.terrenoTipo(x, y);
+      if (atual === 'unbreakable' || atual === tipo) return false;
       terrenos.set(chave(x, y), tipo);
       return true;
     }
   };
   const ator = {
-    nome: 'Alvo', gridX: 1, gridY: 1, linha: 0, hpAtual: 100,
+    nome: 'Alvo', gridX: 1, gridY: 1, linha: 0, hpAtual: 100, _ultimoSlotUsado: 5,
     obterVidaMaxima: () => 120,
     receberDano: (valor) => danos.push(valor)
   };
@@ -345,7 +351,9 @@ function testarEfeitos1() {
     },
     statusEngine: {
       aplicarStatus(alvo, id, opcoes = {}) {
-        statusChamadas.push({ alvo, id, opcoes });
+        // Espelha statusEngine.js:890 - o slot vem do alvo, nunca do ator.
+        const slot = Number.isFinite(Number(opcoes.slot)) ? Number(opcoes.slot) : Number(alvo._ultimoSlotUsado);
+        statusChamadas.push({ alvo, id, opcoes, slot });
         return { ok: true };
       }
     },
@@ -402,14 +410,22 @@ function testarEfeitos1() {
   );
 
   statusChamadas.length = 0;
+  const seladoA = { nome: 'Selado A', gridX: 1, gridY: 1, _ultimoSlotUsado: 1 };
+  const seladoB = { nome: 'Selado B', gridX: 1, gridY: 1, _ultimoSlotUsado: 3 };
+  w.listaAliados.push(seladoA, seladoB);
   mapa.definirArmadilha(1, 1, 'trap_seal', { owner: 'none' });
   engine.pisar(ator, 1, 1);
+  const slotsSelados = statusChamadas
+    .filter((c) => c.id === 'disable' && (c.alvo === seladoA || c.alvo === seladoB))
+    .map((c) => c.slot);
   checar(
-    statusChamadas.some((c) => c.id === 'disable')
+    slotsSelados.includes(1) && slotsSelados.includes(3)
+      && statusChamadas.every((c) => c.opcoes.slot === undefined)
       && TRAPS_DATA.traps.trap_seal.oneTime === true
       && mapa.obterArmadilha(1, 1) === null,
-    'trap_seal deve aplicar disable e ser oneTime'
+    'trap_seal deve aplicar disable com slot por alvo e ser oneTime'
   );
+  w.listaAliados.length = 0;
 
   statusChamadas.length = 0;
   danos.length = 0;
@@ -428,16 +444,21 @@ function testarEfeitos1() {
   );
 
   danos.length = 0;
+  alteracoesTerreno.length = 0;
   mapa.definirArmadilha(2, 1, 'trap_poison', { owner: 'none' });
   mapa.alterarTerreno(2, 2, 'wall');
+  mapa.alterarTerreno(0, 2, 'unbreakable');
+  alteracoesTerreno.length = 0;
   w.itensNoChao.push({ x: 1, y: 2, id: 'food_apple' });
   for (const ev of TRAPS_DATA.traps.trap_explosion.efeitos) {
     engine._aplicarEvento(ev, ator, tile('trap_explosion'), alvos);
   }
   checar(
     danos.includes(50) && mapa.obterArmadilha(2, 1) === null
-      && w.itensNoChao.length === 0 && mapa.terrenoTipo(2, 2) === 'floor',
-    'trap_explosion deve causar max(1, HP atual/2) e limpar armadilha, item e terreno no raio 2'
+      && w.itensNoChao.length === 0 && mapa.terrenoTipo(2, 2) === 'floor'
+      && mapa.terrenoTipo(0, 2) === 'unbreakable'
+      && !alteracoesTerreno.some((a) => a.x === 0 && a.y === 2),
+    'trap_explosion deve causar max(1, HP atual/2), limpar armadilha/item e so remover terrenos com estado listado'
   );
 
   redefinicoes.length = 0;
@@ -445,6 +466,31 @@ function testarEfeitos1() {
   checar(
     redefinicoes.indexOf(ator) >= 0,
     'tile_wonder deve zerar os estagios do alvo'
+  );
+
+  // Fallback do molde historico: sem window.TRAPS_DATA os efeitos antigos
+  // continuam disparando pelos eventos canonicos gravados em TIPOS.
+  const estagiosSemExport = [];
+  const atorSemExport = { nome: 'Sem Export', gridX: 1, gridY: 1, linha: 0 };
+  const wSemExport = {
+    TRAPS_FX,
+    player: atorSemExport,
+    listaAliados: [],
+    listaInimigos: [],
+    dungeon: mapa,
+    MOD_PARA_STAT: w.MOD_PARA_STAT,
+    statStageEngine: {
+      aplicarEstagio(alvo, stat, delta) { estagiosSemExport.push({ alvo, stat, delta }); }
+    },
+    hud: { enviarMensagemLog() {} }
+  };
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'trapEngine.js'), 'utf8'))(wSemExport);
+  mapa.definirArmadilha(1, 1, 'trap_slow', { owner: 'none' });
+  wSemExport.trapEngine.pisar(atorSemExport, 1, 1);
+  checar(
+    estagiosSemExport.some((c) => c.stat === 'spd' && c.delta === -1),
+    'sem TRAPS_DATA o molde historico deve aplicar spd -1 via pisar'
   );
 
   console.log('efeitos1: ' + total() + ' asserções OK');
