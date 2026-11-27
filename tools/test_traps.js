@@ -1,6 +1,6 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|todas]
-// As demais partes do plano (fx, geracao, efeitos e final) serao acrescentadas
+// Uso: node tools/test_traps.js [dados|fx|todas]
+// As demais partes do plano (geracao, efeitos e final) serao acrescentadas
 // aqui conforme suas tarefas forem implementadas.
 const assert = require('assert');
 const fs = require('fs');
@@ -15,6 +15,7 @@ function carregar(arquivo, chave) {
 }
 
 const TRAPS_DATA = carregar('data/traps_data.js', 'TRAPS_DATA');
+const TRAPS_FX = carregar('data/trap_fx_data.js', 'TRAPS_FX');
 
 const IDS_TRAP = [
   'trap_apple', 'trap_chestnut', 'trap_discord', 'trap_emera_crush',
@@ -29,6 +30,31 @@ const IDS_ORFAOS = [
   'trap_pokemon', 'trap_pitfall', 'trap_discord',
   'trap_emera_swap', 'trap_emera_crush'
 ];
+
+function testarFx() {
+  let total = 0;
+  const checar = (condicao, mensagem) => {
+    assert.ok(condicao, mensagem);
+    total++;
+  };
+
+  checar(Object.keys(TRAPS_FX).length === 29, 'TRAPS_FX deve ter 29 entradas');
+  checar(
+    Object.prototype.hasOwnProperty.call(TRAPS_FX, 'trap_grudge'),
+    'TRAPS_FX.trap_grudge deve existir'
+  );
+  checar(
+    TRAPS_FX.trap_explosion.explosion.range === 2,
+    'TRAPS_FX.trap_explosion.explosion.range deve ser 2'
+  );
+  checar(
+    Object.values(TRAPS_FX).every((fx) =>
+      !(fx.emitter == null && fx.actionFx == null && fx.explosion == null)),
+    'todas as entradas devem ter ao menos um efeito visual'
+  );
+
+  console.log('fx: ' + total + ' asserções OK');
+}
 
 function testarDados() {
   let total = 0;
@@ -85,7 +111,11 @@ function testarDados() {
 
 if (parte === 'dados' || parte === 'todas') {
   testarDados();
-} else {
+}
+if (parte === 'fx' || parte === 'todas') {
+  testarFx();
+}
+if (parte !== 'dados' && parte !== 'fx' && parte !== 'todas') {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }
