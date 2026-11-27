@@ -1,5 +1,10 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-27) -- Item equipado no retrato do prototipo
+
+- `prototipo-held-equipar.html`: o nome do item equipado saiu do card do membro e passou a aparecer como um quadradinho com o sprite real de `assets/itens/` sobre o retrato, sem texto visivel. Item preso ganha borda vermelha e nome no tooltip; a bolsa, o painel Estado do Slot e as regras de held continuam iguais.
+- Validacao no navegador: RED com nome no card e sem quadrado, depois GREEN com sprite correto, geometria dentro do retrato, borda vermelha por AutoCurse e por teia, e volta ao padrao apos o Orbe Purificador.
+
 ### Adicionado (2026-11-27) -- Guia de aprendizagem de prototipos
 
 - Novo `docs/GUIA-APRENDIZAGEM-PROTOTIPO-SIMULACAO.md`: caminho obrigatorio para recriar uma simulacao do jogo em prototipo, na ordem destino (onde a implementacao vai se postar), funcionamento (como a parte funciona no jogo), visual minimo (disposicao e fluxo, nao sprites), simulacao (entrada, acao, regra canonica, estado, tela, registro), validacao e entrega. Cada passo traz o que fazer e como provar.

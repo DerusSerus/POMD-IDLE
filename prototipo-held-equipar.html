@@ -14,12 +14,12 @@ h1{font-size:16px;color:var(--accent);margin:0 0 4px}
 .rotulo{color:var(--accent);font-size:10px;letter-spacing:1px;margin-bottom:6px}
 .membro{display:flex;align-items:center;gap:6px;border:1px solid var(--borda);padding:5px;margin-bottom:5px;cursor:pointer;background:#11283b}
 .membro.ativo{border-color:var(--accent);background:#17334a}
-.retrato{width:34px;height:34px;display:grid;place-items:center;font-weight:bold;color:#06121e;flex:none}
+.retrato{position:relative;width:34px;height:34px;display:grid;place-items:center;font-weight:bold;color:#06121e;flex:none}
 .dados{flex:1;min-width:0;font-size:10px}
 .tipo{color:#7fa8bd;font-size:9px}
-.slot{font-size:9px;color:#7fa8bd;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.slot.cheio{color:#e8f6ff}
-.slot img{width:14px;height:14px;vertical-align:middle;image-rendering:pixelated}
+.quadro-item{position:absolute;right:1px;bottom:1px;width:16px;height:16px;border:1px solid var(--accent);background:#08131f;display:grid;place-items:center;line-height:0}
+.quadro-item img{width:14px;height:14px;image-rendering:pixelated}
+.quadro-item.preso{border-color:#ef6c6c}
 #cenario{position:relative;background:#071521;border:1px solid var(--borda);overflow:hidden}
 #mapaDungeon{width:100%;height:auto;display:block;image-rendering:pixelated}
 #btnBolsa{position:absolute;right:8px;top:8px;z-index:10;padding:4px 8px;background:#0f2133;color:var(--accent);border:1px solid var(--accent);cursor:pointer;font:inherit;font-size:10px}
@@ -128,18 +128,20 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     el.insertBefore(linha, el.firstChild);
   }
 
-  function slotTexto(m) {
-    if (!m.held) return 'vazio';
-    return img(achar(m.held.id)) + achar(m.held.id).nome + (m.held.cursed ? ' [PRESO]' : '');
+  function quadroItem(m) {
+    if (!m.held) return '';
+    var it = achar(m.held.id);
+    if (!it) return '';
+    var titulo = it.nome + (m.held.cursed ? ' [PRESO]' : '');
+    return '<span class="quadro-item' + (m.held.cursed ? ' preso' : '') + '" title="' + titulo + '">' + img(it) + '</span>';
   }
 
   function renderTime() {
     document.getElementById('timeMembros').innerHTML = TIME.map(function (m, i) {
       var extra = (m.held && m.held.id === 'held_choice_scarf') ? 1 : 0;
       return '<div class="membro ' + (i === alvoSel ? 'ativo' : '') + '" data-membro="' + i + '">' +
-        '<div class="retrato" style="background:' + m.cor + '">' + m.sigla + '</div>' +
-        '<div class="dados"><div>' + m.nome + '</div><div class="tipo">' + m.tipo + ' / VEL ' + (m.speed + extra) + '</div>' +
-        '<span class="slot ' + (m.held ? 'cheio' : '') + '">' + slotTexto(m) + '</span></div></div>';
+        '<div class="retrato" style="background:' + m.cor + '">' + m.sigla + quadroItem(m) + '</div>' +
+        '<div class="dados"><div>' + m.nome + '</div><div class="tipo">' + m.tipo + ' / VEL ' + (m.speed + extra) + '</div></div></div>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-membro]'), function (el) {
       el.onclick = function () {
