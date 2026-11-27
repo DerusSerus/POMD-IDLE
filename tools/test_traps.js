@@ -686,6 +686,22 @@ function testarEfeitos2() {
     'trap_pp_leech deve zerar o PP do ultimo slot usado pelo alvo'
   );
 
+  // Sem last_used_move_slot (null no spawn), SpiteEvent nao tem slot para drenar.
+  reiniciar();
+  const sugadoSemSlot = criarAtor('Alvo', 2, 2, {
+    equipadas: [0, 101, 102], _ultimoSlotUsado: null,
+    skillCharges: { 0: 7, 101: 12, 102: 9 }
+  });
+  w.player = sugadoSemSlot;
+  engine._aplicarEvento(TRAPS_DATA.traps.trap_pp_leech.efeitos[0], sugadoSemSlot,
+    { id: 'trap_pp_leech', x: 2, y: 2 }, [sugadoSemSlot]);
+  checar(
+    sugadoSemSlot.skillCharges[0] === 7
+      && sugadoSemSlot.skillCharges[101] === 12
+      && sugadoSemSlot.skillCharges[102] === 9,
+    'SpiteEvent sem slot usado nao deve drenar PP do slot 0'
+  );
+
   // RandomWarpEvent: tile livre diferente do atual, dentro da distancia 50.
   reiniciar();
   const warpado = criarAtor('Alvo', 3, 3);
@@ -713,6 +729,26 @@ function testarEfeitos2() {
     liderGust.gridX === 3 && liderGust.gridY === 5
       && empurradoGust.gridX === 4 && empurradoGust.gridY === 11,
     'trap_gust deve empurrar ate 8 tiles e parar em parede'
+  );
+
+  // LaunchAllEvent com linha 2 (Right, dir8=6): os 9 offsets devem ser
+  // rotacionados pela direcao de quem pisou (DirExt.AddAngles/Rotate).
+  reiniciar();
+  const liderGustRight = criarAtor('Lider', 3, 3, { linha: 2 });
+  const consultasLaunch = [];
+  const mapaConsultas = {
+    obterAtorEm(x, y) { consultasLaunch.push([x, y]); return null; }
+  };
+  const dungeonOriginal = w.dungeon;
+  w.dungeon = mapaConsultas;
+  engine._aplicarEvento(TRAPS_DATA.traps.trap_gust.efeitos[0], liderGustRight,
+    { id: 'trap_gust', x: 3, y: 3 }, [liderGustRight]);
+  w.dungeon = dungeonOriginal;
+  checar(
+    JSON.stringify(consultasLaunch) === JSON.stringify([
+      [4, 3], [4, 4], [4, 2], [3, 4], [3, 3], [3, 2], [2, 4], [2, 2], [2, 3]
+    ]),
+    'LaunchAllEvent deve rotacionar os 9 offsets pela direcao de quem pisou (linha 2)'
   );
 
   // WarpFoesToTileEvent: inimigos ja existentes, ate 4, os mais proximos do tile.

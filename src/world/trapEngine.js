@@ -16,6 +16,17 @@
 //   - apenas OneTime = true remove a armadilha ao disparar. A explosao e a
 //     unica excecao pratica: RemoveTrapEvent roda nos tiles atingidos.
 // =============================================================================
+// LaunchAllEvent (DisplaceBattleEvent.cs:281-308): os nove tiles sao offsets
+// relativos a Dir8 de context.User. RogueElements/Dirs.cs fixa None=-1,
+// Down=0, DownLeft=1, Left=2, UpLeft=3, Up=4, UpRight=5, Right=6, DownRight=7.
+const VETORES_DIR8 = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]];
+
+// DirExt.cs:49 AddAngles(dir1, dir2) = dir1.Rotate((int)dir2) e :47
+// Rotate(n) = (dir+n)&7. A ordem abaixo e a das chamadas em
+// DisplaceBattleEvent.cs:284-292: Down, DownLeft, DownRight, Left, None,
+// Right, UpLeft, UpRight, Up. None (-1) e o proprio tile da armadilha.
+const OFFSETS_LAUNCH = [0, 1, 7, 2, -1, 6, 3, 5, 4];
+
 class TrapEngine {
   constructor() {
     // Molde historico: continua valendo quando data/traps_data.js nao carregar.
@@ -976,6 +987,9 @@ class TrapEngine {
   _ultimoSlot(alvo) {
     if (!alvo) return -1;
     const bruto = alvo._ultimoSlotUsado;
+    // Number(null) === 0, mas sem SlotState o cânone nao drena slot algum
+    // (PPModBattleEvent.cs:163-174).
+    if (bruto == null || bruto === '') return -1;
     return Number.isFinite(Number(bruto)) ? Number(bruto) : -1;
   }
 
@@ -1043,16 +1057,30 @@ class TrapEngine {
     const mapa = window.dungeon;
     if (!ator || !armadilha || !mapa) return false;
     const dist = Math.max(1, Number(distanciaMax) || 8);
-    const dir = (typeof ator.vetorDoOlhar === 'function')
-      ? ator.vetorDoOlhar() : this._vetorDaLinha(ator.linha);
-    const dx = Number(dir.dx) || 0;
-    const dy = Number(dir.dy) || 0;
-    if (!dx && !dy) return false;
-    // LaunchAllEvent: TargetTile (offset None) mais os oito vizinhos.
-    const vizinhos = [[0, 0], [0, 1], [1, 1], [-1, 1], [-1, 0],
-      [1, 0], [0, -1], [1, -1], [-1, -1]];
+    // O motor guarda a direcao em linha, em ordem horaria a partir de Down;
+    // a conversao para o indice Dir8 canonico e (-linha)&7 (entidades.js:573-577).
+    // Sem linha, casamos o vetor do olhar contra VETORES_DIR8; sem casa, Down.
+    let dir8 = 0;
+    if (ator.linha !== undefined && ator.linha !== null && Number.isFinite(Number(ator.linha))) {
+      dir8 = (-Number(ator.linha)) & 7;
+    } else {
+      const olhar = (typeof ator.vetorDoOlhar === 'function')
+        ? ator.vetorDoOlhar() : this._vetorDaLinha(ator.linha);
+      const ox = Number(olhar && olhar.dx) || 0;
+      const oy = Number(olhar && olhar.dy) || 0;
+      const casa = VETORES_DIR8.findIndex((v) => v[0] === ox && v[1] === oy);
+      dir8 = casa >= 0 ? casa : 0;
+    }
+    const [dx, dy] = VETORES_DIR8[dir8];
+    // LaunchAllEvent: TargetTile (offset None) mais os oito vizinhos rotacionados.
     const vitimas = [];
-    for (const [ox, oy] of vizinhos) {
+    for (const off of OFFSETS_LAUNCH) {
+      let ox = 0, oy = 0;
+      if (off !== -1) {
+        const i = (dir8 + off) & 7;
+        ox = VETORES_DIR8[i][0];
+        oy = VETORES_DIR8[i][1];
+      }
       const x = armadilha.x + ox;
       const y = armadilha.y + oy;
       const vitima = (typeof mapa.obterAtorEm === 'function') ? mapa.obterAtorEm(x, y) : null;
