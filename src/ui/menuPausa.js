@@ -30,7 +30,7 @@ class MenuPausa extends window.MenuBolsa {
             { rotulo: 'TIME', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
             { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
             { rotulo: 'TATICAS', acao: 'taticas', desc: 'Altera a tatica de cada aliado da equipe.' },
-            { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico, idioma dos itens e borda do menu.' },
+            { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico, controlar equipe, idioma dos itens e borda do menu.' },
             { rotulo: 'FUGIR', acao: 'fugir', desc: 'Sai da dungeon e perde metade dos itens e do ouro.' },
             { rotulo: 'SAIR', acao: 'sair', desc: 'Fecha este menu e continua no andar atual.' }
         ];
@@ -72,6 +72,7 @@ class MenuPausa extends window.MenuBolsa {
         if (this.subtela === 'opcoes') {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
+                { rotulo: 'CONTROLAR EQUIPE', acao: 'equipe', desc: 'Liga ou desliga o turno manual dos quatro membros.' },
                 { rotulo: `Idioma: ${(window.idiomaItens === 'en') ? 'EN' : 'PT'}`, acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
                 { rotulo: `BORDA: ${this._nomeBordaAtual()}`, acao: 'borda', desc: 'Alterna a moldura do menu entre as 15 variantes do MenuBorder.png.' },
                 { rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' }
@@ -293,6 +294,11 @@ class MenuPausa extends window.MenuBolsa {
                 if (typeof window.alternarModoJogo === 'function') window.alternarModoJogo();
                 else window.modoAutomatico = !window.modoAutomatico;
                 window.hud?.enviarMensagemLog?.(` Modo automatico: ${window.modoAutomatico ? 'LIGADO' : 'DESLIGADO'}.`);
+                return true;
+            }
+            if (opt.acao === 'equipe') {
+                window.controlarEquipe = !window.controlarEquipe;
+                window.hud?.enviarMensagemLog?.(` Controlar equipe: ${window.controlarEquipe ? 'LIGADO' : 'DESLIGADO'}.`);
                 return true;
             }
             if (opt.acao === 'idioma') {

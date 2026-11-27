@@ -46,6 +46,7 @@ const saidas = [];
 let alternouModo = 0;
 let apagouSave = false;
 let bordasCicladas = 0;
+let salvouCheckpoint = 0;
 
 window.hud = { enviarMensagemLog: texto => logs.push(texto) };
 window.menuBolsa = {
@@ -119,7 +120,7 @@ window.sairDaDungeon = (motivo, opcoes) => {
     return true;
 };
 window.alternarModoJogo = () => { alternouModo++; window.modoAutomatico = !window.modoAutomatico; };
-window.saveSystem = { apagar: () => { apagouSave = true; } };
+window.saveSystem = { apagar: () => { apagouSave = true; }, salvar: () => { salvouCheckpoint++; } };
 window.engineControles = {
     cancelarCorridaLivre: () => {},
     teclasPressionadas: { w: true }
@@ -165,26 +166,29 @@ assert(menu.subtela === null && menu.aberto === true, 'ESC no submenu volta ao m
 menu.voltar();
 assert(menu.aberto === false && window.menuPausaAberto === false, 'ESC no menu principal fecha');
 
-// 3b. Taticas: lider em azul na primeira linha, aliados abaixo e troca igual as opcoes.
+// 3b. Taticas: linha TODOS, lider em azul, aliados abaixo e troca igual as opcoes.
 menu.abrir();
 mover(3);
 assert(menu.opcoes[menu.cursor].acao === 'taticas', 'cursor posicionado em TATICAS');
 menu.confirmar();
 assert(menu.subtela === 'taticas', 'TATICAS abre a lista da equipe');
-assert(menu.opcoesSub[0].lider === true && menu.opcoesSub[0].acao === 'tatica', 'lider ocupa a primeira linha de taticas');
-assert(menu.opcoesSub[1].ator === window.listaAliados[0], 'aliado aparece abaixo do lider');
-assert(menu.opcoesSub[1].rotulo.indexOf('FIQUEM JUNTOS') >= 0, 'rotulo do aliado mostra a tatica atual');
+assert(menu.opcoesSub[0].todos === true && menu.opcoesSub[0].acao === 'tatica', 'TODOS ocupa a primeira linha de taticas');
+assert(menu.opcoesSub[1].lider === true && menu.opcoesSub[1].acao === 'tatica', 'lider aparece abaixo de TODOS');
+assert(menu.opcoesSub[2].ator === window.listaAliados[0], 'aliado aparece abaixo do lider');
+assert(menu.opcoesSub[2].rotulo.indexOf('FIQUEM JUNTOS') >= 0, 'rotulo do aliado mostra a tatica atual');
 const textosTaticas = [];
 const ctxTaticas = {
     canvas: { width: 640, height: 480 }, save() {}, restore() {},
-    fillRect() {}, fillText(texto) { textosTaticas.push(String(texto)); }, drawImage() {},
+    fillRect() {}, strokeRect() {}, fillText(texto) { textosTaticas.push(String(texto)); }, drawImage() {},
     measureText() { return { width: 10 }; },
     beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}
 };
 menu.desenhar(ctxTaticas);
-assert(textosTaticas.includes('TATICAS'), 'subtela de taticas desenha o titulo');
+assert(textosTaticas.includes('Táticas'), 'subtela de taticas desenha o titulo');
 assert(!textosTaticas.some(t => t === 'JORNADA' || t === 'DUNGEON' || /^B\d+F$/.test(t)),
     'subtela de taticas nao desenha o balao de dungeon');
+menu.moverCursor(0, 1);
+assert(menu.cursorSub === 1 && menu.opcoesSub[menu.cursorSub].lider === true, 'cursor deslocado para o lider');
 menu.confirmar();
 assert(window.listaAliados[0].taticaId === 'stick_together', 'ENTER no lider nao altera tatica');
 menu.moverCursor(0, 1);
@@ -198,16 +202,28 @@ menu.voltar();
 assert(menu.subtela === null, 'ESC no submenu de taticas volta ao menu');
 menu.voltar();
 
-// 4. Opcoes: modo automatico, idioma e borda do menu, sem gravar/apagar checkpoint.
+// 4. Opcoes: modo automatico, controlar equipe, idioma e borda, sem gravar/apagar checkpoint.
 menu.abrir();
 mover(4);
 assert(menu.opcoes[menu.cursor].acao === 'opcoes', 'cursor posicionado em OPCOES');
 menu.confirmar();
 assert(menu.subtela === 'opcoes', 'OPCOES abre o submenu');
-assert(menu.opcoesSub.map(o => o.acao).join(',') === 'modo,idioma,borda,voltar', 'submenu OPCOES inclui a borda');
-assert(menu.opcoesSub[2].rotulo.indexOf('BORDA') === 0, 'rotulo da borda mostra a variante atual');
+assert(menu.opcoesSub.map(o => o.acao).join(',') === 'modo,equipe,idioma,borda,voltar', 'submenu OPCOES inclui CONTROLAR EQUIPE entre modo e idioma');
+assert(menu.opcoesSub[1].rotulo === 'CONTROLAR EQUIPE', 'rotulo da nova opcao e literal');
+assert(menu.opcoesSub[3].rotulo.indexOf('BORDA') === 0, 'rotulo da borda mostra a variante atual');
+const turnosAntesEquipe = window.turnos;
+window.controlarEquipe = false;
 menu.confirmar();
 assert(alternouModo === 1 && window.modoAutomatico === true, 'OPCOES alterna o modo automatico');
+menu.moverCursor(0, 1);
+assert(menu.cursorSub === 1 && menu.opcoesSub[menu.cursorSub].acao === 'equipe', 'seta para baixo posiciona CONTROLAR EQUIPE');
+menu.confirmar();
+assert(window.controlarEquipe === true, 'OPCOES liga CONTROLAR EQUIPE');
+assert(logs.some(t => t.indexOf('Controlar equipe: LIGADO') >= 0), 'log registra a opcao ligada');
+assert(salvouCheckpoint === 0 && window.turnos === turnosAntesEquipe, 'opcao nao toca no checkpoint nem no gerenciador de turnos');
+menu.confirmar();
+assert(window.controlarEquipe === false, 'OPCOES desliga CONTROLAR EQUIPE');
+assert(logs.some(t => t.indexOf('Controlar equipe: DESLIGADO') >= 0), 'log registra a opcao desligada');
 menu.moverCursor(0, 1);
 menu.confirmar();
 assert(window.idiomaItens === 'en', 'OPCOES alterna o idioma dos itens');
@@ -262,7 +278,7 @@ assert(apagouSave === false, 'menu nunca apaga o checkpoint');
 menu.abrir();
 const ctx = {
     canvas: { width: 640, height: 480 }, save() {}, restore() {},
-    fillRect() {}, fillText() {}, drawImage() {}, measureText() { return { width: 10 }; },
+    fillRect() {}, strokeRect() {}, fillText() {}, drawImage() {}, measureText() { return { width: 10 }; },
     beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}
 };
 let erroDesenho = null;

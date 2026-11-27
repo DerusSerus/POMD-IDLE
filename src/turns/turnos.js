@@ -40,6 +40,10 @@ class TurnManager {
 
     this._bootstrapped = false;
     this._turnosIniciados = false;
+
+    // Fase do jogador com a equipe inteira: snapshot da opcao por rodada.
+    this._equipeNaRodada = false;
+    this._ultimoAtorControlado = null;
   }
 
   _ensureBootstrap() {
@@ -311,6 +315,24 @@ class TurnManager {
     return list[idx] || null;
   }
 
+  usandoEquipe() { return !!this._equipeNaRodada; }
+
+  obterAtorControlado() {
+    if (!this.usandoEquipe()) return window.player;
+    const atual = this.getCurrentTurnChar();
+    const membros = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+    return atual && membros.includes(atual) ? atual : window.player;
+  }
+
+  _desarmarMira() {
+    const membros = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+    for (const ator of membros) {
+      if (ator && typeof ator === 'object') ator.segurandoMira = false;
+    }
+    window.alvoMiraAtual = null;
+    if (window.engineControles) window.engineControles.indiceAlvoMira = null;
+  }
+
   _resetActorsForRoundStart() {
     const all = [
       window.player,
@@ -332,6 +354,9 @@ class TurnManager {
 
   resetRound() {
     this._ensureBootstrapState();
+    // A opcao vale somente a partir da proxima rodada: congelamos o valor aqui.
+    this._equipeNaRodada = !!window.controlarEquipe;
+    this._desarmarMira();
     this.turnState.currentOrder = { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 };
     this.turnState.turnToChar = [];
     this._roundPhase = "idle";
@@ -1117,6 +1142,7 @@ class TurnManager {
 }
 
 window.turnos = new TurnManager();
+window.obterAtorControlado = () => (window.turnos && typeof window.turnos.obterAtorControlado === 'function' ? window.turnos.obterAtorControlado() : window.player);
 setTimeout(() => {
   try { window.turnos?._ensureBootstrap?.(); window.turnos?.processNext?.(); } catch (_) {}
 }, 0);
