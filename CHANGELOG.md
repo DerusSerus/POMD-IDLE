@@ -1,5 +1,16 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-27) -- Fase do jogador com a equipe inteira
+
+- Novo ajuste `CONTROLAR EQUIPE` em OPCOES, no menu de pausa, ligado por `window.controlarEquipe`. A opcao comeca desligada, e alternada sem consumir turno; o valor escolhido passa a valer na proxima rodada e volta a desligado ao sair da dungeon. Com a opcao desligada, o comportamento anterior permanece exatamente como hoje (PLAYER -> FRIEND -> FOE, mira e itens no lider).
+- Com a opcao ligada, a fase do jogador percorre quatro turnos em ordem fixa: lider, aliado 1, aliado 2, aliado 3. A facao FRIEND fica vazia e o inimigo so age depois do quarto turno. As teclas 1 a 4 nao entram nesta mecanica e as tacticas T/Y continuam alterando `taticaId`, sem efeito pratico enquanto a opcao estiver ligada.
+- Camera, grade, feixe, reticulo e barras de vida acompanham o ator da vez. Card principal, retrato, nome, item equipado e HP principal do HUD continuam fixos no lider.
+- Mira tactica, F e Alt+WASD e as skills usam o ator controlado. `alvoNaVisaoDoOlhar()` continua resolvendo o alvo pela linha de visao do atacante, e nao por `window.alvoMiraAtual`.
+- Itens da bolsa e do chao seguem o ator da vez, inclusive arremessos feitos pelo menu GROUND e pela bolsa: `berry_oran` cura o ator controlado, nao o lider.
+- Nenhuma persistencia: `controlarEquipe` nao entra no DTO nem no checkpoint. `window.player` segue sendo o lider para save, checkpoint e organizacao da equipe, e `window.heroiHP` continua sendo o espelho do lider.
+- Cache-busting unico `?v=20261127_equipe_v1` nas nove tags de script alteradas (`turnos.js`, `controles.js`, `hud.js`, `skillWheel.js`, `menuPausa.js`, `itensChao.js`, `entidades.js`, `player.js` e `menuGround.js`).
+- Validacao headless: `tools/test_fase_jogador_equipe_headless.cjs` cobre a opcao, a fila dos quatro turnos, mira, ataque, skills, itens e arremessos; `tools/test_menu_pausa_headless.cjs` foi corrigido para o novo menu. Suite completa executada, com apenas a falha conhecida de linha de base em `tools/test_temas.js`. A validacao no navegador sera feita pelo dono do jogo apos o cache-busting, sem resultado registrado ate aqui.
+
 ### Adicionado (2026-11-27) -- Item equipado visivel no card do HUD
 
 - `src/ui/PortraitRend.js`: o item segurado passa a aparecer como um quadradinho de 16x16 com o sprite real de `assets/itens/` sobre o retrato do lider e dos 3 aliados. Borda laranja no item normal, borda vermelha quando preso/cursed e tooltip com o nome em PT-BR e o sufixo `[PRESO]`.
