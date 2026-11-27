@@ -14,6 +14,16 @@ function carregar(arquivo, chave) {
   return w[chave];
 }
 
+// Cada parte tem seu proprio contador, sem duplicar a logica de assercao.
+function criarChecador() {
+  let total = 0;
+  const checar = (condicao, mensagem) => {
+    assert.ok(condicao, mensagem);
+    total++;
+  };
+  return { checar, total: () => total };
+}
+
 const TRAPS_DATA = carregar('data/traps_data.js', 'TRAPS_DATA');
 const TRAPS_FX = carregar('data/trap_fx_data.js', 'TRAPS_FX');
 
@@ -32,11 +42,7 @@ const IDS_ORFAOS = [
 ];
 
 function testarFx() {
-  let total = 0;
-  const checar = (condicao, mensagem) => {
-    assert.ok(condicao, mensagem);
-    total++;
-  };
+  const { checar, total } = criarChecador();
 
   checar(Object.keys(TRAPS_FX).length === 29, 'TRAPS_FX deve ter 29 entradas');
   checar(
@@ -53,15 +59,11 @@ function testarFx() {
     'todas as entradas devem ter ao menos um efeito visual'
   );
 
-  console.log('fx: ' + total + ' asserções OK');
+  console.log('fx: ' + total() + ' asserções OK');
 }
 
 function testarDados() {
-  let total = 0;
-  const checar = (condicao, mensagem) => {
-    assert.ok(condicao, mensagem);
-    total++;
-  };
+  const { checar, total } = criarChecador();
 
   const traps = TRAPS_DATA.traps;
   checar(Object.keys(traps).length === 29, 'TRAPS_DATA deve ter 29 entradas');
@@ -106,7 +108,7 @@ function testarDados() {
     'LastSlotStatusID deve ser preservado nos eventos de PP e disable'
   );
 
-  console.log('dados: ' + total + ' asserções OK');
+  console.log('dados: ' + total() + ' asserções OK');
 }
 
 if (parte === 'dados' || parte === 'todas') {
