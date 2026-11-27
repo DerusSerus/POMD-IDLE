@@ -537,58 +537,57 @@ constructor() {
  return id;
  }
 
- // Cura total ou parcial do lÃ­der; retorna a quantidade efetivamente restaurada
- _curarLiderComQuantia(quantidade) {
- const lider = window.player || window.player;
- if (!lider) return 0;
- const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : (Number(window.heroiHP) || 45);
- const atual = Math.max(0, Number(window.heroiHP) || 0);
+ // Cura total ou parcial do ator da vez; retorna a quantidade efetivamente restaurada
+ _atorItem() { return window.obterAtorControlado?.() || window.player; }
+ _curarAtorComQuantia(quantidade, alvo = this._atorItem()) {
+ if (!alvo) return 0;
+ const max = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima() : (Number(window.heroiHP) || 45);
+ const atual = Math.max(0, (typeof alvo._hpAtualDe === 'function' ? Number(alvo._hpAtualDe(alvo)) : Number(alvo.hpAtual)) || 0);
  if (quantidade === Infinity) {
- window.heroiHP = max;
+ alvo._setHP(alvo, max);
  if (window.hud && window.hud.atualizarHPDisplay) window.hud.atualizarHPDisplay();
- if (window.effectManager && typeof window.effectManager.playHealFx === "function" && max > atual) { try { window.effectManager.playHealFx(lider); } catch (e) { /* no-op */ } }
+ if (window.effectManager && typeof window.effectManager.playHealFx === "function" && max > atual) { try { window.effectManager.playHealFx(alvo); } catch (e) { /* no-op */ } }
   return max - atual;
  }
  // PMDO RestoreHPMultEvent: veneno corta a cura pela METADE
  let efetivo = quantidade;
  if (window.statusEngine && typeof window.statusEngine.ajustarCura === "function") {
- efetivo = window.statusEngine.ajustarCura(lider, efetivo);
+ efetivo = window.statusEngine.ajustarCura(alvo, efetivo);
  }
  const novo = Math.min(max, atual + efetivo);
- window.heroiHP = novo;
+ alvo._setHP(alvo, novo);
  if (window.hud && window.hud.atualizarHPDisplay) window.hud.atualizarHPDisplay();
- if (window.effectManager && typeof window.effectManager.playHealFx === "function" && novo > atual) { try { window.effectManager.playHealFx(lider); } catch (e) { /* no-op */ } }
+ if (window.effectManager && typeof window.effectManager.playHealFx === "function" && novo > atual) { try { window.effectManager.playHealFx(alvo); } catch (e) { /* no-op */ } }
   return novo - atual;
  }
 
  // Leppa: restaura 10 PP da skill equipada com a MAIOR falta de PP (PMDO: uma move por uso).
  // Retorna { ok, habilidade, restaurado }.
- _restaurarPpMelhorSkill(quantidade) {
- const lider = window.player || window.player;
- if (!lider || !Array.isArray(lider.equipadas)) return { ok: false };
- let alvo = null;
+ _restaurarPpMelhorSkill(quantidade, alvo = this._atorItem()) {
+ if (!alvo || !Array.isArray(alvo.equipadas)) return { ok: false };
+ let escolhida = null;
  let faltaMaxima = 0;
- for (const id of lider.equipadas) {
+ for (const id of alvo.equipadas) {
  if (id === null || id === undefined) continue;
  const ficha = window.skillDataBank ? window.skillDataBank.obterFichaTecnica(id) : null;
  const max = ficha ? (Number(ficha.charges) || 0) : 0;
  if (max === 0) continue; // 0 PP = nÃ£o gasta/nÃ£o restaura
- const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(lider, id) : null;
- const atual = _slot ? _slot.charges : ((lider.skillCharges && lider.skillCharges[id] !== undefined) ? lider.skillCharges[id] : max);
+ const _slot = (window.skillSchema && window.skillSchema.obterSlotSkill) ? window.skillSchema.obterSlotSkill(alvo, id) : null;
+ const atual = _slot ? _slot.charges : ((alvo.skillCharges && alvo.skillCharges[id] !== undefined) ? alvo.skillCharges[id] : max);
  const falta = max - atual;
- if (falta > faltaMaxima) { faltaMaxima = falta; alvo = { id, atual, max }; }
+ if (falta > faltaMaxima) { faltaMaxima = falta; escolhida = { id, atual, max }; }
  }
- if (!alvo) return { ok: false };
+ if (!escolhida) return { ok: false };
  const restaurado = Math.min(faltaMaxima, quantidade);
-  const novoPP = Math.min(alvo.max, alvo.atual + restaurado);
+  const novoPP = Math.min(escolhida.max, escolhida.atual + restaurado);
   if (window.skillSchema && typeof window.skillSchema.definirSlotSkill === 'function') {
-    window.skillSchema.definirSlotSkill(lider, alvo.id, { charges: novoPP, maxCharges: alvo.max });
+    window.skillSchema.definirSlotSkill(alvo, escolhida.id, { charges: novoPP, maxCharges: escolhida.max });
   } else {
-    if (!lider.skillCharges || typeof lider.skillCharges !== 'object') lider.skillCharges = {};
-    lider.skillCharges[alvo.id] = novoPP;
-    if (lider.skillInstances && lider.skillInstances[alvo.id] && typeof lider.skillInstances[alvo.id] === 'object') lider.skillInstances[alvo.id].charges = novoPP;
+    if (!alvo.skillCharges || typeof alvo.skillCharges !== 'object') alvo.skillCharges = {};
+    alvo.skillCharges[escolhida.id] = novoPP;
+    if (alvo.skillInstances && alvo.skillInstances[escolhida.id] && typeof alvo.skillInstances[escolhida.id] === 'object') alvo.skillInstances[escolhida.id].charges = novoPP;
   }
- const nome = (typeof lider._nomeSkill === "function") ? lider._nomeSkill(alvo.id) : ("#" + alvo.id);
+ const nome = (typeof alvo._nomeSkill === "function") ? alvo._nomeSkill(escolhida.id) : ("#" + escolhida.id);
  return { ok: true, habilidade: nome, restaurado };
  }
 
@@ -709,18 +708,19 @@ constructor() {
   }
 
  usarItemDoInventario(id) {
- const lider = window.player || window.player;
+ const ator = this._atorItem();
  const nome = this._nomeItemUso(id);
- if (!lider) return false;
- if (window.heroiHP <= 0) {
- window.hud?.enviarMensagemLog(` ${lider.nome} precisa de ajuda antes de usar itens (desmaiado).`);
+ if (!ator) return false;
+ const hpAtor = (typeof ator._hpAtualDe === 'function') ? Number(ator._hpAtualDe(ator)) : Number(ator.hpAtual);
+ if (!hpAtor || hpAtor <= 0) {
+ window.hud?.enviarMensagemLog(` ${ator.nome} precisa de ajuda antes de usar itens (desmaiado).`);
  return false;
  }
  // PreventItemParalysisEvent (BeforeTryActions, dump paralyze.json): paralisado nao usa itens,
  // exceto os que curam status maior (CurerState): Pecha, Lum, Full Heal
  const itensCurativosStatus = new Set(['berry_pecha', 'berry_lum', 'medicine_full_heal']);
- if (lider.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> esta paralisado e nao consegue usar itens!`);
+ if (ator.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> esta paralisado e nao consegue usar itens!`);
  return false;
  }
  // Mapa de efeitos dos consumÃ­veis (item 4 + salvaguarda do item 6)
@@ -730,37 +730,37 @@ constructor() {
   // Somente ammo/apricorn tem "Usar" = arremessar. Orbs e wands tem uso proprio
   // (UseAction canonico); "Lancar" e uma acao separada no menu.
   if ((id.startsWith('ammo_') || id.startsWith('apricorn_')) && this.podeLancarInventario(id)) {
-    return this.usarItemArremessado(lider, id);
+    return this.usarItemArremessado(ator, id);
   }
   if (id === "orb_rebound") {
-    return this.usarOrbRebound(lider);
+    return this.usarOrbRebound(ator);
   }
   if (String(id||'').startsWith('orb_')) {
-    return this.usarOrb(String(id||''), lider);
+    return this.usarOrb(String(id||''), ator);
   }
   if (String(id||'').startsWith('wand_')) {
-    return this.usarWand(String(id||''), lider);
+    return this.usarWand(String(id||''), ator);
   }
   if (id.startsWith('tm_')) {
-    return this._usarTM(lider, id, nome);
+    return this._usarTM(ator, id, nome);
   }
   if (id.startsWith('box_')) {
-    return this._usarBox(lider, id, nome);
+    return this._usarBox(ator, id, nome);
   }
   if (id.startsWith('machine_')) {
     window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de máquina ainda não implementado.`);
     return false;
   }
   if (id.startsWith('apricorn_')) {
-    return this.usarItemArremessado(lider, id);
+    return this.usarItemArremessado(ator, id);
   }
   if (this._ehItemEquipavel(id) || id === 'egg_mystery' || id === 'empty') {
-    return this._usarItemEquipavel(lider, id, nome);
+    return this._usarItemEquipavel(ator, id, nome);
   }
 
  // Sementes: comer aplica efeito no próprio usuário (PMDO: EdibleState/SeedState).
  if (this._ehSemente(id)) {
-  const r = this._aplicarEfeitoSemente(id, lider, {});
+  const r = this._aplicarEfeitoSemente(id, ator, {});
   if (r && r.ok) {
    this.removerDoInventario(id, 1);
    return true;
@@ -771,87 +771,87 @@ constructor() {
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
  if (!efeitos) {
   if (this._ehConsumivelGenerico(id) || GerenciadorItensChao.EFEITOS_GENERICOS?.[id]) {
-    const rg = this._usarConsumivelGenerico(id, lider, nome);
+    const rg = this._usarConsumivelGenerico(id, ator, nome);
     if (rg) return true;
   }
   window.hud?.enviarMensagemLog(` <b>${nome}</b> ainda não pode ser usado.`);
   return false;
  }
  if (efeitos.tipo === "cura") {
- const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : Number(window.heroiHP);
- const atual = Math.max(0, Number(window.heroiHP) || 0);
+ const max = (typeof ator.obterVidaMaxima === "function") ? ator.obterVidaMaxima() : Number(window.heroiHP);
+ const atual = Math.max(0, (typeof ator._hpAtualDe === 'function' ? Number(ator._hpAtualDe(ator)) : Number(ator.hpAtual)) || 0);
  if (atual >= max && Number.isFinite(efeitos.valor)) {
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> jÃ¡ estÃ¡ com HP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> jÃ¡ estÃ¡ com HP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
  return false; // HP cheio: nÃ£o desperdiÃ§a
  }
- const curados = this._curarLiderComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor);
+ const curados = this._curarAtorComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor, ator);
  this.removerDoInventario(id, 1);
- window.hud?.enviarMensagemLog(`ï¸ <b>${lider.nome}</b> usou <b>${nome}</b> e recuperou <span style="color:#8affa0">${curados} HP</span>!`);
+ window.hud?.enviarMensagemLog(`ï¸ <b>${ator.nome}</b> usou <b>${nome}</b> e recuperou <span style="color:#8affa0">${curados} HP</span>!`);
  return true;
  }
  if (efeitos.tipo === "pp") {
- const resultado = this._restaurarPpMelhorSkill(efeitos.valor);
+ const resultado = this._restaurarPpMelhorSkill(efeitos.valor, ator);
  if (!resultado.ok) {
- window.hud?.enviarMensagemLog(` As skills equipadas de <b>${lider.nome}</b> estÃ£o com PP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
+ window.hud?.enviarMensagemLog(` As skills equipadas de <b>${ator.nome}</b> estÃ£o com PP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
  return false;
  }
  this.removerDoInventario(id, 1);
- window.hud?.enviarMensagemLog(`ï¸ <b>${lider.nome}</b> usou <b>${nome}</b> e <b>${resultado.habilidade.toUpperCase()}</b> recuperou <span style="color:#8af4ff">${resultado.restaurado} PP</span>!`);
+ window.hud?.enviarMensagemLog(`ï¸ <b>${ator.nome}</b> usou <b>${nome}</b> e <b>${resultado.habilidade.toUpperCase()}</b> recuperou <span style="color:#8af4ff">${resultado.restaurado} PP</span>!`);
  return true;
  }
  if (efeitos.tipo === "full_heal") {
  // medicine_full_heal: cura HP total + qualquer status principal
- if (typeof lider.restaurarVidaCompleta === "function") lider.restaurarVidaCompleta();
- if (lider.statusAtual) {
- const nomeStatus = lider.statusAtual;
+ ator._setHP(ator, ator.obterVidaMaxima());
+ if (ator.statusAtual) {
+ const nomeStatus = ator.statusAtual;
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, nomeStatus);
+ window.statusEngine.removerStatus(ator, nomeStatus);
  } else {
- lider.statusAtual = null;
- lider.statusCount = 0;
+ ator.statusAtual = null;
+ ator.statusCount = 0;
  }
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoInventario(id, 1);
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e foi completamente curado!`);
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e foi completamente curado!`);
  return true;
  }
  if (efeitos.tipo === "stat_all") {
  // berry_lum: cura QUALQUER status principal (major e bad status)
- if (!lider.statusAtual) {
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> não está com status - <b>${nome}</b> não foi usado.`);
+ if (!ator.statusAtual) {
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> não está com status - <b>${nome}</b> não foi usado.`);
  return false;
  }
- const nomeStatus = lider.statusAtual;
+ const nomeStatus = ator.statusAtual;
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, nomeStatus);
+ window.statusEngine.removerStatus(ator, nomeStatus);
  } else {
- lider.statusAtual = null;
- lider.statusCount = 0;
+ ator.statusAtual = null;
+ ator.statusCount = 0;
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoInventario(id, 1);
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e curou <b>${nomeStatus.toUpperCase()}</b>!`);
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e curou <b>${nomeStatus.toUpperCase()}</b>!`);
  return true;
  }
  if (efeitos.tipo === "veneno") {
  // Cura a famÃ­lia COMPLETA do veneno (poison AND poison_toxic) â€” a Pecha sÃ³ cura status da famÃ­lia
- if (lider.statusAtual === "poison" || lider.statusAtual === "poison_toxic") {
- const nomeStatus = lider.statusAtual;
+ if (ator.statusAtual === "poison" || ator.statusAtual === "poison_toxic") {
+ const nomeStatus = ator.statusAtual;
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, nomeStatus);
+ window.statusEngine.removerStatus(ator, nomeStatus);
  } else {
- lider.statusAtual = null;
+ ator.statusAtual = null;
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoInventario(id, 1);
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b> e curou o ${nomeStatus === "poison" ? "envenenamento" : "envenenamento grave"}!`);
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e curou o ${nomeStatus === "poison" ? "envenenamento" : "envenenamento grave"}!`);
  return true;
  }
- window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> nÃ£o estÃ¡ envenenado â€” <b>${nome}</b> nÃ£o foi usado.`);
+ window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> nÃ£o estÃ¡ envenenado â€” <b>${nome}</b> nÃ£o foi usado.`);
  return false;
  }
  return false;
@@ -869,18 +869,19 @@ constructor() {
  // Consome o item do chao diretamente (acao "Comer" do menu GROUND), se for consumivel
  consumirItemDoChao(item) {
  if (!item) return false;
- const lider = window.player;
- if (!lider) return false;
+ const ator = this._atorItem();
+ if (!ator) return false;
  const id = item.id;
  const nome = this._nomeItemUso(id);
- if (window.heroiHP <= 0) {
- window.hud?.enviarMensagemLog(' ' + lider.nome + ' precisa de ajuda antes de usar itens (desmaiado).');
+ const hpAtor = (typeof ator._hpAtualDe === 'function') ? Number(ator._hpAtualDe(ator)) : Number(ator.hpAtual);
+ if (!hpAtor || hpAtor <= 0) {
+ window.hud?.enviarMensagemLog(' ' + ator.nome + ' precisa de ajuda antes de usar itens (desmaiado).');
  return false;
  }
  // PreventItemParalysisEvent (BeforeTryActions, dump paralyze.json)
  const itensCurativosStatus = new Set(['berry_pecha', 'berry_lum', 'medicine_full_heal']);
- if (lider.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> esta paralisado e nao consegue usar itens!');
+ if (ator.statusAtual === 'paralyze' && !itensCurativosStatus.has(id)) {
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> esta paralisado e nao consegue usar itens!');
  return false;
  }
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
@@ -889,67 +890,67 @@ constructor() {
  return false;
  }
  if (efeitos.tipo === "cura") {
- const max = (typeof lider.obterVidaMaxima === "function") ? lider.obterVidaMaxima() : Number(window.heroiHP);
- const atual = Math.max(0, Number(window.heroiHP) || 0);
+ const max = (typeof ator.obterVidaMaxima === "function") ? ator.obterVidaMaxima() : Number(window.heroiHP);
+ const atual = Math.max(0, (typeof ator._hpAtualDe === 'function' ? Number(ator._hpAtualDe(ator)) : Number(ator.hpAtual)) || 0);
  if (atual >= max && Number.isFinite(efeitos.valor)) {
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> ja esta com HP no maximo - <b>' + nome + '</b> nao foi usado.');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> ja esta com HP no maximo - <b>' + nome + '</b> nao foi usado.');
  return false;
  }
- const curados = this._curarLiderComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor);
+ const curados = this._curarAtorComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor, ator);
  this.removerDoChao(item);
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e recuperou <span style="color:#8affa0">' + curados + ' HP</span>!');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> comeu <b>' + nome + '</b> e recuperou <span style="color:#8affa0">' + curados + ' HP</span>!');
  return true;
  }
  if (efeitos.tipo === "pp") {
- const resultado = this._restaurarPpMelhorSkill(efeitos.valor);
+ const resultado = this._restaurarPpMelhorSkill(efeitos.valor, ator);
  if (!resultado.ok) {
- window.hud?.enviarMensagemLog(' As skills equipadas de <b>' + lider.nome + '</b> estao com PP no maximo - <b>' + nome + '</b> nao foi usado.');
+ window.hud?.enviarMensagemLog(' As skills equipadas de <b>' + ator.nome + '</b> estao com PP no maximo - <b>' + nome + '</b> nao foi usado.');
  return false;
  }
  this.removerDoChao(item);
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e ' + String(resultado.habilidade).toUpperCase() + ' recuperou <span style="color:#8af4ff">' + resultado.restaurado + ' PP</span>!');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> comeu <b>' + nome + '</b> e ' + String(resultado.habilidade).toUpperCase() + ' recuperou <span style="color:#8af4ff">' + resultado.restaurado + ' PP</span>!');
  return true;
  }
  if (efeitos.tipo === "veneno") {
- if (lider.statusAtual === "poison" || lider.statusAtual === "poison_toxic") {
- const nomeStatus = lider.statusAtual;
+ if (ator.statusAtual === "poison" || ator.statusAtual === "poison_toxic") {
+ const nomeStatus = ator.statusAtual;
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, nomeStatus);
- } else { lider.statusAtual = null; }
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ window.statusEngine.removerStatus(ator, nomeStatus);
+ } else { ator.statusAtual = null; }
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoChao(item);
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e curou o ' + (nomeStatus === "poison" ? "envenenamento" : "envenenamento grave") + '!');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> comeu <b>' + nome + '</b> e curou o ' + (nomeStatus === "poison" ? "envenenamento" : "envenenamento grave") + '!');
  return true;
  }
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> nao esta envenenado - <b>' + nome + '</b> nao foi usado.');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> nao esta envenenado - <b>' + nome + '</b> nao foi usado.');
  return false;
  }
  if (efeitos.tipo === "stat_all") {
- if (!lider.statusAtual) {
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> nao esta com status - <b>' + nome + '</b> nao foi usado.');
+ if (!ator.statusAtual) {
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> nao esta com status - <b>' + nome + '</b> nao foi usado.');
  return false;
  }
- const nomeStatus = lider.statusAtual;
+ const nomeStatus = ator.statusAtual;
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, nomeStatus);
- } else { lider.statusAtual = null; lider.statusCount = 0; }
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ window.statusEngine.removerStatus(ator, nomeStatus);
+ } else { ator.statusAtual = null; ator.statusCount = 0; }
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoChao(item);
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e curou ' + nomeStatus.toUpperCase() + '!');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> comeu <b>' + nome + '</b> e curou ' + nomeStatus.toUpperCase() + '!');
  return true;
  }
  if (efeitos.tipo === "full_heal") {
- if (typeof lider.restaurarVidaCompleta === "function") lider.restaurarVidaCompleta();
- if (lider.statusAtual) {
+ ator._setHP(ator, ator.obterVidaMaxima());
+ if (ator.statusAtual) {
  if (window.statusEngine && typeof window.statusEngine.removerStatus === "function") {
- window.statusEngine.removerStatus(lider, lider.statusAtual);
- } else { lider.statusAtual = null; lider.statusCount = 0; }
+ window.statusEngine.removerStatus(ator, ator.statusAtual);
+ } else { ator.statusAtual = null; ator.statusCount = 0; }
  }
- if (typeof lider._atualizarBadgeStatus === "function") lider._atualizarBadgeStatus();
+ if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
  this.removerDoChao(item);
- window.hud?.enviarMensagemLog(' <b>' + lider.nome + '</b> comeu <b>' + nome + '</b> e foi completamente curado!');
+ window.hud?.enviarMensagemLog(' <b>' + ator.nome + '</b> comeu <b>' + nome + '</b> e foi completamente curado!');
  return true;
  }
  return false;

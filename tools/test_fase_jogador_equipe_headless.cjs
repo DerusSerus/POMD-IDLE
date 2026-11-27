@@ -11,6 +11,11 @@ const assert = (condicao, mensagem) => {
 
 global.window = globalThis;
 window.hud = { enviarMensagemLog() {} };
+global.Image = class {
+    constructor() { this.complete = true; this.naturalWidth = 16; this.naturalHeight = 16; }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+};
 global.requestAnimationFrame = () => {};
 // O modulo agenda watchdogs ao ser carregado; no teste a simulacao e sincrona.
 global.setTimeout = () => 0;
@@ -241,5 +246,88 @@ t.turnState.currentOrder.turnIndex = 3;
 skillWheel.desenhar({ canvas: { width: 640, height: 480 }, save() {}, restore() {} });
 assert(slotsDesenhados.join(',') === '11,12,14,13', 'roda mostra as skills do ator na ordem W,A,D,S');
 
-if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 4 FALHOU ***');
-else console.log('*** TESTE DAS TASKS 1 A 4 PASSOU ***');
+// 8. Itens da bolsa e do chao no ator da vez (Task 5).
+window.controlarEquipe = true;
+const codigoItens = fs.readFileSync(path.join(ROOT, 'src/world/itensChao.js'), 'utf8');
+(0, eval)(codigoItens + '\n//# sourceURL=src/world/itensChao.js');
+const manager = window.itensChaoManager;
+
+// Os atores de teste recebem as helpers que EntidadeBase fornece no jogo.
+for (const ator of [lider, a1, a2, a3]) {
+    ator.equipadas = Array.isArray(ator.equipadas) ? ator.equipadas : [];
+    ator.skillCharges = ator.skillCharges || {};
+    ator.obterVidaMaxima = () => 45;
+    ator._hpAtualDe = (ent) => {
+        if (ent === window.player && typeof window.heroiHP === 'number') {
+            ent.hpAtual = Math.max(0, Number(window.heroiHP) || 0);
+            return ent.hpAtual;
+        }
+        return Math.max(0, Number(ent.hpAtual) || 0);
+    };
+    ator._setHP = (ent, valor) => {
+        const v = Math.max(0, Math.min(ent.obterVidaMaxima(), Math.trunc(Number(valor) || 0)));
+        ent.hpAtual = v;
+        ent.hp = v;
+        if (ent === window.player) window.heroiHP = v;
+        window.hud?.atualizarHPDisplay?.();
+    };
+}
+
+window.skillSchema = {
+    obterSlotSkill(ator, id) {
+        return {
+            charges: (ator.skillCharges && typeof ator.skillCharges[id] === 'number') ? ator.skillCharges[id] : 0,
+            maxCharges: 10
+        };
+    },
+    definirSlotSkill(ator, id, dados) {
+        if (!ator.skillCharges || typeof ator.skillCharges !== 'object') ator.skillCharges = {};
+        ator.skillCharges[id] = dados.charges;
+        return true;
+    }
+};
+window.statusEngine = { removerStatus: (ator) => { ator.statusAtual = null; } };
+const ppDe = (ator, id) => window.skillSchema.obterSlotSkill(ator, id).charges;
+
+t.resetRound();
+t.turnState.currentOrder.turnIndex = 1;
+assert(window.obterAtorControlado() === a1, 'Task 5: o ator da vez e o aliado 1');
+a1.hpAtual = 10;
+a1.statusAtual = 'poison';
+a1.equipadas = [21];
+lider.equipadas = [21];
+a1.skillCharges[21] = 0;
+lider.skillCharges[21] = 0;
+window.heroiHP = 45;
+lider.statusAtual = 'burn';
+const orbes = [];
+manager.usarOrb = (id, ator) => { orbes.push(ator); return true; };
+manager.removerDoChao = () => {};
+window.inventarioJogador = [
+    { id: 'berry_oran', qtd: 1 },
+    { id: 'berry_leppa', qtd: 1 },
+    { id: 'berry_pecha', qtd: 1 },
+    { id: 'orb_escape', qtd: 1 }
+];
+
+const antesLider = window.heroiHP;
+assert(manager.usarItemDoInventario('berry_oran') === true, 'Oran aplica no ator');
+assert(a1.hpAtual > 10 && window.heroiHP === antesLider, 'cura nao toca o HP do lider');
+assert(manager.usarItemDoInventario('berry_leppa') === true, 'Leppa aplica no ator');
+assert(ppDe(a1, 21) > 0 && ppDe(lider, 21) === 0, 'PP restaurado e do ator');
+assert(manager.usarItemDoInventario('berry_pecha') === true, 'Pecha aplica no ator');
+assert(a1.statusAtual === null && lider.statusAtual === 'burn', 'status do lider intacto');
+assert(manager.usarItemDoInventario('orb_escape') === true, 'orbe aplica no ator');
+assert(orbes[0] === a1, 'alvo do orbe e o ator da vez');
+a1.hpAtual = 10;
+assert(manager.consumirItemDoChao({ id: 'berry_oran' }) === true, 'item do chao cura o ator');
+assert(a1.hpAtual > 10 && window.heroiHP === antesLider, 'item do chao nao toca o lider');
+window.controlarEquipe = false;
+t.resetRound();
+a1.hpAtual = 10;
+window.heroiHP = 20;
+assert(manager.usarItemDoInventario('berry_oran') === true, 'desligado: Oran volta ao lider');
+assert(window.heroiHP > 20 && a1.hpAtual === 10, 'desligado: aliado intacto');
+
+if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 5 FALHOU ***');
+else console.log('*** TESTE DAS TASKS 1 A 5 PASSOU ***');
