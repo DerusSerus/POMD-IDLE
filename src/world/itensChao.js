@@ -415,6 +415,8 @@ constructor() {
  }
 
   const precoLoja = (emLoja && !shop.thief) ? Math.max(0, Number(item.price || item.shopPrice) || 0) : 0;
+  // Aliado controlado nao decide compra: sem prompt e sem carrinho, o item fica no chao.
+  if (precoLoja > 0 && opts.naoColetarDaLoja) return false;
   if (precoLoja > 0 && !opts.naoAbrirMenu) {
     if (window.menuGround?.abrir) window.menuGround.abrir('item_loja', { id: item.id, x, y, nome, price: precoLoja });
     return false;

@@ -1120,10 +1120,22 @@ class Personagem {
                 // rodando no lugar ate WantsToEnd (ciclo inteiro da folha).
                 // _avancarAnimacao faz a troca quando actionTimeTicks fecha.
                 if (this.acaoAtual !== 'Walk') this.definirAnimacao('Idle', { loop: true });
-                // Pick Up (canonico): ao pisar no tile, o lider coleta o item em cima
-                if (typeof window !== 'undefined' && this === window.player && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
-                    try { window.itensChaoManager.tentarColetarNo(this.gridX, this.gridY); } catch (_) {}
-                    try { window.shopSystem?.onLiderMove?.(this.gridX, this.gridY); } catch (_) {}
+                // Pick Up (canonico): ao pisar no tile, o ator controlado coleta o item em cima.
+                // ArriveOnTile (DSceneMap.cs:207): qualquer membro da equipe pode coletar;
+                // prompt de loja e aviso ao Kecleon continuam exclusivos do lider.
+                if (typeof window !== 'undefined'
+                    && this === (window.obterAtorControlado?.() || window.player)
+                    && window.itensChaoManager && typeof window.itensChaoManager.tentarColetarNo === 'function') {
+                    const ehLider = this === window.player;
+                    try {
+                        window.itensChaoManager.tentarColetarNo(
+                            this.gridX, this.gridY,
+                            ehLider ? undefined : { naoAbrirMenu: true, naoColetarDaLoja: true }
+                        );
+                    } catch (_) {}
+                    if (ehLider) {
+                        try { window.shopSystem?.onLiderMove?.(this.gridX, this.gridY); } catch (_) {}
+                    }
                 } else if (!this.ehLider && Array.isArray(window.listaAliados) && window.listaAliados.includes(this)
                     && window.itensChaoManager && typeof window.itensChaoManager.possuiDinheiroNo === 'function'
                     && typeof window.itensChaoManager.coletarDinheiroNo === 'function'
