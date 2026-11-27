@@ -11,6 +11,7 @@
 - Cache-busting unico `?v=20261127_equipe_v1` nas nove tags de script alteradas (`turnos.js`, `controles.js`, `hud.js`, `skillWheel.js`, `menuPausa.js`, `itensChao.js`, `entidades.js`, `player.js` e `menuGround.js`).
 - Validacao headless: `tools/test_fase_jogador_equipe_headless.cjs` cobre a opcao, a fila dos quatro turnos, mira, ataque, skills, itens e arremessos; `tools/test_menu_pausa_headless.cjs` foi corrigido para o novo menu. Suite completa executada: 17 de 18 arquivos verdes, com apenas a falha conhecida de linha de base em `tools/test_temas.js` (`SyntaxError: Unexpected token ')'`, presente antes desta mudanca).
 - Validacao no navegador: opcao ligada pelo menu de pausa real com equipe de quatro membros em `tiny_tunnel`; observador registrou a ordem Pikachu, Bulbasaur, Charmander, Squirtle, com inimigos apenas entre rodadas. Alternar a opcao nao consumiu turno. O dono do jogo confirmou visualmente camera, mira e itens no ator da vez. Nenhum erro de JavaScript no console; os unicos 404 foram sprites nao versionados do worktree isolado.
+- Integracao em `main`: conflito resolvido em `_finishActorTurn()` preservando a ordem estavel de spawn e a chave `_turnMapKey` do trabalho local com o ator controlado da feature. O cache agora e invalidado quando o turno e consumido, evitando fila obsoleta; a suite headless voltou a 17 de 18 arquivos verdes no checkout mesclado.
 
 ### Adicionado (2026-11-27) -- Item equipado visivel no card do HUD
 
