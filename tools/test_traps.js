@@ -1,5 +1,5 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|todas]
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|efeitos2|todas]
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -496,6 +496,268 @@ function testarEfeitos1() {
   console.log('efeitos1: ' + total() + ' asserções OK');
 }
 
+function testarEfeitos2() {
+  const { checar, total } = criarChecador();
+  const statusChamadas = [];
+  const largados = [];
+  const teleportes = [];
+  const paredes = new Set();
+  const armadilhas = new Map();
+  const atores = [];
+  const chave = (x, y) => x + ',' + y;
+
+  function criarAtor(nome, x, y, extras = {}) {
+    const ator = Object.assign({
+      nome, gridX: x, gridY: y, linha: 0, hpAtual: 100, barriga: 100,
+      equipadoItem: null, _x0: x, _y0: y, _teleportes: 0,
+      obterVidaMaxima: () => 120,
+      receberDano() {},
+      vetorDoOlhar() {
+        const D = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
+        const d = D[Number(this.linha) || 0] || D[0];
+        return { dx: d[0], dy: d[1] };
+      },
+      teleportarPara(nx, ny) {
+        this.gridX = nx;
+        this.gridY = ny;
+        this._teleportes++;
+        teleportes.push({ ator: this, x: nx, y: ny });
+        return true;
+      }
+    }, extras);
+    atores.push(ator);
+    return ator;
+  }
+
+  const mapa = {
+    tamanhoBloco: 24,
+    colunasGrid: 22,
+    linhasGrid: 22,
+    armadilhas,
+    obterArmadilha(x, y) { return armadilhas.get(chave(x, y)) || null; },
+    definirArmadilha(x, y, id, opcoes = {}) {
+      const t = { x, y, id, revelada: opcoes.revelada === true, owner: opcoes.owner || 'none' };
+      armadilhas.set(chave(x, y), t);
+      return t;
+    },
+    removerArmadilha(x, y) { return armadilhas.delete(chave(x, y)); },
+    isChao(x, y) {
+      return x >= 0 && y >= 0 && x < this.colunasGrid && y < this.linhasGrid
+        && !paredes.has(chave(x, y));
+    },
+    terrenoTipo(x, y) { return paredes.has(chave(x, y)) ? 'wall' : 'floor'; },
+    obterAtorEm(x, y) {
+      return atores.find(a => !a.estaMorrendo && a.gridX === x && a.gridY === y) || null;
+    }
+  };
+
+  function slotDoAlvo(atacante, id) {
+    const charges = (atacante.skillCharges && atacante.skillCharges[id] !== undefined)
+      ? atacante.skillCharges[id] : 0;
+    return { charges, maxCharges: 20 };
+  }
+
+  const w = {
+    TRAPS_DATA,
+    TRAPS_FX,
+    player: null,
+    listaAliados: [],
+    listaInimigos: [],
+    dungeon: mapa,
+    inventarioJogador: [],
+    statusEngine: {
+      aplicarStatus(alvo, id, opcoes = {}) {
+        statusChamadas.push({ alvo, id, opcoes });
+        return { ok: true };
+      }
+    },
+    skillSchema: {
+      obterSlotSkill: slotDoAlvo,
+      definirSlotSkill(atacante, idSkill, patch) {
+        if (!atacante.skillCharges) atacante.skillCharges = {};
+        if (patch && patch.charges !== undefined) atacante.skillCharges[idSkill] = patch.charges;
+        return slotDoAlvo(atacante, idSkill);
+      }
+    },
+    itensChaoManager: {
+      itens: largados,
+      largarItemNoChao(x, y, id) {
+        if (!mapa.isChao(x, y) || !id) return false;
+        largados.push({ x, y, id });
+        return true;
+      },
+      removerDoChao(item) {
+        const idx = largados.indexOf(item);
+        if (idx < 0) return false;
+        largados.splice(idx, 1);
+        return true;
+      }
+    },
+    hud: { enviarMensagemLog() {} }
+  };
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'trapEngine.js'), 'utf8'))(w);
+  const engine = w.trapEngine;
+
+  function reiniciar() {
+    atores.length = 0;
+    armadilhas.clear();
+    paredes.clear();
+    statusChamadas.length = 0;
+    largados.length = 0;
+    teleportes.length = 0;
+    w.listaAliados.length = 0;
+    w.listaInimigos.length = 0;
+    w.inventarioJogador.length = 0;
+    w.player = null;
+  }
+  const tileUnico = (id, alvo) => ({ id, x: alvo.gridX, y: alvo.gridY });
+
+  // trap_trip: DropItemEvent alcança os sete alvos possiveis, aqui os tres
+  // dentro do raio 4 do JSON; quem esta a 5 tiles nao perde o item.
+  reiniciar();
+  const liderTrip = criarAtor('Lider', 5, 5, { equipadoItem: 'item_lider' });
+  const aliadoTrip = criarAtor('Aliado', 9, 5, { equipadoItem: 'item_aliado' });
+  const inimigoTrip = criarAtor('Inimigo', 5, 9, { equipadoItem: 'item_inimigo' });
+  const distanteTrip = criarAtor('Distante', 10, 10, { equipadoItem: 'item_longe' });
+  w.player = liderTrip;
+  w.listaAliados.push(aliadoTrip);
+  w.listaInimigos.push(inimigoTrip, distanteTrip);
+  mapa.definirArmadilha(5, 5, 'trap_trip', { owner: 'none' });
+  engine.pisar(liderTrip, 5, 5);
+  checar(
+    largados.length === 3
+      && ['item_lider', 'item_aliado', 'item_inimigo'].every((id) =>
+        largados.some((item) => item.id === id))
+      && !largados.some((item) => item.id === 'item_longe'),
+    'trap_trip deve derrubar o item de todos os alvos no raio 4'
+  );
+
+  // TransformItemEvent: HiddenValue guarda o ID anterior antes da troca.
+  reiniciar();
+  const portadorApple = criarAtor('Portador', 2, 2, { equipadoItem: 'berry_oran' });
+  w.player = portadorApple;
+  const evApple = TRAPS_DATA.traps.trap_apple.efeitos[0];
+  engine._aplicarEvento(evApple, portadorApple,
+    tileUnico('trap_apple', portadorApple), [portadorApple]);
+  checar(
+    portadorApple.equipadoItem === evApple.newItem
+      && portadorApple.equipadoItem === 'food_apple',
+    'trap_apple deve transformar o item segurado em food_apple'
+  );
+
+  // trap_grimy troca o item e ChangeToAbilityEvent targetAbility none zera a habilidade.
+  reiniciar();
+  const portadorGrimy = criarAtor('Portador', 2, 2,
+    { equipadoItem: 'berry_oran', intrinsic: 'overgrow' });
+  w.player = portadorGrimy;
+  for (const ev of TRAPS_DATA.traps.trap_grimy.efeitos) {
+    engine._aplicarEvento(ev, portadorGrimy, { id: 'trap_grimy', x: 2, y: 2 }, [portadorGrimy]);
+  }
+  checar(
+    portadorGrimy.equipadoItem === 'food_grimy' && !portadorGrimy.intrinsic,
+    'trap_grimy deve trocar o item por food_grimy e zerar a habilidade'
+  );
+
+  // SetItemStickyEvent marca o item e StatusStateBattleEvent aplica immobilized/5.
+  reiniciar();
+  const portadorSticky = criarAtor('Portador', 2, 2,
+    { equipadoItem: 'berry_oran', itemSticky: false });
+  w.player = portadorSticky;
+  for (const ev of TRAPS_DATA.traps.trap_sticky.efeitos) {
+    engine._aplicarEvento(ev, portadorSticky, { id: 'trap_sticky', x: 2, y: 2 }, [portadorSticky]);
+  }
+  checar(
+    portadorSticky.itemSticky === true
+      && statusChamadas.some((c) => c.alvo === portadorSticky
+        && c.id === 'immobilized' && c.opcoes.counter === 5),
+    'trap_sticky deve marcar itemSticky e aplicar immobilized com contador 5'
+  );
+
+  // SpiteEvent PP 100: zera apenas o slot usado pelo alvo.
+  reiniciar();
+  const sugado = criarAtor('Alvo', 2, 2,
+    { equipadas: [0, 101, 102], _ultimoSlotUsado: 1, skillCharges: { 101: 12, 102: 9 } });
+  w.player = sugado;
+  engine._aplicarEvento(TRAPS_DATA.traps.trap_pp_leech.efeitos[0], sugado,
+    { id: 'trap_pp_leech', x: 2, y: 2 }, [sugado]);
+  checar(
+    sugado.skillCharges[101] === 0 && sugado.skillCharges[102] === 9,
+    'trap_pp_leech deve zerar o PP do ultimo slot usado pelo alvo'
+  );
+
+  // RandomWarpEvent: tile livre diferente do atual, dentro da distancia 50.
+  reiniciar();
+  const warpado = criarAtor('Alvo', 3, 3);
+  w.player = warpado;
+  mapa.definirArmadilha(3, 3, 'trap_warp', { owner: 'none' });
+  engine.pisar(warpado, 3, 3);
+  checar(
+    warpado._teleportes === 1
+      && (warpado.gridX !== 3 || warpado.gridY !== 3)
+      && mapa.isChao(warpado.gridX, warpado.gridY),
+    'trap_warp deve mover o alvo para outro tile livre'
+  );
+
+  // LaunchAllEvent: hitbox de 9 tiles empurrados na direcao de quem pisou;
+  // a parede a tres tiles impede o empurrao alem dela.
+  reiniciar();
+  const liderGust = criarAtor('Lider', 3, 3, { linha: 0 });
+  const empurradoGust = criarAtor('Empurrado', 4, 3);
+  w.player = liderGust;
+  w.listaAliados.push(empurradoGust);
+  paredes.add(chave(3, 6));
+  mapa.definirArmadilha(3, 3, 'trap_gust', { owner: 'none' });
+  engine.pisar(liderGust, 3, 3);
+  checar(
+    liderGust.gridX === 3 && liderGust.gridY === 5
+      && empurradoGust.gridX === 4 && empurradoGust.gridY === 11,
+    'trap_gust deve empurrar ate 8 tiles e parar em parede'
+  );
+
+  // WarpFoesToTileEvent: inimigos ja existentes, ate 4, os mais proximos do tile.
+  reiniciar();
+  const liderSummon = criarAtor('Lider', 10, 10);
+  w.player = liderSummon;
+  const inimigos = [];
+  for (let i = 0; i < 6; i++) inimigos.push(criarAtor('Inimigo ' + i, 2 + i, 15));
+  w.listaInimigos.push(...inimigos);
+  mapa.definirArmadilha(10, 10, 'trap_summon', { owner: 'none' });
+  engine.pisar(liderSummon, 10, 10);
+  const movidos = inimigos.filter((e) => e.gridX !== e._x0 || e.gridY !== e._y0);
+  checar(
+    movidos.length === 4 && inimigos.length === 6
+      && movidos.every((e) => Math.max(Math.abs(e.gridX - 10), Math.abs(e.gridY - 10)) <= 2),
+    'trap_summon deve trazer no maximo 4 inimigos existentes perto da armadilha'
+  );
+
+  // RestoreBellyEvent heal -20.
+  reiniciar();
+  const faminto = criarAtor('Faminto', 2, 2, { barriga: 100 });
+  w.player = faminto;
+  engine._aplicarEvento(TRAPS_DATA.traps.trap_hunger.efeitos[0], faminto,
+    { id: 'trap_hunger', x: 2, y: 2 }, [faminto]);
+  checar(faminto.barriga === 80, 'trap_hunger deve reduzir barriga em 20');
+
+  // TriggerTrapEvent com exceptId: dispara o trap do hitbox de raio 5 e nao reentra.
+  reiniciar();
+  const liderTrigger = criarAtor('Lider', 10, 10);
+  w.player = liderTrigger;
+  mapa.definirArmadilha(10, 10, 'trap_trigger', { owner: 'none' });
+  const veneno = mapa.definirArmadilha(11, 10, 'trap_poison', { owner: 'none' });
+  const outraTrigger = mapa.definirArmadilha(14, 10, 'trap_trigger', { owner: 'none' });
+  const retorno = engine.pisar(liderTrigger, 10, 10);
+  checar(
+    retorno === 'trap_trigger' && mapa.obterArmadilha(10, 10) === null
+      && veneno.revelada === true && mapa.obterArmadilha(11, 10) === veneno
+      && mapa.obterArmadilha(14, 10) === outraTrigger && outraTrigger.revelada === false
+      && statusChamadas.some((c) => c.id === 'poison' && c.alvo === liderTrigger),
+    'trap_trigger deve disparar traps do raio 5 exceto trap_trigger, sem loop'
+  );
+
+  console.log('efeitos2: ' + total() + ' asserções OK');
+}
+
 function testarCiclo() {
   const { checar, total } = criarChecador();
   const mensagens = [];
@@ -607,7 +869,10 @@ if (parte === 'ciclo' || parte === 'todas') {
 if (parte === 'efeitos1' || parte === 'todas') {
   testarEfeitos1();
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'todas'].includes(parte)) {
+if (parte === 'efeitos2' || parte === 'todas') {
+  testarEfeitos2();
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'efeitos2', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }
