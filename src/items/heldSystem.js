@@ -99,6 +99,9 @@
         if (!ent) return { ok: false, reason: 'sem_entidade' };
         const h = normalizeHeld(raw);
         if (!h) return { ok: false, reason: 'item_invalido' };
+        // Somente ids do catalogo canonico podem ser equipados; saves legados
+        // continuam sendo normalizados por setHeld/applySaveDTO sem esta triagem.
+        if (!isHeldItem(h.id)) return { ok: false, reason: 'item_desconhecido' };
         if (ctx && Array.isArray(ctx.inventario) && !ctx.inventario.some(function (x) {
             return normalizeHeld(x) && normalizeHeld(x).id === h.id;
         })) return { ok: false, reason: 'item_ausente' };

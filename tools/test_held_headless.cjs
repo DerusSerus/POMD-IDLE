@@ -325,3 +325,52 @@ atqFarpaMotor._resolverDanoDoStrike(atqFarpaMotor.action, atqFarpaMotor.action._
 assert(HS.getHeldId(vitimaFarpaMotor) === 'held_sticky_barb', 'sticky barba transfere via _resolverDanoDoStrike do motor');
 assert(HS.getHeldId(atqFarpaMotor) === null, 'sticky barba sai do atacante no fluxo real do motor');
 
+// ---------- Task 6: regressoes de review focus ----------
+// Save legado: string antiga normaliza em objeto canonico sem perder o id.
+const legado = novoInimigo();
+legado.aplicarSaveDTO({ equipadoItem: 'held_black_belt' });
+assert(HS.getHeldId(legado) === 'held_black_belt' && legado.equipadoItem.cursed === false, 'save legado com string normaliza para objeto canonico');
+assert(legado.toSaveDTO().equipadoItem.id === 'held_black_belt', 'DTO reescrito preserva o held legado');
+
+// Sticky/cursed bloqueiam troca, remocao e equipacao sobre item preso.
+const presoSticky = { equipadoItem: { id: 'held_black_belt', cursed: false }, itemSticky: true };
+const livreSticky = { equipadoItem: { id: 'held_expert_belt', cursed: false } };
+assert(HS.swapHeld(presoSticky, livreSticky, {}).ok === false, 'swapHeld bloqueia item sticky');
+assert(HS.getHeldId(presoSticky) === 'held_black_belt' && HS.getHeldId(livreSticky) === 'held_expert_belt', 'swapHeld recusa sem corromper os dois lados');
+const presoCursed = { equipadoItem: { id: 'held_choice_band', cursed: true } };
+const livreCursed = { equipadoItem: { id: 'held_expert_belt', cursed: false } };
+assert(HS.swapHeld(presoCursed, livreCursed, {}).ok === false, 'swapHeld bloqueia item amaldicoado');
+assert(HS.equipHeld(presoCursed, 'held_shell_bell', {}).ok === false, 'equipHeld nao remove item amaldicoado');
+assert(HS.unequipHeld(presoSticky, {}).ok === false, 'unequipHeld nao remove item sticky');
+
+// Choice lock: primero slot travado; trocar held limpa a restricao.
+const choiceReview = comHeld('held_choice_scarf');
+HS.registrarMove(choiceReview, 4);
+assert(HS.canUseMove(choiceReview, 4) === true && HS.canUseMove(choiceReview, 1) === false, 'choice lock permite so o slot registrado');
+HS.setHeld(choiceReview, 'held_black_belt');
+assert(HS.canUseMove(choiceReview, 1) === true, 'trocar held limpa o choice lock');
+
+// Efeito MVP no lider (classe real) e em aliado, nao apenas no inimigo.
+const liderReview = novoPlayer();
+liderReview.equipadoItem = 'held_shell_bell';
+if (typeof liderReview._setHP === 'function') liderReview._setHP(liderReview, 10); else liderReview.hpAtual = 10;
+liderReview.action = {
+    aplicado: false, idSkill: 0, strikes: 1, alvos: [], ficha: { category: 1, basePower: 50 },
+    _danosTotais: 80, _acertosTotais: 1, danosPorAlvo: [80]
+};
+const hpLiderAntes = hpDe(liderReview);
+liderReview._finalizarAction();
+assert(hpDe(liderReview) === hpLiderAntes + 10, 'shell bell cura o lider via _finalizarAction');
+const aliadoReview = { nome: 'Aliado', equipadoItem: 'held_shell_bell', hpAtual: 20, obterVidaMaxima() { return 100; }, curar(q) { this.hpAtual += q; } };
+HS.afterAction(ctxCombate(aliadoReview, entCombate('alvo'), { dano: 80, danoTotal: 80 }));
+assert(aliadoReview.hpAtual === 30, 'shell bell cura aliado por holding correto');
+
+//Inventario/estado invalido: falha clara e estado preservado.
+assert(HS.equipHeld(null, 'held_black_belt', {}).ok === false, 'equipHeld sem entidade falha graciosamente');
+assert(HS.equipHeld({}, 'item_inexistente', {}).ok === false, 'equipHeld com id desconhecido falha graciosamente');
+assert(HS.equipHeld({}, 'held_black_belt', { inventario: [{ id: 'held_expert_belt' }] }).reason === 'item_ausente', 'equipHeld com item ausente no inventario falha com motivo');
+const cheioReview = { equipadoItem: { id: 'held_black_belt', cursed: false } };
+const invCheio = [1, 2, 3];
+assert(HS.unequipHeld(cheioReview, { inventario: invCheio, capacidade: 3 }).ok === false, 'unequipHeld com inventario cheio falha graciosamente');
+assert(HS.getHeldId(cheioReview) === 'held_black_belt', 'unequipHeld com inventario cheio preserva o held');
+

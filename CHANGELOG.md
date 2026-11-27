@@ -1,4 +1,15 @@
-﻿## [Nao Lancado] - 2026-11-26
+﻿## [Nao Lancado] - 2026-11-27
+
+### Adicionado (2026-11-27) -- Backend HELD canonico (MVP)
+
+- Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Item/held_*.json` (74 itens), `third_party/PMDODump/DataGenerator/Data/ItemInfo.cs` e o `Character.cs`/`InvItem` do RogueEssence em `third_party/PMDC/`. Os eventos do MVP (`AutoCurseItemEvent`, `MoveLockEvent`, `MultiplyElementEvent`, `MultiplyEffectiveEvent`, `MultiplyCategoryEvent`, `MultiplyDamageEvent`, `HPDrainEvent`, `ChipDamageEvent`, `StatusBattleEvent` e `HitCounterEvent`) foram lidos nos JSONs antes de qualquer transposicao para JavaScript.
+- Modelo e dados: `src/items/heldSystem.js` e `data/held_items_pmdo_data.js` sao a unica fonte de verdade de formato e regras. `equipadoItem` canonico e `{id,cursed,hiddenValue,amount,price}`; saves antigos com string e entidades sem item continuam carregando e gerando DTO sem quebrar lider, aliados ou inimigos.
+- Integracao: entidades, `Player`, `battleEventHandlers.js`, `itensChao.js` e `jogo.html` passam a usar os helpers do HeldSystem. `getHeldId`/`getHeld`/`setHeld`/`equipHeld`/`unequipHeld`/`swapHeld` normalizam qualquer entrada, respeitam `sticky`/`cursed` e devolvem resultados claros quando o inventario esta cheio ou o item esta ausente.
+- Efeitos MVP no combate: black/type belts (elemento), expert belt (efetividade), choice band/specs/scarf (categoria, `AutoCurse`, `MoveLock` e bonus de velocidade), shell bell (`HPDrainEvent`), life orb (`MultiplyDamageEvent` + `ChipDamageEvent`), flame/toxic orb (`StatusBattleEvent` no portador), sticky barb (`HitCounterEvent` com contato + `ChipDamageEvent`) e assault vest (`MultiplyCategoryEvent` + flag `TauntEvent`). Os hooks sao disparados por `combate.calcularDanoFinal`, `_resolverDanoDoStrike` e `_finalizarAction`, no lider, aliados e inimigos.
+- Validacao: `node tools/test_held_headless.cjs` com 86 asserções (RED/GREEN por tarefa), mais `test_itens_headless.cjs`, `test_skills_headless.cjs`, `test_save_headless.cjs`, `test_traps.js` e `node --check` nos JS alterados, todos sem regressao. Sem UI, aquisicao, loja ou economia de helds nesta etapa.
+- Limitacoes documentadas: eventos fora do MVP ficam catalogados com `mvpSupport:false` e nao alteram dano sem crash; a restricao de status moves do `assault_vest` nao cabe no motor atual (apenas a flag `tauntAtivo` e registrada); o PMDO nao tem `held_leftovers.json` nesta versao e nenhum "Leftovers" foi inventado; `IteratePassives` nao e reproduzido integralmente, apenas os hooks MVP testados.
+
+## [Nao Lancado] - 2026-11-26
 
 ### Adicionado (2026-11-26) -- Armadilhas canonicas completas
 
