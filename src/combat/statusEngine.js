@@ -256,6 +256,16 @@ var STATUS_PMDO = {
   volatil: true, quandoConta: "fimRodada", furaCadaDano: true,
   descPt: "Enfurecido: ganha +1 de Ataque cada vez que sofre dano de um golpe. Expira em 10 turnos."
   },
+  // grudge.json: TransferStatusState + CountDownState 25; AfterBeingHits
+  // GrudgeEvent (PPModBattleEvent.cs:31-38) deduz 3 PP de todos os slots do
+  // atacante inimigo. O status nao e consumido no disparo, expira no contador.
+  grudge: {
+  id: "grudge", nomePt: "Rancor", nomeEn: "Grudge",
+  icone: "Shield_Purple", cor: "#a060c0",
+  major: false, counter: 25, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada",
+  descPt: "Rancor: golpes inimigos com dano e slot valido fazem todos os golpes do atacante perderem 3 PP. Expira em 25 turnos."
+  },
   // exposed: BadStatusState + CountDownState 30; TargetElementEffects NoImmunity +
   // NoResistance; BeforeBeingHits IgnoreHaxEvent.
   exposed: {
@@ -1093,6 +1103,35 @@ class StatusEngine {
     } catch (_) { }
     alvoBond.receberDano(dano, {});
    } catch (_) { } finally { window.__destinyBondEmAndamento = false; }
+  }
+  // grudge.json AfterBeingHits GrudgeEvent: atacante inimigo, dano > 0 e
+  // UsageSlot de golpe valido (> DEFAULT_ATTACK_SLOT e < MAX_SKILL_SLOTS).
+  // opcoes.slot prevalece; na ausencia, _ultimoSlotUsado aproxima o slot.
+  if (vol.grudge && this._ehInimigoDe(atacante, entidade)) {
+   const bruto = (opcoes && opcoes.slot !== undefined && opcoes.slot !== null)
+    ? Number(opcoes.slot) : Number(atacante._ultimoSlotUsado);
+   const slot = Number.isFinite(bruto) ? bruto : -1;
+   if (slot > 0 && slot < 4) this._drenarPPGrudge(atacante);
+  }
+ }
+
+ // DeductCharges(-1, 3) do GrudgeEvent: todos os slots do atacante perdem 3 PP.
+ _drenarPPGrudge(atacante) {
+  if (!atacante || !Array.isArray(atacante.equipadas)) return;
+  const ss = window.skillSchema;
+  for (const idSkill of atacante.equipadas) {
+   if (idSkill == null) continue;
+   const atual = (ss && typeof ss.obterSlotSkill === 'function')
+    ? Number(ss.obterSlotSkill(atacante, Number(idSkill)).charges)
+    : Number(atacante.skillCharges && atacante.skillCharges[idSkill]);
+   if (!Number.isFinite(atual)) continue;
+   const novo = Math.max(0, atual - 3);
+   if (ss && typeof ss.definirSlotSkill === 'function') {
+    ss.definirSlotSkill(atacante, Number(idSkill), { charges: novo });
+   } else {
+    if (!atacante.skillCharges) atacante.skillCharges = {};
+    atacante.skillCharges[idSkill] = novo;
+   }
   }
  }
 

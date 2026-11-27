@@ -309,6 +309,7 @@ function testarEfeitos1() {
   const redefinicoes = [];
   const danos = [];
   const alteracoesTerreno = [];
+  let emissores = 0;
   const armadilhas = new Map();
   const terrenos = new Map();
   const chave = (x, y) => x + ',' + y;
@@ -364,6 +365,15 @@ function testarEfeitos1() {
         return { ok: true, valor: delta };
       },
       redefinir(alvo) { redefinicoes.push(alvo); }
+    },
+    elementoSkillParaPt: (el) => (String(el).trim().toLowerCase() === 'rock' ? 'PEDRA' : 'NORMAL'),
+    combate: { TABELA_EFETIVIDADE: { PEDRA: { PEDRA: 0.5, NORMAL: 1 } } },
+    effectManager: {
+      _dispararEmitter() { emissores++; },
+      _dispararAreaFx() {},
+      _dispararExplosaoSkill() {},
+      _tocarSfx() {},
+      acionarShake() {}
     },
     itensNoChao: [],
     itensChaoManager: {
@@ -442,6 +452,36 @@ function testarEfeitos1() {
   checar(
     danos.includes(15),
     'trap_spikes deve causar max(1, MaxHP/8)'
+  );
+
+  // IndirectElementDamageEvent (trap_stealth_rock): PEDRA resiste a PEDRA (0.5).
+  danos.length = 0;
+  emissores = 0;
+  const rochoso = {
+    nome: 'Rochoso', gridX: 1, gridY: 1, linha: 0, hpAtual: 120,
+    tiposElementais: ['PEDRA'], obterVidaMaxima: () => 120,
+    receberDano: (valor) => danos.push(valor)
+  };
+  engine._aplicarEvento(primeiroEvento('trap_stealth_rock'), ator,
+    tile('trap_stealth_rock'), [rochoso]);
+  checar(
+    danos.length === 1 && danos[0] === 7 && emissores === 1,
+    'trap_stealth_rock deve causar MaxHP/8 x efetividade 0.5 e disparar Hit_Neutral'
+  );
+
+  // MagicGuard ignora IndiretoElementDamageEvent: sem dano e sem VFX.
+  danos.length = 0;
+  emissores = 0;
+  const guardiao = {
+    nome: 'Guardião', gridX: 1, gridY: 1, linha: 0, hpAtual: 120,
+    tiposElementais: ['PEDRA'], intrinsic: 'magic_guard', obterVidaMaxima: () => 120,
+    receberDano: (valor) => danos.push(valor)
+  };
+  engine._aplicarEvento(primeiroEvento('trap_stealth_rock'), ator,
+    tile('trap_stealth_rock'), [guardiao]);
+  checar(
+    danos.length === 0 && emissores === 0,
+    'magic_guard deve bloquear dano e VFX de IndirectElementDamageEvent'
   );
 
   danos.length = 0;
@@ -776,6 +816,53 @@ function testarEfeitos2() {
     { id: 'trap_hunger', x: 2, y: 2 }, [faminto]);
   checar(faminto.barriga === 80, 'trap_hunger deve reduzir barriga em 20');
 
+  // TargetAlignments: trap_hunger (Self, alvos=1) so afeta quem pisou.
+  reiniciar();
+  const atorFome = criarAtor('Faminto', 2, 2, { barriga: 100 });
+  const espectadorFome = criarAtor('Espectador', 2, 2, { barriga: 100 });
+  w.player = atorFome;
+  w.listaAliados.push(espectadorFome);
+  mapa.definirArmadilha(2, 2, 'trap_hunger', { owner: 'none' });
+  engine.pisar(atorFome, 2, 2);
+  checar(
+    atorFome.barriga === 80 && espectadorFome.barriga === 100,
+    'trap_hunger com alvos=1 deve reduzir a barriga so do ator'
+  );
+
+  // TargetAlignments: trap_pp_leech (Self, alvos=1) so drena o slot do ator.
+  reiniciar();
+  const atorPp = criarAtor('Alvo', 2, 2, {
+    equipadas: [0, 101, 102], _ultimoSlotUsado: 1, skillCharges: { 101: 12, 102: 9 }
+  });
+  const espectadorPp = criarAtor('Espectador', 2, 2, {
+    equipadas: [0, 201], _ultimoSlotUsado: 1, skillCharges: { 201: 9 }
+  });
+  w.player = atorPp;
+  w.listaAliados.push(espectadorPp);
+  mapa.definirArmadilha(2, 2, 'trap_pp_leech', { owner: 'none' });
+  engine.pisar(atorPp, 2, 2);
+  checar(
+    atorPp.skillCharges[101] === 0 && atorPp.skillCharges[102] === 9
+      && espectadorPp.skillCharges[201] === 9,
+    'trap_pp_leech com alvos=1 deve drenar PP so do ator'
+  );
+
+  // TargetAlignments: trap_grudge (Foe, alvos=4) so atinge inimigos do ator.
+  reiniciar();
+  const atorGrudge = criarAtor('Lider', 5, 5);
+  const aliadoGrudge = criarAtor('Aliado', 5, 6);
+  const inimigoGrudge = criarAtor('Inimigo', 6, 5);
+  w.player = atorGrudge;
+  w.listaAliados.push(aliadoGrudge);
+  w.listaInimigos.push(inimigoGrudge);
+  mapa.definirArmadilha(5, 5, 'trap_grudge', { owner: 'none' });
+  engine.pisar(atorGrudge, 5, 5);
+  checar(
+    statusChamadas.length === 1 && statusChamadas[0].alvo === inimigoGrudge
+      && statusChamadas[0].id === 'grudge',
+    'trap_grudge com alvos=4 deve aplicar grudge so ao inimigo'
+  );
+
   // TriggerTrapEvent com exceptId: dispara o trap do hitbox de raio 5 e nao reentra.
   reiniciar();
   const liderTrigger = criarAtor('Lider', 10, 10);
@@ -790,6 +877,54 @@ function testarEfeitos2() {
       && mapa.obterArmadilha(14, 10) === outraTrigger && outraTrigger.revelada === false
       && statusChamadas.some((c) => c.id === 'poison' && c.alvo === liderTrigger),
     'trap_trigger deve disparar traps do raio 5 exceto trap_trigger, sem loop'
+  );
+
+  // grudge.json: GrudgeEvent deduz 3 PP de todos os slots do atacante inimigo.
+  const wStatus = {
+    player: null,
+    listaAliados: [],
+    listaInimigos: [],
+    skillSchema: w.skillSchema,
+    hud: { enviarMensagemLog() {} }
+  };
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'combat', 'statusEngine.js'), 'utf8'))(wStatus);
+  const motorStatus = wStatus.statusEngine;
+  const defGrudge = wStatus.STATUS_PMDO.grudge;
+  checar(
+    !!defGrudge && defGrudge.volatil === true && defGrudge.counter === 25
+      && defGrudge.major === false && defGrudge.tipoImune.length === 0,
+    'STATUS_PMDO deve registrar grudge como volatil com contador 25'
+  );
+
+  const atacanteGrudge = {
+    nome: 'Atacante', equipadas: [0, 101, 102, 103],
+    skillCharges: { 0: 20, 101: 12, 102: 9, 103: 7 }, _ultimoSlotUsado: 2
+  };
+  const portadorGrudge = { nome: 'Portador', ehInimigo: true };
+  wStatus.player = atacanteGrudge;
+  wStatus.listaInimigos.push(portadorGrudge);
+  motorStatus.aplicarStatus(portadorGrudge, 'grudge', { silencioso: true });
+  motorStatus.aoReceberDano(portadorGrudge, 10, { atacante: atacanteGrudge, slot: 2 });
+  checar(
+    atacanteGrudge.skillCharges[0] === 17 && atacanteGrudge.skillCharges[101] === 9
+      && atacanteGrudge.skillCharges[102] === 6 && atacanteGrudge.skillCharges[103] === 4
+      && !!portadorGrudge.volateis.grudge,
+    'grudge deve deduzir 3 PP de cada slot do atacante sem consumir o status'
+  );
+
+  const atacanteSemSlot = {
+    nome: 'Sem Slot', equipadas: [0, 201],
+    skillCharges: { 0: 20, 201: 10 }, _ultimoSlotUsado: 0
+  };
+  const portadorSemSlot = { nome: 'Portador 2', ehInimigo: true };
+  wStatus.player = atacanteSemSlot;
+  wStatus.listaInimigos.push(portadorSemSlot);
+  motorStatus.aplicarStatus(portadorSemSlot, 'grudge', { silencioso: true });
+  motorStatus.aoReceberDano(portadorSemSlot, 10, { atacante: atacanteSemSlot });
+  checar(
+    atacanteSemSlot.skillCharges[0] === 20 && atacanteSemSlot.skillCharges[201] === 10,
+    'grudge sem slot de golpe valido nao deve deduzir PP'
   );
 
   console.log('efeitos2: ' + total() + ' asserções OK');

@@ -642,9 +642,34 @@ class TrapEngine {
 
   _aplicarEfeito(def, ator, armadilha) {
     // InvokeTrapEvent.Apply processa os eventos do JSON de Data/Tile na ordem.
-    const alvos = this._atoresNoRaio(armadilha.x, armadilha.y, def.raio);
+    const noRaio = this._atoresNoRaio(armadilha.x, armadilha.y, def.raio);
+    // HitboxAction.TargetAlignments (CharAction.cs): None=0, Self=1, Friend=2,
+    // Foe=4. 7 (ou ausente/invalido) mantem todos; 0 esvazia a lista para os
+    // eventos que usam alvo. LaunchAll/WarpFoes/Trigger ignoram a lista.
+    const alvos = this._alvosPorAlinhamento(noRaio, ator, def.alvos);
     const eventos = Array.isArray(def.efeitos) ? def.efeitos : [];
     for (const ev of eventos) this._aplicarEvento(ev, ator, armadilha, alvos);
+  }
+
+  _alvosPorAlinhamento(lista, ator, alvos) {
+    const itens = Array.isArray(lista) ? lista : [];
+    if (alvos == null || alvos === '') return itens;
+    const mascara = Number(alvos);
+    if (!Number.isFinite(mascara) || mascara < 0 || mascara > 7 || mascara === 7) return itens;
+    if (mascara === 0) return [];
+    const ehAliado = (e) => e === window.player
+      || (Array.isArray(window.listaAliados) && window.listaAliados.indexOf(e) >= 0);
+    const ehInimigo = (e) => Array.isArray(window.listaInimigos)
+      && window.listaInimigos.indexOf(e) >= 0;
+    // Sem time definido para quem pisou, os demais atores sao tratados como Foe.
+    const timeDoAtor = ehAliado(ator) ? 'aliado' : (ehInimigo(ator) ? 'inimigo' : null);
+    return itens.filter((alvo) => {
+      if (alvo === ator) return (mascara & 1) !== 0;
+      if (mascara === 1) return false;
+      const mesmoTime = timeDoAtor === 'aliado' ? ehAliado(alvo)
+        : (timeDoAtor === 'inimigo' ? ehInimigo(alvo) : false);
+      return mesmoTime ? (mascara & 2) !== 0 : (mascara & 4) !== 0;
+    });
   }
 
   // Despachante dos eventos canonicos (PMDC/Dungeon/GameEffects/BattleEvent).
@@ -821,6 +846,43 @@ class TrapEngine {
         // alvo; em cada um dispara a armadilha desde que nao seja ExceptID.
         return this._acionarTrapsNoRaio(ator, armadilha, ev);
       }
+      case 'IndirectElementDamageEvent': {
+        // HPModBattleEvent.cs:164-184: ignora MagicGuard e multiplica MaxHP/
+        // HPFraction pela efetividade do elemento (effectiveness/4 no C# e o
+        // multiplicador direto da TABELA_EFETIVIDADE neste prototipo).
+        const pt = (typeof window.elementoSkillParaPt === 'function')
+          ? window.elementoSkillParaPt(ev.element)
+          : String(ev.element || 'NORMAL').toUpperCase();
+        const tabela = (window.combate && window.combate.TABELA_EFETIVIDADE)
+          ? window.combate.TABELA_EFETIVIDADE[String(pt).toUpperCase()] : null;
+        const fracao = Number(ev.hpFraction) > 0 ? Number(ev.hpFraction) : 8;
+        let aplicados = 0;
+        for (const alvo of lista) {
+          if (!alvo || alvo.intrinsic === 'magic_guard' || alvo.habilidade === 'magic_guard') continue;
+          let multiplicador = 1;
+          if (tabela) {
+            multiplicador = 1;
+            for (const tipo of this._tiposDoAlvo(alvo)) {
+              multiplicador *= (tabela[tipo] !== undefined ? tabela[tipo] : 1);
+            }
+          }
+          if (!(multiplicador > 0)) continue;
+          const maxHP = (typeof alvo.obterVidaMaxima === 'function')
+            ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || alvo.hpMaximo || 1);
+          const dano = Math.max(1, Math.trunc(maxHP / fracao * multiplicador));
+          this._som('DUN_Hit_Neutral');
+          const em = window.effectManager;
+          if (em && typeof em._dispararEmitter === 'function') {
+            em._dispararEmitter(
+              { animIndex: 'Hit_Neutral', animType: 'StaticAnim', frameTime: 3, alpha: 255, layer: 2 },
+              { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 12, dir: Number(alvo.linha) || 0 }
+            );
+          }
+          if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: null });
+          aplicados++;
+        }
+        return aplicados > 0;
+      }
       default:
         return false;
     }
@@ -867,6 +929,18 @@ class TrapEngine {
       }
     }
     return alterados > 0;
+  }
+
+  // Mesmo formato de tiposDoCombatente (battleEventHandlers.js:808-817).
+  _tiposDoAlvo(alvo) {
+    if (!alvo) return [];
+    if (Array.isArray(alvo.tiposElementais) && alvo.tiposElementais.length) {
+      return alvo.tiposElementais.map((t) => String(t).toUpperCase()).filter(Boolean);
+    }
+    const tipos = [String(alvo.tipoElemental || 'NORMAL').toUpperCase()];
+    const segundo = alvo.tipoElemental2 ? String(alvo.tipoElemental2).toUpperCase() : 'NENHUM';
+    if (segundo && segundo !== 'NENHUM') tipos.push(segundo);
+    return tipos;
   }
 
   // AffectHighestStatBattleEvent: maior BaseStat entre ataque, defesa, ataque
