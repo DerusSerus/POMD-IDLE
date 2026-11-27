@@ -927,6 +927,43 @@ function testarEfeitos2() {
     'grudge sem slot de golpe valido nao deve deduzir PP'
   );
 
+  // DSceneZone.ExitFloor -> Character.OnRemove -> clearStatus(false): nenhum
+  // status de PMDO 0.8.12 tem CarryOver=true, entao disable some ao trocar de andar.
+  const mensagensSaida = [];
+  wStatus.hud.enviarMensagemLog = (texto) => mensagensSaida.push(String(texto));
+  const heroiAndar = {
+    nome: 'Heroi do Andar', equipadas: [0, 301, 302, 303],
+    skillCharges: { 0: 20, 301: 10, 302: 10, 303: 10 },
+    _ultimoSlotUsado: 2, volateis: {}, statusAtual: null,
+    contaVinculo: { statusId: 'bind', restante: 2 },
+    leechSeedDe: { nome: 'Plantador' },
+    acumulaBiding: { hp: 12, restante: 1 },
+    stockpileCount: 2, stockpileTurnsRemaining: 12
+  };
+  motorStatus.aplicarStatus(heroiAndar, 'disable', { silencioso: true });
+  motorStatus.aplicarStatus(heroiAndar, 'grudge', { silencioso: true });
+  heroiAndar.statusAtual = 'poison';
+  heroiAndar.statusCount = 4;
+  const slotSelado = heroiAndar.volateis.disable.slot;
+  const skillSelada = heroiAndar.equipadas[slotSelado];
+  checar(
+    motorStatus.podeUsarSkill(heroiAndar, skillSelada).pode === false,
+    'disable deve bloquear o slot antes da saida do andar'
+  );
+  motorStatus.limparStatusesAoSairDoAndar(heroiAndar);
+  checar(
+    motorStatus.podeUsarSkill(heroiAndar, skillSelada).pode === true
+      && !heroiAndar.volateis.disable && !heroiAndar.volateis.grudge
+      && heroiAndar.statusAtual === null && heroiAndar.statusCount === 0
+      && heroiAndar.statusTickCount === 0 && heroiAndar.statusAttackedThisTurn === false
+      && heroiAndar.statusWalkedThisTurn === false && heroiAndar.paralyzeRecent === false
+      && heroiAndar._chargePoseDefinida === null
+      && !heroiAndar.contaVinculo && !heroiAndar.leechSeedDe && !heroiAndar.acumulaBiding
+      && heroiAndar.stockpileCount === 0 && heroiAndar.stockpileTurnsRemaining === 0
+      && mensagensSaida.length === 0,
+    'troca de andar deve limpar todos os status sem mensagem'
+  );
+
   console.log('efeitos2: ' + total() + ' asserções OK');
 }
 

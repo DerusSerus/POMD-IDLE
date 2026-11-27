@@ -1686,4 +1686,31 @@ class StatusEngine {
    if (def.blocksStatDown) return "blocksStatDown";
    return null;
   };
+  // Espelho de Character.OnRemove -> clearStatus(false) (DSceneZone.ExitFloor).
+  // Nenhum status de PMDO 0.8.12 tem CarryOver=true: todos os status (major,
+  // volatil, charge, stockpile, vinculo e semente) sao removidos em silencio
+  // ao trocar de andar. Sem isso, disable mantinha o slot selado para sempre.
+  StatusEngine.prototype.limparStatusesAoSairDoAndar = function(alvo) {
+   if (!alvo) return false;
+   if (alvo.volateis) {
+    for (const id of Object.keys(alvo.volateis)) {
+     this.removerVolatil(alvo, id, { silencioso: true });
+     delete alvo.volateis[id];
+    }
+   }
+   alvo.statusAtual = null;
+   alvo.statusCount = 0;
+   alvo.statusTickCount = 0;
+   alvo.statusAttackedThisTurn = false;
+   alvo.statusWalkedThisTurn = false;
+   alvo.paralyzeRecent = false;
+   alvo._chargePoseDefinida = null;
+   alvo.contaVinculo = null;
+   alvo.leechSeedDe = null;
+   alvo.acumulaBiding = null;
+   alvo.stockpileCount = 0;
+   alvo.stockpileTurnsRemaining = 0;
+   alvo._atualizarBadgeStatus?.();
+   return true;
+  };
 window.statusEngine = new StatusEngine();

@@ -1,5 +1,13 @@
 ﻿## [Nao Lancado] - 2026-11-26
 
+### Corrigido (2026-11-27) -- Disable volta ao normal ao trocar de andar
+
+- Sintoma relatado: uma armadilha desativou uma skill e ela nunca mais voltou, mesmo depois de trocar de andar.
+- Consulta canonica: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneZone.cs:38-51` (`ExitFloor` chama `character.OnRemove()` em toda a equipe), `.../Characters/Character.cs:531-550` (`clearStatus(false)` remove todos os status sem mensagem, exceto `CarryOver`), `third_party/PMDOSetup/PMDO/Data/Status/disable.json` (`CarryOver: false`, sem `CountDownState`) e os 144 JSONs de Status do PMDO 0.8.12 (nenhum com `CarryOver: true`).
+- `src/combat/statusEngine.js` -- novo `limparStatusesAoSairDoAndar(alvo)`: remove em silencio todos os volateis (inclusive `disable` e `grudge`), o status major e os campos auxiliares `contaVinculo`, `leechSeedDe`, `acumulaBiding`, `stockpileCount`/`stockpileTurnsRemaining` e as flags de rodada. Causa raiz: `disable` e volatil sem contador e o motor nunca removia o slot selado ao sair do andar.
+- `jogo.html` -- `mudarAndar()` chama a limpeza para o lider e todos os aliados antes de gerar o novo mapa; cache-bust `20261127_disable_floor` em `statusEngine.js`.
+- Validacao: TDD com RED (`limparStatusesAoSairDoAndar` ausente) e GREEN com `node tools/test_traps.js` passando de 96 para 98 assercoes (`efeitos2` 18 -> 20), `node --check src/combat/statusEngine.js` limpo e os 2 blocos inline de `jogo.html` compilando sem erro. Teste no navegador: antes do troca de andar `podeUsarSkill` retornou `{pode:false, motivo:'disable'}` no slot 1; depois da troca retornou `{pode:true}`, sem volateis e com zero erros de console.
+
 ### Adicionado (2026-11-26) -- Armadilhas canonicas completas
 
 - Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Tile` (`trap_*.json` e `tile_wonder.json`, StepType 3, com `MinimapIcon`, `MinimapColor` e `RevealedInicial`), `third_party/PMDODump/DataGenerator/Data/TileInfo.cs`, os `EffectTile.ID` de `Data/Zone` para spawn e `third_party/PMDC/` com RogueEssence/RogueElements (`SetTrapEvent`, `RemoveTrapEvent`, `InvokeTrapEvent`, `GetTileOwner`, `SpawnList`/`SuccessPercent` e `DirExt.AddAngles`/`Rotate`).
