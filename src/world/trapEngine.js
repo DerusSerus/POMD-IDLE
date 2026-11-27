@@ -136,31 +136,64 @@ class TrapEngine {
       // O modo vem do passo canonico; o molde antigo usa a flag booleana.
       const modo = (passo.modo === 'spaced' || passo.modo === 'random')
         ? passo.modo : (passo.spaced === true ? 'spaced' : 'random');
-      const spaced = modo === 'spaced';
-      const minDist = Number.isFinite(Number(passo.minDist)) ? Math.max(1, Number(passo.minDist)) : 2;
-      const brutas = Number(passo.tentativas);
-      const tentativas = !spaced && Number.isFinite(brutas) && brutas > 0
-        ? Math.floor(brutas) : candidatos.length;
-      const brutoSucesso = Number(passo.successPercent);
-      const sucesso = Number.isFinite(brutoSucesso)
-        ? Math.max(0, Math.min(100, brutoSucesso)) : 100;
-      const colocadas = [];
 
-      for (let i = 0; i < candidatos.length && i < tentativas && colocadas.length < qtd; i++) {
-        const p = candidatos[i];
-        if (mapa.obterArmadilha(p.x, p.y)) continue;
-        if (spaced && !this._respeitaEspacamento(p, colocadas, minDist)) continue;
-        // SuccessPercent do RandomRoomSpawnStep: chance de a tentativa vingar.
-        if (!spaced && sucesso < 100 && Math.random() * 100 >= sucesso) continue;
-        const entrada = this._sortearEntrada(passo.pool);
-        const id = this._idDaEntrada(entrada);
-        const def = this.TIPOS[id];
-        if (!def || def.spawn === false) continue;
-        if (mapa.definirArmadilha(p.x, p.y, id)) {
-          const t = mapa.obterArmadilha(p.x, p.y);
-          if (t) t.revelada = this._revelacaoInicial(id, entrada, passo);
-          colocadas.push(p);
-          criadas++;
+      if (modo === 'spaced') {
+        const minDist = Number.isFinite(Number(passo.minDist)) ? Math.max(1, Number(passo.minDist)) : 2;
+        const colocadas = [];
+        for (let i = 0; i < candidatos.length && colocadas.length < qtd; i++) {
+          const p = candidatos[i];
+          if (mapa.obterArmadilha(p.x, p.y)) continue;
+          if (!this._respeitaEspacamento(p, colocadas, minDist)) continue;
+          const entrada = this._sortearEntrada(passo.pool);
+          const id = this._idDaEntrada(entrada);
+          const def = this.TIPOS[id];
+          if (!def || def.spawn === false) continue;
+          if (mapa.definirArmadilha(p.x, p.y, id)) {
+            const t = mapa.obterArmadilha(p.x, p.y);
+            if (t) t.revelada = this._revelacaoInicial(id, entrada, passo);
+            colocadas.push(p);
+            criadas++;
+          }
+        }
+      } else {
+        // SpawnRandInCandRooms (RoomSpawnStep.cs): cada sala/corredor entra
+        // numa SpawnList com peso 100. Apos um spawn bem-sucedido, o peso e
+        // multiplicado por SuccessPercent/100; zero remove a entrada.
+        const entradas = this._salasParaSpawn(mapa, candidatos, passo);
+        let restantes = qtd;
+        const brutas = Number(passo.tentativas);
+        if (Number.isFinite(brutas) && brutas > 0) {
+          restantes = Math.min(restantes, Math.floor(brutas));
+        }
+        const brutoDecaimento = Number(passo.successPercent);
+        const decaimento = Number.isFinite(brutoDecaimento)
+          ? Math.max(0, Math.min(100, Math.floor(brutoDecaimento))) : 100;
+
+        while (entradas.length && restantes > 0) {
+          const sala = this._sortearEntrada(entradas);
+          const indice = entradas.indexOf(sala);
+          const p = this._proximoPontoLivre(sala, mapa);
+          if (!p) {
+            // SpawnInRoom falhou: a entrada sai da SpawnList.
+            entradas.splice(indice, 1);
+            continue;
+          }
+          const entrada = this._sortearEntrada(passo.pool);
+          const id = this._idDaEntrada(entrada);
+          const def = this.TIPOS[id];
+          let colocado = false;
+          if (def && def.spawn !== false && mapa.definirArmadilha(p.x, p.y, id)) {
+            const t = mapa.obterArmadilha(p.x, p.y);
+            if (t) t.revelada = this._revelacaoInicial(id, entrada, passo);
+            restantes--;
+            criadas++;
+            colocado = true;
+          }
+          if (!colocado || decaimento <= 0) {
+            entradas.splice(indice, 1);
+          } else {
+            sala.rate = Math.max(1, Math.floor(sala.rate * decaimento / 100));
+          }
         }
       }
     }
@@ -243,6 +276,39 @@ class TrapEngine {
       if (dist < minDist) return false;
     }
     return true;
+  }
+
+  // SpawnList<RoomHallIndex> do RoomSpawnStep: uma entrada por sala e uma
+  // entrada unica de corredor quando IncludeHalls, todas com peso 100.
+  _salasParaSpawn(mapa, candidatos, passo) {
+    const salas = (mapa && mapa.mapaAtual && Array.isArray(mapa.mapaAtual.salas))
+      ? mapa.mapaAtual.salas : [];
+    const entradas = salas.map(() => ({ rate: 100, pontos: [], cursor: 0 }));
+    const corredor = { rate: 100, pontos: [], cursor: 0 };
+    for (const p of candidatos) {
+      let destino = null;
+      if (this._tileDentroDeSala(mapa, p.x, p.y)) {
+        const i = salas.findIndex(s =>
+          p.x >= s.x && p.x < s.x + s.w && p.y >= s.y && p.y < s.y + s.h);
+        if (i >= 0) destino = entradas[i];
+      }
+      if (!destino && passo.includeHalls === true) destino = corredor;
+      if (destino) destino.pontos.push(p);
+    }
+    const ativas = entradas.filter((entrada) => entrada.pontos.length > 0);
+    if (corredor.pontos.length > 0) ativas.push(corredor);
+    for (const entrada of ativas) this._embaralhar(entrada.pontos);
+    return ativas;
+  }
+
+  // SpawnInRoom: escolhe um tile livre da entrada; os tiles ja tentados sao
+  // consumidos, como no spawn dentro de uma sala do PMDO.
+  _proximoPontoLivre(entrada, mapa) {
+    while (entrada.cursor < entrada.pontos.length) {
+      const p = entrada.pontos[entrada.cursor++];
+      if (!mapa.obterArmadilha(p.x, p.y)) return p;
+    }
+    return null;
   }
 
   _tileDentroDeSala(mapa, x, y) {

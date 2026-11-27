@@ -142,14 +142,17 @@ function testarDados() {
   console.log('dados: ' + total() + ' asserções OK');
 }
 
-function mapaDeTeste() {
+function mapaDeTeste(salas) {
   const armadilhas = new Map();
   const chave = (x, y) => x + ',' + y;
   return {
     linhasGrid: 22,
     colunasGrid: 22,
     armadilhas,
-    mapaAtual: { salas: [{ x: 1, y: 1, w: 20, h: 20 }], spawnLider: null },
+    mapaAtual: {
+      salas: salas || [{ x: 1, y: 1, w: 20, h: 20 }],
+      spawnLider: null
+    },
     isChao: () => true,
     ehEscada: () => false,
     obterArmadilha: (x, y) => armadilhas.get(chave(x, y)) || null,
@@ -190,6 +193,31 @@ function testarGeracao() {
     colocadas.length === 2
       && colocadas.every((t) => t.id === 'trap_poison' && t.revelada === false),
     'passo spaced deve colocar exatamente 2 trap_poison ocultas, sem tile_wonder extra'
+  );
+
+  // SpawnRandInCandRooms: successPercent 0 remove a sala apos o primeiro
+  // spawn; com duas salas, os dois spawns obrigatoriamente caem em salas
+  // distintas, independentemente da ordem sorteada.
+  const salasDecaimento = [
+    { x: 1, y: 1, w: 8, h: 20 },
+    { x: 12, y: 1, w: 8, h: 20 }
+  ];
+  const mapaDecaimento = mapaDeTeste(salasDecaimento);
+  engine.gerar(mapaDecaimento, 1, {
+    passos: [{
+      modo: 'random', min: 2, max: 2, tentativas: 2, successPercent: 0,
+      includeHalls: false,
+      pool: [{ id: 'trap_poison', revealed: false, rate: 10 }]
+    }]
+  });
+  const noDecaimento = Array.from(mapaDecaimento.armadilhas.values());
+  const naPrimeira = noDecaimento.filter((t) =>
+    t.x >= salasDecaimento[0].x && t.x < salasDecaimento[0].x + salasDecaimento[0].w).length;
+  const naSegunda = noDecaimento.filter((t) =>
+    t.x >= salasDecaimento[1].x && t.x < salasDecaimento[1].x + salasDecaimento[1].w).length;
+  checar(
+    noDecaimento.length === 2 && naPrimeira === 1 && naSegunda === 1,
+    'successPercent 0 deve remover a sala apos o spawn e espalhar as armadilhas'
   );
 
   const mapaFallback = mapaDeTeste();
