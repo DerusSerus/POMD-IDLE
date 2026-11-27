@@ -40,6 +40,10 @@ class TurnManager {
 
     this._bootstrapped = false;
     this._turnosIniciados = false;
+
+    // Fase do jogador com a equipe inteira: snapshot da opcao por rodada.
+    this._equipeNaRodada = false;
+    this._ultimoAtorControlado = null;
   }
 
   _ensureBootstrap() {
@@ -275,6 +279,8 @@ class TurnManager {
   getFactionOfActor(ator) {
     if (!ator) return TurnManager.Faction.NONE;
     if (ator === (window.player)) return TurnManager.Faction.PLAYER;
+    // TeamMode: os membros controlados pelo jogador deixam de ser uma facao NPC.
+    if (this.usandoEquipe() && Array.isArray(window.listaAliados) && window.listaAliados.includes(ator)) return TurnManager.Faction.PLAYER;
     if (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator)) return TurnManager.Faction.FRIEND;
     if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) return TurnManager.Faction.FOE;
     if (ator.ehAliado || ator.faction === "friend" || ator.faccao === "friend") return TurnManager.Faction.FRIEND;
@@ -283,8 +289,17 @@ class TurnManager {
 
   _collectActorsByFaction(faction) {
     const player = window.player;
-    if (faction === TurnManager.Faction.PLAYER) return player && !player.estaMorrendo ? [player] : [];
-    if (faction === TurnManager.Faction.FRIEND) return Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+    if (faction === TurnManager.Faction.PLAYER) {
+      if (this.usandoEquipe()) {
+        return [player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])]
+          .filter(a => a && !a.estaMorrendo && !a.dead);
+      }
+      return player && !player.estaMorrendo ? [player] : [];
+    }
+    if (faction === TurnManager.Faction.FRIEND) {
+      if (this.usandoEquipe()) return [];
+      return Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+    }
     if (faction === TurnManager.Faction.FOE) return Array.isArray(window.listaInimigos) ? window.listaInimigos.filter(a => a && !a.estaMorrendo) : [];
     return [];
   }
@@ -322,6 +337,24 @@ class TurnManager {
     return list[idx] || null;
   }
 
+  usandoEquipe() { return !!this._equipeNaRodada; }
+
+  obterAtorControlado() {
+    if (!this.usandoEquipe()) return window.player;
+    const atual = this.getCurrentTurnChar();
+    const membros = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+    return atual && membros.includes(atual) ? atual : window.player;
+  }
+
+  _desarmarMira() {
+    const membros = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+    for (const ator of membros) {
+      if (ator && typeof ator === 'object') ator.segurandoMira = false;
+    }
+    window.alvoMiraAtual = null;
+    if (window.engineControles) window.engineControles.indiceAlvoMira = null;
+  }
+
   _resetActorsForRoundStart() {
     const all = [
       window.player,
@@ -343,6 +376,10 @@ class TurnManager {
 
   resetRound() {
     this._ensureBootstrapState();
+    // A opcao vale somente a partir da proxima rodada: congelamos o valor aqui.
+    this._equipeNaRodada = !!window.controlarEquipe;
+    // Com a opcao desligada o comportamento atual e preservado: a mira nao e tocada.
+    if (this.usandoEquipe()) this._desarmarMira();
     this.turnState.currentOrder = { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 };
     this.turnState.turnToChar = [];
     this._roundPhase = "idle";
@@ -367,7 +404,12 @@ class TurnManager {
 
   _advanceOrderPastCurrentFactionTier() {
     const order = this.turnState.currentOrder;
-    if (order.faction === TurnManager.Faction.PLAYER) { order.faction = TurnManager.Faction.FRIEND; order.turnIndex = 0; return "faction"; }
+    if (order.faction === TurnManager.Faction.PLAYER) {
+      // Com a equipe inteira na fase do jogador, a facao FRIEND fica vazia: PLAYER -> FOE.
+      order.faction = this.usandoEquipe() ? TurnManager.Faction.FOE : TurnManager.Faction.FRIEND;
+      order.turnIndex = 0;
+      return "faction";
+    }
     if (order.faction === TurnManager.Faction.FRIEND) { order.faction = TurnManager.Faction.FOE; order.turnIndex = 0; return "faction"; }
     if (order.faction === TurnManager.Faction.FOE) {
       if (order.turnTier < TurnManager.TurnTier.TIER_3_4) { order.turnTier += 1; order.faction = TurnManager.Faction.PLAYER; order.turnIndex = 0; return "tier"; }
@@ -386,6 +428,9 @@ class TurnManager {
   _finishActorTurn(ator, opts = {}) {
     if (!ator) return;
     this.consumirTurnoAtor(ator, opts);
+    // O turno consumido muda turnUsed sem mudar a chave rodada/facao/tier.
+    // Sem invalidar o cache, moveToUsableTurn reaproveitaria uma fila obsoleta.
+    this._turnMapKey = null;
     // N?o incrementa ?ndice: regenerateTurnMap remove atores com turnUsed/ineleg?veis,
     // ent?o o pr?ximo ator da mesma fac??o/tier ocupa a mesma posi??o.
   }
@@ -446,6 +491,15 @@ class TurnManager {
 
   _syncStateWithCurrentActor(ator = this.getCurrentTurnChar(), opts = {}) {
     const silent = !!(opts && opts.silent);
+    // TeamMode: trocar de ator controlado desarma a mira. Com a opcao desligada
+    // o lider e sempre o mesmo, entao o comportamento legado fica intacto.
+    if (this.usandoEquipe()) {
+      const controlado = this.obterAtorControlado();
+      if (controlado !== this._ultimoAtorControlado) {
+        this._desarmarMira();
+        this._ultimoAtorControlado = controlado;
+      }
+    }
     if (!ator) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", "Sem ator eleg?vel", { silent }); return; }
     const faction = this.getFactionOfActor(ator);
     if (faction === TurnManager.Faction.PLAYER) { if (!this._waitingActor) this.mudarEstado("AGUARDANDO_PLAYER", `${ator.nome || "Player"} pronto`, { silent }); }
@@ -497,43 +551,43 @@ class TurnManager {
   registrarAcaoJogador(atacou, opts = {}) {
     this._ensureBootstrap();
     const current = this.getCurrentTurnChar();
-    const player = window.player;
-    const playerTurn = current === player || this.estadoAtual === "AGUARDANDO_PLAYER" || this.estadoAtual === "EXECUTANDO_PLAYER";
-    if (!player || !playerTurn) return;
+    const ator = this.obterAtorControlado();
+    const playerTurn = current === ator || this.estadoAtual === "AGUARDANDO_PLAYER" || this.estadoAtual === "EXECUTANDO_PLAYER";
+    if (!ator || !playerTurn) return;
 
     const actionConsumes = (opts && Object.prototype.hasOwnProperty.call(opts, "action"))
       ? !!opts.action
       : (!!atacou || !!(opts && (opts.walked || opts.move || opts.wait || opts.blocked)));
 
-    if (current !== player) {
+    if (current !== ator) {
       this.regenerateTurnMap();
       const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0 };
       this._turnMapKey = `${Number(this.numeroRodada) || 0}|${order.faction}|${order.turnTier}`;
-      const idx = (this.turnState.turnToChar || []).indexOf(player);
+      const idx = (this.turnState.turnToChar || []).indexOf(ator);
       if (idx >= 0) this.turnState.currentOrder.turnIndex = idx;
     }
 
     if (!atacou) {
-      this._waitingActor = player; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
-      this.mudarEstado("EXECUTANDO_PLAYER", `${player.nome || "Player"}${opts && opts.walked ? " (movimento)" : " (espera)"}`);
-      this._finishActorTurn(player, { action: actionConsumes, walked: !!opts.walked });
-      if (opts && (opts.walked || opts.move)) this._monitorPlayerMove();
-      else if (actionConsumes) this._monitorPlayerAction();
+      this._waitingActor = ator; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
+      this.mudarEstado("EXECUTANDO_PLAYER", `${ator.nome || "Player"}${opts && opts.walked ? " (movimento)" : " (espera)"}`);
+      this._finishActorTurn(ator, { action: actionConsumes, walked: !!opts.walked });
+      if (opts && (opts.walked || opts.move)) this._monitorPlayerMove(ator);
+      else if (actionConsumes) this._monitorPlayerAction(ator);
       else setTimeout(() => this._afterPlayerActionResolved(), 0);
       return;
     }
 
-    this._waitingActor = player; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
-    if (window.player) window.player.animacaoConcluida = false;
-    this.mudarEstado("EXECUTANDO_PLAYER", player.nome || "Player");
-    this._finishActorTurn(player, { action: actionConsumes, walked: !!opts.walked });
-    this._monitorPlayerAction();
+    this._waitingActor = ator; this._waitKind = "player_action"; this._waitTicks = 0; this._waitSince = Date.now();
+    if (ator) ator.animacaoConcluida = false;
+    this.mudarEstado("EXECUTANDO_PLAYER", ator.nome || "Player");
+    this._finishActorTurn(ator, { action: actionConsumes, walked: !!opts.walked });
+    this._monitorPlayerAction(ator);
   }
 
-  _monitorPlayerMove() {
+  _monitorPlayerMove(ator) {
     const self = this;
     function step() {
-      const p = window.player;
+      const p = ator;
       self._waitTicks++;
       if (!p) { self._afterPlayerActionResolved(); return; }
       const andando = !!p.estaAndando;
@@ -549,12 +603,12 @@ class TurnManager {
     requestAnimationFrame(step);
   }
 
-  _monitorPlayerAction() {
+  _monitorPlayerAction(ator) {
     const self = this;
     function step() {
       self._waitTicks++;
       if (self._waitTicks < 3) { requestAnimationFrame(step); return; }
-      const p = window.player;
+      const p = ator;
       const acaoPendente = !!(p && ((typeof p.temResolucaoAcaoPendente === 'function' ? p.temResolucaoAcaoPendente() : ((Number(p._resolucoesAcaoPendentes) || 0) > 0)) || (p.action && !p.action.aplicado)));
       const playerLivre = !p || (
         (p.animacaoConcluida || p.acaoAtual === "Idle" || !p.travadoNoAtaque)
@@ -569,7 +623,7 @@ class TurnManager {
       else requestAnimationFrame(step);
 
       function playerEmHurtSafe() {
-        const pl = window.player;
+        const pl = ator;
         return pl && (pl.acaoAtual === "Hurt" || pl.acaoAtual === "Pain") && !pl.animacaoConcluida && !pl.estaMorrendo;
       }
     }
@@ -656,7 +710,8 @@ class TurnManager {
         }
       } else if (faction === TurnManager.Faction.FRIEND) {
         const heroi = window.player;
-        if (heroi && window.aiInimigo && typeof window.aiInimigo.processarIAAliado === "function") {
+        // TeamMode: membros da equipe agem por input; apenas aliados NPC usam IA.
+        if (!this.usandoEquipe() && heroi && window.aiInimigo && typeof window.aiInimigo.processarIAAliado === "function") {
           const antes = { x: ator.gridX, y: ator.gridY };
           window.aiInimigo.processarIAAliado(ator);
           moved = !!ator.estaAndando || ator.gridX !== antes.x || ator.gridY !== antes.y;
@@ -971,12 +1026,16 @@ class TurnManager {
       if (this._waitingActor) {
         const w = this._waitingActor;
         const waitedMs = this._waitSince ? (Date.now() - this._waitSince) : 0;
-        const player = window.player;
-        const playerEmHurt = player && (player.acaoAtual === "Hurt" || player.acaoAtual === "Pain") && !player.animacaoConcluida && window.heroiHP > 0;
-        if (w !== player && !this._ehAliado(w) && (this._semInimigosPorPerto() || waitedMs > 1500)) {
+        const atorControlado = this.obterAtorControlado();
+        const playerEmHurt = atorControlado && (atorControlado.acaoAtual === "Hurt" || atorControlado.acaoAtual === "Pain") && !atorControlado.animacaoConcluida && window.heroiHP > 0;
+        // O guard adicional preserva o legado: com a opcao desligada, aliados NPC
+        // continuam protegidos do timeout que so vale para atores nao controlados.
+        if (w !== atorControlado && this.getFactionOfActor(w) !== TurnManager.Faction.PLAYER
+            && (this.usandoEquipe() || !this._ehAliado(w))
+            && (this._semInimigosPorPerto() || waitedMs > 1500)) {
           if (w && w.estaAndando) this._snapMovimentoAtor(w);
           this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
-        } else if (w === player && waitedMs > 5000 && !playerEmHurt) {
+        } else if (w === atorControlado && waitedMs > 5000 && !playerEmHurt) {
           this._waitingActor = null; this._waitKind = null; this._waitTicks = 0; this._npcActionStarted = false; this._waitSince = 0;
         } else {
           return;
@@ -1142,6 +1201,7 @@ class TurnManager {
 }
 
 window.turnos = new TurnManager();
+window.obterAtorControlado = () => (window.turnos && typeof window.turnos.obterAtorControlado === 'function' ? window.turnos.obterAtorControlado() : window.player);
 setTimeout(() => {
   try { window.turnos?._ensureBootstrap?.(); window.turnos?.processNext?.(); } catch (_) {}
 }, 0);

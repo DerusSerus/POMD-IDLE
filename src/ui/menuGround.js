@@ -280,7 +280,8 @@ class MenuGround extends window.MenuBolsa {
             }
             let lancou = false;
             try {
-                lancou = !!window.itensChaoManager.usarItemArremessado(window.player, idItem, { naoConsumirInventario: true });
+                const atorItem = window.obterAtorControlado?.() || window.player;
+                lancou = !!window.itensChaoManager.usarItemArremessado(atorItem, idItem, { naoConsumirInventario: true });
             } catch (_) { lancou = false; }
             if (!lancou) {
                 // Falhou ao lancar: devolve o item ao chao para nao perder.
