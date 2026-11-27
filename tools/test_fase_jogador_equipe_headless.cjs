@@ -329,5 +329,35 @@ window.heroiHP = 20;
 assert(manager.usarItemDoInventario('berry_oran') === true, 'desligado: Oran volta ao lider');
 assert(window.heroiHP > 20 && a1.hpAtual === 10, 'desligado: aliado intacto');
 
+// 9. Arremesso pelo menu GROUND usa o ator da vez (correcao do revisor).
+const codigoMenuGround = fs.readFileSync(path.join(ROOT, 'src/ui/menuGround.js'), 'utf8');
+(0, eval)(codigoMenuGround + '\n//# sourceURL=src/ui/menuGround.js');
+const ground = window.menuGround;
+const lancamentos = [];
+manager.podeLancarInventario = () => true;
+manager.usarItemArremessado = (ator, id, opcoes) => { lancamentos.push({ ator, id, opcoes }); return true; };
+manager.removerDoChao = () => {};
+const prepararArremesso = () => {
+    ground.aberto = true;
+    ground.contexto = 'item_cheio';
+    ground.opcoes = [{ acao: 'lancar' }];
+    ground.cursor = 0;
+    ground._itemDoContexto = { id: 'ammo_stick', nome: 'Graveto', x: 1, y: 1 };
+};
+
+window.controlarEquipe = true;
+t.resetRound();
+t.turnState.currentOrder.turnIndex = 1;
+prepararArremesso();
+assert(ground.confirmar() === true, 'menu GROUND confirma o arremesso com a opcao ligada');
+assert(lancamentos[0] && lancamentos[0].ator === a1, 'arremesso do chao usa o ator da vez');
+assert(lancamentos[0] && lancamentos[0].opcoes.naoConsumirInventario === true, 'arremesso do chao preserva a opcao');
+
+window.controlarEquipe = false;
+t.resetRound();
+prepararArremesso();
+assert(ground.confirmar() === true, 'menu GROUND confirma o arremesso com a opcao desligada');
+assert(lancamentos[1] && lancamentos[1].ator === lider, 'desligado: arremesso do chao volta ao lider');
+
 if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 5 FALHOU ***');
 else console.log('*** TESTE DAS TASKS 1 A 5 PASSOU ***');
