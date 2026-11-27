@@ -1,6 +1,6 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|todas]
-// As demais partes do plano (geracao, efeitos e final) serao acrescentadas
+// Uso: node tools/test_traps.js [dados|fx|zonas|todas]
+// As demais partes do plano (geracao e final) serao acrescentadas
 // aqui conforme suas tarefas forem implementadas.
 const assert = require('assert');
 const fs = require('fs');
@@ -62,6 +62,38 @@ function testarFx() {
   console.log('fx: ' + total() + ' asserções OK');
 }
 
+function testarZonas() {
+  const { checar, total } = criarChecador();
+  const exportacao = require(path.join(__dirname, '..', 'data', 'zone_traps.json'));
+  const zonas = exportacao.zonas || [];
+  const passos = zonas.flatMap((zona) => zona.armadilhas || []);
+
+  checar(zonas.length === 50, 'zone_traps.json deve ter 50 zonas');
+  checar(passos.length > 0, 'pelo menos uma zona deve ter armadilhas');
+  checar(
+    passos.every((passo) => (passo.pool || []).every((item) =>
+      String(item.id).startsWith('trap_') || item.id === 'tile_wonder')),
+    'todo id do pool deve ser trap_* ou tile_wonder'
+  );
+  checar(
+    passos.every((passo) => {
+      const min = Number(passo.min);
+      const max = Number(passo.max);
+      return Number.isInteger(min) && Number.isInteger(max) && min >= 0 && max >= min;
+    }),
+    'min e max devem ser inteiros nao negativos com max >= min'
+  );
+  const ambush = zonas.find((zona) => zona.id === 'ambush_forest');
+  checar(
+    Boolean(ambush && (ambush.armadilhas || []).some((passo) =>
+      passo.modo === 'spaced' && (passo.pool || []).some((item) =>
+        item.id === 'tile_wonder' && item.revealed === true))),
+    'ambush_forest deve ter passo spaced com tile_wonder revealed'
+  );
+
+  console.log('zonas: ' + total() + ' asserções OK');
+}
+
 function testarDados() {
   const { checar, total } = criarChecador();
 
@@ -117,7 +149,10 @@ if (parte === 'dados' || parte === 'todas') {
 if (parte === 'fx' || parte === 'todas') {
   testarFx();
 }
-if (parte !== 'dados' && parte !== 'fx' && parte !== 'todas') {
+if (parte === 'zonas' || parte === 'todas') {
+  testarZonas();
+}
+if (parte !== 'dados' && parte !== 'fx' && parte !== 'zonas' && parte !== 'todas') {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }
