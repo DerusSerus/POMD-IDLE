@@ -356,7 +356,8 @@ class TurnManager {
     this._ensureBootstrapState();
     // A opcao vale somente a partir da proxima rodada: congelamos o valor aqui.
     this._equipeNaRodada = !!window.controlarEquipe;
-    this._desarmarMira();
+    // Com a opcao desligada o comportamento atual e preservado: a mira nao e tocada.
+    if (this.usandoEquipe()) this._desarmarMira();
     this.turnState.currentOrder = { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 };
     this.turnState.turnToChar = [];
     this._roundPhase = "idle";

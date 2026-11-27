@@ -49,6 +49,17 @@ assert(!!t && '_equipeNaRodada' in t && '_ultimoAtorControlado' in t,
 window.controlarEquipe = false;
 t.resetRound();
 assert(t.usandoEquipe() === false, 'snapshot desligado no inicio');
+// Com a opcao desligada o comportamento atual permanece: restart nao mexe na mira.
+lider.segurandoMira = true;
+window.alvoMiraAtual = inimigo;
+window.engineControles.indiceAlvoMira = 1;
+t.resetRound();
+assert(lider.segurandoMira === true && window.alvoMiraAtual === inimigo
+    && window.engineControles.indiceAlvoMira === 1,
+'desligado: restart da rodada nao desarma a mira nem limpa o alvo travado');
+lider.segurandoMira = false;
+window.alvoMiraAtual = null;
+window.engineControles.indiceAlvoMira = null;
 window.controlarEquipe = true;
 assert(t.usandoEquipe() === false, 'alternar no meio da rodada nao muda a fila');
 t.turnState.currentOrder.turnIndex = 1;
