@@ -144,5 +144,58 @@ assert(chamadasIAAliado === 0, 'IA de aliado inibida, inclusive com tatica alter
 t._organizarMovimentoIA(0);
 assert(processamentosTatica === 1, 'instrumento da tatica processa turno com ator NPC');
 
-if (process.exitCode) console.error('*** TESTE DAS TASKS 1 E 2 FALHOU ***');
-else console.log('*** TESTE DAS TASKS 1 E 2 PASSOU ***');
+// 6. Mira tatica ancorada no ator da vez (Task 3).
+window.controlarEquipe = true;
+window.heroiHP = 45;
+lider.gridX = 1; lider.gridY = 1;
+a1.gridX = 5; a1.gridY = 7; a1.linha = 2; // Leste
+a1.solicitarVirada = () => {};
+inimigo.gridX = 6; inimigo.gridY = 7;
+inimigo.pixelX = 6 * 24; inimigo.pixelY = 7 * 24;
+inimigo.hpAtual = 20; inimigo.vidaMaximaBase = 45;
+window.dungeon = { isChao: () => true, obterSalaEm: () => null };
+
+const codigoControles = fs.readFileSync(path.join(ROOT, 'src/input/controles.js'), 'utf8');
+(0, eval)(codigoControles + '\n//# sourceURL=src/input/controles.js');
+const codigoHud = fs.readFileSync(path.join(ROOT, 'src/ui/hud.js'), 'utf8');
+(0, eval)(codigoHud + '\nwindow.HUDManager = HUDManager;\n//# sourceURL=src/ui/hud.js');
+const HUDManager = window.HUDManager;
+
+const ctrl = new window.GerenciadorControles();
+window.engineControles = ctrl;
+
+t.resetRound();
+t._ultimoAtorControlado = lider;
+t.turnState.currentOrder.turnIndex = 1; // a1 em (5,7), linha 2 (Leste)
+a1.segurandoMira = true;
+window.alvoMiraAtual = inimigo;
+window.engineControles.indiceAlvoMira = 0;
+t._syncStateWithCurrentActor(a1);
+assert(a1.segurandoMira === false && lider.segurandoMira === false, 'troca de ator desarma a mira');
+assert(window.alvoMiraAtual === null && window.engineControles.indiceAlvoMira === null, 'alvo e indice limpos');
+ctrl.capturarTeclado({ key: 'Shift', repeat: false, preventDefault() {} });
+assert(a1.segurandoMira === true && lider.segurandoMira === false, 'Shift arma a mira do ator da vez');
+assert(window.alvoMiraAtual === inimigo, 'reticulo travado no inimigo alinhado com o ator');
+const desenhos = [];
+const ctx = { canvas: { width: 640, height: 480 }, save() {}, restore() {},
+  beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
+  fillRect(x, y) { desenhos.push([x, y]); }, strokeRect() {}, fillText() {},
+  measureText() { return { width: 10 }; } };
+HUDManager.prototype.desenharMiraNoChao.call({}, ctx);
+assert(desenhos.some(([x, y]) => x === 5 * 24 + 0.5 && y === 7 * 24 + 0.5), 'grade comeca no ator');
+assert(desenhos.some(([x, y]) => x === 6 * 24 + 1 && y === 7 * 24 + 1), 'feixe segue a linha do ator');
+let fillsBarras = 0;
+const ctxBarras = { canvas: { width: 640, height: 480 }, save() {}, restore() {},
+  beginPath() {}, rect() {}, roundRect() {}, fill() { fillsBarras++; } };
+HUDManager.prototype.desenharBarrasVidaInimigos.call({}, ctxBarras);
+assert(fillsBarras > 0, 'barras de vida usam a visao do ator, nao a do lider');
+
+const codigoEntidades = fs.readFileSync(path.join(ROOT, 'src/entities/entidades.js'), 'utf8');
+const codigoPlayer = fs.readFileSync(path.join(ROOT, 'src/entities/player.js'), 'utf8');
+assert(/this\.linha = 0;\s*\n\s*this\.segurandoMira = false;/.test(codigoEntidades),
+    'segurandoMira nasce na classe base das entidades');
+assert(!/this\.segurandoMira = false;/.test(codigoPlayer),
+    'player nao duplica o campo herdado da base');
+
+if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 3 FALHOU ***');
+else console.log('*** TESTE DAS TASKS 1 A 3 PASSOU ***');

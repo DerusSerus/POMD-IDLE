@@ -337,9 +337,9 @@ class GerenciadorControles {
  if (e.key === "Shift") {
  this.cancelarCorridaLivre('mira');
  if (e.repeat) return; // Evita loop contínuo caso o jogador segure o Shift
- const atorLider = window.player;
- if (atorLider) {
- atorLider.segurandoMira = true;
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (ator) {
+ ator.segurandoMira = true;
  }
  this.ciclarAlvoMaisProximo();
  this.teclasPressionadas[e.key] = true;
@@ -354,8 +354,9 @@ class GerenciadorControles {
  // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)
   if (chave === "f" || e.code === "KeyF") {
   e.preventDefault();
-  const itemChao = (window.itensChaoManager && window.player && typeof window.itensChaoManager.obterItemEm === "function")
-  ? window.itensChaoManager.obterItemEm(window.player.gridX, window.player.gridY)
+  const ator = window.obterAtorControlado?.() || window.player;
+  const itemChao = (window.itensChaoManager && ator && typeof window.itensChaoManager.obterItemEm === "function")
+  ? window.itensChaoManager.obterItemEm(ator.gridX, ator.gridY)
   : null;
   if (itemChao && window.menuGround && typeof window.menuGround.abrir === "function") {
    const shop = window.shopSystem;
@@ -389,7 +390,8 @@ class GerenciadorControles {
 
  if (intencaoMover) {
  if (e.repeat) return;
- if (window.player.segurandoMira) {
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (ator?.segurandoMira) {
  // Rotação manual por setas com a mira armada: imediata no Idle,
  // mas respeita a fila canônica (a animação atual termina antes de virar).
  // Segura DUAS teclas (ex.: W+D) e vira na DIAGONAL (olhar 8-direcional canônico).
@@ -398,7 +400,7 @@ class GerenciadorControles {
  const cdy = combinado.ativo ? combinado.dy : dy;
  // Virar com a mira armada passa a marca para quem estiver no novo lado; sem ninguém na reta, desarma
  this.retravarAlvoNaDirecao(cdx, cdy);
- window.player.solicitarVirada(cdx, cdy);
+ ator.solicitarVirada(cdx, cdy);
  } else {
  this.iniciarCorridaLivre(dx, dy);
  this.executarRodadaJogo(dx, dy);
@@ -425,9 +427,9 @@ class GerenciadorControles {
  }
 
  if (e.key === "Shift") {
- const atorLider = window.player;
- if (atorLider) {
- atorLider.segurandoMira = false;
+ const ator = window.obterAtorControlado?.() || window.player;
+ if (ator) {
+ ator.segurandoMira = false;
  }
  // Desarmar a mira: zera a referência do alvo travado — o retículo vermelho some da tela.
  // O índice do ciclo é preservado de propósito: desarmar e rearmar a mira faz o personagem
@@ -444,15 +446,15 @@ class GerenciadorControles {
  }
 
  // ELEGÍVEIS À MIRA. Regra canônica de bloqueio de reta:
- // entre todos os inimigos alinhados a 8 vias com o líder (mesma linha, coluna ou
+ // entre todos os inimigos alinhados a 8 vias com o ator controlado (mesma linha, coluna ou
  // diagonal perfeita), com caminho livre (isChao) e até 6 SQMs, APENAS O PRIMEIRO de
  // cada reta (o mais próximo naquela direção) é elegível — inimigos atrás de outro
  // inimigo na mesma reta NÃO podem ser marcados. Ordenados por distância pura.
  _elegiveisMira() {
-  const atorLider = window.player;
-  if (!atorLider || !window.listaInimigos) return [];
+  const ator = window.obterAtorControlado?.() || window.player;
+  if (!ator || !window.listaInimigos) return [];
   const ALCANCE_MAXIMO_MIRA = 6;
-  const l = atorLider.gridX, t0 = atorLider.gridY;
+  const l = ator.gridX, t0 = ator.gridY;
   const alinhados = window.listaInimigos.filter(e => {
   if (!e || e.estaMorrendo) return false;
   if (e._shopkeeper && window.shopSystem && !window.shopSystem.thief) return false;
@@ -463,7 +465,7 @@ class GerenciadorControles {
   // Alinhamento 8 vias (mesma linha, coluna ou diagonal perfeita)
   const alinhadoEmReta = (dx === 0) || (dy === 0) || (Math.abs(dx) === Math.abs(dy));
   if (!alinhadoEmReta) return false;
-  // Caminho livre na reta: nenhum obstáculo entre o líder e o alvo
+  // Caminho livre na reta: nenhum obstáculo entre o ator e o alvo
   const passoX = Math.sign(dx);
   const passoY = Math.sign(dy);
   const totalPassos = Math.max(Math.abs(dx), Math.abs(dy));
@@ -488,10 +490,10 @@ class GerenciadorControles {
  // Virar com a mira armada: passa o retículo para o inimigo alinhado na nova direção
  // (mais próximo, reta livre, até 6 SQMs). Sem ninguém na reta, desarma a mira.
  retravarAlvoNaDirecao(dirX, dirY) {
-  const atorLider = window.player;
-  if (!atorLider) { window.alvoMiraAtual = null; this.indiceAlvoMira = null; return; }
+  const ator = window.obterAtorControlado?.() || window.player;
+  if (!ator) { window.alvoMiraAtual = null; this.indiceAlvoMira = null; return; }
   const todos = this._elegiveisMira();
-  const l = atorLider.gridX, t0 = atorLider.gridY;
+  const l = ator.gridX, t0 = ator.gridY;
   const alvo = todos.find(e => GerenciadorControles._naDirecao(e.gridX - l, e.gridY - t0, dirX, dirY));
   if (alvo) {
   this.indiceAlvoMira = todos.indexOf(alvo);
@@ -504,13 +506,13 @@ class GerenciadorControles {
  // =========================================================================
  // ALGORITMO TÁTICO PMDO: CICLA ENTRE OS INIMIGOS MAIS PRÓXIMOS (CYCLE TARGET)
  // Ao apertar Shift repetidamente, foca o próximo alvo; se não houver outro, mantém o mesmo.
- // ALCANCE MÁXIMO DE 6 SQMs: o líder só trava a mira em inimigos próximos (como no PMDO).
+ // ALCANCE MÁXIMO DE 6 SQMs: o ator só trava a mira em inimigos próximos (como no PMDO).
  // =========================================================================
  ciclarAlvoMaisProximo() {
-  const atorLider = window.player;
-  if (!atorLider || !window.listaInimigos || window.listaInimigos.length === 0) return;
+  const ator = window.obterAtorControlado?.() || window.player;
+  if (!ator || !window.listaInimigos || window.listaInimigos.length === 0) return;
 
-  // Candidatos elegíveis: apenas o PRIMEIRO de cada reta (8 vias) com o líder,
+  // Candidatos elegíveis: apenas o PRIMEIRO de cada reta (8 vias) com o ator,
   // ordenados por distância — dois inimigos na mesma reta: só o mais próximo é marcável.
   const ALCANCE_MAXIMO_MIRA = 6;
   const inimigosVivos = this._elegiveisMira();
@@ -534,8 +536,8 @@ class GerenciadorControles {
  if (inimigoAlvo) {
  // Guarda o alvo focado (referência unificada para a mira e a futura barra de HP)
  window.alvoMiraAtual = inimigoAlvo;
- const deltaX = inimigoAlvo.gridX - atorLider.gridX;
- const deltaY = inimigoAlvo.gridY - atorLider.gridY;
+ const deltaX = inimigoAlvo.gridX - ator.gridX;
+ const deltaY = inimigoAlvo.gridY - ator.gridY;
 
  // Determina a direção de 8 vias com alta precisão angular (setores de 45 graus)
  const angulo = (Math.atan2(deltaY, deltaX) * 180 / Math.PI + 360) % 360;
@@ -562,7 +564,7 @@ class GerenciadorControles {
 
  // VIRADA ENFILEIRADA CANÔNICA: a animação atual (Attack/Hurt) ou o passo
  // físico (Walk) termina ANTES de o Pokémon virar para onde a mira aponta
- atorLider.solicitarVirada(dirX, dirY);
+ ator.solicitarVirada(dirX, dirY);
 
  if (window.DevSandbox) {
  window.DevSandbox.enviarMensagemDevLog(` [AUTO-MIRA PMDO] Foco (#${this.indiceAlvoMira + 1}/${inimigosVivos.length}): ${inimigoAlvo.nome.toUpperCase()} (Dist: ${Math.hypot(deltaX, deltaY).toFixed(1)}/${ALCANCE_MAXIMO_MIRA} SQMs)`);

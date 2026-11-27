@@ -88,6 +88,7 @@ class Personagem {
         this.estaAndando = false;
         this.movendo = false;
         this.linha = 0;
+        this.segurandoMira = false;
         this.idleAnimName = "Idle";
         this.maxFrames = 1;
         this.estaMorrendo = false;

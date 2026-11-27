@@ -68,12 +68,12 @@ class HUDManager {
  }
 
  desenharMiraNoChao(ctx) {
- const atorLider = window.player || window.player;
- if (!atorLider || !atorLider.segurandoMira) return;
+ const atorMira = window.obterAtorControlado?.() || window.player;
+ if (!atorMira || !atorMira.segurandoMira) return;
 
- const origemX = atorLider.gridX;
- const origemY = atorLider.gridY;
- const linhaDirecao = atorLider.linha;
+ const origemX = atorMira.gridX;
+ const origemY = atorMira.gridY;
+ const linhaDirecao = atorMira.linha;
 
  ctx.save();
  ctx.imageSmoothingEnabled = false;
@@ -213,8 +213,8 @@ class HUDManager {
  // Cores canÃ´nicas: verde (saudÃ¡vel) / amarelo (atenÃ§Ã£o) / vermelho (crÃ­tico).
  // =========================================================================
  desenharBarrasVidaInimigos(ctx) {
- const atorLider = window.player || window.player;
- if (!atorLider || !atorLider.segurandoMira) return;
+ const atorMira = window.obterAtorControlado?.() || window.player;
+ if (!atorMira || !atorMira.segurandoMira) return;
  if (!window.listaInimigos || window.listaInimigos.length === 0) return;
 
  const ALCANCE_VISAO_MIRA = 6; // Mesmo alcance canÃ´nico do Cycle Target
@@ -225,7 +225,7 @@ class HUDManager {
  for (const inimigo of window.listaInimigos) {
  if (!inimigo || inimigo.estaMorrendo) continue;
 
- const distancia = Math.hypot(inimigo.gridX - atorLider.gridX, inimigo.gridY - atorLider.gridY);
+ const distancia = Math.hypot(inimigo.gridX - atorMira.gridX, inimigo.gridY - atorMira.gridY);
  if (distancia > ALCANCE_VISAO_MIRA) continue;
 
  // Vida do ator: nossas entidades usam hpAtual + obterVidaMaxima() (API can�nica).

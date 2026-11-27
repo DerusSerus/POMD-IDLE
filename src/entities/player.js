@@ -16,8 +16,7 @@ class Player extends Personagem {
    : _nat === "pikachu" ? "static"
    : null;
 
- // --- EXCLUSIVO PLAYER: ESTADO FÍSICO DE MIRA TÁTICA ---
- this.segurandoMira = false;
+ // Estado fisico de mira tattica: existe em todos os membros (herdado de EntidadeBase).
 
  // Atributos elementais e estatísticos canônicos extraídos da ROM
  this.tiposElementais = ["NORMAL"];
