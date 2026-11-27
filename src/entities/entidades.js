@@ -174,7 +174,10 @@ class Personagem {
             turnWait: num(this.turnWait, 0),
             movementSpeed: num(this.movementSpeed, 0),
             estaMorrendo: !!this.estaMorrendo,
-            dead: !!this.dead
+            dead: !!this.dead,
+            // HELD canonico: objeto normalizado; saves antigos com string sao lidos por aplicarSaveDTO.
+            equipadoItem: (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
+                ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null)
         };
     }
 
@@ -208,6 +211,13 @@ class Personagem {
         this.movementSpeed = num(dto.movementSpeed, this.movementSpeed);
         this.estaMorrendo = !!dto.estaMorrendo;
         this.dead = !!dto.dead;
+        if (dto.equipadoItem !== undefined) {
+            if (window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
+                window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
+            } else {
+                this.equipadoItem = typeof dto.equipadoItem === "string" ? (dto.equipadoItem || null) : (dto.equipadoItem || null);
+            }
+        }
         this._limparTransitorioCheckpoint();
     }
 
@@ -1850,7 +1860,8 @@ class InimigoSelvagem extends Personagem {
         dto.intrinsic = this.intrinsic || null;
         dto.spawnFeatures = Array.isArray(this.spawnFeatures) ? this.spawnFeatures.slice() : [];
         dto.itemSpawn = null;
-        dto.equipadoItem = this.equipadoItem || null;
+        dto.equipadoItem = (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
+            ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null);
         dto.fullness = Number.isFinite(Number(this.fullness)) ? Number(this.fullness) : null;
         dto.unrecruitable = !!this.unrecruitable;
         dto.podePegarItens = !!this.podePegarItens;
@@ -1871,7 +1882,11 @@ class InimigoSelvagem extends Personagem {
         this.specifiedSkills = Array.isArray(dto.specifiedSkills) ? dto.specifiedSkills.slice() : null;
         this.intrinsic = typeof dto.intrinsic === "string" ? (dto.intrinsic || null) : this.intrinsic;
         this.spawnFeatures = Array.isArray(dto.spawnFeatures) ? dto.spawnFeatures.slice() : [];
-        this.equipadoItem = typeof dto.equipadoItem === "string" ? (dto.equipadoItem || null) : this.equipadoItem;
+        if (dto.equipadoItem !== undefined && window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
+            window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
+        } else if (typeof dto.equipadoItem === "string") {
+            this.equipadoItem = dto.equipadoItem || null;
+        }
         this.fullness = Number.isFinite(Number(dto.fullness)) ? Number(dto.fullness) : null;
         this.unrecruitable = !!dto.unrecruitable;
         this.podePegarItens = !!dto.podePegarItens;

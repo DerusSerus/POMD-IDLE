@@ -51,3 +51,55 @@ HS.setHeld(a, 'held_black_belt');
 HS.setHeld(b, 'held_expert_belt');
 assert(HS.swapHeld(a, b, {}).ok === true, 'swapHeld troca helds');
 assert(HS.getHeldId(a) === 'held_expert_belt' && HS.getHeldId(b) === 'held_black_belt', 'swapHeld troca ids');
+
+// ---------- Task 2: integracao com entidades e save ----------
+global.Image = class {
+    constructor() { this.complete = true; this.naturalWidth = 16; this.naturalHeight = 16; }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+};
+global.document = {
+    getElementById: () => null,
+    createElement: () => ({ style: {}, classList: { toggle() {} }, appendChild() {} }),
+    addEventListener: () => {}
+};
+window.heroiHP = 20;
+window.hud = { atualizarHPDisplay() {}, enviarMensagemLog() {} };
+window.andarAtual = 1;
+
+load('src/entities/entidades.js');
+load('src/entities/player.js');
+
+const xmlConfig = { Idle: { width: 24, height: 32, frames: 1, durations: [8] } };
+const novoInimigo = () => new window.InimigoSelvagem(0, 0, 'Rattata', xmlConfig, null, 1, [], null, [], null, []);
+const novoPlayer = () => new window.Player(0, 0, 'Pikachu', xmlConfig);
+
+const inimigo = novoInimigo();
+inimigo.equipadoItem = 'held_black_belt';
+const dtoInimigo = inimigo.toSaveDTO();
+assert(dtoInimigo.equipadoItem && dtoInimigo.equipadoItem.id === 'held_black_belt', 'inimigo salva held normalizado');
+assert(dtoInimigo.equipadoItem.cursed === false, 'DTO do inimigo tem cursed explicito');
+
+const ini2 = novoInimigo();
+ini2.aplicarSaveDTO({ equipadoItem: { id: 'held_expert_belt', cursed: false } });
+assert(ini2.equipadoItem && ini2.equipadoItem.id === 'held_expert_belt', 'inimigo restaura objeto held');
+
+const ini3 = novoInimigo();
+ini3.aplicarSaveDTO({ equipadoItem: 'held_choice_band' });
+assert(ini3.equipadoItem && ini3.equipadoItem.id === 'held_choice_band', 'inimigo restaura string legada');
+
+const p = novoPlayer();
+p.equipadoItem = 'held_choice_band';
+const pd = p.toSaveDTO();
+assert(pd.equipadoItem && pd.equipadoItem.id === 'held_choice_band', 'player salva held');
+
+const p2 = novoPlayer();
+p2.aplicarSaveDTO(pd);
+assert(p2.equipadoItem && p2.equipadoItem.id === 'held_choice_band', 'player restaura held');
+
+const p3 = novoPlayer();
+p3.aplicarSaveDTO({ equipadoItem: 'held_black_belt' });
+assert(p3.equipadoItem && p3.equipadoItem.id === 'held_black_belt', 'player restaura string legada');
+
+const p4 = novoPlayer();
+assert(p4.toSaveDTO().equipadoItem === null, 'player sem held salva null');
