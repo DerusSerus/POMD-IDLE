@@ -373,6 +373,8 @@ Player.prototype.toSaveDTO = function() {
   dto.equipadas = Array.isArray(this.equipadas) ? this.equipadas.slice() : [null, null, null, null];
   dto.skillCharges = { ...(this.skillCharges || {}) };
   dto.skillInstances = { ...(this.skillInstances || {}) };
+  dto.equipadoItem = (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
+    ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null);
   return dto;
   };
 
@@ -383,6 +385,9 @@ Player.prototype.aplicarSaveDTO = function(dto) {
   if (Array.isArray(dto.equipadas)) this.equipadas = [0, 1, 2, 3].map(i => (dto.equipadas[i] == null ? null : Number(dto.equipadas[i])));
   if (dto.skillCharges && typeof dto.skillCharges === "object") this.skillCharges = { ...dto.skillCharges };
   if (dto.skillInstances && typeof dto.skillInstances === "object") this.skillInstances = { ...dto.skillInstances };
+  if (dto.equipadoItem !== undefined && window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
+    window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
+  }
 
   const max = this.obterVidaMaxima();
   window.heroiHP = Math.min(max, Math.max(0, this.hpAtual));

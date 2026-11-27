@@ -913,6 +913,15 @@ class SkillLogicEngine {
   });
  if (!bloqueio.pode) return false;
  }
+ // Choice items (MoveLockEvent): o primeiro golpe usado travá o slot. A
+ // checagem vem antes de qualquer custo/animacao para nao consumir a vez.
+ if (atacante && window.HeldSystem && typeof window.HeldSystem.canUseMove === 'function' && Array.isArray(atacante.equipadas)) {
+  const slotHeld = atacante.equipadas.findIndex(s => s != null && Number(s) === Number(idSkill));
+  if (slotHeld >= 0) {
+   if (!window.HeldSystem.canUseMove(atacante, slotHeld)) return false;
+   if (typeof window.HeldSystem.registrarMove === 'function') window.HeldSystem.registrarMove(atacante, slotHeld);
+  }
+ }
   // CONSULTA DE SINCRO: Puxa os dados puros do arquivo SkillData.js
   if (!window.skillDataBank) {
   console.error(" Erro Critico: O arquivo 'SkillData.js' nao foi carregado na memoria.");

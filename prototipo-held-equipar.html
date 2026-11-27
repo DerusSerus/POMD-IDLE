@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Prototipo HELD - Cena de Dungeon</title>
+<style>
+:root{--fundo:#08131f;--painel:#0f2133;--borda:#21425c;--accent:#f5a742;--texto:#c7e3ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:"Courier New",monospace;font-size:12px;padding:14px}
+h1{font-size:16px;color:var(--accent);margin:0 0 4px}
+.sub{color:#6f97aa;margin-bottom:12px;font-size:11px}
+.cena{display:grid;grid-template-columns:210px minmax(360px,1fr);gap:12px}
+.painel{background:var(--painel);border:1px solid var(--borda);padding:8px}
+.rotulo{color:var(--accent);font-size:10px;letter-spacing:1px;margin-bottom:6px}
+.membro{display:flex;align-items:center;gap:6px;border:1px solid var(--borda);padding:5px;margin-bottom:5px;cursor:pointer;background:#11283b}
+.membro.ativo{border-color:var(--accent);background:#17334a}
+.retrato{position:relative;width:34px;height:34px;display:grid;place-items:center;font-weight:bold;color:#06121e;flex:none}
+.dados{flex:1;min-width:0;font-size:10px}
+.tipo{color:#7fa8bd;font-size:9px}
+.quadro-item{position:absolute;right:1px;bottom:1px;width:16px;height:16px;border:1px solid var(--accent);background:#08131f;display:grid;place-items:center;line-height:0}
+.quadro-item img{width:14px;height:14px;image-rendering:pixelated}
+.quadro-item.preso{border-color:#ef6c6c}
+#cenario{position:relative;background:#071521;border:1px solid var(--borda);overflow:hidden}
+#mapaDungeon{width:100%;height:auto;display:block;image-rendering:pixelated}
+#btnBolsa{position:absolute;right:8px;top:8px;z-index:10;padding:4px 8px;background:#0f2133;color:var(--accent);border:1px solid var(--accent);cursor:pointer;font:inherit;font-size:10px}
+#bolsa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(384px,calc(100% - 20px));max-height:330px;overflow:auto;background:rgba(8,19,31,.98);border:2px solid var(--accent);padding:8px;z-index:5}
+#bolsa[hidden]{display:none}
+#bolsaItens[hidden]{display:none}
+.item{display:flex;align-items:center;gap:6px;padding:3px;border:1px solid transparent;cursor:pointer;font-size:10px}
+.item:hover{border-color:var(--borda);background:#11283b}
+.item img{width:18px;height:18px;image-rendering:pixelated}
+.qtd{margin-left:auto;color:#7fa8bd}
+#escolhaDestino{background:#0b1c2b;border:1px solid var(--borda);padding:6px;margin-top:6px}
+#escolhaDestino[hidden]{display:none}
+.opcao{display:block;width:100%;text-align:left;margin:3px 0;padding:4px;background:#11283b;color:var(--texto);border:1px solid var(--borda);cursor:pointer;font:inherit;font-size:10px}
+.opcao:hover{border-color:var(--accent)}
+#btnCancelar{margin-top:6px;width:100%;padding:4px;background:#11283b;color:#a8d2df;border:1px solid var(--borda);cursor:pointer;font:inherit;font-size:10px}
+footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+#golpes{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.skill{border:1px solid var(--borda);padding:4px;background:#11283b;font-size:10px;cursor:pointer}
+.skill.ativa{border-color:var(--accent);color:#e8f6ff}
+#log{height:110px;overflow:auto;font-size:10px}
+#log div{border-bottom:1px dotted #21425c;padding:2px 0;color:#a8d2df}
+#log b{color:var(--accent)}
+.linha{font-size:10px;color:#a8d2df;padding:2px 0}
+.tag{display:inline-block;border:1px solid var(--borda);padding:1px 4px;margin:2px 2px 0 0;font-size:9px;color:var(--accent)}
+</style>
+</head>
+<body>
+<h1>PROTOTIPO HELD - CENA DE DUNGEON</h1>
+<div class="sub">Prototipo descartavel, sem ligacao com o motor. Pressione I ou clique em I - BOLSA; depois escolha um item e quem recebe.</div>
+
+<div class="cena">
+  <aside class="painel">
+    <div class="rotulo">TIME - 4 MEMBROS</div>
+    <div id="timeMembros"></div>
+  </aside>
+  <main id="cenario">
+    <button id="btnBolsa">I - BOLSA</button>
+    <canvas id="mapaDungeon" width="480" height="360"></canvas>
+    <div id="bolsa" hidden>
+      <div class="rotulo">BOLSA - I OU ESC FECHA</div>
+      <div id="bolsaItens"></div>
+      <div id="escolhaDestino" hidden>
+        <div class="rotulo">QUEM RECEBE O ITEM? ESC VOLTA</div>
+        <div id="destinos"></div>
+        <button id="btnCancelar">CANCELAR</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="painel"><div class="rotulo">GOLPES DO MEMBRO SELECIONADO</div><div id="golpes"></div></div>
+  <div class="painel"><div class="rotulo">ESTADO DO SLOT</div><div id="estado"></div></div>
+  <div class="painel"><div class="rotulo">REGISTRO DAS ACOES</div><div id="log"></div></div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var ITENS = [
+    { id:'held_choice_band', sprite:'Choice_Band', nome:'Faixa da Escolha', ev:'OnEquips AutoCurse / OnRefresh MoveLock', efeito:'DANO FISICO x1,50', tags:['preso','lock'] },
+    { id:'held_choice_scarf', sprite:'Choice_Scarf', nome:'Cachecol da Escolha', ev:'OnEquips AutoCurse / OnRefresh MoveLock + AddSpeed', efeito:'VELOCIDADE +1', tags:['preso','lock'] },
+    { id:'held_choice_specs', sprite:'Choice_Specs', nome:'Oculos da Escolha', ev:'OnEquips AutoCurse / OnRefresh MoveLock', efeito:'DANO ESPECIAL x1,50', tags:['preso','lock'] },
+    { id:'held_black_belt', sprite:'Black_Belt', nome:'Faixa Preta', ev:'OnActions MultiplyElementEvent fighting 6/5', efeito:'DANO LUTADOR x1,20', tags:[] },
+    { id:'held_mystic_water', sprite:'Mystic_Water', nome:'Agua Mistica', ev:'OnActions MultiplyElementEvent water 6/5', efeito:'DANO AGUA x1,20', tags:[] },
+    { id:'held_expert_belt', sprite:'Expert_Belt', nome:'Cinto de Especialista', ev:'OnActions MultiplyEffectiveEvent 5/4', efeito:'DANO SUPER x1,25', tags:[] },
+    { id:'held_shell_bell', sprite:'Shell_Bell', nome:'Sino Concha', ev:'AfterActions HPDrainEvent DrainFraction 8', efeito:'CURA 1/8 DO DANO', tags:[] },
+    { id:'held_life_orb', sprite:'Life_Orb', nome:'Orbe da Vida', ev:'OnActions MultiplyDamageEvent 4/3 + ChipDamageEvent', efeito:'DANO x1,33 / CUSTO 1/12', tags:['preso'] },
+    { id:'held_flame_orb', sprite:'Flame_Orb', nome:'Orbe de Chama', ev:'AfterActions StatusBattleEvent burn', efeito:'QUEIMADURA APOS AGIR', tags:['preso'] },
+    { id:'held_sticky_barb', sprite:'Sticky_Barb', nome:'Farpas Pegajosas', ev:'AfterActions ChipDamageEvent + AfterHittings HitCounterEvent', efeito:'DANO 1/8 / GRUDA CONTATO', tags:['preso'] },
+    { id:'held_assault_vest', sprite:'Assault_Vest', nome:'Colete de Assalto', ev:'BeforeBeingHits MultiplyCategoryEvent 2/3 + OnRefresh TauntEvent', efeito:'DANO ESPECIAL x0,67', tags:['preso'] },
+    { id:'orb_cleanse', sprite:'Orb_White', nome:'Orbe Purificador', ev:'CleanseTeamEvent', efeito:'LIMPA O PRESO DO TIME', tags:[] }
+  ];
+
+  var TIME = [
+    { nome:'Cyndaquil', sigla:'CY', tipo:'FOGO', cor:'#e8792b', held:{ id:'held_black_belt', cursed:false, origem:null, slot:null }, speed:10 },
+    { nome:'Pikachu', sigla:'PI', tipo:'ELETRICO', cor:'#e6c449', held:null, speed:14 },
+    { nome:'Charmander', sigla:'CH', tipo:'FOGO', cor:'#e35d43', held:null, speed:11 },
+    { nome:'Bulbasaur', sigla:'BU', tipo:'PLANTA', cor:'#5aa65a', held:null, speed:9 }
+  ];
+
+  var golpes = ['Fagulha', 'Chicote de Vinha', 'Ataque Rapido', 'Fogo Fantasma'];
+  var TILE = 24, COLS = 20, ROWS = 15;
+  var TEIA = { x:4, y:4 }, HEROI = { x:8, y:7 }, INIMIGO = { x:14, y:7 };
+  var alvoSel = 0, itemSel = null, passo = 0, orbeUsado = false, bolsaAberta = false;
+  var porId = {};
+  ITENS.forEach(function (i) { porId[i.id] = i; });
+
+  function achar(id) { return porId[id] || null; }
+  function img(item, classe) {
+    if (!item) return '';
+    return '<img class="' + (classe || '') + '" src="assets/itens/' + item.sprite + '.png" alt="">';
+  }
+  function tags(item) {
+    return (item.tags || []).map(function (t) {
+      var rotulo = t === 'lock' ? 'SO 1 GOLPE LIVRE' : 'PRESO';
+      return '<span class="tag ' + t + '">' + rotulo + '</span>';
+    }).join('');
+  }
+  function log(texto) {
+    passo++;
+    var el = document.getElementById('log');
+    var linha = document.createElement('div');
+    linha.innerHTML = '<b>' + String(passo).padStart(2, '0') + '</b> ' + texto;
+    el.insertBefore(linha, el.firstChild);
+  }
+
+  function quadroItem(m) {
+    if (!m.held) return '';
+    var it = achar(m.held.id);
+    if (!it) return '';
+    var titulo = it.nome + (m.held.cursed ? ' [PRESO]' : '');
+    return '<span class="quadro-item' + (m.held.cursed ? ' preso' : '') + '" title="' + titulo + '">' + img(it) + '</span>';
+  }
+
+  function renderTime() {
+    document.getElementById('timeMembros').innerHTML = TIME.map(function (m, i) {
+      var extra = (m.held && m.held.id === 'held_choice_scarf') ? 1 : 0;
+      return '<div class="membro ' + (i === alvoSel ? 'ativo' : '') + '" data-membro="' + i + '">' +
+        '<div class="retrato" style="background:' + m.cor + '">' + m.sigla + quadroItem(m) + '</div>' +
+        '<div class="dados"><div>' + m.nome + '</div><div class="tipo">' + m.tipo + ' / VEL ' + (m.speed + extra) + '</div></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-membro]'), function (el) {
+      el.onclick = function () {
+        if (bolsaAberta) return;
+        alvoSel = Number(el.getAttribute('data-membro'));
+        render();
+      };
+    });
+  }
+
+  function quantidade(it) {
+    var n = (it.id === 'orb_cleanse' && orbeUsado) ? 0 : 1;
+    TIME.forEach(function (m) { if (m.held && m.held.id === it.id) n--; });
+    return n;
+  }
+
+  function renderBolsa() {
+    document.getElementById('bolsa').hidden = !bolsaAberta;
+    document.getElementById('btnBolsa').textContent = bolsaAberta ? 'FECHAR' : 'I - BOLSA';
+    document.getElementById('bolsaItens').innerHTML = ITENS.map(function (it) {
+      return '<div class="item" data-bolsa="' + it.id + '">' + img(it) +
+        '<span>' + it.nome + '</span><span class="qtd">x' + quantidade(it) + '</span></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-bolsa]'), function (el) {
+      el.onclick = function () {
+        if (!bolsaAberta) return;
+        itemSel = el.getAttribute('data-bolsa');
+        render();
+      };
+    });
+  }
+
+  function renderDestinos() {
+    document.getElementById('bolsaItens').hidden = !!itemSel;
+    document.getElementById('escolhaDestino').hidden = !itemSel;
+    document.getElementById('destinos').innerHTML = TIME.map(function (m, i) {
+      return '<button class="opcao" data-destino="' + i + '">' + m.sigla + ' - ' + m.nome +
+        ' (' + (m.held ? achar(m.held.id).nome : 'sem held') + ')</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-destino]'), function (el) {
+      el.onclick = function () { equipar(Number(el.getAttribute('data-destino')), itemSel); };
+    });
+  }
+
+  function equipar(indice, id) {
+    var m = TIME[indice];
+    var it = achar(id);
+    itemSel = null;
+    if (!m || !it) { render(); return; }
+    if (quantidade(it) <= 0) {
+      log('Bloqueado: ' + it.nome + ' nao esta na bolsa.');
+      render();
+      return;
+    }
+    if (it.id === 'orb_cleanse') {
+      orbeUsado = true;
+      var limpos = 0;
+      TIME.forEach(function (aliado) {
+        if (aliado.held && aliado.held.cursed) {
+          aliado.held.cursed = false;
+          aliado.held.origem = null;
+          limpos++;
+        }
+      });
+      log(m.nome + ' usou Orbe Purificador (CleanseTeamEvent): Cursed limpo em ' + limpos + ' item(ns).');
+      render();
+      return;
+    }
+    if (m.held && m.held.cursed) {
+      log('Bloqueado: ' + achar(m.held.id).nome + ' esta presa em ' + m.nome + '.');
+      render();
+      return;
+    }
+    if (m.held) log('Held antigo de ' + m.nome + ' voltou para a bolsa.');
+    var cursed = /^held_choice_(band|scarf|specs)$/.test(it.id);
+    m.held = { id:it.id, cursed:cursed, origem:cursed ? 'AutoCurse' : null, slot:null };
+    log(m.nome + ' equipou ' + it.nome + (cursed ? ' (AutoCurse; clique em um golpe para registrar o MoveLock).' : '.'));
+    render();
+  }
+
+  function ehParede(x, y) {
+    return x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ||
+      (x >= 6 && x <= 8 && y === 3) || (x === 11 && y >= 3 && y <= 5);
+  }
+
+  function renderMapa() {
+    var ctx = document.getElementById('mapaDungeon').getContext('2d');
+    for (var y = 0; y < ROWS; y++) {
+      for (var x = 0; x < COLS; x++) {
+        ctx.fillStyle = ehParede(x, y) ? '#1a3a52' : '#123047';
+        ctx.fillRect(x * TILE, y * TILE, TILE - 1, TILE - 1);
+      }
+    }
+    ctx.fillStyle = '#6b8fa3';
+    ctx.fillRect(TEIA.x * TILE + 3, TEIA.y * TILE + 3, TILE - 7, TILE - 7);
+    ctx.strokeStyle = '#c7e3ef';
+    ctx.beginPath();
+    ctx.moveTo(TEIA.x * TILE + 4, TEIA.y * TILE + 4);
+    ctx.lineTo(TEIA.x * TILE + TILE - 5, TEIA.y * TILE + TILE - 5);
+    ctx.moveTo(TEIA.x * TILE + TILE - 5, TEIA.y * TILE + 4);
+    ctx.lineTo(TEIA.x * TILE + 4, TEIA.y * TILE + TILE - 5);
+    ctx.stroke();
+    ctx.fillStyle = '#e8792b';
+    ctx.fillRect(HEROI.x * TILE + 3, HEROI.y * TILE + 3, TILE - 6, TILE - 6);
+    ctx.fillStyle = '#e35d43';
+    ctx.fillRect(INIMIGO.x * TILE + 3, INIMIGO.y * TILE + 3, TILE - 6, TILE - 6);
+
+    var canvas = document.getElementById('mapaDungeon');
+    canvas.onclick = function (ev) {
+      if (bolsaAberta) return;
+      var rect = canvas.getBoundingClientRect();
+      var tx = Math.floor((ev.clientX - rect.left) / (rect.width / COLS));
+      var ty = Math.floor((ev.clientY - rect.top) / (rect.height / ROWS));
+      if (tx !== TEIA.x || ty !== TEIA.y) return;
+      var m = TIME[alvoSel];
+      if (!m.held) {
+        log('Teia Pegajosa em ' + m.nome + ': sem item para grudar.');
+        return;
+      }
+      if (m.held.cursed) {
+        log('Teia Pegajosa nao grudou: ' + achar(m.held.id).nome + ' ja esta presa em ' + m.nome + '.');
+        return;
+      }
+      m.held.cursed = true;
+      m.held.origem = 'Teia Pegajosa';
+      log('Teia Pegajosa fixou ' + achar(m.held.id).nome + ' em ' + m.nome + ' (Cursed).');
+      render();
+    };
+  }
+
+  function renderGolpes() {
+    var m = TIME[alvoSel];
+    var choice = !!(m.held && /choice/.test(m.held.id));
+    var registrado = choice && m.held.slot != null ? m.held.slot : null;
+    document.getElementById('golpes').innerHTML = golpes.map(function (g, i) {
+      var livre = registrado === i;
+      var travado = registrado != null && !livre;
+      return '<div class="skill ' + (livre ? 'ativa' : '') + '" data-slot="' + i + '">' + (i + 1) + ' ' + g +
+        (livre ? ' [UNICO PERMITIDO]' : travado ? ' [TRAVADO]' : '') + '</div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slot]'), function (el) {
+      el.onclick = function () {
+        if (bolsaAberta) return;
+        var slot = Number(el.getAttribute('data-slot'));
+        var portador = TIME[alvoSel];
+        if (!choice || !portador.held) {
+          log(portador.nome + ' usou ' + golpes[slot] + ' sem MoveLock.');
+          return;
+        }
+        portador.held.slot = slot;
+        log('MoveLock em ' + portador.nome + ' registrou o golpe ' + (slot + 1) + ' (' + golpes[slot] + '); os outros tres ficaram travados.');
+        render();
+      };
+    });
+  }
+
+  function renderEstado() {
+    var m = TIME[alvoSel];
+    var linhas;
+    if (!m.held) {
+      linhas = ['Membro: ' + m.nome, 'Slot: vazio'];
+    } else {
+      var it = achar(m.held.id);
+      linhas = ['Membro: ' + m.nome, 'Item: ' + it.nome, 'Efeito: ' + it.efeito];
+      if (m.held.cursed) linhas.push('Estado: PRESO (Cursed) - origem: ' + (m.held.origem || 'AutoCurse'));
+      if (m.held.slot != null) linhas.push('MoveLock: golpe ' + (m.held.slot + 1) + ' e o unico permitido');
+      linhas.push('Evento: ' + it.ev);
+    }
+    document.getElementById('estado').innerHTML = linhas.map(function (x) {
+      return '<div class="linha">' + x + '</div>';
+    }).join('');
+  }
+
+  function render() {
+    renderTime(); renderBolsa(); renderDestinos(); renderMapa(); renderGolpes(); renderEstado();
+  }
+
+  function alternarBolsa() {
+    bolsaAberta = !bolsaAberta;
+    if (!bolsaAberta) itemSel = null;
+    render();
+  }
+
+  document.getElementById('btnBolsa').onclick = alternarBolsa;
+  document.getElementById('btnCancelar').onclick = function () {
+    itemSel = null;
+    render();
+  };
+  document.onkeydown = function (e) {
+    if (e.repeat) return;
+    if (e.key === 'i' || e.code === 'KeyI') {
+      alternarBolsa();
+      return;
+    }
+    if (e.key === 'Escape' || e.code === 'Escape') {
+      if (!bolsaAberta) return;
+      if (itemSel) itemSel = null;
+      else bolsaAberta = false;
+      render();
+    }
+  };
+
+  log('Estado inicial: Cyndaquil com Faixa Preta. Pressione I para abrir a bolsa.');
+  render();
+})();
+</script>
+</body>
+</html>

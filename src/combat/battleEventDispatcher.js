@@ -81,6 +81,13 @@
        // DamageDealt = dano do strike no alvo; TotalDamageDealt = soma do golpe inteiro;
        // AttackHitTotal = hits que conectaram (mesmo com 0 de dano).
        danoTotal: b.danoTotal != null ? b.danoTotal : (b.dano != null ? b.dano : 0),
+       // Campos de combate usados pelos multiplicadores de held itens (PMDO
+       // MultiplyElement/MultiplyEffective/MultiplyCategory) e por OnAggression.
+       tipoAtaque: b.tipoAtaque != null ? b.tipoAtaque : null,
+       categoriaAtaque: b.categoriaAtaque != null ? b.categoriaAtaque : null,
+       efetividade: b.efetividade != null ? b.efetividade : null,
+       contato: !!b.contato,
+       slotSkill: b.slotSkill != null ? b.slotSkill : null,
        acertos: b.acertos != null ? b.acertos : 0,
        acaoTipo: b.acaoTipo != null ? b.acaoTipo : null,
        cancelado: !!b.cancelado,

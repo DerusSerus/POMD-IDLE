@@ -687,6 +687,7 @@ class GerenciadorControles {
  const ficha = window.skillDataBank.obterFichaTecnica(idDisparo) || window.skillDataBank.obterFichaTecnica(0);
  const tipoAtaquePt = (typeof window.elementoSkillParaPt === "function") ? window.elementoSkillParaPt(ficha.element) : "NORMAL";
  window.pacoteLuta = {
+ atacanteRef: window.player, alvoRef: inimigoAlvo,
  nivelAtacante: window.player.nivel || 1,
  nivelDefensor: inimigoAlvo.nivel || 1,
  poderMagia: idDisparo === 0 ? 0 : (Number(ficha.basePower) || 0),
@@ -714,6 +715,7 @@ class GerenciadorControles {
  } else {
  // Fallback legado (não deveria acontecer após o Player novo): ataque básico
  window.pacoteLuta = {
+ atacanteRef: window.player, alvoRef: inimigoAlvo,
  nivelAtacante: window.player.nivel || 1,
  nivelDefensor: inimigoAlvo.nivel || 1,
  poderMagia: 0,

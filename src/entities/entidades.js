@@ -13,6 +13,24 @@
 // statusEngine.js, renderer.js, itensChao.js, hud.js, dev.js etc.
 // ============================================================================
 
+// Fallback de checkpoint quando HeldSystem ainda nao foi carregado: mantem o
+// mesmo formato canonico de equipadoItem para lider, aliados e inimigos.
+function normalizarHeldSemSistema(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') raw = { id: raw };
+    if (typeof raw !== 'object') return null;
+    const id = String(raw.id || raw.ID || '').trim();
+    if (!id) return null;
+    const inteiro = (x) => Number.isFinite(Number(x)) ? Math.trunc(Number(x)) : 0;
+    return {
+        id,
+        cursed: !!(raw.cursed || raw.Cursed),
+        hiddenValue: typeof raw.hiddenValue === 'string' ? raw.hiddenValue : (typeof raw.HiddenValue === 'string' ? raw.HiddenValue : ''),
+        amount: inteiro(raw.amount ?? raw.Amount),
+        price: inteiro(raw.price ?? raw.Price)
+    };
+}
+
 // Cadeias de Fallback canonicas do Base/GFXParams.xml (ActionType -> poses).
 // Fonte: third_party/PMDOSetup/PMDO/Base/GFXParams.xml, indices em
 // docs/MAPA-ACOES-GFXPARAMS.md. A cadeia e por INDICE, nao por nome: 25 (Appeal)
@@ -174,7 +192,10 @@ class Personagem {
             turnWait: num(this.turnWait, 0),
             movementSpeed: num(this.movementSpeed, 0),
             estaMorrendo: !!this.estaMorrendo,
-            dead: !!this.dead
+            dead: !!this.dead,
+            // HELD canonico: objeto normalizado; saves antigos com string sao lidos por aplicarSaveDTO.
+            equipadoItem: (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
+                ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null)
         };
     }
 
@@ -208,6 +229,13 @@ class Personagem {
         this.movementSpeed = num(dto.movementSpeed, this.movementSpeed);
         this.estaMorrendo = !!dto.estaMorrendo;
         this.dead = !!dto.dead;
+        if (dto.equipadoItem !== undefined) {
+            if (window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
+                window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
+            } else {
+                this.equipadoItem = normalizarHeldSemSistema(dto.equipadoItem);
+            }
+        }
         this._limparTransitorioCheckpoint();
     }
 
@@ -1414,9 +1442,16 @@ class Personagem {
                         dano: danoEndure, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoEndure],
                         danoTotal: Number(pend._danosTotais) || 0,
                         acertos: Number(pend._acertosTotais) || 0,
+                        contato: !!contatoFisico,
+                        tipoAtaque: elementoSkill || null,
+                        categoriaAtaque: Number(fichaPendente && fichaPendente.category) || 0,
                         fase: 'onHits'
                     });
                     window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_HITS, _ctxOH);
+                    // AfterHittings dos helds (ex.: HitCounterEvent do sticky barb).
+                    if (window.HeldSystem && typeof window.HeldSystem.afterHit === 'function') {
+                        window.HeldSystem.afterHit(_ctxOH);
+                    }
                 }
             } catch (_) {}
         }
@@ -1508,9 +1543,15 @@ class Personagem {
                     dano: Number(pend._danosTotais) || 0, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [],
                     danoTotal: Number(pend._danosTotais) || 0,
                     acertos: Number(pend._acertosTotais) || 0,
+                    tipoAtaque: (_fichaAA && _fichaAA.element) || null,
+                    categoriaAtaque: Number(_fichaAA && _fichaAA.category) || 0,
                     fase: 'afterActions'
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.AFTER_ACTIONS, _ctxAA);
+                // AfterActions dos helds (shell bell, life orb, orbs, sticky barb).
+                if (window.HeldSystem && typeof window.HeldSystem.afterAction === 'function') {
+                    window.HeldSystem.afterAction(_ctxAA);
+                }
             }
         } catch (_) {}
         if (typeof window !== 'undefined' && window.skillEffects && Number(pend.idSkill) && typeof window.skillEffects.executarEfeitosFinaisAtaque === 'function') {
@@ -1850,7 +1891,8 @@ class InimigoSelvagem extends Personagem {
         dto.intrinsic = this.intrinsic || null;
         dto.spawnFeatures = Array.isArray(this.spawnFeatures) ? this.spawnFeatures.slice() : [];
         dto.itemSpawn = null;
-        dto.equipadoItem = this.equipadoItem || null;
+        dto.equipadoItem = (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
+            ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null);
         dto.fullness = Number.isFinite(Number(this.fullness)) ? Number(this.fullness) : null;
         dto.unrecruitable = !!this.unrecruitable;
         dto.podePegarItens = !!this.podePegarItens;
@@ -1871,7 +1913,11 @@ class InimigoSelvagem extends Personagem {
         this.specifiedSkills = Array.isArray(dto.specifiedSkills) ? dto.specifiedSkills.slice() : null;
         this.intrinsic = typeof dto.intrinsic === "string" ? (dto.intrinsic || null) : this.intrinsic;
         this.spawnFeatures = Array.isArray(dto.spawnFeatures) ? dto.spawnFeatures.slice() : [];
-        this.equipadoItem = typeof dto.equipadoItem === "string" ? (dto.equipadoItem || null) : this.equipadoItem;
+        if (dto.equipadoItem !== undefined && window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
+            window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
+        } else {
+            this.equipadoItem = normalizarHeldSemSistema(dto.equipadoItem);
+        }
         this.fullness = Number.isFinite(Number(dto.fullness)) ? Number(dto.fullness) : null;
         this.unrecruitable = !!dto.unrecruitable;
         this.podePegarItens = !!dto.podePegarItens;

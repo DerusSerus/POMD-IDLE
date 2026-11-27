@@ -20,6 +20,12 @@ Use este guia de caminhos exatos para encontrar as mecânicas e códigos do jogo
 @[Regras PMD Idle](.gemini/rules/pmd-rules.md)
 - **Siga estritamente** as regras de idioma e diretrizes contidas no arquivo `/.gemini/rules/pmd-rules.md`. O pensamento interno (thought) e as respostas devem ser 100% em Português (Brasil).
 
+## Prototipos de simulacao - caminho obrigatorio
+- **Sempre antes de um prototipo novo**: ler `docs/GUIA-APRENDIZAGEM-PROTOTIPO-SIMULACAO.md` e seguir os seis passos na ordem: destino, funcionamento, visual minimo, simulacao, validacao, entrega.
+- **Nunca comecar pelo visual ou pelo codigo**: primeiro identificar em qual subsistema do jogo (`src/`) a implementacao vai se postar e como essa parte funciona, consultando `third_party/` quando preciso da regra canonica.
+- **Duvida e pergunta, nunca invencao**: se algo nao for sabido ou gerar duvida sobre o destino, a regra ou o visual minimo, perguntar ao dono do jogo antes de prosseguir; nunca inventar regra canonica.
+- **Prototipo e descartavel**: HTML unico, sem alterar o motor; a copia executavel fica em `F:\POMD IDLE\` e o `CHANGELOG.md` e atualizado.
+
 ## Controle de Versão (Git/GitHub) e Backup
 - **Commits e push pelo assistente**: o assistente pode (e deve, quando apropriado) realizar `git add`, `git commit` e `git push` para registrar e preservar o trabalho no repositório, desde que o ambiente e a autenticação permitam.
 - **Boas práticas**: revisar `git status`/diff, respeitar `.gitignore`, evitar versionar temporários/logs/lixo, usar mensagens de commit claras (pt-BR), manter `CHANGELOG.md` atualizado após implementações relevantes e validar alterações quando viável antes de commitar.

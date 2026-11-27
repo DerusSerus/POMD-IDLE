@@ -5,6 +5,10 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
+// combate.js aplica variacao de dano de 90 a 100 por cento via Math.random.
+// Fixar o RNG no centro da faixa torna as assercoes de dano deterministicas.
+Math.random = () => 0.5;
+
 // ---------- Stubs de navegador ----------
 const logs = [];
 global.window = globalThis;

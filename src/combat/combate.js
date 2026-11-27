@@ -26,6 +26,27 @@ class CalculadoraCombate {
         };
     }
 
+    // Held itens (PMDO MultiplyElement/Effective/Category/DamageEvent): o
+    // HeldSystem e a unica fonte de verdade dos multiplicadores e das fases.
+    _aplicarMultiplicadoresHeld(dano, dadosCombate, tipoAtaque, efetividade) {
+        const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
+        if (!hs || typeof hs.modifyDamage !== 'function') return dano;
+        try {
+            const r = hs.modifyDamage({
+                atacante: dadosCombate.atacanteRef,
+                alvo: dadosCombate.alvoRef,
+                ficha: dadosCombate.dadosGolpe || {},
+                tipoAtaque,
+                categoriaAtaque: dadosCombate.categoriaAtaque,
+                efetividade,
+                dano, danoTotal: dano,
+                fase: 'onActions'
+            });
+            if (r && Number.isFinite(r.total)) return Math.max(0, Math.floor(dano * r.total));
+        } catch (_) {}
+        return dano;
+    }
+
     calcularDanoFinal(dadosCombate) {
         // =========================================================================
         // FÓRMULA CANÔNICA DE DANO DO PMDO (DirectDamageBattleEvent.cs / DamageFormulaEvent)
@@ -187,6 +208,7 @@ class CalculadoraCombate {
             const critico = (dadosCombate.critico === true);
             if (M === 0.0) return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
             let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
+            danoFinalLiquido = this._aplicarMultiplicadoresHeld(danoFinalLiquido, dadosCombate, tipoAtaque, M);
             if (danoFinalLiquido < 1) danoFinalLiquido = 1;
             window.ultimoMultiplicadorCombate = stab * M;
             window.ultimoCriticoCombate = critico;
@@ -225,6 +247,7 @@ class CalculadoraCombate {
                 if (taken && Number.isFinite(taken.dano)) danoFinalLiquido = taken.dano;
             } catch (_) {}
         }
+        danoFinalLiquido = this._aplicarMultiplicadoresHeld(danoFinalLiquido, dadosCombate, tipoAtaque, M);
         if (danoFinalLiquido < 1) danoFinalLiquido = 1;
 
         return {

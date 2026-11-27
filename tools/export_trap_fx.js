@@ -20,15 +20,9 @@ const SRC = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data/Tile';
 const DEST_JSON = path.join(__dirname, '..', 'data', 'trap_fx.json');
 const DEST_JS = path.join(__dirname, '..', 'data', 'trap_fx_data.js');
 
-const TRAPS = [
-    'trap_poison',
-    'trap_spikes',
-    'trap_trip',
-    'trap_explosion',
-    'trap_slow',
-    'trap_mud',
-    'tile_wonder'
-];
+// Mesma lista de IDs do exportador de dados, para manter TRAPS_DATA e TRAPS_FX
+// sempre alinhados (inclusive as armadilhas orfas, sem efeito).
+const TRAPS = Object.keys(require('../data/traps_data.json').traps);
 
 const num = (v, padrao = 0) => (Number.isFinite(Number(v)) ? Number(v) : padrao);
 
@@ -159,6 +153,8 @@ function normExplosion(node, hitArea) {
     const relevante = areaTemAnim || explodeFx.Sound || (screen && screen.maxShake > 0);
     if (!relevante) return null;
     return {
+        // Range canônico de ExplosionData, espelhado em areaFx.range para o motor.
+        range: num(node.Range, 1),
         sound: explodeFx.Sound || null,
         anim: null,
         emitters: [],
