@@ -24,6 +24,14 @@ process.on('exit', function () {
     if (falhas) process.exitCode = 1;
 });
 
+// ---------- Task 4: catalogo canonico (carregado antes do sistema) ----------
+load('data/held_items_pmdo_data.js');
+assert(!!window.HELD_ITEMS_PMDO, 'catalogo HELD_ITEMS_PMDO existe');
+assert(Object.keys(window.HELD_ITEMS_PMDO).length === 74, 'catalogo tem os 74 helds do PMDO 0.8.12');
+assert(!!window.HELD_ITEMS_PMDO['held_black_belt'], 'catalogo tem black belt');
+assert(window.HELD_ITEMS_PMDO['held_choice_band'].mvpSupport === true, 'choice band marcado MVP');
+assert(window.HELD_ITEMS_PMDO['held_black_belt'].eventsByHook.OnActions.some(e => String(e.$type).includes('MultiplyElementEvent')), 'black belt tem MultiplyElementEvent');
+
 // ---------- Task 1: modelo e normalizacao ----------
 load('src/items/heldSystem.js');
 const HS = window.HeldSystem;
@@ -32,6 +40,10 @@ assert(!!HS, 'modulo HeldSystem existe');
 assert(HS.normalizeHeld('held_black_belt').id === 'held_black_belt', 'normaliza string legada');
 assert(HS.normalizeHeld({ id: 'held_choice_band', cursed: true }).cursed === true, 'preserva cursed');
 assert(HS.normalizeHeld(null) === null, 'null permanece null');
+assert(HS.isHeldItem('held_expert_belt') === true, 'isHeldItem reconhece id canonico');
+assert(HS.isHeldItem('item_inexistente') === false, 'isHeldItem recusa id desconhecido');
+assert(HS.getHeldData('held_black_belt').eventsByHook.OnActions.some(e => String(e.$type).includes('MultiplyElementEvent')), 'getHeldData devolve eventos canonicos');
+assert(HS.listHeldItems().length === 74, 'listHeldItems devolve os 74 ids');
 
 const ent = {};
 HS.setHeld(ent, 'held_expert_belt');

@@ -123,10 +123,25 @@
         setHeld(ent, dtoValue);
     }
 
+    function getHeldData(id) {
+        const catalogo = (typeof window !== 'undefined') ? window.HELD_ITEMS_PMDO : null;
+        return (catalogo && id) ? (catalogo[String(id)] || null) : null;
+    }
+
+    function isHeldItem(id) {
+        return !!getHeldData(id);
+    }
+
+    function listHeldItems() {
+        const catalogo = (typeof window !== 'undefined') ? window.HELD_ITEMS_PMDO : null;
+        return catalogo ? Object.keys(catalogo) : [];
+    }
+
     window.HeldSystem = {
         normalizeHeld, getHeld, getHeldId, setHeld, removeHeld,
         isHeldCursed, isHeldSticky, canRemoveHeld,
         canEquipHeld, equipHeld, unequipHeld, swapHeld,
-        toSaveDTO, applySaveDTO
+        toSaveDTO, applySaveDTO,
+        getHeldData, isHeldItem, listHeldItems
     };
 })();
