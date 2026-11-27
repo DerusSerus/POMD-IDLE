@@ -186,7 +186,10 @@ class TurnManager {
   getMovementSpeed(ator) {
     this.ensureTurnProps(ator);
     if (!ator) return 0;
-    let speed = Math.trunc(Number(ator.movementSpeed) || 0);
+    const bonusHeld = (window.HeldSystem && typeof window.HeldSystem.bonusVelocidade === 'function')
+      ? window.HeldSystem.bonusVelocidade(ator)
+      : (Number(ator.heldSpeedBonus) || 0);
+    let speed = Math.trunc(Number(ator.movementSpeed) || 0) + bonusHeld;
     try {
       if (window.statStageEngine && typeof window.statStageEngine.obterEstagio === "function") {
         const st = Number(window.statStageEngine.obterEstagio(ator, "spd")) || 0;
@@ -738,6 +741,7 @@ class TurnManager {
     if (window.combate && alvo) {
       const tiposLider = Array.isArray(alvo.tiposElementais) ? alvo.tiposElementais : [alvo.tipoElemental || "NORMAL"];
       const multInimigo = window.combate.calcularDanoFinal({
+        atacanteRef: inimigo, alvoRef: alvo,
         nivelAtacante: inimigo.nivel || 1, nivelDefensor: alvo.nivel || 1, poderMagia: 40, tipoAtaque: "NORMAL", categoriaAtaque: 1,
         queimado: inimigo.statusAtual === "burn", tipo1Alvo: (tiposLider[0] || "NORMAL"), tipo2Alvo: (tiposLider[1] || "NENHUM"),
         atkFisicoUsuario: inimigo.atkFisicoUsuario, defFisicaAlvo: alvo.defFisicaAlvo,

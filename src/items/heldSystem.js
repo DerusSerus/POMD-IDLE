@@ -37,12 +37,14 @@
     };
 
     // PMDO usa nomes ingleses; o motor POMD IDLE usa elementos em pt-BR.
+    // Os nomes devem bater com o mapa do motor (SkillData.js), inclusive acentos,
+    // para que MultiplyElementEvent funcione com agua/eletrico/acao reais.
     const ELEMENTOS = {
-        FIGHTING: 'LUTADOR', NORMAL: 'NORMAL', FIRE: 'FOGO', WATER: 'AGUA',
-        GRASS: 'PLANTA', ELECTRIC: 'ELETRICO', ICE: 'GELO', POISON: 'VENENOSO',
+        FIGHTING: 'LUTADOR', NORMAL: 'NORMAL', FIRE: 'FOGO', WATER: 'ÁGUA',
+        GRASS: 'PLANTA', ELECTRIC: 'ELÉTRICO', ICE: 'GELO', POISON: 'VENENOSO',
         GROUND: 'TERRA', FLYING: 'VOADOR', PSYCHIC: 'PSIQUICO', BUG: 'INSETO',
         ROCK: 'PEDRA', GHOST: 'FANTASMA', DRAGON: 'DRAGAO', DARK: 'SOMBRIO',
-        STEEL: 'ACO', FAIRY: 'FADA'
+        STEEL: 'METAL', FAIRY: 'FADA'
     };
 
     function limparEfeitosDeHeld(ent) {
@@ -50,6 +52,16 @@
         ent.heldMoveLock = null;
         ent.heldSpeedBonus = 0;
         ent.tauntAtivo = false;
+    }
+
+    function bonusVelocidade(ent) {
+        return ent ? (Number(ent.heldSpeedBonus) || 0) : 0;
+    }
+
+    // Stat de batalha usado por eventos como SpeedPowerEvent. O bonus do held
+    // nao altera o stat base salvo no save.
+    function velocidadeEfetiva(ent) {
+        return bonusVelocidade(ent) + (Number(ent && ent.velocidade) || 0);
     }
 
     function setHeld(ent, raw, opts) {
@@ -91,6 +103,7 @@
         }
         ent.equipadoItem = null;
         if (ent.itemSticky) ent.itemSticky = false;
+        limparEfeitosDeHeld(ent);
         if (opts && Array.isArray(opts.inventario)) opts.inventario.push(h);
         return { ok: true, item: h };
     }
@@ -150,11 +163,18 @@
         if (!ra.ok) return { ok: false, reason: ra.reason };
         const rb = getHeld(b) ? removeHeld(b, opts) : { ok: true, item: null };
         if (!rb.ok) {
-            if (ra.item) setHeld(a, ra.item, { semOnEquip: true });
+            if (ra.item) {
+                setHeld(a, ra.item, { semOnEquip: true });
+                onRefresh(a, { atacante: a, alvo: a });
+            }
             return { ok: false, reason: rb.reason };
         }
-        setHeld(a, rb.item);
-        setHeld(b, ra.item);
+        // Trocar de portador nao e equipar pela bolsa: OnEquips (AutoCurse) so
+        // corre em equipHeld. OnRefresh reaplica speed/taunt/lock no novo dono.
+        setHeld(a, rb.item, { semOnEquip: true });
+        setHeld(b, ra.item, { semOnEquip: true });
+        onRefresh(a, { atacante: a, alvo: a });
+        onRefresh(b, { atacante: b, alvo: b });
         return { ok: true };
     }
 
@@ -164,7 +184,9 @@
 
     function applySaveDTO(ent, dtoValue) {
         if (!ent) return;
-        setHeld(ent, dtoValue);
+        // Carregar checkpoint nao e equipar: OnEquips (AutoCurse) so corre em
+        // equipHeld, para nao amaldicoar um save legado so por abri-lo.
+        setHeld(ent, dtoValue, { semOnEquip: true });
     }
 
     function getHeldData(id) {
@@ -259,7 +281,7 @@
                 else if (tipo.includes('MultiplyCategoryEvent')) soma.category *= mult;
                 else if (tipo.includes('MultiplyDamageEvent')) soma.damage *= mult;
                 else continue;
-                soma.aplicados.push({ tipo: tipo.split('.').pop(), multiplicador: mult, held: getHeldId(ent) });
+                soma.aplicados.push({ tipo: eventoComTipoSimples(ev).$type.split('.').pop(), multiplicador: mult, held: getHeldId(ent) });
             }
         }
         soma.total = soma.element * soma.effective * soma.category * soma.damage;
@@ -303,6 +325,7 @@
         getHeldData, isHeldItem, listHeldItems,
         eventosDoHeld, onEquip, onRefresh, onTurnEnd, modifyDamage,
         afterAction, afterHit, registrarMove, canUseMove,
+        bonusVelocidade, velocidadeEfetiva,
         FASE_HOOK, ELEMENTOS
     };
 })();

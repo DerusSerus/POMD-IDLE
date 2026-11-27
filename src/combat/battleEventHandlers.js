@@ -2518,6 +2518,9 @@
             d.registrarHandler('PMDC.Dungeon.BegItemEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              const hsReview = _heldSystem();
+              if (hsReview && typeof hsReview.isHeldSticky === 'function' &&
+                  (hsReview.isHeldSticky(alvo) || hsReview.isHeldSticky(user))) return { ok:false, motivo:'item_sticky' };
               if (!_pegarItemEquipado(alvo)) return { ok:false, motivo:'sem_item' };
               const r = _removerItemEquipadoResultado(alvo);
               if (!r.ok) return { ok:false, motivo:r.motivo };
@@ -2835,7 +2838,7 @@
               if (dano <= 0) return { ok:false, noop:true, motivo:'sem_agressao' };
               const ent = _donoHeld(ctx, ev, false);
               const filhos = _filhosComDono(ev, ent);
-              const r = d.despacharAninhados(ctx, filhos, meta);
+              const r = d.despacharAninhados(ctx, filhos, meta && meta.fase);
               return Object.assign({ ok:!!(r && r.handledNested), dano }, r || {});
             });
 
@@ -2852,7 +2855,7 @@
                 ? d.criarContexto(Object.assign({}, ctx, { atacante: alvo, alvo: ent, alvos: [ent] }))
                 : Object.assign({}, ctx, { atacante: alvo, alvo: ent, alvos: [ent] });
               const filhos = _filhosComDono(ev, ent);
-              const r = d.despacharAninhados(ctxTroca, filhos, meta);
+              const r = d.despacharAninhados(ctxTroca, filhos, meta && meta.fase);
               return Object.assign({ ok:!!(r && r.handledNested) }, r || {});
             });
 

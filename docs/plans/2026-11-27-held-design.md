@@ -156,11 +156,12 @@ PMDO aplica passivos do item equipado pelo `IteratePassives`. No POMD, não há 
 
 ## 9. Cobertura entregue e limitações
 
-A matriz abaixo é a fonte única de estado do MVP. `mvpSupport` vem do catálogo gerado (`data/held_items_pmdo_data.js`); `mvpImpl` registra o que o motor efetivamente aplica e foi testado em `tools/test_held_headless.cjs`. Os outros 63 helds seguem catalogados com `mvpSupport:false` e não alteram dano/estado sem crash.
+A matriz abaixo é a fonte única de estado do MVP. `mvpSupport` vem do catálogo gerado (`data/held_items_pmdo_data.js`); `mvpImpl` registra o que o motor efetivamente aplica e foi testado em `tools/test_held_headless.cjs`. Os outros 28 helds seguem catalogados com `mvpSupport:false` e não alteram dano/estado sem crash.
 
 | Held | `mvpSupport` | `mvpImpl` | Notas (evento canônico) |
 | --- | --- | --- | --- |
 | `held_black_belt` | true | sim | `MultiplyElementEvent` fighting 6/5 em `OnActions`. |
+| familia `MultiplyElementEvent` (36 helds) | true | sim | Todos os boosters de tipo do catálogo, com os nomes de elemento do motor (`ÁGUA`, `ELÉTRICO`, `METAL` etc.); 35 entradas passaram a `mvpSupport:true` na revisão. |
 | `held_expert_belt` | true | sim | `MultiplyEffectiveEvent` 5/4 quando efetividade > 1. |
 | `held_choice_band` | true | sim | `AutoCurseItemEvent`, `MoveLockEvent`, `MultiplyCategoryEvent` físico 3/2. |
 | `held_choice_specs` | true | sim | `AutoCurseItemEvent`, `MoveLockEvent`, `MultiplyCategoryEvent` especial 3/2. |
@@ -174,7 +175,9 @@ A matriz abaixo é a fonte única de estado do MVP. `mvpSupport` vem do catálog
 
 Limitações explícitas do backend entregue:
 
-- `equipadoItem` aceita string legada, objeto canônico e `null`; `setHeld` é o único lugar que normaliza. `equipHeld` exige id do catálogo e falha com `item_desconhecido` fora dele.
+- `equipadoItem` aceita string legada, objeto canônico e `null`; `setHeld` é o único lugar que normaliza. `equipHeld` exige id do catálogo e falha com `item_desconhecido` fora dele (ruling da Task 6, mantido na revisão). `applySaveDTO` chama `setHeld` com `semOnEquip`, e `normalizarHeldSemSistema` em `entidades.js` cobre o caso em que o save é lido antes do HeldSystem.
+- Choice lock é aplicado em `SkillLogic.calcularEExecutarAtaque` (`canUseMove`/`registrarMove`) e `AddSpeedEvent` entra em `HeldSystem.velocidadeEfetiva` e `turnos.getMovementSpeed`; os eventos `OnEquips` só disparam em `equipHeld`/fluxo da bolsa, nunca em carga de checkpoint.
+- `removeHeld` e o rollback de `swapHeld` limpam `heldMoveLock`, `heldSpeedBonus` e `tauntAtivo`; a troca entre portadores não dispara `OnEquips` (sem re-amaldiçoar) e reaplica `OnRefresh` no novo dono e no rollback. `BegItemEvent` volta a bloquear held sticky e `despacharAninhados` recebe a fase (`meta.fase`) e não o objeto `meta`.
 - Hooks são disparados explicitamente (`onEquip`, `onRefresh`, `modifyDamage`, `afterHit`, `afterAction`). `onTurnEnd` existe na API, mas nenhum held do catálogo local usa `OnTurnEnds`, então não há integração de turno nesta versão.
 - O motor não reproduz `IteratePassives` do RogueEssence; itens fora do MVP não recebem paridade automática.
 - `held_leftovers.json` não existe no PMDO 0.8.x local; nenhum "Leftovers" foi inventado.

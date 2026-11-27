@@ -374,3 +374,92 @@ const invCheio = [1, 2, 3];
 assert(HS.unequipHeld(cheioReview, { inventario: invCheio, capacidade: 3 }).ok === false, 'unequipHeld com inventario cheio falha graciosamente');
 assert(HS.getHeldId(cheioReview) === 'held_black_belt', 'unequipHeld com inventario cheio preserva o held');
 
+// ---------- Review final: correcoes verificadas ----------
+const cargaChoice = novoInimigo();
+cargaChoice.aplicarSaveDTO({ equipadoItem: 'held_choice_band' });
+assert(HS.isHeldCursed(cargaChoice) === false, 'carregar save legado de choice band nao re-amaldicoa o held');
+
+for (const caso of [
+    ['held_mystic_water', 'ÁGUA'],
+    ['held_magnet', 'ELÉTRICO'],
+    ['held_metal_coat', 'METAL']
+]) {
+    const modReview = HS.modifyDamage(ctxCombate(comHeld(caso[0]), entCombate('alvo'), { tipoAtaque: caso[1] }));
+    assert(perto(modReview.total, 1.2), caso[0] + ' multiplica o dano de ' + caso[1]);
+}
+
+const boostersReview = Object.entries(window.HELD_ITEMS_PMDO).filter(function (par) {
+    const evs = (par[1].eventsByHook && par[1].eventsByHook.OnActions) || [];
+    return evs.some(e => String(e.$type).includes('MultiplyElementEvent'));
+});
+assert(boostersReview.length > 1 && boostersReview.every(par => par[1].mvpSupport === true), 'toda a familia MultiplyElementEvent fica marcada como MVP');
+
+const aoRemover = comHeld('held_choice_scarf');
+aoRemover.heldMoveLock = { slot: 1, lockOthers: true };
+aoRemover.heldSpeedBonus = 1;
+aoRemover.tauntAtivo = true;
+HS.removeHeld(aoRemover, { ignoreCursed: true });
+assert(!aoRemover.heldMoveLock && !aoRemover.heldSpeedBonus && !aoRemover.tauntAtivo, 'removeHeld limpa lock, bonus de velocidade e taunt');
+
+const aplicadosReview = HS.modifyDamage(ctxCombate(comHeld('held_black_belt'), entCombate('alvo'), { tipoAtaque: 'LUTADOR' })).aplicados;
+assert(aplicadosReview.every(x => !String(x.tipo).includes('PMDC')), 'aplicados registra o tipo sem a assembly PMDC');
+
+// Choice lock precisa bloquear o motor real, nao so a API do HeldSystem.
+load('src/combat/SkillLogic.js');
+window.skillDataBank = {
+    obterFichaTecnica: (id) => ({ id: Number(id) || 0, nome: 'Golpe ' + id, category: 1, basePower: 50, element: 'normal', range: 1 })
+};
+const travadoMotor = novoInimigo();
+travadoMotor.equipadas = [0, 1];
+HS.equipHeld(travadoMotor, 'held_choice_band', {});
+HS.registrarMove(travadoMotor, 0);
+assert(window.skillLogicEngine.calcularEExecutarAtaque(1, travadoMotor, null, { silencioso: true }) === false, 'choice lock bloqueia slot diferente no motor de golpes');
+
+const velozReview = { velocidade: 10, heldSpeedBonus: 1 };
+assert(HS.velocidadeEfetiva(velozReview) === 11, 'velocidadeEfetiva soma o bonus de held');
+
+const investBolsa = window.inventarioJogador;
+window.inventarioJogador = [{ id: 'held_choice_scarf', qtd: 1 }];
+const liderBolsa = { nome: 'Lider', equipadoItem: null };
+assert(mgr._usarItemEquipavel(liderBolsa, 'held_choice_scarf', 'Choice Scarf') === true, '_usarItemEquipavel instala choice scarf');
+assert(HS.getHeldId(liderBolsa) === 'held_choice_scarf' && liderBolsa.heldSpeedBonus === 1, 'fluxo da bolsa aplica AddSpeedEvent do scarf');
+window.inventarioJogador = investBolsa;
+
+const trocaA = novoInimigo();
+const trocaB = novoInimigo();
+HS.equipHeld(trocaA, 'held_choice_band', {});
+HS.equipHeld(trocaB, 'held_black_belt', {});
+trocaA.equipadoItem.cursed = false;
+trocaB.equipadoItem.cursed = false;
+assert(HS.swapHeld(trocaA, trocaB, {}).ok === true, 'swapHeld troca os helds entre os portadores');
+assert(!HS.isHeldCursed(trocaA) && !HS.isHeldCursed(trocaB), 'swapHeld nao re-amaldicoa choice band de save legado');
+
+const trocaVeloz = novoInimigo();
+const trocaLenta = novoInimigo();
+HS.equipHeld(trocaVeloz, 'held_choice_scarf', {});
+trocaVeloz.equipadoItem.cursed = false;
+HS.equipHeld(trocaLenta, 'held_black_belt', {});
+assert(HS.swapHeld(trocaVeloz, trocaLenta, {}).ok === true, 'swapHeld com choice scarf conclui');
+assert(trocaLenta.heldSpeedBonus === 1, 'swapHeld reaplica AddSpeedEvent no novo portador');
+
+const rollbackA = novoInimigo();
+const rollbackB = novoInimigo();
+HS.equipHeld(rollbackA, 'held_choice_scarf', {});
+HS.equipHeld(rollbackB, 'held_choice_band', {});
+rollbackB.itemSticky = true;
+assert(HS.swapHeld(rollbackA, rollbackB, {}).ok === false, 'swapHeld recusa lado sticky');
+assert(HS.getHeldId(rollbackA) === 'held_choice_scarf' && rollbackA.heldSpeedBonus === 1, 'rollback de swapHeld restaura held e seu bonus de velocidade');
+
+const pedidorSticky = { equipadoItem: { id: 'held_expert_belt', cursed: false }, itemSticky: true, gridX: 0, gridY: 0 };
+const pedidoAlvo = { equipadoItem: { id: 'held_black_belt', cursed: false } };
+const rPedido = disp('PMDC.Dungeon.BegItemEvent', { atacante: pedidorSticky, alvo: pedidoAlvo });
+assert(rPedido.ok === false && rPedido.motivo === 'item_sticky', 'BegItemEvent bloqueia item sticky do usuario');
+assert(HS.getHeldId(pedidoAlvo) === 'held_black_belt', 'BegItemEvent recusado preserva o item do alvo');
+
+const hsSalvo = window.HeldSystem;
+window.HeldSystem = null;
+const pFallback = novoPlayer();
+pFallback.aplicarSaveDTO({ equipadoItem: 'held_black_belt' });
+assert(pFallback.equipadoItem && pFallback.equipadoItem.id === 'held_black_belt', 'Player normaliza save legado sem HeldSystem (fallback de Personagem)');
+window.HeldSystem = hsSalvo;
+

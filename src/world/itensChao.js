@@ -1333,13 +1333,14 @@ constructor() {
     if (!this.removerDoInventario(k, 1)) return false;
     const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
     const antigo = hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(alvo) : (alvo.equipadoItem ? String(alvo.equipadoItem) : null);
-    if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, k);
+    if (hs && typeof hs.equipHeld === 'function') hs.equipHeld(alvo, k, {});
+    else if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, k);
     else alvo.equipadoItem = k;
     if (antigo) {
       const devolvido = this.adicionarAoInventario(antigo, 1);
       if (!devolvido) {
         // reverte a troca se não houver espaço para o item antigo (improvável)
-        if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, antigo);
+        if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, antigo, { semOnEquip: true });
         else alvo.equipadoItem = antigo;
         this.adicionarAoInventario(k, 1);
         window.hud?.enviarMensagemLog(' Não foi possível trocar o item (bolsa cheia).');
@@ -2347,7 +2348,8 @@ constructor() {
       return false;
     }
     if (!this.removerDoInventario(k, 1)) return false;
-    if (hs && typeof hs.setHeld === 'function') hs.setHeld(lider, k);
+    if (hs && typeof hs.equipHeld === 'function') hs.equipHeld(lider, k, {});
+    else if (hs && typeof hs.setHeld === 'function') hs.setHeld(lider, k);
     else lider.equipadoItem = k;
     if (antigo) this.adicionarAoInventario(antigo, 1);
     const nomeAntigo = antigo ? this._nomeItemUso(antigo) : null;
