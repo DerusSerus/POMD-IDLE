@@ -1,5 +1,5 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|todas]
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|todas]
 // As demais partes do plano (geracao e final) serao acrescentadas
 // aqui conforme suas tarefas forem implementadas.
 const assert = require('assert');
@@ -143,6 +143,53 @@ function testarDados() {
   console.log('dados: ' + total() + ' asserções OK');
 }
 
+async function testarLoader() {
+  const { checar, total } = criarChecador();
+  const exportacao = require(path.join(__dirname, '..', 'data', 'zone_traps.json'));
+  const w = {};
+  const fetchOriginal = global.fetch;
+  global.fetch = async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => (String(url).indexOf('zone_traps') !== -1 ? exportacao : {})
+  });
+
+  try {
+    new Function('window', fs.readFileSync(
+      path.join(__dirname, '..', 'src', 'data', 'ZoneLoader.js'), 'utf8'))(w);
+    const loader = w.zoneLoader;
+
+    checar(typeof loader.carregarTraps === 'function', 'carregarTraps is not a function');
+
+    await loader.carregarTraps();
+    checar(
+      Boolean(loader.trapsPorZona && loader.trapsPorZona.ambush_forest),
+      'carregarTraps deve preencher trapsPorZona com ambush_forest'
+    );
+
+    const canonico = loader.armadilhasDoAndar({ id: 'ambush_forest' }, 1);
+    const ausente = loader.armadilhasDoAndar({ id: 'zona_inexistente' }, 1);
+    checar(
+      Boolean(canonico && canonico.piso === 0 && Array.isArray(canonico.passos)
+        && canonico.passos.length > 0) && ausente === null,
+      'armadilhasDoAndar deve servir { piso, passos } da zona e null para zona sem dados'
+    );
+
+    const manual = loader.armadilhasDoAndar({
+      id: 'ambush_forest',
+      armadilhas: [{ piso: 0, min: 9, max: 9, pool: [{ id: 'trap_trip' }] }]
+    }, 1);
+    checar(
+      Boolean(manual && manual.min === 9),
+      'override manual zona.armadilhas deve ter prioridade'
+    );
+
+    console.log('loader: ' + total() + ' asserções OK');
+  } finally {
+    global.fetch = fetchOriginal;
+  }
+}
+
 if (parte === 'dados' || parte === 'todas') {
   testarDados();
 }
@@ -152,7 +199,13 @@ if (parte === 'fx' || parte === 'todas') {
 if (parte === 'zonas' || parte === 'todas') {
   testarZonas();
 }
-if (parte !== 'dados' && parte !== 'fx' && parte !== 'zonas' && parte !== 'todas') {
+if (parte === 'loader' || parte === 'todas') {
+  testarLoader().catch((erro) => {
+    console.error(erro && erro.message ? erro.message : String(erro));
+    process.exitCode = 1;
+  });
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }

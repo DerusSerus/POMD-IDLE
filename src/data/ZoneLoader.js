@@ -41,6 +41,8 @@ class ZoneLoader {
             this.erro = e;
             console.error('[ZoneLoader] N?o consegui ler data/zone_spawns.json:', e);
         }
+        // Tabelas de armadilhas por zona (PMDO Data/Zone: SpacedRoomSpawnStep/RandomRoomSpawnStep).
+        try { await this.carregarTraps(); } catch (_) {}
         // Carrega spawns de itens/dinheiro (PMDO ItemSpawnZoneStep/MoneySpawnZoneStep) em paralelo best-effort.
         try { await this._lerItemSpawns(); } catch (_) {}
         try { await this._lerTemasPorAndar(); } catch (_) {}
@@ -61,6 +63,24 @@ class ZoneLoader {
                 });
         }
         return this.carregandoItemSpawns;
+    }
+
+    // Tabelas de armadilhas por zona, exportadas de Data/Zone (data/zone_traps.json).
+    // Mesmo padrao de cache best-effort de _lerItemSpawns().
+    async carregarTraps() {
+        if (this.trapsPorZona) return this.trapsPorZona;
+        if (!this.carregandoTraps) {
+            this.carregandoTraps = fetch('data/zone_traps.json')
+                .then(r => (r.ok ? r.json() : null))
+                .catch(() => null)
+                .then(j => {
+                    const mapa = {};
+                    for (const z of (j && j.zonas) || []) mapa[z.id] = z;
+                    this.trapsPorZona = mapa;
+                    return this.trapsPorZona;
+                });
+        }
+        return this.carregandoTraps;
     }
 
     async _lerTemasPorAndar() {
@@ -384,36 +404,54 @@ class ZoneLoader {
     }
 
     // Configuracao/molde de armadilhas do andar (insp. TileSpawnZoneStep do PMDO).
-    // Se a zona trouxer `armadilhas` (lista por piso ou objeto unico), normaliza
-    // e retorna a configuracao para o piso; caso contrario retorna null e o
-    // TrapEngine aplica seu molde padrao por andar.
+    // Sobrescrita manual (zona.armadilhas/traps/spawnArmadilhas) tem prioridade.
+    // Sem ela, serve os passos canonicos de data/zone_traps.json para o piso;
+    // sem dados para a zona retorna null e o TrapEngine aplica seu molde padrao.
     armadilhasDoAndar(zona, andar) {
         if (!zona) return null;
+
         const fonte = zona.armadilhas || zona.traps || zona.spawnArmadilhas || null;
-        if (!fonte) return null;
-
         const pisoAlvo = Math.max(0, (Number(andar) || 1) - 1);
-        let escolhido = null;
 
-        if (Array.isArray(fonte)) {
-            // Lista por piso: [{ piso, ...conf }] (ultimo piso <= alvo, como populacao/reposicao)
-            let cand = null;
-            for (const item of fonte) {
-                if (!item || typeof item !== 'object') continue;
-                const p = Number(item.piso);
-                if (!Number.isFinite(p)) { if (!cand) cand = item; continue; }
-                if (p <= pisoAlvo) cand = item; else break;
+        if (fonte) {
+            let escolhido = null;
+
+            if (Array.isArray(fonte)) {
+                // Lista por piso: [{ piso, ...conf }] (ultimo piso <= alvo, como populacao/reposicao)
+                let cand = null;
+                for (const item of fonte) {
+                    if (!item || typeof item !== 'object') continue;
+                    const p = Number(item.piso);
+                    if (!Number.isFinite(p)) { if (!cand) cand = item; continue; }
+                    if (p <= pisoAlvo) cand = item; else break;
+                }
+                escolhido = cand || fonte[0] || null;
+                if (escolhido && escolhido.desativado === true) return { desativado: true };
+            } else if (typeof fonte === 'object') {
+                if (fonte.desativado === true) return { desativado: true };
+                escolhido = fonte;
             }
-            escolhido = cand || fonte[0] || null;
-            if (escolhido && escolhido.desativado === true) return { desativado: true };
-        } else if (typeof fonte === 'object') {
-            if (fonte.desativado === true) return { desativado: true };
-            escolhido = fonte;
+
+            if (!escolhido || typeof escolhido !== 'object') return null;
+            // Retorna copia rasa para o TrapEngine normalizar/consumir como molde.
+            return { ...escolhido };
         }
 
-        if (!escolhido || typeof escolhido !== 'object') return null;
-        // Retorna copia rasa para o TrapEngine normalizar/consumir como molde.
-        return { ...escolhido };
+        const tabela = this.trapsPorZona && this.trapsPorZona[zona.id];
+        const passos = tabela && Array.isArray(tabela.armadilhas) ? tabela.armadilhas : null;
+        if (!passos || !passos.length) return null;
+
+        let pisoEscolhido = null;
+        for (const passo of passos) {
+            if (!passo || typeof passo !== 'object') continue;
+            const p = Number(passo.piso);
+            if (!Number.isFinite(p)) continue;
+            if (p <= pisoAlvo) pisoEscolhido = p; else break;
+        }
+        if (pisoEscolhido === null) return null;
+
+        const doPiso = passos.filter((passo) => passo && Number(passo.piso) === pisoEscolhido);
+        return { piso: pisoEscolhido, passos: doPiso };
     }
 
     // Spawns de itens/dinheiro do andar (can?nico PMDO: ItemSpawnZoneStep + MoneySpawnZoneStep).
