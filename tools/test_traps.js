@@ -1,6 +1,5 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|todas]
-// A parte final do plano sera acrescentada aqui quando sua tarefa for implementada.
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|todas]
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -302,6 +301,93 @@ async function testarLoader() {
   }
 }
 
+function testarCiclo() {
+  const { checar, total } = criarChecador();
+  const mensagens = [];
+  const w = {
+    TRAPS_DATA,
+    TRAPS_FX,
+    player: { nome: 'Lider', gridX: 1, gridY: 1 },
+    listaAliados: [],
+    listaInimigos: [],
+    hud: { enviarMensagemLog: (texto) => mensagens.push(String(texto)) },
+    battleEventDispatcher: {
+      _handlers: {},
+      registrarHandler(tipo, fn) { this._handlers[tipo] = fn; }
+    }
+  };
+  new Function('window', 'Image', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'dungeon.js'), 'utf8'))(w, function () {});
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'trapEngine.js'), 'utf8'))(w);
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'combat', 'battleEventHandlers.js'), 'utf8'))(w);
+  const engine = w.trapEngine;
+  const mapa = w.dungeon;
+  const setTrap = w.battleEventDispatcher._handlers['PMDC.Dungeon.SetTrapEvent'];
+  const inimigo = { nome: 'Inimigo', gridX: 3, gridY: 3, linha: 0 };
+
+  const invalido = setTrap({ tile: { x: 1, y: 1 }, atacante: w.player },
+    { TrapID: 'trap_inexistente' });
+  checar(
+    invalido && invalido.ok === false && invalido.motivo === 'id_desconhecido',
+    'SetTrapEvent deve recusar ID fora de TRAPS_DATA'
+  );
+
+  const criada = setTrap({ tile: { x: 2, y: 2 }, atacante: w.player },
+    { TrapID: 'trap_poison' });
+  checar(
+    criada.ok === true && engine.pisar(w.player, 2, 2) === null,
+    'armadilha com owner player nao deve disparar para o proprio dono'
+  );
+
+  mapa.definirArmadilha(3, 3, 'trap_poison', { owner: 'none' });
+  checar(
+    engine.pisar(inimigo, 3, 3) === 'trap_poison',
+    'armadilha com owner none deve disparar'
+  );
+
+  mapa.definirArmadilha(4, 4, 'trap_poison', { owner: 'none' });
+  const preso = { nome: 'Preso', gridX: 4, gridY: 4, _temTrapState: true };
+  checar(
+    engine.pisar(preso, 4, 4) === null,
+    'ator com TrapState nao deve disparar armadilha'
+  );
+
+  mapa.definirArmadilha(5, 5, 'trap_poison', { owner: 'none' });
+  mapa.obterArmadilha(5, 5)._triggering = true;
+  let efeitos = 0;
+  const aplicarOriginal = engine._aplicarEfeito;
+  engine._aplicarEfeito = function (...args) { efeitos++; return aplicarOriginal.apply(this, args); };
+  const reentrada = engine.pisar(inimigo, 5, 5);
+  engine._aplicarEfeito = aplicarOriginal;
+  checar(
+    reentrada === null && efeitos === 0,
+    'TriggeringState no tile impede reentrada sem aplicar efeito'
+  );
+
+  mapa.definirArmadilha(6, 6, 'trap_spikes', { owner: 'none' });
+  engine._aplicarEfeito = function () {
+    mapa.removerArmadilha(6, 6);
+    mapa.definirArmadilha(6, 6, 'trap_poison', { owner: 'none' });
+  };
+  const disparado = engine.pisar(inimigo, 6, 6);
+  engine._aplicarEfeito = aplicarOriginal;
+  const substituta = mapa.obterArmadilha(6, 6);
+  checar(
+    disparado === 'trap_spikes' && Boolean(substituta) && substituta.id === 'trap_poison',
+    'oneTime nao deve remover armadilha substituta criada durante o efeito'
+  );
+
+  checar(
+    mensagens.some((texto) => texto.includes('Inimigo')
+      && texto.includes(TRAPS_DATA.traps.trap_poison.nome)),
+    'mensagem deve conter nome do ator e da armadilha'
+  );
+
+  console.log('ciclo: ' + total() + ' asserções OK');
+}
+
 if (parte === 'dados' || parte === 'todas') {
   testarDados();
 }
@@ -320,7 +406,10 @@ if (parte === 'loader' || parte === 'todas') {
 if (parte === 'geracao' || parte === 'todas') {
   testarGeracao();
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'todas'].includes(parte)) {
+if (parte === 'ciclo' || parte === 'todas') {
+  testarCiclo();
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }

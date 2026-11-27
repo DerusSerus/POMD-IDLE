@@ -659,16 +659,22 @@ class DungeonManager {
  }
 
  // Armadilhas: SetTrapEvent/RemoveTrapEvent/RevealTrapEvent do PMDC.
+ // SetTrapEvent grava Owner e Revealed no EffectTile do tile (SingleCharEvent.cs).
  obterArmadilha(x, y) {
  if (!this.armadilhas) return null;
  return this.armadilhas.get(x + "," + y) || null;
  }
 
- definirArmadilha(x, y, id) {
+ definirArmadilha(x, y, id, opcoes = {}) {
  if (!this.armadilhas) this.armadilhas = new Map();
  const k = x + "," + y;
  if (this.armadilhas.has(k)) return false;
- this.armadilhas.set(k, { id: String(id || ""), revelada: false, x, y });
+ this.armadilhas.set(k, {
+  id: String(id || ""),
+  revelada: opcoes.revelada === true,
+  owner: opcoes.owner || 'none',
+  x, y
+ });
  return true;
  }
 

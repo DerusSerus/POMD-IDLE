@@ -488,6 +488,15 @@ class TrapEngine {
   // ---------------------------------------------------------------------------
   // ATIVACAO (InvokeTrapEvent.Apply)
   // ---------------------------------------------------------------------------
+  // InvokeTrapEvent.Apply usa GetTileOwner(context.User) para impedir a ativacao
+  // no proprio dono. 'none' e o dono neutro das armadilhas do mapa.
+  _donoDoAtor(ator) {
+    if (!ator) return 'none';
+    if (ator === window.player) return 'player';
+    if (Array.isArray(window.listaAliados) && window.listaAliados.indexOf(ator) >= 0) return 'player';
+    return 'enemy';
+  }
+
   pisar(ator, x, y) {
     const mapa = window.dungeon;
     if (!ator || !mapa || typeof mapa.obterArmadilha !== 'function') return null;
@@ -495,23 +504,32 @@ class TrapEngine {
     if (!armadilha) return null;
     const def = this.TIPOS[armadilha.id];
     if (!def) return null;
-    // TrapState no ator e TriggeringState no tile impedem reentrada.
-    if (ator._trapTriggering || armadilha._triggering) return null;
+    // Ordem de InvokeTrapEvent.Apply: dono, TrapState e TriggeringState.
+    const owner = armadilha.owner || 'none';
+    if (owner !== 'none' && owner === this._donoDoAtor(ator)) return null;
+    if (ator._temTrapState === true || armadilha._triggering === true) return null;
     armadilha._triggering = true;
-    ator._trapTriggering = true;
     try {
-      armadilha.revelada = true; // InvokeTrapEvent revela sempre ao ativar
-      // InvokeTrapEvent.Apply: BattleSE("DUN_Tile_Step") antes de revelar/aplicar.
+      // BattleSE("DUN_Tile_Step") antes de revelar e aplicar o efeito.
       this._som('DUN_Tile_Step');
-      window.hud?.enviarMensagemLog(`<b>${String(ator.nome || 'Pokemon')}</b> ativou a ${def.nome}!`);
+      armadilha.revelada = true;
+      const nomeAtor = String(ator.nome || 'Pokemon');
+      const nomeTrap = String(def.nome || armadilha.id);
+      const mensagem = '{0} ativou a {1}!'
+        .replace('{0}', '<b>' + nomeAtor + '</b>')
+        .replace('{1}', nomeTrap);
+      window.hud?.enviarMensagemLog(mensagem);
       this._emitirVfx(def, armadilha, ator);
       this._aplicarEfeito(def, ator, armadilha);
-      if (def.oneTime) mapa.removerArmadilha(armadilha.x, armadilha.y);
+      armadilha._triggering = false;
+      // OneTime: so substitui o efeito se a armadilha original ainda estiver no tile.
+      if (def.oneTime && mapa.obterArmadilha(x, y) === armadilha) {
+        mapa.removerArmadilha(armadilha.x, armadilha.y);
+      }
       this.sincronizarLista(mapa);
       return def.id;
     } finally {
       armadilha._triggering = false;
-      ator._trapTriggering = false;
     }
   }
 
