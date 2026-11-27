@@ -112,8 +112,16 @@ t.resetRound();
 assert(t.getFactionOfActor(a1) === t.constructor.Faction.PLAYER, 'aliado controlado e PLAYER');
 assert(t._collectActorsByFaction(1).length === 0, 'FRIEND fica vazio');
 a1.taticaId = 'WANDER_NORMAL';
-// A fila e verificada antes do consumo: apos cada acao o ator agido sai da fila por turnUsed.
+// A fila e regenerada DEPOIS da mudanca da tatica: a ordem nao pode depender de tatica.
+t.regenerateTurnMap();
 assert(t.turnState.turnToChar.map(a => a.id).join(',') === 'lider,a1,a2,a3', 'tatica alterada nao reordena a fila');
+// Instrumento executavel: se a tatica processar turno com ator PLAYER, o contador acusa.
+let processamentosTatica = 0;
+window.AITactic = {
+    obter: () => ({ processarTurno: () => { processamentosTatica++; return null; } })
+};
+t._organizarMovimentoIA(0);
+assert(processamentosTatica === 0, 'tatica nao processa turno com ator PLAYER');
 const vistos = [];
 const filas = [];
 for (let i = 0; i < 4; i++) {
@@ -131,6 +139,10 @@ const convidado = criarAtor('convidado', 'Convidado');
 convidado.ehAliado = true;
 t._startNpcAction(convidado, { immediate: false });
 assert(chamadasIAAliado === 0, 'IA de aliado inibida, inclusive com tatica alterada');
+// Controle positivo: o mesmo instrumento processa turno com o ator FOE da vez,
+// provando que o zero acima vem do guard de PLAYER e nao de tatica ausente.
+t._organizarMovimentoIA(0);
+assert(processamentosTatica === 1, 'instrumento da tatica processa turno com ator NPC');
 
 if (process.exitCode) console.error('*** TESTE DAS TASKS 1 E 2 FALHOU ***');
 else console.log('*** TESTE DAS TASKS 1 E 2 PASSOU ***');
