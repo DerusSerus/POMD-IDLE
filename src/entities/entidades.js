@@ -1424,9 +1424,16 @@ class Personagem {
                         dano: danoEndure, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [danoEndure],
                         danoTotal: Number(pend._danosTotais) || 0,
                         acertos: Number(pend._acertosTotais) || 0,
+                        contato: !!contatoFisico,
+                        tipoAtaque: elementoSkill || null,
+                        categoriaAtaque: Number(fichaPendente && fichaPendente.category) || 0,
                         fase: 'onHits'
                     });
                     window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.ON_HITS, _ctxOH);
+                    // AfterHittings dos helds (ex.: HitCounterEvent do sticky barb).
+                    if (window.HeldSystem && typeof window.HeldSystem.afterHit === 'function') {
+                        window.HeldSystem.afterHit(_ctxOH);
+                    }
                 }
             } catch (_) {}
         }
@@ -1518,9 +1525,15 @@ class Personagem {
                     dano: Number(pend._danosTotais) || 0, danosPorAlvo: Array.isArray(pend.danosPorAlvo) ? pend.danosPorAlvo : [],
                     danoTotal: Number(pend._danosTotais) || 0,
                     acertos: Number(pend._acertosTotais) || 0,
+                    tipoAtaque: (_fichaAA && _fichaAA.element) || null,
+                    categoriaAtaque: Number(_fichaAA && _fichaAA.category) || 0,
                     fase: 'afterActions'
                 });
                 window.battleEventDispatcher.despacharFase(window.battleEventDispatcher.FASES.AFTER_ACTIONS, _ctxAA);
+                // AfterActions dos helds (shell bell, life orb, orbs, sticky barb).
+                if (window.HeldSystem && typeof window.HeldSystem.afterAction === 'function') {
+                    window.HeldSystem.afterAction(_ctxAA);
+                }
             }
         } catch (_) {}
         if (typeof window !== 'undefined' && window.skillEffects && Number(pend.idSkill) && typeof window.skillEffects.executarEfeitosFinaisAtaque === 'function') {

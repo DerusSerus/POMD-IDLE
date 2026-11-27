@@ -28,10 +28,39 @@
         return h ? h.id : null;
     }
 
-    function setHeld(ent, raw) {
+    // Hook canonico dos JSONs Data/Item/held_*.json (chaves de topo do Object).
+    const FASE_HOOK = {
+        onEquips: 'OnEquips', onRefresh: 'OnRefresh', onActions: 'OnActions',
+        beforeHittings: 'BeforeHittings', afterHittings: 'AfterHittings',
+        beforeBeingHits: 'BeforeBeingHits', afterBeingHits: 'AfterBeingHits',
+        afterActions: 'AfterActions', onTurnEnds: 'OnTurnEnds'
+    };
+
+    // PMDO usa nomes ingleses; o motor POMD IDLE usa elementos em pt-BR.
+    const ELEMENTOS = {
+        FIGHTING: 'LUTADOR', NORMAL: 'NORMAL', FIRE: 'FOGO', WATER: 'AGUA',
+        GRASS: 'PLANTA', ELECTRIC: 'ELETRICO', ICE: 'GELO', POISON: 'VENENOSO',
+        GROUND: 'TERRA', FLYING: 'VOADOR', PSYCHIC: 'PSIQUICO', BUG: 'INSETO',
+        ROCK: 'PEDRA', GHOST: 'FANTASMA', DRAGON: 'DRAGAO', DARK: 'SOMBRIO',
+        STEEL: 'ACO', FAIRY: 'FADA'
+    };
+
+    function limparEfeitosDeHeld(ent) {
+        if (!ent) return;
+        ent.heldMoveLock = null;
+        ent.heldSpeedBonus = 0;
+        ent.tauntAtivo = false;
+    }
+
+    function setHeld(ent, raw, opts) {
         if (!ent) return null;
         const h = normalizeHeld(raw);
+        const anterior = getHeldId(ent);
+        if (anterior !== (h && h.id)) limparEfeitosDeHeld(ent);
         ent.equipadoItem = h;
+        // OnEquips so e disparado por equipHeld: saves antigos e transferencias
+        // de item nao devem re-amaldicoar um held (ex.: choice band legado).
+        if (h && !(opts && opts.semOnEquip)) onEquip(ent, { atacante: ent, alvo: ent });
         return h;
     }
 
@@ -94,7 +123,10 @@
             });
             if (i >= 0) ctx.inventario.splice(i, 1);
         }
-        setHeld(ent, h);
+        setHeld(ent, h, { semOnEquip: true });
+        const ctxHeld = ctx || { atacante: ent, alvo: ent };
+        onEquip(ent, ctxHeld);
+        onRefresh(ent, ctxHeld);
         return { ok: true, item: h, prev };
     }
 
@@ -105,12 +137,21 @@
     function swapHeld(a, b, ctx) {
         if (!a || !b) return { ok: false, reason: 'sem_entidade' };
         if (!getHeld(a) && !getHeld(b)) return { ok: false, reason: 'sem_item' };
-        if (!canRemoveHeld(a)) return { ok: false, reason: isHeldSticky(a) ? 'sticky' : 'cursed' };
-        if (!canRemoveHeld(b)) return { ok: false, reason: isHeldSticky(b) ? 'sticky' : 'cursed' };
-        const ha = getHeld(a);
-        const hb = getHeld(b);
-        setHeld(a, hb);
-        setHeld(b, ha);
+        const opts = {
+            ignoreSticky: !!(ctx && ctx.ignoreSticky),
+            ignoreCursed: !!(ctx && ctx.ignoreCursed)
+        };
+        // Um dos lados pode estar vazio (ex.: HitCounterEvent do sticky barb);
+        // nesse caso a "remocao" eh um no-op que devolve null.
+        const ra = getHeld(a) ? removeHeld(a, opts) : { ok: true, item: null };
+        if (!ra.ok) return { ok: false, reason: ra.reason };
+        const rb = getHeld(b) ? removeHeld(b, opts) : { ok: true, item: null };
+        if (!rb.ok) {
+            if (ra.item) setHeld(a, ra.item, { semOnEquip: true });
+            return { ok: false, reason: rb.reason };
+        }
+        setHeld(a, rb.item);
+        setHeld(b, ra.item);
         return { ok: true };
     }
 
@@ -137,11 +178,128 @@
         return catalogo ? Object.keys(catalogo) : [];
     }
 
+    // Eventos de um hook, conforme serializados no JSON canonico do held.
+    function eventosDoHeld(ent, hook) {
+        const dados = getHeldData(getHeldId(ent));
+        if (!dados || !dados.eventsByHook || !hook) return [];
+        const lista = dados.eventsByHook[hook];
+        return Array.isArray(lista) ? lista : [];
+    }
+
+    function dispatcher() {
+        return (typeof window !== 'undefined') ? window.battleEventDispatcher : null;
+    }
+
+    // Os JSONs brutos serializam "$type": "PMDC.Dungeon.XEvent, PMDC"; os
+    // handlers do motor sao registrados sem a assembly.
+    function eventoComTipoSimples(ev) {
+        const copia = Object.assign({}, ev);
+        if (typeof copia.$type === 'string') copia.$type = copia.$type.split(',')[0].trim();
+        return copia;
+    }
+
+    function despacharDoHeld(ent, hook, ctxBase) {
+        const d = dispatcher();
+        if (!d || typeof d.despacharEvento !== 'function') return [];
+        const eventos = eventosDoHeld(ent, hook);
+        if (!eventos.length) return [];
+        const fase = Object.keys(FASE_HOOK).find(k => FASE_HOOK[k] === hook) || null;
+        const ctx = typeof d.criarContexto === 'function'
+            ? d.criarContexto(ctxBase || {})
+            : (ctxBase || {});
+        const resultados = [];
+        for (const ev of eventos) {
+            if (ctx.cancelado) break;
+            resultados.push(d.despacharEvento(ctx, Object.assign(eventoComTipoSimples(ev), { __heldOwner: ent }), fase));
+        }
+        return resultados;
+    }
+
+    function onEquip(ent, ctx) {
+        return despacharDoHeld(ent, 'OnEquips', ctx || { atacante: ent, alvo: ent });
+    }
+
+    function onRefresh(ent, ctx) {
+        return despacharDoHeld(ent, 'OnRefresh', ctx || { atacante: ent, alvo: ent });
+    }
+
+    function onTurnEnd(ent, ctx) {
+        return despacharDoHeld(ent, 'OnTurnEnds', ctx || { atacante: ent, alvo: ent });
+    }
+
+    // Multiplicadores de dano dos helds MVP. Cada tipo de evento eh resolvido
+    // pelo handler canonico registrado no battleEventDispatcher; aqui apenas
+    // agregamos o resultado conforme o portador e a fase do evento.
+    function modifyDamage(ctx) {
+        const base = ctx || {};
+        const soma = { element: 1, effective: 1, category: 1, damage: 1, total: 1, aplicados: [] };
+        const d = dispatcher();
+        if (!d || typeof d.despacharEvento !== 'function') return soma;
+        const pares = [
+            [base.atacante, 'OnActions', 'onActions'],
+            [base.atacante, 'BeforeHittings', 'beforeHittings'],
+            [base.alvo, 'BeforeBeingHits', 'beforeBeingHits']
+        ];
+        for (const par of pares) {
+            const ent = par[0]; const hook = par[1]; const fase = par[2];
+            for (const ev of eventosDoHeld(ent, hook)) {
+                const evCtx = typeof d.criarContexto === 'function'
+                    ? d.criarContexto(Object.assign({}, base, { fase }))
+                    : Object.assign({}, base, { fase });
+                const r = d.despacharEvento(evCtx, Object.assign(eventoComTipoSimples(ev), { __heldOwner: ent }), fase);
+                const v = (r && r.result) || {};
+                const mult = Number(v.multiplicador);
+                if (!Number.isFinite(mult) || v.aplicavel === false) continue;
+                const tipo = String(ev.$type || '');
+                if (tipo.includes('MultiplyElementEvent')) soma.element *= mult;
+                else if (tipo.includes('MultiplyEffectiveEvent')) soma.effective *= mult;
+                else if (tipo.includes('MultiplyCategoryEvent')) soma.category *= mult;
+                else if (tipo.includes('MultiplyDamageEvent')) soma.damage *= mult;
+                else continue;
+                soma.aplicados.push({ tipo: tipo.split('.').pop(), multiplicador: mult, held: getHeldId(ent) });
+            }
+        }
+        soma.total = soma.element * soma.effective * soma.category * soma.damage;
+        return soma;
+    }
+
+    function afterAction(ctx) {
+        const base = ctx || {};
+        return despacharDoHeld(base.atacante, 'AfterActions', base);
+    }
+
+    function afterHit(ctx) {
+        const base = ctx || {};
+        return despacharDoHeld(base.atacante, 'AfterHittings', base);
+    }
+
+    // MoveLockEvent (choice items): o primeiro slot usado fica travado.
+    function registrarMove(ent, slot) {
+        if (!ent || !getHeld(ent)) return false;
+        const dados = getHeldData(getHeldId(ent));
+        const eventoLock = dados && dados.eventsByHook && Array.isArray(dados.eventsByHook.OnRefresh)
+            ? dados.eventsByHook.OnRefresh.find(e => String(e.$type || '').includes('MoveLockEvent'))
+            : null;
+        if (!eventoLock) return false;
+        const statusId = String(eventoLock.LastSlotStatusID || 'last_used_move_slot');
+        ent.heldMoveLock = { statusId, slot: slot == null ? null : slot, lockOthers: eventoLock.LockOthers !== false };
+        return true;
+    }
+
+    function canUseMove(ent, slot) {
+        if (!ent || !ent.heldMoveLock || !ent.heldMoveLock.lockOthers) return true;
+        if (ent.heldMoveLock.slot == null) return true;
+        return String(ent.heldMoveLock.slot) === String(slot);
+    }
+
     window.HeldSystem = {
         normalizeHeld, getHeld, getHeldId, setHeld, removeHeld,
         isHeldCursed, isHeldSticky, canRemoveHeld,
         canEquipHeld, equipHeld, unequipHeld, swapHeld,
         toSaveDTO, applySaveDTO,
-        getHeldData, isHeldItem, listHeldItems
+        getHeldData, isHeldItem, listHeldItems,
+        eventosDoHeld, onEquip, onRefresh, onTurnEnd, modifyDamage,
+        afterAction, afterHit, registrarMove, canUseMove,
+        FASE_HOOK, ELEMENTOS
     };
 })();

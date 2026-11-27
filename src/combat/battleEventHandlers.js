@@ -67,13 +67,13 @@
 
     function alvoPrincipal(ctx, ev) {
       const affectTarget = pick(ev, ['AffectTarget'], true);
-      if (affectTarget === false) return ctx && ctx.atacante ? ctx.atacante : null;
+      if (affectTarget === false) return (ev && ev.__heldOwner) ? ev.__heldOwner : (ctx && ctx.atacante ? ctx.atacante : null);
       return (ctx && ctx.alvo) ? ctx.alvo : (ctx && ctx.atacante ? ctx.atacante : null);
     }
 
    function alvosEvento(ctx, ev) {
      const affectTarget = pick(ev, ['AffectTarget'], true);
-     if (affectTarget === false) return ctx && ctx.atacante ? [ctx.atacante] : [];
+     if (affectTarget === false) { const dono = (ev && ev.__heldOwner) ? ev.__heldOwner : (ctx && ctx.atacante); return dono ? [dono] : []; }
      if (ctx && Array.isArray(ctx.alvos) && ctx.alvos.length) return ctx.alvos;
      if (ctx && ctx.alvo) return [ctx.alvo];
      return ctx && ctx.atacante ? [ctx.atacante] : [];
@@ -739,7 +739,7 @@
        // Canônico HPDrainEvent (PMDO): restaura ao atacante 1/DrainFraction do dano causado
        // (Absorb/Mega Drain/Giga Drain/Leech Life/Drain Punch/Horn Leech -> 2; Leech Life/Draining Kiss -> 1).
        // O dano acumulado em afterActions chega em ctx.dano (preenchido pelo golpe; miss acumula 0).
-       const user = ctx && ctx.atacante;
+       const user = (ev && ev.__heldOwner) ? ev.__heldOwner : (ctx && ctx.atacante);
        const dano = Number(ctx && ctx.dano) || 0;
        const frac = Number(pick(ev, ['DrainFraction', 'Fraction', 'Divisor'], 0)) || 0;
        const qtd = (frac > 0 && dano > 0) ? Math.max(1, Math.floor(dano / frac)) : 0;
@@ -2158,7 +2158,7 @@
               const den = Math.max(1, Number(pick(ev,['Denominator'],1)) || 1);
               if (typeof multiplicarBasePower === 'function') multiplicarBasePower(ctx, num, den);
               else if (ctx) { ctx.danoMult = (Number(ctx.danoMult)||1) * num / den; }
-              return { ok:true, num, den, aproximacao:'basePower_ou_danoMult' };
+              return { ok:true, num, den, multiplicador:num/den, aproximacao:'basePower_ou_danoMult' };
             });
 
             function _heldSystem(){ return (typeof window !== 'undefined') ? window.HeldSystem : null; }
@@ -2268,7 +2268,8 @@
             });
 
             d.registrarHandler('PMDC.Dungeon.ChipDamageEvent', function (ctx, ev) {
-              const alvo = alvoPrincipal(ctx, ev);
+              const self = ev && (ev.AffectTarget === false || ev.SelfInflicted === true || ev.__heldOwner);
+              const alvo = self ? ((ev && ev.__heldOwner) || ctx && ctx.atacante) : alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
               const frac = Math.max(1, Number(pick(ev,['HPFraction'], 8)) || 8);
               const max = (typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : (Number(alvo.hpMax)||Number(alvo.maxHP)||Number(alvo.hp)||1);
@@ -2493,13 +2494,16 @@
               return { ok:true };
             });
 
-            d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx) {
+            d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx, ev) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
               if (!_pegarItemEquipado(user) && !_pegarItemEquipado(alvo)) return { ok:false, motivo:'sem_itens' };
               const hs = _heldSystem();
               if (hs && typeof hs.swapHeld === 'function') {
-                const r = hs.swapHeld(user, alvo, {});
+                // HitCounterEvent (sticky barb) transfere o proprio item amaldicoado:
+                // a troca disparada pelo efeito do held ignora o AutoCurse.
+                const doHeld = !!(ev && ev.__heldOwner);
+                const r = hs.swapHeld(user, alvo, { ignoreCursed: doHeld });
                 if (!r.ok) return { ok:false, motivo: r.reason === 'sticky' ? 'item_sticky' : r.reason };
                 return { ok:true,  };
               }
@@ -2733,6 +2737,123 @@
               if (!r.ok) return { ok:false, motivo:r.motivo };
               if (ctx) ctx.item = r.item;
               return { ok:true, item:r.item };
+            });
+
+            // ---------- HELD MVP: handlers dos eventos serializados em Data/Item/held_*.json ----------
+            // __heldOwner e um marcador local (nao canonico) injetado pelo HeldSystem para
+            // identificar o portador do held quando o evento vem do catalogo.
+            function _donoHeld(ctx, ev, preferirAlvo) {
+              if (ev && ev.__heldOwner) return ev.__heldOwner;
+              return preferirAlvo ? (ctx && (ctx.alvo || ctx.atacante)) : (ctx && ctx.atacante);
+            }
+            function _multEvento(ev) {
+              const num = Math.max(1, Number(pick(ev, ['Numerator'], 1)) || 1);
+              const den = Math.max(1, Number(pick(ev, ['Denominator'], 1)) || 1);
+              return num / den;
+            }
+            function _filhosComDono(ev, ent) {
+              const copia = Object.assign({}, ev);
+              for (const k of ['BaseEvents', 'BaseEvent', 'Events', 'Event', 'HitEvents', 'HitEvent']) {
+                const v = copia[k];
+                if (Array.isArray(v)) copia[k] = v.map(x => (x && typeof x === 'object') ? Object.assign({ __heldOwner: ent }, x, {
+                    $type: String(x.$type || '').split(',')[0].trim()
+                }) : x);
+                else if (v && typeof v === 'object') copia[k] = Object.assign({ __heldOwner: ent }, v, {
+                    $type: String(v.$type || '').split(',')[0].trim()
+                });
+              }
+              return copia;
+            }
+
+            d.registrarHandler('PMDC.Dungeon.AutoCurseItemEvent', function (ctx, ev) {
+              const ent = _donoHeld(ctx, ev, false);
+              const hs = _heldSystem();
+              if (!ent || !hs || typeof hs.getHeld !== 'function') return { ok:false, motivo:'sem_held_system' };
+              const h = hs.getHeld(ent);
+              if (!h) return { ok:false, noop:true, motivo:'sem_item' };
+              h.cursed = true;
+              ent.equipadoItem = h;
+              return { ok:true, cursed:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.MoveLockEvent', function (ctx, ev) {
+              const ent = _donoHeld(ctx, ev, false);
+              if (!ent) return { ok:false, motivo:'sem_user' };
+              const slot = ctx && ctx.slotSkill != null ? ctx.slotSkill : (ctx && ctx.slot != null ? ctx.slot : null);
+              ent.heldMoveLock = {
+                statusId: String(pick(ev, ['LastSlotStatusID'], 'last_used_move_slot')),
+                slot,
+                lockOthers: pick(ev, ['LockOthers'], true) !== false
+              };
+              return { ok:true, lock:ent.heldMoveLock };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.AddSpeedEvent', function (ctx, ev) {
+              const ent = _donoHeld(ctx, ev, false);
+              if (!ent) return { ok:false, motivo:'sem_user' };
+              const valor = Number(pick(ev, ['Speed'], 0)) || 0;
+              ent.heldSpeedBonus = (Number(ent.heldSpeedBonus) || 0) + valor;
+              return { ok:true, speed:valor, total:ent.heldSpeedBonus };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.TauntEvent', function (ctx, ev) {
+              const ent = _donoHeld(ctx, ev, false);
+              if (!ent) return { ok:false, motivo:'sem_user' };
+              // Limitacao documentada: o motor nao tem categoria-3 lock por status;
+              // o MVP registra a flag para o motor de moves consultar.
+              ent.tauntAtivo = true;
+              return { ok:true, taunt:true };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.MultiplyElementEvent', function (ctx, ev) {
+              const cru = String(pick(ev, ['MultElement', 'Element'], '') || '').toUpperCase();
+              const hs = _heldSystem();
+              const mapa = (hs && hs.ELEMENTOS) || {};
+              const esperado = mapa[cru] || cru;
+              const atual = String(pick(ctx, ['tipoAtaque', 'tipo', 'elemento'], '') || '').toUpperCase();
+              const aplicavel = !cru || atual === cru || atual === esperado;
+              const mult = aplicavel ? _multEvento(ev) : 1;
+              return { ok:true, aplicavel, multiplicador:mult, elemento:cru };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.MultiplyEffectiveEvent', function (ctx, ev) {
+              const reverse = pick(ev, ['Reverse'], false) === true;
+              const ef = Number(pick(ctx, ['efetividade', 'multiplicadorEfetividade', 'M'], 1));
+              const aplicavel = Number.isFinite(ef) && (reverse ? (ef > 0 && ef < 1) : ef > 1);
+              return { ok:true, aplicavel, multiplicador:aplicavel ? _multEvento(ev) : 1, reverse };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.MultiplyCategoryEvent', function (ctx, ev) {
+              const cat = Number(pick(ev, ['Category'], -1));
+              const atual = Number(pick(ctx, ['categoriaAtaque', 'categoria'], -1));
+              const aplicavel = cat === atual;
+              return { ok:true, aplicavel, multiplicador:aplicavel ? _multEvento(ev) : 1, categoria:cat };
+            });
+
+            d.registrarHandler('PMDC.Dungeon.OnAggressionEvent', function (ctx, ev, meta) {
+              const dano = Number(ctx && (ctx.danoTotal != null ? ctx.danoTotal : ctx.dano)) || 0;
+              if (dano <= 0) return { ok:false, noop:true, motivo:'sem_agressao' };
+              const ent = _donoHeld(ctx, ev, false);
+              const filhos = _filhosComDono(ev, ent);
+              const r = d.despacharAninhados(ctx, filhos, meta);
+              return Object.assign({ ok:!!(r && r.handledNested), dano }, r || {});
+            });
+
+            d.registrarHandler('PMDC.Dungeon.HitCounterEvent', function (ctx, ev, meta) {
+              const ent = _donoHeld(ctx, ev, false);
+              const alvo = ctx && ctx.alvo;
+              if (!ent || !alvo) return { ok:false, motivo:'sem_alvo' };
+              if (pick(ev, ['RequireDamage'], false) === true && !(Number(ctx && ctx.dano) || 0)) return { ok:false, noop:true, motivo:'sem_dano' };
+              if (pick(ev, ['RequireContact'], false) === true && !(ctx && (ctx.contato || ctx.contact || ev.contato))) return { ok:false, noop:true, motivo:'sem_contato' };
+              if (pick(ev, ['RequireSurvive'], false) === true && (Number(ent.hpAtual) || 0) <= 0) return { ok:false, noop:true, motivo:'nao_sobreviveu' };
+              const chance = Number(pick(ev, ['Chance'], 100));
+              if (Number.isFinite(chance) && chance < 100 && Math.random() * 100 >= chance) return { ok:false, noop:true, motivo:'chance' };
+              const ctxTroca = typeof d.criarContexto === 'function'
+                ? d.criarContexto(Object.assign({}, ctx, { atacante: alvo, alvo: ent, alvos: [ent] }))
+                : Object.assign({}, ctx, { atacante: alvo, alvo: ent, alvos: [ent] });
+              const filhos = _filhosComDono(ev, ent);
+              const r = d.despacharAninhados(ctxTroca, filhos, meta);
+              return Object.assign({ ok:!!(r && r.handledNested) }, r || {});
             });
 
             d.registrarHandler('PMDC.Dungeon.SkyDropStatusBattleEvent', function (ctx, ev) {

@@ -170,3 +170,158 @@ window.inventarioJogador.push({ id: 'held_choice_band', sprite: '', qtd: 1 });
 assert(mgr._usarItemEquipavel(lider, 'held_choice_band', 'Choice Band') === true, '_usarItemEquipavel aceita lider com objeto canonico');
 assert(HS.getHeldId(lider) === 'held_choice_band', '_usarItemEquipavel instala held normalizado');
 assert(window.inventarioJogador.some(x => x && x.id === 'held_expert_belt'), '_usarItemEquipavel devolve held antigo ao inventario');
+
+// ---------- Task 5: hooks de efeitos MVP (JSONs Data/Item/held_*.json) ----------
+function entCombate(id, hp) {
+    const e = {
+        nome: id,
+        equipadoItem: null,
+        hpAtual: (hp == null ? 100 : hp),
+        obterVidaMaxima() { return 100; },
+        receberDano(q) { this.hpAtual = Math.max(0, this.hpAtual - (Number(q) || 0)); },
+        curar(q) { this.hpAtual = Math.min(100, this.hpAtual + (Number(q) || 0)); }
+    };
+    return e;
+}
+function ctxCombate(atacante, alvo, extras) {
+    return Object.assign({
+        atacante: atacante, alvo: alvo, alvos: alvo ? [alvo] : [],
+        fase: 'onActions', tipoAtaque: 'NORMAL', categoriaAtaque: 1,
+        efetividade: 1, dano: 0, danoTotal: 0
+    }, extras || {});
+}
+function comHeld(id, hp) {
+    const e = entCombate(id, hp);
+    HS.equipHeld(e, id, {});
+    return e;
+}
+const perto = (x, y) => Math.abs(x - y) < 1e-9;
+
+// held_choice_band.json OnEquips: AutoCurseItemEvent
+const cb = comHeld('held_choice_band');
+assert(HS.isHeldCursed(cb) === true, 'choice band aplica AutoCurseItemEvent ao equipar');
+
+// held_black_belt.json OnActions: MultiplyElementEvent fighting 6/5
+let mod = HS.modifyDamage(ctxCombate(comHeld('held_black_belt'), entCombate('alvo'), { tipoAtaque: 'LUTADOR' }));
+assert(perto(mod.total, 6 / 5), 'black belt multiplica golpes LUTADOR por 6/5');
+mod = HS.modifyDamage(ctxCombate(comHeld('held_black_belt'), entCombate('alvo'), { tipoAtaque: 'FOGO' }));
+assert(perto(mod.total, 1), 'black belt nao multiplica golpes de outro elemento');
+
+// held_expert_belt.json BeforeHittings: MultiplyEffectiveEvent 5/4 (Reverse=false)
+mod = HS.modifyDamage(ctxCombate(comHeld('held_expert_belt'), entCombate('alvo'), { efetividade: 2 }));
+assert(perto(mod.total, 5 / 4), 'expert belt multiplica golpes super efetivos por 5/4');
+mod = HS.modifyDamage(ctxCombate(comHeld('held_expert_belt'), entCombate('alvo'), { efetividade: 1 }));
+assert(perto(mod.total, 1), 'expert belt nao multiplica golpes neutros');
+
+// held_choice_band/specs/scarf.json OnActions + OnRefresh
+mod = HS.modifyDamage(ctxCombate(comHeld('held_choice_band'), entCombate('alvo'), { categoriaAtaque: 1 }));
+assert(perto(mod.total, 3 / 2), 'choice band multiplica dano fisico por 3/2');
+mod = HS.modifyDamage(ctxCombate(comHeld('held_choice_band'), entCombate('alvo'), { categoriaAtaque: 2 }));
+assert(perto(mod.total, 1), 'choice band nao multiplica dano especial');
+mod = HS.modifyDamage(ctxCombate(comHeld('held_choice_specs'), entCombate('alvo'), { categoriaAtaque: 2 }));
+assert(perto(mod.total, 3 / 2), 'choice specs multiplica dano especial por 3/2');
+const cache = comHeld('held_choice_scarf');
+assert(cache.heldSpeedBonus === 1, 'choice scarf aplica AddSpeedEvent Speed 1');
+HS.registrarMove(cache, 2);
+assert(HS.canUseMove(cache, 2) === true, 'choice scarf permite o move travado');
+assert(HS.canUseMove(cache, 3) === false, 'choice scarf MoveLockEvent bloqueia outros moves');
+HS.setHeld(cache, 'held_black_belt');
+assert(HS.canUseMove(cache, 3) === true, 'trocar held limpa o MoveLockEvent');
+
+// held_shell_bell.json AfterActions: HPDrainEvent DrainFraction 8
+const sino = comHeld('held_shell_bell', 20);
+HS.afterAction(ctxCombate(sino, entCombate('alvo'), { dano: 80, danoTotal: 80 }));
+assert(sino.hpAtual === 30, 'shell bell cura floor(dano/8) apos acao');
+
+// held_life_orb.json OnActions 4/3 + AfterActions OnAggression->ChipDamageEvent 12
+const orbe = comHeld('held_life_orb');
+mod = HS.modifyDamage(ctxCombate(orbe, entCombate('alvo')));
+assert(perto(mod.total, 4 / 3), 'life orb multiplica dano por 4/3');
+HS.afterAction(ctxCombate(orbe, entCombate('alvo'), { dano: 60, danoTotal: 60 }));
+assert(orbe.hpAtual === 92, 'life orb aplica ChipDamageEvent HPFraction 12 em si');
+
+// held_flame_orb/held_toxic_orb.json AfterActions OnAggression->StatusBattleEvent self
+const statusAplicados = [];
+window.statusEngine = { aplicarStatus(ent, id) { ent.statusAtual = id; statusAplicados.push(id); return true; } };
+const chama = comHeld('held_flame_orb');
+HS.afterAction(ctxCombate(chama, entCombate('alvo'), { dano: 10, danoTotal: 10 }));
+assert(chama.statusAtual === 'burn', 'flame orb aplica burn em si apos acao agressiva');
+const veneno = comHeld('held_toxic_orb');
+HS.afterAction(ctxCombate(veneno, entCombate('alvo'), { dano: 10, danoTotal: 10 }));
+assert(veneno.statusAtual === 'poison_toxic', 'toxic orb aplica poison_toxic em si apos acao agressiva');
+
+// held_sticky_barb.json AfterHittings HitCounterEvent + AfterActions ChipDamageEvent 12
+const farpa = comHeld('held_sticky_barb');
+const vitima = entCombate('vitima');
+HS.afterHit(ctxCombate(farpa, vitima, { dano: 20, danoTotal: 20, contato: true }));
+assert(HS.getHeldId(vitima) === 'held_sticky_barb', 'sticky barba transfere held por contato');
+assert(HS.getHeldId(farpa) === null, 'sticky barba sai do portador original');
+HS.setHeld(farpa, 'held_sticky_barb');
+HS.afterAction(ctxCombate(farpa, entCombate('alvo'), { dano: 10, danoTotal: 10 }));
+assert(farpa.hpAtual === 92, 'sticky barba aplica ChipDamageEvent HPFraction 12');
+
+// held_assault_vest.json OnRefresh TauntEvent + BeforeBeingHits MultiplyCategoryEvent 2 2/3
+const cole = comHeld('held_assault_vest');
+mod = HS.modifyDamage(ctxCombate(entCombate('inimigo'), cole, { categoriaAtaque: 2 }));
+assert(perto(mod.total, 2 / 3), 'assault vest reduz dano especial recebido por 2/3');
+HS.onRefresh(cole, ctxCombate(cole, entCombate('alvo')));
+assert(cole.tauntAtivo === true, 'assault vest registra TauntEvent de OnRefresh');
+
+// Eventos fora do MVP nao devem quebrar
+const lupa = entCombate('lupa');
+HS.setHeld(lupa, 'held_scope_lens');
+mod = HS.modifyDamage(ctxCombate(lupa, entCombate('alvo')));
+assert(perto(mod.total, 1), 'held fora do MVP nao altera dano sem crash');
+
+// ---------- Task 5: integracao com o motor real ----------
+load('src/combat/combate.js');
+function danoMotor(atacante, alvo, tipo, categoria) {
+    const rnd = Math.random;
+    Math.random = () => 0.5; // rand(90..100) fixo e sem critico
+    try {
+        return window.combate.calcularDanoFinal({
+            nivelAtacante: 10, poderMagia: 50, tipoAtaque: tipo,
+            categoriaAtaque: categoria, tipo1Alvo: 'NORMAL', tipo2Alvo: 'NENHUM',
+            atkFisicoUsuario: 50, atkMagicoUsuario: 50,
+            defFisicaAlvo: 50, defMagicaAlvo: 50,
+            atacanteRef: atacante, alvoRef: alvo, dadosGolpe: {}, critico: false
+        }).valorDano;
+    } finally { Math.random = rnd; }
+}
+const danoBaseLutador = danoMotor(entCombate('sem'), entCombate('alvo'), 'LUTADOR', 1);
+assert(danoMotor(comHeld('held_black_belt'), entCombate('alvo'), 'LUTADOR', 1) === Math.floor(danoBaseLutador * 6 / 5), 'black belt multiplica o dano calculado por combate.calcularDanoFinal');
+const danoSemVest = danoMotor(entCombate('sem'), entCombate('alvo'), 'FOGO', 2);
+assert(danoMotor(entCombate('sem'), comHeld('held_assault_vest'), 'FOGO', 2) === Math.floor(danoSemVest * 2 / 3), 'assault vest reduz dano especial no calculo do motor');
+
+function entMotorHeld(id) {
+    const e = novoInimigo();
+    e.equipadoItem = id;
+    // Vida maxima do Rattata nivel 1 e 20; começar abaixo para a cura ser observavel.
+    if (typeof e._setHP === 'function') e._setHP(e, 10); else e.hpAtual = 10;
+    return e;
+}
+const hpDe = (e) => (typeof e._hpAtualDe === 'function' ? e._hpAtualDe(e) : e.hpAtual);
+const atqSinoMotor = entMotorHeld('held_shell_bell');
+atqSinoMotor.action = {
+    aplicado: false, idSkill: 0, strikes: 1, alvos: [], ficha: { category: 1, basePower: 50 },
+    _danosTotais: 80, _acertosTotais: 1, danosPorAlvo: [80]
+};
+const hpSinoAntes = hpDe(atqSinoMotor);
+atqSinoMotor._finalizarAction();
+assert(hpDe(atqSinoMotor) === hpSinoAntes + 10, 'shell bell cura via _finalizarAction do motor');
+
+// _resolverDanoDoStrike busca a ficha no skillDataBank; o stub devolve categoria
+// fisica para que o contato do HitCounterEvent seja verdadeiro.
+window.skillDataBank = { obterFichaTecnica: () => ({ category: 1, basePower: 50 }) };
+const atqFarpaMotor = entMotorHeld('held_sticky_barb');
+const vitimaFarpaMotor = novoInimigo();
+atqFarpaMotor.action = {
+    aplicado: false, idSkill: 0, strikes: 1, hitboxType: 'AttackAction',
+    ficha: { category: 1, basePower: 50 }, alvos: [vitimaFarpaMotor],
+    _danosTotais: 0, _acertosTotais: 0, danosPorAlvo: [],
+    _fila: [{ alvo: vitimaFarpaMotor, dano: 20, strike: 1, _resolvido: false }], _filaIndex: 0, _strikeIndex: 0
+};
+atqFarpaMotor._resolverDanoDoStrike(atqFarpaMotor.action, atqFarpaMotor.action._fila[0]);
+assert(HS.getHeldId(vitimaFarpaMotor) === 'held_sticky_barb', 'sticky barba transfere via _resolverDanoDoStrike do motor');
+assert(HS.getHeldId(atqFarpaMotor) === null, 'sticky barba sai do atacante no fluxo real do motor');
+
