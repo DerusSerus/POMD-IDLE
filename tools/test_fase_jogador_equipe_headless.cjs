@@ -1,4 +1,4 @@
-// Teste headless da fase do jogador com a equipe inteira (Task 1).
+// Teste headless da fase do jogador com a equipe inteira (Tasks 1 e 2).
 // Uso: node tools/test_fase_jogador_equipe_headless.cjs
 const fs = require('fs');
 const path = require('path');
@@ -96,5 +96,41 @@ assert(/const atorCamera = window\.obterAtorControlado\(\)/.test(html)
 assert((html.match(/window\.controlarEquipe = false;/g) || []).length >= 2,
   'opcao e declarada desligada e resetada ao sair da dungeon');
 
-if (process.exitCode) console.error('*** TESTE DA TASK 1 FALHOU ***');
-else console.log('*** TESTE DA TASK 1 PASSOU ***');
+// 5. Fila de quatro turnos e inibicao da IA de aliados (Task 2).
+window.controlarEquipe = true;
+let chamadasIAAliado = 0;
+window.aiInimigo = { processarIAAliado: () => { chamadasIAAliado++; } };
+t.processNext = () => {};
+t._monitorPlayerMove = () => {};
+t._monitorPlayerAction = () => {};
+t.resetRound();
+a2.estaMorrendo = true;
+t.resetRound();
+assert(t.turnState.turnToChar.map(a => a.id).join(',') === 'lider,a1,a3', 'morto e pulado');
+a2.estaMorrendo = false;
+t.resetRound();
+assert(t.getFactionOfActor(a1) === t.constructor.Faction.PLAYER, 'aliado controlado e PLAYER');
+assert(t._collectActorsByFaction(1).length === 0, 'FRIEND fica vazio');
+a1.taticaId = 'WANDER_NORMAL';
+// A fila e verificada antes do consumo: apos cada acao o ator agido sai da fila por turnUsed.
+assert(t.turnState.turnToChar.map(a => a.id).join(',') === 'lider,a1,a2,a3', 'tatica alterada nao reordena a fila');
+const vistos = [];
+const filas = [];
+for (let i = 0; i < 4; i++) {
+    t._waitingActor = null;
+    vistos.push(t.moveToUsableTurn().id);
+    filas.push(t.turnState.turnToChar.map(a => a.id).join(','));
+    t.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+}
+assert(vistos.join(',') === 'lider,a1,a2,a3', 'ordem fixa dos quatro turnos');
+assert(filas.join('|') === 'lider,a1,a2,a3|a1,a2,a3|a2,a3|a3', 'tatica alterada nao reordena os turnos restantes');
+t._waitingActor = null;
+assert(t.moveToUsableTurn() === inimigo, 'inimigo so entra depois do quarto turno');
+// Um aliado fora da equipe continua FRIEND: mesmo assim nao pode acionar IA com a opcao ligada.
+const convidado = criarAtor('convidado', 'Convidado');
+convidado.ehAliado = true;
+t._startNpcAction(convidado, { immediate: false });
+assert(chamadasIAAliado === 0, 'IA de aliado inibida, inclusive com tatica alterada');
+
+if (process.exitCode) console.error('*** TESTE DAS TASKS 1 E 2 FALHOU ***');
+else console.log('*** TESTE DAS TASKS 1 E 2 PASSOU ***');
