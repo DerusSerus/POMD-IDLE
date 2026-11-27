@@ -1,5 +1,11 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-27) -- Testes headless do minimapa e das especies
+
+- `tools/test_minimap_headless.cjs`: a asserção antiga esperava `trap_trip` exposta por um valor fixo anterior à integração canonica das armadilhas. A decisão mais recente do branch (`37cdafbd` e `891ae69d`) alinha os 29 IDs a `exposed:false`, porque os JSONs de Tile nao trazem `Exposed`. O teste agora segue essa decisao e voltou a 48 verificacoes sem falhas.
+- `tools/test_species_headless.cjs`: `src/combat/combate.js` aplica variacao de dano de 90 a 100 por cento via `Math.random`, o que tornava as asserções intermitentes. O teste agora fixa o RNG no centro da faixa e passou em 5 execucoes seguidas.
+- Suite headless: 14 de 16 arquivos passam. `test_menu_pausa_headless.cjs` e `test_temas.js` ja falhavam no `main` antes deste branch, com o mesmo erro `ctx.strokeRect is not a function` no primeiro.
+
 ### Alterado (2026-11-27) -- Item equipado no retrato do prototipo
 
 - `prototipo-held-equipar.html`: o nome do item equipado saiu do card do membro e passou a aparecer como um quadradinho com o sprite real de `assets/itens/` sobre o retrato, sem texto visivel. Item preso ganha borda vermelha e nome no tooltip; a bolsa, o painel Estado do Slot e as regras de held continuam iguais.

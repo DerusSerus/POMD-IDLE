@@ -150,7 +150,7 @@ window.listaArmadilhas = [{ gridX: 10, gridY: 5, id: 'trap_trip', revelada: fals
 mm.revelarTile(10, 5);
 limparReg();
 mm.desenhar();
-check(temCor(10 * 4 + 1, 5 * 4 + 1, '#ff0000'), 'Armadilha exposta nao revelada usa o DefaultTile (2,0)');
+check(!temCor(10 * 4 + 1, 5 * 4 + 1, '#ff0000'), 'trap_trip oculta nao aparece: JSON canonico sem Exposed (test_traps.js)');
 
 // 7. Itens em tile Traversed usam (3,0) ciano.
 window.listaItens = [{ gridX: 4, gridY: 3 }];
