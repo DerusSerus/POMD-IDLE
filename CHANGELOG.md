@@ -1,5 +1,11 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-27) -- Item equipado visivel no card do HUD
+
+- `src/ui/PortraitRend.js`: o item segurado passa a aparecer como um quadradinho de 16x16 com o sprite real de `assets/itens/` sobre o retrato do lider e dos 3 aliados. Borda laranja no item normal, borda vermelha quando preso/cursed e tooltip com o nome em PT-BR e o sufixo `[PRESO]`.
+- `jogo.html`: cache-busting de `PortraitRend.js` atualizado para `?v=20261127_held_card_visual`.
+- `tools/test_held_card_headless.cjs`: 12 asserções cobrindo vazio, item normal, cursed, id sem sprite e save legado sem HeldSystem. Nenhuma regra do HeldSystem foi alterada; o quadradinho apenas reflete o estado ja equipado.
+
 ### Corrigido (2026-11-27) -- Testes headless do minimapa e das especies
 
 - `tools/test_minimap_headless.cjs`: a asserção antiga esperava `trap_trip` exposta por um valor fixo anterior à integração canonica das armadilhas. A decisão mais recente do branch (`37cdafbd` e `891ae69d`) alinha os 29 IDs a `exposed:false`, porque os JSONs de Tile nao trazem `Exposed`. O teste agora segue essa decisao e voltou a 48 verificacoes sem falhas.
