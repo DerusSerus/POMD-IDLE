@@ -29,18 +29,39 @@ const MASCARAS_MAPA = Object.freeze({
 });
 
 // MinimapIcon/MinimapColor lidos de Data/Tile/*.json (PMDO 0.8.12).
-const ICONES_TILE = Object.freeze({
-  none: { ix: 2, iy: 0, cor: '#ff0000' },
-  trap_poison: { ix: 2, iy: 1, cor: '#ff0000' },
-  trap_spikes: { ix: 2, iy: 1, cor: '#ff0000' },
-  trap_trip: { ix: 2, iy: 1, cor: '#ff0000', exposed: true },
-  trap_explosion: { ix: 2, iy: 1, cor: '#ff0000' },
-  trap_slow: { ix: 2, iy: 1, cor: '#ff0000' },
-  trap_mud: { ix: 2, iy: 1, cor: '#ff0000' },
-  tile_wonder: { ix: 2, iy: 0, cor: '#00ffff', exposed: true },
-  stairs_go_down: { ix: 4, iy: 0, cor: '#00ffff' },
-  stairs_go_up: { ix: 4, iy: 0, cor: '#00ffff' }
-});
+// Exposed e derivado de RevealedInicial: os JSONs de trap_trip e tile_wonder
+// nao trazem o campo, portanto nenhuma entrada comeca exposta.
+const IDS_TILE_FALLBACK = [
+  'tile_wonder', 'trap_apple', 'trap_chestnut', 'trap_discord', 'trap_emera_crush',
+  'trap_emera_swap', 'trap_explosion', 'trap_grimy', 'trap_grudge', 'trap_gust',
+  'trap_hunger', 'trap_mud', 'trap_pitfall', 'trap_poison', 'trap_pokemon',
+  'trap_pp_leech', 'trap_seal', 'trap_self_destruct', 'trap_slow', 'trap_slumber',
+  'trap_spikes', 'trap_spin', 'trap_stealth_rock', 'trap_sticky', 'trap_summon',
+  'trap_toxic_spikes', 'trap_trigger', 'trap_trip', 'trap_warp'
+];
+
+function gerarIconesTile(traps) {
+  const entradas = {
+    none: { ix: 2, iy: 0, cor: '#ff0000' },
+    stairs_go_down: { ix: 4, iy: 0, cor: '#00ffff' },
+    stairs_go_up: { ix: 4, iy: 0, cor: '#00ffff' }
+  };
+  const ids = traps && typeof traps === 'object' ? Object.keys(traps) : IDS_TILE_FALLBACK;
+  for (const id of ids) {
+    const def = traps ? traps[id] : null;
+    const wonder = id === 'tile_wonder';
+    entradas[id] = {
+      ix: 2,
+      iy: wonder ? 0 : 1,
+      cor: wonder ? '#00ffff' : '#ff0000',
+      exposed: def ? def.revealedInicial === true : false
+    };
+  }
+  return Object.freeze(entradas);
+}
+
+const ICONES_TILE = gerarIconesTile(
+  typeof window !== 'undefined' && window.TRAPS_DATA ? window.TRAPS_DATA.traps : null);
 
 // Settings.cs:218-221 -- (explorado, nao explorado); Settings.cs:234 -- Minimap = 100.
 const ESTILOS_MINIMAPA = Object.freeze([
@@ -388,4 +409,5 @@ class MiniMapManager {
     requestAnimationFrame(loop);
   }
 }
+window.ICONES_TILE = ICONES_TILE;
 window.minimap = new MiniMapManager();

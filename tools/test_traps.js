@@ -1,6 +1,7 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|efeitos2|todas]
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|efeitos2|final|todas]
 const assert = require('assert');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -881,6 +882,158 @@ function testarCiclo() {
   console.log('ciclo: ' + total() + ' asserções OK');
 }
 
+function carregarMinimap(w) {
+  const pixels = [];
+  const ctx = {
+    globalAlpha: 1,
+    imageSmoothingEnabled: true,
+    fillStyle: '#000000',
+    clearRect() {},
+    fillRect(x, y) { pixels.push({ x, y, cor: this.fillStyle }); },
+    drawImage() { throw new Error('drawImage nao esperado no minimapa de teste'); },
+    getImageData() { return { data: new Uint8ClampedArray(64) }; },
+    putImageData() {}
+  };
+  const canvas = { width: 0, height: 0, getContext: () => ctx };
+  const documento = {
+    getElementById: (id) => (id === 'minimap-canvas' ? canvas : null),
+    createElement: () => ({ getContext: () => ctx })
+  };
+  const codigo = fs.readFileSync(path.join(__dirname, '..', 'src', 'ui', 'minimap.js'), 'utf8');
+  new Function('window', 'document', 'Image', 'requestAnimationFrame', codigo)(
+    w, documento, function () {}, () => {});
+  return pixels;
+}
+
+function testarFinal() {
+  const { checar, total } = criarChecador();
+  const w = {
+    TRAPS_DATA,
+    TRAPS_FX,
+    player: null,
+    listaAliados: [],
+    listaInimigos: [],
+    listaItens: [],
+    listaArmadilhas: [],
+    escadaGrid: null,
+    hud: { enviarMensagemLog() {} },
+    battleEventDispatcher: {
+      _handlers: {},
+      registrarHandler(tipo, fn) { this._handlers[tipo] = fn; }
+    }
+  };
+  const ler = (arquivo) => fs.readFileSync(path.join(__dirname, '..', arquivo), 'utf8');
+  new Function('window', 'Image', ler('src/world/dungeon.js'))(w, function () {});
+  new Function('window', ler('src/world/trapEngine.js'))(w);
+  new Function('window', ler('src/combat/battleEventHandlers.js'))(w);
+  const pixels = carregarMinimap(w);
+
+  const icones = w.ICONES_TILE;
+  checar(Boolean(icones), 'minimap.js deve expor ICONES_TILE');
+  checar(
+    [...IDS_TRAP, 'tile_wonder'].every((id) => Object.prototype.hasOwnProperty.call(icones || {}, id)),
+    'ICONES_TILE deve ter entradas para os 29 IDs de TRAPS_DATA.traps'
+  );
+  checar(Object.keys(icones || {}).length === 32, 'ICONES_TILE deve ter 32 entradas com none e escadas');
+  checar(
+    icones && icones.tile_wonder.ix === 2 && icones.tile_wonder.iy === 0
+      && icones.tile_wonder.cor === '#00ffff',
+    'tile_wonder deve usar ix 2, iy 0 e cor ciano'
+  );
+  checar(
+    IDS_TRAP.every((id) => icones && icones[id].ix === 2 && icones[id].iy === 1
+      && icones[id].cor === '#ff0000'),
+    'todos os 28 trap_* devem usar ix 2, iy 1 e cor vermelha'
+  );
+  checar(
+    [...IDS_TRAP, 'tile_wonder'].every((id) => icones[id].exposed === false),
+    'exposed deve ser false nos 29 IDs, alinhado aos JSONs canonico sem Exposed'
+  );
+  checar(
+    icones.none.ix === 2 && icones.none.iy === 0 && icones.none.cor === '#ff0000'
+      && icones.stairs_go_down.ix === 4 && icones.stairs_go_up.ix === 4,
+    'none e escadas devem ser preservados'
+  );
+
+  const wSemExport = {};
+  carregarMinimap(wSemExport);
+  checar(
+    Object.keys(wSemExport.ICONES_TILE || {}).length === 32
+      && [...IDS_TRAP, 'tile_wonder'].every((id) =>
+        Object.prototype.hasOwnProperty.call(wSemExport.ICONES_TILE || {}, id)),
+    'sem TRAPS_DATA o minimapa deve manter fallback determinstico com as 29 entradas'
+  );
+
+  const mapa = w.dungeon;
+  checar(mapa.armadilhas instanceof Map, 'dungeon.js deve expor armadilhas como Map');
+  mapa.isChao = () => true;
+  const minimapa = w.minimap;
+  minimapa.reiniciar();
+  minimapa.revelarTile(3, 3);
+  minimapa.revelarTile(2, 2);
+
+  for (const id of IDS_ORFAOS) {
+    pixels.length = 0;
+    mapa.armadilhas.clear();
+    mapa.definirArmadilha(3, 3, id, { revelada: true });
+    w.trapEngine.sincronizarLista(mapa);
+    checar(
+      w.listaArmadilhas.some((t) => t.id === id && t.gridX === 3 && t.gridY === 3 && t.revelada === true),
+      'sincronizarLista deve expor a orfa ' + id + ' como revelada'
+    );
+    minimapa.desenhar();
+    const noTile = pixels.filter((p) => p.x >= 12 && p.x < 16 && p.y >= 12 && p.y < 16);
+    checar(
+      noTile.length === 8 && noTile.every((p) => p.cor === '#ff0000'),
+      'a orfa ' + id + ' deve ser desenhada no minimapa quando revelada'
+    );
+  }
+
+  mapa.armadilhas.clear();
+  pixels.length = 0;
+  const setTrap = w.battleEventDispatcher._handlers['PMDC.Dungeon.SetTrapEvent'];
+  const criada = setTrap({ tile: { x: 2, y: 2 }, atacante: w.player },
+    { TrapID: 'trap_pokemon' });
+  const armadilha = mapa.obterArmadilha(2, 2);
+  checar(
+    criada.ok === true && armadilha && armadilha.id === 'trap_pokemon',
+    'SetTrapEvent deve aceitar a orfa trap_pokemon e gravar no mapa'
+  );
+  checar(
+    w.listaArmadilhas.some((t) => t.id === 'trap_pokemon' && t.gridX === 2
+      && t.gridY === 2 && t.revelada === false),
+    'a orfa criada por SetTrapEvent deve entrar na lista como oculta'
+  );
+  mapa.revelarArmadilha(2, 2);
+  w.trapEngine.sincronizarLista(mapa);
+  checar(
+    w.listaArmadilhas.some((t) => t.id === 'trap_pokemon' && t.revelada === true),
+    'revelarArmadilha deve atualizar a lista sem alterar o handler'
+  );
+  minimapa.desenhar();
+  const noTileSetTrap = pixels.filter((p) => p.x >= 8 && p.x < 12 && p.y >= 8 && p.y < 12);
+  checar(
+    noTileSetTrap.length === 8 && noTileSetTrap.every((p) => p.cor === '#ff0000'),
+    'a orfa revelada por SetTrapEvent deve ser desenhada no minimapa'
+  );
+
+  for (const arquivo of [
+    'src/ui/minimap.js', 'tools/test_traps.js', 'src/world/trapEngine.js',
+    'src/world/dungeon.js', 'src/combat/battleEventHandlers.js'
+  ]) {
+    let falha = null;
+    try {
+      execFileSync(process.execPath, ['--check', path.join(__dirname, '..', arquivo)],
+        { stdio: 'ignore' });
+    } catch (erro) {
+      falha = erro;
+    }
+    checar(falha === null, 'node --check deve passar em ' + arquivo);
+  }
+
+  console.log('final: ' + total() + ' asserções OK');
+}
+
 if (parte === 'dados' || parte === 'todas') {
   testarDados();
 }
@@ -908,7 +1061,10 @@ if (parte === 'efeitos1' || parte === 'todas') {
 if (parte === 'efeitos2' || parte === 'todas') {
   testarEfeitos2();
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'efeitos2', 'todas'].includes(parte)) {
+if (parte === 'final' || parte === 'todas') {
+  testarFinal();
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'efeitos2', 'final', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }
