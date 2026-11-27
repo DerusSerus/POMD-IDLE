@@ -72,7 +72,10 @@ class ZoneLoader {
         if (!this.carregandoTraps) {
             this.carregandoTraps = fetch('data/zone_traps.json')
                 .then(r => (r.ok ? r.json() : null))
-                .catch(() => null)
+                .catch((e) => {
+                    console.warn('[ZoneLoader] falha ao ler data/zone_traps.json:', e);
+                    return null;
+                })
                 .then(j => {
                     const mapa = {};
                     for (const z of (j && j.zonas) || []) mapa[z.id] = z;
