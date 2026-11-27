@@ -22,12 +22,15 @@ h1{font-size:16px;color:var(--accent);margin:0 0 4px}
 .slot img{width:14px;height:14px;vertical-align:middle;image-rendering:pixelated}
 #cenario{position:relative;background:#071521;border:1px solid var(--borda);overflow:hidden}
 #mapaDungeon{width:100%;height:auto;display:block;image-rendering:pixelated}
-#bolsa{position:absolute;right:10px;bottom:10px;width:230px;max-height:196px;overflow:auto;background:rgba(8,19,31,.96);border:1px solid var(--accent);padding:6px}
+#btnBolsa{position:absolute;right:8px;top:8px;z-index:10;padding:4px 8px;background:#0f2133;color:var(--accent);border:1px solid var(--accent);cursor:pointer;font:inherit;font-size:10px}
+#bolsa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(384px,calc(100% - 20px));max-height:330px;overflow:auto;background:rgba(8,19,31,.98);border:2px solid var(--accent);padding:8px;z-index:5}
+#bolsa[hidden]{display:none}
+#bolsaItens[hidden]{display:none}
 .item{display:flex;align-items:center;gap:6px;padding:3px;border:1px solid transparent;cursor:pointer;font-size:10px}
 .item:hover{border-color:var(--borda);background:#11283b}
 .item img{width:18px;height:18px;image-rendering:pixelated}
 .qtd{margin-left:auto;color:#7fa8bd}
-#escolhaDestino{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;background:#0b1c2b;border:2px solid var(--accent);padding:8px}
+#escolhaDestino{background:#0b1c2b;border:1px solid var(--borda);padding:6px;margin-top:6px}
 #escolhaDestino[hidden]{display:none}
 .opcao{display:block;width:100%;text-align:left;margin:3px 0;padding:4px;background:#11283b;color:var(--texto);border:1px solid var(--borda);cursor:pointer;font:inherit;font-size:10px}
 .opcao:hover{border-color:var(--accent)}
@@ -45,7 +48,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
 </head>
 <body>
 <h1>PROTOTIPO HELD - CENA DE DUNGEON</h1>
-<div class="sub">Prototipo descartavel, sem ligacao com o motor. Clique num item da bolsa e escolha quem recebe.</div>
+<div class="sub">Prototipo descartavel, sem ligacao com o motor. Pressione I ou clique em I - BOLSA; depois escolha um item e quem recebe.</div>
 
 <div class="cena">
   <aside class="painel">
@@ -53,15 +56,16 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     <div id="timeMembros"></div>
   </aside>
   <main id="cenario">
+    <button id="btnBolsa">I - BOLSA</button>
     <canvas id="mapaDungeon" width="480" height="360"></canvas>
-    <div id="bolsa">
-      <div class="rotulo">BOLSA</div>
+    <div id="bolsa" hidden>
+      <div class="rotulo">BOLSA - I OU ESC FECHA</div>
       <div id="bolsaItens"></div>
-    </div>
-    <div id="escolhaDestino" hidden>
-      <div class="rotulo">QUEM RECEBE O ITEM?</div>
-      <div id="destinos"></div>
-      <button id="btnCancelar">CANCELAR</button>
+      <div id="escolhaDestino" hidden>
+        <div class="rotulo">QUEM RECEBE O ITEM? ESC VOLTA</div>
+        <div id="destinos"></div>
+        <button id="btnCancelar">CANCELAR</button>
+      </div>
     </div>
   </main>
 </div>
@@ -101,7 +105,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
   var golpes = ['Fagulha', 'Chicote de Vinha', 'Ataque Rapido', 'Fogo Fantasma'];
   var TILE = 24, COLS = 20, ROWS = 15;
   var TEIA = { x:4, y:4 }, HEROI = { x:8, y:7 }, INIMIGO = { x:14, y:7 };
-  var alvoSel = 0, itemSel = null, passo = 0, orbeUsado = false;
+  var alvoSel = 0, itemSel = null, passo = 0, orbeUsado = false, bolsaAberta = false;
   var porId = {};
   ITENS.forEach(function (i) { porId[i.id] = i; });
 
@@ -138,27 +142,39 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
         '<span class="slot ' + (m.held ? 'cheio' : '') + '">' + slotTexto(m) + '</span></div></div>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-membro]'), function (el) {
-      el.onclick = function () { alvoSel = Number(el.getAttribute('data-membro')); render(); };
+      el.onclick = function () {
+        if (bolsaAberta) return;
+        alvoSel = Number(el.getAttribute('data-membro'));
+        render();
+      };
     });
   }
 
+  function quantidade(it) {
+    var n = (it.id === 'orb_cleanse' && orbeUsado) ? 0 : 1;
+    TIME.forEach(function (m) { if (m.held && m.held.id === it.id) n--; });
+    return n;
+  }
+
   function renderBolsa() {
+    document.getElementById('bolsa').hidden = !bolsaAberta;
+    document.getElementById('btnBolsa').textContent = bolsaAberta ? 'FECHAR' : 'I - BOLSA';
     document.getElementById('bolsaItens').innerHTML = ITENS.map(function (it) {
-      var n = (it.id === 'orb_cleanse' && orbeUsado) ? 0 : 1;
-      TIME.forEach(function (m) { if (m.held && m.held.id === it.id) n--; });
       return '<div class="item" data-bolsa="' + it.id + '">' + img(it) +
-        '<span>' + it.nome + '</span><span class="qtd">x' + n + '</span></div>';
+        '<span>' + it.nome + '</span><span class="qtd">x' + quantidade(it) + '</span></div>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-bolsa]'), function (el) {
       el.onclick = function () {
+        if (!bolsaAberta) return;
         itemSel = el.getAttribute('data-bolsa');
-        document.getElementById('escolhaDestino').hidden = false;
         render();
       };
     });
   }
 
   function renderDestinos() {
+    document.getElementById('bolsaItens').hidden = !!itemSel;
+    document.getElementById('escolhaDestino').hidden = !itemSel;
     document.getElementById('destinos').innerHTML = TIME.map(function (m, i) {
       return '<button class="opcao" data-destino="' + i + '">' + m.sigla + ' - ' + m.nome +
         ' (' + (m.held ? achar(m.held.id).nome : 'sem held') + ')</button>';
@@ -171,15 +187,14 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
   function equipar(indice, id) {
     var m = TIME[indice];
     var it = achar(id);
-    document.getElementById('escolhaDestino').hidden = true;
     itemSel = null;
     if (!m || !it) { render(); return; }
+    if (quantidade(it) <= 0) {
+      log('Bloqueado: ' + it.nome + ' nao esta na bolsa.');
+      render();
+      return;
+    }
     if (it.id === 'orb_cleanse') {
-      if (orbeUsado) {
-        log('Orbe Purificador ja foi consumido.');
-        render();
-        return;
-      }
       orbeUsado = true;
       var limpos = 0;
       TIME.forEach(function (aliado) {
@@ -234,6 +249,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
 
     var canvas = document.getElementById('mapaDungeon');
     canvas.onclick = function (ev) {
+      if (bolsaAberta) return;
       var rect = canvas.getBoundingClientRect();
       var tx = Math.floor((ev.clientX - rect.left) / (rect.width / COLS));
       var ty = Math.floor((ev.clientY - rect.top) / (rect.height / ROWS));
@@ -266,6 +282,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-slot]'), function (el) {
       el.onclick = function () {
+        if (bolsaAberta) return;
         var slot = Number(el.getAttribute('data-slot'));
         var portador = TIME[alvoSel];
         if (!choice || !portador.held) {
@@ -300,12 +317,32 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     renderTime(); renderBolsa(); renderDestinos(); renderMapa(); renderGolpes(); renderEstado();
   }
 
+  function alternarBolsa() {
+    bolsaAberta = !bolsaAberta;
+    if (!bolsaAberta) itemSel = null;
+    render();
+  }
+
+  document.getElementById('btnBolsa').onclick = alternarBolsa;
   document.getElementById('btnCancelar').onclick = function () {
-    document.getElementById('escolhaDestino').hidden = true;
     itemSel = null;
+    render();
+  };
+  document.onkeydown = function (e) {
+    if (e.repeat) return;
+    if (e.key === 'i' || e.code === 'KeyI') {
+      alternarBolsa();
+      return;
+    }
+    if (e.key === 'Escape' || e.code === 'Escape') {
+      if (!bolsaAberta) return;
+      if (itemSel) itemSel = null;
+      else bolsaAberta = false;
+      render();
+    }
   };
 
-  log('Estado inicial: Cyndaquil com Faixa Preta; bolsa com 11 helds e o Orbe Purificador.');
+  log('Estado inicial: Cyndaquil com Faixa Preta. Pressione I para abrir a bolsa.');
   render();
 })();
 </script>

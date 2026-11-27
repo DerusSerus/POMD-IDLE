@@ -1,5 +1,11 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-27) -- Botao I e bolsa sob demanda
+
+- `prototipo-held-equipar.html`: a bolsa saiu do canto da cena e agora abre so quando o jogador pressiona I ou clica no botao `I - BOLSA` no topo do mapa. A janela fica centralizada sobre a dungeon, como no menu real (`menuBolsa.js` centraliza em relacao ao canvas); I alterna, ESC fecha e ESC dentro da lista de destinatarios volta para os itens. Com a bolsa aberta, cliques em membros, teia e golpes sao ignorados, como o bloqueio de acoes do `controles.js`.
+- Correcao do achado menor da revisao final: item com quantidade zero nao pode mais ser equipado. `held_black_belt` comeca equipado no Cyndaquil (x0 na bolsa) e agora recusa ser dado a outro membro, evitando duplicata e quantidade negativa.
+- Validacao com TDD no navegador: RED com bolsa visivel e sem botao, depois GREEN com 18 asserções (abertura por botao e tecla, ESC em dois niveis, repeticao de tecla ignorada, submenu dentro da janela, item esgotado bloqueado, cliques bloqueados, Orbe, teia e MoveLock sem regressao), sem erros de console. Espec e plano em `docs/superpowers/specs/2026-11-27-botao-i-bolsa-design.md` e `docs/superpowers/plans/2026-11-27-botao-i-bolsa.md`.
+
 ### Adicionado (2026-11-27) -- Prototipo como cena de dungeon
 
 - `prototipo-held-equipar.html` deixou de ser uma vitrine isolada e passou a simular parte do jogo: quatro retratos do time a esquerda, mapa de dungeon ao centro e bolsa sobreposta. O fluxo comeca em abrir a bolsa, escolher um item e escolher qual dos quatro membros recebe; o item aparece no slot do retrato e a acao vai para o registro.
