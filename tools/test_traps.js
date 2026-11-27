@@ -1,5 +1,5 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|todas]
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|todas]
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -301,6 +301,155 @@ async function testarLoader() {
   }
 }
 
+function testarEfeitos1() {
+  const { checar, total } = criarChecador();
+  const statusChamadas = [];
+  const estagiosChamadas = [];
+  const redefinicoes = [];
+  const danos = [];
+  const armadilhas = new Map();
+  const terrenos = new Map();
+  const chave = (x, y) => x + ',' + y;
+  const mapa = {
+    tamanhoBloco: 24,
+    armadilhas,
+    obterArmadilha(x, y) { return armadilhas.get(chave(x, y)) || null; },
+    definirArmadilha(x, y, id, opcoes = {}) {
+      const t = { x, y, id, revelada: opcoes.revelada === true, owner: opcoes.owner || 'none' };
+      armadilhas.set(chave(x, y), t);
+      return t;
+    },
+    removerArmadilha(x, y) { return armadilhas.delete(chave(x, y)); },
+    terrenoTipo(x, y) { return terrenos.get(chave(x, y)) || 'floor'; },
+    alterarTerreno(x, y, tipo) {
+      if (this.terrenoTipo(x, y) === tipo) return false;
+      terrenos.set(chave(x, y), tipo);
+      return true;
+    }
+  };
+  const ator = {
+    nome: 'Alvo', gridX: 1, gridY: 1, linha: 0, hpAtual: 100,
+    obterVidaMaxima: () => 120,
+    receberDano: (valor) => danos.push(valor)
+  };
+  const w = {
+    TRAPS_DATA,
+    TRAPS_FX,
+    player: ator,
+    listaAliados: [],
+    listaInimigos: [],
+    dungeon: mapa,
+    MOD_PARA_STAT: {
+      mod_attack: 'atk', mod_defense: 'def', mod_special_attack: 'spAtk',
+      mod_special_defense: 'spDef', mod_speed: 'spd'
+    },
+    statusEngine: {
+      aplicarStatus(alvo, id, opcoes = {}) {
+        statusChamadas.push({ alvo, id, opcoes });
+        return { ok: true };
+      }
+    },
+    statStageEngine: {
+      aplicarEstagio(alvo, stat, delta) {
+        estagiosChamadas.push({ alvo, stat, delta });
+        return { ok: true, valor: delta };
+      },
+      redefinir(alvo) { redefinicoes.push(alvo); }
+    },
+    itensNoChao: [],
+    itensChaoManager: {
+      removerDoChao(item) {
+        const idx = w.itensNoChao.indexOf(item);
+        if (idx < 0) return false;
+        w.itensNoChao.splice(idx, 1);
+        return true;
+      }
+    },
+    hud: { enviarMensagemLog() {} }
+  };
+  new Function('window', fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'world', 'trapEngine.js'), 'utf8'))(w);
+  const engine = w.trapEngine;
+  const alvos = [ator];
+  const tile = (id, x = 1, y = 1) => ({ id, x, y, revelada: false, owner: 'none' });
+  const primeiroEvento = (id) => TRAPS_DATA.traps[id].efeitos[0];
+
+  engine._aplicarEvento(primeiroEvento('trap_slumber'), ator, tile('trap_slumber'), alvos);
+  checar(
+    statusChamadas.some((c) => c.id === 'sleep'),
+    'trap_slumber deve aplicar sleep'
+  );
+
+  statusChamadas.length = 0;
+  engine._aplicarEvento(primeiroEvento('trap_spin'), ator, tile('trap_spin'), alvos);
+  checar(
+    statusChamadas.some((c) => c.id === 'confuse'),
+    'trap_spin deve aplicar confuse'
+  );
+
+  statusChamadas.length = 0;
+  engine._aplicarEvento(primeiroEvento('trap_toxic_spikes'), ator, tile('trap_toxic_spikes'), alvos);
+  checar(
+    statusChamadas.some((c) => c.id === 'poison_toxic'),
+    'trap_toxic_spikes deve aplicar poison_toxic'
+  );
+
+  estagiosChamadas.length = 0;
+  engine._aplicarEvento(primeiroEvento('trap_slow'), ator, tile('trap_slow'), alvos);
+  checar(
+    estagiosChamadas.some((c) => c.stat === 'spd' && c.delta === -1),
+    'trap_slow deve aplicar spd -1 no motor local'
+  );
+
+  statusChamadas.length = 0;
+  mapa.definirArmadilha(1, 1, 'trap_seal', { owner: 'none' });
+  engine.pisar(ator, 1, 1);
+  checar(
+    statusChamadas.some((c) => c.id === 'disable')
+      && TRAPS_DATA.traps.trap_seal.oneTime === true
+      && mapa.obterArmadilha(1, 1) === null,
+    'trap_seal deve aplicar disable e ser oneTime'
+  );
+
+  statusChamadas.length = 0;
+  danos.length = 0;
+  const eventosChestnut = TRAPS_DATA.traps.trap_chestnut.efeitos;
+  for (const ev of eventosChestnut) engine._aplicarEvento(ev, ator, tile('trap_chestnut'), alvos);
+  checar(
+    danos.includes(20) && statusChamadas.some((c) => c.id === 'flinch'),
+    'trap_chestnut deve causar max(1, HP/6) e aplicar flinch'
+  );
+
+  danos.length = 0;
+  engine._aplicarEvento(primeiroEvento('trap_spikes'), ator, tile('trap_spikes'), alvos);
+  checar(
+    danos.includes(15),
+    'trap_spikes deve causar max(1, MaxHP/8)'
+  );
+
+  danos.length = 0;
+  mapa.definirArmadilha(2, 1, 'trap_poison', { owner: 'none' });
+  mapa.alterarTerreno(2, 2, 'wall');
+  w.itensNoChao.push({ x: 1, y: 2, id: 'food_apple' });
+  for (const ev of TRAPS_DATA.traps.trap_explosion.efeitos) {
+    engine._aplicarEvento(ev, ator, tile('trap_explosion'), alvos);
+  }
+  checar(
+    danos.includes(50) && mapa.obterArmadilha(2, 1) === null
+      && w.itensNoChao.length === 0 && mapa.terrenoTipo(2, 2) === 'floor',
+    'trap_explosion deve causar max(1, HP atual/2) e limpar armadilha, item e terreno no raio 2'
+  );
+
+  redefinicoes.length = 0;
+  engine._aplicarEvento(primeiroEvento('tile_wonder'), ator, tile('tile_wonder'), alvos);
+  checar(
+    redefinicoes.indexOf(ator) >= 0,
+    'tile_wonder deve zerar os estagios do alvo'
+  );
+
+  console.log('efeitos1: ' + total() + ' asserções OK');
+}
+
 function testarCiclo() {
   const { checar, total } = criarChecador();
   const mensagens = [];
@@ -409,7 +558,10 @@ if (parte === 'geracao' || parte === 'todas') {
 if (parte === 'ciclo' || parte === 'todas') {
   testarCiclo();
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'todas'].includes(parte)) {
+if (parte === 'efeitos1' || parte === 'todas') {
+  testarEfeitos1();
+}
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }

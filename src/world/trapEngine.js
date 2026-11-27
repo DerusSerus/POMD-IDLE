@@ -581,85 +581,137 @@ class TrapEngine {
   }
 
   _aplicarEfeito(def, ator, armadilha) {
-    switch (def.efeito) {
-      case 'poison':
-        // trap_poison.json: AreaAction Range 1 + StatusBattleEvent(poison)
-        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
-          if (window.statusEngine && typeof window.statusEngine.aplicarStatus === 'function') {
-            window.statusEngine.aplicarStatus(alvo, 'poison');
-          }
+    // InvokeTrapEvent.Apply processa os eventos do JSON de Data/Tile na ordem.
+    const alvos = this._atoresNoRaio(armadilha.x, armadilha.y, def.raio);
+    const eventos = Array.isArray(def.efeitos) ? def.efeitos : [];
+    for (const ev of eventos) this._aplicarEvento(ev, ator, armadilha, alvos);
+  }
+
+  // Despachante dos eventos canonicos (PMDC/Dungeon/GameEffects/BattleEvent).
+  // Eventos de itens/movimento ainda nao implementados ficam sem efeito.
+  _aplicarEvento(ev, ator, armadilha, alvos) {
+    if (!ev || !ev.evento) return false;
+    const lista = Array.isArray(alvos) ? alvos : [];
+    switch (ev.evento) {
+      case 'StatusBattleEvent':
+      case 'DisableBattleEvent': {
+        // DisableBattleEvent fixa o slot usando LastSlotStatusID
+        // (last_used_move_slot). Sem slot conhecido, o statusEngine faz o fallback.
+        const opcoes = { silencioso: ev.silentCheck === true };
+        if (ev.evento === 'DisableBattleEvent') {
+          const slot = Number(ator && ator._ultimoSlotUsado);
+          if (Number.isFinite(slot)) opcoes.slot = slot;
         }
-        break;
-      case 'spikes':
-        // trap_spikes.json: IndirectDamageEvent HPFraction 8 -> max(1, MaxHP/8).
-        // IndirectDamageEvent.Apply: BattleSE("DUN_Hit_Neutral") + SingleEmitter
-        // AnimData("Hit_Neutral", 3) no alvo (DrawLayer.NoDraw).
+        for (const alvo of lista) {
+          window.statusEngine?.aplicarStatus?.(alvo, String(ev.statusId || ''), opcoes);
+        }
+        return true;
+      }
+      case 'StatusStackBattleEvent': {
+        // mod_speed e mod_* vem do JSON; a chave local e a de MOD_PARA_STAT (statStages.js).
+        const chave = (window.MOD_PARA_STAT && window.MOD_PARA_STAT[ev.statusId])
+          || (ev.statusId === 'mod_speed' ? 'spd' : ev.statusId);
+        const bruto = Number(ev.stack);
+        const delta = Number.isFinite(bruto) ? bruto : -1;
+        for (const alvo of lista) window.statStageEngine?.aplicarEstagio?.(alvo, chave, delta);
+        return true;
+      }
+      case 'AffectHighestStatBattleEvent': {
+        // AffectHighestStatBattleEvent.cs: maior valor modificado entre
+        // Atk/Def (physical) e SpAtk/SpDef (special); empate favorece physical.
+        const bruto = Number(ev.stack);
+        const delta = Number.isFinite(bruto) ? bruto : -2;
+        for (const alvo of lista) {
+          window.statStageEngine?.aplicarEstagio?.(alvo, this._maiorStatBase(alvo), delta);
+        }
+        return true;
+      }
+      case 'RemoveStateStatusBattleEvent':
+        // tile_wonder.json: RemoveStateStatusBattleEvent(StatChangeState).
+        for (const alvo of lista) window.statStageEngine?.redefinir?.(alvo);
+        return true;
+      case 'IndirectDamageEvent': {
+        // HPModBattleEvent.cs: dano = max(1, MaxHP/HPFraction) com Hit_Neutral.
         this._som('DUN_Hit_Neutral');
-        {
+        const fracao = Number(ev.hpFraction) > 0 ? Number(ev.hpFraction) : 8;
+        for (const alvo of lista) {
           const em = window.effectManager;
           if (em && typeof em._dispararEmitter === 'function') {
             em._dispararEmitter(
               { animIndex: 'Hit_Neutral', animType: 'StaticAnim', frameTime: 3, alpha: 255, layer: 2 },
-              { x: (ator.pixelX || 0) + 12, y: (ator.pixelY || 0) + 12, dir: Number(ator.linha) || 0 }
+              { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 12, dir: Number(alvo.linha) || 0 }
             );
           }
-          const maxHP = (typeof ator.obterVidaMaxima === 'function')
-            ? ator.obterVidaMaxima() : (ator.vidaMaximaBase || ator.hpMaximo || 1);
-          const dano = Math.max(1, Math.trunc(maxHP / 8));
-          if (typeof ator.receberDano === 'function') ator.receberDano(dano, { atacante: null });
+          const maxHP = (typeof alvo.obterVidaMaxima === 'function')
+            ? alvo.obterVidaMaxima() : (alvo.vidaMaximaBase || alvo.hpMaximo || 1);
+          const dano = Math.max(1, Math.trunc(maxHP / fracao));
+          if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: null });
         }
-        break;
-      case 'trip':
-        // trap_trip.json: DropItemEvent + pose Hurt (ActionType 4).
-        // Som DUN_Trapbust_Orb e ScreenMover vem do ActionFX (em _emitirVfx).
-        this._derrubarItem(ator);
-        if (typeof ator.definirAnimacao === 'function') ator.definirAnimacao('Hurt', { loop: false });
-        break;
-      case 'explosion':
-        // trap_explosion.json: CutHPDamageEvent HPFraction 2 -> max(1, HP/2)
-        // e RemoveTrapEvent nos tiles atingidos (explosao remove a si mesma).
-        // Som DUN_Self-Destruct e o emitter Explosion vem do ExplosionData (em _emitirVfx).
-        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
+        return true;
+      }
+      case 'CutHPDamageEvent': {
+        // DirectDamageBattleEvent.cs: max(1, HP atual * (HPFraction-1)/HPFraction).
+        const fracao = Number(ev.hpFraction) > 1 ? Number(ev.hpFraction) : 2;
+        for (const alvo of lista) {
           const hp = (typeof alvo.hpAtual === 'number') ? alvo.hpAtual
             : ((typeof alvo.obterVidaMaxima === 'function') ? alvo.obterVidaMaxima() : 1);
-          const dano = Math.max(1, Math.trunc(hp / 2));
+          const dano = Math.max(1, Math.trunc(hp * (fracao - 1) / fracao));
           if (typeof alvo.receberDano === 'function') alvo.receberDano(dano, { atacante: ator });
         }
-        for (const t of Array.from(window.dungeon.armadilhas.values())) {
-          if (Math.max(Math.abs(t.x - armadilha.x), Math.abs(t.y - armadilha.y)) <= def.raio) {
-            window.dungeon.removerArmadilha(t.x, t.y);
-          }
+        return true;
+      }
+      case 'RemoveTrapEvent':
+      case 'RemoveItemEvent':
+      case 'RemoveTerrainStateEvent':
+        return this._limparTilesExplosao(armadilha, ev);
+      case 'DropItemEvent':
+        // trap_trip.json: DropItemEvent + pose Hurt (comportamento anterior preservado).
+        this._derrubarItem(ator);
+        if (ator && typeof ator.definirAnimacao === 'function') {
+          ator.definirAnimacao('Hurt', { loop: false });
         }
-        break;
-      case 'wonder':
-        // tile_wonder.json: RemoveStateStatusBattleEvent(StatChangeState).
-        // O JSON canonico nao tem som no ActionFX (DUN_Wonder_Tile e de intrínsecos).
-        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
-          if (window.statStageEngine && typeof window.statStageEngine.redefinir === 'function') {
-            window.statStageEngine.redefinir(alvo);
-          }
-        }
-        break;
-      case 'slow':
-        // trap_slow.json: AreaAction Range 1 + StatusStackBattleEvent(mod_speed, Stack -1)
-        // TargetAlignments 7 (Self | Friend | Foe). O estagio de Velocidade e
-        // clampado em -3 pelo StatStageEngine (mod_speed canonico).
-        // Som DUN_Light_Screen e Column_Pink vem do ActionFX/HitboxAction (em _emitirVfx).
-        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
-          window.statStageEngine?.aplicarEstagio?.(alvo, 'spd', -1);
-        }
-        break;
-      case 'mud':
-        // trap_mud.json: AreaAction Range 1 + AffectHighestStatBattleEvent(Stack -2).
-        // Escolhe o MAIOR stat base do alvo entre Atk / Def / SpAtk / SpDef
-        // (BaseStats do MonsterFormData) e aplica -2 no estagio correspondente.
-        // Som DUN_Mud_Trap e Sticky_Brown_Back/Front vem do ActionFX BetweenEmitter.
-        for (const alvo of this._atoresNoRaio(armadilha.x, armadilha.y, def.raio)) {
-          const stat = this._maiorStatBase(alvo);
-          window.statStageEngine?.aplicarEstagio?.(alvo, stat, -2);
-        }
-        break;
+        return true;
+      default:
+        return false;
     }
+  }
+
+  // Explosao: RemoveTrapEvent / RemoveItemEvent / RemoveTerrainStateEvent
+  // limpam as tres categorias no raio da explosao (Data/Tile + PMDC handlers).
+  _limparTilesExplosao(armadilha, ev) {
+    const mapa = window.dungeon;
+    if (!mapa || !armadilha) return false;
+    const def = this.TIPOS[armadilha.id] || {};
+    const raio = Math.max(0, Number(def.raio) || 0);
+    const colunas = Number.isFinite(mapa.colunasGrid) ? mapa.colunasGrid : Infinity;
+    const linhas = Number.isFinite(mapa.linhasGrid) ? mapa.linhasGrid : Infinity;
+    const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
+    let alterados = 0;
+    for (let y = armadilha.y - raio; y <= armadilha.y + raio; y++) {
+      for (let x = armadilha.x - raio; x <= armadilha.x + raio; x++) {
+        if (x < 0 || y < 0 || x >= colunas || y >= linhas) continue;
+        const passavel = (typeof mapa.terrenoTipo !== 'function') || mapa.terrenoTipo(x, y) === 'floor';
+        if (ev.evento === 'RemoveTrapEvent') {
+          if (typeof mapa.removerArmadilha === 'function' && mapa.removerArmadilha(x, y)) alterados++;
+        } else if (ev.evento === 'RemoveItemEvent') {
+          if (ev.blockedByTerrain === true && !passavel) continue;
+          for (const item of itens.slice()) {
+            if (!item || item.x !== x || item.y !== y) continue;
+            const ger = window.itensChaoManager;
+            if (ger && typeof ger.removerDoChao === 'function') {
+              if (ger.removerDoChao(item)) alterados++;
+            } else {
+              const idx = itens.indexOf(item);
+              if (idx >= 0) { itens.splice(idx, 1); alterados++; }
+            }
+          }
+        } else if (ev.evento === 'RemoveTerrainStateEvent') {
+          if (!passavel && typeof mapa.alterarTerreno === 'function'
+            && mapa.alterarTerreno(x, y, 'floor')) alterados++;
+        }
+      }
+    }
+    return alterados > 0;
   }
 
   // AffectHighestStatBattleEvent: maior BaseStat entre ataque, defesa, ataque
