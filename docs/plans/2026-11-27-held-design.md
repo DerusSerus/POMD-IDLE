@@ -63,11 +63,11 @@ Compatibilidade:
 - **Leitura:** aceitar `null`, string (`"held_black_belt"`), ou objeto com `id`.
 - **Escrita interna:** normalizar para objeto canônico ao equipar/carregar; serializar objeto canônico no save novo.
 - **Acesso:** criar helpers centralizados (ex. <span style="color:#4daafc">src/items/heldSystem.js</span> ou <span style="color:#4daafc">src/world/heldSystem.js</span>): `getHeldId(ent)`, `getHeld(ent)`, `canEquipHeld(ent,itemId)`, `equipHeld(ent,item,ctx)`, `unequipHeld(ent,ctx)`, `removeHeld(ent,opts)`, `isHeldCursed(ent)`, `isHeldSticky(ent)`.
-- **Campos de entidade:** `equipadoItem` (objeto canônico ou null). Flags de runtime: `itemSticky`/`canRemoveStuck`/`itemDisabled` conforme necessidade; evitar duplicar fonte de verdade.
+- **Campos de entidade:** `equipadoItem` (objeto canônico ou null). `SetItemStickyEvent` e `AutoCurseItemEvent` do PMDO gravam o mesmo `InvItem.Cursed`; `isHeldSticky` e `isHeldCursed` são aliases que leem `equipadoItem.cursed`. `itemSticky`/`statuses.itemSticky` existem apenas em save legado e são migrados na leitura. `canRemoveStuck` é a única exceção canonical de remoção.
 
 ### 4.2 Persistência
 
-- <span style="color:#9d7cd8">Personagem.toSaveDTO/aplicarSaveDTO</span>: incluir `equipadoItem` normalizado e, se necessário, flags transitórias relevantes (`itemSticky`) apenas quando persistência canônica exigir; preferir recalcular por estado/refresh quando possível.
+- <span style="color:#9d7cd8">Personagem.toSaveDTO/aplicarSaveDTO</span>: incluir `equipadoItem` normalizado; `itemSticky` de save antigo é migrado para `cursed`, sem persistir um segundo estado.
 - <span style="color:#9d7cd8">Player.toSaveDTO/aplicarSaveDTO</span>: persistir/restaurar held.
 - <span style="color:#9d7cd8">InimigoSelvagem</span>: manter compatibilidade com saves que têm string.
 - <span style="color:#9d7cd8">SaveSystem</span>: migração segura de saves antigos; não quebrar inventário global/baseAliados/líder.
@@ -77,7 +77,7 @@ Compatibilidade:
 Canônicas, adaptadas ao POMD:
 - Equipar: remove item da origem (inventário/chão/outro held conforme troca), seta held, dispara hook `OnEquips` do item/equip (MVP: eventos suportados).
 - Desequipar: bloqueado por `cursed && !canRemoveStuck`; move para inventário se houver espaço, senão falha com mensagem.
-- Trocar: líder/aliado podem trocar held com item do inventário; se held antigo cursed/sticky, bloquear.
+- Trocar: líder/aliado podem trocar held com item do inventário; se held antigo estiver preso (`cursed`, mesmo estado usado por sticky), bloquear.
 - Dar/Tomar: entre inventário e aliado/líder; respeitar capacidade e restrições.
 - Drop/Knock/Steal/Trick/Switch/Bestow: normalizar para usar helpers; manter comportamento existente onde já canônico.
 
@@ -148,7 +148,7 @@ PMDO aplica passivos do item equipado pelo `IteratePassives`. No POMD, não há 
 
 - Líder, aliados e inimigos podem ter held no modelo/runtime (por DTO/save/spawn/código/eventos).
 - Held persiste em save/load para líder, aliados e base; saves antigos com string continuam válidos.
-- Regras mínimas: cursed/sticky/cannotDrop bloqueiam remoção indevida pelos caminhos suportados; helpers retornam resultado claro para uso futuro por UI.
+- Regras mínimas: `cursed` (único estado de preso/sticky do PMDO) e `CannotDrop` bloqueiam remoção indevida pelos caminhos suportados; helpers retornam resultado claro para uso futuro por UI.
 - Eventos existentes de manipulação de item continuam funcionando (Drop/Knock/Steal/Switch/Beg/UseFoe/Transform/Bestow/Throw/Sticky).
 - Itens do MVP aplicam efeitos canônicos observáveis em teste/headless no Pokémon que segura o item.
 - Sem regressão nos checks/smokes básicos do projeto.

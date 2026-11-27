@@ -20,7 +20,12 @@
     }
 
     function getHeld(ent) {
-        return normalizeHeld(ent && ent.equipadoItem);
+        if (!ent) return null;
+        const h = normalizeHeld(ent.equipadoItem);
+        // Save legado: itemSticky era um campo separado. No PMDO canonico
+        // sticky e AutoCurse sao o mesmo InvItem.Cursed; migrar na leitura.
+        if (h && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky))) h.cursed = true;
+        return h;
     }
 
     function getHeldId(ent) {
@@ -76,18 +81,19 @@
         return h;
     }
 
-    function isHeldSticky(ent) {
-        return !!(ent && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky)));
-    }
-
+    // PMDC usa um unico InvItem.Cursed para AutoCurse e para
+    // SetItemStickyEvent. isHeldSticky e mantido como alias de compatibilidade.
     function isHeldCursed(ent) {
         const h = getHeld(ent);
         return !!(h && h.cursed);
     }
 
+    function isHeldSticky(ent) {
+        return isHeldCursed(ent);
+    }
+
     function canRemoveHeld(ent) {
         if (!getHeld(ent)) return true;
-        if (isHeldSticky(ent)) return false;
         if (isHeldCursed(ent) && !ent.canRemoveStuck) return false;
         return true;
     }
@@ -96,13 +102,14 @@
         if (!ent) return { ok: false, reason: 'sem_entidade' };
         const h = getHeld(ent);
         if (!h) return { ok: false, reason: 'sem_item' };
-        if (!(opts && opts.ignoreSticky) && isHeldSticky(ent)) return { ok: false, reason: 'sticky' };
-        if (!(opts && opts.ignoreCursed) && isHeldCursed(ent) && !ent.canRemoveStuck) return { ok: false, reason: 'cursed' };
+        const ignorar = !!(opts && (opts.ignoreCursed || opts.ignoreSticky));
+        if (!ignorar && isHeldCursed(ent) && !ent.canRemoveStuck) return { ok: false, reason: 'cursed' };
         if (opts && Array.isArray(opts.inventario) && Number.isFinite(opts.capacidade) && opts.inventario.length >= opts.capacidade) {
             return { ok: false, reason: 'inventario_cheio' };
         }
         ent.equipadoItem = null;
         if (ent.itemSticky) ent.itemSticky = false;
+        if (ent.statuses && ent.statuses.itemSticky) delete ent.statuses.itemSticky;
         limparEfeitosDeHeld(ent);
         if (opts && Array.isArray(opts.inventario)) opts.inventario.push(h);
         return { ok: true, item: h };
@@ -118,7 +125,7 @@
         if (ctx && Array.isArray(ctx.inventario) && !ctx.inventario.some(function (x) {
             return normalizeHeld(x) && normalizeHeld(x).id === h.id;
         })) return { ok: false, reason: 'item_ausente' };
-        if (getHeld(ent) && !canRemoveHeld(ent)) return { ok: false, reason: isHeldSticky(ent) ? 'sticky' : 'cursed' };
+        if (getHeld(ent) && !canRemoveHeld(ent)) return { ok: false, reason: 'cursed' };
         return { ok: true, item: h };
     }
 

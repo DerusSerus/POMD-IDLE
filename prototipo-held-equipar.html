@@ -81,13 +81,15 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     <div class="acoes">
       <button id="btnEquipar">EQUIPAR</button>
       <button id="btnRemover" class="fraco">REMOVER</button>
-      <button id="btnSticky" class="fraco">STICKY</button>
+      <button id="btnTeia" class="fraco">TEIA</button>
+      <button id="btnLimpar" class="fraco">LIMPAR</button>
     </div>
   </section>
 
   <section class="painel">
     <h2>2 - TIME (ALVO DO EQUIPAMENTO)</h2>
-    <div class="dica">O slot HELD de cada membro mostra o item atual. Clique para selecionar.</div>
+    <div class="dica">O slot HELD de cada membro mostra o item atual. Clique para selecionar o alvo das acoes.</div>
+    <div class="dica" id="alvoAtual"></div>
     <div id="listaTime"></div>
     <h3>Efeitos ativos no alvo selecionado</h3>
     <div class="detail" id="efeitosAtivos"></div>
@@ -96,7 +98,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
   <section class="painel">
     <h2>3 - ONDE O HELD APARECE</h2>
     <div class="preview">
-      <div class="rotulo">A) CARD DO LIDER (HUD)</div>
+      <div class="rotulo">A) CARD DO MEMBRO SELECIONADO (HUD)</div>
       <div class="card-lider">
         <div class="retrato" id="retratoLider">
           <span id="siglaLider">CY</span>
@@ -118,7 +120,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
       <div class="linha-held" id="fichaHeld"></div>
     </div>
     <div class="preview">
-      <div class="rotulo">C) TELA DE TIME / ORGANIZACAO</div>
+      <div class="rotulo" id="rotuloOrg">C) TELA DE TIME / ORGANIZACAO</div>
       <div id="orgCard"></div>
     </div>
   </section>
@@ -127,7 +129,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
 <section class="painel" style="margin-top:12px">
   <h2>REGISTRO DAS AÇÕES</h2>
   <div class="log" id="log"></div>
-  <div class="rodape">Regras espelhadas do backend: AutoCurse ao equipar choice itens; MoveLock trava o primeiro golpe; AddSpeed soma velocidade; item preso ou amaldiçoado bloqueia a remoção simples.</div>
+  <div class="rodape">Regras espelhadas do backend: AutoCurse e SetItemStickyEvent gravam o mesmo Cursed do item. MoveLock trava o primeiro golpe apenas do portador; AddSpeed soma velocidade ao portador. TEIA fixa o item atual; LIMPAR simula o Orbe Purificador.</div>
 </section>
 
 <script>
@@ -149,10 +151,10 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
   ];
 
   var TIME = [
-    { nome:'Cyndaquil', sigla:'CY', tipo:'FOGO', cor:'#e8792b', held:null, sticky:false, speed:10 },
-    { nome:'Pikachu', sigla:'PI', tipo:'ELETRICO', cor:'#e6c449', held:null, sticky:false, speed:14 },
-    { nome:'Charmander', sigla:'CH', tipo:'FOGO', cor:'#e35d43', held:null, sticky:false, speed:11 },
-    { nome:'Bulbasaur', sigla:'BU', tipo:'PLANTA', cor:'#5aa65a', held:null, sticky:false, speed:9 }
+    { nome:'Cyndaquil', sigla:'CY', tipo:'FOGO', cor:'#e8792b', held:null, speed:10 },
+    { nome:'Pikachu', sigla:'PI', tipo:'ELETRICO', cor:'#e6c449', held:null, speed:14 },
+    { nome:'Charmander', sigla:'CH', tipo:'FOGO', cor:'#e35d43', held:null, speed:11 },
+    { nome:'Bulbasaur', sigla:'BU', tipo:'PLANTA', cor:'#5aa65a', held:null, speed:9 }
   ];
 
   var golpes = ['Fagulha', 'Chicote de Vinha', 'Ataque Rapido', 'Fogo Fantasma'];
@@ -207,7 +209,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     document.getElementById('listaTime').innerHTML = TIME.map(function (m, i) {
       var it = m.held ? achar(m.held.id) : null;
       var slot = it
-        ? '<span class="slot cheio">' + img(it) + it.nome + (m.sticky ? ' [sticky]' : '') + '</span>'
+        ? '<span class="slot cheio">' + img(it) + it.nome + (m.held.cursed ? ' [PRESO]' : '') + '</span>'
         : '<span class="slot">vazio</span>';
       return '<div class="membro ' + (i === alvoSel ? 'ativo' : '') + '" data-alvo="' + i + '">' +
         '<div class="retrato" style="background:' + m.cor + '">' + m.sigla + '</div>' +
@@ -252,8 +254,7 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     }
     var it = achar(m.held.id);
     var linhas = ['Item: ' + it.nome, 'Efeito: ' + it.efeito, 'Evento: ' + it.ev];
-    if (m.held.cursed) linhas.push('Estado: amaldiçoado (AutoCurse)');
-    if (m.sticky) linhas.push('Estado: sticky');
+    if (m.held.cursed) linhas.push('Estado: PRESO (Cursed) - origem: ' + (m.held.origem || 'AutoCurse'));
     if (m.held.slot != null) linhas.push('MoveLock: slot ' + (m.held.slot + 1) + ' travado');
     document.getElementById('efeitosAtivos').innerHTML = linhas.map(function (x) {
       return '<div class="linha">' + x + '</div>';
@@ -264,9 +265,12 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     renderItens(); renderTime(); renderPreviews(); renderEfeitos();
     var m = TIME[alvoSel];
     var alvo = achar(itemSel);
+    document.getElementById('alvoAtual').textContent = 'ALVO ATUAL: ' + m.nome;
+    document.getElementById('rotuloOrg').textContent = 'C) TELA DE TIME / ' + m.nome.toUpperCase();
     document.getElementById('btnEquipar').disabled = !alvo || qtd(itemSel) <= 0;
-    document.getElementById('btnRemover').disabled = !m.held;
-    document.getElementById('btnSticky').disabled = !m.held;
+    document.getElementById('btnRemover').disabled = false;
+    document.getElementById('btnTeia').disabled = !m.held;
+    document.getElementById('btnLimpar').disabled = !m.held;
   }
 
   document.getElementById('btnEquipar').onclick = function () {
@@ -275,41 +279,59 @@ button.fraco{background:transparent;color:#a8d6e5;border-color:var(--hud-border)
     if (!it || qtd(itemSel) <= 0) return;
     if (m.held) {
       var antigo = achar(m.held.id);
-      if (m.held.cursed || m.sticky) {
-        log('Bloqueado: ' + antigo.nome + ' e preso/amaldiçoado em ' + m.nome + '.');
+      if (m.held.cursed) {
+        log('Bloqueado: ' + antigo.nome + ' está presa em ' + m.nome + '.');
         return;
       }
       log(antigo.nome + ' voltou para a bolsa.');
     }
     var cursed = /^held_choice_(band|scarf|specs)$/.test(it.id);
-    m.held = { id:it.id, cursed:cursed, slot:(/choice/.test(it.id) ? 0 : null) };
+    m.held = { id:it.id, cursed:cursed, origem:cursed ? 'AutoCurse' : null, slot:(/choice/.test(it.id) ? 0 : null) };
     log(m.nome + ' equipou ' + it.nome + (cursed ? ' (AutoCurse + MoveLock no slot 1).' : '.'));
     render();
   };
 
   document.getElementById('btnRemover').onclick = function () {
     var m = TIME[alvoSel];
-    if (!m.held) return;
-    var it = achar(m.held.id);
-    if (m.held.cursed || m.sticky) {
-      log('Remoção bloqueada: ' + it.nome + ' esta ' + (m.held.cursed ? 'amaldiçoada' : 'sticky') + '.');
+    if (!m.held) {
+      log(m.nome + ' não tem item equipado. Selecione o portador na lista do time.');
       return;
     }
-    m.held = null; m.sticky = false;
+    var it = achar(m.held.id);
+    if (m.held.cursed) {
+      log('Remoção bloqueada: ' + it.nome + ' está presa em ' + m.nome + '.');
+      return;
+    }
+    m.held = null;
     log(it.nome + ' removida de ' + m.nome + '.');
     render();
   };
 
-  document.getElementById('btnSticky').onclick = function () {
+  document.getElementById('btnTeia').onclick = function () {
     var m = TIME[alvoSel];
     if (!m.held) return;
-    m.sticky = !m.sticky;
-    log((m.sticky ? 'Sticky marcado em ' : 'Sticky removido de ') + achar(m.held.id).nome + ' em ' + m.nome + '.');
+    var it = achar(m.held.id);
+    if (m.held.cursed) {
+      log('Teia Pegajosa não grudou: ' + it.nome + ' já está presa em ' + m.nome + '.');
+      return;
+    }
+    m.held.cursed = true;
+    m.held.origem = 'Teia Pegajosa';
+    log('Teia Pegajosa fixou ' + it.nome + ' em ' + m.nome + ' (Cursed).');
     render();
   };
 
-  TIME[0].held = { id:'held_black_belt', cursed:false, slot:null };
-  log('Estado inicial: lider com Faixa Preta; bolsa com 11 helds.');
+  document.getElementById('btnLimpar').onclick = function () {
+    var m = TIME[alvoSel];
+    if (!m.held) return;
+    var it = achar(m.held.id);
+    m.held = null;
+    log('Orbe Purificador limpou Cursed e devolveu ' + it.nome + ' de ' + m.nome + ' à bolsa.');
+    render();
+  };
+
+  TIME[0].held = { id:'held_black_belt', cursed:false, origem:null, slot:null };
+  log('Estado inicial: Cyndaquil com Faixa Preta; bolsa com 11 helds.');
   render();
 })();
 </script>

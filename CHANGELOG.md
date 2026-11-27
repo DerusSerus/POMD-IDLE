@@ -1,5 +1,12 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-27) -- Estado preso canonico e prototipo visual
+
+- Consulta canonica: `third_party/PMDC/PMDC/Dungeon/GameEffects/BattleEvent/ItemMetaBattleEvent.cs` (`SetItemStickyEvent.ItemEligible` e `Apply`), `ItemGivenEvent.cs` (`AutoCurseItemEvent`) e os JSONs `Skill/sticky_web.json`, `Tile/trap_sticky.json` e `Item/held_black_belt.json`. `SetItemStickyEvent` e `AutoCurseItemEvent` gravam o mesmo `InvItem.Cursed`; um item como `held_black_belt` (`CannotDrop:false`, `States:[]` na armadilha) pode ser fixado no portador.
+- `src/items/heldSystem.js`: `isHeldSticky` passou a ser alias de `isHeldCursed`, ambos lendo `cursed` do item. Saves legados com `itemSticky`/`statuses.itemSticky` sao migrados para `Cursed` na leitura e limpos na remocao; `ignoreSticky` segue aceito como alias de `ignoreCursed`. `canRemoveStuck` (CanRemoveStuck do PMDO) continua liberando a remocao.
+- `src/combat/battleEventHandlers.js`: `SetItemStickyEvent` agora marca `cursed` no proprio `equipadoItem` (sem criar flag separada) e Drop/UseFoe/Switch/Beg devolvem o motivo canonico `cursed`. `prototipo-held-equipar.html` troca os botoes STICKY/LIMPAR por TEIA/LIMPAR, mostra um unico estado PRESO com a origem no registro, explicita o alvo selecionado e avisa quando o membro escolhido nao tem item, evitando confundir o portador do Cachecol da Escolha com os demais.
+- Validacao: `node tools/test_held_headless.cjs` com 120/120 asserções (RED observado antes do GREEN), mais `test_itens_canonicos_headless.cjs`, `test_skills_headless.cjs`, `test_save_headless.cjs`, `node --check` e interacoes no navegador sobre o prototipo (teia na Faixa Preta, remocao bloqueada, limpeza e choice lock restrito ao portador), sem erros de console.
+
 ### Adicionado (2026-11-27) -- Backend HELD canonico (MVP)
 
 - Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Item/held_*.json` (74 itens), `third_party/PMDODump/DataGenerator/Data/ItemInfo.cs` e o `Character.cs`/`InvItem` do RogueEssence em `third_party/PMDC/`. Os eventos do MVP (`AutoCurseItemEvent`, `MoveLockEvent`, `MultiplyElementEvent`, `MultiplyEffectiveEvent`, `MultiplyCategoryEvent`, `MultiplyDamageEvent`, `HPDrainEvent`, `ChipDamageEvent`, `StatusBattleEvent` e `HitCounterEvent`) foram lidos nos JSONs antes de qualquer transposicao para JavaScript.

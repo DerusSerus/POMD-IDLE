@@ -140,7 +140,7 @@ assert(r.ok === true && HS.getHeldId(u2) === 'held_choice_band', 'StealItemEvent
 const u3 = { equipadoItem: null };
 const a3 = { equipadoItem: { id: 'held_black_belt', cursed: false }, itemSticky: true };
 r = disp('PMDC.Dungeon.StealItemEvent', { atacante: u3, alvo: a3 });
-assert(r.ok === false && r.motivo === 'item_sticky', 'StealItemEvent bloqueia sticky');
+assert(r.ok === false && r.motivo === 'cursed', 'StealItemEvent bloqueia item preso pelo mesmo Cursed canonico');
 
 const a4 = { equipadoItem: { id: 'held_expert_belt', cursed: true } };
 r = disp('PMDC.Dungeon.KnockItemEvent', { atacante: u3, alvo: a4 });
@@ -148,7 +148,7 @@ assert(r.ok === false && r.motivo === 'cursed', 'KnockItemEvent bloqueia cursed 
 
 const a5 = { equipadoItem: { id: 'held_choice_band', cursed: false } };
 r = disp('PMDC.Dungeon.SetItemStickyEvent', { atacante: u3, alvo: a5 }, { Sticky: true });
-assert(r.ok === true && a5.itemSticky === true, 'SetItemStickyEvent considera objeto canonico');
+assert(r.ok === true && HS.isHeldCursed(a5) === true && a5.itemSticky !== true, 'SetItemStickyEvent marca Cursed no proprio item canonico');
 
 const u6 = { equipadoItem: { id: 'held_shell_bell', cursed: false } };
 r = disp('PMDC.Dungeon.HeldItemMoveEvent', { atacante: u6 });
@@ -453,7 +453,7 @@ assert(HS.getHeldId(rollbackA) === 'held_choice_scarf' && rollbackA.heldSpeedBon
 const pedidorSticky = { equipadoItem: { id: 'held_expert_belt', cursed: false }, itemSticky: true, gridX: 0, gridY: 0 };
 const pedidoAlvo = { equipadoItem: { id: 'held_black_belt', cursed: false } };
 const rPedido = disp('PMDC.Dungeon.BegItemEvent', { atacante: pedidorSticky, alvo: pedidoAlvo });
-assert(rPedido.ok === false && rPedido.motivo === 'item_sticky', 'BegItemEvent bloqueia item sticky do usuario');
+assert(rPedido.ok === false && rPedido.motivo === 'cursed', 'BegItemEvent bloqueia item preso do usuario');
 assert(HS.getHeldId(pedidoAlvo) === 'held_black_belt', 'BegItemEvent recusado preserva o item do alvo');
 
 const hsSalvo = window.HeldSystem;
@@ -462,4 +462,31 @@ const pFallback = novoPlayer();
 pFallback.aplicarSaveDTO({ equipadoItem: 'held_black_belt' });
 assert(pFallback.equipadoItem && pFallback.equipadoItem.id === 'held_black_belt', 'Player normaliza save legado sem HeldSystem (fallback de Personagem)');
 window.HeldSystem = hsSalvo;
+
+// ---------- Unificacao canonica: sticky e AutoCurse usam o mesmo InvItem.Cursed ----------
+const presoTeia = { equipadoItem: { id: 'held_black_belt', cursed: false } };
+const atacanteTeia = { equipadoItem: null };
+const rFixacao = disp('PMDC.Dungeon.SetItemStickyEvent', { atacante: atacanteTeia, alvo: presoTeia }, { Sticky: true });
+assert(rFixacao.ok === true && presoTeia.equipadoItem.cursed === true, 'teia pegajosa gruda Cursed na Faixa Preta equipada');
+assert(presoTeia.itemSticky !== true, 'teia pegajosa nao cria estado separado no pokemon');
+assert(HS.isHeldSticky(presoTeia) === true && HS.isHeldCursed(presoTeia) === true, 'isHeldSticky e isHeldCursed leem o mesmo Cursed');
+assert(HS.canRemoveHeld(presoTeia) === false, 'Faixa Preta fixada pela teia nao pode ser removida');
+assert(HS.removeHeld(presoTeia, {}).reason === 'cursed', 'remocao recusada usa o motivo canonico cursed');
+assert(HS.removeHeld(presoTeia, { ignoreCursed: true }).ok === true, 'ignoreCursed libera o item fixado');
+assert(HS.getHeldId(presoTeia) === null && presoTeia.itemSticky !== true, 'remocao limpa o flag legado sem criar estado separado');
+
+const legadoPreso = { equipadoItem: { id: 'held_expert_belt', cursed: false }, itemSticky: true };
+assert(HS.isHeldCursed(legadoPreso) === true, 'save legado com itemSticky e lido como Cursed');
+assert(HS.removeHeld(legadoPreso, {}).reason === 'cursed', 'save legado preso recusa remocao com motivo canonico');
+assert(HS.removeHeld(legadoPreso, { ignoreSticky: true }).ok === true, 'ignoreSticky segue aceito como alias de compatibilidade');
+
+const presoComSkill = { equipadoItem: { id: 'held_black_belt', cursed: true }, canRemoveStuck: true };
+assert(HS.canRemoveHeld(presoComSkill) === true, 'canRemoveStuck permite remover item preso');
+assert(HS.removeHeld(presoComSkill, {}).ok === true, 'remocao real respeita canRemoveStuck');
+
+const donoScarf = comHeld('held_choice_scarf');
+HS.registrarMove(donoScarf, 1);
+const outroSemHeld = novoInimigo();
+assert(HS.canUseMove(donoScarf, 2) === false, 'choice lock continua travando o portador do scarf');
+assert(HS.canUseMove(outroSemHeld, 2) === true, 'choice lock nao vaza para outro pokemon do time');
 

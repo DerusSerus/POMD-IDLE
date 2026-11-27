@@ -2170,7 +2170,8 @@
             function _itemSticky(ent){
               const hs = _heldSystem();
               if (hs && typeof hs.isHeldSticky === 'function') return hs.isHeldSticky(ent);
-              return !!(ent && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky)));
+              const h = ent && ent.equipadoItem;
+              return !!(ent && ((h && (h.cursed || h.Cursed)) || ent.itemSticky || (ent.statuses && ent.statuses.itemSticky)));
             }
             // HELD canonico: sticky/cursed bloqueiam remocao; motivo distingue cada regra (PMDC StickyHoldState).
             function _removerItemEquipadoResultado(ent, opts){
@@ -2473,7 +2474,7 @@
               const actor = affectTarget ? user : alvo;
               const itemId = holder && holder.equipadoItem ? String(holder.equipadoItem) : null;
               if (!itemId) return { ok:false, noop:true, motivo:'sem_item' };
-              if (_itemSticky(holder)) return { ok:false, motivo:'item_sticky' };
+              if (_itemSticky(holder)) return { ok:false, motivo:'cursed' };
               const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
               if (mgr && typeof mgr.usarItemEquipado === 'function') {
                 const prev = actor.equipadoItem;
@@ -2507,7 +2508,7 @@
                 if (!r.ok) return { ok:false, motivo: r.reason === 'sticky' ? 'item_sticky' : r.reason };
                 return { ok:true,  };
               }
-              if (_itemSticky(user) || _itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
+              if (_itemSticky(user) || _itemSticky(alvo)) return { ok:false, motivo:'cursed' };
               const a = user.equipadoItem;
               const b = alvo.equipadoItem;
               user.equipadoItem = b;
@@ -2520,7 +2521,7 @@
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
               const hsReview = _heldSystem();
               if (hsReview && typeof hsReview.isHeldSticky === 'function' &&
-                  (hsReview.isHeldSticky(alvo) || hsReview.isHeldSticky(user))) return { ok:false, motivo:'item_sticky' };
+                  (hsReview.isHeldSticky(alvo) || hsReview.isHeldSticky(user))) return { ok:false, motivo:'cursed' };
               if (!_pegarItemEquipado(alvo)) return { ok:false, motivo:'sem_item' };
               const r = _removerItemEquipadoResultado(alvo);
               if (!r.ok) return { ok:false, motivo:r.motivo };
@@ -2603,9 +2604,21 @@
               const alvo = alvoPrincipal(ctx, ev);
               if (!alvo) return { ok:false, motivo:'sem_alvo' };
               const sticky = !!pick(ev,['Sticky','SetSticky'], true);
-              if (!alvo.equipadoItem) { alvo.itemSticky = false; return { ok:false, noop:true, motivo:'sem_item' }; }
-              alvo.itemSticky = sticky;
-              return { ok:true, sticky,  };
+              const hs = _heldSystem();
+              const atual = hs && typeof hs.getHeld === 'function' ? hs.getHeld(alvo) : null;
+              if (!atual) {
+                alvo.itemSticky = false;
+                return { ok:false, noop:true, motivo:'sem_item' };
+              }
+              // Canonical PMDO: sticky e AutoCurse gravam o mesmo InvItem.Cursed.
+              if (hs && typeof hs.setHeld === 'function') {
+                hs.setHeld(alvo, Object.assign({}, atual, { cursed: sticky }), { semOnEquip: true });
+              } else if (typeof alvo.equipadoItem === 'object' && alvo.equipadoItem) {
+                alvo.equipadoItem.cursed = sticky;
+              }
+              if (alvo.itemSticky) alvo.itemSticky = false;
+              if (alvo.statuses && alvo.statuses.itemSticky) delete alvo.statuses.itemSticky;
+              return { ok:true, sticky, cursed:sticky };
             });
 
             d.registrarHandler('PMDC.Dungeon.ElementDifferentUseEvent', function (ctx, ev) {
