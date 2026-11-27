@@ -2,6 +2,91 @@
 class HUDManager {
  constructor() {
  this.aplicarEstiloConsoleMadeira();
+ this._tituloAndar = null;
+ this._transicaoAndar = null;
+ }
+
+ iniciarTransicaoAndar() {
+ this._transicaoAndar = {
+  alpha: 1,
+  saidaInicio: null,
+  saidaDuracao: 350
+ };
+ }
+
+ finalizarTransicaoAndar(duracao = 350) {
+ if (!this._transicaoAndar) return;
+ this._transicaoAndar.saidaInicio = performance.now();
+ this._transicaoAndar.saidaDuracao = Math.max(0, Number(duracao) || 350);
+ }
+
+ desenharTransicaoAndar(ctx) {
+ const t = this._transicaoAndar;
+ if (!t || !ctx) return;
+ let alpha = 1;
+ if (t.saidaInicio != null) {
+  const dec = performance.now() - t.saidaInicio;
+  const dur = Math.max(1, t.saidaDuracao || 350);
+  alpha = Math.max(0, 1 - dec / dur);
+  if (dec >= dur) { this._transicaoAndar = null; return; }
+ }
+ ctx.save();
+ ctx.globalAlpha = alpha;
+ ctx.fillStyle = '#000000';
+ ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+ ctx.restore();
+ }
+
+ mostrarTituloAndar(nome, rotuloAndar) {
+ const nomeTxt = String(nome || '').toUpperCase();
+ const rotTxt = String(rotuloAndar || '').toUpperCase();
+ this._tituloAndar = {
+  nome: nomeTxt,
+  rotulo: rotTxt,
+  inicio: performance.now(),
+  duracao: 2200
+ };
+ }
+
+ desenharTituloAndar(ctx) {
+ const t = this._tituloAndar;
+ if (!t || !ctx) return;
+ const agora = performance.now();
+ const decorrido = agora - t.inicio;
+ const dur = t.duracao;
+ if (decorrido >= dur) { this._tituloAndar = null; return; }
+
+ const fadeIn = 250;
+ const fadeOut = 450;
+ let alpha = 1;
+ if (decorrido < fadeIn) alpha = decorrido / fadeIn;
+ else if (decorrido > dur - fadeOut) alpha = Math.max(0, (dur - decorrido) / fadeOut);
+
+ const w = ctx.canvas.width;
+ const h = ctx.canvas.height;
+ const cy = Math.floor(h * 0.38);
+
+ ctx.save();
+ ctx.globalAlpha = alpha;
+ ctx.textAlign = 'center';
+ ctx.textBaseline = 'middle';
+
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+ ctx.fillRect(0, cy - 52, w, 104);
+
+ ctx.font = "bold 18px 'Press Start 2P', monospace";
+ ctx.fillStyle = '#000000';
+ ctx.fillText(t.nome, w / 2 + 2, cy - 12 + 2);
+ ctx.fillStyle = '#FFFFFF';
+ ctx.fillText(t.nome, w / 2, cy - 12);
+
+ ctx.font = "bold 22px 'Press Start 2P', monospace";
+ ctx.fillStyle = '#000000';
+ ctx.fillText(t.rotulo, w / 2 + 2, cy + 20 + 2);
+ ctx.fillStyle = '#F8E060';
+ ctx.fillText(t.rotulo, w / 2, cy + 20);
+
+ ctx.restore();
  }
 
  aplicarEstiloConsoleMadeira() {

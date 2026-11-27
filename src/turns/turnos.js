@@ -292,13 +292,24 @@ class TurnManager {
   regenerateTurnMap() {
     const faction = this.turnState.currentOrder.faction;
     const actors = this._collectActorsByFaction(faction);
-    this.turnState.turnToChar = actors.filter(a => {
+    if (!Number.isFinite(this._nextSpawnOrder)) this._nextSpawnOrder = 1;
+    for (let i = 0; i < actors.length; i++) {
+      const a = actors[i];
+      if (a && !Number.isFinite(a._ordemSpawnTurno)) a._ordemSpawnTurno = this._nextSpawnOrder++;
+    }
+    let fila = actors.filter(a => {
       this.ensureTurnProps(a);
       if (a.estaMorrendo || a.dead) return false;
       if (a.turnUsed) return false; // j? agiu neste tier/fac??o
       if (!this.canActorTakeAnotherTurnThisRound(a)) return false;
       return this.canCharacterMoveOnTier(a, this.turnState.currentOrder.turnTier);
     });
+    // Canônico PMDO: ordem estável por time/membro. Sem MapTeams explícitos para
+    // inimigos selvagens, usamos ordem de spawn/cadastro como aproximação determinística.
+    if (faction === TurnManager.Faction.FOE || faction === TurnManager.Faction.FRIEND) {
+      fila = fila.slice().sort((a, b) => (Number(a._ordemSpawnTurno) || 0) - (Number(b._ordemSpawnTurno) || 0));
+    }
+    this.turnState.turnToChar = fila;
     if (this.turnState.currentOrder.turnIndex >= this.turnState.turnToChar.length) {
       this.turnState.currentOrder.turnIndex = 0;
     }
@@ -343,6 +354,8 @@ class TurnManager {
     this._resetActorsForRoundStart();
     this._processTurnStartForFaction();
     this.regenerateTurnMap();
+    const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0 };
+    this._turnMapKey = `${Number(this.numeroRodada) || 0}|${order.faction}|${order.turnTier}`;
     this._syncStateWithCurrentActor();
   }
 
@@ -382,21 +395,29 @@ class TurnManager {
     if (!this._jogoPronto()) {
       this._roundPhase = "idle";
       this.turnState.turnToChar = [];
+      this._turnMapKey = null;
       return null;
     }
     let steps = 0;
     while (steps++ < maxSteps) {
       if (window.heroiHP <= 0) { this.mudarEstado("AGUARDANDO_PLAYER", "Her?i derrotado"); return null; }
-      this.regenerateTurnMap();
+      const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0, turnIndex: 0 };
+      const turnMapKey = `${Number(this.numeroRodada) || 0}|${order.faction}|${order.turnTier}`;
+      if (this._turnMapKey !== turnMapKey || !Array.isArray(this.turnState.turnToChar)) {
+        this.regenerateTurnMap();
+        this._turnMapKey = turnMapKey;
+      }
       const list = this.turnState.turnToChar || [];
       if (list.length === 0) {
         const adv = this._advanceOrderPastCurrentFactionTier();
         if (adv === "round_end") {
+          this._turnMapKey = null;
           const acionouAuto = this._finalizarRodadaInterna();
           if (acionouAuto) return null;
           continue;
         }
         this._processTurnStartForFaction();
+        this._turnMapKey = null;
         continue;
       }
 
@@ -412,10 +433,12 @@ class TurnManager {
       this.turnState.currentOrder.turnIndex = 0;
       const adv = this._advanceOrderPastCurrentFactionTier();
       if (adv === "round_end") {
+        this._turnMapKey = null;
         const acionouAuto = this._finalizarRodadaInterna();
         if (acionouAuto) return null;
       } else {
         this._processTurnStartForFaction();
+        this._turnMapKey = null;
       }
     }
     return null;
@@ -484,6 +507,8 @@ class TurnManager {
 
     if (current !== player) {
       this.regenerateTurnMap();
+      const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0 };
+      this._turnMapKey = `${Number(this.numeroRodada) || 0}|${order.faction}|${order.turnTier}`;
       const idx = (this.turnState.turnToChar || []).indexOf(player);
       if (idx >= 0) this.turnState.currentOrder.turnIndex = idx;
     }

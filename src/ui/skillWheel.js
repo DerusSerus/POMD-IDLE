@@ -11,6 +11,28 @@ class SkillWheelUI extends window.MenuBolsa {
     constructor() {
         super();
         this.visivel = false;
+        this._imgTecla = {};
+        this._imgTipo = {};
+    }
+
+    _obterImgTecla(tecla) {
+        const k = String(tecla || '').toUpperCase();
+        if (this._imgTecla[k]) return this._imgTecla[k];
+        const img = new Image();
+        img.src = `assets/ui/key_glyphs/Key_${k}.png`;
+        this._imgTecla[k] = img;
+        return img;
+    }
+
+    _obterImgTipo(el) {
+        const mapa = { none:'None', normal:'Normal', fire:'Fire', water:'Water', grass:'Grass', electric:'Electric', ice:'Ice', fighting:'Fighting', poison:'Poison', ground:'Ground', flying:'Flying', psychic:'Psychic', bug:'Bug', rock:'Rock', ghost:'Ghost', dragon:'Dragon', dark:'Dark', steel:'Steel', fairy:'Fairy' };
+        const chave = String(el || 'normal').toLowerCase();
+        const nome = mapa[chave] || 'None';
+        if (this._imgTipo[nome]) return this._imgTipo[nome];
+        const img = new Image();
+        img.src = `assets/ui/type_icons/Type_${nome}.png`;
+        this._imgTipo[nome] = img;
+        return img;
     }
 
     mostrar() {
@@ -90,13 +112,27 @@ class SkillWheelUI extends window.MenuBolsa {
         ctx.imageSmoothingEnabled = false;
         ctx.textBaseline = "middle";
 
-        // Linha 1: tecla em branco pixel (estilo Content\UI\Enter.png do PMDO)
+        // Linha 1: glifo da tecla (W/A/S/D) no estilo do font glyph do PMDO
         ctx.textAlign = "left";
-        ctx.font = "bold 15px 'Press Start 2P', monospace";
-        ctx.fillStyle = "#3e5a78"; // sombra azul na base
-        ctx.fillText(tecla + ":", x + 13, y + 22);
-        ctx.fillStyle = vazio ? "#5f6b93" : "#FFFFFF";
-        ctx.fillText(tecla + ":", x + 13, y + 21);
+        const imgTecla = this._obterImgTecla(tecla);
+        const tamTecla = 14;
+        const tx = x + 12;
+        const ty = y + 14;
+        if (imgTecla && imgTecla.complete && imgTecla.naturalWidth > 0) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(imgTecla, 0, 0, imgTecla.naturalWidth, imgTecla.naturalHeight, tx, ty, tamTecla, tamTecla);
+            ctx.font = "bold 15px 'Press Start 2P', monospace";
+            ctx.fillStyle = "#3e5a78";
+            ctx.fillText(":", tx + tamTecla + 2, y + 22);
+            ctx.fillStyle = vazio ? "#5f6b93" : "#FFFFFF";
+            ctx.fillText(":", tx + tamTecla + 2, y + 21);
+        } else {
+            ctx.font = "bold 15px 'Press Start 2P', monospace";
+            ctx.fillStyle = "#3e5a78";
+            ctx.fillText(tecla + ":", tx, y + 22);
+            ctx.fillStyle = vazio ? "#5f6b93" : "#FFFFFF";
+            ctx.fillText(tecla + ":", tx, y + 21);
+        }
 
         // Linha 1: nome da skill à direita da tecla
         ctx.font = "11px 'Press Start 2P', monospace";
@@ -117,16 +153,22 @@ class SkillWheelUI extends window.MenuBolsa {
         ctx.fillStyle = vazio ? "#5f6b93" : (unusable ? "#ff8888" : "#8af4ff");
         ctx.fillText(rotuloPp, x + w - 12, y + 21);
 
-        // Linha 2: "● TIPO" com a cor canônica do elemento
-        const cxTraco = x + 20;
-        ctx.fillStyle = vazio ? "#3e4657" : corTipo;
-        ctx.beginPath();
-        ctx.arc(cxTraco, y + 43, 5, 0, Math.PI * 2);
-        ctx.fill();
+        // Linha 2: glifo do elemento + nome do tipo
+        const cxTraco = x + 14;
+        const imgTipo = this._obterImgTipo(elemento);
+        if (!vazio && imgTipo && imgTipo.complete && imgTipo.naturalWidth > 0) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(imgTipo, 0, 0, imgTipo.naturalWidth, imgTipo.naturalHeight, cxTraco, y + 37, 12, 12);
+        } else {
+            ctx.fillStyle = vazio ? "#3e4657" : corTipo;
+            ctx.beginPath();
+            ctx.arc(cxTraco + 6, y + 43, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
         ctx.textAlign = "left";
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = vazio ? "#5f6b93" : "#cfcfcf";
-        ctx.fillText(tipoPt, cxTraco + 10, y + 43);
+        ctx.fillText(tipoPt, cxTraco + 16, y + 43);
 
         // Borda 9-patch do menuBolsa por cima (a MESMA moldura do HUD da Bolsa)
         if (pronto) {
