@@ -1,5 +1,15 @@
 ﻿## [Nao Lancado] - 2026-11-26
 
+### Corrigido (2026-11-27) -- Primeiro disparo de SFX dinamico silencioso
+
+- Sintoma relatado: as armadilhas de espinhos ativavam sem animacao e sem som.
+- Consulta canonica: `third_party/PMDOSetup/PMDO/Data/Tile/trap_spikes.json` (`IndirectDamageEvent` com `HPFraction: 8` e `Sound: ""`), `trap_toxic_spikes.json` (`DUN_Poison_Trap`), `third_party/PMDC/PMDC/Dungeon/GameEffects/SingleCharEvent.cs:5308-5354` (`InvokeTrapEvent.Apply` toca `DUN_Tile_Step`) e `.../BattleEvent/HPModBattleEvent.cs:113-127` (`IndirectDamageEvent.Apply` toca `DUN_Hit_Neutral` e cria `Hit_Neutral`). Instrumentacao no navegador confirmou que o motor chamava os tres sons e o emitter corretamente, mas nenhum `AudioBufferSourceNode.start()` acontecia no primeiro disparo.
+- Causa raiz: `tocarSFX()` em `src/audio/audioManager.js` fazia fetch e decodificava o audio sob demanda, mas apenas guardava o buffer em `_buffers`; a chamada que iniciava o carregamento nunca reproduzia. O segundo disparo, sim, tocava.
+- `src/audio/audioManager.js` -- novo helper `_tocarBufferSFX(buffer)` e reproducao imediata no `.then()` da decodificacao. Chamadas simultaneas apenas aguardam a promise existente, sem duplicar o som; o cache de buffer continua tocando na hora.
+- `tools/test_traps.js` -- nova parte `audio` com 3 asserções (primeiro disparo toca, chamadas simultaneas nao duplicam e cache toca na hora). TDD com RED na primeira asserção e GREEN apos a correção.
+- `jogo.html` -- cache-bust `20261127_sfx_primeiro_disparo` em `audioManager.js`.
+- Validacao: `node tools/test_traps.js` passou de 98 para 101 asserções e `node --check src/audio/audioManager.js` ficou limpo. Smoke no navegador com servidor temporario realizado apos o cache-bust.
+
 ### Corrigido (2026-11-27) -- Disable volta ao normal ao trocar de andar
 
 - Sintoma relatado: uma armadilha desativou uma skill e ela nunca mais voltou, mesmo depois de trocar de andar.

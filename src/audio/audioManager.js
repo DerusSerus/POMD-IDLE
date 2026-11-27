@@ -225,6 +225,18 @@ class AudioManager {
         return this._ctx.decodeAudioData(arrayBuffer.slice(0));
     }
 
+    // Reproduz um AudioBuffer já decodificado. Centralizado para que o primeiro
+    // disparo on-demand e os seguintes usem exatamente o mesmo caminho.
+    _tocarBufferSFX(buffer) {
+        try {
+            if (this._ctx.state === "suspended") this._ctx.resume();
+            const src = this._ctx.createBufferSource();
+            src.buffer = buffer;
+            src.connect(this._gainSFX);
+            src.start(0);
+        } catch (e) {}
+    }
+
     tocarSFX(nome) {
         if (!this._habilitado || !nome || nome === "-") return;
 
@@ -233,25 +245,23 @@ class AudioManager {
         // Caminho 1: AudioBuffer já decodificado
         if (this._ctx) {
             if (this._buffers[caminho]) {
-                try {
-                    if (this._ctx.state === "suspended") this._ctx.resume();
-                    const src = this._ctx.createBufferSource();
-                    src.buffer = this._buffers[caminho];
-                    src.connect(this._gainSFX);
-                    src.start(0);
-                    return;
-                } catch (e) {}
+                this._tocarBufferSFX(this._buffers[caminho]);
+                return;
             }
             // Caminho 2: decodifica on-demand (cache simples por caminho)
             if (!this._bufLoading) this._bufLoading = {};
             if (this._bufLoading[caminho]) {
-                this._bufLoading[caminho].then(() => this.tocarSFX(nome)).catch(() => {});
+                // A chamada que iniciou o carregamento já reproduz ao concluir.
+                // Apenas aguardar aqui evita duplicar o som em chamadas simultâneas.
                 return;
             }
             const promise = fetch(caminho)
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
                 .then(ab => this._decodeSFX(ab))
-                .then(buf => { this._buffers[caminho] = buf; })
+                .then(buf => {
+                    this._buffers[caminho] = buf;
+                    this._tocarBufferSFX(buf);
+                })
                 .catch(e => { console.warn(`[AudioManager] SFX não carregado: ${caminho}`, e); })
                 .finally(() => { delete this._bufLoading[caminho]; });
             this._bufLoading[caminho] = promise;
