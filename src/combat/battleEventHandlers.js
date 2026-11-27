@@ -2161,43 +2161,71 @@
               return { ok:true, num, den, aproximacao:'basePower_ou_danoMult' };
             });
 
-            function _pegarItemEquipado(ent){ return ent && ent.equipadoItem ? String(ent.equipadoItem) : null; }
-            function _itemSticky(ent){ return !!(ent && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky))); }
-            function _removerItemEquipado(ent, opts){ if(!ent) return null; const id=_pegarItemEquipado(ent); if(!id) return null; if (!opts?.ignorarSticky && _itemSticky(ent)) return null; ent.equipadoItem=null; if (ent.itemSticky) ent.itemSticky = false; return id; }
+            function _heldSystem(){ return (typeof window !== 'undefined') ? window.HeldSystem : null; }
+            function _pegarItemEquipado(ent){
+              const hs = _heldSystem();
+              if (hs && typeof hs.getHeldId === 'function') return hs.getHeldId(ent);
+              return ent && ent.equipadoItem ? String(ent.equipadoItem) : null;
+            }
+            function _itemSticky(ent){
+              const hs = _heldSystem();
+              if (hs && typeof hs.isHeldSticky === 'function') return hs.isHeldSticky(ent);
+              return !!(ent && (ent.itemSticky || (ent.statuses && ent.statuses.itemSticky)));
+            }
+            // HELD canonico: sticky/cursed bloqueiam remocao; motivo distingue cada regra (PMDC StickyHoldState).
+            function _removerItemEquipadoResultado(ent, opts){
+              const hs = _heldSystem();
+              if (hs && typeof hs.removeHeld === 'function') {
+                const r = hs.removeHeld(ent, {
+                  ignoreSticky: !!(opts && opts.ignorarSticky),
+                  ignoreCursed: !!(opts && opts.ignorarCursed)
+                });
+                if (!r.ok) return { ok:false, motivo: r.reason === 'sticky' ? 'item_sticky' : r.reason };
+                return { ok:true, item: r.item && r.item.id ? r.item.id : r.item, objeto: r.item };
+              }
+              const id = _pegarItemEquipado(ent);
+              if (!id) return { ok:false, motivo:'sem_item' };
+              if (!(opts && opts.ignorarSticky) && _itemSticky(ent)) return { ok:false, motivo:'item_sticky' };
+              ent.equipadoItem = null;
+              if (ent.itemSticky) ent.itemSticky = false;
+              return { ok:true, item:id, objeto:id };
+            }
+            function _removerItemEquipado(ent, opts){ const r = _removerItemEquipadoResultado(ent, opts); return r.ok ? r.item : null; }
             d.registrarHandler('PMDC.Dungeon.DropItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
-              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
-              const id=_removerItemEquipado(alvo);
-              if(!id) return { ok:false, motivo:'sem_item' };
+              const r = _removerItemEquipadoResultado(alvo);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
-              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id };
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, r.item);
+              return { ok:true, item:r.item };
             });
             d.registrarHandler('PMDC.Dungeon.KnockItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
-              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
-              const id=_removerItemEquipado(alvo);
-              if(!id) return { ok:false, motivo:'sem_item' };
+              const r = _removerItemEquipadoResultado(alvo);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
-              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id };
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, r.item);
+              return { ok:true, item:r.item };
             });
             d.registrarHandler('PMDC.Dungeon.StealItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev); const user = ctx && ctx.atacante;
-              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
-              const id=_removerItemEquipado(alvo);
-              if(!id) return { ok:false, motivo:'sem_item' };
-              if(user && !user.equipadoItem) { user.equipadoItem = id; return { ok:true, item:id, roubado:true }; }
+              const r = _removerItemEquipadoResultado(alvo);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
+              if (user && !_pegarItemEquipado(user)) {
+                const hs = _heldSystem();
+                if (hs && typeof hs.setHeld === 'function') hs.setHeld(user, r.objeto);
+                else user.equipadoItem = r.item;
+                return { ok:true, item:r.item, roubado:true };
+              }
               const mgr=(typeof window!=='undefined')?window.itensChaoManager:null;
-              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, id);
-              return { ok:true, item:id, roubado:false };
+              if(mgr && typeof mgr.largarItemNoChao==='function') mgr.largarItemNoChao(alvo.gridX, alvo.gridY, r.item);
+              return { ok:true, item:r.item, roubado:false };
             });
             d.registrarHandler('PMDC.Dungeon.DestroyItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev);
-              if (_itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
-              const id=_removerItemEquipado(alvo);
-              if(!id) return { ok:false, motivo:'sem_item' };
-              return { ok:true, item:id, destruido:true,  };
+              const r = _removerItemEquipadoResultado(alvo);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
+              return { ok:true, item:r.item, destruido:true,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.RemoveAbilityEvent', function (ctx, ev) {
@@ -2342,10 +2370,12 @@
               const itemIndex = String(pick(ev,['ItemIndex','Item'], '') || '');
               const defaults = Array.isArray(ev && ev.DefaultItems) ? ev.DefaultItems : [];
               const heldOnly = !!pick(ev,['HeldOnly'], true);
-              const eq = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
+              const eq = _pegarItemEquipado(alvo);
               if (itemIndex && eq && eq === itemIndex && defaults.length > 0) {
                 const novo = String(defaults[Math.floor(Math.random()*defaults.length)]);
-                alvo.equipadoItem = novo;
+                const hs = _heldSystem();
+                if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, novo);
+                else alvo.equipadoItem = novo;
                 return { ok:true, de:itemIndex, para:novo };
               }
               if (!heldOnly && alvo.ehLider && Array.isArray(window.inventarioJogador) && itemIndex && defaults.length > 0) {
@@ -2361,14 +2391,13 @@
             d.registrarHandler('PMDC.Dungeon.BestowItemEvent', function (ctx, ev) {
               const user = ctx && ctx.atacante; const alvo = alvoPrincipal(ctx, ev);
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
-              if (_itemSticky(user)) return { ok:false, motivo:'item_sticky' };
-              const item = user.equipadoItem ? String(user.equipadoItem) : null;
-              if (!item) return { ok:false, motivo:'sem_item' };
-              if (alvo.equipadoItem) return { ok:false, motivo:'alvo_ocupado' };
-              user.equipadoItem = null;
-              if (user.itemSticky) user.itemSticky = false;
-              alvo.equipadoItem = item;
-              return { ok:true, item };
+              if (_pegarItemEquipado(alvo)) return { ok:false, motivo:'alvo_ocupado' };
+              const r = _removerItemEquipadoResultado(user);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
+              const hs = _heldSystem();
+              if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, r.objeto);
+              else alvo.equipadoItem = r.item;
+              return { ok:true, item:r.item };
             });
             d.registrarHandler('PMDC.Dungeon.LandItemEvent', function (ctx, ev) {
               const alvo = alvoPrincipal(ctx, ev) || (ctx && ctx.atacante);
@@ -2467,10 +2496,16 @@
             d.registrarHandler('PMDC.Dungeon.SwitchHeldItemEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
+              if (!_pegarItemEquipado(user) && !_pegarItemEquipado(alvo)) return { ok:false, motivo:'sem_itens' };
+              const hs = _heldSystem();
+              if (hs && typeof hs.swapHeld === 'function') {
+                const r = hs.swapHeld(user, alvo, {});
+                if (!r.ok) return { ok:false, motivo: r.reason === 'sticky' ? 'item_sticky' : r.reason };
+                return { ok:true,  };
+              }
               if (_itemSticky(user) || _itemSticky(alvo)) return { ok:false, motivo:'item_sticky' };
-              const a = user.equipadoItem ? String(user.equipadoItem) : null;
-              const b = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
-              if (!a && !b) return { ok:false, motivo:'sem_itens' };
+              const a = user.equipadoItem;
+              const b = alvo.equipadoItem;
               user.equipadoItem = b;
               alvo.equipadoItem = a;
               return { ok:true,  };
@@ -2479,17 +2514,18 @@
             d.registrarHandler('PMDC.Dungeon.BegItemEvent', function (ctx) {
               const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo;
               if (!user || !alvo) return { ok:false, motivo:'sem_alvo' };
-              if (_itemSticky(alvo) || _itemSticky(user)) return { ok:false, motivo:'item_sticky' };
-              const itemAlvo = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
-              if (!itemAlvo) return { ok:false, motivo:'sem_item' };
-              const itemUser = user.equipadoItem ? String(user.equipadoItem) : null;
-              alvo.equipadoItem = null;
-              user.equipadoItem = itemAlvo;
+              if (!_pegarItemEquipado(alvo)) return { ok:false, motivo:'sem_item' };
+              const r = _removerItemEquipadoResultado(alvo);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
+              const itemUser = _pegarItemEquipado(user);
+              const hs = _heldSystem();
+              if (hs && typeof hs.setHeld === 'function') hs.setHeld(user, r.objeto);
+              else user.equipadoItem = r.item;
               if (itemUser) {
                 const mgr = (typeof window !== 'undefined') ? window.itensChaoManager : null;
                 if (mgr && typeof mgr.largarItemNoChao === 'function') mgr.largarItemNoChao(user.gridX, user.gridY, itemUser);
               }
-              return { ok:true, roubado:itemAlvo,  };
+              return { ok:true, roubado:r.item,  };
             });
 
             d.registrarHandler('PMDC.Dungeon.WarpAlliesInEvent', function (ctx, ev) {
@@ -2692,13 +2728,11 @@
 
             d.registrarHandler('PMDC.Dungeon.HeldItemMoveEvent', function (ctx) {
               const user = ctx && ctx.atacante;
-              if (!user || !user.equipadoItem) return { ok:false, noop:true, motivo:'sem_item' };
-              if (_itemSticky(user)) return { ok:false, motivo:'item_sticky' };
-              const item = String(user.equipadoItem);
-              if (ctx) ctx.item = item;
-              user.equipadoItem = null;
-              if (user.itemSticky) user.itemSticky = false;
-              return { ok:true, item };
+              if (!_pegarItemEquipado(user)) return { ok:false, noop:true, motivo:'sem_item' };
+              const r = _removerItemEquipadoResultado(user);
+              if (!r.ok) return { ok:false, motivo:r.motivo };
+              if (ctx) ctx.item = r.item;
+              return { ok:true, item:r.item };
             });
 
             d.registrarHandler('PMDC.Dungeon.SkyDropStatusBattleEvent', function (ctx, ev) {

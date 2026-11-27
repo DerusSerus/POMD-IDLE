@@ -697,9 +697,11 @@ constructor() {
   // PMDO: aliados usam apenas o item equipado/segurado (held item), nao a bolsa da equipe.
   usarItemEquipado(ator, idForcado) {
     if (!ator || ator.estaMorrendo) return false;
-    const id = String(idForcado || ator.equipadoItem || "");
+    const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
+    const id = String(idForcado || (hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(ator) : ator.equipadoItem) || "");
     if (!id) return false;
-    if (String(ator.equipadoItem || "") !== id) return false;
+    const atual = hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(ator) : String(ator.equipadoItem || "");
+    if (atual !== id) return false;
     if (ator.statusAtual === "paralyze") return false;
     if (id === "orb_rebound") return this.usarOrbRebound(ator, { consumirEquipado: true });
     if (this.podeLancarInventario(id)) return this.usarItemArremessado(ator, id, { consumirEquipado: true });
@@ -1329,13 +1331,16 @@ constructor() {
     const vivos = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
     if (!vivos.includes(alvo)) return false;
     if (!this.removerDoInventario(k, 1)) return false;
-    const antigo = alvo.equipadoItem ? String(alvo.equipadoItem) : null;
-    alvo.equipadoItem = k;
+    const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
+    const antigo = hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(alvo) : (alvo.equipadoItem ? String(alvo.equipadoItem) : null);
+    if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, k);
+    else alvo.equipadoItem = k;
     if (antigo) {
       const devolvido = this.adicionarAoInventario(antigo, 1);
       if (!devolvido) {
         // reverte a troca se não houver espaço para o item antigo (improvável)
-        alvo.equipadoItem = antigo;
+        if (hs && typeof hs.setHeld === 'function') hs.setHeld(alvo, antigo);
+        else alvo.equipadoItem = antigo;
         this.adicionarAoInventario(k, 1);
         window.hud?.enviarMensagemLog(' Não foi possível trocar o item (bolsa cheia).');
         return false;
@@ -1646,24 +1651,30 @@ constructor() {
     }
     if (t === 'ItemizerEvent') {
       // ItemizerEvent: transforma o alvo em um item no chao (aproximacao: dropa o item que segura).
-      const item = alvo.equipadoItem || null;
+      const hsItem = (typeof window !== 'undefined') ? window.HeldSystem : null;
+      const item = hsItem && typeof hsItem.getHeldId === 'function'
+        ? hsItem.getHeldId(alvo) : (alvo.equipadoItem || null);
       if (!item) {
         window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> nao segurava um item para itemizar.`);
         return false;
       }
       this._droparItemNoChao(item, alvo.gridX || 0, alvo.gridY || 0);
-      alvo.equipadoItem = null;
+      if (hsItem && typeof hsItem.setHeld === 'function') hsItem.setHeld(alvo, null);
+      else alvo.equipadoItem = null;
       window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> foi transformado em item!`);
       return true;
     }
     if (t === 'MugItemEvent') {
       // MugItemEvent: rouba o item segurado pelo inimigo e entrega ao usuario.
-      const item = alvo.equipadoItem || null;
+      const hsMug = (typeof window !== 'undefined') ? window.HeldSystem : null;
+      const item = hsMug && typeof hsMug.getHeldId === 'function'
+        ? hsMug.getHeldId(alvo) : (alvo.equipadoItem || null);
       if (!item) {
         window.hud?.enviarMensagemLog(` <b>${nomeAlvo}</b> nao segurava nada para roubar.`);
         return false;
       }
-      alvo.equipadoItem = null;
+      if (hsMug && typeof hsMug.setHeld === 'function') hsMug.setHeld(alvo, null);
+      else alvo.equipadoItem = null;
       if (this.adicionarAoInventario && this.adicionarAoInventario(item, 1) === false) this._droparItemNoChao(item, usuario.gridX || 0, usuario.gridY || 0);
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> roubou <b>${item}</b> de <b>${nomeAlvo}</b>!`);
       return true;
@@ -2329,13 +2340,15 @@ constructor() {
       return false;
     }
     if (!Object.prototype.hasOwnProperty.call(lider, 'equipadoItem')) lider.equipadoItem = null;
-    const antigo = lider.equipadoItem ? String(lider.equipadoItem) : null;
+    const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
+    const antigo = hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(lider) : (lider.equipadoItem ? String(lider.equipadoItem) : null);
     if (antigo === k) {
       window.hud?.enviarMensagemLog(` <b>${nome}</b> já está equipado.`);
       return false;
     }
     if (!this.removerDoInventario(k, 1)) return false;
-    lider.equipadoItem = k;
+    if (hs && typeof hs.setHeld === 'function') hs.setHeld(lider, k);
+    else lider.equipadoItem = k;
     if (antigo) this.adicionarAoInventario(antigo, 1);
     const nomeAntigo = antigo ? this._nomeItemUso(antigo) : null;
     if (nomeAntigo) window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> equipou <b>${nome}</b> e guardou <b>${nomeAntigo}</b>.`);
@@ -2456,7 +2469,13 @@ constructor() {
       aplicar();
     }
     if (opcoes && opcoes.consumirEquipado) {
-      if (String(usuario.equipadoItem || "") === id) usuario.equipadoItem = null;
+      const hsConsumo = (typeof window !== 'undefined') ? window.HeldSystem : null;
+      const idSegurado = hsConsumo && typeof hsConsumo.getHeldId === 'function'
+        ? hsConsumo.getHeldId(usuario) : String(usuario.equipadoItem || "");
+      if (idSegurado === id) {
+        if (hsConsumo && typeof hsConsumo.setHeld === 'function') hsConsumo.setHeld(usuario, null);
+        else usuario.equipadoItem = null;
+      }
     } else if (opcoes && opcoes.naoConsumirInventario) {
       // Item já foi removido do chão pelo chamador (lançamento direto do GROUND).
     } else {

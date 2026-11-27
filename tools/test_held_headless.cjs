@@ -103,3 +103,58 @@ assert(p3.equipadoItem && p3.equipadoItem.id === 'held_black_belt', 'player rest
 
 const p4 = novoPlayer();
 assert(p4.toSaveDTO().equipadoItem === null, 'player sem held salva null');
+
+// ---------- Task 3: handlers de item e runtime ----------
+load('src/combat/battleEventDispatcher.js');
+load('src/combat/battleEventHandlers.js');
+
+const D = window.battleEventDispatcher;
+const disp = (tipo, ctx, ev) => {
+    const embrulho = D.despacharEvento(D.criarContexto(ctx), Object.assign({ $type: tipo }, ev || {}), 'onActions');
+    return Object.assign({ handled: embrulho.handled }, embrulho.result || {});
+};
+
+const u1 = { equipadoItem: { id: 'held_black_belt', cursed: false } };
+const a1 = { equipadoItem: { id: 'held_expert_belt', cursed: false } };
+let r = disp('PMDC.Dungeon.SwitchHeldItemEvent', { atacante: u1, alvo: a1 });
+assert(r.handled !== false, 'SwitchHeldItemEvent tem handler registrado');
+assert(u1.equipadoItem.id === 'held_expert_belt' && a1.equipadoItem.id === 'held_black_belt', 'SwitchHeldItemEvent troca ids canonico');
+
+const u2 = { equipadoItem: null };
+const a2 = { equipadoItem: { id: 'held_choice_band', cursed: false } };
+r = disp('PMDC.Dungeon.StealItemEvent', { atacante: u2, alvo: a2 });
+assert(r.ok === true && HS.getHeldId(u2) === 'held_choice_band', 'StealItemEvent seta held normalizado no usuario');
+
+const u3 = { equipadoItem: null };
+const a3 = { equipadoItem: { id: 'held_black_belt', cursed: false }, itemSticky: true };
+r = disp('PMDC.Dungeon.StealItemEvent', { atacante: u3, alvo: a3 });
+assert(r.ok === false && r.motivo === 'item_sticky', 'StealItemEvent bloqueia sticky');
+
+const a4 = { equipadoItem: { id: 'held_expert_belt', cursed: true } };
+r = disp('PMDC.Dungeon.KnockItemEvent', { atacante: u3, alvo: a4 });
+assert(r.ok === false && r.motivo === 'cursed', 'KnockItemEvent bloqueia cursed sem canRemoveStuck');
+
+const a5 = { equipadoItem: { id: 'held_choice_band', cursed: false } };
+r = disp('PMDC.Dungeon.SetItemStickyEvent', { atacante: u3, alvo: a5 }, { Sticky: true });
+assert(r.ok === true && a5.itemSticky === true, 'SetItemStickyEvent considera objeto canonico');
+
+const u6 = { equipadoItem: { id: 'held_shell_bell', cursed: false } };
+r = disp('PMDC.Dungeon.HeldItemMoveEvent', { atacante: u6 });
+assert(r.ok === true && HS.getHeldId({ equipadoItem: r.item }) === 'held_shell_bell', 'HeldItemMoveEvent devolve id do objeto canonico');
+
+// ---------- Task 3: inventario e aliados ----------
+load('src/world/itensChao.js');
+window.inventarioJogador = [{ id: 'held_shell_bell', sprite: '', qtd: 1 }];
+window.listaAliados = [];
+const mgr = window.itensChaoManager;
+const aliado = { nome: 'Rattata', estaMorrendo: false, equipadoItem: { id: 'held_black_belt', cursed: false } };
+window.listaAliados.push(aliado);
+assert(mgr.darItemInventarioParaAliado('held_shell_bell', aliado) === true, 'darItemInventarioParaAliado troca held canonico');
+assert(HS.getHeldId(aliado) === 'held_shell_bell', 'aliado recebe held canonico');
+assert(window.inventarioJogador.some(x => x && x.id === 'held_black_belt'), 'held antigo volta ao inventario como id');
+
+const lider = { nome: 'Pikachu', equipadoItem: { id: 'held_expert_belt', cursed: false } };
+window.inventarioJogador.push({ id: 'held_choice_band', sprite: '', qtd: 1 });
+assert(mgr._usarItemEquipavel(lider, 'held_choice_band', 'Choice Band') === true, '_usarItemEquipavel aceita lider com objeto canonico');
+assert(HS.getHeldId(lider) === 'held_choice_band', '_usarItemEquipavel instala held normalizado');
+assert(window.inventarioJogador.some(x => x && x.id === 'held_expert_belt'), '_usarItemEquipavel devolve held antigo ao inventario');
