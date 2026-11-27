@@ -101,7 +101,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
   var golpes = ['Fagulha', 'Chicote de Vinha', 'Ataque Rapido', 'Fogo Fantasma'];
   var TILE = 24, COLS = 20, ROWS = 15;
   var TEIA = { x:4, y:4 }, HEROI = { x:8, y:7 }, INIMIGO = { x:14, y:7 };
-  var alvoSel = 0, itemSel = null, passo = 0;
+  var alvoSel = 0, itemSel = null, passo = 0, orbeUsado = false;
   var porId = {};
   ITENS.forEach(function (i) { porId[i.id] = i; });
 
@@ -144,7 +144,7 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
 
   function renderBolsa() {
     document.getElementById('bolsaItens').innerHTML = ITENS.map(function (it) {
-      var n = 1;
+      var n = (it.id === 'orb_cleanse' && orbeUsado) ? 0 : 1;
       TIME.forEach(function (m) { if (m.held && m.held.id === it.id) n--; });
       return '<div class="item" data-bolsa="' + it.id + '">' + img(it) +
         '<span>' + it.nome + '</span><span class="qtd">x' + n + '</span></div>';
@@ -174,6 +174,25 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     document.getElementById('escolhaDestino').hidden = true;
     itemSel = null;
     if (!m || !it) { render(); return; }
+    if (it.id === 'orb_cleanse') {
+      if (orbeUsado) {
+        log('Orbe Purificador ja foi consumido.');
+        render();
+        return;
+      }
+      orbeUsado = true;
+      var limpos = 0;
+      TIME.forEach(function (aliado) {
+        if (aliado.held && aliado.held.cursed) {
+          aliado.held.cursed = false;
+          aliado.held.origem = null;
+          limpos++;
+        }
+      });
+      log(m.nome + ' usou Orbe Purificador (CleanseTeamEvent): Cursed limpo em ' + limpos + ' item(ns).');
+      render();
+      return;
+    }
     if (m.held && m.held.cursed) {
       log('Bloqueado: ' + achar(m.held.id).nome + ' esta presa em ' + m.nome + '.');
       render();
@@ -212,6 +231,27 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
     ctx.fillRect(HEROI.x * TILE + 3, HEROI.y * TILE + 3, TILE - 6, TILE - 6);
     ctx.fillStyle = '#e35d43';
     ctx.fillRect(INIMIGO.x * TILE + 3, INIMIGO.y * TILE + 3, TILE - 6, TILE - 6);
+
+    var canvas = document.getElementById('mapaDungeon');
+    canvas.onclick = function (ev) {
+      var rect = canvas.getBoundingClientRect();
+      var tx = Math.floor((ev.clientX - rect.left) / (rect.width / COLS));
+      var ty = Math.floor((ev.clientY - rect.top) / (rect.height / ROWS));
+      if (tx !== TEIA.x || ty !== TEIA.y) return;
+      var m = TIME[alvoSel];
+      if (!m.held) {
+        log('Teia Pegajosa em ' + m.nome + ': sem item para grudar.');
+        return;
+      }
+      if (m.held.cursed) {
+        log('Teia Pegajosa nao grudou: ' + achar(m.held.id).nome + ' ja esta presa em ' + m.nome + '.');
+        return;
+      }
+      m.held.cursed = true;
+      m.held.origem = 'Teia Pegajosa';
+      log('Teia Pegajosa fixou ' + achar(m.held.id).nome + ' em ' + m.nome + ' (Cursed).');
+      render();
+    };
   }
 
   function renderGolpes() {
@@ -224,6 +264,19 @@ footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
       return '<div class="skill ' + (livre ? 'ativa' : '') + '" data-slot="' + i + '">' + (i + 1) + ' ' + g +
         (livre ? ' [UNICO PERMITIDO]' : travado ? ' [TRAVADO]' : '') + '</div>';
     }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slot]'), function (el) {
+      el.onclick = function () {
+        var slot = Number(el.getAttribute('data-slot'));
+        var portador = TIME[alvoSel];
+        if (!choice || !portador.held) {
+          log(portador.nome + ' usou ' + golpes[slot] + ' sem MoveLock.');
+          return;
+        }
+        portador.held.slot = slot;
+        log('MoveLock em ' + portador.nome + ' registrou o golpe ' + (slot + 1) + ' (' + golpes[slot] + '); os outros tres ficaram travados.');
+        render();
+      };
+    });
   }
 
   function renderEstado() {

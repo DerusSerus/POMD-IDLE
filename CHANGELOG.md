@@ -1,5 +1,11 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-27) -- Prototipo como cena de dungeon
+
+- `prototipo-held-equipar.html` deixou de ser uma vitrine isolada e passou a simular parte do jogo: quatro retratos do time a esquerda, mapa de dungeon ao centro e bolsa sobreposta. O fluxo comeca em abrir a bolsa, escolher um item e escolher qual dos quatro membros recebe; o item aparece no slot do retrato e a acao vai para o registro.
+- O Orbe Purificador passou a ser um item da bolsa: ao ser usado, executa o CleanseTeamEvent canonico, limpando o Cursed de todos os membros sem trocar o item equipado, e e consumido. A armadilha de teia no mapa gruda o item do membro selecionado; MoveLock continua registrando o primeiro golpe usado apenas no portador.
+- Validacao com TDD no navegador: RED observado antes de cada implementacao, seguido de GREEN com bolsa, destinatario, bloqueio de item preso, orbe, teia e locks restritos ao portador, sem erros de console. Espec e plano em `docs/superpowers/specs/2026-11-27-prototipo-cena-dungeon-design.md` e `docs/superpowers/plans/2026-11-27-prototipo-cena-dungeon.md`.
+
 ### Corrigido (2026-11-27) -- Estado preso canonico e prototipo visual
 
 - Consulta canonica: `third_party/PMDC/PMDC/Dungeon/GameEffects/BattleEvent/ItemMetaBattleEvent.cs` (`SetItemStickyEvent.ItemEligible` e `Apply`), `ItemGivenEvent.cs` (`AutoCurseItemEvent`) e os JSONs `Skill/sticky_web.json`, `Tile/trap_sticky.json` e `Item/held_black_belt.json`. `SetItemStickyEvent` e `AutoCurseItemEvent` gravam o mesmo `InvItem.Cursed`; um item como `held_black_belt` (`CannotDrop:false`, `States:[]` na armadilha) pode ser fixado no portador.
