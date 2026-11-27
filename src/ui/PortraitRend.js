@@ -48,6 +48,7 @@ class PortraitRenderer {
         painelAliado.innerHTML = `
             <div class="caixa-mini-avatar">
                 <canvas id="${ids.canvas}" class="miniCanvasAvatar" width="44" height="52"></canvas>
+                <span id="held-quadro-aliado-${i}" class="quadro-item-held" hidden><img id="held-img-aliado-${i}" alt=""></span>
             </div>
             <div class="hud-bloco-textos">
                 <div class="hud-nome-poke" id="${ids.name}">---</div>
@@ -146,6 +147,17 @@ class PortraitRenderer {
                 background: transparent;
                 margin: 0; padding: 0; border: none;
             }
+            .quadro-item-held {
+                position: absolute; right: 1px; bottom: 1px;
+                width: 16px; height: 16px;
+                border: 1px solid #f5a742;
+                background: #08131f;
+                display: grid; place-items: center; line-height: 0;
+                z-index: 2;
+            }
+            .quadro-item-held[hidden] { display: none; }
+            .quadro-item-held.preso { border-color: #ef6c6c; }
+            .quadro-item-held img { width: 14px; height: 14px; image-rendering: pixelated; }
         `;
 
         const coluna = this._garantirColuna();
@@ -159,6 +171,7 @@ class PortraitRenderer {
             painel.innerHTML = `
                 <div id="caixa-mini-avatar" class="caixa-mini-avatar">
                     <canvas id="miniCanvasAvatar" class="miniCanvasAvatar" width="44" height="52"></canvas>
+                    <span id="held-quadro-lider" class="quadro-item-held" hidden><img id="held-img-lider" alt=""></span>
                 </div>
                 <div class="hud-bloco-textos">
                     <div class="hud-nome-poke" id="hud-txt-nome">LIDER</div>
@@ -314,6 +327,37 @@ class PortraitRenderer {
         miniCtx.strokeRect(1, 1, 42, 50);
     }
 
+    // Quadradinho do item segurado sobre o retrato (lider e aliados).
+    _atualizarQuadroItem(idQuadro, idImg, entidade) {
+        const quadro = document.getElementById(idQuadro);
+        const img = document.getElementById(idImg);
+        if (!quadro || !img) return;
+
+        const hs = window.HeldSystem;
+        const id = (hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(entidade) : null)
+            || (typeof entidade?.equipadoItem === 'string' ? entidade.equipadoItem : null);
+
+        const esconder = () => {
+            quadro.hidden = true;
+            img.removeAttribute('src');
+            delete quadro.dataset.sprite;
+        };
+
+        if (!id) { esconder(); return; }
+
+        const dados = window.ITENS_PMDO && window.ITENS_PMDO[id];
+        if (!dados || !dados.sprite) { esconder(); return; }
+
+        const preso = !!(hs && typeof hs.isHeldCursed === 'function' && hs.isHeldCursed(entidade));
+        if (quadro.dataset.sprite !== dados.sprite) {
+            img.src = 'assets/itens/' + dados.sprite + '.png';
+            quadro.dataset.sprite = dados.sprite;
+        }
+        quadro.title = (dados.nomePt || dados.nomeEn || id) + (preso ? ' [PRESO]' : '');
+        quadro.classList.toggle('preso', preso);
+        quadro.hidden = false;
+    }
+
     _atualizarCardAliadoSlot(i, aliado) {
         const ids = this._slotIds(i);
         const painel = document.getElementById(ids.panel);
@@ -336,6 +380,7 @@ class PortraitRenderer {
             const barraExp = document.getElementById(ids.barExp);
             if (barraExp) barraExp.style.width = "0%";
             this._limparRetrato(ids.canvas);
+            this._atualizarQuadroItem('held-quadro-aliado-' + i, 'held-img-aliado-' + i, null);
             return;
         }
 
@@ -370,6 +415,7 @@ class PortraitRenderer {
         setTxt(ids.expM, String(expMax));
 
         this._desenharRetrato(ids.canvas, aliado);
+        this._atualizarQuadroItem('held-quadro-aliado-' + i, 'held-img-aliado-' + i, aliado);
     }
 
     atualizarMiniaturaLider(forcar, fallback) {
@@ -385,12 +431,14 @@ class PortraitRenderer {
         const lider = window.player || (fallback && fallback.lider) || null;
         if (lider) {
             this._desenharRetrato("miniCanvasAvatar", lider);
+            this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', lider);
             const nomeEl = document.getElementById("hud-txt-nome");
             const lvEl = document.getElementById("hud-txt-lv");
             if (nomeEl && lider.nome) nomeEl.innerText = String(lider.nome).toUpperCase();
             if (lvEl && Number.isFinite(lider.nivel)) lvEl.innerText = String(lider.nivel);
         } else {
             this._limparRetrato("miniCanvasAvatar");
+            this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', null);
         }
 
         const slotsFallback = !window.player && fallback && Array.isArray(fallback.aliados)
