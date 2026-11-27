@@ -1385,9 +1385,20 @@
        }
        const id = String(pick(ev, ['TrapID', 'TrapId', 'Trap'], '') || '');
        if (!id) return { ok: false, motivo: 'sem_id' };
-       const ok = mapa.definirArmadilha(t.x, t.y, id);
+       // SetTrapEvent: TrapID deve nomear um tile registrado no DataManager;
+       // no prototipo, o registro canonico e window.TRAPS_DATA.traps.
+       const traps = (typeof window !== 'undefined' && window.TRAPS_DATA && window.TRAPS_DATA.traps) || null;
+       if (!traps || !Object.prototype.hasOwnProperty.call(traps, id)) {
+         return { ok: false, motivo: 'id_desconhecido' };
+       }
+       // GetTileOwner(context.User): aliados sao 'player', os demais 'enemy'.
+       const usuario = (ctx && (ctx.usuario || ctx.atacante)) || null;
+       const owner = (usuario && (usuario === window.player
+         || (Array.isArray(window.listaAliados) && window.listaAliados.indexOf(usuario) >= 0)))
+         ? 'player' : 'enemy';
+       const ok = mapa.definirArmadilha(t.x, t.y, id, { owner });
         window.trapEngine?.sincronizarLista?.(mapa);
-        return { ok, tile: t, armadilha: id };
+        return { ok, tile: t, armadilha: id, owner };
      });
 
      d.registrarHandler('PMDC.Dungeon.RemoveTrapEvent', function (ctx, ev) {
