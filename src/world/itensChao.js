@@ -1292,10 +1292,10 @@ constructor() {
   lancarItemDoInventario(id) {
     const k = String(id || '');
     if (!k) return false;
-    const lider = window.player;
-    if (!lider) return false;
+    const ator = this._atorItem();
+    if (!ator) return false;
     if (this.podeLancarInventario(k)) {
-      return this.usarItemArremessado(lider, k);
+      return this.usarItemArremessado(ator, k);
     }
     const nome = typeof this._nomeItemUso === 'function' ? this._nomeItemUso(k) : k;
     window.hud?.enviarMensagemLog(' <b>' + nome + '</b> não pode ser lançado agora.');

@@ -359,5 +359,20 @@ prepararArremesso();
 assert(ground.confirmar() === true, 'menu GROUND confirma o arremesso com a opcao desligada');
 assert(lancamentos[1] && lancamentos[1].ator === lider, 'desligado: arremesso do chao volta ao lider');
 
+// 10. Arremesso pela bolsa usa o ator da vez (correcao do revisor, round 2).
+window.controlarEquipe = true;
+t.resetRound();
+t.turnState.currentOrder.turnIndex = 1;
+assert(window.obterAtorControlado() === a1, 'Task 5 round 2: ator da vez e o aliado 1');
+lancamentos.length = 0;
+assert(manager.lancarItemDoInventario('ammo_stick') === true, 'bolsa confirma o arremesso com a opcao ligada');
+assert(lancamentos[0] && lancamentos[0].ator === a1, 'arremesso da bolsa usa o ator da vez');
+
+window.controlarEquipe = false;
+t.resetRound();
+lancamentos.length = 0;
+assert(manager.lancarItemDoInventario('ammo_stick') === true, 'bolsa confirma o arremesso com a opcao desligada');
+assert(lancamentos[0] && lancamentos[0].ator === lider, 'desligado: arremesso da bolsa volta ao lider');
+
 if (process.exitCode) console.error('*** TESTE DAS TASKS 1 A 5 FALHOU ***');
 else console.log('*** TESTE DAS TASKS 1 A 5 PASSOU ***');
