@@ -13,6 +13,12 @@
 - Validacao no navegador: opcao ligada pelo menu de pausa real com equipe de quatro membros em `tiny_tunnel`; observador registrou a ordem Pikachu, Bulbasaur, Charmander, Squirtle, com inimigos apenas entre rodadas. Alternar a opcao nao consumiu turno. O dono do jogo confirmou visualmente camera, mira e itens no ator da vez. Nenhum erro de JavaScript no console; os unicos 404 foram sprites nao versionados do worktree isolado.
 - Integracao em `main`: conflito resolvido em `_finishActorTurn()` preservando a ordem estavel de spawn e a chave `_turnMapKey` do trabalho local com o ator controlado da feature. O cache agora e invalidado quando o turno e consumido, evitando fila obsoleta; a suite headless voltou a 17 de 18 arquivos verdes no checkout mesclado.
 
+### Corrigido (2026-11-27) -- Coleta de item pelo ator controlado
+
+- Com a opcao `CONTROLAR EQUIPE` ligada, o membro controlado que nao e o lider agora coleta ao pisar no item, seguindo `ArriveOnTile` do canonico. O item entra na bolsa compartilhada da equipe.
+- Lider, dinheiro no chao e aliados NPC com `item_finder` permanecem com o comportamento anterior. Bolsa cheia e item de loja nao abrem prompt para o aliado controlado: o item permanece no chao e nenhum carrinho e registrado.
+- `tools/test_coleta_ator_controlado_headless.cjs`: sete asserções cobrindo os sete cenarios. Cache-busting atualizado para `?v=20261127_coleta_ator_v1` em `entidades.js` e `itensChao.js`.
+
 ### Adicionado (2026-11-27) -- Item equipado visivel no card do HUD
 
 - `src/ui/PortraitRend.js`: o item segurado passa a aparecer como um quadradinho de 16x16 com o sprite real de `assets/itens/` sobre o retrato do lider e dos 3 aliados. Borda laranja no item normal, borda vermelha quando preso/cursed e tooltip com o nome em PT-BR e o sufixo `[PRESO]`.
