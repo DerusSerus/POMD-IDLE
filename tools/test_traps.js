@@ -1,5 +1,5 @@
 // Testes das armadilhas canonicas do POMD Idle.
-// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|efeitos2|final|todas]
+// Uso: node tools/test_traps.js [dados|fx|zonas|loader|geracao|ciclo|efeitos1|efeitos2|audio|final|todas]
 const assert = require('assert');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -1206,6 +1206,96 @@ function testarFinal() {
   console.log('final: ' + total() + ' asserções OK');
 }
 
+// O primeiro disparo de um SFX dinamico nao pode ser silencioso: e assim que
+// as armadilhas de espinhos chegam ao audioManager (DUN_Tile_Step,
+// DUN_Hit_Neutral e DUN_Poison_Trap ainda sem buffer decodificado).
+async function testarAudio() {
+  const { checar, total } = criarChecador();
+  const codigo = fs.readFileSync(
+    path.join(__dirname, '..', 'src', 'audio', 'audioManager.js'), 'utf8');
+
+  const escopo = {
+    fetch: (caminho) => Promise.resolve({
+      ok: true,
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(8))
+    })
+  };
+  const w = {};
+  const AudioManager = new Function(
+    'window', 'document', 'fetch', 'Audio', 'setInterval', 'clearInterval',
+    codigo + '\nreturn AudioManager;'
+  )(
+    w,
+    { addEventListener() {}, removeEventListener() {} },
+    (...args) => escopo.fetch(...args),
+    function AudioFalso() {},
+    () => 0,
+    () => {}
+  );
+
+  function criarAudio(registros) {
+    const audio = Object.create(AudioManager.prototype);
+    audio._habilitado = true;
+    audio._gainSFX = {};
+    audio._volumeSFX = 0.8;
+    audio._buffers = {};
+    audio._ctx = {
+      state: 'running',
+      resume() {},
+      createBufferSource() {
+        return {
+          buffer: null,
+          connect() {},
+          start(...args) { registros.push({ buffer: this.buffer, args }); }
+        };
+      },
+      decodeAudioData() { return Promise.resolve({ marcador: 'buffer-decodificado' }); }
+    };
+    return audio;
+  }
+
+  const drenar = async () => {
+    for (let i = 0; i < 6; i++) await new Promise((resolve) => setImmediate(resolve));
+  };
+  const caminho = 'assets/sound/Battle/DUN_Tile_Step.ogg';
+
+  // Primeiro disparo: o som deve tocar assim que o fetch+decode termina.
+  const registros1 = [];
+  const audio1 = criarAudio(registros1);
+  audio1.tocarSFX('DUN_Tile_Step');
+  await drenar();
+  checar(
+    registros1.length === 1
+      && registros1[0].buffer
+      && registros1[0].buffer === audio1._buffers[caminho],
+    'o primeiro tocarSFX deve reproduzir o som apos decodificar o buffer'
+  );
+
+  // Chamadas simultaneas nao podem duplicar a reproducao do mesmo SFX.
+  const registros2 = [];
+  const audio2 = criarAudio(registros2);
+  audio2.tocarSFX('DUN_Poison_Trap');
+  audio2.tocarSFX('DUN_Poison_Trap');
+  await drenar();
+  checar(
+    registros2.length === 1,
+    'duas chamadas simultaneas devem reproduzir o SFX uma unica vez'
+  );
+
+  // Com buffer ja decodificado, a reprodução continua imediata.
+  const registros3 = [];
+  const audio3 = criarAudio(registros3);
+  const bufferCache = { marcador: 'cache' };
+  audio3._buffers[caminho] = bufferCache;
+  audio3.tocarSFX('DUN_Tile_Step');
+  checar(
+    registros3.length === 1 && registros3[0].buffer === bufferCache,
+    'com buffer em cache o SFX deve tocar imediatamente'
+  );
+
+  console.log('audio: ' + total() + ' asserções OK');
+}
+
 if (parte === 'dados' || parte === 'todas') {
   testarDados();
 }
@@ -1233,10 +1323,16 @@ if (parte === 'efeitos1' || parte === 'todas') {
 if (parte === 'efeitos2' || parte === 'todas') {
   testarEfeitos2();
 }
+if (parte === 'audio' || parte === 'todas') {
+  testarAudio().catch((erro) => {
+    console.error(erro && erro.message ? erro.message : String(erro));
+    process.exitCode = 1;
+  });
+}
 if (parte === 'final' || parte === 'todas') {
   testarFinal();
 }
-if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'efeitos2', 'final', 'todas'].includes(parte)) {
+if (!['dados', 'fx', 'zonas', 'loader', 'geracao', 'ciclo', 'efeitos1', 'efeitos2', 'audio', 'final', 'todas'].includes(parte)) {
   console.error('Parte desconhecida: ' + parte);
   process.exitCode = 1;
 }
