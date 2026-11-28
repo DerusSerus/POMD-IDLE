@@ -29,6 +29,15 @@
     return String(valor || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
 
+  // equipadoItem e um InvItem normalizado pelo HeldSystem ({ id, cursed, ... }).
+  // As regras da cidade trabalham com o id; a escrita devolve ao HeldSystem.
+  function idDoItem(valor) {
+    if (!valor) return null;
+    if (typeof valor === 'string') return valor.trim() || null;
+    const id = String(valor.id || valor.ID || '').trim();
+    return id || null;
+  }
+
   function mapasDeGolpes() {
     const fichas = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA) || {};
     const porNome = {};
@@ -73,21 +82,28 @@
       if (!real) continue;
       const nomeReal = String(real.nome || '');
       const nome = capitalizar(nomeReal);
+      // O loadout do prototipo sao os quatro slots equipados, na ordem real.
+      // learnedSkillIds pode ter mais golpes aprendidos e nao entra na lista.
       const golpes = [];
-      const ids = Array.isArray(real.learnedSkillIds) ? real.learnedSkillIds : [];
-      for (const id of ids) {
-        if (porId[Number(id)]) golpes.push(porId[Number(id)]);
+      const equipadas = Array.isArray(real.equipadas) ? real.equipadas : [];
+      for (const id of equipadas) {
+        if (id === null || id === undefined) continue;
+        const nomeGolpe = porId[Number(id)];
+        if (nomeGolpe && !golpes.includes(nomeGolpe)) golpes.push(nomeGolpe);
       }
+      const itemId = idDoItem(real.equipadoItem);
       const req = REQS_EVOLUCAO[nome] ? Object.assign({}, REQS_EVOLUCAO[nome]) : null;
       const aliado = {
         nome,
         nivel: Math.max(1, Math.floor(Number(real.nivel) || 1)),
         req,
-        item: real.equipadoItem || null,
+        item: itemId,
         golpes
       };
       Object.defineProperty(aliado, '_real', { value: real, enumerable: false, writable: true });
       Object.defineProperty(aliado, '_nomeOriginal', { value: nomeReal, enumerable: false, writable: true });
+      Object.defineProperty(aliado, '_itemOriginalId', { value: itemId, enumerable: false, writable: true });
+      Object.defineProperty(aliado, '_golpesOriginais', { value: golpes.slice(), enumerable: false, writable: true });
       tempo.push(aliado);
     }
     return tempo;
@@ -108,21 +124,37 @@
 
   function aplicarInventario(bolsa) {
     const anterior = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+    const grupos = Object.create(null);
+    for (const item of anterior) {
+      if (!item || !item.id) continue;
+      if (!grupos[item.id]) grupos[item.id] = [];
+      grupos[item.id].push(item);
+    }
     const novo = [];
     for (const id of Object.keys(bolsa)) {
-      const qtd = Math.max(0, Math.floor(Number(bolsa[id]) || 0));
-      if (qtd <= 0) continue;
-      const antigo = anterior.find(item => item && item.id === id);
-      const sprite = (antigo && antigo.sprite)
-        || (window.ITENS_PMDO && window.ITENS_PMDO[id] && window.ITENS_PMDO[id].sprite)
-        || '';
-      novo.push(Object.assign({}, antigo || {}, { id, qtd, sprite }));
+      let restante = Math.max(0, Math.floor(Number(bolsa[id]) || 0));
+      const stacks = grupos[id] || [];
+      for (const stack of stacks) {
+        if (restante <= 0) break;
+        const atual = Math.max(0, Math.floor(Number(stack.qtd) || 0));
+        const manter = Math.min(restante, atual);
+        if (manter > 0) {
+          novo.push(Object.assign({}, stack, { qtd: manter }));
+          restante -= manter;
+        }
+      }
+      if (restante > 0) {
+        const sprite = (stacks[0] && stacks[0].sprite)
+          || (window.ITENS_PMDO && window.ITENS_PMDO[id] && window.ITENS_PMDO[id].sprite)
+          || '';
+        novo.push(Object.assign({}, stacks[0] || {}, { id, qtd: restante, sprite }));
+      }
     }
     window.inventarioJogador = novo;
   }
 
   function aplicarTime(time) {
-    const { porNome, porId } = mapasDeGolpes();
+    const { porNome } = mapasDeGolpes();
     for (const aliado of time) {
       const real = aliado && aliado._real;
       if (!real) continue;
@@ -130,21 +162,41 @@
       if (aliado.nome !== capitalizar(nomeOriginal)) real.nome = aliado.nome;
       const nivel = Math.floor(Number(aliado.nivel) || 0);
       if (nivel > 0) real.nivel = nivel;
-      real.equipadoItem = aliado.item || null;
 
-      const golpes = Array.isArray(aliado.golpes) ? aliado.golpes : [];
-      const idsNovos = [];
-      for (const golpe of golpes) {
-        const id = porNome[chaveGolpe(golpe)];
-        if (Number.isFinite(id) && !idsNovos.includes(id)) idsNovos.push(id);
+      const itemId = idDoItem(aliado.item);
+      if (itemId !== aliado._itemOriginalId) {
+        const hs = (typeof window !== 'undefined' && window.HeldSystem) || null;
+        if (hs && typeof hs.setHeld === 'function') hs.setHeld(real, aliado.item);
+        else real.equipadoItem = itemId ? { id: itemId } : null;
+        aliado._itemOriginalId = itemId;
       }
-      const idsAntigos = Array.isArray(real.learnedSkillIds) ? real.learnedSkillIds : [];
-      const preservados = idsAntigos.filter(id => !porId[Number(id)]);
-      real.learnedSkillIds = Array.from(new Set(preservados.concat(idsNovos)));
 
-      const equipadas = new Array(4).fill(null);
-      for (let i = 0; i < Math.min(4, idsNovos.length); i++) equipadas[i] = idsNovos[i];
-      real.equipadas = equipadas;
+      // Sem alteracao na lista de golpes, o loadout real fica intacto: cliques
+      // de navegacao nao podem reordenar equipadas nem descartar aprendidos.
+      const originais = Array.isArray(aliado._golpesOriginais) ? aliado._golpesOriginais : [];
+      const atuais = Array.isArray(aliado.golpes) ? aliado.golpes : [];
+      const mudou = atuais.length !== originais.length
+        || atuais.some((golpe, i) => golpe !== originais[i]);
+      if (mudou) {
+        const novosIds = [];
+        for (const golpe of atuais) {
+          if (originais.includes(golpe)) continue;
+          const id = porNome[chaveGolpe(golpe)];
+          if (Number.isFinite(id) && !novosIds.includes(id)) novosIds.push(id);
+        }
+        const aprendidos = Array.isArray(real.learnedSkillIds) ? real.learnedSkillIds.slice() : [];
+        for (const id of novosIds) if (!aprendidos.includes(id)) aprendidos.push(id);
+        real.learnedSkillIds = aprendidos;
+
+        const slots = Array.isArray(real.equipadas) ? real.equipadas.slice(0, 4) : [];
+        while (slots.length < 4) slots.push(null);
+        for (const id of novosIds) {
+          const livre = slots.indexOf(null);
+          if (livre >= 0) slots[livre] = id;
+        }
+        real.equipadas = slots;
+        aliado._golpesOriginais = atuais.slice();
+      }
     }
   }
 
