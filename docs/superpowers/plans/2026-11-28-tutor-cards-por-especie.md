@@ -136,7 +136,7 @@ No bloco da camada de tela, substituir as asserções e cliques atuais da janela
         && contem('ME FIRST 2') && !contem('WISH 4'),
         'clicar no card de Rattata atualiza a coluna direita');
     clicar(400, 160);
-    assert(contem('Rattata: tackle, fury_swipes'),
+    assert(contem('> Rattata') && contem('tackle, fury_swipes'),
         'o clique num golpe ensina ao aliado selecionado');
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela permanece aberta apos ensinar');
     clicar(200, 166);
