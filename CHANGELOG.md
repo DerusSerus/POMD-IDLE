@@ -7,6 +7,13 @@
 - `src/turns/turnos.js:233`: o TIER_1_2 continua dando turno extra somente para Velocidade +3. No canonico, o tier tambem aceita +1 (`MovementSpeed == 1 || MovementSpeed == 3`). Decisao do dono do jogo para nao conceder um turno extra nos primeiros estagios positivos, tambem mantida de proposito.
 - `src/combat/statStages.js:8`: comentario atualizado. O estagio `spd` ja era ±3 com expiracao em 20 turnos desde a fase 1 (`STAT_STAGES_DEF` e `_spdTurnTimeouts`); o texto antigo dizia que estava ±6 uniformizado e estava desatualizado. Nenhum comportamento mudou nesta entrada.
 
+### Testado (2026-11-27) -- Cobertura headless do TurnManager
+
+- `tools/test_turnos_headless.cjs`: 98 asserções em quatro grupos — elegibilidade por tier para Velocidade -3..+3, slots e consumo de turno, avanço de facção/tier e regeneração da fila, ciclo e fim de rodada com dependências substituídas por stubs. Nenhum comportamento do motor foi alterado.
+- As duas divergências aceitas pelo dono do jogo viraram asserção explícita: Velocidade -1 age no TIER_0 mesmo com `turnWait` positivo, e Velocidade +1 não ganha turno extra no TIER_1_2.
+- O teste também registrou um comportamento local adicional encontrado durante a escrita: após agir sem andar, Velocidade +3 perde o TIER_0 porque `turnWait` passa a 1, reduzindo os slots de quatro para três. Isso não estava no registro anterior de divergências e não foi alterado nesta entrada.
+- Validação: `node --check` limpo, arquivo novo com 98/98 asserções aprovadas e suíte com 20 arquivos verdes; único vermelho continua `tools/test_temas.js`, falha de linha de base em `:358`.
+
 ### Corrigido (2026-11-27) -- Fase 1 de canonicidade de dano
 
 - `src/combat/combate.js`: a eficácia passou a usar a escala serializada do PMDO (`S_E_2=6`, `NRM_2=4`, `NVE_2=2` sobre 4), ou seja 1,5 / 1,0 / 0,5 e 2,25 no caso duplo; `TypeSuperEvent` também vale 1,5 e o status `inverse` troca 1,5 por 0,5. O STAB passou de 3/2 para 4/3 (`DirectDamageBattleEvent.cs` e `DataInfo.cs:103`). O Tinted Lens saiu do cálculo central e agora é aplicado uma única vez pelos hooks de habilidade.
