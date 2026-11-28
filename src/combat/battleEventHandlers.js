@@ -2128,9 +2128,11 @@
             });
 
             d.registrarHandler('PMDC.Dungeon.FutureAttackEvent', function (ctx, ev) {
-              // Ataque atrasado: requer fila temporal de turnos; fallback seguro rastreavel.
+              // Dano congelado no agendamento; executado no proximo turno do alvo.
               if (ctx) ctx.futureAttackPendente = { ev, skillId: ctx.skillId, atacante: ctx.atacante, alvo: ctx.alvo };
-              return { ok:false, noop:true, motivo:'future_attack_pendente' };
+              const entrada = (window.futureAttacks && typeof window.futureAttacks.agendar === 'function')
+                ? window.futureAttacks.agendar(ctx, ev) : null;
+              return { ok: true, agendado: !!entrada };
             });
 
             d.registrarHandler('PMDC.Dungeon.SetAccuracyEvent', function (ctx, ev) {

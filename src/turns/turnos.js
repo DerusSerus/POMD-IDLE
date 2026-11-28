@@ -482,6 +482,10 @@ class TurnManager {
       while (this.turnState.currentOrder.turnIndex < list.length) {
         const ator = list[this.turnState.currentOrder.turnIndex];
         if (ator && !ator.estaMorrendo && this.canCharacterMoveOnTier(ator, this.turnState.currentOrder.turnTier) && this.canActorTakeAnotherTurnThisRound(ator)) {
+          if (window.futureAttacks && typeof window.futureAttacks.processarInicioDeTurno === 'function') {
+            window.futureAttacks.processarInicioDeTurno(ator);
+            if (ator.dead || ator.estaMorrendo) { this.turnState.currentOrder.turnIndex++; continue; }
+          }
           this._syncStateWithCurrentActor(ator);
           return ator;
         }
