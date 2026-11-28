@@ -1,0 +1,201 @@
+// Regras puras da cidade integrada ao jogo, portadas do prototipo aprovado.
+// Fonte: prototipo-cidade.html (logica-cidade). Nenhuma regra nova aqui.
+(function () {
+  'use strict';
+
+  function criarEstado(semente) {
+    return {
+      catalogo: gerarCatalogo(semente === undefined ? sementeDoDia() : semente),
+      cena: 'lobby',
+      ouro: 5000,
+      bolsa: {
+        food_apple: 2, food_apple_big: 1, berry_oran: 1,
+        evo_fire_stone: 0, evo_harmony_scarf: 0, loot_heart_scale: 10,
+        xcl_element_fire_silk: 1, xcl_element_fire_dust: 1, xcl_element_fire_gem: 0,
+        xcl_element_water_silk: 1, xcl_element_water_dust: 1, xcl_element_water_gem: 0
+      },
+      caixas: [
+        { id: 'box_deluxe', conteudo: 'xcl_element_fire_gem', portador: null },
+        { id: 'box_deluxe', conteudo: 'xcl_element_water_gem', portador: null },
+        { id: 'box_deluxe', conteudo: 'xcl_element_fire_globe', portador: 1 }
+      ],
+      time: [
+        {
+          nome: 'Charmander', nivel: 16,
+          req: { tipo: 'nivel', valor: 16, destino: 'Charmeleon' },
+          item: null, golpes: ['ember', 'scratch']
+        },
+        {
+          nome: 'Eevee', nivel: 20,
+          req: { tipo: 'item', item: 'evo_fire_stone', destino: 'Flareon' },
+          item: 'box_deluxe', golpes: ['tackle', 'tail_whip']
+        },
+        {
+          nome: 'Rattata', nivel: 10,
+          req: { tipo: 'nivel', valor: 20, destino: 'Raticate' },
+          item: null, golpes: ['tackle']
+        }
+      ],
+      registro: []
+    };
+  }
+
+  function registrar(estado, mensagem) {
+    estado.registro.push(String(mensagem));
+    while (estado.registro.length > 40) estado.registro.shift();
+    return mensagem;
+  }
+
+  function alternarCena(estado, destino) {
+    if (destino !== 'lobby' && destino !== 'cidade' && destino !== 'area') return estado.cena;
+    estado.cena = destino;
+    registrar(estado, 'Cena: ' + destino);
+    return estado.cena;
+  }
+
+  const CATEGORIAS_LOJA = {
+    essenciais: [
+      { id: 'food_apple', quantidade: 0, preco: 50 },
+      { id: 'food_apple_big', quantidade: 0, preco: 150 },
+      { id: 'food_banana', quantidade: 0, preco: 500 },
+      { id: 'berry_oran', quantidade: 0, preco: 80 },
+      { id: 'berry_leppa', quantidade: 0, preco: 80 },
+      { id: 'berry_lum', quantidade: 0, preco: 120 },
+      { id: 'seed_reviver', quantidade: 0, preco: 500 },
+      { id: 'apricorn_plain', quantidade: 0, preco: 400 },
+      { id: 'apricorn_plain', quantidade: 0, preco: 400 },
+    ],
+    utilitarios: [
+      { id: 'berry_jaboca', quantidade: 0, preco: 100 },
+      { id: 'berry_rowap', quantidade: 0, preco: 100 },
+      { id: 'seed_warp', quantidade: 0, preco: 80 },
+      { id: 'seed_sleep', quantidade: 0, preco: 80 },
+      { id: 'seed_blast', quantidade: 0, preco: 200 },
+      { id: 'seed_blinker', quantidade: 0, preco: 80 },
+      { id: 'seed_vile', quantidade: 0, preco: 80 },
+      { id: 'seed_ice', quantidade: 0, preco: 80 },
+      { id: 'seed_decoy', quantidade: 0, preco: 80 },
+      { id: 'seed_last_chance', quantidade: 0, preco: 150 },
+      { id: 'seed_ban', quantidade: 0, preco: 150 },
+      { id: 'herb_mental', quantidade: 0, preco: 120 },
+      { id: 'herb_power', quantidade: 0, preco: 250 },
+      { id: 'herb_white', quantidade: 0, preco: 80 },
+    ],
+    municoes: [
+      { id: 'ammo_stick', quantidade: 9, preco: 45 },
+      { id: 'ammo_cacnea_spike', quantidade: 9, preco: 90 },
+      { id: 'ammo_corsola_twig', quantidade: 9, preco: 90 },
+      { id: 'ammo_iron_thorn', quantidade: 9, preco: 90 },
+      { id: 'ammo_silver_spike', quantidade: 9, preco: 360 },
+      { id: 'ammo_geo_pebble', quantidade: 9, preco: 45 },
+      { id: 'ammo_gravelerock', quantidade: 9, preco: 90 },
+      { id: 'wand_path', quantidade: 9, preco: 180 },
+      { id: 'wand_pounce', quantidade: 9, preco: 180 },
+      { id: 'wand_whirlwind', quantidade: 9, preco: 180 },
+      { id: 'wand_switcher', quantidade: 9, preco: 180 },
+      { id: 'wand_lure', quantidade: 9, preco: 180 },
+      { id: 'wand_slow', quantidade: 9, preco: 180 },
+      { id: 'wand_fear', quantidade: 9, preco: 180 },
+      { id: 'wand_topsy_turvy', quantidade: 9, preco: 180 },
+      { id: 'wand_warp', quantidade: 9, preco: 180 },
+      { id: 'wand_purge', quantidade: 9, preco: 180 },
+      { id: 'wand_lob', quantidade: 9, preco: 180 },
+    ],
+    orbes: [
+      { id: 'orb_weather', quantidade: 0, preco: 150 },
+      { id: 'orb_mobile', quantidade: 0, preco: 250 },
+      { id: 'orb_fill_in', quantidade: 0, preco: 250 },
+      { id: 'orb_all_aim', quantidade: 0, preco: 150 },
+      { id: 'orb_scanner', quantidade: 0, preco: 350 },
+      { id: 'orb_cleanse', quantidade: 0, preco: 150 },
+      { id: 'orb_one_shot', quantidade: 0, preco: 300 },
+      { id: 'orb_endure', quantidade: 0, preco: 150 },
+      { id: 'orb_pierce', quantidade: 0, preco: 150 },
+      { id: 'orb_all_protect', quantidade: 0, preco: 250 },
+      { id: 'orb_trap_see', quantidade: 0, preco: 200 },
+      { id: 'orb_trapbust', quantidade: 0, preco: 200 },
+      { id: 'orb_slumber', quantidade: 0, preco: 250 },
+      { id: 'orb_totter', quantidade: 0, preco: 250 },
+      { id: 'orb_petrify', quantidade: 0, preco: 250 },
+      { id: 'orb_freeze', quantidade: 0, preco: 250 },
+      { id: 'orb_spurn', quantidade: 0, preco: 250 },
+      { id: 'orb_foe_hold', quantidade: 0, preco: 250 },
+      { id: 'orb_nullify', quantidade: 0, preco: 250 },
+      { id: 'orb_all_dodge', quantidade: 0, preco: 150 },
+      { id: 'orb_slow', quantidade: 0, preco: 250 },
+      { id: 'orb_rebound', quantidade: 0, preco: 150 },
+      { id: 'orb_mirror', quantidade: 0, preco: 150 },
+      { id: 'orb_foe_seal', quantidade: 0, preco: 250 },
+      { id: 'orb_halving', quantidade: 0, preco: 250 },
+      { id: 'orb_rollcall', quantidade: 0, preco: 150 },
+      { id: 'orb_mug', quantidade: 0, preco: 250 },
+    ],
+    especiais: [
+      { id: 'key', quantidade: 3, preco: 4000 },
+      { id: 'machine_storage_box', quantidade: 3, preco: 1200 },
+      { id: 'orb_revival', quantidade: 0, preco: 1000 },
+      { id: 'orb_escape', quantidade: 0, preco: 150 },
+      { id: 'orb_escape', quantidade: 0, preco: 150 },
+    ],  };
+
+  function mulberry32(semente) {
+    let estado = semente >>> 0;
+    return function () {
+      estado = (estado + 0x6D2B79F5) >>> 0;
+      let t = estado;
+      t = Math.imul(t ^ (t >>> 15), t) >>> 0;
+      t = (t ^ (t + ((t ^ (t >>> 7)) | 1))) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function gerarCatalogo(semente) {
+    const prng = mulberry32(semente);
+    const sortear = (min, max) => min + Math.floor(prng() * (max - min + 1));
+    const grupos = [
+      ['essenciais', 2, 2],
+      ['municoes', 1, 2],
+      ['utilitarios', 3, 4],
+      ['orbes', 1, 2],
+      ['especiais', 2, 2]
+    ];
+    const catalogo = [];
+    for (const [categoria, min, max] of grupos) {
+      const tabela = CATEGORIAS_LOJA[categoria];
+      const total = min === max ? min : sortear(min, max);
+      for (let i = 0; i < total; i++) {
+        const entrada = tabela[sortear(1, tabela.length) - 1];
+        catalogo.push({
+          id: entrada.id, quantidade: entrada.quantidade,
+          preco: entrada.preco, categoria
+        });
+      }
+    }
+    return catalogo;
+  }
+
+  function sementeDoDia() {
+    const agora = new Date();
+    return agora.getFullYear() * 10000 + (agora.getMonth() + 1) * 100 + agora.getDate();
+  }
+
+  const PRECO_VENDA = {
+    food_apple: 10,
+    food_apple_big: 30,
+    berry_oran: 50,
+    evo_fire_stone: 1000,
+    evo_harmony_scarf: 2500,
+    loot_heart_scale: 100,
+    xcl_element_fire_silk: 800,
+    xcl_element_fire_dust: 800,
+    xcl_element_water_silk: 800,
+    xcl_element_water_dust: 800,
+    xcl_element_fire_gem: 1600,
+    xcl_element_water_gem: 1600
+  };
+
+  window.CidadeRegras = {
+    CATEGORIAS_LOJA, PRECO_VENDA,
+    criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia
+  };
+})();
