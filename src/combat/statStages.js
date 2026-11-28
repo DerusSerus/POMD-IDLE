@@ -5,7 +5,7 @@
 // mod_special_defense (White) · mod_speed (sem emoticon) · mod_accuracy (Pink) · mod_evasion (Yellow)
 //
 // Cada status de estágio vira UMA entrada por valor (Stack -6..+6, clamp do StatStackCheck /
-// StringStackCheck com min=-6/max=+6; mod_speed canonicamente é ±3/20 turnos — aqui ±6 uniformizado).
+// StringStackCheck com min=-6/max=+6; mod_speed é a exceção canônica: ±3, com expiração em 20 turnos).
 //
 // Fórmula do modificador (AtkDefLevelTableState do PMDO, base 4):
 // estágio positivo: stat × (4 + estágio) / 4

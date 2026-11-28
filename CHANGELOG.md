@@ -1,5 +1,12 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Decidido (2026-11-27) -- Divergencias aceitas no sistema de turnos
+
+- Referencia canonica consultada: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Turns/TurnState.cs:135-152` (elegibilidade por tier) e `TurnOrder.cs:8-13` (seis tiers). O motor local mantem as seis faixas/tiers e a formula de `TurnWait`, mas duas condicoes foram deliberadamente divergentes.
+- `src/turns/turnos.js:224`: Velocidade -1 continua agindo sempre no TIER_0. No canonico, `MovementSpeed >= 0 || TurnWait <= 0` faz o -1 esperar; aqui a faixa neutra foi ampliada para -1..+1 para que o primeiro estagio negativo de Velocidade nao alterasse o ritmo do jogo. Decisao do dono do jogo, mantida de proposito.
+- `src/turns/turnos.js:233`: o TIER_1_2 continua dando turno extra somente para Velocidade +3. No canonico, o tier tambem aceita +1 (`MovementSpeed == 1 || MovementSpeed == 3`). Decisao do dono do jogo para nao conceder um turno extra nos primeiros estagios positivos, tambem mantida de proposito.
+- `src/combat/statStages.js:8`: comentario atualizado. O estagio `spd` ja era ±3 com expiracao em 20 turnos desde a fase 1 (`STAT_STAGES_DEF` e `_spdTurnTimeouts`); o texto antigo dizia que estava ±6 uniformizado e estava desatualizado. Nenhum comportamento mudou nesta entrada.
+
 ### Corrigido (2026-11-27) -- Fase 1 de canonicidade de dano
 
 - `src/combat/combate.js`: a eficácia passou a usar a escala serializada do PMDO (`S_E_2=6`, `NRM_2=4`, `NVE_2=2` sobre 4), ou seja 1,5 / 1,0 / 0,5 e 2,25 no caso duplo; `TypeSuperEvent` também vale 1,5 e o status `inverse` troca 1,5 por 0,5. O STAB passou de 3/2 para 4/3 (`DirectDamageBattleEvent.cs` e `DataInfo.cs:103`). O Tinted Lens saiu do cálculo central e agora é aplicado uma única vez pelos hooks de habilidade.
