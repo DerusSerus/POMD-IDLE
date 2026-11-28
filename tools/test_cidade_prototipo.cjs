@@ -50,4 +50,30 @@ if (window.__cidade) {
     window.__cidade.alternarCena(e, 'cidade');
     assert(JSON.stringify({ ouro: e.ouro, bolsa: e.bolsa, time: e.time }) === antes,
         'voltar da area preserva estado');
+
+    if (typeof window.__cidade.regraComprarItem !== 'function'
+        || typeof window.__cidade.regraVenderItem !== 'function') {
+        assert(false, 'comprar pedra de fogo e permitido');
+    } else {
+        const c = window.__cidade.criarEstado();
+        const ouroAntes = c.ouro;
+        assert(window.__cidade.regraComprarItem(c, 'evo_fire_stone') === true,
+            'comprar pedra de fogo e permitido');
+        assert(c.ouro === ouroAntes - 1000 && c.bolsa.evo_fire_stone === 1,
+            'compra debita 1000 e acrescenta a pedra');
+        assert(window.__cidade.regraVenderItem(c, 'evo_fire_stone') === true,
+            'vender pedra de fogo e permitido');
+        assert(c.bolsa.evo_fire_stone === 0 && c.ouro === ouroAntes,
+            'venda credita Price * Amount e remove o item');
+        c.ouro = 5;
+        const bolsaAntes = JSON.stringify(c.bolsa);
+        assert(window.__cidade.regraComprarItem(c, 'berry_oran') === false,
+            'compra sem ouro e recusada');
+        assert(JSON.stringify(c.bolsa) === bolsaAntes && c.ouro === 5,
+            'compra sem ouro nao altera estado');
+        assert(window.__cidade.regraVenderItem(c, 'food_apple_huge') === false,
+            'venda sem item e recusada');
+        assert(c.registro.some(m => /item/.test(m) || /ouro/.test(m)),
+            'negativas registram o motivo');
+    }
 }
