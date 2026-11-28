@@ -294,9 +294,11 @@
   const estado = window.__cidade.criarEstado();
   let regioes = [];
   let janela = null;
+  let abaLoja = 'buy';
   let indiceSelecionado = 0;
 
   function abrirJanelaItens() {
+    abaLoja = 'buy';
     janela = 'itens';
     window.__cidade.registrar(estado, 'Balcao: KECLEON ITENS');
   }
@@ -305,17 +307,34 @@
     molduraJanela();
     texto('LOJA DO KECLEON - ITENS', 136, 108, 14, '#ffe6a8');
     texto('Ouro: ' + estado.ouro, 136, 132, 12, '#5ace5a');
-    const ids = Object.keys(window.__cidade.PRECOS);
-    for (let i = 0; i < ids.length; i++) {
-      const id = ids[i];
-      const y = 160 + i * 34;
-      texto(id + '  x' + (estado.bolsa[id] || 0) + '  ' + window.__cidade.PRECOS[id], 136, y, 12, '#e7ffe9');
-      retangulo(380, y - 14, 52, 22, '#187b18');
-      texto('COMPRAR', 386, y + 2, 10, '#e7ffe9');
-      area(380, y - 14, 52, 22, () => window.__cidade.regraComprarItem(estado, id));
-      retangulo(438, y - 14, 52, 22, '#2f5f3a');
-      texto('VENDER', 446, y + 2, 10, '#e7ffe9');
-      area(438, y - 14, 52, 22, () => window.__cidade.regraVenderItem(estado, id));
+    retangulo(232, 142, 60, 22, abaLoja === 'buy' ? '#187b18' : '#2f5f3a');
+    texto('BUY', 250, 156, 10, '#e7ffe9');
+    area(232, 142, 60, 22, () => { abaLoja = 'buy'; });
+    retangulo(300, 142, 60, 22, abaLoja === 'sell' ? '#187b18' : '#2f5f3a');
+    texto('SELL', 316, 156, 10, '#e7ffe9');
+    area(300, 142, 60, 22, () => { abaLoja = 'sell'; });
+    if (abaLoja === 'buy') {
+      const ids = Object.keys(window.__cidade.PRECOS);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const y = 176 + i * 30;
+        texto(id + '  x' + (estado.bolsa[id] || 0) + '  ' + window.__cidade.PRECOS[id], 136, y, 12, '#e7ffe9');
+        retangulo(380, y - 14, 52, 22, '#187b18');
+        texto('COMPRAR', 386, y + 2, 10, '#e7ffe9');
+        area(380, y - 14, 52, 22, () => window.__cidade.regraComprarItem(estado, id));
+      }
+    } else {
+      const ids = Object.keys(window.__cidade.PRECO_VENDA)
+        .filter(id => (estado.bolsa[id] || 0) > 0);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const x = 136 + (i < 6 ? 0 : 1) * 190;
+        const y = 176 + (i % 6) * 28;
+        texto(id + ' x' + estado.bolsa[id] + ' ' + window.__cidade.PRECO_VENDA[id], x, y, 10, '#e7ffe9');
+        retangulo(x + 150, y - 10, 36, 16, '#2f5f3a');
+        texto('VENDER', x + 153, y + 2, 8, '#e7ffe9');
+        area(x + 150, y - 10, 36, 16, () => window.__cidade.regraVenderItem(estado, id));
+      }
     }
     botaoSairJanela();
   }

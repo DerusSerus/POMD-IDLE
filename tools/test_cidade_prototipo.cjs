@@ -332,9 +332,28 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(!contem('SUCOS'), 'a Juice Shop nao aparece');
     clicar(94, 150);
     assert(contem('LOJA DO KECLEON - ITENS'), 'janela de itens abre sobre a cidade');
+    assert(contem('BUY') && contem('SELL') && contem('COMPRAR') && !contem('VENDER'),
+        'a janela abre na aba buy');
+    assert(!contem('loot_heart_scale') && !contem('xcl_element_fire_silk'),
+        'a buy nao mostra itens fora do catalogo do kecleon');
+    clicar(330, 152);
+    assert(contem('VENDER') && !contem('COMPRAR'), 'o botao sell troca a lista');
+    assert(contem('loot_heart_scale x10 100') && contem('xcl_element_fire_silk x1 800'),
+        'a sell mostra itens da bolsa com preco ao lado');
+    assert(!contem('box_deluxe') && !contem('xcl_element_fire_gem x0'),
+        'a sell omite itens sem preco e sem quantidade');
+    clicar(304, 258);
+    assert(contem('Ouro: 5100') && contem('loot_heart_scale x9 100'),
+        'venda na tela atualiza ouro e quantidade');
+    clicar(262, 152);
+    assert(contem('COMPRAR') && !contem('VENDER'), 'o botao buy volta para a lista de compra');
     clicar(320, 310);
     assert(contem('LOJA DO KECLEON - ITENS') && !contem('REQUISITOS'),
         'clique na moldura da janela nao atravessa para a area');
+    clicar(320, 360);
+    assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
+    clicar(94, 150);
+    assert(contem('COMPRAR') && !contem('VENDER'), 'reabrir a janela volta para a buy');
     clicar(320, 360);
     clicar(246, 150);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
