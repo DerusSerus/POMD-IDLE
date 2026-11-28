@@ -4,7 +4,7 @@
 
 - Por decisao do dono, os quatro cards de texto da cidade deram lugar a faixas com a portrait do Pokemon vendedor e o nome da loja ao lado: Kecleon, Blaziken, Sableye e Voltorb, com as imagens de 40x40 de `SpriteCollab/portrait/`. A imagem completa `docs/Referencia Imagem POMD/Base_Town_Full.png` ficou apenas como referencia e nao entrou na cena.
 - As faixas mantem as cores e os cliques de antes; titulo `CIDADE`, grid de fundo, Area Luminosa e botao de voltar ao lobby permanecem intactos. Nenhuma regra de Buy, Sell, tutor, troca, avaliacao ou catalogo canonico foi alterada.
-- Coberto por `tools/test_cidade_prototipo.cjs`: 156 asserções nomeadas, RED de 11 falhas antes do GREEN; ajustes de teste exigidos pela nova cena registrados como rulings no ledger. Suite completa 27/27 (23 `.cjs` e 4 `.js`), `git diff --check` limpo e SHA-256 identico entre o HTML e a copia de conferencia. Nenhum arquivo de `src/` foi alterado nesta rodada.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 157 asserções nomeadas, RED de 11 falhas antes do GREEN; ajustes de teste exigidos pela nova cena registrados como rulings no ledger. Na revisao final, as asserções de abertura das janelas passaram a usar textos exclusivos de cada janela e entrou a prova do botao de voltar ao lobby; RED controlado com 28 e 1 falhas antes dos GREENs. Suite completa 27/27 (23 `.cjs` e 4 `.js`), `git diff --check` limpo e SHA-256 identico entre o HTML e a copia de conferencia. Nenhum arquivo de `src/` foi alterado nesta rodada.
 - Spec: `docs/superpowers/specs/2026-11-28-cidade-portraits-vendedores-design.md`. Plano: `docs/superpowers/plans/2026-11-28-cidade-portraits-vendedores.md`.
 
 ### Substituido (2026-11-28) -- Catalogo canonico do Kecleon na aba Buy
