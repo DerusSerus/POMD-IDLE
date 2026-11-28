@@ -230,9 +230,164 @@
     return true;
   }
 
+  const TUTOR = {
+    metal_claw: 2, bite: 3, counter: 4, crunch: 4,
+    covet: 2, charm: 3, wish: 4, detect: 5,
+    fury_swipes: 2, me_first: 2
+  };
+  const TUTOR_POR_ALIADO = {
+    Charmander: ['metal_claw', 'bite', 'counter', 'crunch'],
+    Eevee: ['covet', 'charm', 'wish', 'detect'],
+    Rattata: ['fury_swipes', 'me_first', 'bite', 'counter']
+  };
+  const PROMOVE_DE = {
+    Charmeleon: 'Charmander',
+    Flareon: 'Eevee',
+    Raticate: 'Rattata'
+  };
+  function especieTutor(nome) {
+    let atual = nome;
+    while (atual) {
+      if (Object.prototype.hasOwnProperty.call(TUTOR_POR_ALIADO, atual)) return atual;
+      atual = PROMOVE_DE[atual];
+    }
+    return null;
+  }
+  function regraEnsinar(estado, indice, golpe) {
+    const custo = TUTOR[golpe];
+    const aliado = estado.time[indice];
+    if (!custo || !aliado) {
+      registrar(estado, 'Golpe fora da lista do tutor: ' + golpe);
+      return false;
+    }
+    const especie = especieTutor(aliado.nome);
+    if (!especie || !TUTOR_POR_ALIADO[especie].includes(golpe)) {
+      registrar(estado, 'Golpe indisponivel para esta especie: ' + golpe);
+      return false;
+    }
+    if (aliado.golpes.includes(golpe)) {
+      registrar(estado, 'O aliado ja sabe ' + golpe);
+      return false;
+    }
+    if (aliado.golpes.length >= 4) {
+      registrar(estado, 'Sem espaco para aprender ' + golpe);
+      return false;
+    }
+    if (!(estado.bolsa.loot_heart_scale >= custo)) {
+      registrar(estado, 'Sem escalas de coracao para ensinar ' + golpe);
+      return false;
+    }
+    estado.bolsa.loot_heart_scale -= custo;
+    aliado.golpes.push(golpe);
+    registrar(estado, 'Ensinou ' + golpe + ' por ' + custo + ' escalas de coracao');
+    return true;
+  }
+
+  const TROCAS = {
+    xcl_element_fire_gem: {
+      req: ['xcl_element_fire_silk', 'xcl_element_fire_dust'], custo: 5000
+    },
+    xcl_element_water_gem: {
+      req: ['xcl_element_water_silk', 'xcl_element_water_dust'], custo: 5000
+    },
+    xcl_element_fire_globe: {
+      req: ['xcl_element_fire_silk', 'xcl_element_fire_dust', 'xcl_element_fire_gem'],
+      custo: 25000
+    }
+  };
+
+  function regraTrocar(estado, id) {
+    if (!Object.prototype.hasOwnProperty.call(TROCAS, id)) {
+      registrar(estado, 'Item fora do catalogo de trocas: ' + id);
+      return false;
+    }
+    const troca = TROCAS[id];
+    for (const req of troca.req) {
+      const naBolsa = estado.bolsa[req] > 0;
+      const equipado = estado.time.some(aliado => aliado.item === req);
+      if (!naBolsa && !equipado) {
+        registrar(estado, 'Sem o tributo ' + req + ' para a troca');
+        return false;
+      }
+    }
+    if (estado.ouro < troca.custo) {
+      registrar(estado, 'Sem ouro para a troca de ' + id);
+      return false;
+    }
+    for (const req of troca.req) {
+      if (estado.bolsa[req] > 0) {
+        estado.bolsa[req] -= 1;
+      } else {
+        const aliado = estado.time.find(item => item.item === req);
+        aliado.item = null;
+      }
+    }
+    estado.ouro -= troca.custo;
+    estado.bolsa[id] = (estado.bolsa[id] || 0) + 1;
+    registrar(estado, 'Trocou os tributos por ' + id + ' por ' + troca.custo + ' de ouro');
+    return true;
+  }
+
+  const PRECO_AVALIACAO = 150;
+
+  function regraAvaliar(estado, indice) {
+    const caixa = estado.caixas[indice];
+    if (!caixa) {
+      registrar(estado, 'Caixa invalida para avaliacao: ' + indice);
+      return false;
+    }
+    if (estado.ouro < PRECO_AVALIACAO) {
+      registrar(estado, 'Sem ouro para avaliar a caixa');
+      return false;
+    }
+    estado.ouro -= PRECO_AVALIACAO;
+    estado.bolsa[caixa.conteudo] = (estado.bolsa[caixa.conteudo] || 0) + 1;
+    if (caixa.portador !== null) estado.time[caixa.portador].item = null;
+    estado.caixas.splice(indice, 1);
+    registrar(estado, 'Avaliou ' + caixa.id + ' por ' + PRECO_AVALIACAO
+      + ' de ouro e recebeu ' + caixa.conteudo);
+    return true;
+  }
+
+  function regraEvoluir(estado, indice) {
+    const aliado = estado.time[indice];
+    if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) {
+      registrar(estado, 'Aliado sem evolucao disponivel');
+      return false;
+    }
+    if (aliado.item === 'evo_harmony_scarf') {
+      registrar(estado, 'evo_harmony_scarf bloqueia a evolucao no Luminous Site');
+      return false;
+    }
+    if (aliado.req.tipo === 'nivel') {
+      if (aliado.nivel < aliado.req.valor) {
+        registrar(estado, 'Nivel insuficiente: ' + aliado.nivel + '/' + aliado.req.valor);
+        return false;
+      }
+    } else if (aliado.req.tipo === 'item') {
+      if (aliado.item === aliado.req.item) {
+        aliado.item = null;
+      } else if (estado.bolsa[aliado.req.item] > 0) {
+        estado.bolsa[aliado.req.item] -= 1;
+      } else {
+        registrar(estado, 'Sem ' + aliado.req.item + ' para evoluir ' + aliado.nome);
+        return false;
+      }
+    } else {
+      registrar(estado, 'Requisito de evolucao desconhecido');
+      return false;
+    }
+    const origem = aliado.nome;
+    aliado.nome = aliado.req.destino;
+    registrar(estado, origem + ' evoluiu para ' + aliado.nome);
+    return true;
+  }
+
   window.CidadeRegras = {
     CATEGORIAS_LOJA, PRECO_VENDA,
     criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia,
-    regraComprarItem, regraVenderItem
+    regraComprarItem, regraVenderItem,
+    TUTOR, TUTOR_POR_ALIADO, PROMOVE_DE, TROCAS, PRECO_AVALIACAO,
+    especieTutor, regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
 })();

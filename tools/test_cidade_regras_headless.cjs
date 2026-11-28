@@ -107,5 +107,86 @@ if (typeof comprar === 'function' && typeof vender === 'function') {
     check(v2.ouro === 0, 'vender item fora do catalogo nao altera o ouro');
 }
 
+const funcoesTutor = ['especieTutor', 'regraEnsinar', 'regraTrocar', 'regraAvaliar', 'regraEvoluir'];
+for (const nome of funcoesTutor) {
+    check(typeof R && typeof R[nome] === 'function', nome + ' existe');
+}
+check(!!R && !!R.TUTOR && !!R.TUTOR_POR_ALIADO && !!R.PROMOVE_DE && !!R.TROCAS
+    && R.PRECO_AVALIACAO === 150, 'as tabelas do tutor, troca e avaliacao existem');
+
+if (R && funcoesTutor.every(nome => typeof R[nome] === 'function')) {
+    check(R.especieTutor('Charmeleon') === 'Charmander', 'a especie base do Charmeleon e Charmander');
+    check(R.especieTutor('Bulbasaur') === null, 'uma especie fora da tabela nao tem tutor');
+
+    const t1 = R.criarEstado();
+    check(R.regraEnsinar(t1, 0, 'bite') === true, 'ensinar bite ao Charmander retorna true');
+    check(t1.bolsa.loot_heart_scale === 7, 'ensinar bite consome tres escalas de coracao');
+    check(t1.time[0].golpes.includes('bite'), 'ensinar bite adiciona o golpe ao aliado');
+    check(t1.registro.some(m => m.includes('Ensinou bite por 3 escalas de coracao')),
+        'ensinar registra o custo e o golpe');
+
+    const antesRepetido = JSON.stringify({ bolsa: t1.bolsa, golpes: t1.time[0].golpes });
+    check(R.regraEnsinar(t1, 0, 'bite') === false, 'ensinar golpe repetido retorna false');
+    check(JSON.stringify({ bolsa: t1.bolsa, golpes: t1.time[0].golpes }) === antesRepetido,
+        'ensinar golpe repetido nao altera bolsa nem golpes');
+
+    const t2 = R.criarEstado();
+    t2.bolsa.loot_heart_scale = 0;
+    check(R.regraEnsinar(t2, 0, 'counter') === false, 'ensinar sem escalas retorna false');
+    check(t2.registro.some(m => m.includes('Sem escalas de coracao')),
+        'ensinar sem escalas registra o motivo');
+
+    const tr1 = R.criarEstado();
+    check(R.regraTrocar(tr1, 'xcl_element_fire_gem') === true, 'trocar a gema de fogo retorna true');
+    check(tr1.bolsa.xcl_element_fire_silk === 0 && tr1.bolsa.xcl_element_fire_dust === 0,
+        'trocar consome a seda e o po da bolsa');
+    check(tr1.ouro === 0 && tr1.bolsa.xcl_element_fire_gem === 1,
+        'trocar cobra 5000 e entrega a gema');
+
+    const tr2 = R.criarEstado();
+    tr2.bolsa.xcl_element_fire_silk = 0;
+    tr2.time[0].item = 'xcl_element_fire_silk';
+    check(R.regraTrocar(tr2, 'xcl_element_fire_gem') === true, 'trocar com tributo equipado retorna true');
+    check(tr2.time[0].item === null, 'trocar consome o tributo equipado');
+    check(tr2.bolsa.xcl_element_fire_dust === 0 && tr2.bolsa.xcl_element_fire_gem === 1,
+        'trocar com tributo equipado entrega a gema');
+
+    const tr3 = R.criarEstado();
+    tr3.ouro = 0;
+    const antesTroca = JSON.stringify({ bolsa: tr3.bolsa, item: tr3.time[0].item });
+    check(R.regraTrocar(tr3, 'xcl_element_fire_gem') === false, 'trocar sem ouro retorna false');
+    check(JSON.stringify({ bolsa: tr3.bolsa, item: tr3.time[0].item }) === antesTroca,
+        'trocar sem ouro nao consome tributos');
+
+    const av1 = R.criarEstado();
+    check(R.regraAvaliar(av1, 0) === true, 'avaliar a primeira caixa retorna true');
+    check(av1.ouro === 4850, 'avaliar cobra 150 de ouro');
+    check(av1.bolsa.xcl_element_fire_gem === 1 && av1.caixas.length === 2,
+        'avaliar entrega o conteudo e remove a caixa');
+
+    const av2 = R.criarEstado();
+    av2.ouro = 0;
+    const caixasAntes = JSON.stringify(av2.caixas);
+    check(R.regraAvaliar(av2, 0) === false, 'avaliar sem ouro retorna false');
+    check(JSON.stringify(av2.caixas) === caixasAntes, 'avaliar sem ouro mantem a caixa');
+
+    const ev1 = R.criarEstado();
+    check(R.regraEvoluir(ev1, 0) === true, 'evoluir Charmander por nivel retorna true');
+    check(ev1.time[0].nome === 'Charmeleon', 'evoluir por nivel muda o nome do aliado');
+
+    const ev2 = R.criarEstado();
+    ev2.time[0].item = 'evo_harmony_scarf';
+    check(R.regraEvoluir(ev2, 0) === false, 'evo_harmony_scarf bloqueia a evolucao');
+    check(ev2.registro.some(m => m.includes('bloqueia a evolucao')),
+        'o bloqueio do scarf e registrado');
+    check(ev2.time[0].nome === 'Charmander', 'o aliado bloqueado nao evolui');
+
+    const ev3 = R.criarEstado();
+    ev3.bolsa.evo_fire_stone = 1;
+    check(R.regraEvoluir(ev3, 1) === true, 'evoluir Eevee por item retorna true');
+    check(ev3.time[1].nome === 'Flareon' && ev3.bolsa.evo_fire_stone === 0,
+        'evoluir por item consome a pedra e muda o nome');
+}
+
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;
