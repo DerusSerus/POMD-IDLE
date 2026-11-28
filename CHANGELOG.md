@@ -13,10 +13,10 @@
 
 ### Corrigido (2026-11-27) -- Revisão da fase 1 de dano
 
-- `src/combat/combate.js`: o campo `idGolpe` agora e propagado para `modifyDamageTaken` e `modifyDamageDealt`. Antes os hooks recebiam apenas a ficha da skill, sem o campo, e reaplicavam o piso de 1 mesmo no ataque basico quando um multiplicador de habilidade reduzia o dano a 0. A conversao de eficacia tambem passou a ser explicita para toda a tabela do canonico (0, 0,25, 0,5, 1, 1,5 e 2,25), em vez de tratar apenas o valor 2,0 da matriz local.
+- `src/combat/combate.js`: o campo `idGolpe` agora e propagado para `modifyDamageTaken` e `modifyDamageDealt`. Antes os hooks recebiam apenas a ficha da skill, sem o campo, e reaplicavam o piso de 1 mesmo no ataque basico quando um multiplicador de habilidade reduzia o dano a 0. A conversao de eficacia tambem passou a ser explicita para toda a tabela do canonico (entradas 0, 0,25, 0,5, 1, 2 e 4, com saidas 1,5 e 2,25 para as duas ultimas), em vez de tratar apenas o valor 2,0 da matriz local.
 - `tools/test_dano_fase1_headless.cjs`: a asserção que dava falso positivo foi substituida por cinco casos integrados — dano base 1 com `multiscale` e com um `MultiplyCategoryEvent` redutor, cobrindo ataque basico (0), golpe comum (1) e chamada legada sem `idGolpe` (1). O arquivo passou a ter 39 asserções.
 - `docs/superpowers/specs/2026-11-27-dano-fase1-design.md`: status atualizado para aprovada e implementada.
-- Revisão independente do branch: nenhum problema critico; os dois problemas importantes apontados foram corrigidos. Segue como ressalva fora do escopo desta fase o limite de HP do Pinch (`<= 1/3` no motor, `<= 1/4` em `DamageModBattleEvent.cs:398`), que exige decisao do dono do jogo.
+- Revisão independente do branch: nenhum problema critico; os dois problemas importantes apontados foram corrigidos e confirmados por regressao controlada (os testes falham quando a correcao e removida). Uma segunda revisao apontou o cache desatualizado de `combate.js`, corrigido com o sufixo `?v=20261127_dano_fase1_v2`; as outras quatro tags seguem em `v1`, pois seus arquivos nao mudaram. Segue como ressalva fora do escopo desta fase o limite de HP do Pinch (`<= 1/3` no motor, `<= 1/4` em `DamageModBattleEvent.cs:398`), que exige decisao do dono do jogo.
 
 ### Adicionado (2026-11-27) -- Fase do jogador com a equipe inteira
 
