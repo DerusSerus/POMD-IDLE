@@ -115,7 +115,8 @@ if (window.kecleonCidade && window.CidadeEstado && window.CidadeModo) {
             && window.inventarioJogador.some(item => item.id === linha.id),
         'comprar na cidade debita o ouro e entrega o item reais');
 
-        window.inventarioJogador = [{ id: 'food_apple', qtd: 1, sprite: 'apple' }];
+        // O item comprado precisa ser novo para ocupar slot; empilhar sempre cabe.
+        window.inventarioJogador = [{ id: 'item_fora_da_loja', qtd: 1, sprite: '' }];
         window.capacidadeBolsa = 1;
         window.ouro = 100000;
         estado = window.CidadeEstado.criar();
