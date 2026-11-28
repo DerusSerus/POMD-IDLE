@@ -139,6 +139,28 @@ if (window.__cidade) {
         assert(window.__cidade.regraEnsinar(t, 0, 'golpe_inventado') === false, 'golpe fora do tutor e recusado');
     }
 
+    if (typeof window.__cidade.regraTrocar !== 'function') {
+        assert(false, 'a troca de tesouro do sableye esta exposta');
+    } else {
+        const s = window.__cidade.criarEstado();
+        assert(window.__cidade.regraTrocar(s, 'xcl_element_fire_gem') === true,
+            'troca de fogo entrega a gema');
+        assert(s.bolsa.xcl_element_fire_silk === 0 && s.bolsa.xcl_element_fire_dust === 0
+            && s.bolsa.xcl_element_fire_gem === 1 && s.ouro === 0,
+            'a troca consome seda e po e cobra 5000 pela gema de raridade 2');
+        const falha = window.__cidade.criarEstado();
+        assert(window.__cidade.regraTrocar(falha, 'xcl_element_fire_globe') === false,
+            'globe sem a gema exigida e recusado');
+        assert(falha.ouro === 5000 && falha.bolsa.xcl_element_fire_silk === 1,
+            'troca recusada nao consome tributo nem ouro');
+        const equip = window.__cidade.criarEstado();
+        equip.bolsa.xcl_element_water_silk = 0;
+        equip.time[0].item = 'xcl_element_water_silk';
+        assert(window.__cidade.regraTrocar(equip, 'xcl_element_water_gem') === true,
+            'tributo equipado satisfaz a troca');
+        assert(equip.time[0].item === null, 'o tributo equipado e consumido');
+    }
+
     if (typeof window.__cidade.regraEvoluir !== 'function') {
         assert(false, 'Charmander nivel 16 evolui');
     } else {
