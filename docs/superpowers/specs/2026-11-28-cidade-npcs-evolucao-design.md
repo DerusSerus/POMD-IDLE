@@ -25,15 +25,15 @@ Criar um prototipo descartavel de uma cidade jogavel onde ficam os NPCs de venda
 ## Funcionamento canonico (arquivo e linha como prova)
 
 - Loja de itens: `third_party/PMDOSetup/PMDO/Data/Script/origin/ground/base_camp_2/init.lua:651` define `Shop_Action` com Comprar, Vender, Info e Sair; estoque em `SV.base_shop`. Valor de venda = `Price * Amount`, conforme `InvItem.cs:136-146` citado em `kecleonCidade.js:3-5`.
-- Juice Shop: `base_camp_2_juice.lua:11` (`Juice_Owner_Action`), `:993` (`Juice_Shop`) e `:98-100` (`boost_tbl`: maça 100 EXP, maça grande 300, maça enorme 2500, maça perfeita 25000).
-- Vendedor de TM: `common_tutor.lua:6-40` mapeia cada golpe para `Cost`, `TutorSpecies`, `TutorForm` e `Special`.
+- Juice Shop: `base_camp_2_juice.lua:11` (`Juice_Owner_Action`), `:993` (`Juice_Shop`) e `:98-100` (`boost_tbl`: maçã 100 EXP, maçã grande 300, maçã enorme 2500, maçã perfeita 25000).
+- Vendedor de TM: `common_tutor.lua` mapeia cada golpe para `Cost`, `TutorSpecies`, `TutorForm` e `Special`; os golpes usados no protótipo estão em `:19` (bite 3), `:25` (metal_claw 2) e `:278` (swift 5).
 - Evolucao: `third_party/PMDC/PMDC/Data/PromoteBranch.cs:16-24` (`EvoLevel`: `character.Level >= Level`) e `:27-80` (`EvoItem`: item equipado ou na bolsa fora de dungeon; `OnPromote` consome o item).
 - Local de evolucao: `third_party/PMDOSetup/PMDO/Data/Tile/tile_evo.json:5-16` ("Luminous Site", area que permite evoluir), `:48-58` (`TriggerUnderfootEvent`) e `:60-71` (`AskEvoEvent` com `ExceptionItem: evo_harmony_scarf`).
 
 ## Visual minimo proposto
 
 - Canvas 640x480, grade de piso/parede em tiles de 24 px, como as cenas de dungeon do projeto.
-- Cidade: tres balcoes identificados por texto e cor (ITENS, SUCAS, TM), um letreiro de entrada para AREA LUMINOSA e um botao de volta ao lobby. O heroi e um quadrado simples; nao ha reproducing de sprites.
+- Cidade: tres balcoes identificados por texto e cor (ITENS, SUCAS, TM), um letreiro de entrada para AREA LUMINOSA e um botao de volta ao lobby. Nao ha sprites: os balcoes sao retangulos com rotulo e cor.
 - Cada balcao abre uma janela centralizada sobre a cidade, com moldura verde de 9-patch, lista de opcoes e descricao. A janela de itens tem Comprar, Vender e Sair; a de sucos mostra a mistura e o boost; a de TM mostra o golpe e o custo.
 - Area Luminosa: segunda cena com o mesmo canvas, um circulo central de evolucao, lista de aliados do time e painel de requisitos (nivel/item). Botao de volta para a cidade.
 - Rodape: linha de registro com cada acao e o motivo de uma negativa.

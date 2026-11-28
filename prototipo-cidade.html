@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Protopito da cidade - NPCS e evolucao</title>
+<title>Protótipo da cidade - NPCs e evolução</title>
 <style>
   html, body { background: #07101d; color: #e7ffe9; font-family: Consolas, monospace; margin: 0; }
   main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
@@ -73,6 +73,10 @@
   }
 
   function regraVenderItem(estado, id) {
+    if (!Object.prototype.hasOwnProperty.call(PRECOS, id)) {
+      registrar(estado, 'Item fora do catalogo da loja: ' + id);
+      return false;
+    }
     if (!(estado.bolsa[id] > 0)) {
       registrar(estado, 'Item ' + id + ' nao esta na bolsa');
       return false;
@@ -140,11 +144,14 @@
         return false;
       }
     } else if (aliado.req.tipo === 'item') {
-      if (!(estado.bolsa[aliado.req.item] > 0)) {
+      if (aliado.item === aliado.req.item) {
+        aliado.item = null;
+      } else if (estado.bolsa[aliado.req.item] > 0) {
+        estado.bolsa[aliado.req.item] -= 1;
+      } else {
         registrar(estado, 'Sem ' + aliado.req.item + ' para evoluir ' + aliado.nome);
         return false;
       }
-      estado.bolsa[aliado.req.item] -= 1;
     } else {
       registrar(estado, 'Requisito de evolucao desconhecido');
       return false;
@@ -360,6 +367,7 @@
     if (estado.cena === 'lobby') desenharLobby();
     else if (estado.cena === 'cidade') desenharCidade();
     else desenharArea();
+    if (janela) regioes = [];
     if (janela === 'itens') desenharJanelaItens();
     else if (janela === 'sucos') desenharJanelaSucos();
     else if (janela === 'tm') desenharJanelaTm();
@@ -379,6 +387,7 @@
         return;
       }
     }
+    desenhar();
   });
 
   desenhar();

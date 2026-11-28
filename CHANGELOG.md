@@ -3,10 +3,11 @@
 ### Adicionado (2026-11-28) -- Prototipo da cidade com NPCs e evolucao
 
 - Novo prototipo descartavel em `prototipo-cidade.html`: cidade propria com Kecleon de itens, Kecleon da Juice Shop e vendedor de TM, entrada pelo lobby, retorno ao lobby e acesso a Area Luminosa. Nenhum arquivo de `src/` foi alterado.
-- Regras simuladas com fonte canonica: precos de `src/data/precosItensPmdo.js` e venda por `Price * Amount`; boosts de `base_camp_2_juice.lua` (maça 100, maça grande 300, maça enorme 2500, maça perfeita 25000 EXP); custos de TM em `common_tutor.lua` (swift 5, bite 3, metal_claw 2); evolucao por `EvoLevel` e `EvoItem` de `PromoteBranch.cs`, com bloqueio de `evo_harmony_scarf` conforme `tile_evo.json`.
+- Regras simuladas com fonte canonica: precos de `src/data/precosItensPmdo.js` e venda por `Price * Amount`; boosts de `base_camp_2_juice.lua` (maçã 100, maçã grande 300, maçã enorme 2500, maçã perfeita 25000 EXP); custos de TM em `common_tutor.lua:19` (bite 3), `:25` (metal_claw 2) e `:278` (swift 5); evolucao por `EvoLevel` e `EvoItem` de `PromoteBranch.cs:16-80`, com item equipado aceito fora de dungeon e consumido primeiro, e bloqueio de `evo_harmony_scarf` conforme `tile_evo.json`.
 - A Juice Shop comeca desbloqueada no prototipo; a quest canonica de desbloqueio nao foi simulada. Os dados de aliados e itens sao minimos e ficam embutidos no HTML.
-- Coberto por `tools/test_cidade_prototipo.cjs`: 35 assercoes nomeadas, RED observado nas cinco tasks antes do GREEN, suite completa com 27 de 27 arquivos verdes e `node --check` limpo.
-- Validacao da camada de tela com stub de canvas: lobby, cidade, tres janelas, Area Luminosa, clique de evolucao e volta, sem excecoes. O smoke no navegador nao foi executado porque o dono do jogo informou que nao pode testar no navegador nesta rodada.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 50 asserções nomeadas, incluindo a camada de tela com stub de canvas. RED observado nas cinco tasks antes do GREEN e novamente nas quatro correções pós-revisão; suíte completa com 27 de 27 arquivos verdes e `node --check` limpo.
+- Correções pós-revisão com teste antes do código: venda fora do catálogo não corrompe o ouro; evolução aceita e consome o item equipado antes da bolsa; janelas bloqueiam os cliques da cena e evitam vazamento para a Área Luminosa.
+- Validacao da camada de tela versionada no teste: lobby, cidade, tres janelas, clique na moldura sem vazar para a area, Area Luminosa, clique de evolucao e volta, sem excecoes. O smoke no navegador nao foi executado porque o dono do jogo informou que nao pode testar no navegador nesta rodada.
 - Spec: `docs/superpowers/specs/2026-11-28-cidade-npcs-evolucao-design.md`. Plano: `docs/superpowers/plans/2026-11-28-cidade-npcs-evolucao.md`.
 
 ### Corrigido (2026-11-28) -- Validacao de temas

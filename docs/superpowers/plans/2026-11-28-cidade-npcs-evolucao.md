@@ -1,16 +1,16 @@
-# Cidade com NPCs de venda e cena de evolucao - Implementation Plan
+# Cidade com NPCs de venda e cena de evolucao - Plano de implementação
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Entregar um prototipo HTML descartavel de uma cidade com Kecleon de itens, Kecleon de sucos, vendedor de TM e uma segunda cena de evolucao, com regras tiradas do PMDO.
+**Objetivo:** Entregar um prototipo HTML descartavel de uma cidade com Kecleon de itens, Kecleon de sucos, vendedor de TM e uma segunda cena de evolucao, com regras tiradas do PMDO.
 
-**Architecture:** Um unico HTML em `F:\POMD IDLE\prototipo-cidade.html` com dois blocos: `<script id="logica-cidade">`, que contem apenas regras puras e o estado, e um segundo `<script>` que desenha no canvas e liga os cliques. O teste headless le o HTML, extrai o bloco de logica e o executa com stubs minimos de `window`, sem carregar o motor.
+**Arquitetura:** Um unico HTML em `F:\POMD IDLE\prototipo-cidade.html` com dois blocos: `<script id="logica-cidade">`, que contem apenas regras puras e o estado, e um segundo `<script>` que desenha no canvas e liga os cliques. O teste headless le o HTML, extrai o bloco de logica e o executa com stubs minimos de `window`, sem carregar o motor.
 
-**Tech Stack:** HTML, CSS, JavaScript ES6, canvas 2D, Node.js para o teste headless.
+**Tecnologias:** HTML, CSS, JavaScript ES6, canvas 2D, Node.js para o teste headless.
 
 **Spec:** `docs/superpowers/specs/2026-11-28-cidade-npcs-evolucao-design.md`
 
-## Global Constraints
+## Restrições gerais
 
 - Arquivo unico: `F:\POMD IDLE\prototipo-cidade.html`; nada em `src/` e nada no motor e alterado.
 - Copia executavel fica no proprio caminho acima; uma copia de conferencia vai em `.superpowers/sdd/2026-11-28-cidade-npcs-evolucao/`.
@@ -26,7 +26,7 @@
 - TDD obrigatorio: rodar o teste e observar RED antes de cada implementacao; GREEN com assercoes nomeadas.
 - `git diff --check` limpo; `node --check` limpo no teste; `git add` sempre nominal; sem push.
 
-## Review Focus
+## Foco da revisão
 
 - Compra sem ouro: nao debita e nao adiciona item; teste `compra sem ouro nao altera estado` na Task 2.
 - Venda de item que nao esta na bolsa: nao credita e registra motivo; teste `venda sem item nao credita` na Task 2.
@@ -37,16 +37,16 @@
 
 ---
 
-## File Structure
+## Estrutura de arquivos
 
-- Create `F:\POMD IDLE\prototipo-cidade.html`: HTML, estilos, bloco `logica-cidade` e bloco de tela.
-- Create `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`: le o HTML, extrai `#logica-cidade`, instala stubs e roda as assercoes nomeadas.
-- Create `.superpowers/sdd/2026-11-28-cidade-npcs-evolucao/prototipo-cidade.html`: copia de conferencia por SHA-256.
-- Modify `F:\POMD IDLE\CHANGELOG.md`: registro da entrega na Task 5.
+- Criar `F:\POMD IDLE\prototipo-cidade.html`: HTML, estilos, bloco `logica-cidade` e bloco de tela.
+- Criar `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`: le o HTML, extrai `#logica-cidade`, instala stubs e roda as assercoes nomeadas.
+- Criar `.superpowers/sdd/2026-11-28-cidade-npcs-evolucao/prototipo-cidade.html`: copia de conferencia por SHA-256.
+- Modificar `F:\POMD IDLE\CHANGELOG.md`: registro da entrega na Task 5.
 
 ### Task 1: Estado da cidade e navegacao entre cenas
 
-**Files:**
+**Arquivos:**
 - Create: `F:\POMD IDLE\prototipo-cidade.html`
 - Create: `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`
 
@@ -54,7 +54,7 @@
 - Consumes: nada.
 - Produces: `window.__cidade.criarEstado()` devolve `{ cena, ouro, bolsa, time, registro }`; `window.__cidade.alternarCena(estado, destino)` aceita `"lobby"`, `"cidade"`, `"area"` e devolve a cena; `window.__cidade.registrar(estado, mensagem)` acrescenta ao array `registro`.
 
-- [ ] **Step 1: Escrever o teste que falta**
+- [ ] **Etapa 1: Escrever o teste que falta**
 
 Em `tools/test_cidade_prototipo.cjs`, usar o padrao de `test_fome_headless.cjs`: `assert(condicao, mensagem)` com `process.exitCode = 1`, ler o HTML, extrair o conteudo entre `<script id="logica-cidade">` e `</script>`, avaliar com `(0, eval)(codigo + '\n//# sourceURL=prototipo-cidade.html')` e stubs de `window`/`document`. Acrescentar:
 
@@ -69,21 +69,21 @@ window.__cidade.alternarCena(e, 'cidade');
 assert(JSON.stringify({ ouro: e.ouro, bolsa: e.bolsa, time: e.time }) === antes, 'voltar da area preserva estado');
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [ ] **Etapa 2: Rodar o teste e confirmar RED**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: FAIL com `a API da cidade carregou`.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: FAIL com `a API da cidade carregou`.
 
-- [ ] **Step 3: Implementar o minimo no HTML**
+- [ ] **Etapa 3: Implementar o minimo no HTML**
 
 Criar `prototipo-cidade.html` com o canvas, um `<script id="logica-cidade">` que define `criarEstado`, `registrar` e `alternarCena` em `window.__cidade`, e um segundo `<script>` com o desenho inicial das tres cenas e os cliques de navegacao. `alternarCena` so muda `estado.cena` e registra a passagem.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [ ] **Etapa 4: Rodar o teste e confirmar GREEN**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: PASS com as cinco assercoes nomeadas da Task 1.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: PASS com as cinco assercoes nomeadas da Task 1.
 
-- [ ] **Step 5: Commit**
+- [ ] **Etapa 5: Commit**
 
 ```bash
 git add prototipo-cidade.html tools/test_cidade_prototipo.cjs
@@ -92,15 +92,15 @@ git commit -m "feat: cria prototipo da cidade com navegacao entre cenas"
 
 ### Task 2: Balcao do Kecleon de itens
 
-**Files:**
+**Arquivos:**
 - Modify: `F:\POMD IDLE\prototipo-cidade.html`
 - Modify: `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`
 
 **Interfaces:**
 - Consumes: `criarEstado`, `registrar`.
-- Produces: `window.__cidade.regraComprarItem(estado, id)` e `window.__cidade.regraVenderItem(estado, id)`, ambos devolvendo `true` no sucesso e `false` na negativa; catalogo `window.__cidade.PRECOS` com os cinco itens dos Global Constraints.
+- Produces: `window.__cidade.regraComprarItem(estado, id)` e `window.__cidade.regraVenderItem(estado, id)`, ambos devolvendo `true` no sucesso e `false` na negativa; catalogo `window.__cidade.PRECOS` com os cinco itens dos Restrições gerais.
 
-- [ ] **Step 1: Escrever os testes que faltam**
+- [ ] **Etapa 1: Escrever os testes que faltam**
 
 ```js
 const c = window.__cidade.criarEstado();
@@ -117,21 +117,21 @@ assert(window.__cidade.regraVenderItem(c, 'food_apple_huge') === false, 'venda s
 assert(c.registro.some(m => /item/.test(m) || /ouro/.test(m)), 'negativas registram o motivo');
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [ ] **Etapa 2: Rodar o teste e confirmar RED**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: FAIL com `comprar pedra de fogo e permitido` (funcao ausente).
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: FAIL com `comprar pedra de fogo e permitido` (funcao ausente).
 
-- [ ] **Step 3: Implementar as duas regras**
+- [ ] **Etapa 3: Implementar as duas regras**
 
 `regraComprarItem`: se `estado.ouro < PRECOS[id]`, registrar razao e devolver `false`; senao debitar, somar 1 na bolsa e registrar. `regraVenderItem`: se `bolsa[id] <= 0`, registrar e devolver `false`; senao remover 1 e creditar `PRECOS[id] * 1`, conforme `Price * Amount`. Ligar as regras aos botoes Comprar e Vender da janela do Kecleon de itens.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [ ] **Etapa 4: Rodar o teste e confirmar GREEN**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: PASS com todas as assercoes da Task 2.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: PASS com todas as assercoes da Task 2.
 
-- [ ] **Step 5: Commit**
+- [ ] **Etapa 5: Commit**
 
 ```bash
 git add prototipo-cidade.html tools/test_cidade_prototipo.cjs
@@ -140,7 +140,7 @@ git commit -m "feat: adiciona compra e venda ao Kecleon de itens"
 
 ### Task 3: Balcao do Kecleon de sucos
 
-**Files:**
+**Arquivos:**
 - Modify: `F:\POMD IDLE\prototipo-cidade.html`
 - Modify: `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`
 
@@ -148,7 +148,7 @@ git commit -m "feat: adiciona compra e venda ao Kecleon de itens"
 - Consumes: `registrar`, `PRECOS`.
 - Produces: `window.__cidade.BOOSTS` com os quatro valores de `base_camp_2_juice.lua`, e `window.__cidade.regraMisturarSuco(estado, id)` devolvendo o EXP gerado ou `0` na recusa.
 
-- [ ] **Step 1: Escrever os testes que faltam**
+- [ ] **Etapa 1: Escrever os testes que faltam**
 
 ```js
 const s = window.__cidade.criarEstado();
@@ -161,21 +161,21 @@ assert(JSON.stringify(s.bolsa) === antes, 'item recusado nao e consumido');
 assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 0, 'sem item na bolsa nao gera boost');
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [ ] **Etapa 2: Rodar o teste e confirmar RED**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: FAIL com `maca gera 100 EXP`.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: FAIL com `maca gera 100 EXP`.
 
-- [ ] **Step 3: Implementar a regra e a janela**
+- [ ] **Etapa 3: Implementar a regra e a janela**
 
 Definir `BOOSTS` com `food_apple:100`, `food_apple_big:300`, `food_apple_huge:2500`, `food_apple_perfect:25000`. `regraMisturarSuco` exige `bolsa[id] > 0`, consome uma unidade, devolve o EXP e registra. A janela do Juice_Owner mostra a lista de itens aceptos e o resultado da mistura.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [ ] **Etapa 4: Rodar o teste e confirmar GREEN**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: PASS com todas as assercoes da Task 3.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: PASS com todas as assercoes da Task 3.
 
-- [ ] **Step 5: Commit**
+- [ ] **Etapa 5: Commit**
 
 ```bash
 git add prototipo-cidade.html tools/test_cidade_prototipo.cjs
@@ -184,7 +184,7 @@ git commit -m "feat: adiciona Juice Shop com boosts canonicos"
 
 ### Task 4: Balcao de TM
 
-**Files:**
+**Arquivos:**
 - Modify: `F:\POMD IDLE\prototipo-cidade.html`
 - Modify: `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`
 
@@ -192,7 +192,7 @@ git commit -m "feat: adiciona Juice Shop com boosts canonicos"
 - Consumes: `registrar`.
 - Produces: `window.__cidade.TMS` com `swift:5`, `bite:3`, `metal_claw:2`, e `window.__cidade.regraComprarTm(estado, golpe)` devolvendo `true` no sucesso e `false` na negativa; o golpe comprado entra em `estado.tms`.
 
-- [ ] **Step 1: Escrever os testes que faltam**
+- [ ] **Etapa 1: Escrever os testes que faltam**
 
 ```js
 const t = window.__cidade.criarEstado();
@@ -206,21 +206,21 @@ assert(window.__cidade.regraComprarTm(t, 'bite') === false, 'compra de TM sem ou
 assert(!t.tms.bite && t.ouro === 0, 'compra de TM sem ouro nao altera estado');
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [ ] **Etapa 2: Rodar o teste e confirmar RED**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: FAIL com `comprar TM Swift e permitido`.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: FAIL com `comprar TM Swift e permitido`.
 
-- [ ] **Step 3: Implementar a regra e a janela**
+- [ ] **Etapa 3: Implementar a regra e a janela**
 
 Definir `TMS` com os tres custos de `common_tutor.lua`. `regraComprarTm` debita `TMS[golpe]`, soma 1 em `estado.tms[golpe]` e registra; sem ouro, registra e devolve `false`. A janela do vendedor mostra golpe, custo e motivo de negativa.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [ ] **Etapa 4: Rodar o teste e confirmar GREEN**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: PASS com todas as assercoes da Task 4.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: PASS com todas as assercoes da Task 4.
 
-- [ ] **Step 5: Commit**
+- [ ] **Etapa 5: Commit**
 
 ```bash
 git add prototipo-cidade.html tools/test_cidade_prototipo.cjs
@@ -229,7 +229,7 @@ git commit -m "feat: adiciona vendedor de TM com custos do tutor"
 
 ### Task 5: Area Luminosa, evolucao e entrega
 
-**Files:**
+**Arquivos:**
 - Modify: `F:\POMD IDLE\prototipo-cidade.html`
 - Modify: `F:\POMD IDLE\tools\test_cidade_prototipo.cjs`
 - Modify: `F:\POMD IDLE\CHANGELOG.md`
@@ -238,7 +238,7 @@ git commit -m "feat: adiciona vendedor de TM com custos do tutor"
 - Consumes: `alternarCena`, `registrar`, `criarEstado`.
 - Produces: `window.__cidade.regraEvoluir(estado, indice)` devolvendo `true` no sucesso e `false` na negativa; o time e um array mutavel com `nome`, `nivel` e `req`.
 
-- [ ] **Step 1: Escrever os testes que faltam**
+- [ ] **Etapa 1: Escrever os testes que faltam**
 
 ```js
 const v = window.__cidade.criarEstado();
@@ -256,27 +256,38 @@ assert(v.bolsa.evo_fire_stone === 1, 'scarf bloqueado nao consome o item');
 assert(window.__cidade.alternarCena(v, 'cidade') === 'cidade', 'a area devolve para a cidade');
 ```
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [ ] **Etapa 2: Rodar o teste e confirmar RED**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: FAIL com `Charmander nivel 16 evolui`.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: FAIL com `Charmander nivel 16 evolui`.
 
-- [ ] **Step 3: Implementar as regras e a cena**
+- [ ] **Etapa 3: Implementar as regras e a cena**
 
 `regraEvoluir`: bloquear se `aliado.item === 'evo_harmony_scarf'`; para `req.tipo === 'nivel'`, exigir `nivel >= req.valor`; para `req.tipo === 'item'`, exigir `bolsa[req.item] > 0`, consumir uma unidade e trocar `nome` por `req.destino`. Registrar cada resultado. Desenhar a Area Luminosa com o circulo central, a lista de aliados clicaveis e o painel de requisitos; ligar o clique em cada aliado a `regraEvoluir`.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [ ] **Etapa 4: Rodar o teste e confirmar GREEN**
 
-Run: `node tools/test_cidade_prototipo.cjs`
-Expected: PASS com todas as assercoes das cinco tasks.
+Executar: `node tools/test_cidade_prototipo.cjs`
+Esperado: PASS com todas as assercoes das cinco tasks.
 
-- [ ] **Step 5: Revisao final e sincronizacao**
+- [ ] **Etapa 5: Revisao final e sincronizacao**
 
-Rodar `node --check tools/test_cidade_prototipo.cjs`, `git diff --check` e a suite completa de 26 arquivos. Abrir o HTML no navegador, checar console limpo e as quatro cenas (lobby, cidade, janela, area). Copiar o HTML para `.superpowers/sdd/2026-11-28-cidade-npcs-evolucao/prototipo-cidade.html` e conferir SHA-256 igual. Atualizar `CHANGELOG.md` com a entrada da entrega.
+Rodar `node --check tools/test_cidade_prototipo.cjs`, `git diff --check` e a suíte completa de 27 arquivos. Abrir o HTML no navegador, checar console limpo e as quatro cenas (lobby, cidade, janela, area). Copiar o HTML para `.superpowers/sdd/2026-11-28-cidade-npcs-evolucao/prototipo-cidade.html` e conferir SHA-256 igual. Atualizar `CHANGELOG.md` com a entrada da entrega.
 
-- [ ] **Step 6: Commit**
+- [ ] **Etapa 6: Commit**
 
 ```bash
 git add prototipo-cidade.html tools/test_cidade_prototipo.cjs CHANGELOG.md
 git commit -m "feat: conclui prototipo da cidade com area de evolucao"
 ```
+
+## Correções após revisão independente (2026-11-28)
+
+A revisão dos cinco commits apontou defeitos reais e divergências documentais. Cada defeito recebeu teste com RED antes da correção:
+
+- `prototipo-cidade.html`: `regraVenderItem` valida o catálogo antes de creditar, eliminando o `NaN` no ouro para itens fora da lista.
+- `prototipo-cidade.html`: `regraEvoluir` aceita o item equipado fora de dungeon e o consome antes da bolsa, conforme `PromoteBranch.cs:45-52` e `:66-77`.
+- `prototipo-cidade.html`: janelas limpam as regiões de clique da cena e qualquer clique redesenha, impedindo que um clique na moldura abra a Área Luminosa.
+- `tools/test_cidade_prototipo.cjs`: 50 asserções, incluindo a camada de tela com stub de canvas; as quatro correções foram RED antes do GREEN.
+- Cópia de conferência criada em `F:\POMD IDLE\.superpowers\sdd\2026-11-28-cidade-npcs-evolucao\prototipo-cidade.html`, com SHA-256 igual ao HTML.
+- Referências de TM corrigidas para `common_tutor.lua:19`, `:25` e `:278`; contagem da suíte corrigida para 27 arquivos.
