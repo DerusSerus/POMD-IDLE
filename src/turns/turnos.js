@@ -484,6 +484,16 @@ class TurnManager {
       while (this.turnState.currentOrder.turnIndex < list.length) {
         const ator = list[this.turnState.currentOrder.turnIndex];
         if (ator && !ator.estaMorrendo && this.canCharacterMoveOnTier(ator, this.turnState.currentOrder.turnTier) && this.canActorTakeAnotherTurnThisRound(ator)) {
+          if (window.statusEngine && typeof window.statusEngine.tickInicioDeTurno === 'function') {
+            window.statusEngine.tickInicioDeTurno(ator);
+            // OnTurnStarts pode encerrar o status que bloqueava a acao; quando
+            // ainda bloqueia, o ator nao entra na fila de acao desta vez.
+            if (typeof window.statusEngine.podeAgir === 'function'
+                && window.statusEngine.podeAgir(ator, { silencioso: true }).pode === false) {
+              this.turnState.currentOrder.turnIndex++;
+              continue;
+            }
+          }
           if (window.futureAttacks && typeof window.futureAttacks.processarInicioDeTurno === 'function') {
             window.futureAttacks.processarInicioDeTurno(ator);
             if (ator.dead || ator.estaMorrendo) { this.turnState.currentOrder.turnIndex++; continue; }

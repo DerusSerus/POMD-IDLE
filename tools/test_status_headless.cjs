@@ -118,8 +118,9 @@ assert(window.statusEngine.podeAgir(p5, { silencioso: true }).pode === true, 'pa
 // =========================================================================
 const p6 = mkP();
 window.statusEngine.aplicarStatus(p6, 'sleep');
-for (let i = 0; i < 5; i++) window.statusEngine.tickFimDaRodada(p6);
-assert(p6.statusAtual === null, 'sleep expirou após 5 rodadas');
+window.statusEngine.tickInicioDeTurno(p6); // turno da aplicacao nao decrementa
+for (let i = 0; i < 5; i++) window.statusEngine.tickInicioDeTurno(p6);
+assert(p6.statusAtual === null, 'sleep expirou após 5 rodadas uteis de OnTurnStarts');
 window.statusEngine.aplicarStatus(p6, 'paralyze');
 for (let i = 0; i < 7; i++) window.statusEngine.tickFimDaRodada(p6);
 assert(p6.statusAtual === null, 'paralyze expirou após 7 rodadas');
@@ -328,6 +329,25 @@ window.statusEngine.aplicarStatus(p21, 'sleep');
 assert(window.statusEngine.podeAgir(p21, { silencioso: true }).pode === false, 'Sleep bloqueia ações');
 window.statusEngine.removerStatus(p21);
 assert(window.statusEngine.podeAgir(p21, { silencioso: true }).pode === true, 'após acordar livre');
+
+// =========================================================================
+// 15. Contador de sleep em OnTurnStarts (fora do tick de fim de rodada)
+// =========================================================================
+const dormindo = { nome: 'Dormindo', statusAtual: 'sleep', statusCount: 3, hpAtual: 20, hpMaximo: 20 };
+assert(typeof window.statusEngine.tickInicioDeTurno === 'function',
+    'statusEngine expoe tickInicioDeTurno');
+window.statusEngine.tickInicioDeTurno(dormindo);
+assert(dormindo.statusCount === 2, 'sleep consome contador no inicio do turno');
+window.statusEngine.tickFimDaRodada(dormindo);
+assert(dormindo.statusCount === 2, 'sleep nao consome contador no fim da rodada');
+
+const recem = { nome: 'Recem', statusAtual: null, statusCount: 0, hpAtual: 20, hpMaximo: 20 };
+window.statusEngine.aplicarStatus(recem, 'sleep', { counter: 2 });
+assert(recem.statusRecemAplicado === true, 'sleep aplicado marca o turno de aplicacao');
+window.statusEngine.tickInicioDeTurno(recem);
+assert(recem.statusCount === 2, 'status aplicado no proprio tick nao perde contador');
+window.statusEngine.tickInicioDeTurno(recem);
+assert(recem.statusCount === 1, 'no turno seguinte o contador de sleep decrementa');
 
 // =========================================================================
 // Resumo

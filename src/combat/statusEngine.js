@@ -688,6 +688,8 @@ class StatusEngine {
   ? Number(opcoes.counter)
   : def.counter;
  alvo.statusTickCount = def.intensidade; // usado s� por poison/toxic (escala)
+ // OnTurnStarts: sleep recem-aplicado nao perde contador no proprio turno.
+ if (id === "sleep") alvo.statusRecemAplicado = true;
  alvo.statusAttackedThisTurn = false;
  alvo.paralyzeRecent = false; // PMDO: come�a "false", alterna por rodada
  // Registra o emoticon rec�m-aplicado � "pop" vence a rodada de �cones (como o currentEmote do PMDO)
@@ -1536,6 +1538,23 @@ class StatusEngine {
   return disparos;
  }
 
+ // OnTurnStarts: contadores que o canonico decreta no inicio do turno do ator.
+ // Sleep sai do tick de fim de rodada para nao perder contador ao ser aplicado
+ // durante o proprio OnTurnEnds (yawning).
+ tickInicioDeTurno(alvo) {
+  if (!alvo || alvo.estaMorrendo || alvo.dead) return;
+  const recem = !!alvo.statusRecemAplicado;
+  alvo.statusRecemAplicado = false;
+  if (recem || alvo.statusAtual !== "sleep") return;
+  const def = STATUS_PMDO.sleep;
+  if (!def || !(Number(def.counter) > 0) || typeof alvo.statusCount !== "number") return;
+  alvo.statusCount--;
+  if (alvo.statusCount <= 0) {
+   window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> acordou!`);
+   this.removerStatus(alvo, undefined, { silencioso: true });
+  }
+ }
+
  // Tick de fim de rodada (equivalente ao OnTurnEnds dos statuses)
  tickFimDaRodada(alvo) {
  if (!alvo || alvo.estaMorrendo) {
@@ -1576,9 +1595,9 @@ class StatusEngine {
  }
  }
 
- // Contadores: dormem/congelam/paralisam decrescem a cada rodada.
- // O sleep recem-injetado pelo yawning no mesmo OnTurnEnds nao conta este turno.
- if (!recemAplicado && def.counter > 0 && typeof alvo.statusCount === "number") {
+ // Contadores: congelam/paralisam decrescem no fim da rodada; sleep migrou
+ // para OnTurnStarts (tickInicioDeTurno) e nao deve ser decrementado aqui.
+ if (alvo.statusAtual !== "sleep" && !recemAplicado && def.counter > 0 && typeof alvo.statusCount === "number") {
  alvo.statusCount--;
  if (alvo.statusCount <= 0) {
  const nome = def.nomePt;
