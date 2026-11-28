@@ -85,6 +85,33 @@ if (window.__cidade) {
         assert(c.bolsa.evo_fire_stone === 0 && c.ouro === ouroAntes,
             'venda credita Price * Amount e remove o item');
 
+        assert(typeof window.__cidade.gerarCatalogo === 'function'
+            && typeof window.__cidade.sementeDoDia === 'function',
+            'o gerador canonico de catalogo existe');
+        const catRef = window.__cidade.gerarCatalogo(20261128);
+        assert(catRef.length === 10, 'a semente 20261128 gera dez linhas');
+        assert(JSON.stringify(catRef) === JSON.stringify(window.__cidade.gerarCatalogo(20261128)),
+            'mesma semente gera o mesmo catalogo');
+        assert(JSON.stringify(catRef) !== JSON.stringify(window.__cidade.gerarCatalogo(12345)),
+            'sementes diferentes geram catalogos diferentes');
+        assert(catRef[0].id === 'seed_reviver' && catRef[0].preco === 500
+            && catRef[0].quantidade === 0 && catRef[0].categoria === 'essenciais',
+            'a primeira linha da referencia vem de ESSENTIALS');
+        assert(catRef.filter(l => l.categoria === 'essenciais').length === 2
+            && catRef.filter(l => l.categoria === 'municoes').length === 2
+            && catRef.filter(l => l.categoria === 'utilitarios').length === 3
+            && catRef.filter(l => l.categoria === 'orbes').length === 1
+            && catRef.filter(l => l.categoria === 'especiais').length === 2,
+            'as contagens por categoria seguem EndDayCycle');
+        assert(catRef[8].id === 'orb_escape' && catRef[9].id === 'orb_escape',
+            'duplicatas viram linhas separadas');
+        const catSete = window.__cidade.gerarCatalogo(7);
+        assert(catSete.some(l => l.id === 'key' && l.quantidade === 3 && l.preco === 4000),
+            'especiais preservam Amount e Price do PMDO');
+        assert(String(window.__cidade.sementeDoDia()).length === 8,
+            'a semente padrao e a data local em oito digitos');
+        assert(JSON.stringify(window.__cidade.criarEstado(20261128).catalogo) === JSON.stringify(catRef),
+            'criarEstado com semente fixa usa o catalogo gerado');
         assert(window.__cidade.PRECO_VENDA
             && Object.keys(window.__cidade.PRECO_VENDA).length === 12,
             'a tabela de venda cobre os doze itens com preco canonico');
