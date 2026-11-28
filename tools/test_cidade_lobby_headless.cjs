@@ -106,10 +106,11 @@ if (window.LobbyCena) {
     lobby.atores = [{ nome: 'Rattata', pixelX: 100, pixelY: 100, ehLider: false }];
     const limpar = () => { textos = []; imagens = []; lobby.desenhar(); };
     const temTexto = trecho => textos.some(t => t.includes(trecho));
+    const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
 
     check(lobby.modo === 'equipe', 'o lobby comeca no modo equipe');
     limpar();
-    check(temTexto('ENTRAR NA CIDADE'), 'o modo equipe mostra o botao de entrada');
+    check(!temTexto('ENTRAR NA CIDADE'), 'o botao de entrada nao e mais desenhado no canvas');
     check(!textos.includes('CIDADE'), 'o modo equipe nao desenha o titulo da cidade');
 
     check(typeof lobby.entrarCidade === 'function', 'entrarCidade existe');
@@ -134,8 +135,8 @@ if (window.LobbyCena) {
     clicarCanvas(92, 164);
     check(bausAbertos.length === 1 && bausAbertos[0] === 'unico',
         'no modo equipe o clique no bau continua abrindo o menu do bau');
-    clicarCanvas(320, 254);
-    check(lobby.modo === 'cidade', 'o clique no botao de entrada entra na cidade');
+    lobby.entrarCidade();
+    check(lobby.modo === 'cidade', 'o botao DOM de entrada abre a cidade');
 
     clicarCanvas(94, 220);
     check(lobby.cidade && lobby.cidade.janela === 'troca',
@@ -145,13 +146,14 @@ if (window.LobbyCena) {
     clicarCanvas(88, 440);
     check(lobby.modo === 'equipe', 'o clique em VOLTAR AO LOBBY retorna a sala');
 
-    const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
+    check(html.includes('id="btn-entrar-cidade"') && html.includes('>ENTRAR NA CIDADE</button>'),
+        'o botao de entrada e um botao DOM no lobby');
     for (const script of [
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'src/world/cidadeEstado.js?v=20261128_cidade_jogo',
         'src/ui/cidadeModo.js?v=20261128_cidade_jogo',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
-        'src/ui/lobby.js?v=20261128_cidade_controles'
+        'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }

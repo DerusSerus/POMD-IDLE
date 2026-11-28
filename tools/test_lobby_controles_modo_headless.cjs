@@ -18,6 +18,7 @@ global.Image = class {
 const elementos = {
     'tela-lobby': { style: { display: 'block' } },
     'btn-gerenciador-mesa': { style: { display: '' } },
+    'btn-entrar-cidade': { style: { display: '' }, className: 'btn-poke', onclick: null },
     'lobby-rodape': { style: { display: '' } },
     'lobby-acoes': { style: { display: '' } },
     'lobby-save-info': { style: { display: '' } }
@@ -99,6 +100,7 @@ function check(cond, msg) {
 if (errosCarregamento.length) console.error('CARREGAMENTO: ' + errosCarregamento.join(' | '));
 
 const gerenciar = () => elementos['btn-gerenciador-mesa'].style.display !== 'none';
+const botaoCidade = () => elementos['btn-entrar-cidade'].style.display !== 'none';
 const visivel = valor => valor !== 'none';
 
 check(!!window.LobbyCena, 'a classe LobbyCena carregou');
@@ -108,30 +110,44 @@ if (window.LobbyCena) {
     lobby.atores = [];
     window.lobbyCena = lobby;
 
-    check(lobby.modo === 'equipe' && gerenciar(),
-        'GERENCIAR fica visivel no modo equipe');
+    check(lobby.modo === 'equipe' && gerenciar() && botaoCidade(),
+        'GERENCIAR e ENTRAR NA CIDADE ficam visiveis no modo equipe');
 
     lobby.entrarCidade();
-    check(lobby.modo === 'cidade' && !gerenciar(),
-        'GERENCIAR fica escondido na cidade');
+    check(lobby.modo === 'cidade' && !gerenciar() && !botaoCidade(),
+        'os dois botoes ficam escondidos na cidade');
 
     clicarCanvas(320, 314);
-    check(lobby.cidade && lobby.cidade.modo === 'area' && !gerenciar(),
-        'GERENCIAR continua escondido na Area Luminosa');
+    check(lobby.cidade && lobby.cidade.modo === 'area' && !gerenciar() && !botaoCidade(),
+        'os dois botoes continuam escondidos na Area Luminosa');
 
     lobby.voltarAoLobby();
-    check(lobby.modo === 'equipe' && gerenciar(),
-        'GERENCIAR volta a ficar visivel no lobby');
+    check(lobby.modo === 'equipe' && gerenciar() && botaoCidade(),
+        'os dois botoes voltam a ficar visiveis no lobby');
 
-    clicarCanvas(300, 250);
+    elementos['btn-entrar-cidade'].onclick = () => lobby.entrarCidade();
+    elementos['btn-entrar-cidade'].onclick();
+    check(lobby.modo === 'cidade', 'o clique no botao DOM abre a cidade');
     clicarCanvas(88, 440);
-    check(lobby.modo === 'equipe' && gerenciar(),
-        'o botao VOLTAR AO LOBBY da cidade tambem restaura GERENCIAR');
+    check(lobby.modo === 'equipe' && gerenciar() && botaoCidade(),
+        'o botao VOLTAR AO LOBBY da cidade tambem restaura os botoes');
 
     // mostrarLobby() e uma funcao inline do jogo.html. Extrai-la e execut-la
     // com uma cena espiao prova que o retorno dos mapas restaura o modo.
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    check(html.includes('src/ui/lobby.js?v=20261128_cidade_controles'),
+    const codigoLobby = fs.readFileSync(path.join(ROOT, 'src/ui/lobby.js'), 'utf8');
+    const iniAcoes = html.indexOf('<div id="lobby-acoes">');
+    const trechoAcoes = iniAcoes >= 0 ? html.slice(iniAcoes, html.indexOf('</div>', iniAcoes)) : '';
+    check(trechoAcoes.includes('id="btn-entrar-cidade"') &&
+        trechoAcoes.includes('class="btn-poke"') &&
+        trechoAcoes.includes('window.lobbyCena?.entrarCidade?.()') &&
+        trechoAcoes.indexOf('btn-entrar-cidade') < trechoAcoes.indexOf('ABRIR MAPAS'),
+        'o botao DOM usa btn-poke e fica antes de ABRIR MAPAS');
+    check(!codigoLobby.includes('_desenharBotaoCidade') &&
+        !codigoLobby.includes('fillText("ENTRAR NA CIDADE"') &&
+        !codigoLobby.includes('ponto.x >= 208'),
+        'o desenho e o clique antigos do canvas foram removidos');
+    check(html.includes('src/ui/lobby.js?v=20261128_cidade_botao_dom'),
         'jogo.html usa o cache-busting atualizado de lobby.js');
     const inicio = html.indexOf('window.mostrarLobby = async function() {');
     check(inicio >= 0, 'jogo.html define window.mostrarLobby');

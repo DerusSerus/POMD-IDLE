@@ -31,16 +31,19 @@ class LobbyCena {
         this._instalarInteracaoBaus();
     }
 
-    // GERENCIAR e um controle da sala (modo equipe). Fora dele o canvas e
-    // usado pela cidade e pela Area Luminosa, entao o botao nao pode aparecer.
-    _setControleGerenciadorVisivel(visivel) {
-        const botao = document.getElementById('btn-gerenciador-mesa');
-        if (botao) botao.style.display = visivel ? '' : 'none';
+    // GERENCIAR e ENTRAR NA CIDADE sao controles da sala (modo equipe). Fora
+    // dela o canvas e usado pela cidade e pela Area Luminosa, entao nenhum dos
+    // dois pode aparecer.
+    _setControlesSalaVisiveis(visivel) {
+        for (const id of ['btn-gerenciador-mesa', 'btn-entrar-cidade']) {
+            const botao = document.getElementById(id);
+            if (botao) botao.style.display = visivel ? '' : 'none';
+        }
     }
 
     entrarCidade() {
         if (!window.CidadeModo || !window.CidadeEstado || !window.CidadeRegras) return;
-        this._setControleGerenciadorVisivel(false);
+        this._setControlesSalaVisiveis(false);
         this.cidade = window.CidadeModo.criar({
             ctx: this.ctx,
             canvas: this.canvas,
@@ -55,7 +58,7 @@ class LobbyCena {
     voltarAoLobby() {
         this.modo = "equipe";
         this.cidade = null;
-        this._setControleGerenciadorVisivel(true);
+        this._setControlesSalaVisiveis(true);
         this.desenhar();
     }
 
@@ -117,12 +120,6 @@ class LobbyCena {
                     if (this.cidade.pediuVoltarAoLobby) this.voltarAoLobby();
                 }
                 evento.preventDefault();
-                return;
-            }
-
-            if (ponto.x >= 208 && ponto.x <= 432 && ponto.y >= 232 && ponto.y <= 276) {
-                evento.preventDefault();
-                this.entrarCidade();
                 return;
             }
 
@@ -440,19 +437,6 @@ class LobbyCena {
         ctx.restore();
     }
 
-    _desenharBotaoCidade() {
-        const ctx = this.ctx;
-        ctx.save();
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#187b18";
-        ctx.fillRect(208, 232, 224, 44);
-        ctx.fillStyle = "#e7ffe9";
-        ctx.font = "16px Consolas, monospace";
-        ctx.fillText("ENTRAR NA CIDADE", 232, 261);
-        ctx.restore();
-    }
-
     desenhar() {
         const ctx = this.ctx;
         ctx.save();
@@ -470,7 +454,6 @@ class LobbyCena {
             this.renderizador.desenharPersonagem(ator);
         }
         this._desenharEtiquetas();
-        this._desenharBotaoCidade();
         if (window.menuBau && typeof window.menuBau.desenhar === "function") window.menuBau.desenhar(ctx);
         ctx.restore();
     }

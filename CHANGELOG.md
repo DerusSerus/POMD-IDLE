@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-28) -- ENTRAR NA CIDADE como botao DOM
+
+- `ENTRAR NA CIDADE` deixou de ser um retangulo no canvas e passou a ser um botao `button.btn-poke` em `#lobby-acoes`, ao lado de `ABRIR MAPAS`, com o mesmo estilo de `GERENCIAR`.
+- O clique antigo em `208,232,224,44` e o desenho `_desenharBotaoCidade()` foram removidos: ha um unico caminho de entrada.
+- `_setControlesSalaVisiveis()` esconde `GERENCIAR` e `ENTRAR NA CIDADE` na cidade e na Area Luminosa e restaura ambos ao voltar ao lobby. `ABRIR MAPAS` continua disponivel na cidade.
+- Cache-busting de `lobby.js` atualizado para `?v=20261128_cidade_botao_dom`.
+- Coberto por `tools/test_lobby_controles_modo_headless.cjs` e `tools/test_cidade_lobby_headless.cjs` com RED de 8 falhas e GREEN; suite completa: 35 arquivos, 173 asserções, nenhuma falha. Validado no navegador em lobby, cidade, retorno ao lobby, mapas e retorno dos mapas, sem erros de console.
+
 ### Corrigido (2026-11-28) -- GERENCIAR restrito ao lobby
 
 - O botao `btn-gerenciador-mesa` passou a ser controlado pelo modo da `LobbyCena`: aparece so no modo equipe e fica oculto na cidade e na Area Luminosa.
