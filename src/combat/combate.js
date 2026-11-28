@@ -65,9 +65,13 @@ class CalculadoraCombate {
         const tipo1Alvo = dadosCombate.tipo1Alvo || "NORMAL";
         const tipo2Alvo = dadosCombate.tipo2Alvo || "NENHUM";
 
+        // Os hooks de habilidade distinguem o ataque basico pelo campo idGolpe,
+        // que vive no pacote de dano e nao na ficha da skill.
+        const dadosHabilidade = { ...(dadosCombate.dadosGolpe || {}), idGolpe: dadosCombate.idGolpe };
+
         // Hook de intrinsics: imunidades/absorcoes antes do calculo (Levitate, Flash Fire, Water/Volt Absorb, Lightning Rod, Dry Skin agua etc.)
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyDamageTaken === 'function') {
-            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosCombate.dadosGolpe || {}, tipoAtaque, 1, { efetividade: 1, precheck: true });
+            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, 1, { efetividade: 1, precheck: true });
             if (pre && pre.immune) {
                 if (pre.msg && window.hud) window.hud.enviarMensagemLog(pre.msg);
                 return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!pre.absorbed };
@@ -131,7 +135,8 @@ class CalculadoraCombate {
         // A matriz mestre usa a escala generica (2.0 / 1.0 / 0.5). O PMDO
         // serializa a eficacia como S_E_2=6, NRM_2=4, NVE_2=2 sobre 4,
         // ou seja 1.5 / 1.0 / 0.5; o caso duplo e 9/4 = 2.25.
-        const escalaCanonica = (v) => (v === 2.0 ? 1.5 : v);
+        const ESCALA_EFICACIA = { 0: 0, 0.25: 0.25, 0.5: 0.5, 1: 1, 2: 1.5, 4: 2.25 };
+        const escalaCanonica = (v) => (Object.prototype.hasOwnProperty.call(ESCALA_EFICACIA, v) ? ESCALA_EFICACIA[v] : v);
 
         // Slot do defensor com o element listado no TypeSuperEvent conta como super efetivo
         const slotMult = (tab, def) => {
@@ -237,9 +242,9 @@ class CalculadoraCombate {
         let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
         if (typeof window !== 'undefined' && window.abilities) {
             try {
-                const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosCombate.dadosGolpe || {}, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
+                const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
                 if (dealt && Number.isFinite(dealt.dano)) danoFinalLiquido = dealt.dano;
-                const taken = window.abilities.modifyDamageTaken ? window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosCombate.dadosGolpe || {}, tipoAtaque, danoFinalLiquido, { efetividade: M, precheck: false }) : null;
+                const taken = window.abilities.modifyDamageTaken ? window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, precheck: false }) : null;
                 if (taken && taken.immune) return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!taken.absorbed };
                 if (taken && Number.isFinite(taken.dano)) danoFinalLiquido = taken.dano;
             } catch (_) {}

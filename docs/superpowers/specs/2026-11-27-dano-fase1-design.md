@@ -1,6 +1,6 @@
 # Spec: Fase 1 de canonicidade de dano
 
-> Status: proposta. Aprovação pendente do dono do jogo.
+> Status: aprovada pelo dono do jogo em 27/11/2026 e implementada no branch `held-card-visual`.
 
 ## 1. Intenção e motivo
 

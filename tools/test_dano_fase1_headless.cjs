@@ -106,7 +106,18 @@ assert(window.abilities.modifyDamageDealt({ intrinsic: 'tinted_lens' }, null, { 
 assert(window.abilities.modifyDamageDealt({ intrinsic: 'adaptability' }, null, { category: 1 }, 'NORMAL', 100, { stab: 4 / 3 }).dano === 125, 'Adaptabilidade = 5/4');
 assert(window.abilities.modifyAccuracy({ intrinsic: 'hustle' }, null, { category: 1 }, 100) === 100, 'Hustle sem penalidade de precisao');
 assert(window.abilities.modifyAccuracy(null, null, {}, 200) === 200, 'sem teto superior em modifyAccuracy');
-assert(calc({ idGolpe: 0, tipoAtaque: 'FOGO', atacanteRef: { intrinsic: 'adaptability' }, tiposAtacante: ['FOGO'], poderMagia: 1, atkFisicoUsuario: 1, defFisicaAlvo: 1000, tipo1Alvo: 'PEDRA' }).valorDano === 0, 'hook de habilidade nao reintroduz piso no basico');
+// O pacote de dano precisa levar idGolpe aos hooks: com dano base 1 e um
+// multiplicador redutor, o piso so some se o hook souber que o golpe e basico.
+const PACOTE_REDUTOR = { poderMagia: 6, atkFisicoUsuario: 20, defFisicaAlvo: 10, dadosGolpe: { category: 1 } };
+const defensorMultiscale = { intrinsic: 'multiscale', hpAtual: 10, maxHp: 10 };
+assert(calc({ ...PACOTE_REDUTOR, idGolpe: 0, alvoRef: defensorMultiscale }).valorDano === 0, 'modifyDamageTaken respeita piso zero no basico');
+assert(calc({ ...PACOTE_REDUTOR, idGolpe: 33, alvoRef: defensorMultiscale }).valorDano === 1, 'modifyDamageTaken mantem piso 1 no golpe comum');
+assert(calc({ ...PACOTE_REDUTOR, alvoRef: defensorMultiscale }).valorDano === 1, 'chamada legada sem idGolpe mantem piso 1');
+// moveCategory() le category/categoria da ficha, entao o fixture fornece dadosGolpe.category.
+window.GEN1_INTRINSIC_DATA.redutor_teste = { ev: [{ h: 'OnActions', t: 'MultiplyCategoryEvent', Category: 1, Numerator: 1, Denominator: 2 }] };
+const atacanteRedutor = { intrinsic: 'redutor_teste' };
+assert(calc({ ...PACOTE_REDUTOR, idGolpe: 0, atacanteRef: atacanteRedutor }).valorDano === 0, 'modifyDamageDealt respeita piso zero no basico');
+assert(calc({ ...PACOTE_REDUTOR, idGolpe: 33, atacanteRef: atacanteRedutor }).valorDano === 1, 'modifyDamageDealt mantem piso 1 no golpe comum');
 
 console.log('--- Tarefa 5: precisao com estagios e velocidade ---');
 window.turnos = {

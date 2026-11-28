@@ -11,6 +11,13 @@
 - Cache-busting `?v=20261127_dano_fase1_v1` nas cinco tags de script alteradas (`abilities.js`, `combate.js`, `SkillLogic.js`, `statStages.js` e `controles.js`).
 - Validação headless: suíte completa com 19 de 20 arquivos verdes; a única falha é a já conhecida de linha de base em `tools/test_temas.js` (`SyntaxError: Unexpected token ')'`), presente antes desta mudança.
 
+### Corrigido (2026-11-27) -- Revisão da fase 1 de dano
+
+- `src/combat/combate.js`: o campo `idGolpe` agora e propagado para `modifyDamageTaken` e `modifyDamageDealt`. Antes os hooks recebiam apenas a ficha da skill, sem o campo, e reaplicavam o piso de 1 mesmo no ataque basico quando um multiplicador de habilidade reduzia o dano a 0. A conversao de eficacia tambem passou a ser explicita para toda a tabela do canonico (0, 0,25, 0,5, 1, 1,5 e 2,25), em vez de tratar apenas o valor 2,0 da matriz local.
+- `tools/test_dano_fase1_headless.cjs`: a asserção que dava falso positivo foi substituida por cinco casos integrados — dano base 1 com `multiscale` e com um `MultiplyCategoryEvent` redutor, cobrindo ataque basico (0), golpe comum (1) e chamada legada sem `idGolpe` (1). O arquivo passou a ter 39 asserções.
+- `docs/superpowers/specs/2026-11-27-dano-fase1-design.md`: status atualizado para aprovada e implementada.
+- Revisão independente do branch: nenhum problema critico; os dois problemas importantes apontados foram corrigidos. Segue como ressalva fora do escopo desta fase o limite de HP do Pinch (`<= 1/3` no motor, `<= 1/4` em `DamageModBattleEvent.cs:398`), que exige decisao do dono do jogo.
+
 ### Adicionado (2026-11-27) -- Fase do jogador com a equipe inteira
 
 - Novo ajuste `CONTROLAR EQUIPE` em OPCOES, no menu de pausa, ligado por `window.controlarEquipe`. A opcao comeca desligada, e alternada sem consumir turno; o valor escolhido passa a valer na proxima rodada e volta a desligado ao sair da dungeon. Com a opcao desligada, o comportamento anterior permanece exatamente como hoje (PLAYER -> FRIEND -> FOE, mira e itens no lider).
