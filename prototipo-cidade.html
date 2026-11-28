@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Protopito da cidade - NPCS e evolucao</title>
+<style>
+  html, body { background: #07101d; color: #e7ffe9; font-family: Consolas, monospace; margin: 0; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
+  #cena { border: 2px solid #187b18; image-rendering: pixelated; background: #0d1728; }
+  .rodape { font-size: 12px; color: #9fc8d8; max-width: 640px; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="cena" width="640" height="480"></canvas>
+  <div class="rodape">Prototipo descartavel. Clique nos balcoes e na entrada da area. Nada altera o motor do jogo.</div>
+</main>
+
+<script id="logica-cidade">
+(function () {
+  'use strict';
+
+  function criarEstado() {
+    return {
+      cena: 'lobby',
+      ouro: 5000,
+      bolsa: { food_apple: 2, food_apple_big: 1, berry_oran: 1 },
+      tms: {},
+      time: [
+        { nome: 'Charmander', nivel: 16, req: { tipo: 'nivel', valor: 16, destino: 'Charmeleon' }, item: null },
+        { nome: 'Eevee', nivel: 20, req: { tipo: 'item', item: 'evo_fire_stone', destino: 'Flareon' }, item: null },
+        { nome: 'Rattata', nivel: 10, req: { tipo: 'nivel', valor: 20, destino: 'Raticate' }, item: null }
+      ],
+      registro: []
+    };
+  }
+
+  function registrar(estado, mensagem) {
+    estado.registro.push(String(mensagem));
+    while (estado.registro.length > 40) estado.registro.shift();
+    return mensagem;
+  }
+
+  function alternarCena(estado, destino) {
+    if (destino !== 'lobby' && destino !== 'cidade' && destino !== 'area') return estado.cena;
+    estado.cena = destino;
+    registrar(estado, 'Cena: ' + destino);
+    return estado.cena;
+  }
+
+  window.__cidade = { criarEstado, registrar, alternarCena };
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  const canvas = document.getElementById('cena');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const estado = window.__cidade.criarEstado();
+  let regioes = [];
+
+  function retangulo(x, y, w, h, cor) {
+    ctx.fillStyle = cor;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  function texto(conteudo, x, y, tamanho, cor) {
+    ctx.fillStyle = cor;
+    ctx.font = tamanho + 'px Consolas, monospace';
+    ctx.fillText(conteudo, x, y);
+  }
+
+  function area(x, y, w, h, acao) { regioes.push({ x, y, w, h, acao }); }
+
+  function desenharLobby() {
+    texto('CASA DA EQUIPE', 24, 40, 20, '#ffe6a8');
+    retangulo(88, 96, 464, 248, '#10203a');
+    retangulo(104, 112, 432, 216, '#0d1728');
+    texto('Mesa, bau e quadro da sede.', 128, 156, 14, '#9fc8d8');
+    retangulo(208, 232, 224, 44, '#187b18');
+    texto('ENTRAR NA CIDADE', 232, 261, 16, '#e7ffe9');
+    area(208, 232, 224, 44, () => window.__cidade.alternarCena(estado, 'cidade'));
+  }
+
+  function desenharCidade() {
+    texto('CIDADE', 24, 40, 20, '#ffe6a8');
+    for (let x = 0; x < 640; x += 24) {
+      for (let y = 64; y < 408; y += 24) {
+        retangulo(x, y, 23, 23, ((x + y) / 24) % 2 === 0 ? '#14253d' : '#172b46');
+      }
+    }
+    const balcoes = [
+      { titulo: 'KECLEON ITENS', x: 40, cor: '#21a521' },
+      { titulo: 'KECLEON SUCOS', x: 232, cor: '#8484ff' },
+      { titulo: 'VENDEDOR DE TM', x: 424, cor: '#ffe6a8' }
+    ];
+    for (const b of balcoes) {
+      retangulo(b.x, 120, 176, 88, b.cor);
+      texto(b.titulo, b.x + 10, 152, 12, '#0d1728');
+      texto('Clique para abrir', b.x + 22, 180, 11, '#0d1728');
+      area(b.x, 120, 176, 88, () => window.__cidade.registrar(estado, 'Balcao: ' + b.titulo));
+    }
+    retangulo(216, 288, 208, 52, '#187b18');
+    texto('AREA LUMINOSA', 248, 320, 16, '#e7ffe9');
+    area(216, 288, 208, 52, () => window.__cidade.alternarCena(estado, 'area'));
+    retangulo(24, 424, 128, 32, '#2f5f3a');
+    texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
+    area(24, 424, 128, 32, () => window.__cidade.alternarCena(estado, 'lobby'));
+  }
+
+  function desenharArea() {
+    texto('AREA LUMINOSA', 24, 40, 20, '#ffe6a8');
+    for (let x = 0; x < 640; x += 24) {
+      for (let y = 64; y < 408; y += 24) retangulo(x, y, 23, 23, '#101b30');
+    }
+    retangulo(232, 112, 176, 176, '#2f5f3a');
+    retangulo(264, 144, 112, 112, '#0d1728');
+    texto('EVOLUCAO', 282, 208, 14, '#ffe6a8');
+    texto('Escolha um aliado na lista ao lado.', 32, 328, 13, '#9fc8d8');
+    retangulo(440, 424, 176, 32, '#187b18');
+    texto('VOLTAR A CIDADE', 456, 446, 12, '#e7ffe9');
+    area(440, 424, 176, 32, () => window.__cidade.alternarCena(estado, 'cidade'));
+  }
+
+  function desenhar() {
+    regioes = [];
+    retangulo(0, 0, 640, 480, '#07101d');
+    if (estado.cena === 'lobby') desenharLobby();
+    else if (estado.cena === 'cidade') desenharCidade();
+    else desenharArea();
+    const linhas = estado.registro.slice(-2);
+    for (let i = 0; i < linhas.length; i++) texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
+  }
+
+  canvas.addEventListener('pointerdown', (evento) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (evento.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (evento.clientY - rect.top) * (canvas.height / rect.height);
+    for (let i = regioes.length - 1; i >= 0; i--) {
+      const r = regioes[i];
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+        r.acao();
+        desenhar();
+        return;
+      }
+    }
+  });
+
+  desenhar();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+// Teste headless do prototipo da cidade (prototipo-cidade.html).
+// Uso: node tools/test_cidade_prototipo.cjs
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const HTML = path.join(ROOT, 'prototipo-cidade.html');
+
+const assert = (condicao, mensagem) => {
+    if (!condicao) { console.error('FALHOU: ' + mensagem); process.exitCode = 1; }
+    else console.log('OK: ' + mensagem);
+};
+
+global.window = globalThis;
+global.document = {
+    addEventListener() {},
+    getElementById() { return null; },
+    querySelector() { return null; },
+    createElement() { return { style: {}, getContext() { return {}; } }; }
+};
+global.Image = class {
+    constructor() { this.complete = true; this.naturalWidth = 16; this.naturalHeight = 16; }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+};
+global.requestAnimationFrame = () => {};
+global.setTimeout = () => 0;
+global.setInterval = () => 0;
+
+let carregou = false;
+try {
+    const html = fs.readFileSync(HTML, 'utf8');
+    const trecho = html.match(/<script id="logica-cidade">([\s\S]*?)<\/script>/);
+    if (trecho) {
+        (0, eval)(trecho[1] + '\n//# sourceURL=prototipo-cidade.html');
+        carregou = true;
+    }
+} catch (erro) {
+    console.error('FALHOU ao carregar o HTML: ' + erro.message);
+}
+
+assert(carregou && !!window.__cidade && typeof window.__cidade.criarEstado === 'function',
+    'a API da cidade carregou');
+
+if (window.__cidade) {
+    const e = window.__cidade.criarEstado();
+    assert(e.cena === 'lobby' && e.ouro === 5000, 'o jogo comeca no lobby com 5000 de ouro');
+    assert(window.__cidade.alternarCena(e, 'cidade') === 'cidade', 'entrar na cidade muda a cena');
+    assert(window.__cidade.alternarCena(e, 'area') === 'area', 'entrar na area luminosa muda a cena');
+    const antes = JSON.stringify({ ouro: e.ouro, bolsa: e.bolsa, time: e.time });
+    window.__cidade.alternarCena(e, 'cidade');
+    assert(JSON.stringify({ ouro: e.ouro, bolsa: e.bolsa, time: e.time }) === antes,
+        'voltar da area preserva estado');
+}
