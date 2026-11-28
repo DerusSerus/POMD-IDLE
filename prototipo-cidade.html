@@ -196,13 +196,6 @@
     return agora.getFullYear() * 10000 + (agora.getMonth() + 1) * 100 + agora.getDate();
   }
 
-  const PRECOS = {
-    food_apple: 10,
-    food_apple_big: 30,
-    berry_oran: 50,
-    evo_fire_stone: 1000,
-    evo_harmony_scarf: 2500
-  };
   const PRECO_VENDA = {
     food_apple: 10,
     food_apple_big: 30,
@@ -408,7 +401,7 @@
   }
 
   window.__cidade = {
-    criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia, PRECOS, PRECO_VENDA, TUTOR, TUTOR_POR_ALIADO, especieTutor, TROCAS, PRECO_AVALIACAO,
+    criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia, PRECO_VENDA, TUTOR, TUTOR_POR_ALIADO, especieTutor, TROCAS, PRECO_AVALIACAO,
     regraComprarItem, regraVenderItem,
     regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
@@ -445,14 +438,14 @@
     texto('SELL', 316, 156, 10, '#e7ffe9');
     area(300, 142, 60, 22, () => { abaLoja = 'sell'; });
     if (abaLoja === 'buy') {
-      const ids = Object.keys(window.__cidade.PRECOS);
-      for (let i = 0; i < ids.length; i++) {
-        const id = ids[i];
-        const y = 176 + i * 30;
-        texto(id + '  x' + (estado.bolsa[id] || 0) + '  ' + window.__cidade.PRECOS[id], 136, y, 12, '#e7ffe9');
-        retangulo(380, y - 14, 52, 22, '#187b18');
-        texto('COMPRAR', 386, y + 2, 10, '#e7ffe9');
-        area(380, y - 14, 52, 22, () => window.__cidade.regraComprarItem(estado, id));
+      for (let i = 0; i < estado.catalogo.length; i++) {
+        const linha = estado.catalogo[i];
+        const x = 136 + (i < 6 ? 0 : 1) * 190;
+        const y = 176 + (i % 6) * 28;
+        texto(linha.id + ' x' + Math.max(1, linha.quantidade) + ' ' + linha.preco, x, y, 10, '#e7ffe9');
+        retangulo(x + 150, y - 10, 36, 16, '#187b18');
+        texto('COMPRAR', x + 152, y + 2, 8, '#e7ffe9');
+        area(x + 150, y - 10, 36, 16, () => window.__cidade.regraComprarItem(estado, i));
       }
     } else {
       const ids = Object.keys(window.__cidade.PRECO_VENDA)

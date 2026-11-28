@@ -384,6 +384,16 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
         'a janela abre na aba buy');
     assert(!contem('loot_heart_scale') && !contem('xcl_element_fire_silk'),
         'a buy nao mostra itens fora do catalogo do kecleon');
+    const catDia = window.__cidade.criarEstado().catalogo;
+    const linhaDia = catDia[0];
+    assert(contem(linhaDia.id) && contem('COMPRAR'),
+        'a buy mostra o primeiro item do catalogo gerado');
+    assert(catDia.filter(l => textosDesenhados.some(t => t.startsWith(l.id + ' '))).length >= 9,
+        'a buy desenha pelo menos nove linhas do catalogo');
+    const ouroTela = 5000 - linhaDia.preco;
+    clicar(304, 174);
+    assert(contem('Ouro: ' + ouroTela) && contem('Comprou ' + linhaDia.id),
+        'comprar na tela usa o preco da linha');
     clicar(330, 152);
     assert(contem('VENDER') && !contem('COMPRAR'), 'o botao sell troca a lista');
     assert(contem('loot_heart_scale x10 100') && contem('xcl_element_fire_silk x1 800'),
@@ -391,7 +401,7 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(!contem('box_deluxe') && !contem('xcl_element_fire_gem x0'),
         'a sell omite itens sem preco e sem quantidade');
     clicar(304, 258);
-    assert(contem('Ouro: 5100') && contem('loot_heart_scale x9 100'),
+    assert(contem('Ouro: ' + (ouroTela + 100)) && contem('loot_heart_scale x9 100'),
         'venda na tela atualiza ouro e quantidade');
     clicar(262, 152);
     assert(contem('COMPRAR') && !contem('VENDER'), 'o botao buy volta para a lista de compra');
@@ -402,6 +412,9 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
     clicar(94, 150);
     assert(contem('COMPRAR') && !contem('VENDER'), 'reabrir a janela volta para a buy');
+    assert(catDia.slice(1).some(l => textosDesenhados.some(t => t.startsWith(l.id + ' ')))
+        && !textosDesenhados.some(t => t.startsWith(linhaDia.id + ' ')),
+        'reabrir nao troca a lista');
     clicar(320, 360);
     clicar(246, 150);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
