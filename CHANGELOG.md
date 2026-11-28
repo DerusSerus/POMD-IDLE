@@ -1,5 +1,12 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Validacao de temas
+
+- `tools/test_temas.js`: a extração do corpo de `temaDoAndar()` usava uma regex que parava no primeiro `\n ` e truncava o método quando ele ganhou o bloco da zona ativa. O `new Function` resultante lançava `SyntaxError: Unexpected token ')'` e impedia as seções 4 e 5. A extração agora conta chaves até o fechamento real do método.
+- O corpo real passou a consultar `window.zoneLoader`, ausente no headless; o teste agora fornece um `window` vazio para exercitar o fallback legado de rotação.
+- As asserções de B1F e do wrap foram atualizadas para `western_cave_1`: o runtime troca o placeholder `_legado` pelo tema canonico desde `f7c114d2`. Os rotulos das secoes de artefato foram ajustados para nao confundir o PNG legado com o tema escolhido no jogo.
+- Validacao: `node tools/test_temas.js` termina com 953 checagens aprovadas; suite completa com 26 de 26 arquivos verdes e `node --check` limpo.
+
 ### Implementado (2026-11-27) -- Alinhamento canonico de turnos e estados
 
 Implementacao das dez metas do spec `docs/superpowers/specs/2026-11-27-canonicidade-turnos-estados-design.md`, em nove tasks com teste headless proprio. As duas divergencias de Velocidade aceitas pelo dono do jogo permanecem intactas.

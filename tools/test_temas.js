@@ -12,7 +12,7 @@
 // presentes exatamente quando o manifesto "var" declara n>=2;
 // 3. _legado.png é pixel-idêntico ao recorte do tileset.png original nas
 // 18 células clássicas; quinas/bocas/13 papéis raros == Centro do mesmo
-// tipo (o tileset antigo não os possui — B1F mantém o visual de sempre)
+// tipo (o tileset antigo não os possui; o artefato preserva o visual clássico)
 // e TODAS as células V1/V2 ficam vazias (o legado não tem "var");
 // 4. rotação temaDoAndar(andar) extraída do dungeon.js real;
 // 5. GOLDEN: cada célula (base + variantes V1/V2) dos PNGs dos 154 temas
@@ -207,7 +207,7 @@ if (man) {
  ok(Array.isArray(man.temas) && Number.isInteger(man.total) && man.total === man.temas.length,
  "total (" + man.total + ") bate com temas.length (" + (man.temas ? man.temas.length : "n/a") + ")");
  ok(man.total === TOTAL_ESPERADO, "total de temas = " + TOTAL_ESPERADO + " (1 legado + 154 PMDO); obtido " + man.total);
- ok(man.temas[0] && man.temas[0].id === "_legado", "primeiro tema do ciclo é _legado (B1F)");
+ ok(man.temas[0] && man.temas[0].id === "_legado", "primeiro tema do ciclo é _legado (artefato)");
  ok(!man.temas[0].var, "_legado sem 'var' (V1/V2 do legado ficam vazias no sheet)");
  ok(man.temas.slice(1).every(t => t.var && typeof t.var.parede === "object" && typeof t.var.chao === "object"),
  "todos os temas PMDO têm 'var' com dicts parede/chao (podem ser vazios)");
@@ -216,7 +216,7 @@ if (man) {
  ok(ids.every(id => /^[A-Za-z0-9_-]+$/.test(id)), "ids são seguros para URL/arquivo");
  ok(man.temas.every(t => typeof t.nome === "string" && t.nome.length > 0), "todos os temas têm nome");
  console.log("manifesto: versao=" + man.versao + " | total=" + man.total + " (_legado + " + (man.total - 1) + " PMDO)");
- console.log("ciclo: B1F=" + man.temas[0].id + " | B2F=" + man.temas[1].id + " | B3F=" + man.temas[2].id + " | B155F=" + man.temas[man.temas.length - 1].id);
+ console.log("ciclo: indice0=" + man.temas[0].id + " | indice1=" + man.temas[1].id + " | indice2=" + man.temas[2].id + " | ultimo=" + man.temas[man.temas.length - 1].id);
 }
 
 // ---- 2) PNGs por tema: 433x612, 39 base + layout estrito + V1/V2 -------------
@@ -280,7 +280,7 @@ if (man) {
 }
 
 // ---- 3) _legado.png pixel-idêntico ao recorte do tileset.png -----------------
-console.log("=== 3) _legado.png vs tileset.png (B1F igual ao visual clássico) ===");
+console.log("=== 3) _legado.png vs tileset.png (visual clássico preservado) ===");
 let leg = null, base = null;
 try {
  leg = decodificarPNG(fs.readFileSync(path.join(PASTA_TEMAS, "_legado.png")));
@@ -311,7 +311,7 @@ if (leg && base) {
 
  // Quinas de parede == Centro(parede) e bocas de chão == Centro(chão):
  // o tileset clássico não possui esses tiles — o gerador copia o Centro
- // (B1F mantém rocha maciça nas quinas e piso liso nas bocas).
+ // (o artefato mantém rocha maciça nas quinas e piso liso nas bocas).
  const centroP = extraiCelula(leg, POS.Centro[0], POS.Centro[1], SALTO_PAREDE);
  const centroC = extraiCelula(leg, POS.Centro[0], POS.Centro[1], SALTO_CHAO);
  let difQB = 0, quais = [];
@@ -325,14 +325,14 @@ if (leg && base) {
  }
  // Os 13 papéis de parede fina/ponta/junção também não existem no tileset
  // clássico — o gerador copia o Centro de parede (parede fina vira rocha
- // maciça no B1F, como sempre foi).
+ // maciça no artefato legado, como sempre foi).
  for (const papel in POS_RARAS) {
  const d = diferencaCelulas(extraiCelula(leg, POS_RARAS[papel][0], POS_RARAS[papel][1], SALTO_PAREDE), centroP);
  if (d > 0) { difQB += d; quais.push(papel + "(parede fina)"); }
  }
  ok(difQB === 0, "_legado.png: quinas/bocas/13 papéis raros == Centro do mesmo tipo (" + difQB + " px divergentes" +
  (quais.length ? "; divergiram: " + quais.join(", ") : "") + ")");
- if (difQB === 0) console.log("21/21 células novas do legado == Centro (B1F inalterado: quinas, bocas e paredes finas)");
+ if (difQB === 0) console.log("21/21 células novas do legado == Centro (artefato inalterado: quinas, bocas e paredes finas)");
 
  // V1/V2 do legado: TODAS vazias (manifesto sem "var" para _legado)
  let vaz = 0;
@@ -350,21 +350,43 @@ if (leg && base) {
 // ---- 4) rotação temaDoAndar() extraída do dungeon.js real --------------------
 console.log("=== 4) Rotação de temas por andar (temaDoAndar do dungeon.js) ===");
 const codigoDungeon = fs.readFileSync(path.join(RAIZ, "src", "world", "dungeon.js"), "utf8");
-const mMetodo = codigoDungeon.match(/temaDoAndar\(andar\) \{([\s\S]*?)\n \}/);
-ok(mMetodo !== null, "método temaDoAndar(andar) encontrado no dungeon.js");
-if (mMetodo && man) {
+// Extrai o corpo contando chaves: a regex antiga parava no primeiro "\n " e
+// truncava o método quando ele ganhou o bloco aninhado da zona ativa.
+function extrairCorpoMetodo(codigo, assinatura) {
+ const inicio = codigo.indexOf(assinatura);
+ if (inicio < 0) return null;
+ const abre = codigo.indexOf("{", inicio + assinatura.length - 1);
+ if (abre < 0) return null;
+ let profundidade = 0;
+ for (let i = abre; i < codigo.length; i++) {
+  if (codigo[i] === "{") profundidade++;
+  else if (codigo[i] === "}") {
+   profundidade--;
+   if (profundidade === 0) return codigo.slice(abre + 1, i);
+  }
+ }
+ return null;
+}
+const corpoMetodo = extrairCorpoMetodo(codigoDungeon, "temaDoAndar(andar)");
+ok(corpoMetodo !== null, "método temaDoAndar(andar) encontrado no dungeon.js");
+if (corpoMetodo && man) {
+ // O runtime consulta window.zoneLoader; no headless nao ha zona carregada,
+ // então o método deve seguir o fallback legado de rotação por andar.
+ if (typeof global.window === "undefined") global.window = {};
  // Roda o corpo REAL do método com um this falso (mesma aritmética do runtime)
- const corpo = mMetodo[1].replace(/this\./g, "ctx.");
+ const corpo = corpoMetodo.replace(/this\./g, "ctx.");
  const fn = new Function("ctx", "andar", corpo);
  const ctx = { manifestoTemas: man };
  const tema = (andar) => fn(ctx, andar).id;
- ok(tema(1) === "_legado", "B1F → _legado (obtido " + tema(1) + ")");
+ // _legado e o placeholder antigo; o runtime troca o B1F pelo tema canonico.
+ const temaInicial = "western_cave_1";
+ ok(tema(1) === temaInicial, "B1F → " + temaInicial + " (obtido " + tema(1) + ")");
  ok(tema(2) === man.temas[1].id, "B2F → " + man.temas[1].id);
  ok(tema(3) === man.temas[2].id, "B3F → " + man.temas[2].id);
  ok(tema(man.total) === man.temas[man.total - 1].id, "B" + man.total + "F → último tema do ciclo");
- ok(tema(man.total + 1) === "_legado", "B" + (man.total + 1) + "F → wrap de volta ao _legado");
+ ok(tema(man.total + 1) === temaInicial, "B" + (man.total + 1) + "F → wrap de volta ao " + temaInicial);
  ok(tema(man.total + 2) === man.temas[1].id, "wrap+1 segue o ciclo (B" + (man.total + 2) + "F → " + man.temas[1].id + ")");
- console.log("rotação: B1F→_legado | B2F→" + man.temas[1].id + " | B" + man.total + "F→" + man.temas[man.total - 1].id + " | B" + (man.total + 1) + "F→_legado (wrap)");
+ console.log("rotação: B1F→" + temaInicial + " | B2F→" + man.temas[1].id + " | B" + man.total + "F→" + man.temas[man.total - 1].id + " | B" + (man.total + 1) + "F→" + temaInicial + " (wrap)");
 }
 
 // ---- 5) GOLDEN: células dos PNGs vs fontes canônicas do PMDO -----------------
