@@ -2,11 +2,11 @@
 
 ### Corrigido (2026-11-28) -- Nomes legiveis e borda da bolsa/moves na cidade
 
-- As janelas da cidade passaram a exibir `Semente Reviver`, `Maça`, `Caixa Luxo` etc. em vez de IDs crus como `seed_reviver`; a resolucao usa `obterNomeItemPorIdioma()`, com fallback para `nomePt`/`nomeEn` do catalogo.
-- Compra, venda, troca do Sableye, avaliacao do Voltorb e requisitos da Area Luminosa mostram nomes legiveis; os ids continuam sendo usados apenas nas regras e nos cliques.
-- As quatro faixas e a moldura das janelas receberam a mesma borda 9-patch do `MenuBorder.png` da bolsa e dos moves, na variante `bordaEstilo`/`bordaFlash` escolhida no menu, com fallback de `strokeRect` verde.
-- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_nomes_bordas`.
-- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 20 falhas e GREEN 49/49; `tools/test_cidade_lobby_headless.cjs` com RED local de 1 falha e GREEN 22/22.
+- As janelas da cidade passaram a exibir `Semente Reviver`, `Maçã`, `Caixa Luxo` etc. em vez de IDs crus como `seed_reviver`; a resolucao usa `obterNomeItemPorIdioma()`, com fallback para `nomePt`/`nomeEn` do catalogo.
+- Compra, venda, troca do Sableye, avaliacao do Voltorb, requisitos da Area Luminosa e as duas linhas do registro no rodape mostram nomes legiveis; os ids continuam sendo usados apenas nas regras e nos cliques.
+- As quatro faixas e a moldura das janelas receberam a mesma borda 9-patch do `MenuBorder.png` da bolsa e dos moves, na variante `bordaEstilo`/`bordaFlash` escolhida no menu, com fallback de `strokeRect` verde tambem quando a imagem falha a carregar.
+- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_nomes_bordas_revisao`.
+- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 20 falhas e GREEN 55/55, incluindo o helper canonico em portugues e ingles e o fallback de imagem quebrada; `tools/test_cidade_lobby_headless.cjs` com GREEN 22/22.
 
 ### Alterado (2026-11-28) -- ENTRAR NA CIDADE como botao DOM
 

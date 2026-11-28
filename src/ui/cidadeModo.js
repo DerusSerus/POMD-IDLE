@@ -60,7 +60,9 @@
       const fonte = typeof window !== 'undefined'
         ? (window.menuBolsa || window.menuHabilidades || window.menuBau) : null;
       const imagem = fonte && fonte.img && fonte.img.borda;
-      if (imagem && imagem.complete !== false && typeof fonte.desenhar9Patch === 'function') {
+      const pronta = imagem && imagem.complete !== false
+        && (typeof imagem.naturalWidth !== 'number' || imagem.naturalWidth >= 24);
+      if (pronta && typeof fonte.desenhar9Patch === 'function') {
         const estilo = Math.max(0, Math.min(4, Math.trunc(Number(fonte.bordaEstilo) || 0)));
         const flash = Math.max(0, Math.min(2, Math.trunc(Number(fonte.bordaFlash) || 0)));
         fonte.desenhar9Patch(ctx, imagem, x, y, w, h, estilo * 24, flash * 24);
@@ -86,6 +88,14 @@
       const ficha = typeof window !== 'undefined' && window.ITENS_PMDO
         ? window.ITENS_PMDO[texto] : null;
       return (ficha && (ficha.nomePt || ficha.nomeEn)) || texto;
+    }
+
+    // Mensagens do registro trazem ids embutidos; so os tokens que sao chaves do
+    // catalogo sao trocados, preservando o resto da frase e as regras puras.
+    function nomeItemEmTexto(mensagem) {
+      return String(mensagem).replace(/[A-Za-z0-9_]+/g, parte =>
+        (typeof window !== 'undefined' && window.ITENS_PMDO && window.ITENS_PMDO[parte])
+          ? nomeItem(parte) : parte);
     }
 
     function molduraJanela() {
@@ -328,7 +338,7 @@
       else if (janela === 'avaliacao') desenharJanelaAvaliacao();
       const linhas = estado.registro.slice(-2);
       for (let i = 0; i < linhas.length; i++) {
-        texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
+        texto(nomeItemEmTexto(linhas[i]), 16, 472 - i * 14, 11, '#9fc8d8');
       }
       sincronizar();
     }

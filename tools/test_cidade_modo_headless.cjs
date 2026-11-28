@@ -225,7 +225,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     check(bordas.some(b => b.tipo === 'stroke' && b.x === 113 && b.y === 73
         && b.w === 414 && b.h === 334), 'a janela da loja recebe a borda');
 
-    const imagemBorda = { src: 'MenuBorder.png', complete: true };
+    const imagemBorda = { src: 'MenuBorder.png', complete: true, naturalWidth: 24, naturalHeight: 24 };
     window.menuBolsa = {
         bordaEstilo: 2, bordaFlash: 1, tamanhoTileUI: 8,
         img: { borda: imagemBorda },
@@ -243,6 +243,50 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         && c.ox === 48 && c.oy === 24), 'a janela usa o 9-patch da bolsa');
     check(bordas.length === 0, 'com o 9-patch disponivel nao ha borda de fallback');
     delete window.menuBolsa;
+
+    const imagemQuebrada = { src: 'MenuBorder.png', complete: true, naturalWidth: 0 };
+    window.menuBolsa = {
+        bordaEstilo: 2, bordaFlash: 1, tamanhoTileUI: 8,
+        img: { borda: imagemQuebrada },
+        desenhar9Patch(ctx9, img, x, y, w, h, ox, oy) {
+            chamadasBorda.push({ ctx: ctx9, img, x, y, w, h, ox, oy });
+        }
+    };
+    limparBorda();
+    check(chamadasBorda.length === 0, 'imagem quebrada nao chama o 9-patch');
+    check(bordas.some(b => b.tipo === 'stroke' && b.cor === '#2fa84f' && b.largura === 2),
+        'imagem quebrada cai no fallback verde da bolsa');
+    delete window.menuBolsa;
+
+    // Caminho canonico de nomes: helper real e idioma.
+    const menuBolsaAnterior = window.menuBolsa;
+    const itensAnteriores = window.ITENS_PMDO;
+    load('src/data/itensPmdo.js');
+    load('src/ui/menuBolsa.js');
+    const estadoIdioma = window.CidadeEstado.criar();
+    estadoIdioma.catalogo = [{ id: 'seed_reviver', quantidade: 1, preco: 500, categoria: 'loja' }];
+    estadoIdioma.registro = ['Comprou seed_reviver por 500 de ouro'];
+    const cidadeIdioma = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: estadoIdioma
+    });
+    const limparIdioma = () => {
+        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeIdioma.desenhar();
+    };
+    window.idiomaItens = 'pt';
+    cidadeIdioma.clicar(94, 140);
+    limparIdioma();
+    check(temTexto('Semente Reviver x1 500'), 'a loja usa o nome canonico em portugues');
+    check(temTexto('Comprou Semente Reviver por 500 de ouro'),
+        'o registro usa o nome canonico em portugues');
+    window.idiomaItens = 'en';
+    limparIdioma();
+    check(temTexto('Reviver Seed x1 500'), 'a loja usa o nome canonico em ingles');
+    check(temTexto('Comprou Reviver Seed por 500 de ouro'),
+        'o registro usa o nome canonico em ingles');
+    window.idiomaItens = 'pt';
+    window.ITENS_PMDO = itensAnteriores;
+    if (menuBolsaAnterior) window.menuBolsa = menuBolsaAnterior;
+    else delete window.menuBolsa;
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
