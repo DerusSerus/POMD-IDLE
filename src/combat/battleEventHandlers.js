@@ -1866,15 +1866,26 @@
               return { ok: true, aliados, reverse };
             });
 
-            d.registrarHandler('PMDC.Dungeon.SpeedPowerEvent', function (ctx, ev) {
-              if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
-              const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo; if (!user || !alvo) return { ok: false, motivo: 'sem_alvo' };
-              const reverse = !!pick(ev, ['Reverse'], false);
-              let diff = (Number(user.velocidade)||0) - (Number(alvo.velocidade)||0);
-              if (reverse) diff *= -1;
-              if (diff > 0) definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) * (1 + diff)));
-              return { ok: true, diff };
-            });
+            for (const tipo of ['PMDC.Dungeon.SpeedPowerEvent', 'PMDC.Dungeon.SpeedPowerEvent, PMDC']) {
+              d.registrarHandler(tipo, function (ctx, ev) {
+                if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
+                const user = ctx && ctx.atacante; const alvo = ctx && ctx.alvo; if (!user || !alvo) return { ok: false, motivo: 'sem_alvo' };
+                const reverse = !!pick(ev, ['Reverse'], false);
+                // Velocidade efetiva de batalha (inclui estagios e itens), nao a da especie.
+                const velDe = (ator) => {
+                  if (typeof window !== 'undefined' && window.turnos
+                      && typeof window.turnos.getMovementSpeed === 'function') {
+                    const v = Number(window.turnos.getMovementSpeed(ator));
+                    if (Number.isFinite(v)) return v;
+                  }
+                  return Number(ator && ator.velocidade) || 0;
+                };
+                let diff = velDe(user) - velDe(alvo);
+                if (reverse) diff *= -1;
+                if (diff > 0) definirBasePower(ctx, Math.max(1, basePowerAtual(ctx) * (1 + diff)));
+                return { ok: true, diff };
+              });
+            }
 
             d.registrarHandler('PMDC.Dungeon.WeightCrushBasePowerEvent', function (ctx) {
               if (ctx && ctx.flags && ctx.flags.basePowerInline) return { ok: false, motivo: 'inline_skilllogic' };
