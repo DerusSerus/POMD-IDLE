@@ -91,4 +91,18 @@ if (window.__cidade) {
         assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 100, 'ultima maca gera 100 EXP');
         assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 0, 'sem item na bolsa nao gera boost');
     }
+
+    if (typeof window.__cidade.regraComprarTm !== 'function') {
+        assert(false, 'comprar TM Swift e permitido');
+    } else {
+        const t = window.__cidade.criarEstado();
+        const ouroInicial = t.ouro;
+        assert(window.__cidade.regraComprarTm(t, 'swift') === true, 'comprar TM Swift e permitido');
+        assert(t.ouro === ouroInicial - 5 && t.tms.swift === 1, 'TM Swift custa 5 e entra na lista');
+        assert(window.__cidade.regraComprarTm(t, 'metal_claw') === true, 'comprar TM Metal Claw e permitido');
+        assert(t.ouro === ouroInicial - 7 && t.tms.metal_claw === 1, 'TM Metal Claw custa 2');
+        t.ouro = 0;
+        assert(window.__cidade.regraComprarTm(t, 'bite') === false, 'compra de TM sem ouro e recusada');
+        assert(!t.tms.bite && t.ouro === 0, 'compra de TM sem ouro nao altera estado');
+    }
 }

@@ -106,9 +106,27 @@
     return ganho;
   }
 
+  const TMS = { swift: 5, bite: 3, metal_claw: 2 };
+
+  function regraComprarTm(estado, golpe) {
+    const custo = TMS[golpe];
+    if (!custo) {
+      registrar(estado, 'Golpe sem TM na lista: ' + golpe);
+      return false;
+    }
+    if (estado.ouro < custo) {
+      registrar(estado, 'Sem ouro para comprar a TM ' + golpe);
+      return false;
+    }
+    estado.ouro -= custo;
+    estado.tms[golpe] = (estado.tms[golpe] || 0) + 1;
+    registrar(estado, 'Comprou a TM ' + golpe + ' por ' + custo + ' de ouro');
+    return true;
+  }
+
   window.__cidade = {
-    criarEstado, registrar, alternarCena, PRECOS, BOOSTS,
-    regraComprarItem, regraVenderItem, regraMisturarSuco
+    criarEstado, registrar, alternarCena, PRECOS, BOOSTS, TMS,
+    regraComprarItem, regraVenderItem, regraMisturarSuco, regraComprarTm
   };
 })();
 </script>
@@ -175,6 +193,30 @@
     area(280, 348, 80, 30, () => { janela = null; });
   }
 
+  function abrirJanelaTm() {
+    janela = 'tm';
+    window.__cidade.registrar(estado, 'Balcao: VENDEDOR DE TM');
+  }
+
+  function desenharJanelaTm() {
+    retangulo(112, 72, 416, 336, '#10203a');
+    retangulo(120, 80, 400, 320, '#0d1728');
+    texto('VENDEDOR DE TM', 136, 108, 14, '#ffe6a8');
+    texto('Ouro: ' + estado.ouro, 136, 132, 12, '#5ace5a');
+    const golpes = Object.keys(window.__cidade.TMS);
+    for (let i = 0; i < golpes.length; i++) {
+      const golpe = golpes[i];
+      const y = 172 + i * 48;
+      texto(golpe + '  custo ' + window.__cidade.TMS[golpe] + '  x' + (estado.tms[golpe] || 0), 136, y, 12, '#e7ffe9');
+      retangulo(392, y - 18, 104, 26, '#187b18');
+      texto('COMPRAR', 406, y, 11, '#e7ffe9');
+      area(392, y - 18, 104, 26, () => window.__cidade.regraComprarTm(estado, golpe));
+    }
+    retangulo(280, 348, 80, 30, '#187b18');
+    texto('SAIR', 306, 369, 12, '#e7ffe9');
+    area(280, 348, 80, 30, () => { janela = null; });
+  }
+
   function retangulo(x, y, w, h, cor) {
     ctx.fillStyle = cor;
     ctx.fillRect(x, y, w, h);
@@ -217,6 +259,7 @@
       area(b.x, 120, 176, 88, () => {
         if (b.titulo === 'KECLEON ITENS') abrirJanelaItens();
         else if (b.titulo === 'KECLEON SUCOS') abrirJanelaSucos();
+        else if (b.titulo === 'VENDEDOR DE TM') abrirJanelaTm();
         else window.__cidade.registrar(estado, 'Balcao: ' + b.titulo);
       });
     }
@@ -250,6 +293,7 @@
     else desenharArea();
     if (janela === 'itens') desenharJanelaItens();
     else if (janela === 'sucos') desenharJanelaSucos();
+    else if (janela === 'tm') desenharJanelaTm();
     const linhas = estado.registro.slice(-2);
     for (let i = 0; i < linhas.length; i++) texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
   }
