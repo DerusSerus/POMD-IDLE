@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-28) -- Kecleon com abas Buy e Sell
+
+- Por decisao do dono, a janela do Kecleon passou a ter duas abas: Buy, com os cinco itens que o Kecleon vende e o preco ao lado, e Sell, com os itens da bolsa que tem `Price` no dado canonico, tambem com preco ao lado. A aba inicial e Buy e a compra nao mudou.
+- `PRECO_VENDA` reune 12 itens com precos dos JSONs de `Data/Item`: alimentos 10/30/50, pedra de fogo 1000, Harmony Scarf 2500, escala de coracao 100, sedas e pos 800 e gemas 1600. `regraVenderItem` credita o preco cheio e debita uma unidade, conforme `InvItem.cs` citado em `src/world/kecleonCidade.js:5`. Globes e `box_deluxe` ficam fora porque neste prototipo sao itens de caixa, nao itens soltos na bolsa.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 125 asserções nomeadas, RED de 1 falha na Task 1 e RED de 6 falhas na Task 2 antes dos GREENs; suite completa 27/27, `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML versionado e a copia local de conferencia, mantida fora do controle de versao. Nenhuma alteracao em `src/` nos commits da rodada.
+- Spec: `docs/superpowers/specs/2026-11-28-kecleon-buy-sell-abas-design.md`. Plano: `docs/superpowers/plans/2026-11-28-kecleon-buy-sell-abas.md`.
+
 ### Substituido (2026-11-28) -- Tutor com cards por aliado e opcoes por especie
 
 - Por decisao do dono, a janela do Blaziken passou a ter cards de aliados na esquerda, com o lider ja selecionado, e as opcoes na direita. A lista de golpes deixou de ser fixa: cada aliado mostra quatro golpes retirados da propria learnset, com os custos canonicos de `common_tutor.lua:10/19/25/26/29/51/54/132/215/235`. `COMMON.GetTutorableMoves` (`common.lua:488-528`) e o filtro por aliado em `base_camp_2_tutor.lua:154/165-166` foram a fonte da regra.
