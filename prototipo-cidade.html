@@ -119,6 +119,19 @@
     Eevee: ['covet', 'charm', 'wish', 'detect'],
     Rattata: ['fury_swipes', 'me_first', 'bite', 'counter']
   };
+  const PROMOVE_DE = {
+    Charmeleon: 'Charmander',
+    Flareon: 'Eevee',
+    Raticate: 'Rattata'
+  };
+  function especieTutor(nome) {
+    let atual = nome;
+    while (atual) {
+      if (TUTOR_POR_ALIADO[atual]) return atual;
+      atual = PROMOVE_DE[atual];
+    }
+    return null;
+  }
   function regraEnsinar(estado, indice, golpe) {
     const custo = TUTOR[golpe];
     const aliado = estado.time[indice];
@@ -126,7 +139,8 @@
       registrar(estado, 'Golpe fora da lista do tutor: ' + golpe);
       return false;
     }
-    if (!TUTOR_POR_ALIADO[aliado.nome].includes(golpe)) {
+    const especie = especieTutor(aliado.nome);
+    if (!especie || !TUTOR_POR_ALIADO[especie].includes(golpe)) {
       registrar(estado, 'Golpe indisponivel para esta especie: ' + golpe);
       return false;
     }
@@ -249,7 +263,7 @@
   }
 
   window.__cidade = {
-    criarEstado, registrar, alternarCena, PRECOS, TUTOR, TUTOR_POR_ALIADO, TROCAS, PRECO_AVALIACAO,
+    criarEstado, registrar, alternarCena, PRECOS, TUTOR, TUTOR_POR_ALIADO, especieTutor, TROCAS, PRECO_AVALIACAO,
     regraComprarItem, regraVenderItem,
     regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
@@ -323,7 +337,8 @@
       area(136, y, 168, 44, () => { indiceSelecionado = i; });
     }
     const nomeSelecionado = estado.time[indiceSelecionado].nome;
-    const golpes = window.__cidade.TUTOR_POR_ALIADO[nomeSelecionado] || [];
+    const especie = window.__cidade.especieTutor(nomeSelecionado);
+    const golpes = window.__cidade.TUTOR_POR_ALIADO[especie] || [];
     for (let j = 0; j < golpes.length; j++) {
       const golpe = golpes[j];
       const y = 144 + j * 40;

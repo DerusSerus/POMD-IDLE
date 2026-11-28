@@ -179,6 +179,23 @@ if (window.__cidade) {
         assert(seq.time[0].golpes.filter(g => g === 'bite').length === 1,
             'o golpe aprendido nao aparece duplicado');
         assert(seq.ouro === 5000, 'ensinar nao cobra ouro');
+
+        const semLancar = fn => {
+            try { return fn(); } catch (erro) { return 'LANCOU: ' + erro.name; }
+        };
+        const evoluido = window.__cidade.criarEstado();
+        assert(window.__cidade.regraEvoluir(evoluido, 0) === true,
+            'o lider evolui para Charmeleon');
+        assert(evoluido.time[0].nome === 'Charmeleon', 'a especie mudou para Charmeleon');
+        assert(semLancar(() => window.__cidade.regraEnsinar(evoluido, 0, 'bite')) === true,
+            'o tutor ensina ao aliado evoluido pela pre-evolucao');
+        assert(evoluido.time[0].golpes.includes('bite'),
+            'o golpe da pre-evolucao entra na lista do evoluido');
+        const antesEvoluido = retrato(evoluido);
+        assert(semLancar(() => window.__cidade.regraEnsinar(evoluido, 0, 'wish')) === false,
+            'golpe de outra especie e recusado no aliado evoluido');
+        assert(retrato(evoluido) === antesEvoluido,
+            'recusa no aliado evoluido nao altera ouro, bolsa, time ou caixas');
     }
 
     if (typeof window.__cidade.regraTrocar !== 'function') {
@@ -327,6 +344,10 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(contem('evoluiu para Charmeleon'), 'evolucao aparece no registro da tela');
     clicar(500, 440);
     assert(contem('CIDADE'), 'volta da area para a cidade');
+    clicar(246, 150);
+    assert(contem('> Charmeleon') && contem('METAL CLAW 2') && contem('BITE 3'),
+        'o aliado evoluido mostra a amostra da pre-evolucao');
+    clicar(320, 360);
 } else {
     assert(false, 'a camada de tela carregou com stub de canvas');
 }
