@@ -109,6 +109,71 @@
     return true;
   }
 
+  const TUTOR = { bite: 3, metal_claw: 2, swift: 5 };
+  const PRECO_RELEMBRAR = 250;
+
+  function regraRelembrar(estado, indice, golpe) {
+    const aliado = estado.time[indice];
+    if (!aliado || !aliado.esquecidos.includes(golpe)) {
+      registrar(estado, 'Golpe ' + golpe + ' nao esta na lista de relembaveis');
+      return false;
+    }
+    if (aliado.golpes.length >= 4) {
+      registrar(estado, 'Sem espaco para relembrar ' + golpe);
+      return false;
+    }
+    if (estado.ouro < PRECO_RELEMBRAR) {
+      registrar(estado, 'Sem ouro para relembrar ' + golpe);
+      return false;
+    }
+    estado.ouro -= PRECO_RELEMBRAR;
+    aliado.esquecidos.splice(aliado.esquecidos.indexOf(golpe), 1);
+    aliado.golpes.push(golpe);
+    registrar(estado, 'Relembrou ' + golpe + ' por ' + PRECO_RELEMBRAR + ' de ouro');
+    return true;
+  }
+
+  function regraEsquecer(estado, indice, golpe) {
+    const aliado = estado.time[indice];
+    if (!aliado || !aliado.golpes.includes(golpe)) {
+      registrar(estado, 'Golpe ' + golpe + ' nao esta aprendido');
+      return false;
+    }
+    if (aliado.golpes.length <= 1) {
+      registrar(estado, 'Nao e possivel esquecer o ultimo golpe');
+      return false;
+    }
+    aliado.golpes.splice(aliado.golpes.indexOf(golpe), 1);
+    aliado.esquecidos.push(golpe);
+    registrar(estado, 'Esqueceu ' + golpe + ' sem custo');
+    return true;
+  }
+
+  function regraEnsinar(estado, indice, golpe) {
+    const custo = TUTOR[golpe];
+    const aliado = estado.time[indice];
+    if (!custo || !aliado) {
+      registrar(estado, 'Golpe fora da lista do tutor: ' + golpe);
+      return false;
+    }
+    if (aliado.golpes.includes(golpe)) {
+      registrar(estado, 'O aliado ja sabe ' + golpe);
+      return false;
+    }
+    if (aliado.golpes.length >= 4) {
+      registrar(estado, 'Sem espaco para aprender ' + golpe);
+      return false;
+    }
+    if (!(estado.bolsa.loot_heart_scale >= custo)) {
+      registrar(estado, 'Sem escalas de coracao para ensinar ' + golpe);
+      return false;
+    }
+    estado.bolsa.loot_heart_scale -= custo;
+    aliado.golpes.push(golpe);
+    registrar(estado, 'Ensinou ' + golpe + ' por ' + custo + ' escalas de coracao');
+    return true;
+  }
+
   function regraEvoluir(estado, indice) {
     const aliado = estado.time[indice];
     if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) {
@@ -144,8 +209,9 @@
   }
 
   window.__cidade = {
-    criarEstado, registrar, alternarCena, PRECOS,
-    regraComprarItem, regraVenderItem, regraEvoluir
+    criarEstado, registrar, alternarCena, PRECOS, TUTOR,
+    regraComprarItem, regraVenderItem,
+    regraRelembrar, regraEsquecer, regraEnsinar, regraEvoluir
   };
 })();
 </script>

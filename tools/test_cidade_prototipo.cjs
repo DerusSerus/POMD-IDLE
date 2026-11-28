@@ -115,6 +115,30 @@ if (window.__cidade) {
         && typeof window.__cidade.regraComprarTm !== 'function',
         'as regras antigas de suco e TM sairam da API');
 
+    if (typeof window.__cidade.regraRelembrar !== 'function'
+        || typeof window.__cidade.regraEsquecer !== 'function'
+        || typeof window.__cidade.regraEnsinar !== 'function') {
+        assert(false, 'o tutor do blaziken expoe tres regras');
+    } else {
+        const t = window.__cidade.criarEstado();
+        assert(window.__cidade.regraRelembrar(t, 0, 'bite') === true, 'relembrar bite custa 250 e funciona');
+        assert(t.ouro === 4750 && t.time[0].golpes.includes('bite')
+            && !t.time[0].esquecidos.includes('bite'), 'relembrar debita 250 e move o golpe');
+        assert(window.__cidade.regraRelembrar(t, 1, 'swift') === false, 'nao relembra golpe nao esquecido');
+        assert(t.ouro === 4750, 'relembrar recusado nao debita ouro');
+        assert(window.__cidade.regraEsquecer(t, 0, 'ember') === true, 'esquecer ember e gratuito');
+        assert(t.ouro === 4750 && t.time[0].esquecidos.includes('ember'), 'esquecer nao cobra e registra o golpe');
+        assert(window.__cidade.regraEsquecer(t, 2, 'tackle') === false, 'nao esquece o ultimo golpe');
+        assert(window.__cidade.regraEnsinar(t, 1, 'swift') === true, 'ensinar swift consome cinco escalas');
+        assert(t.bolsa.loot_heart_scale === 1 && t.time[1].golpes.includes('swift'),
+            'o custo do tutor e pago em escalas de coracao');
+        t.ouro = 100;
+        assert(window.__cidade.regraRelembrar(t, 0, 'ember') === false, 'relembrar sem ouro e recusado');
+        assert(t.ouro === 100, 'relembrar sem ouro nao altera o ouro');
+        assert(window.__cidade.regraEnsinar(t, 0, 'metal_claw') === false, 'ensinar sem escalas e recusado');
+        assert(window.__cidade.regraEnsinar(t, 0, 'golpe_inventado') === false, 'golpe fora do tutor e recusado');
+    }
+
     if (typeof window.__cidade.regraEvoluir !== 'function') {
         assert(false, 'Charmander nivel 16 evolui');
     } else {
