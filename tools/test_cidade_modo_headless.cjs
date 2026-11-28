@@ -48,6 +48,7 @@ window.player = {
 window.listaAliados = [];
 
 load('src/world/cidadeRegras.js');
+load('data/evolucoes_pmdo.js');
 load('data/skills_battle_data_data.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeEstado.js');
@@ -356,6 +357,47 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     }
     check(erroDesenho === null, 'o tutor nao quebra quando o time encolhe');
     check(temTexto('> Charmander'), 'o tutor volta ao primeiro aliado apos o time encolher');
+
+    // A area de clique nao pode passar um pixel do retangulo pintado.
+    cidadeNova.clicar(320, 310);
+    check(cidadeNova.clicar(616, 456) === false
+        && cidadeNova.modo === 'area',
+    'o pixel alem da borda do botao VOLTAR A CIDADE nao clica');
+    cidadeNova.clicar(320, 310);
+    check(cidadeNova.clicar(615, 455) === true
+        && cidadeNova.modo === 'cidade',
+    'o ultimo pixel pintado do botao VOLTAR A CIDADE clica');
+
+    // Ate os dez pokemon permitidos pelo jogo devem caber na coluna da esquerda.
+    const dez = [];
+    for (let i = 0; i < 10; i++) {
+        dez.push({ nome: 'aliado' + i, nivel: 5, equipadoItem: null,
+            learnedSkillIds: [], equipadas: [] });
+    }
+    window.player = dez[0];
+    window.listaAliados = dez.slice(1, 4);
+    window.baseAliados = dez.slice(4);
+    const estadoDez = window.CidadeEstado.criar();
+    const cidadeDez = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: estadoDez
+    });
+    const limparDez = () => {
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        cidadeDez.desenhar();
+    };
+    cidadeDez.clicar(320, 310);
+    limparDez();
+    for (let i = 0; i < 10; i++) {
+        check(textos.includes('> Aliado' + i + '  N5') || textos.includes('Aliado' + i + '  N5'),
+            'o aliado ' + i + ' aparece na coluna da esquerda');
+    }
+    const linhas = cidadeDez.regioes.filter(r => r.x === 24 && r.w === 192 && r.y >= 120);
+    check(linhas.length === 10 && linhas[9].y + linhas[9].h <= 400,
+        'as dez linhas cabem acima do botao VOLTAR A CIDADE');
+    cidadeDez.clicar(100, linhas[9].y + 3);
+    limparDez();
+    check(textosPosicionados.some(t => t.x >= 424 && t.texto.includes('ALIADO9')),
+        'clicar no ultimo aliado mostra o requisito dele na direita');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

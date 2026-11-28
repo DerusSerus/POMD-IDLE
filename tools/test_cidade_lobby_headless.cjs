@@ -84,6 +84,7 @@ window.menuBau = {
 };
 
 load('src/world/cidadeRegras.js');
+load('data/evolucoes_pmdo.js');
 load('data/skills_battle_data_data.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeEstado.js');
@@ -150,8 +151,9 @@ if (window.LobbyCena) {
         'o botao de entrada e um botao DOM no lobby');
     for (const script of [
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
-        'src/world/cidadeEstado.js?v=20261128_cidade_jogo',
-        'src/ui/cidadeModo.js?v=20261128_tutor_area_fix',
+        'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
+        'src/world/cidadeEstado.js?v=20261128_evolucoes_base',
+        'src/ui/cidadeModo.js?v=20261128_evolucoes_base',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
         'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {

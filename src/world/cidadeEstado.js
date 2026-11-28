@@ -5,13 +5,22 @@
 (function () {
   'use strict';
 
-  // Requisitos literais do time aprovado no prototipo (prototipo-cidade.html:39-55).
-  // Nenhum requisito novo e inventado aqui.
+  // Requisitos do time aprovado no prototipo (prototipo-cidade.html:39-55).
+  // A tabela canonica EVOLUCOES_PMDO complementa todas as outras especies.
   const REQS_EVOLUCAO = {
     Charmander: { tipo: 'nivel', valor: 16, destino: 'Charmeleon' },
     Eevee: { tipo: 'item', item: 'evo_fire_stone', destino: 'Flareon' },
     Rattata: { tipo: 'nivel', valor: 20, destino: 'Raticate' }
   };
+
+  function reqDeEvolucao(nome) {
+    const chave = String(nome || '').toLowerCase();
+    const canonico = (typeof window !== 'undefined' && window.EVOLUCOES_PMDO) || null;
+    if (canonico && Object.prototype.hasOwnProperty.call(canonico, chave)) {
+      return Object.assign({}, canonico[chave]);
+    }
+    return REQS_EVOLUCAO[nome] ? Object.assign({}, REQS_EVOLUCAO[nome]) : null;
+  }
 
   function caixasIniciais() {
     return [
@@ -76,7 +85,10 @@
 
   function tempoDoJogo() {
     const { porId } = mapasDeGolpes();
-    const donos = [window.player].concat(Array.isArray(window.listaAliados) ? window.listaAliados : []);
+    const base = Array.isArray(window.baseAliados) ? window.baseAliados : [];
+    const donos = [window.player]
+      .concat(Array.isArray(window.listaAliados) ? window.listaAliados : [])
+      .concat(base);
     const tempo = [];
     for (const real of donos) {
       if (!real) continue;
@@ -92,7 +104,7 @@
         if (nomeGolpe && !golpes.includes(nomeGolpe)) golpes.push(nomeGolpe);
       }
       const itemId = idDoItem(real.equipadoItem);
-      const req = REQS_EVOLUCAO[nome] ? Object.assign({}, REQS_EVOLUCAO[nome]) : null;
+      const req = reqDeEvolucao(nome);
       const aliado = {
         nome,
         nivel: Math.max(1, Math.floor(Number(real.nivel) || 1)),

@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Evolucoes canonicas, base e area de clique
+
+- Os requisitos de evolucao deixaram de ser limitados a Charmander, Eevee e Rattata. O novo `data/evolucoes_pmdo.js` transpoe 405 especies dos JSONs canonicos do PMDO (`Object.Promotions`), com `EvoLevel` e `EvoItem`; os tres requisitos aprovados no prototipo foram preservados.
+- Bulbasaur agora mostra `Nivel 16 -> Ivysaur` e evolui corretamente no nivel 16; o mesmo vale para os demais pokemon com promocao canonica.
+- A Area Luminosa passou a listar tambem os pokemon guardados em `window.baseAliados`, com o mesmo clique de selecao e requisito no painel direito. Ate os dez pokemon permitidos pelo jogo cabem na coluna, com linhas compactas automaticas.
+- A area de clique de todas as regioes da cidade deixou de aceitar o pixel imediatamente alem da borda pintada (`<=` virou `<`). No botao VOLTAR A CIDADE, o ultimo pixel verde `(615,455)` responde e `(616,456)` nao responde.
+- Cache-busting atualizado para `?v=20261128_evolucoes_base` em `cidadeEstado.js` e `cidadeModo.js`, com o novo arquivo de dados carregado antes da ponte de estado.
+- RED com 4 falhas em `tools/test_cidade_estado_headless.cjs` e 2 em `tools/test_cidade_modo_headless.cjs`; GREEN 21/21, 82/82, 23/23 e 13/13 na regressao de estado. Validado no navegador com `ignoreCache`, console limpo.
+
 ### Alterado (2026-11-28) -- Tutor, fundo e selecao da Area Luminosa
 
 - A janela do Tutor do Blaziken passou a mostrar `Escamas Coracao: N`, o saldo real de `loot_heart_scale` da bolsa, atualizado depois de cada golpe ensinado.

@@ -315,19 +315,27 @@
       texto('EVOLUCAO', 292, 214, 14, '#ffe6a8');
 
       texto('ALIADOS', 24, 96, 12, '#ffe6a8');
+      // O jogo permite ate dez pokemon entre time e base; a linha compacta
+      // mantem todos visiveis sem invadir o botao VOLTAR A CIDADE.
+      const alturaLinha = Math.min(60, Math.floor(280 / Math.max(1, estado.time.length)));
+      const compacta = alturaLinha < 48;
       for (let i = 0; i < estado.time.length; i++) {
         const aliado = estado.time[i];
-        const y = 120 + i * 72;
+        const y = 120 + i * alturaLinha;
         const selecionado = i === indiceSelecionado;
-        retangulo(24, y, 192, 60, selecionado ? '#24507a' : '#14253d');
+        const yBotao = compacta ? y + 4 : y + 14;
+        const alturaBotao = compacta ? 20 : 30;
+        retangulo(24, y, 192, alturaLinha, selecionado ? '#24507a' : '#14253d');
         texto((selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel,
-          34, y + 20, 12, '#e7ffe9');
-        texto(selecionado ? 'requisito a direita' : 'clique para ver o requisito',
-          34, y + 38, 10, '#9fc8d8');
-        retangulo(148, y + 14, 60, 30, '#187b18');
-        texto('EVOLUIR', 154, y + 34, 10, '#e7ffe9');
-        area(24, y, 192, 60, () => { indiceSelecionado = i; });
-        area(148, y + 14, 60, 30, () => regras.regraEvoluir(estado, i));
+          34, compacta ? y + 17 : y + 20, compacta ? 10 : 12, '#e7ffe9');
+        if (!compacta) {
+          texto(selecionado ? 'requisito a direita' : 'clique para ver o requisito',
+            34, y + 38, 10, '#9fc8d8');
+        }
+        retangulo(148, yBotao, 60, alturaBotao, '#187b18');
+        texto('EVOLUIR', 154, compacta ? y + 18 : y + 34, compacta ? 9 : 10, '#e7ffe9');
+        area(24, y, 192, alturaLinha, () => { indiceSelecionado = i; });
+        area(148, yBotao, 60, alturaBotao, () => regras.regraEvoluir(estado, i));
       }
 
       const atual = estado.time[indiceSelecionado];
@@ -381,7 +389,7 @@
     function clicar(x, y) {
       for (let i = regioes.length - 1; i >= 0; i--) {
         const r = regioes[i];
-        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+        if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) {
           r.acao();
           if (window.CidadeEstado && typeof window.CidadeEstado.aplicar === 'function') {
             window.CidadeEstado.aplicar(estado);

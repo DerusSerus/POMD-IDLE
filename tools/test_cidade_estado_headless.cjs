@@ -48,6 +48,7 @@ window.player = {
 window.listaAliados = [];
 
 load('src/world/cidadeRegras.js');
+load('data/evolucoes_pmdo.js');
 load('data/skills_battle_data_data.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeEstado.js');
@@ -96,6 +97,28 @@ if (window.CidadeEstado && typeof window.CidadeEstado.criar === 'function') {
 
     const e2 = window.CidadeEstado.criar();
     check(e2.time[0]._nomeOriginal === 'charmander', 'o nome original do aliado e preservado');
+
+    // Evolucoes canonicas e pokemon guardados na base.
+    window.player = { nome: 'bulbasaur', nivel: 16, equipadoItem: null,
+        learnedSkillIds: [], equipadas: [] };
+    window.listaAliados = [];
+    window.baseAliados = [
+        { nome: 'rattata', nivel: 5, equipadoItem: null, learnedSkillIds: [], equipadas: [] }
+    ];
+    const e3 = window.CidadeEstado.criar();
+    check(e3.time.length === 2, 'a cidade mostra o time e os pokemon guardados na base');
+    const bulba = e3.time.find(a => a.nome === 'Bulbasaur');
+    check(!!bulba && !!bulba.req && bulba.req.tipo === 'nivel'
+        && bulba.req.valor === 16 && bulba.req.destino === 'Ivysaur',
+        'Bulbasaur mostra o requisito canonico de nivel 16');
+    check(window.CidadeRegras.regraEvoluir(e3, e3.time.indexOf(bulba)) === true,
+        'Bulbasaur evolui no nivel 16');
+    window.CidadeEstado.aplicar(e3);
+    check(window.player.nome === 'Ivysaur', 'a evolucao do Bulbasaur volta ao aliado real');
+    const guardado = e3.time.find(a => a.nome === 'Rattata');
+    check(!!guardado && guardado._real === window.baseAliados[0] && !!guardado.req
+        && guardado.req.tipo === 'nivel' && guardado.req.valor === 20,
+        'o pokemon da base aparece com requisito e aponta para o DTO real');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
