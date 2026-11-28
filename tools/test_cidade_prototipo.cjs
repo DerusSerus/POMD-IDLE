@@ -127,12 +127,31 @@ if (window.__cidade) {
     const limpo = window.__cidade.criarEstado();
     assert(limpo.time.every(a => a.esquecidos === undefined),
         'o estado nao guarda golpes esquecidos');
+    const tutorPorAliado = window.__cidade.TUTOR_POR_ALIADO;
+    assert(window.__cidade.TUTOR.bite === 3 && window.__cidade.TUTOR.metal_claw === 2
+        && window.__cidade.TUTOR.crunch === 4 && window.__cidade.TUTOR.detect === 5,
+        'os custos da amostra seguem common_tutor.lua');
+    assert(tutorPorAliado !== undefined
+        && tutorPorAliado.Charmander.length === 4
+        && tutorPorAliado.Eevee.length === 4
+        && tutorPorAliado.Rattata.length === 4,
+        'cada aliado tem quatro golpes tutoraveis');
+    assert(tutorPorAliado !== undefined
+        && !tutorPorAliado.Charmander.includes('swift')
+        && !tutorPorAliado.Eevee.includes('bite'),
+        'a amostra e filtrada pela learnset da especie');
+    const foraLearnset = window.__cidade.criarEstado();
+    const antesFora = retrato(foraLearnset);
+    assert(window.__cidade.regraEnsinar(foraLearnset, 1, 'bite') === false,
+        'golpe fora da learnset da especie e recusado');
+    assert(retrato(foraLearnset) === antesFora,
+        'golpe fora da learnset nao altera ouro, bolsa, time ou caixas');
     if (typeof window.__cidade.regraEnsinar !== 'function') {
         assert(false, 'o tutor do blaziken expoe regraEnsinar');
     } else {
         const t = window.__cidade.criarEstado();
-        assert(window.__cidade.regraEnsinar(t, 1, 'swift') === true, 'ensinar swift consome cinco escalas');
-        assert(t.bolsa.loot_heart_scale === 5 && t.time[1].golpes.includes('swift'),
+        assert(window.__cidade.regraEnsinar(t, 1, 'detect') === true, 'ensinar detect consome cinco escalas');
+        assert(t.bolsa.loot_heart_scale === 5 && t.time[1].golpes.includes('detect'),
             'o custo do tutor e pago em escalas de coracao');
         t.bolsa.loot_heart_scale = 0;
         const antesSemEscalas = retrato(t);
@@ -274,15 +293,6 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(500, 100);
     assert(contem('TUTOR DO BLAZIKEN') && !contem('REQUISITOS'),
         'clique na moldura do tutor nao atravessa para a area');
-    clicar(310, 234);
-    assert(contem('Eevee: tackle, tail_whip, metal_claw'),
-        'o botao metal claw ensina metal claw');
-    clicar(180, 166);
-    assert(contem('Charmander: ember, scratch, bite'),
-        'o botao bite ensina bite');
-    clicar(398, 166);
-    assert(contem('Charmander: ember, scratch, bite, swift'),
-        'o botao swift ensina swift');
     clicar(320, 360);
     clicar(398, 150);
     assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');
