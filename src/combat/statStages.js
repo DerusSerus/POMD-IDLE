@@ -7,9 +7,9 @@
 // Cada status de estágio vira UMA entrada por valor (Stack -6..+6, clamp do StatStackCheck /
 // StringStackCheck com min=-6/max=+6; mod_speed canonicamente é ±3/20 turnos — aqui ±6 uniformizado).
 //
-// Fórmula do modificador (a mesma do StatChangeState/BattleStats.cs do PMDO):
-// estágio positivo: stat × (2 + estágio) / 2
-// estágio negativo: stat × 2 / (2 + |estágio|)
+// Fórmula do modificador (AtkDefLevelTableState do PMDO, base 4):
+// estágio positivo: stat × (4 + estágio) / 4
+// estágio negativo: stat × 4 / (4 + |estágio|)
 // RemoveStackZeroEvent: estágio volta a 0 → nenhum efeito acumulado.
 // =========================================================================
 
@@ -111,9 +111,9 @@ class StatStageEngine {
 
  // Multiplicador canônico do PMDO para uma stat (aplica a ATK/DEF no cálculo de dano)
  multiplicador(estagio) {
- const s = Number(estagio) || 0;
- if (s >= 0) return (2 + s) / 2;
- return 2 / (2 - s);
+ const s = Math.max(-6, Math.min(6, Number(estagio) || 0));
+ if (s >= 0) return (4 + s) / 4;
+ return 4 / (4 - s);
  }
 
  multiplicadorDe(alvo, stat) {

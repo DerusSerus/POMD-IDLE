@@ -72,4 +72,13 @@ assert(dano({ tipoAtaque: 'FOGO', tipo1Alvo: 'PLANTA' }) === 6, 'inverse: super 
 assert(dano({ tipoAtaque: 'NORMAL', tipo1Alvo: 'PEDRA' }) === 19, 'inverse: pouco efetivo vira 1,5');
 window.mapStatus = null;
 
+console.log('--- Tarefa 2: estagios de stat com base 4 ---');
+const mult = (s) => window.statStageEngine.multiplicador(s);
+assert(mult(0) === 1, 'estagio 0 = 1');
+assert(mult(1) === 1.25, 'estagio +1 = 5/4');
+assert(mult(2) === 1.5, 'estagio +2 = 6/4');
+assert(mult(-1) === 0.8, 'estagio -1 = 4/5');
+assert(mult(-3) === 4 / 7, 'estagio -3 = 4/7');
+assert(dano({ estagioAtk: 1 }) === 17, 'estagio +1 em A = 25 e dano 17');
+
 console.log('Asserções: ' + total);
