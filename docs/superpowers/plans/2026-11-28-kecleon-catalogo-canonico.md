@@ -87,7 +87,7 @@ Transcrever literalmente para `CATEGORIAS_LOJA` as cinco tabelas de `third_party
 
 Implementar `mulberry32(semente)` com as constantes `0x6D2B79F5`, `0xffffffff`, `15`, `7`, `1` e `14`, dividindo o resultado por `4294967296`. Implementar `sortear(min, max)` como `min + Math.floor(prng() * (max - min + 1))`. `gerarCatalogo(semente)` deve percorrer, em ordem: essenciais 2, municoes `sortear(1,2)`, utilitarios `sortear(3,4)`, orbes `sortear(1,2)`, especiais 2; cada sorteado copia uma entrada da categoria para o array com o campo `categoria`.
 
-Implementar `sementeDoDia()` como `ano * 10000 + (mes + 1) * 100 + dia` a partir de `new Date()` local. Em `criarEstado(semente)`, acrescentar `catalogo: gerarCatalogo(semente === undefined ? sementeDoDia() : semente)`. Exportar os quatro nomes em `window.__cidade`.
+Implementar `sementeDoDia()` como `ano * 10000 + (mes + 1) * 100 + dia` a partir de `new Date()` local. Em `criarEstado(semente)`, acrescentar `catalogo: gerarCatalogo(semente === undefined ? sementeDoDia() : semente)`. Exportar `CATEGORIAS_LOJA`, `gerarCatalogo` e `sementeDoDia` em `window.__cidade` (`criarEstado` ja era exportado).
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -172,7 +172,7 @@ Expected: RED com falha nomeada "comprar item do catalogo canonico e permitido".
 
 - [ ] **Step 3: Implementar a compra**
 
-Em `regraComprarItem(estado, idOuIndice)`, resolver a linha: se `typeof idOuIndice === 'number'`, usar `estado.catalogo[idOuIndice]`; senao, usar `estado.catalogo.find(l => l.id === idOuIndice)`. Recusar sem mutacao quando nao houver linha ou quando `estado.ouro < linha.preco`. Ao aceitar, debitar `linha.preco`, creditar `Math.max(1, linha.quantidade)` em `estado.bolsa[linha.id]`, remover a linha com `splice` e registrar `Comprou <id> por <preco> de ouro`. Remover `PRECOS` do HTML e da exportacao; o gerador e o catalogo passam a ser a unica fonte da Buy.
+Em `regraComprarItem(estado, idOuIndice)`, resolver a linha: se `typeof idOuIndice === 'number'`, usar `estado.catalogo[idOuIndice]`; senao, usar `estado.catalogo.find(l => l.id === idOuIndice)`. Recusar sem alterar ouro, bolsa ou catalogo quando nao houver linha ou quando `estado.ouro < linha.preco`; como nas demais regras do prototipo, registrar o motivo da recusa. Ao aceitar, debitar `linha.preco`, creditar `Math.max(1, linha.quantidade)` em `estado.bolsa[linha.id]`, remover a linha com `splice` e registrar `Comprou <id> por <preco> de ouro`. Remover `PRECOS` do HTML e da exportacao; o gerador e o catalogo passam a ser a unica fonte da Buy.
 
 - [ ] **Step 4: Run test to verify it passes**
 

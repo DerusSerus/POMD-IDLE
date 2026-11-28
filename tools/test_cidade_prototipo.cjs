@@ -106,6 +106,10 @@ if (window.__cidade) {
         assert(window.__cidade.regraVenderItem(pv, 'wand_lure') === false,
             'item comprado fora da tabela de venda nao e vendavel');
 
+        assert(window.__cidade.CATEGORIAS_LOJA
+            && window.__cidade.CATEGORIAS_LOJA.essenciais.length === 9
+            && window.__cidade.CATEGORIAS_LOJA.especiais.length === 5,
+            'as tabelas canonicas sao exportadas');
         assert(typeof window.__cidade.gerarCatalogo === 'function'
             && typeof window.__cidade.sementeDoDia === 'function',
             'o gerador canonico de catalogo existe');
