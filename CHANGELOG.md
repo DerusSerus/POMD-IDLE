@@ -1,5 +1,16 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-27) -- Fase 1 de canonicidade de dano
+
+- `src/combat/combate.js`: a eficácia passou a usar a escala serializada do PMDO (`S_E_2=6`, `NRM_2=4`, `NVE_2=2` sobre 4), ou seja 1,5 / 1,0 / 0,5 e 2,25 no caso duplo; `TypeSuperEvent` também vale 1,5 e o status `inverse` troca 1,5 por 0,5. O STAB passou de 3/2 para 4/3 (`DirectDamageBattleEvent.cs` e `DataInfo.cs:103`). O Tinted Lens saiu do cálculo central e agora é aplicado uma única vez pelos hooks de habilidade.
+- `src/combat/statStages.js`: multiplicador de estágio com base 4, conforme `AtkDefLevelTableState` — positivo `(4 + estágio)/4`, negativo `4/(4 + |estágio|)`, limitado a -6..6.
+- `src/combat/combate.js` e `src/combat/SkillLogic.js`: taxa de crítico passou a usar `CritLevels = { 0, 3, 4, 6, 12 }` sobre 12 rolagens (`DataInfo.cs`), com `critBoost` limitado a 4. O piso de 1 dano continua valendo para golpes comuns, mas o ataque básico (`idGolpe === 0`, equivalente ao `DefaultSkill`) pode causar 0, como em `DirectDamageBattleEvent.cs:244-245`. O campo opcional `idGolpe` foi incluído no pacote de `SkillLogic.js` e nos dois pacotes de `src/input/controles.js`; a assinatura pública de `calcularDanoFinal` não mudou e chamadas legadas sem o campo mantêm o piso.
+- `src/combat/abilities.js`: Pinch e Tinted Lens usam 2,0 e 1,5 respectivamente, Adaptabilidade usa 5/4, Hustle deixou de penalizar a precisão (a penalidade é de dano no canônico) e `modifyAccuracy` perdeu o teto 100, mantendo o piso 1. Os hooks não reintroduzem o piso de dano no ataque básico. `pinchGolpe` continua exportado por compatibilidade, mas não é mais chamado pelo cálculo de dano.
+- `src/combat/SkillLogic.js`: `calcularPrecisaoEfetiva` não tem mais o atalho de acerto garantido para o ataque básico. Agora aplica `HitRate -1` como garantia, as tabelas `HitRateLevelTableState` e `EvasionLevelTableState` (`ACC = 105..1680`, `EVA` invertida, neutro 420) com truncate em cada divisão, a razão de velocidade via `getMovementSpeed` com piso 1 e, ao final, `modifyAccuracy` sem teto (`SystemBattleEvent.cs:211` e `DataInfo.cs:71-73`).
+- `tools/test_dano_fase1_headless.cjs`: 35 asserções cobrindo eficácia, STAB, inverse, estágios, crítico, piso do ataque básico, habilidades e precisão. `tools/test_skills_headless.cjs` e `tools/test_species_headless.cjs` foram atualizados para os valores canônicos 1,5 e 4/3.
+- Cache-busting `?v=20261127_dano_fase1_v1` nas cinco tags de script alteradas (`abilities.js`, `combate.js`, `SkillLogic.js`, `statStages.js` e `controles.js`).
+- Validação headless: suíte completa com 19 de 20 arquivos verdes; a única falha é a já conhecida de linha de base em `tools/test_temas.js` (`SyntaxError: Unexpected token ')'`), presente antes desta mudança.
+
 ### Adicionado (2026-11-27) -- Fase do jogador com a equipe inteira
 
 - Novo ajuste `CONTROLAR EQUIPE` em OPCOES, no menu de pausa, ligado por `window.controlarEquipe`. A opcao comeca desligada, e alternada sem consumir turno; o valor escolhido passa a valer na proxima rodada e volta a desligado ao sair da dungeon. Com a opcao desligada, o comportamento anterior permanece exatamente como hoje (PLAYER -> FRIEND -> FOE, mira e itens no lider).

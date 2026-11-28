@@ -229,10 +229,10 @@ assert(window.elementoSkillParaPt('fire') === 'FOGO', 'fire → FOGO');
 assert(window.elementoSkillParaPt('none') === 'NORMAL', 'none → NORMAL');
 assert(window.elementoSkillParaPt('psychic') === 'PSIQUICO', 'psychic → PSIQUICO');
 assert(window.elementoSkillParaPt('unknown_element') === 'NORMAL', 'desconhecido → NORMAL');
-// matchup FOGO vs PLANTA: 2x
+// matchup FOGO vs PLANTA: 1,5x (S_E_2=6 sobre 4 no canonico PMDO)
 const pacote = { nivelAtacante: 10, nivelDefensor: 10, poderMagia: 50, tipoAtaque: 'FOGO', categoriaAtaque: 2, tipo1Alvo: 'PLANTA', tipo2Alvo: 'NENHUM', atkFisicoUsuario: 20, atkMagicoUsuario: 30, defFisicaAlvo: 15, defMagicaAlvo: 18 };
 const res = window.combate.calcularDanoFinal(pacote);
-assert(res.multiplicador === 2.0, 'FOGO vs PLANTA é 2x efetivo (atual=' + res.multiplicador + ')');
+assert(res.multiplicador === 1.5, 'FOGO vs PLANTA é 1,5x efetivo (atual=' + res.multiplicador + ')');
 
 // ---------- hudLevelUp recebe as habilidades ----------
 levelUpCalls.length = 0;

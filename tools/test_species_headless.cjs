@@ -152,11 +152,11 @@ assert(r.valorDano >= 6 && r.valorDano <= 7, 'Dano NORMAL L10 poder 40 → 6..7 
 // STAB: golpe de grama por um usuário de grama
 const rStab = window.combate.calcularDanoFinal({ ...pacote, tipoAtaque: 'PLANTA', tiposAtacante: ['PLANTA', 'VENENOSO'] });
 assert(rStab.valorDano > r.valorDano, 'STAB aumenta o dano (' + r.valorDano + ' → ' + rStab.valorDano + ')');
-// Dano FOGO STAB ×2 efetivo L10 → nvl3=9; 9*12*40/12/50 = 7; rand 6-7;
-//   STAB ×4/3, efetividade ×2 → floor(parcial * 1.333 * 2) → 16..18
+// Dano FOGO STAB ×1,5 efetivo L10 → nvl3=9; 9*12*40/12/50 = 7; rand 90% = 6;
+//   STAB ×4/3, efetividade ×1,5 → floor(6 * 1.333 * 1.5) = 12
 const rSup = window.combate.calcularDanoFinal({ ...pacote, tipoAtaque: 'FOGO', tiposAtacante: ['FOGO'], tipo1Alvo: 'PLANTA' });
-assert(rSup.multiplicador === 2.0, 'FOGO vs PLANTA multiplicador 2.0');
-assert(rSup.valorDano >= 16 && rSup.valorDano <= 18, 'Dano FOGO STAB ×2 efetivo L10 → 16..18 (atual=' + rSup.valorDano + ')');
+assert(rSup.multiplicador === 1.5, 'FOGO vs PLANTA multiplicador 1,5');
+assert(rSup.valorDano === 12, 'Dano FOGO STAB ×1,5 efetivo L10 → 12 (atual=' + rSup.valorDano + ')');
 // Imune (NORMAL vs FANTASMA)
 const rImu = window.combate.calcularDanoFinal({ ...pacote, tipoAtaque: 'NORMAL', tipo1Alvo: 'FANTASMA' });
 assert(rImu.valorDano === 0 && rImu.isImune, 'NORMAL vs FANTASMA imune (dano 0)');
