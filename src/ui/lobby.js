@@ -23,8 +23,31 @@ class LobbyCena {
             { id: "unico", nome: "BAU", x: 72, y: 144, largura: 40, altura: 40 }
         ];
         this.bauSobCursor = null;
+        // Modo da cena: "equipe" e a sala original; "cidade" e "area" usam a
+        // cena da cidade no mesmo canvas, sem criar outro canvas nem iframe.
+        this.modo = "equipe";
+        this.cidade = null;
         this._precarregarImagens();
         this._instalarInteracaoBaus();
+    }
+
+    entrarCidade() {
+        if (!window.CidadeModo || !window.CidadeEstado || !window.CidadeRegras) return;
+        this.cidade = window.CidadeModo.criar({
+            ctx: this.ctx,
+            canvas: this.canvas,
+            regras: window.CidadeRegras,
+            estado: window.CidadeEstado.criar()
+        });
+        if (!this.cidade) return;
+        this.modo = "cidade";
+        this.desenhar();
+    }
+
+    voltarAoLobby() {
+        this.modo = "equipe";
+        this.cidade = null;
+        this.desenhar();
     }
 
     _precarregarImagens() {
@@ -78,12 +101,33 @@ class LobbyCena {
             }
             const ponto = this._pontoCanvas(evento);
             if (!ponto) return;
+
+            if (this.modo !== "equipe") {
+                if (this.cidade) {
+                    this.cidade.clicar(ponto.x, ponto.y);
+                    if (this.cidade.pediuVoltarAoLobby) this.voltarAoLobby();
+                }
+                evento.preventDefault();
+                return;
+            }
+
+            if (ponto.x >= 208 && ponto.x <= 432 && ponto.y >= 232 && ponto.y <= 276) {
+                evento.preventDefault();
+                this.entrarCidade();
+                return;
+            }
+
             const bau = this._bauEm(ponto.x, ponto.y);
             if (!bau) return;
             evento.preventDefault();
             if (window.menuBau && typeof window.menuBau.abrir === "function") window.menuBau.abrir(bau.id);
         });
         this.canvas.addEventListener("pointermove", (evento) => {
+            if (this.modo !== "equipe") {
+                this.bauSobCursor = null;
+                this.canvas.style.cursor = "default";
+                return;
+            }
             const ponto = this._pontoCanvas(evento);
             const aberto = !!(window.menuBau && window.menuBau.aberto);
             this.bauSobCursor = (ponto && !aberto) ? this._bauEm(ponto.x, ponto.y) : null;
@@ -237,6 +281,7 @@ class LobbyCena {
     }
 
     atualizar() {
+        if (this.modo !== "equipe") return;
         if (window.menuBau && window.menuBau.aberto) return;
         for (const ator of this.atores) {
             if (!ator) continue;
@@ -386,10 +431,28 @@ class LobbyCena {
         ctx.restore();
     }
 
+    _desenharBotaoCidade() {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#187b18";
+        ctx.fillRect(208, 232, 224, 44);
+        ctx.fillStyle = "#e7ffe9";
+        ctx.font = "16px Consolas, monospace";
+        ctx.fillText("ENTRAR NA CIDADE", 232, 261);
+        ctx.restore();
+    }
+
     desenhar() {
         const ctx = this.ctx;
         ctx.save();
         ctx.imageSmoothingEnabled = false;
+        if (this.modo !== "equipe") {
+            if (this.cidade) this.cidade.desenhar();
+            ctx.restore();
+            return;
+        }
         this._desenharSala();
 
         const ordem = this.atores.slice().sort((a, b) => a.pixelY - b.pixelY);
@@ -398,6 +461,7 @@ class LobbyCena {
             this.renderizador.desenharPersonagem(ator);
         }
         this._desenharEtiquetas();
+        this._desenharBotaoCidade();
         if (window.menuBau && typeof window.menuBau.desenhar === "function") window.menuBau.desenhar(ctx);
         ctx.restore();
     }
