@@ -110,59 +110,55 @@ if (window.__cidade) {
     const e0 = window.__cidade.criarEstado();
     assert(e0.bolsa.loot_heart_scale === 6, 'o estado comeca com seis escalas de coracao');
     assert(Array.isArray(e0.caixas) && e0.caixas.length === 3, 'ha tres caixas para avaliar');
-    assert(Array.isArray(e0.time[0].golpes) && e0.time[0].golpes.length === 2
-        && Array.isArray(e0.time[0].esquecidos) && e0.time[0].esquecidos.length === 1,
-        'o time traz golpes atuais e esquecidos');
+    assert(Array.isArray(e0.time[0].golpes) && e0.time[0].golpes.length === 2,
+        'o time traz os golpes atuais');
+    assert(e0.time.every(a => a.esquecidos === undefined),
+        'o time nao traz golpes esquecidos');
     assert(window.__cidade.BOOSTS === undefined && window.__cidade.TMS === undefined,
         'sucos e TM generico sairam da API');
     assert(typeof window.__cidade.regraMisturarSuco !== 'function'
         && typeof window.__cidade.regraComprarTm !== 'function',
         'as regras antigas de suco e TM sairam da API');
 
-    if (typeof window.__cidade.regraRelembrar !== 'function'
-        || typeof window.__cidade.regraEsquecer !== 'function'
-        || typeof window.__cidade.regraEnsinar !== 'function') {
-        assert(false, 'o tutor do blaziken expoe tres regras');
+    assert(typeof window.__cidade.regraRelembrar === 'undefined',
+        'a API nao expoe regraRelembrar');
+    assert(typeof window.__cidade.regraEsquecer === 'undefined',
+        'a API nao expoe regraEsquecer');
+    const limpo = window.__cidade.criarEstado();
+    assert(limpo.time.every(a => a.esquecidos === undefined),
+        'o estado nao guarda golpes esquecidos');
+    if (typeof window.__cidade.regraEnsinar !== 'function') {
+        assert(false, 'o tutor do blaziken expoe regraEnsinar');
     } else {
         const t = window.__cidade.criarEstado();
-        assert(window.__cidade.regraRelembrar(t, 0, 'bite') === true, 'relembrar bite custa 250 e funciona');
-        assert(t.ouro === 4750 && t.time[0].golpes.includes('bite')
-            && !t.time[0].esquecidos.includes('bite'), 'relembrar debita 250 e move o golpe');
-        assert(window.__cidade.regraRelembrar(t, 1, 'swift') === false, 'nao relembra golpe nao esquecido');
-        assert(t.ouro === 4750, 'relembrar recusado nao debita ouro');
-        assert(window.__cidade.regraEsquecer(t, 0, 'ember') === true, 'esquecer ember e gratuito');
-        assert(t.ouro === 4750 && t.time[0].esquecidos.includes('ember'), 'esquecer nao cobra e registra o golpe');
-        assert(window.__cidade.regraEsquecer(t, 2, 'tackle') === false, 'nao esquece o ultimo golpe');
         assert(window.__cidade.regraEnsinar(t, 1, 'swift') === true, 'ensinar swift consome cinco escalas');
         assert(t.bolsa.loot_heart_scale === 1 && t.time[1].golpes.includes('swift'),
             'o custo do tutor e pago em escalas de coracao');
-        t.ouro = 100;
-        assert(window.__cidade.regraRelembrar(t, 0, 'ember') === false, 'relembrar sem ouro e recusado');
-        assert(t.ouro === 100, 'relembrar sem ouro nao altera o ouro');
         const antesSemEscalas = retrato(t);
         assert(window.__cidade.regraEnsinar(t, 0, 'metal_claw') === false, 'ensinar sem escalas e recusado');
         assert(retrato(t) === antesSemEscalas, 'ensinar sem escalas nao altera ouro, bolsa, time ou caixas');
         assert(window.__cidade.regraEnsinar(t, 0, 'golpe_inventado') === false, 'golpe fora do tutor e recusado');
         assert(retrato(t) === antesSemEscalas, 'golpe fora do tutor nao altera ouro, bolsa, time ou caixas');
 
+        const jaSabe = window.__cidade.criarEstado();
+        jaSabe.time[0].golpes.push('bite');
+        const antesJaSabe = retrato(jaSabe);
+        assert(window.__cidade.regraEnsinar(jaSabe, 0, 'bite') === false,
+            'ensinar golpe ja conhecido e recusado');
+        assert(retrato(jaSabe) === antesJaSabe, 'ensinar golpe conhecido nao altera o estado');
+        const cheio = window.__cidade.criarEstado();
+        cheio.time[0].golpes = ['ember', 'scratch', 'bite', 'swift'];
+        const antesCheio = retrato(cheio);
+        assert(window.__cidade.regraEnsinar(cheio, 0, 'metal_claw') === false,
+            'ensinar com quatro golpes e recusado');
+        assert(retrato(cheio) === antesCheio, 'ensinar sem espaco nao altera o estado');
+
         const seq = window.__cidade.criarEstado();
         assert(window.__cidade.regraEnsinar(seq, 0, 'bite') === true,
-            'ensinar bite e permitido para quem o esqueceu');
-        assert(!seq.time[0].esquecidos.includes('bite'),
-            'ensinar bite remove o golpe da lista de relembaveis');
-        assert(window.__cidade.regraRelembrar(seq, 0, 'bite') === false,
-            'relembrar golpe ja aprendido e recusado');
+            'ensinar bite e permitido');
         assert(seq.time[0].golpes.filter(g => g === 'bite').length === 1,
             'o golpe aprendido nao aparece duplicado');
-        assert(seq.ouro === 5000, 'relembrar recusado nao cobra 250');
-        assert(window.__cidade.regraEsquecer(seq, 0, 'bite') === true,
-            'esquecer o golpe ensinado e permitido');
-        assert(seq.time[0].esquecidos.filter(g => g === 'bite').length === 1,
-            'a lista de esquecidos nao duplica o golpe');
-        assert(window.__cidade.regraRelembrar(seq, 0, 'bite') === true,
-            'relembrar apos esquecer e permitido');
-        assert(seq.time[0].golpes.filter(g => g === 'bite').length === 1,
-            'o golpe relembrado aparece uma unica vez');
+        assert(seq.ouro === 5000, 'ensinar nao cobra ouro');
     }
 
     if (typeof window.__cidade.regraTrocar !== 'function') {
@@ -270,9 +266,19 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(320, 360);
     clicar(246, 150);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
-    clicar(320, 310);
+    assert(contem('BITE 3') && contem('METAL CLAW 2') && contem('SWIFT 5'),
+        'a janela mostra um botao por golpe do tutor');
+    assert(!contem('RELEMBRAR') && !contem('ESQUECER'),
+        'a janela nao mostra relembrar nem esquecer');
+    clicar(500, 100);
     assert(contem('TUTOR DO BLAZIKEN') && !contem('REQUISITOS'),
         'clique na moldura do tutor nao atravessa para a area');
+    clicar(310, 234);
+    assert(contem('Eevee: tackle, tail_whip, metal_claw'),
+        'o botao metal claw ensina metal claw');
+    clicar(180, 166);
+    assert(contem('Charmander: ember, scratch, bite'),
+        'o botao bite ensina bite');
     clicar(320, 360);
     clicar(398, 150);
     assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');

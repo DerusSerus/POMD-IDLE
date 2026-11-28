@@ -39,17 +39,17 @@
         {
           nome: 'Charmander', nivel: 16,
           req: { tipo: 'nivel', valor: 16, destino: 'Charmeleon' },
-          item: null, golpes: ['ember', 'scratch'], esquecidos: ['bite']
+          item: null, golpes: ['ember', 'scratch']
         },
         {
           nome: 'Eevee', nivel: 20,
           req: { tipo: 'item', item: 'evo_fire_stone', destino: 'Flareon' },
-          item: 'box_deluxe', golpes: ['tackle', 'tail_whip'], esquecidos: []
+          item: 'box_deluxe', golpes: ['tackle', 'tail_whip']
         },
         {
           nome: 'Rattata', nivel: 10,
           req: { tipo: 'nivel', valor: 20, destino: 'Raticate' },
-          item: null, golpes: ['tackle'], esquecidos: []
+          item: null, golpes: ['tackle']
         }
       ],
       registro: []
@@ -110,49 +110,6 @@
   }
 
   const TUTOR = { bite: 3, metal_claw: 2, swift: 5 };
-  const PRECO_RELEMBRAR = 250;
-
-  function regraRelembrar(estado, indice, golpe) {
-    const aliado = estado.time[indice];
-    if (aliado && aliado.golpes.includes(golpe)) {
-      registrar(estado, 'O aliado ja sabe ' + golpe);
-      return false;
-    }
-    if (!aliado || !aliado.esquecidos.includes(golpe)) {
-      registrar(estado, 'Golpe ' + golpe + ' nao esta na lista de relembaveis');
-      return false;
-    }
-    if (aliado.golpes.length >= 4) {
-      registrar(estado, 'Sem espaco para relembrar ' + golpe);
-      return false;
-    }
-    if (estado.ouro < PRECO_RELEMBRAR) {
-      registrar(estado, 'Sem ouro para relembrar ' + golpe);
-      return false;
-    }
-    estado.ouro -= PRECO_RELEMBRAR;
-    aliado.esquecidos.splice(aliado.esquecidos.indexOf(golpe), 1);
-    aliado.golpes.push(golpe);
-    registrar(estado, 'Relembrou ' + golpe + ' por ' + PRECO_RELEMBRAR + ' de ouro');
-    return true;
-  }
-
-  function regraEsquecer(estado, indice, golpe) {
-    const aliado = estado.time[indice];
-    if (!aliado || !aliado.golpes.includes(golpe)) {
-      registrar(estado, 'Golpe ' + golpe + ' nao esta aprendido');
-      return false;
-    }
-    if (aliado.golpes.length <= 1) {
-      registrar(estado, 'Nao e possivel esquecer o ultimo golpe');
-      return false;
-    }
-    aliado.golpes.splice(aliado.golpes.indexOf(golpe), 1);
-    if (!aliado.esquecidos.includes(golpe)) aliado.esquecidos.push(golpe);
-    registrar(estado, 'Esqueceu ' + golpe + ' sem custo');
-    return true;
-  }
-
   function regraEnsinar(estado, indice, golpe) {
     const custo = TUTOR[golpe];
     const aliado = estado.time[indice];
@@ -174,8 +131,6 @@
     }
     estado.bolsa.loot_heart_scale -= custo;
     aliado.golpes.push(golpe);
-    const indiceEsquecido = aliado.esquecidos.indexOf(golpe);
-    if (indiceEsquecido >= 0) aliado.esquecidos.splice(indiceEsquecido, 1);
     registrar(estado, 'Ensinou ' + golpe + ' por ' + custo + ' escalas de coracao');
     return true;
   }
@@ -283,7 +238,7 @@
   window.__cidade = {
     criarEstado, registrar, alternarCena, PRECOS, TUTOR, TROCAS, PRECO_AVALIACAO,
     regraComprarItem, regraVenderItem,
-    regraRelembrar, regraEsquecer, regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
+    regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
 })();
 </script>
@@ -342,25 +297,21 @@
   function desenharJanelaTutor() {
     molduraJanela();
     texto('TUTOR DO BLAZIKEN', 136, 108, 14, '#ffe6a8');
-    texto('Relembrar custa 250 de ouro; esquecer e gratis; ensinar custa escalas', 136, 130, 11, '#9fc8d8');
+    texto('Ensinar custa escalas de coracao; limite de quatro golpes', 136, 130, 11, '#9fc8d8');
+    const botoes = [
+      { golpe: 'bite', rotulo: 'BITE 3', x: 136, largura: 104, tx: 142 },
+      { golpe: 'metal_claw', rotulo: 'METAL CLAW 2', x: 248, largura: 136, tx: 254 },
+      { golpe: 'swift', rotulo: 'SWIFT 5', x: 392, largura: 88, tx: 398 }
+    ];
     for (let i = 0; i < estado.time.length; i++) {
       const aliado = estado.time[i];
-      const y = 148 + i * 48;
-      texto(aliado.nome + ': ' + aliado.golpes.join(', '), 136, y + 12, 11, '#e7ffe9');
-      const esquecido = aliado.esquecidos[0];
-      if (esquecido) {
-        retangulo(136, y + 18, 92, 22, '#187b18');
-        texto('RELEMBRAR', 142, y + 34, 10, '#e7ffe9');
-        area(136, y + 18, 92, 22, () => window.__cidade.regraRelembrar(estado, i, esquecido));
-      }
-      retangulo(236, y + 18, 84, 22, '#2f5f3a');
-      texto('ESQUECER', 242, y + 34, 10, '#e7ffe9');
-      area(236, y + 18, 84, 22, () => window.__cidade.regraEsquecer(estado, i, aliado.golpes[0]));
-      const novoGolpe = Object.keys(window.__cidade.TUTOR).find(g => !aliado.golpes.includes(g));
-      if (novoGolpe) {
-        retangulo(330, y + 18, 84, 22, '#187b18');
-        texto('ENSINAR', 336, y + 34, 10, '#e7ffe9');
-        area(330, y + 18, 84, 22, () => window.__cidade.regraEnsinar(estado, i, novoGolpe));
+      const y = 148 + i * 68;
+      texto(aliado.nome + ': ' + aliado.golpes.join(', '), 136, y + 8, 11, '#e7ffe9');
+      for (const botao of botoes) {
+        retangulo(botao.x, y + 8, botao.largura, 24, '#187b18');
+        texto(botao.rotulo, botao.tx, y + 24, 10, '#e7ffe9');
+        area(botao.x, y + 8, botao.largura, 24,
+          () => window.__cidade.regraEnsinar(estado, i, botao.golpe));
       }
     }
     botaoSairJanela();
