@@ -54,6 +54,10 @@
 
     function area(x, y, w, h, acao) { regioes.push({ x, y, w, h, acao }); }
 
+    // A janela canvas usa as operacoes reais da loja pela ponte de estado;
+    // as regras puras continuam como fallback se a ponte nao estiver cargada.
+    function ponte() { return (typeof window !== 'undefined' && window.CidadeEstado) || null; }
+
     function molduraJanela() {
       retangulo(112, 72, 416, 336, '#10203a');
       retangulo(120, 80, 400, 320, '#0d1728');
@@ -90,7 +94,11 @@
             x, y, 10, '#e7ffe9');
           retangulo(x + 150, y - 10, 36, 16, '#187b18');
           texto('COMPRAR', x + 152, y + 2, 8, '#e7ffe9');
-          area(x + 150, y - 10, 36, 16, () => regras.regraComprarItem(estado, i));
+          area(x + 150, y - 10, 36, 16, () => {
+            const p = ponte();
+            if (p && typeof p.comprar === 'function') p.comprar(estado, i);
+            else regras.regraComprarItem(estado, i);
+          });
         }
       } else {
         const ids = Object.keys(regras.PRECO_VENDA)
@@ -103,7 +111,11 @@
             x, y, 10, '#e7ffe9');
           retangulo(x + 150, y - 10, 36, 16, '#2f5f3a');
           texto('VENDER', x + 153, y + 2, 8, '#e7ffe9');
-          area(x + 150, y - 10, 36, 16, () => regras.regraVenderItem(estado, id));
+          area(x + 150, y - 10, 36, 16, () => {
+            const p = ponte();
+            if (p && typeof p.vender === 'function') p.vender(estado, id);
+            else regras.regraVenderItem(estado, id);
+          });
         }
       }
       botaoSairJanela();

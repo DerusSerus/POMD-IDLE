@@ -207,5 +207,63 @@
     aplicarTime(Array.isArray(estado.time) ? estado.time : []);
   }
 
-  window.CidadeEstado = { criar, aplicar, caixasIniciais, REQS_EVOLUCAO };
+  function registrarTexto(estado, mensagem) {
+    if (window.CidadeRegras && typeof window.CidadeRegras.registrar === 'function') {
+      window.CidadeRegras.registrar(estado, mensagem);
+    } else if (estado && Array.isArray(estado.registro)) {
+      estado.registro.push(mensagem);
+    }
+  }
+
+  // Depois de comprar ou vender, o modulo da loja ja alterou ouro e bolsa reais.
+  // O espelho da cidade e relido desses objetos para nao divergir do jogo.
+  function sincronizar(estado) {
+    if (!estado) return;
+    estado.ouro = Math.max(0, Math.floor(Number(window.ouro) || 0));
+    estado.bolsa = bolsaDoJogo();
+  }
+
+  function comprar(estado, indice) {
+    const loja = window.kecleonCidade;
+    if (!estado || !loja || typeof loja.comprar !== 'function') return false;
+    const linha = Array.isArray(estado.catalogo) ? estado.catalogo[indice] : null;
+    if (!linha) {
+      registrarTexto(estado, 'Item desconhecido na loja: ' + indice);
+      return false;
+    }
+    const resultado = loja.comprar([indice]);
+    if (!resultado || !resultado.ok) {
+      registrarTexto(estado, loja.mensagem || ('Sem condicoes para comprar ' + linha.id));
+      return false;
+    }
+    estado.catalogo.splice(indice, 1);
+    sincronizar(estado);
+    registrarTexto(estado, 'Comprou ' + linha.id + ' por ' + linha.preco + ' de ouro');
+    return true;
+  }
+
+  function vender(estado, id) {
+    const loja = window.kecleonCidade;
+    const precos = (window.CidadeRegras && window.CidadeRegras.PRECO_VENDA) || null;
+    if (!estado || !loja || typeof loja.vender !== 'function') return false;
+    const vendaveis = typeof loja.obterItensVendaveis === 'function'
+      ? loja.obterItensVendaveis(precos) : [];
+    const indice = vendaveis.findIndex(item => item && item.origem === 'bolsa' && item.id === id);
+    if (indice < 0) {
+      registrarTexto(estado, 'Item ' + id + ' nao esta na bolsa');
+      return false;
+    }
+    const resultado = loja.vender([indice], precos);
+    if (!resultado || !resultado.ok) {
+      registrarTexto(estado, loja.mensagem || ('Nao foi possivel vender ' + id));
+      return false;
+    }
+    sincronizar(estado);
+    registrarTexto(estado, 'Vendeu ' + id + ' por ' + resultado.ganho + ' de ouro');
+    return true;
+  }
+
+  window.CidadeEstado = {
+    criar, aplicar, sincronizar, comprar, vender, caixasIniciais, REQS_EVOLUCAO
+  };
 })();

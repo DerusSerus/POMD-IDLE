@@ -72,6 +72,7 @@ function load(file) {
 }
 
 load('src/world/kecleonCidade.js');
+load('src/world/cidadeRegras.js');
 
 let total = 0;
 let falhas = 0;
@@ -117,12 +118,22 @@ if (window.kecleonCidade) {
         check(window.inventarioJogador.some(item => item.id === linha.id && item.qtd === linha.qtd),
             'comprar entrega a quantidade canonica da entrada');
 
+        // A UI DOM antiga continua usando o Price bruto do motor.
         window.ouro = 0;
         window.inventarioJogador = [{ id: linha.id, qtd: 2, sprite: linha.id }];
+        const bruto = window.PRECOS_ITENS_PMDO[linha.id];
         const venda = loja.vender([0]);
-        check(venda.ok === true && venda.ganho === linha.preco * 2,
-            'vender credita o preco canonico multiplicado pela quantidade');
-        check(window.ouro === linha.preco * 2, 'vender credita o ouro exato');
+        check(venda.ok === true && venda.ganho === bruto * 2
+            && window.ouro === bruto * 2,
+        'a venda da UI DOM continua creditando o preco bruto multiplicado');
+
+        // A cidade passa a tabela PRECO_VENDA do prototipo como operacao real.
+        window.ouro = 0;
+        window.inventarioJogador = [{ id: 'food_apple', qtd: 3, sprite: 'apple' }];
+        const vendaCidade = loja.vender([0], window.CidadeRegras.PRECO_VENDA);
+        check(vendaCidade.ok === true && vendaCidade.ganho === 30
+            && window.ouro === 30,
+        'a venda da cidade credita PRECO_VENDA multiplicado pela quantidade');
     } else {
         check(false, 'pelo menos uma linha do estoque tem preco bruto divergente para provar a compra');
     }

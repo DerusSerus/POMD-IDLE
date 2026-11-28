@@ -96,19 +96,6 @@
     ]
   };
 
-  // Preco canonico de cada id do catalogo da cidade (common_shop.lua).
-  // Usado tambem como GetSellValue da cidade; itens de fora do catalogo
-  // continuam caindo para o Price bruto de PRECOS_ITENS_PMDO.
-  const PRECO_CIDADE = {};
-  for (const chave of Object.keys(CATEGORIAS)) {
-    for (const entrada of CATEGORIAS[chave]) {
-      const preco = Number(entrada.preco);
-      if (!Object.prototype.hasOwnProperty.call(PRECO_CIDADE, entrada.id) && preco > 0) {
-        PRECO_CIDADE[entrada.id] = preco;
-      }
-    }
-  }
-
   const TEXTO = {
     intro: 'Ola. Bem-vindo a Loja do Kecleon.',
     introRetorno: 'Posso ajudar em mais alguma coisa?',
@@ -252,10 +239,10 @@
     }
 
     // InvItem.GetSellValue(): Price * Amount quando ha pilha, senao Price.
-    // Na cidade o Price e o do catalogo canonico aprovado no prototipo.
+    // A UI DOM continua usando o preco bruto do motor; a cidade passa a tabela
+    // PRECO_VENDA do prototipo como argumento nas suas proprias operacoes.
     valorVenda(id, qtd) {
-      const base = PRECO_CIDADE[id] > 0 ? PRECO_CIDADE[id] : precoItem(id);
-      return base * Math.max(1, Number(qtd) || 1);
+      return precoItem(id) * Math.max(1, Number(qtd) || 1);
     }
 
     // init.lua:729-763: soma os precos do catalogo, debita o ouro, entrega os itens
@@ -318,13 +305,21 @@
     }
 
     // Lista itens da bolsa e itens equipados do lider/aliados, como SellMenu.cs:31-66.
-    obterItensVendaveis() {
+    obterItensVendaveis(precos) {
+      const tabela = (precos && typeof precos === 'object') ? precos : null;
+      const precoDe = (id, qtd) => {
+        const unitario = tabela ? Number(tabela[id]) : 0;
+        if (Number.isFinite(unitario) && unitario > 0) {
+          return unitario * Math.max(1, Number(qtd) || 1);
+        }
+        return this.valorVenda(id, qtd);
+      };
       const itens = [];
       const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
       for (let i = 0; i < inv.length; i++) {
         const it = inv[i];
         if (!it || !it.id) continue;
-        const valor = this.valorVenda(it.id, it.qtd);
+        const valor = precoDe(it.id, it.qtd);
         if (valor <= 0) continue;
         itens.push({ origem: 'bolsa', indice: i, id: it.id, qtd: Math.max(1, Number(it.qtd) || 1), preco: valor });
       }
@@ -332,7 +327,7 @@
       for (let d = 0; d < donos.length; d++) {
         const dono = donos[d];
         const id = dono && dono.equipadoItem;
-        const valor = id ? this.valorVenda(id, 1) : 0;
+        const valor = id ? precoDe(id, 1) : 0;
         if (!id || valor <= 0) continue;
         itens.push({ origem: 'equipado', dono, id, qtd: 1, preco: valor });
       }
@@ -340,8 +335,8 @@
     }
 
     // init.lua:780-819: soma GetSellValue, credita ouro e remove os itens escolhidos.
-    vender(indices) {
-      const vendaveis = this.obterItensVendaveis();
+    vender(indices, precos) {
+      const vendaveis = this.obterItensVendaveis(precos);
       const lista = Array.isArray(indices) ? indices.slice() : [];
       if (!lista.length) return { ok: false, motivo: 'vazio', ganho: 0 };
       const escolhidos = [];
@@ -353,7 +348,7 @@
         const entrada = vendaveis[i];
         vistos.add(i);
         escolhidos.push(entrada);
-        total += this.valorVenda(entrada.id, entrada.qtd);
+        total += entrada.preco;
       }
       if (!escolhidos.length) return { ok: false, motivo: 'vazio', ganho: 0 };
       let vendidos = 0;
