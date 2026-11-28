@@ -205,3 +205,60 @@ t.regenerateTurnMap();
 t.regenerateTurnMap();
 assert(t.turnState.turnToChar[0] === primeiro && t.turnState.turnToChar[1] === segundo,
     'a fila mantem a ordem estavel por _ordemSpawnTurno');
+
+// 5. Ciclo e fim de rodada com dependencias substituidas por stubs.
+window.statusEngine = {
+    tickFimDaRodada(ator) { ator._ticksFimRodada = (ator._ticksFimRodada || 0) + 1; }
+};
+window.mapStatus = {
+    tickAlvo(ator) { ator._ticksMapStatus = (ator._ticksMapStatus || 0) + 1; }
+};
+window.statStageEngine = {
+    obterEstagio() { return 0; },
+    tickVelocidade() {},
+    aplicarEstagio() {}
+};
+window.regen = { aplicarRegeneracaoRodada() {} };
+window.shopSystem = { tickFimRodada() {} };
+window.respawnInimigos = { verificarReposicao() {} };
+window.heroiHP = 20;
+
+const heroiRodada = criarAtor('heroiRodada', 'Heroi da rodada', 0);
+const inimigoRodada = criarAtor('inimigoRodada', 'Inimigo da rodada', 0);
+window.player = heroiRodada;
+window.listaAliados = [];
+window.listaInimigos = [inimigoRodada];
+window.controlarEquipe = false;
+t._equipeNaRodada = false;
+t.numeroRodada = 1;
+t.turnState.currentOrder = { faction: Faction.PLAYER, turnTier: TurnTier.TIER_0, turnIndex: 0 };
+t.turnState.turnToChar = [];
+t._turnMapKey = null;
+
+const atorAtual = t.moveToUsableTurn(64);
+assert(atorAtual === heroiRodada,
+    'moveToUsableTurn devolve o heroi quando ele e o unico elegivel');
+assert(t.turnState.currentOrder.faction === Faction.PLAYER
+    && t.turnState.currentOrder.turnTier === TurnTier.TIER_0,
+    'o ciclo permanece no PLAYER/TIER_0 apos selecionar o ator');
+
+const acionouAuto = t._finalizarRodadaInterna();
+assert(acionouAuto === false,
+    'sem charge pendente, o fim de rodada nao dispara acao automatica');
+assert(heroiRodada._ticksFimRodada === 1 && inimigoRodada._ticksFimRodada === 1,
+    'cada ator vivo recebe exatamente um tick de fim de rodada');
+assert(heroiRodada._ticksMapStatus === 1 && inimigoRodada._ticksMapStatus === 1,
+    'cada ator vivo recebe exatamente um tick de map status');
+assert(t.numeroRodada === 2,
+    'o contador de rodada avanca de 1 para 2');
+assert(t.turnState.currentOrder.faction === Faction.PLAYER
+    && t.turnState.currentOrder.turnTier === TurnTier.TIER_0,
+    'a ordem volta para PLAYER/TIER_0 apos o fim da rodada');
+assert(heroiRodada.turnUsed === false && heroiRodada._turnsActedThisRound === 0
+    && inimigoRodada.turnUsed === false && inimigoRodada._turnsActedThisRound === 0,
+    'turnUsed e o contador de acoes sao zerados para os atores vivos');
+assert(t._roundPhase === 'idle', 'a fase da rodada volta para idle');
+const resumo = t.obterResumoTurno();
+assert(resumo.rodada === 2 && resumo.order.turnTier === TurnTier.TIER_0
+    && resumo.order.faction === Faction.PLAYER,
+    'obterResumoTurno reflete a nova rodada e a ordem reiniciada');
