@@ -127,7 +127,7 @@
   function especieTutor(nome) {
     let atual = nome;
     while (atual) {
-      if (TUTOR_POR_ALIADO[atual]) return atual;
+      if (Object.prototype.hasOwnProperty.call(TUTOR_POR_ALIADO, atual)) return atual;
       atual = PROMOVE_DE[atual];
     }
     return null;

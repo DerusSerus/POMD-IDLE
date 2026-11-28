@@ -84,8 +84,8 @@ Em `prototipo-cidade.html`:
 
 1. Substituir `const TUTOR = { bite: 3, metal_claw: 2, swift: 5 };` por `TUTOR` com `metal_claw: 2`, `bite: 3`, `counter: 4`, `crunch: 4`, `covet: 2`, `charm: 3`, `wish: 4`, `detect: 5`, `fury_swipes: 2`, `me_first: 2`.
 2. Declarar `TUTOR_POR_ALIADO` com as chaves `Charmander`, `Eevee` e `Rattata` e os arrays da spec, na ordem: Charmander `['metal_claw','bite','counter','crunch']`, Eevee `['covet','charm','wish','detect']`, Rattata `['fury_swipes','me_first','bite','counter']`.
-3. Em `regraEnsinar`, depois da checagem `if (!custo || !aliado)`, acrescentar a recusa quando `TUTOR_POR_ALIADO[aliado.nome]` nao inclui `golpe`, registrando `Golpe indisponivel para esta especie: <golpe>` e retornando `false`. Manter a ordem das recusas seguintes.
-4. Acrescentar `TUTOR_POR_ALIADO` na exportacao de `window.__cidade`.
+3. Em `regraEnsinar`, depois da checagem `if (!custo || !aliado)`, acrescentar a recusa quando `especieTutor(aliado.nome)` nao inclui `golpe`, registrando `Golpe indisponivel para esta especie: <golpe>` e retornando `false`. Manter a ordem das recusas seguintes.
+4. Acrescentar `TUTOR_POR_ALIADO` e `especieTutor` na exportacao de `window.__cidade`.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -126,13 +126,13 @@ No bloco da camada de tela, substituir as asserções e cliques atuais da janela
     assert(contem('TUTOR DO BLAZIKEN') && !contem('REQUISITOS'),
         'clique na moldura do tutor nao atravessa para a area');
     clicar(200, 218);
-    assert(contem('TUTOR DO BLAZIKEN') && contem('> Eevee: tackle, tail_whip'),
+    assert(contem('TUTOR DO BLAZIKEN') && contem('> Eevee') && contem('tackle, tail_whip'),
         'clicar no card de Eevee troca a selecao sem fechar a janela');
     assert(contem('COVET 2') && contem('CHARM 3') && contem('WISH 4')
         && contem('DETECT 5'), 'a direita mostra a amostra de Eevee');
     assert(!contem('METAL CLAW 2'), 'golpes de Charmander nao aparecem para Eevee');
     clicar(200, 270);
-    assert(contem('> Rattata: tackle') && contem('FURY SWIPES 2')
+    assert(contem('> Rattata') && contem('tackle') && contem('FURY SWIPES 2')
         && contem('ME FIRST 2') && !contem('WISH 4'),
         'clicar no card de Rattata atualiza a coluna direita');
     clicar(400, 160);
@@ -158,7 +158,7 @@ Em `prototipo-cidade.html`:
 
 1. Declarar `let indiceSelecionado = 0;` ao lado de `let janela = null;`.
 2. Em `abrirJanelaTutor()`, resetar `indiceSelecionado = 0` antes de definir `janela = 'tutor'`.
-3. Substituir `desenharJanelaTutor()` por: `molduraJanela()`, titulo em `(136,104)`, subtitulo `Escolha o aliado; ensinar custa escalas de coracao` em `(136,126)`; para cada aliado `i`, um card em `(136, 144 + i*52, 168, 44)` com o nome em `(144, y+10)` prefixado por `>` quando `i === indiceSelecionado`, os golpes atuais em `(144, y+28)` e `area(...)` que so atribui `indiceSelecionado = i`; para cada golpe de `TUTOR_POR_ALIADO[estado.time[indiceSelecionado].nome]`, uma opcao em `(330, 144 + j*40, 176, 30)` com rotulo `NOME CUSTO` e `area(...)` que chama `window.__cidade.regraEnsinar(estado, indiceSelecionado, golpe)`; terminar com `botaoSairJanela()`.
+3. Substituir `desenharJanelaTutor()` por: `molduraJanela()`, titulo em `(136,104)`, subtitulo `Escolha o aliado; ensinar custa escalas de coracao` em `(136,126)`; para cada aliado `i`, um card em `(136, 144 + i*52, 168, 44)` com o nome em `(144, y+10)` prefixado por `>` quando `i === indiceSelecionado`, os golpes atuais em `(144, y+28)` e `area(...)` que so atribui `indiceSelecionado = i`; para cada golpe de `TUTOR_POR_ALIADO[especieTutor(estado.time[indiceSelecionado].nome)]`, uma opcao em `(330, 144 + j*40, 176, 30)` com rotulo `NOME CUSTO` e `area(...)` que chama `window.__cidade.regraEnsinar(estado, indiceSelecionado, golpe)`; terminar com `botaoSairJanela()`.
 4. Manter `!contem('RELEMBRAR')` e `!contem('ESQUECER')` como consequencia da substituicao integral da funcao.
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -214,3 +214,4 @@ Nao fazer push. Nao mover nem apagar workspace sem aprovacao nominal.
 - `especieTutor` resolve a especie por `PROMOVE_DE` ate encontrar uma chave em `TUTOR_POR_ALIADO`, transposicao de `common.lua:493-525`. Charmeleon usa a amostra de Charmander, Flareon a de Eevee e Raticate a de Rattata. O teste cobre `regraEnsinar` e a coluna direita apos evolucao.
 - Os rotulos das opcoes trocam `_` por espaco antes das maiusculas.
 - A asserção de `RELEMBRAR`/`ESQUECER` foi restaurada na janela do tutor como garantia de nao-regressao.
+- A resolucao usa `Object.prototype.hasOwnProperty.call` para nao confundir nomes como `constructor` com especies.

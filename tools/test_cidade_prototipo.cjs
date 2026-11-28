@@ -196,6 +196,16 @@ if (window.__cidade) {
             'golpe de outra especie e recusado no aliado evoluido');
         assert(retrato(evoluido) === antesEvoluido,
             'recusa no aliado evoluido nao altera ouro, bolsa, time ou caixas');
+
+        assert(window.__cidade.especieTutor('constructor') === null,
+            'nome que colide com Object.prototype nao e confundido com especie');
+        const colidente = window.__cidade.criarEstado();
+        colidente.time[0].nome = 'constructor';
+        const antesColidente = retrato(colidente);
+        assert(semLancar(() => window.__cidade.regraEnsinar(colidente, 0, 'bite')) === false,
+            'regra recusa golpe sem lancar para nome colidente');
+        assert(retrato(colidente) === antesColidente,
+            'recusa por nome colidente nao altera ouro, bolsa, time ou caixas');
     }
 
     if (typeof window.__cidade.regraTrocar !== 'function') {
@@ -304,6 +314,8 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(246, 150);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
     assert(contem('> Charmander') && contem('ember, scratch'), 'o lider ja vem selecionado');
+    assert(!contem('RELEMBRAR') && !contem('ESQUECER'),
+        'a janela do tutor nao mostra relembrar nem esquecer');
     assert(contem('METAL CLAW 2') && contem('BITE 3') && contem('COUNTER 4')
         && contem('CRUNCH 4'), 'a direita mostra a amostra de Charmander');
     assert(!contem('SWIFT 5'), 'swift nao aparece para Charmander');
