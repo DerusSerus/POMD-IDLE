@@ -12,12 +12,14 @@ const assert = (condicao, mensagem) => {
 
 global.window = globalThis;
 let textosDesenhados = [];
+let imagensDesenhadas = [];
 let manipuladorClique = null;
 const ctxFalso = {
     imageSmoothingEnabled: true,
     fillStyle: '', font: '',
     fillRect() {}, beginPath() {}, arc() {}, fill() {},
-    fillText(texto) { textosDesenhados.push(String(texto)); }
+    fillText(texto) { textosDesenhados.push(String(texto)); },
+    drawImage(imagem, x, y, w, h) { imagensDesenhadas.push({ src: imagem.src, x, y, w, h }); }
 };
 const canvasFalso = {
     width: 640, height: 480,
@@ -371,6 +373,7 @@ if (window.__cidade) {
 if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     function clicar(x, y) {
         textosDesenhados = [];
+        imagensDesenhadas = [];
         manipuladorClique({ clientX: x, clientY: y });
     }
     function contem(trecho) { return textosDesenhados.some(t => t.includes(trecho)); }
@@ -382,7 +385,39 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(contem('KECLEON') && contem('BLAZIKEN') && contem('SABLEYE') && contem('VOLTORB'),
         'a cidade mostra os quatro atendentes');
     assert(!contem('SUCOS'), 'a Juice Shop nao aparece');
-    clicar(94, 150);
+    const portrait = (trecho) => imagensDesenhadas.find(img => img.src && img.src.includes(trecho));
+    assert(!!portrait('SpriteCollab/portrait/0352/Normal.png')
+        && portrait('SpriteCollab/portrait/0352/Normal.png').x === 36
+        && portrait('SpriteCollab/portrait/0352/Normal.png').y === 128
+        && portrait('SpriteCollab/portrait/0352/Normal.png').w === 40
+        && portrait('SpriteCollab/portrait/0352/Normal.png').h === 40,
+        'desenha a portrait do Kecleon na primeira faixa');
+    assert(!!portrait('SpriteCollab/portrait/0257/Normal.png')
+        && portrait('SpriteCollab/portrait/0257/Normal.png').x === 348
+        && portrait('SpriteCollab/portrait/0257/Normal.png').y === 128,
+        'desenha a portrait do Blaziken na segunda faixa');
+    assert(!!portrait('SpriteCollab/portrait/0302/Normal.png')
+        && portrait('SpriteCollab/portrait/0302/Normal.png').x === 36
+        && portrait('SpriteCollab/portrait/0302/Normal.png').y === 208,
+        'desenha a portrait do Sableye na terceira faixa');
+    assert(!!portrait('SpriteCollab/portrait/0100/Normal.png')
+        && portrait('SpriteCollab/portrait/0100/Normal.png').x === 348
+        && portrait('SpriteCollab/portrait/0100/Normal.png').y === 208,
+        'desenha a portrait do Voltorb na quarta faixa');
+    assert(contem('LOJA DO KECLEON - ITENS'), 'mostra o nome da loja do Kecleon ao lado da portrait');
+    assert(contem('TUTOR DO BLAZIKEN'), 'mostra o nome da loja do Blaziken ao lado da portrait');
+    assert(contem('TROCA DE TESOURO DO SABLEYE'), 'mostra o nome da loja do Sableye ao lado da portrait');
+    assert(contem('AVALIACAO DO VOLTORB'), 'mostra o nome da loja do Voltorb ao lado da portrait');
+    clicar(400, 140);
+    assert(contem('TUTOR DO BLAZIKEN'), 'a faixa do Blaziken abre a janela do tutor');
+    clicar(320, 360);
+    clicar(94, 220);
+    assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a faixa do Sableye abre a janela de troca');
+    clicar(320, 360);
+    clicar(400, 220);
+    assert(contem('AVALIACAO DO VOLTORB'), 'a faixa do Voltorb abre a janela de avaliacao');
+    clicar(320, 360);
+    clicar(94, 140);
     assert(contem('LOJA DO KECLEON - ITENS'), 'janela de itens abre sobre a cidade');
     assert(contem('BUY') && contem('SELL') && contem('COMPRAR') && !contem('VENDER'),
         'a janela abre na aba buy');
@@ -413,14 +448,14 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(contem('LOJA DO KECLEON - ITENS') && !contem('REQUISITOS'),
         'clique na moldura da janela nao atravessa para a area');
     clicar(320, 360);
-    assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
+    assert(!contem('BUY') && !contem('SELL'), 'botao sair fecha a janela');
     clicar(94, 150);
     assert(contem('COMPRAR') && !contem('VENDER'), 'reabrir a janela volta para a buy');
     assert(catDia.slice(1).some(l => textosDesenhados.some(t => t.startsWith(l.id + ' ')))
         && !textosDesenhados.some(t => t.startsWith(linhaDia.id + ' ')),
         'reabrir nao troca a lista');
     clicar(320, 360);
-    clicar(246, 150);
+    clicar(400, 140);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
     assert(contem('> Charmander') && contem('ember, scratch'), 'o lider ja vem selecionado');
     assert(!contem('RELEMBRAR') && !contem('ESQUECER'),
@@ -450,22 +485,22 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     assert(contem('> Charmander') && contem('ember, scratch, bite'),
         'o card do lider volta a selecao e o golpe e ensinado');
     clicar(320, 360);
-    clicar(398, 150);
+    clicar(94, 220);
     assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');
     clicar(320, 360);
-    clicar(550, 150);
+    clicar(400, 220);
     assert(contem('AVALIACAO DO VOLTORB'), 'a janela da avaliacao abre');
     assert(!contem('xcl_element_fire_gem'),
         'a janela nao revela o conteudo da caixa antes da avaliacao');
     clicar(320, 360);
-    assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
+    assert(!contem('AVALIAR') && !contem('BUY'), 'botao sair fecha a janela');
     clicar(320, 310);
     assert(contem('ALIADOS') && contem('REQUISITOS'), 'area luminosa abre sem janela');
     clicar(178, 148);
     assert(contem('evoluiu para Charmeleon'), 'evolucao aparece no registro da tela');
     clicar(500, 440);
     assert(contem('CIDADE'), 'volta da area para a cidade');
-    clicar(246, 150);
+    clicar(400, 140);
     assert(contem('> Charmeleon') && contem('METAL CLAW 2') && contem('BITE 3'),
         'o aliado evoluido mostra a amostra da pre-evolucao');
     clicar(320, 360);
