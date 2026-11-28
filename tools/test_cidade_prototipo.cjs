@@ -84,6 +84,31 @@ if (window.__cidade) {
             'vender pedra de fogo e permitido');
         assert(c.bolsa.evo_fire_stone === 0 && c.ouro === ouroAntes,
             'venda credita Price * Amount e remove o item');
+
+        assert(window.__cidade.PRECO_VENDA
+            && Object.keys(window.__cidade.PRECO_VENDA).length === 12,
+            'a tabela de venda cobre os doze itens com preco canonico');
+        assert(window.__cidade.PRECO_VENDA.loot_heart_scale === 100
+            && window.__cidade.PRECO_VENDA.xcl_element_fire_silk === 800
+            && window.__cidade.PRECO_VENDA.xcl_element_water_gem === 1600,
+            'os precos de venda vem do dado do PMDO');
+        assert(Object.keys(window.__cidade.PRECOS).length === 5
+            && window.__cidade.PRECOS.loot_heart_scale === undefined,
+            'catalogo da buy nao muda');
+        const v = window.__cidade.criarEstado();
+        const ouroV = v.ouro;
+        assert(window.__cidade.regraVenderItem(v, 'loot_heart_scale') === true, 'vende escala');
+        assert(v.ouro === ouroV + 100 && v.bolsa.loot_heart_scale === 9,
+            'vender escala credita 100 e debita uma unidade');
+        assert(window.__cidade.regraVenderItem(v, 'xcl_element_fire_dust') === true, 'vende material');
+        assert(v.ouro === ouroV + 900 && v.bolsa.xcl_element_fire_dust === 0,
+            'vender material credita 800 e debita uma unidade');
+        const antesRecusa = JSON.stringify({ ouro: v.ouro, bolsa: v.bolsa, time: v.time, caixas: v.caixas });
+        assert(window.__cidade.regraVenderItem(v, 'xcl_element_fire_gem') === false, 'sem quantidade');
+        assert(window.__cidade.regraVenderItem(v, 'box_deluxe') === false,
+            'item sem preco nao pode ser vendido');
+        assert(JSON.stringify({ ouro: v.ouro, bolsa: v.bolsa, time: v.time, caixas: v.caixas }) === antesRecusa,
+            'recusa na venda nao altera ouro, bolsa, time ou caixas');
         c.ouro = 5;
         const bolsaAntes = JSON.stringify(c.bolsa);
         assert(window.__cidade.regraComprarItem(c, 'berry_oran') === false,

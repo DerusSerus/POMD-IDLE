@@ -76,6 +76,20 @@
     evo_fire_stone: 1000,
     evo_harmony_scarf: 2500
   };
+  const PRECO_VENDA = {
+    food_apple: 10,
+    food_apple_big: 30,
+    berry_oran: 50,
+    evo_fire_stone: 1000,
+    evo_harmony_scarf: 2500,
+    loot_heart_scale: 100,
+    xcl_element_fire_silk: 800,
+    xcl_element_fire_dust: 800,
+    xcl_element_water_silk: 800,
+    xcl_element_water_dust: 800,
+    xcl_element_fire_gem: 1600,
+    xcl_element_water_gem: 1600
+  };
 
   function regraComprarItem(estado, id) {
     const preco = PRECOS[id];
@@ -94,7 +108,7 @@
   }
 
   function regraVenderItem(estado, id) {
-    if (!Object.prototype.hasOwnProperty.call(PRECOS, id)) {
+    if (!Object.prototype.hasOwnProperty.call(PRECO_VENDA, id)) {
       registrar(estado, 'Item fora do catalogo da loja: ' + id);
       return false;
     }
@@ -102,7 +116,7 @@
       registrar(estado, 'Item ' + id + ' nao esta na bolsa');
       return false;
     }
-    const valor = PRECOS[id] * 1;
+    const valor = PRECO_VENDA[id];
     estado.bolsa[id] -= 1;
     estado.ouro += valor;
     registrar(estado, 'Vendeu ' + id + ' por ' + valor + ' de ouro');
@@ -263,7 +277,7 @@
   }
 
   window.__cidade = {
-    criarEstado, registrar, alternarCena, PRECOS, TUTOR, TUTOR_POR_ALIADO, especieTutor, TROCAS, PRECO_AVALIACAO,
+    criarEstado, registrar, alternarCena, PRECOS, PRECO_VENDA, TUTOR, TUTOR_POR_ALIADO, especieTutor, TROCAS, PRECO_AVALIACAO,
     regraComprarItem, regraVenderItem,
     regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
