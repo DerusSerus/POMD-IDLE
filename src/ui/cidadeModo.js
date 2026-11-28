@@ -1,0 +1,316 @@
+// Cena da cidade e janelas dos quatro balcoes, portadas do prototipo aprovado.
+// Usa o ctx e o canvas do LobbyCena: nao cria outro canvas nem iframe.
+(function () {
+  'use strict';
+
+  const PORTRAITS = [
+    'SpriteCollab/portrait/0352/Normal.png',
+    'SpriteCollab/portrait/0257/Normal.png',
+    'SpriteCollab/portrait/0302/Normal.png',
+    'SpriteCollab/portrait/0100/Normal.png'
+  ];
+
+  function criar(opcoes) {
+    const config = opcoes || {};
+    const ctx = config.ctx;
+    const canvas = config.canvas;
+    const regras = config.regras || window.CidadeRegras;
+    const estado = config.estado || (window.CidadeEstado && window.CidadeEstado.criar());
+    if (!ctx || !canvas || !regras || !estado) return null;
+
+    const portraits = PORTRAITS.map(src => ({ src, imagem: new Image() }));
+
+    let regioes = [];
+    let janela = null;
+    let abaLoja = 'buy';
+    let indiceSelecionado = 0;
+    let modo = 'cidade';
+
+    const api = {
+      modo: 'cidade',
+      janela: null,
+      regioes: [],
+      pediuVoltarAoLobby: false,
+      desenhar,
+      clicar
+    };
+
+    function sincronizar() {
+      api.modo = modo;
+      api.janela = janela;
+      api.regioes = regioes;
+    }
+
+    function retangulo(x, y, w, h, cor) {
+      ctx.fillStyle = cor;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    function texto(conteudo, x, y, tamanho, cor) {
+      ctx.fillStyle = cor;
+      ctx.font = tamanho + 'px Consolas, monospace';
+      ctx.fillText(String(conteudo), x, y);
+    }
+
+    function area(x, y, w, h, acao) { regioes.push({ x, y, w, h, acao }); }
+
+    function molduraJanela() {
+      retangulo(112, 72, 416, 336, '#10203a');
+      retangulo(120, 80, 400, 320, '#0d1728');
+    }
+
+    function botaoSairJanela() {
+      retangulo(280, 348, 80, 30, '#187b18');
+      texto('SAIR', 306, 369, 12, '#e7ffe9');
+      area(280, 348, 80, 30, () => { janela = null; });
+    }
+
+    function abrirJanelaItens() {
+      abaLoja = 'buy';
+      janela = 'itens';
+      regras.registrar(estado, 'Balcao: KECLEON ITENS');
+    }
+
+    function desenharJanelaItens() {
+      molduraJanela();
+      texto('LOJA DO KECLEON - ITENS', 136, 108, 14, '#ffe6a8');
+      texto('Ouro: ' + estado.ouro, 136, 132, 12, '#5ace5a');
+      retangulo(232, 142, 60, 22, abaLoja === 'buy' ? '#187b18' : '#2f5f3a');
+      texto('BUY', 250, 156, 10, '#e7ffe9');
+      area(232, 142, 60, 22, () => { abaLoja = 'buy'; });
+      retangulo(300, 142, 60, 22, abaLoja === 'sell' ? '#187b18' : '#2f5f3a');
+      texto('SELL', 316, 156, 10, '#e7ffe9');
+      area(300, 142, 60, 22, () => { abaLoja = 'sell'; });
+      if (abaLoja === 'buy') {
+        for (let i = 0; i < estado.catalogo.length; i++) {
+          const linha = estado.catalogo[i];
+          const x = 136 + (i < 6 ? 0 : 1) * 190;
+          const y = 176 + (i % 6) * 28;
+          texto(linha.id + ' x' + Math.max(1, linha.quantidade) + ' ' + linha.preco,
+            x, y, 10, '#e7ffe9');
+          retangulo(x + 150, y - 10, 36, 16, '#187b18');
+          texto('COMPRAR', x + 152, y + 2, 8, '#e7ffe9');
+          area(x + 150, y - 10, 36, 16, () => regras.regraComprarItem(estado, i));
+        }
+      } else {
+        const ids = Object.keys(regras.PRECO_VENDA)
+          .filter(id => (estado.bolsa[id] || 0) > 0);
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          const x = 136 + (i < 6 ? 0 : 1) * 190;
+          const y = 176 + (i % 6) * 28;
+          texto(id + ' x' + estado.bolsa[id] + ' ' + regras.PRECO_VENDA[id],
+            x, y, 10, '#e7ffe9');
+          retangulo(x + 150, y - 10, 36, 16, '#2f5f3a');
+          texto('VENDER', x + 153, y + 2, 8, '#e7ffe9');
+          area(x + 150, y - 10, 36, 16, () => regras.regraVenderItem(estado, id));
+        }
+      }
+      botaoSairJanela();
+    }
+
+    function abrirJanelaTutor() {
+      indiceSelecionado = 0;
+      janela = 'tutor';
+      regras.registrar(estado, 'Balcao: BLAZIKEN');
+    }
+
+    function desenharJanelaTutor() {
+      molduraJanela();
+      texto('TUTOR DO BLAZIKEN', 136, 104, 14, '#ffe6a8');
+      texto('Escolha o aliado; ensinar custa escalas de coracao', 136, 126, 11, '#9fc8d8');
+      if (!estado.time.length) {
+        botaoSairJanela();
+        return;
+      }
+      for (let i = 0; i < estado.time.length; i++) {
+        const aliado = estado.time[i];
+        const y = 144 + i * 52;
+        const selecionado = i === indiceSelecionado;
+        retangulo(136, y, 168, 44, selecionado ? '#24507a' : '#16263d');
+        texto((selecionado ? '> ' : '') + aliado.nome, 144, y + 10, 11, '#e7ffe9');
+        texto(aliado.golpes.join(', '), 144, y + 28, 9, '#9fc8d8');
+        area(136, y, 168, 44, () => { indiceSelecionado = i; });
+      }
+      const nomeSelecionado = estado.time[indiceSelecionado].nome;
+      const especie = regras.especieTutor(nomeSelecionado);
+      const golpes = regras.TUTOR_POR_ALIADO[especie] || [];
+      for (let j = 0; j < golpes.length; j++) {
+        const golpe = golpes[j];
+        const y = 144 + j * 40;
+        retangulo(330, y, 176, 30, '#187b18');
+        texto(golpe.replace(/_/g, ' ').toUpperCase() + ' ' + regras.TUTOR[golpe],
+          338, y + 10, 10, '#e7ffe9');
+        area(330, y, 176, 30, () => regras.regraEnsinar(estado, indiceSelecionado, golpe));
+      }
+      botaoSairJanela();
+    }
+
+    function abrirJanelaTroca() {
+      janela = 'troca';
+      regras.registrar(estado, 'Balcao: SABLEYE');
+    }
+
+    function desenharJanelaTroca() {
+      molduraJanela();
+      texto('TROCA DE TESOURO DO SABLEYE', 136, 108, 14, '#ffe6a8');
+      texto('Tributos na bolsa ou equipados; preco conforme a raridade',
+        136, 130, 11, '#9fc8d8');
+      const ids = Object.keys(regras.TROCAS);
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const troca = regras.TROCAS[id];
+        const y = 148 + i * 52;
+        texto(id, 136, y + 14, 11, '#e7ffe9');
+        texto(troca.req.join(' + ') + '  custo ' + troca.custo, 136, y + 30, 10, '#9fc8d8');
+        retangulo(400, y, 72, 24, '#187b18');
+        texto('TROCAR', 406, y + 16, 10, '#e7ffe9');
+        area(400, y, 72, 24, () => regras.regraTrocar(estado, id));
+      }
+      botaoSairJanela();
+    }
+
+    function abrirJanelaAvaliacao() {
+      janela = 'avaliacao';
+      regras.registrar(estado, 'Balcao: VOLTORB');
+    }
+
+    function desenharJanelaAvaliacao() {
+      molduraJanela();
+      texto('AVALIACAO DO VOLTORB', 136, 108, 14, '#ffe6a8');
+      texto('Custa 150 de ouro por caixa e entrega o conteudo', 136, 130, 11, '#9fc8d8');
+      for (let i = 0; i < estado.caixas.length; i++) {
+        const caixa = estado.caixas[i];
+        const y = 148 + i * 52;
+        texto(caixa.id, 136, y + 16, 11, '#e7ffe9');
+        if (caixa.portador !== null) texto('equipada', 250, y + 16, 10, '#9fc8d8');
+        retangulo(400, y, 72, 24, '#187b18');
+        texto('AVALIAR', 404, y + 16, 10, '#e7ffe9');
+        area(400, y, 72, 24, () => regras.regraAvaliar(estado, i));
+      }
+      botaoSairJanela();
+    }
+
+    function desenharCidade() {
+      texto('CIDADE', 24, 40, 20, '#ffe6a8');
+      for (let x = 0; x < 640; x += 24) {
+        for (let y = 64; y < 408; y += 24) {
+          retangulo(x, y, 23, 23, ((x + y) / 24) % 2 === 0 ? '#14253d' : '#172b46');
+        }
+      }
+      const vendedores = [
+        { nome: 'LOJA DO KECLEON - ITENS', x: 24, y: 112, cor: '#21a521', portrait: 0, acao: abrirJanelaItens },
+        { nome: 'TUTOR DO BLAZIKEN', x: 336, y: 112, cor: '#b45a2a', portrait: 1, acao: abrirJanelaTutor },
+        { nome: 'TROCA DE TESOURO DO SABLEYE', x: 24, y: 192, cor: '#5f4a8a', portrait: 2, acao: abrirJanelaTroca },
+        { nome: 'AVALIACAO DO VOLTORB', x: 336, y: 192, cor: '#d9c23a', portrait: 3, acao: abrirJanelaAvaliacao }
+      ];
+      for (const v of vendedores) {
+        retangulo(v.x, v.y, 280, 72, v.cor);
+        ctx.drawImage(portraits[v.portrait].imagem, v.x + 12, v.y + 16, 40, 40);
+        texto(v.nome, v.x + 64, v.y + 34, 11, '#0d1728');
+        area(v.x, v.y, 280, 72, v.acao);
+      }
+      retangulo(216, 288, 208, 52, '#187b18');
+      texto('AREA LUMINOSA', 248, 320, 16, '#e7ffe9');
+      area(216, 288, 208, 52, () => { modo = 'area'; });
+      retangulo(24, 424, 128, 32, '#2f5f3a');
+      texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
+      area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
+    }
+
+    function desenharArea() {
+      texto('AREA LUMINOSA', 24, 40, 20, '#ffe6a8');
+      for (let x = 0; x < 640; x += 24) {
+        for (let y = 64; y < 408; y += 24) retangulo(x, y, 23, 23, '#101b30');
+      }
+      ctx.fillStyle = '#2f5f3a';
+      ctx.beginPath();
+      ctx.arc(320, 208, 88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0d1728';
+      ctx.beginPath();
+      ctx.arc(320, 208, 56, 0, Math.PI * 2);
+      ctx.fill();
+      texto('EVOLUCAO', 292, 214, 14, '#ffe6a8');
+
+      texto('ALIADOS', 24, 96, 12, '#ffe6a8');
+      for (let i = 0; i < estado.time.length; i++) {
+        const aliado = estado.time[i];
+        const y = 120 + i * 72;
+        retangulo(24, y, 192, 60, '#14253d');
+        texto(aliado.nome + '  N' + aliado.nivel, 34, y + 20, 12, '#e7ffe9');
+        const req = aliado.req;
+        const detalhe = req
+          ? (req.tipo === 'nivel'
+            ? ('Nivel ' + req.valor + ' -> ' + req.destino)
+            : (req.item + ' -> ' + req.destino))
+          : 'Sem evolucao disponivel';
+        texto(detalhe, 34, y + 38, 10, '#9fc8d8');
+        retangulo(148, y + 14, 60, 30, '#187b18');
+        texto('EVOLUIR', 154, y + 34, 10, '#e7ffe9');
+        area(148, y + 14, 60, 30, () => regras.regraEvoluir(estado, i));
+      }
+
+      texto('REQUISITOS', 424, 96, 12, '#ffe6a8');
+      retangulo(424, 108, 192, 268, '#10203a');
+      const requisitos = [
+        'Luminous Site',
+        'AskEvoEvent',
+        'EvoLevel: nivel >= alvo',
+        'EvoItem: item na bolsa',
+        'OnPromote consome item',
+        'ExceptionItem:',
+        'evo_harmony_scarf'
+      ];
+      for (let i = 0; i < requisitos.length; i++) {
+        texto(requisitos[i], 436, 134 + i * 30, 10, '#9fc8d8');
+      }
+
+      retangulo(440, 424, 176, 32, '#187b18');
+      texto('VOLTAR A CIDADE', 456, 446, 12, '#e7ffe9');
+      area(440, 424, 176, 32, () => { modo = 'cidade'; });
+    }
+
+    function desenhar() {
+      regioes = [];
+      retangulo(0, 0, 640, 480, '#07101d');
+      if (modo === 'cidade') desenharCidade();
+      else desenharArea();
+      if (janela) regioes = [];
+      if (janela === 'itens') desenharJanelaItens();
+      else if (janela === 'tutor') desenharJanelaTutor();
+      else if (janela === 'troca') desenharJanelaTroca();
+      else if (janela === 'avaliacao') desenharJanelaAvaliacao();
+      const linhas = estado.registro.slice(-2);
+      for (let i = 0; i < linhas.length; i++) {
+        texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
+      }
+      sincronizar();
+    }
+
+    function clicar(x, y) {
+      for (let i = regioes.length - 1; i >= 0; i--) {
+        const r = regioes[i];
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+          r.acao();
+          if (window.CidadeEstado && typeof window.CidadeEstado.aplicar === 'function') {
+            window.CidadeEstado.aplicar(estado);
+          }
+          desenhar();
+          return true;
+        }
+      }
+      desenhar();
+      return false;
+    }
+
+    for (const p of portraits) {
+      p.imagem.onload = () => desenhar();
+      p.imagem.src = p.src;
+    }
+    desenhar();
+    return api;
+  }
+
+  window.CidadeModo = { criar };
+})();
