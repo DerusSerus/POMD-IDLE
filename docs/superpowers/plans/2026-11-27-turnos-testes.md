@@ -55,7 +55,7 @@
 **Objetivo:** travar `getEligibleTierList`, `getTotalTurnSlots`, `canActorTakeAnotherTurnThisRound`, `isEligibleToMove` e a fórmula de `consumirTurnoAtor`.
 
 1. Conferir slots: velocidade 0 e -1 têm 1 slot; +1 tem 1 slot; +2 tem 3 slots (TIER_0, TIER_1_3, TIER_2_3); +3 tem 4 slots (TIER_0, TIER_1_4, TIER_1_2, TIER_3_4); -2 e -3 com `turnWait = 0` têm 1 slot.
-2. Para ator com +3, chamar `consumirTurnoAtor` quatro vezes com `{ action: true, walked: false }`, intercalando com `t.turnState.currentOrder.turnTier` adequado, e verificar que `canActorTakeAnotherTurnThisRound` passa de `true` para `false` quando `_turnsActedThisRound` chega a 4.
+2. Para ator com +3, chamar `consumirTurnoAtor` três vezes com `{ action: true, walked: false }` e verificar que `canActorTakeAnotherTurnThisRound` passa de `true` para `false` quando `_turnsActedThisRound` chega a 3. O quarto slot do início do round desaparece após a primeira ação porque o TIER_0 local depende de `turnWait <= 0`;veja o ledger do plano (`Task 3: Ruling`) — divergência observada, pendente de decisão do dono do jogo.
 3. Conferir a fórmula em `turnos.js:274` com dois casos:
    - `consumirTurnoAtor(ator, { action: true, walked: false })` -> `turnWait === 1` e `turnUsed === true`.
    - `consumirTurnoAtor(atorVelocidade2, { action: true, walked: true })` -> `turnWait === -1` e `turnUsed === true`.

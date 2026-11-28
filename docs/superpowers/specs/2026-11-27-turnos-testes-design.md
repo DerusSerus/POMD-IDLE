@@ -1,6 +1,6 @@
 # Spec: testes headless do TurnManager
 
-> Status: proposta. Aprovação pendente do dono do jogo.
+> Status: aprovada pelo dono do jogo em 2026-11-27.
 
 ## 1. Intenção e motivo
 
@@ -22,7 +22,7 @@ O coordenador de turnos (`src/turns/turnos.js`, 1241 linhas) é a área mais sen
 
 ## 4. Restrições
 
-- Node.js headless, `node:assert`, mesmo padrão de carregamento por `(0, eval)` usado em `tools/test_fase_jogador_equipe_headless.cjs`.
+- Node.js headless, helper próprio de `assert` com saída `OK:`/`FALHOU:` (padrão dos testes existentes) e carregamento por `(0, eval)` como em `tools/test_fase_jogador_equipe_headless.cjs`.
 - Stubs mínimos: `global.window = globalThis`, `window.hud.enviarMensagemLog`, `document`, `requestAnimationFrame`. Dependências de fim de rodada (`statusEngine`, `mapStatus`, `shopSystem`, `statStageEngine`, `regen`, `abilities`, `respawnInimigos`) entram como stubs quando o método for exercitado.
 - Nenhum emoji ou símbolo decorativo; mensagens e comentários em português (Brasil).
 - `git add` sempre nominal; o checkout principal `F:\POMD IDLE` tem trabalho local não commitado e não será tocado.

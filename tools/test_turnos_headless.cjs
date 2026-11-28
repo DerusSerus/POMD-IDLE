@@ -31,10 +31,19 @@ const codigo = fs.readFileSync(path.join(ROOT, 'src/turns/turnos.js'), 'utf8');
 (0, eval)(codigo + '\n//# sourceURL=src/turns/turnos.js');
 
 const criarAtor = (id, nome, movementSpeed = 0) => ({
-    id, nome, gridX: 0, gridY: 0, hpAtual: 20, hp: 20, movementSpeed
+    id, nome, gridX: 0, gridY: 0, hpAtual: 20, hp: 20, movementSpeed, turnWait: 0
 });
 
 const t = window.turnos;
+
+// Stub estavel de estagio de Velocidade: a tabela da especificacao cobre a
+// velocidade base, sem nenhum estagio aplicado. Grupos posteriores podem
+// substituir obterEstagio temporariamente para exercitar a via de estagio.
+window.statStageEngine = {
+    obterEstagio() { return 0; },
+    tickVelocidade() {},
+    aplicarEstagio() {}
+};
 
 assert(!!t, 'o modulo carregou e expos window.turnos');
 
@@ -42,7 +51,9 @@ const Faction = t.constructor.Faction;
 const TurnTier = t.constructor.TurnTier;
 assert(!!Faction && Faction.PLAYER === 0 && Faction.FRIEND === 1 && Faction.FOE === 2,
     'as facoes canonicas Player, Friend e Foe estao disponiveis');
-assert(!!TurnTier && TurnTier.TIER_0 === 0 && TurnTier.TIER_3_4 === 5,
+assert(!!TurnTier && TurnTier.TIER_0 === 0 && TurnTier.TIER_1_4 === 1
+    && TurnTier.TIER_1_3 === 2 && TurnTier.TIER_1_2 === 3
+    && TurnTier.TIER_2_3 === 4 && TurnTier.TIER_3_4 === 5,
     'os seis tiers canonicos estao disponiveis');
 
 const metodos = [
@@ -92,6 +103,20 @@ morto.dead = true;
 assert(t.getEligibleTierList(morto).length === 0,
     'ator morto nao e elegivel em nenhum tier');
 
+// O estagio de Velocidade altera a velocidade efetiva (turnos.js:198-205).
+// Primeiro com o stub padrao: a assertiva abaixo deve falhar (RED).
+const obterEstagioPadrao = window.statStageEngine.obterEstagio;
+window.statStageEngine.obterEstagio = () => 0;
+const impulsionado = criarAtor('impulsionado', 'Impulsionado', 0);
+assert(t.canCharacterMoveOnTier(impulsionado, TurnTier.TIER_1_4) === false,
+    'sem estagio, velocidade base 0 nao entra no TIER_1_4');
+window.statStageEngine.obterEstagio = () => 3;
+assert(t.canCharacterMoveOnTier(impulsionado, TurnTier.TIER_1_4) === true,
+    'estagio +3 eleva a velocidade efetiva e habilita o TIER_1_4');
+assert(t.getTotalTurnSlots(impulsionado) === 4,
+    'estagio +3 concede quatro slots ao ator de velocidade base 0');
+window.statStageEngine.obterEstagio = obterEstagioPadrao;
+
 // 3. Slots por velocidade, consumo de turno e espera (turnos.js:239-277).
 const slotsEsperados = { '-3': 1, '-2': 1, '-1': 1, '0': 1, '1': 1, '2': 3, '3': 4 };
 for (let velocidade = -3; velocidade <= 3; velocidade++) {
@@ -110,10 +135,10 @@ for (let i = 0; i < 3; i++) {
     assert(rapido._turnsActedThisRound === i + 1,
         'acao ' + (i + 1) + ' incrementa _turnsActedThisRound');
 }
-// Comportamento local observado: o TIER_0 de +2/+3 depende de turnWait <= 0,
-// enquanto o canonico (TurnState.cs:141) aceita qualquer MovementSpeed >= 0.
+// Divergencia observada, pendente de decisao do dono do jogo: o TIER_0 de
+// +2/+3 depende de turnWait <= 0, enquanto TurnState.cs:141 aceita >= 0.
 assert(t.canCharacterMoveOnTier(rapido, TurnTier.TIER_0) === false,
-    'divergencia local: apos agir sem andar, velocidade +3 perde o TIER_0');
+    'divergencia pendente: apos agir sem andar, velocidade +3 perde o TIER_0');
 assert(t.getTotalTurnSlots(rapido) === 3,
     'velocidade +3 fica com tres slots apos a primeira acao');
 assert(t.canActorTakeAnotherTurnThisRound(rapido) === false,
@@ -213,11 +238,6 @@ window.statusEngine = {
 window.mapStatus = {
     tickAlvo(ator) { ator._ticksMapStatus = (ator._ticksMapStatus || 0) + 1; }
 };
-window.statStageEngine = {
-    obterEstagio() { return 0; },
-    tickVelocidade() {},
-    aplicarEstagio() {}
-};
 window.regen = { aplicarRegeneracaoRodada() {} };
 window.shopSystem = { tickFimRodada() {} };
 window.respawnInimigos = { verificarReposicao() {} };
@@ -225,9 +245,11 @@ window.heroiHP = 20;
 
 const heroiRodada = criarAtor('heroiRodada', 'Heroi da rodada', 0);
 const inimigoRodada = criarAtor('inimigoRodada', 'Inimigo da rodada', 0);
+const mortoTick = criarAtor('mortoTick', 'Inimigo em morrimento', 0);
+mortoTick.estaMorrendo = true;
 window.player = heroiRodada;
 window.listaAliados = [];
-window.listaInimigos = [inimigoRodada];
+window.listaInimigos = [inimigoRodada, mortoTick];
 window.controlarEquipe = false;
 t._equipeNaRodada = false;
 t.numeroRodada = 1;
@@ -235,6 +257,13 @@ t.turnState.currentOrder = { faction: Faction.PLAYER, turnTier: TurnTier.TIER_0,
 t.turnState.turnToChar = [];
 t._turnMapKey = null;
 
+// Bootstrap e reset controlados: moveToUsableTurn nao deve reconfigurar o grupo.
+t._bootstrapped = true;
+t.resetRound();
+assert(t._bootstrapped === true,
+    'bootstrap explicitado antes do ciclo');
+assert(t.turnState.turnToChar.length === 1 && t.turnState.turnToChar[0] === heroiRodada,
+    'o reset controlado montou a fila so com o heroi');
 const atorAtual = t.moveToUsableTurn(64);
 assert(atorAtual === heroiRodada,
     'moveToUsableTurn devolve o heroi quando ele e o unico elegivel');
@@ -245,10 +274,13 @@ assert(t.turnState.currentOrder.faction === Faction.PLAYER
 const acionouAuto = t._finalizarRodadaInterna();
 assert(acionouAuto === false,
     'sem charge pendente, o fim de rodada nao dispara acao automatica');
-assert(heroiRodada._ticksFimRodada === 1 && inimigoRodada._ticksFimRodada === 1,
-    'cada ator vivo recebe exatamente um tick de fim de rodada');
-assert(heroiRodada._ticksMapStatus === 1 && inimigoRodada._ticksMapStatus === 1,
-    'cada ator vivo recebe exatamente um tick de map status');
+// O filtro local usa estaMorrendo (turnos.js:1103); DSceneZone.cs:1057 usa Dead.
+assert(heroiRodada._ticksFimRodada === 1 && inimigoRodada._ticksFimRodada === 1
+    && mortoTick._ticksFimRodada === undefined,
+    'atores vivos recebem um tick de fim de rodada; quem esta morrendo, nenhum');
+assert(heroiRodada._ticksMapStatus === 1 && inimigoRodada._ticksMapStatus === 1
+    && mortoTick._ticksMapStatus === undefined,
+    'atores vivos recebem um tick de map status; quem esta morrendo, nenhum');
 assert(t.numeroRodada === 2,
     'o contador de rodada avanca de 1 para 2');
 assert(t.turnState.currentOrder.faction === Faction.PLAYER
@@ -258,7 +290,11 @@ assert(heroiRodada.turnUsed === false && heroiRodada._turnsActedThisRound === 0
     && inimigoRodada.turnUsed === false && inimigoRodada._turnsActedThisRound === 0,
     'turnUsed e o contador de acoes sao zerados para os atores vivos');
 assert(t._roundPhase === 'idle', 'a fase da rodada volta para idle');
+// obterResumoTurno chama getMovementSpeed, que pode inicializar propriedades
+// de turno via ensureTurnProps; por isso e lido depois das assercoes de estado.
 const resumo = t.obterResumoTurno();
 assert(resumo.rodada === 2 && resumo.order.turnTier === TurnTier.TIER_0
     && resumo.order.faction === Faction.PLAYER,
     'obterResumoTurno reflete a nova rodada e a ordem reiniciada');
+assert(resumo.estado === 'AGUARDANDO_PLAYER' && resumo.roundPhase === 'idle',
+    'obterResumoTurno reflete o estado e a fase apos o fim da rodada');
