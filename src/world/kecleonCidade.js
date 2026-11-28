@@ -96,6 +96,19 @@
     ]
   };
 
+  // Preco canonico de cada id do catalogo da cidade (common_shop.lua).
+  // Usado tambem como GetSellValue da cidade; itens de fora do catalogo
+  // continuam caindo para o Price bruto de PRECOS_ITENS_PMDO.
+  const PRECO_CIDADE = {};
+  for (const chave of Object.keys(CATEGORIAS)) {
+    for (const entrada of CATEGORIAS[chave]) {
+      const preco = Number(entrada.preco);
+      if (!Object.prototype.hasOwnProperty.call(PRECO_CIDADE, entrada.id) && preco > 0) {
+        PRECO_CIDADE[entrada.id] = preco;
+      }
+    }
+  }
+
   const TEXTO = {
     intro: 'Ola. Bem-vindo a Loja do Kecleon.',
     introRetorno: 'Posso ajudar em mais alguma coisa?',
@@ -239,8 +252,10 @@
     }
 
     // InvItem.GetSellValue(): Price * Amount quando ha pilha, senao Price.
+    // Na cidade o Price e o do catalogo canonico aprovado no prototipo.
     valorVenda(id, qtd) {
-      return precoItem(id) * Math.max(1, Number(qtd) || 1);
+      const base = PRECO_CIDADE[id] > 0 ? PRECO_CIDADE[id] : precoItem(id);
+      return base * Math.max(1, Number(qtd) || 1);
     }
 
     // init.lua:729-763: soma os precos do catalogo, debita o ouro, entrega os itens
