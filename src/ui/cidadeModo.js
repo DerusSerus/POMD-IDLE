@@ -19,6 +19,11 @@
     if (!ctx || !canvas || !regras || !estado) return null;
 
     const portraits = PORTRAITS.map(src => ({ src, imagem: new Image() }));
+    const fundoArea = new Image();
+
+    // O retangulo pintado e a area de clique usam as mesmas constantes.
+    const BOTAO_AREA = { x: 216, y: 288, w: 208, h: 52 };
+    const BOTAO_VOLTAR_CIDADE = { x: 440, y: 424, w: 176, h: 32 };
 
     let regioes = [];
     let janela = null;
@@ -73,6 +78,26 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
       }
+    }
+
+    // Fundo do PMDO (MenuBG) na Area Luminosa, com o mesmo 9-patch translucido
+    // usado pela bolsa e pelos moves; drawImage direto se o menu nao estiver carregado.
+    function desenharFundoArea() {
+      const x = 0;
+      const y = 64;
+      const w = 640;
+      const h = 344;
+      const fonte = typeof window !== 'undefined' ? window.menuBolsa : null;
+      const imagem = fonte && fonte.img && fonte.img.bg;
+      if (imagem && imagem.complete !== false
+          && (typeof imagem.naturalWidth !== 'number' || imagem.naturalWidth > 0)
+          && typeof fonte.desenhar9Patch === 'function') {
+        ctx.globalAlpha = 0.78;
+        fonte.desenhar9Patch(ctx, imagem, x, y, w, h, 0, 0);
+        ctx.globalAlpha = 1;
+        return;
+      }
+      if (typeof ctx.drawImage === 'function') ctx.drawImage(fundoArea, x, y, w, h);
     }
 
     // A janela canvas usa as operacoes reais da loja pela ponte de estado;
@@ -171,7 +196,9 @@
     function desenharJanelaTutor() {
       molduraJanela();
       texto('TUTOR DO BLAZIKEN', 136, 104, 14, '#ffe6a8');
-      texto('Escolha o aliado; ensinar custa escalas de coracao', 136, 126, 11, '#9fc8d8');
+      const saldoEscamas = Math.max(0, Number(estado.bolsa.loot_heart_scale) || 0);
+      texto('Escamas Coracao: ' + saldoEscamas + '  (ensinar custa 2 a 5)',
+        136, 126, 11, '#9fc8d8');
       if (!estado.time.length) {
         botaoSairJanela();
         return;
@@ -265,19 +292,18 @@
         aplicarBorda(v.x, v.y, 280, 72);
         area(v.x, v.y, 280, 72, v.acao);
       }
-      retangulo(216, 288, 208, 52, '#187b18');
+      retangulo(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h, '#187b18');
       texto('AREA LUMINOSA', 248, 320, 16, '#e7ffe9');
-      area(216, 288, 208, 52, () => { modo = 'area'; });
+      aplicarBorda(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h);
+      area(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h, () => { modo = 'area'; });
       retangulo(24, 424, 128, 32, '#2f5f3a');
       texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
     }
 
     function desenharArea() {
+      desenharFundoArea();
       texto('AREA LUMINOSA', 24, 40, 20, '#ffe6a8');
-      for (let x = 0; x < 640; x += 24) {
-        for (let y = 64; y < 408; y += 24) retangulo(x, y, 23, 23, '#101b30');
-      }
       ctx.fillStyle = '#2f5f3a';
       ctx.beginPath();
       ctx.arc(320, 208, 88, 0, Math.PI * 2);
@@ -292,38 +318,44 @@
       for (let i = 0; i < estado.time.length; i++) {
         const aliado = estado.time[i];
         const y = 120 + i * 72;
-        retangulo(24, y, 192, 60, '#14253d');
-        texto(aliado.nome + '  N' + aliado.nivel, 34, y + 20, 12, '#e7ffe9');
-        const req = aliado.req;
-        const detalhe = req
-          ? (req.tipo === 'nivel'
-            ? ('Nivel ' + req.valor + ' -> ' + req.destino)
-            : (nomeItem(req.item) + ' -> ' + req.destino))
-          : 'Sem evolucao disponivel';
-        texto(detalhe, 34, y + 38, 10, '#9fc8d8');
+        const selecionado = i === indiceSelecionado;
+        retangulo(24, y, 192, 60, selecionado ? '#24507a' : '#14253d');
+        texto((selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel,
+          34, y + 20, 12, '#e7ffe9');
+        texto(selecionado ? 'requisito a direita' : 'clique para ver o requisito',
+          34, y + 38, 10, '#9fc8d8');
         retangulo(148, y + 14, 60, 30, '#187b18');
         texto('EVOLUIR', 154, y + 34, 10, '#e7ffe9');
+        area(24, y, 192, 60, () => { indiceSelecionado = i; });
         area(148, y + 14, 60, 30, () => regras.regraEvoluir(estado, i));
       }
 
-      texto('REQUISITOS', 424, 96, 12, '#ffe6a8');
+      const atual = estado.time[indiceSelecionado];
+      const req = atual && atual.req;
+      texto('REQUISITO', 424, 96, 12, '#ffe6a8');
       retangulo(424, 108, 192, 268, '#10203a');
-      const requisitos = [
-        'Luminous Site',
-        'AskEvoEvent',
-        'EvoLevel: nivel >= alvo',
-        'EvoItem: item na bolsa',
-        'OnPromote consome item',
-        'ExceptionItem:',
-        nomeItem('evo_harmony_scarf')
-      ];
-      for (let i = 0; i < requisitos.length; i++) {
-        texto(requisitos[i], 436, 134 + i * 30, 10, '#9fc8d8');
+      aplicarBorda(424, 108, 192, 268);
+      texto('REQUISITO: ' + (atual ? atual.nome.toUpperCase() : ''),
+        436, 134, 11, '#ffe6a8');
+      const detalhe = req
+        ? (req.tipo === 'nivel'
+          ? ('Nivel ' + req.valor + ' -> ' + req.destino)
+          : (nomeItem(req.item) + ' -> ' + req.destino))
+        : 'Sem evolucao disponivel';
+      texto(detalhe, 436, 166, 11, '#e7ffe9');
+      if (req) {
+        texto(req.tipo === 'nivel'
+          ? ('Nivel atual: ' + atual.nivel)
+          : ('Na bolsa: ' + Math.max(0, Number(estado.bolsa[req.item]) || 0)),
+          436, 194, 10, '#9fc8d8');
       }
+      texto('Excecao: ' + nomeItem('evo_harmony_scarf'), 436, 222, 10, '#9fc8d8');
 
-      retangulo(440, 424, 176, 32, '#187b18');
+      retangulo(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
+        BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, '#187b18');
       texto('VOLTAR A CIDADE', 456, 446, 12, '#e7ffe9');
-      area(440, 424, 176, 32, () => { modo = 'cidade'; });
+      area(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
+        BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, () => { modo = 'cidade'; });
     }
 
     function desenhar() {
@@ -363,6 +395,8 @@
       p.imagem.onload = () => desenhar();
       p.imagem.src = p.src;
     }
+    fundoArea.onload = () => desenhar();
+    fundoArea.src = 'assets/ui/pmdo/MenuBG.png';
     desenhar();
     return api;
   }

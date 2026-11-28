@@ -67,6 +67,7 @@ check(!!window.CidadeModo && typeof window.CidadeModo.criar === 'function',
 
 if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     let textos = [];
+    let textosPosicionados = [];
     let imagens = [];
     let bordas = [];
     let chamadasBorda = [];
@@ -74,7 +75,10 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         imageSmoothingEnabled: true,
         fillStyle: '', font: '', strokeStyle: '', lineWidth: 0,
         fillRect() {}, beginPath() {}, arc() {}, fill() {},
-        fillText(texto) { textos.push(String(texto)); },
+        fillText(texto, x, y) {
+            textos.push(String(texto));
+            textosPosicionados.push({ texto: String(texto), x, y });
+        },
         strokeRect(x, y, w, h) {
             bordas.push({ tipo: 'stroke', x, y, w, h, cor: ctx.strokeStyle, largura: ctx.lineWidth });
         },
@@ -92,7 +96,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     const temTexto = trecho => textos.some(t => t.includes(trecho));
     const limpar = () => {
-        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidade.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidade.desenhar();
     };
 
     check(cidade.modo === 'cidade', 'a cena comeca no modo cidade');
@@ -163,7 +167,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoNomes
     });
     const limparNomes = () => {
-        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeNomes.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeNomes.desenhar();
     };
     const semIdCrudo = id => !textos.some(t => t.startsWith(id + ' x'));
 
@@ -192,6 +196,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     cidadeNomes.clicar(320, 360);
     cidadeNomes.clicar(320, 310);
+    cidadeNomes.clicar(100, 220);
     limparNomes();
     check(temTexto('Nome evo_fire_stone'),
         'a Area Luminosa mostra o nome legivel do item de evolucao');
@@ -206,7 +211,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
     });
     const limparBorda = () => {
-        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeBorda.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeBorda.desenhar();
     };
     const faixas = [
         [24, 112, 280, 72], [336, 112, 280, 72],
@@ -270,7 +275,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoIdioma
     });
     const limparIdioma = () => {
-        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeIdioma.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeIdioma.desenhar();
     };
     window.idiomaItens = 'pt';
     cidadeIdioma.clicar(94, 140);
@@ -287,6 +292,53 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     window.ITENS_PMDO = itensAnteriores;
     if (menuBolsaAnterior) window.menuBolsa = menuBolsaAnterior;
     else delete window.menuBolsa;
+
+    // Rodada das melhorias pedidas: tutor, fundo, selecao e areas de clique.
+    window.inventarioJogador = [{ id: 'loot_heart_scale', qtd: 10 }];
+    window.listaAliados = [
+        { nome: 'eevee', nivel: 20, equipadoItem: null, learnedSkillIds: [], equipadas: [] },
+        { nome: 'rattata', nivel: 5, equipadoItem: null, learnedSkillIds: [], equipadas: [] }
+    ];
+    const estadoNovo = window.CidadeEstado.criar();
+    const cidadeNova = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: estadoNovo
+    });
+    const limparNovo = () => {
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        cidadeNova.desenhar();
+    };
+
+    delete window.menuBolsa;
+    limparNovo();
+    check(bordas.some(b => b.tipo === 'stroke' && b.x === 217 && b.y === 289
+        && b.w === 206 && b.h === 50), 'o botao AREA LUMINOSA recebe a borda');
+
+    cidadeNova.clicar(400, 140);
+    limparNovo();
+    check(temTexto('Escamas Coracao: 10'), 'o tutor mostra quantas Escamas Coracao o jogador tem');
+    cidadeNova.clicar(338, 150);
+    limparNovo();
+    check(temTexto('Escamas Coracao: 8'), 'o saldo do tutor cai apos ensinar um golpe');
+    cidadeNova.clicar(320, 360);
+
+    cidadeNova.clicar(320, 310);
+    limparNovo();
+    check(imagens.some(img => img.src === 'assets/ui/pmdo/MenuBG.png'),
+        'a Area Luminosa desenha o fundo MenuBG do PMDO');
+    check(textosPosicionados.some(t => t.x >= 424 && t.texto.includes('Charmeleon')),
+        'a direita mostra o requisito do aliado selecionado');
+    cidadeNova.clicar(100, 220);
+    limparNovo();
+    check(textosPosicionados.some(t => t.x >= 424 && t.texto.includes('Flareon')),
+        'a direita troca o requisito quando outro aliado e selecionado');
+
+    check(cidadeNova.regioes.some(r => r.x === 440 && r.y === 424 && r.w === 176 && r.h === 32),
+        'a regiao do botao VOLTAR A CIDADE e exatamente o retangulo pintado');
+    for (const [x, y] of [[441, 425], [615, 425], [441, 455], [615, 455]]) {
+        cidadeNova.clicar(320, 310);
+        check(cidadeNova.clicar(x, y) === true && cidadeNova.modo === 'cidade',
+            'o ponto (' + x + ',' + y + ') do botao VOLTAR A CIDADE responde');
+    }
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

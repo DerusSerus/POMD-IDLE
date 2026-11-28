@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-28) -- Tutor, fundo e selecao da Area Luminosa
+
+- A janela do Tutor do Blaziken passou a mostrar `Escamas Coracao: N`, o saldo real de `loot_heart_scale` da bolsa, atualizado depois de cada golpe ensinado.
+- A Area Luminosa agora usa o fundo `assets/ui/pmdo/MenuBG.png` com o mesmo 9-patch translucido da bolsa e dos moves, com `drawImage` direto como fallback.
+- A coluna da esquerda seleciona o aliado; o painel da direita mostra o requisito daquele aliado, o progresso (nivel atual ou quantidade na bolsa) e a excecao `Cachecol da Harmonia`. O botao EVOLUIR continua na linha do aliado.
+- O botao AREA LUMINOSA recebeu a mesma borda 9-patch das faixas. O botao VOLTAR A CIDADE e o botao AREA LUMINOSA passaram a usar as mesmas constantes para o retangulo pintado e a area de clique, cobrindo todos os pontos visiveis dos botoes.
+- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_tutor_area`.
+- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 6 falhas e GREEN 66/66, incluindo os quatro cantos do botao VOLTAR A CIDADE; `tools/test_cidade_lobby_headless.cjs` com RED local de 1 falha e GREEN 22/22. Suite completa: 35 arquivos, zero falhas. Validado no navegador com `ignoreCache`, console limpo.
+
 ### Corrigido (2026-11-28) -- Nomes legiveis e borda da bolsa/moves na cidade
 
 - As janelas da cidade passaram a exibir `Semente Reviver`, `Maçã`, `Caixa Luxo` etc. em vez de IDs crus como `seed_reviver`; a resolucao usa `obterNomeItemPorIdioma()`, com fallback para `nomePt`/`nomeEn` do catalogo.
