@@ -218,19 +218,23 @@
     xcl_element_water_gem: 1600
   };
 
-  function regraComprarItem(estado, id) {
-    const preco = PRECOS[id];
-    if (!preco) {
-      registrar(estado, 'Item desconhecido na loja: ' + id);
+  function regraComprarItem(estado, idOuIndice) {
+    const indice = typeof idOuIndice === 'number'
+      ? idOuIndice
+      : estado.catalogo.findIndex(l => l.id === idOuIndice);
+    const linha = estado.catalogo[indice];
+    if (!linha) {
+      registrar(estado, 'Item desconhecido na loja: ' + idOuIndice);
       return false;
     }
-    if (estado.ouro < preco) {
-      registrar(estado, 'Sem ouro para comprar o item ' + id);
+    if (estado.ouro < linha.preco) {
+      registrar(estado, 'Sem ouro para comprar o item ' + linha.id);
       return false;
     }
-    estado.ouro -= preco;
-    estado.bolsa[id] = (estado.bolsa[id] || 0) + 1;
-    registrar(estado, 'Comprou ' + id + ' por ' + preco + ' de ouro');
+    estado.ouro -= linha.preco;
+    estado.bolsa[linha.id] = (estado.bolsa[linha.id] || 0) + Math.max(1, linha.quantidade);
+    estado.catalogo.splice(indice, 1);
+    registrar(estado, 'Comprou ' + linha.id + ' por ' + linha.preco + ' de ouro');
     return true;
   }
 

@@ -74,16 +74,37 @@ if (window.__cidade) {
         || typeof window.__cidade.regraVenderItem !== 'function') {
         assert(false, 'comprar pedra de fogo e permitido');
     } else {
-        const c = window.__cidade.criarEstado();
+        const c = window.__cidade.criarEstado(20261128);
         const ouroAntes = c.ouro;
-        assert(window.__cidade.regraComprarItem(c, 'evo_fire_stone') === true,
-            'comprar pedra de fogo e permitido');
-        assert(c.ouro === ouroAntes - 1000 && c.bolsa.evo_fire_stone === 1,
-            'compra debita 1000 e acrescenta a pedra');
-        assert(window.__cidade.regraVenderItem(c, 'evo_fire_stone') === true,
-            'vender pedra de fogo e permitido');
-        assert(c.bolsa.evo_fire_stone === 0 && c.ouro === ouroAntes,
-            'venda credita Price * Amount e remove o item');
+        assert(window.__cidade.regraComprarItem(c, 'seed_reviver') === true,
+            'comprar item do catalogo canonico e permitido');
+        assert(c.ouro === ouroAntes - 500 && c.bolsa.seed_reviver === 1
+            && c.catalogo.length === 9,
+            'compra debita o preco da linha e remove a linha');
+        assert(window.__cidade.regraComprarItem(c, 'food_banana') === true
+            && c.bolsa.food_banana === 1 && c.catalogo.length === 8,
+            'cada compra remove apenas uma linha');
+        const m = window.__cidade.criarEstado(20261128);
+        assert(window.__cidade.regraComprarItem(m, 2) === true
+            && m.bolsa.ammo_stick === 9 && m.ouro === 5000 - 45,
+            'entrega nove unidades e cobra o preco da linha');
+        assert(window.__cidade.regraComprarItem(m, 'seed_ice') === true
+            && m.bolsa.seed_ice === 1,
+            'entrega uma unidade para Amount zero');
+        const antesCompra = JSON.stringify({ ouro: m.ouro, bolsa: m.bolsa, catalogo: m.catalogo });
+        assert(window.__cidade.regraComprarItem(m, 'evo_fire_stone') === false,
+            'item fora do catalogo nao pode ser comprado');
+        assert(JSON.stringify({ ouro: m.ouro, bolsa: m.bolsa, catalogo: m.catalogo }) === antesCompra,
+            'compra recusada nao altera ouro, bolsa ou catalogo');
+        const pv = window.__cidade.criarEstado(12345);
+        assert(window.__cidade.regraComprarItem(pv, 'berry_oran') === true
+            && pv.bolsa.berry_oran === 2 && pv.ouro === 5000 - 80,
+            'compra da berry_oran canonica debita 80');
+        assert(window.__cidade.regraVenderItem(pv, 'berry_oran') === true
+            && pv.bolsa.berry_oran === 1 && pv.ouro === 5000 - 80 + 50,
+            'venda da berry_oran credita o preco da tabela de venda');
+        assert(window.__cidade.regraVenderItem(pv, 'wand_lure') === false,
+            'item comprado fora da tabela de venda nao e vendavel');
 
         assert(typeof window.__cidade.gerarCatalogo === 'function'
             && typeof window.__cidade.sementeDoDia === 'function',
@@ -119,9 +140,6 @@ if (window.__cidade) {
             && window.__cidade.PRECO_VENDA.xcl_element_fire_silk === 800
             && window.__cidade.PRECO_VENDA.xcl_element_water_gem === 1600,
             'os precos de venda vem do dado do PMDO');
-        assert(Object.keys(window.__cidade.PRECOS).length === 5
-            && window.__cidade.PRECOS.loot_heart_scale === undefined,
-            'catalogo da buy nao muda');
         const v = window.__cidade.criarEstado();
         const ouroV = v.ouro;
         assert(window.__cidade.regraVenderItem(v, 'loot_heart_scale') === true, 'vende escala');
@@ -136,11 +154,14 @@ if (window.__cidade) {
             'item sem preco nao pode ser vendido');
         assert(JSON.stringify({ ouro: v.ouro, bolsa: v.bolsa, time: v.time, caixas: v.caixas }) === antesRecusa,
             'recusa na venda nao altera ouro, bolsa, time ou caixas');
-        c.ouro = 5;
-        const bolsaAntes = JSON.stringify(c.bolsa);
-        assert(window.__cidade.regraComprarItem(c, 'berry_oran') === false,
+        const semOuro = window.__cidade.criarEstado(20261128);
+        semOuro.ouro = 5;
+        const bolsaAntes = JSON.stringify(semOuro.bolsa);
+        const catalogoAntes = JSON.stringify(semOuro.catalogo);
+        assert(window.__cidade.regraComprarItem(semOuro, 'seed_reviver') === false,
             'compra sem ouro e recusada');
-        assert(JSON.stringify(c.bolsa) === bolsaAntes && c.ouro === 5,
+        assert(JSON.stringify(semOuro.bolsa) === bolsaAntes
+            && JSON.stringify(semOuro.catalogo) === catalogoAntes && semOuro.ouro === 5,
             'compra sem ouro nao altera estado');
         assert(window.__cidade.regraVenderItem(c, 'food_apple_huge') === false,
             'venda sem item e recusada');
