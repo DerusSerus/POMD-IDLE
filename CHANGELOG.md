@@ -1,11 +1,19 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Revisao da integracao da cidade
+
+- `CidadeEstado.aplicar()` nao reconstrói mais `equipadas` a cada clique: navegacao, troca de aba e SAIR preservam loadout, aprendidos e stacks separados da bolsa. O tutor ensina no primeiro slot livre.
+- `equipadoItem` e lido pelo id e escrito pelo `HeldSystem`; tributos equipados do Sableye, `evo_harmony_scarf` e pedras de evolucao passam a funcionar com o formato real do jogo.
+- A janela da cidade chama `comprar()` e `vender()` do modulo da loja: a linha comprada sai do estoque, a compra sem espaco e recusada e a venda usa `PRECO_VENDA` sem mudar o preco da UI DOM antiga.
+- Cache-busting de `lobby.js` e `kecleonCidade.js` atualizado para `?v=20261128_cidade_jogo`.
+- Evolucao permanece como na spec aprovada: troca do nome do aliado, sem recalculo de stats, tipos ou sprite, porque o motor nao tem funcao canonica de evolucao. Estender isso exige nova decisao do dono.
+- Coberto por dois testes headless de regressao com RED observado; suite completa: 34 arquivos, 159 asserções, nenhuma falha. `node --check` e `git diff --check` limpos.
 ### Adicionado (2026-11-28) -- Cidade integrada ao jogo como modo do lobby
 
 - A cidade aprovada no prototipo passou a existir no `jogo.html`: o lobby ganhou o botao `ENTRAR NA CIDADE` e as quatro faixas com portraits e nomes das lojas, a Area Luminosa e o botao de voltar, tudo no mesmo canvas e no mesmo loop do `LobbyCena`.
 - As regras do prototipo foram portadas para `src/world/cidadeRegras.js` e operam sobre o estado real por meio de `src/world/cidadeEstado.js`: ouro, bolsa, golpes e aliados do jogo; a cena e as janelas ficam em `src/ui/cidadeModo.js`.
 - Compra, venda, tutor, troca, avaliacao e evolucao usam os objetos reais do jogo. Golpes do tutor sao convertidos entre os nomes do prototipo e os IDs numericos de `learnedSkillIds`/`equipadas`. As caixas do Voltorb sao locais, sem persistencia no save, conforme decisao aprovada.
-- A loja do Kecleon da cidade vende e compra pelos precos e quantidades do catalogo canonico do prototipo; `valorVenda()` passou a usar esse catalogo, caindo para o preco bruto apenas fora dele.
+- A loja do Kecleon da cidade vende e compra pelos precos e quantidades do catalogo canonico do prototipo. `comprar()` e `vender()` continuam sendo as operacoes reais: a janela canvas debita estoque, respeita a capacidade da bolsa e usa `PRECO_VENDA` do prototipo; a UI DOM antiga segue com o preco bruto do motor.
 - Coberto por cinco testes headless novos (`test_cidade_regras_headless.cjs`, `test_cidade_estado_headless.cjs`, `test_cidade_modo_headless.cjs`, `test_cidade_lobby_headless.cjs` e `test_kecleon_cidade_headless.cjs`), cada um com RED observado antes do GREEN. Suite completa: 32 arquivos, 134 asserções, nenhuma falha; `node --check` e `git diff --check` limpos.
 - Spec: `docs/superpowers/specs/2026-11-28-cidade-integracao-jogo-design.md`. Plano: `docs/superpowers/plans/2026-11-28-cidade-integracao-jogo.md`.
 
