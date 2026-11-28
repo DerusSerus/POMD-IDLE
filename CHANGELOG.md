@@ -12,7 +12,7 @@
 - `tools/test_turnos_headless.cjs`: 104 asserções em quatro grupos temáticos mais o bloco de carregamento — elegibilidade por tier para Velocidade -3..+3, slots e consumo de turno, avanço de facção/tier e regeneração da fila, ciclo e fim de rodada com dependências substituídas por stubs. Nenhum comportamento do motor foi alterado.
 - As duas divergências aceitas pelo dono do jogo viraram asserção explícita: Velocidade -1 age no TIER_0 mesmo com `turnWait` positivo, e Velocidade +1 não ganha turno extra no TIER_1_2.
 - O teste também registrou um comportamento local adicional encontrado durante a escrita: após agir sem andar, Velocidade +3 perde o TIER_0 porque `turnWait` passa a 1, reduzindo os slots de quatro para três. Trata-se de divergência observada, pendente de decisão do dono do jogo; nenhuma regra foi alterada nesta entrada.
-- Validação: `node --check` limpo, arquivo novo com 98/98 asserções aprovadas e suíte com 20 arquivos verdes; único vermelho continua `tools/test_temas.js`, falha de linha de base em `:358`.
+- Validação: `node --check` limpo, arquivo novo com 104/104 asserções aprovadas e suíte com 20 arquivos verdes; único vermelho continua `tools/test_temas.js`, falha de linha de base em `:358`.
 
 ### Corrigido (2026-11-27) -- Fase 1 de canonicidade de dano
 
