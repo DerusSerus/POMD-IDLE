@@ -506,7 +506,6 @@ class SkillLogicEngine {
  // =====================================================================
  calcularPrecisaoEfetiva(atacante, alvo, ficha) {
  const id = Number((ficha && ficha.id) != null ? ficha.id : -1);
- if (id === 0) return 101;
  if (typeof window !== 'undefined' && window.abilities) {
   try {
    if (typeof window.abilities.noGuard === 'function' && window.abilities.noGuard(atacante, alvo)) return 101;
@@ -526,8 +525,30 @@ class SkillLogicEngine {
  if (alvo && alvo.volateis && alvo.volateis.exposed) return 101;
  // SureShotEvent (Data/Status/sure_shot.json): o portador nunca erra.
  if (atacante && atacante.volateis && atacante.volateis.sure_shot) return 101;
+ // SystemBattleEvent.cs:211 — HitRate -1 sempre acerta (inclusive o ataque basico).
+ if (Number(ficha && ficha.hitRate) === -1) return 101;
  let h = Number(ficha && ficha.hitRate);
  h = Number.isFinite(h) && h > 0 ? h : 100;
+ // HitRateLevelTableState (DataInfo.cs:71-73): neutral = 420 nos dois lados.
+ const ACC = [105, 120, 140, 168, 210, 280, 420, 630, 840, 1050, 1260, 1470, 1680];
+ const EVA = ACC.slice().reverse();
+ const indice = (estagio) => Math.max(0, Math.min(12, (Number(estagio) || 0) + 6));
+ let accStage = 0;
+ let evaStage = 0;
+ if (window.statStageEngine && typeof window.statStageEngine.obterEstagio === 'function') {
+  try {
+   accStage = window.statStageEngine.obterEstagio(atacante, 'acc');
+   evaStage = window.statStageEngine.obterEstagio(alvo, 'eva');
+  } catch (_) {}
+ }
+ h = Math.trunc(h * ACC[indice(accStage)] / 420);
+ h = Math.trunc(h * EVA[indice(evaStage)] / 420);
+ const velocidade = (ator) => {
+  let v = 1;
+  try { if (window.turnos && typeof window.turnos.getMovementSpeed === 'function') v = window.turnos.getMovementSpeed(ator); } catch (_) {}
+  return Number.isFinite(v) && v > 0 ? v : 1;
+ };
+ h = Math.trunc(h * velocidade(atacante) / velocidade(alvo));
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyAccuracy === 'function') {
   try { h = window.abilities.modifyAccuracy(atacante, alvo, ficha || {}, h); } catch (_) {}
  }

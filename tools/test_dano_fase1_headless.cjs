@@ -108,4 +108,19 @@ assert(window.abilities.modifyAccuracy({ intrinsic: 'hustle' }, null, { category
 assert(window.abilities.modifyAccuracy(null, null, {}, 200) === 200, 'sem teto superior em modifyAccuracy');
 assert(calc({ idGolpe: 0, tipoAtaque: 'FOGO', atacanteRef: { intrinsic: 'adaptability' }, tiposAtacante: ['FOGO'], poderMagia: 1, atkFisicoUsuario: 1, defFisicaAlvo: 1000, tipo1Alvo: 'PEDRA' }).valorDano === 0, 'hook de habilidade nao reintroduz piso no basico');
 
+console.log('--- Tarefa 5: precisao com estagios e velocidade ---');
+window.turnos = {
+  getMovementSpeed: (ator) => (ator && Number.isFinite(ator.vel)) ? ator.vel : 1
+};
+const fichaPrec = (id, hitRate) => ({ id, hitRate, category: 1 });
+const precisao = window.skillLogicEngine.calcularPrecisaoEfetiva.bind(window.skillLogicEngine);
+assert(precisao({ vel: 1 }, { vel: 1 }, fichaPrec(33, 90)) === 90, 'precisao neutra = 90');
+assert(precisao({ vel: 1, statStages: { acc: 1 } }, { vel: 1 }, fichaPrec(33, 90)) === 135, 'acc +1 = 135');
+assert(precisao({ vel: 1 }, { vel: 1, statStages: { eva: 1 } }, fichaPrec(33, 90)) === 60, 'eva +1 = 60');
+assert(precisao({ vel: 2 }, { vel: 1 }, fichaPrec(33, 90)) === 180, 'velocidade 2x = 180');
+assert(precisao({ vel: 0 }, { vel: 1 }, fichaPrec(33, 90)) === 90, 'velocidade zero tem piso 1');
+assert(precisao({ vel: 1, statStages: { acc: 6 } }, { vel: 1 }, fichaPrec(33, 90)) === 360, 'acc +6 = 360 (acima de 100)');
+assert(precisao({ vel: 1 }, { vel: 1 }, fichaPrec(0, 90)) === 90, 'ataque basico usa hitRate e pode errar');
+assert(precisao({ vel: 1 }, { vel: 1 }, fichaPrec(33, -1)) === 101, 'hitRate -1 continua acerto garantido');
+
 console.log('Asserções: ' + total);
