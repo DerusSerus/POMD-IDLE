@@ -7,6 +7,22 @@
 - `src/turns/turnos.js:233`: o TIER_1_2 continua dando turno extra somente para Velocidade +3. No canonico, o tier tambem aceita +1 (`MovementSpeed == 1 || MovementSpeed == 3`). Decisao do dono do jogo para nao conceder um turno extra nos primeiros estagios positivos, tambem mantida de proposito.
 - `src/combat/statStages.js:8`: comentario atualizado. O estagio `spd` ja era ±3 com expiracao em 20 turnos desde a fase 1 (`STAT_STAGES_DEF` e `_spdTurnTimeouts`); o texto antigo dizia que estava ±6 uniformizado e estava desatualizado. Nenhum comportamento mudou nesta entrada.
 
+### Identificado (2026-11-27) -- Divergencias e lacunas canonicas restantes
+
+Levantamento somente documental, sem alteracao de codigo. Alem das duas divergencias aceitas e da terceira pendente registradas acima, o cruzamento com o canonico encontrou:
+
+- `src/turns/turnos.js:1103`: o tick de fim de rodada ignora atores com `estaMorrendo`, mas nao verifica `dead`. No canonico, `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/DSceneZone.cs:1057` ignora `Dead`; um ator marcado como morto pode seguir recebendo ticks locais.
+- `src/turns/turnos.js:1099-1161`: status, map status, regeneracao, habilidades e contadores sao processados antes de `numeroRodada++` e `resetRound()`. No canonico, `DSceneZone.cs:920-922` chama `ResetRound()` antes de `ProcessMapTurnEnd()`.
+- `src/combat/battleEventHandlers.js:1873`: `SpeedPowerEvent` compara `user.velocidade` da especie. O canonico usa a velocidade efetiva de batalha, incluindo estagios e bonus de item.
+- `src/combat/battleEventHandlers.js:2130-2133`: `FutureAttackEvent` apenas guarda `ctx.futureAttackPendente` e retorna `noop`; nao existe fila temporal que execute o golpe no turno seguinte.
+- `PreserveTurnEvent` e `TurnCancel` nao existem no motor local. A unica referencia e um comentario em `src/ui/menuBolsa.js:359`.
+- `src/combat/statusEngine.js:15,1539`: os contadores ficam concentrados no fim da rodada. Varios statuses canonicos usam `OnTurnStarts`, o que altera quando o efeito expira e quando um status recem-aplicado consome turno.
+- `TotalTurns`, `TimeLimitEvent` e o conceito de `fresh turn` estao ausentes. `numeroRodada` em `src/turns/turnos.js:23` e apenas o equivalente pratico para exibicao, sem limite de tempo.
+- Fome passiva ausente: `src/world/itensChao.js:976-985` aplica o `RestoreBellyEvent` de itens, mas nao ha decremento de barriga por turno como no canonico.
+- `src/items/heldSystem.js:41,259`: o hook `OnTurnEnds` existe na API de helds, mas nenhum item do catalogo local o utiliza. Habilidades como Regenerator, Hydration e Shed Skin usam `OnTurnEnds` no canonico (`data/gen1_intrinsics_report.json:281,462,962,1083`) e sao aproximadas por ticks explicitos em `src/turns/turnos.js:1129-1135`.
+
+A rodada fora da HUD e do checkpoint ficou de fora deste inventario por ja ter sido aceita pelo dono do jogo. O inventario de outros subsistemas permanece em `docs/PLANO-AUSENTES-ROADMAP-2026-11-14.md` e `docs/RELATORIO-TERMOS-SKILLS-2026-11-14.md`.
+
 ### Testado (2026-11-27) -- Cobertura headless do TurnManager
 
 - `tools/test_turnos_headless.cjs`: 104 asserções em quatro grupos temáticos mais o bloco de carregamento — elegibilidade por tier para Velocidade -3..+3, slots e consumo de turno, avanço de facção/tier e regeneração da fila, ciclo e fim de rodada com dependências substituídas por stubs. Nenhum comportamento do motor foi alterado.
