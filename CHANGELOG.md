@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Substituido (2026-11-28) -- Tutor com cards por aliado e opcoes por especie
+
+- Por decisao do dono, a janela do Blaziken passou a ter cards de aliados na esquerda, com o lider ja selecionado, e as opcoes na direita. A lista de golpes deixou de ser fixa: cada aliado mostra quatro golpes retirados da propria learnset, com os custos canonicos de `common_tutor.lua:10/19/25/26/29/51/54/132/215/235`. `COMMON.GetTutorableMoves` (`common.lua:488-528`) e o filtro por aliado em `base_camp_2_tutor.lua:154/165-166` foram a fonte da regra.
+- Amostra: Charmander `metal_claw` 2, `bite` 3, `counter` 4, `crunch` 4; Eevee `covet` 2, `charm` 3, `wish` 4, `detect` 5; Rattata `fury_swipes` 2, `me_first` 2, `bite` 3, `counter` 4. `regraEnsinar` recusa golpe fora da learnset da especie sem alterar ouro, bolsa, time ou caixas; custos, limite de quatro golpes e saldo inicial de 10 escalas permanecem.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 95 asserções nomeadas, RED de 7 falhas na Task 1 e RED de 9 falhas na Task 2 antes dos GREENs; suite completa 27/27, `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML e a copia de conferencia. Nenhuma alteracao em `src/`.
+- Spec: `docs/superpowers/specs/2026-11-28-tutor-cards-por-especie-design.md`. Plano: `docs/superpowers/plans/2026-11-28-tutor-cards-por-especie.md`.
+
 ### Substituido (2026-11-28) -- Blaziken apenas adiciona golpes
 
 - Por decisao do dono do jogo, o Blaziken da cidade passou a ser somente tutor de adicao de golpes: relembrar, esquecer e o campo `esquecidos` sairam do prototipo, porque o sistema do jogo ja permite tirar e colocar skills a qualquer momento. O tutor cobra escalas de coracao (`bite` 3, `metal_claw` 2, `swift` 5, conforme `common_tutor.lua:19/25/278`), recusa golpes ja conhecidos e respeita o limite de quatro golpes (`common.lua:480`, `ScriptGameCharacters.cs:92-100`).

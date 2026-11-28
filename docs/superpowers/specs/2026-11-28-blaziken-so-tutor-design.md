@@ -1,6 +1,7 @@
 # Design: Blaziken apenas Move Tutor
 
 Data: 2026-11-28. Substitui, na parte do tutor, a spec `2026-11-28-cidade-quatro-npcs-design.md`.
+Parcialmente substituida em 2026-11-28 pela spec `2026-11-28-tutor-cards-por-especie-design.md`: a janela passou a mostrar cards de aliados a esquerda e opcoes filtradas pela learnset a direita. Os custos em escalas, as recusas e o limite de quatro golpes continuam vigentes.
 
 ## Intento e motivo
 
@@ -10,7 +11,7 @@ No POMD Idle as skills podem ser tiradas e postas a qualquer momento. O dono dec
 
 - Manter os quatro atendentes. Somente o Blaziken muda.
 - `regraEnsinar` continua cobrando 3, 2 ou 5 escalas de coracao (`bite`, `metal_claw`, `swift`) e respeitando o limite de quatro golpes.
-- A janela do tutor mostra, para cada aliado, um botao por golpe do catalogo; o botao de um golpe ja conhecido ou sem escalas e recusado pela regra.
+- Historico substituido: a janela mostrava um botao por golpe do catalogo para cada aliado, com recusa por golpe conhecido ou sem escalas. A janela vigente mostra cards de aliados e somente os golpes da learnset da especie selecionada.
 - Sair da API, do estado e da tela: `regraRelembrar`, `regraEsquecer`, `PRECO_RELEMBRAR` e `time[].esquecidos`.
 
 ## Nao objetivos
