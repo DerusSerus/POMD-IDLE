@@ -266,6 +266,7 @@
   const estado = window.__cidade.criarEstado();
   let regioes = [];
   let janela = null;
+  let indiceSelecionado = 0;
 
   function abrirJanelaItens() {
     janela = 'itens';
@@ -303,29 +304,34 @@
   }
 
   function abrirJanelaTutor() {
+    indiceSelecionado = 0;
     janela = 'tutor';
     window.__cidade.registrar(estado, 'Balcao: BLAZIKEN');
   }
 
   function desenharJanelaTutor() {
     molduraJanela();
-    texto('TUTOR DO BLAZIKEN', 136, 108, 14, '#ffe6a8');
-    texto('Ensinar custa escalas de coracao; limite de quatro golpes', 136, 130, 11, '#9fc8d8');
-    const botoes = [
-      { golpe: 'bite', rotulo: 'BITE 3', x: 136, largura: 104, tx: 142 },
-      { golpe: 'metal_claw', rotulo: 'METAL CLAW 2', x: 248, largura: 136, tx: 254 },
-      { golpe: 'swift', rotulo: 'SWIFT 5', x: 392, largura: 88, tx: 398 }
-    ];
+    texto('TUTOR DO BLAZIKEN', 136, 104, 14, '#ffe6a8');
+    texto('Escolha o aliado; ensinar custa escalas de coracao', 136, 126, 11, '#9fc8d8');
     for (let i = 0; i < estado.time.length; i++) {
       const aliado = estado.time[i];
-      const y = 148 + i * 68;
-      texto(aliado.nome + ': ' + aliado.golpes.join(', '), 136, y + 8, 11, '#e7ffe9');
-      for (const botao of botoes) {
-        retangulo(botao.x, y + 8, botao.largura, 24, '#187b18');
-        texto(botao.rotulo, botao.tx, y + 24, 10, '#e7ffe9');
-        area(botao.x, y + 8, botao.largura, 24,
-          () => window.__cidade.regraEnsinar(estado, i, botao.golpe));
-      }
+      const y = 144 + i * 52;
+      const selecionado = i === indiceSelecionado;
+      retangulo(136, y, 168, 44, selecionado ? '#24507a' : '#16263d');
+      texto((selecionado ? '> ' : '') + aliado.nome, 144, y + 10, 11, '#e7ffe9');
+      texto(aliado.golpes.join(', '), 144, y + 28, 9, '#9fc8d8');
+      area(136, y, 168, 44, () => { indiceSelecionado = i; });
+    }
+    const nomeSelecionado = estado.time[indiceSelecionado].nome;
+    const golpes = window.__cidade.TUTOR_POR_ALIADO[nomeSelecionado] || [];
+    for (let j = 0; j < golpes.length; j++) {
+      const golpe = golpes[j];
+      const y = 144 + j * 40;
+      retangulo(330, y, 176, 30, '#187b18');
+      texto(golpe.replace(/_/g, ' ').toUpperCase() + ' ' + window.__cidade.TUTOR[golpe],
+        338, y + 10, 10, '#e7ffe9');
+      area(330, y, 176, 30,
+        () => window.__cidade.regraEnsinar(estado, indiceSelecionado, golpe));
     }
     botaoSairJanela();
   }

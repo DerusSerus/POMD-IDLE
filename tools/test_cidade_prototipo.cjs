@@ -286,13 +286,31 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(320, 360);
     clicar(246, 150);
     assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
-    assert(contem('BITE 3') && contem('METAL CLAW 2') && contem('SWIFT 5'),
-        'a janela mostra um botao por golpe do tutor');
-    assert(!contem('RELEMBRAR') && !contem('ESQUECER'),
-        'a janela nao mostra relembrar nem esquecer');
+    assert(contem('> Charmander') && contem('ember, scratch'), 'o lider ja vem selecionado');
+    assert(contem('METAL CLAW 2') && contem('BITE 3') && contem('COUNTER 4')
+        && contem('CRUNCH 4'), 'a direita mostra a amostra de Charmander');
+    assert(!contem('SWIFT 5'), 'swift nao aparece para Charmander');
     clicar(500, 100);
     assert(contem('TUTOR DO BLAZIKEN') && !contem('REQUISITOS'),
         'clique na moldura do tutor nao atravessa para a area');
+    clicar(200, 218);
+    assert(contem('TUTOR DO BLAZIKEN') && contem('> Eevee') && contem('tackle, tail_whip'),
+        'clicar no card de Eevee troca a selecao sem fechar a janela');
+    assert(contem('COVET 2') && contem('CHARM 3') && contem('WISH 4')
+        && contem('DETECT 5'), 'a direita mostra a amostra de Eevee');
+    assert(!contem('METAL CLAW 2'), 'golpes de Charmander nao aparecem para Eevee');
+    clicar(200, 270);
+    assert(contem('> Rattata') && contem('tackle') && contem('FURY SWIPES 2')
+        && contem('ME FIRST 2') && !contem('WISH 4'),
+        'clicar no card de Rattata atualiza a coluna direita');
+    clicar(400, 160);
+    assert(contem('tackle, fury_swipes'),
+        'o clique num golpe ensina ao aliado selecionado');
+    assert(contem('TUTOR DO BLAZIKEN'), 'a janela permanece aberta apos ensinar');
+    clicar(200, 166);
+    clicar(400, 200);
+    assert(contem('> Charmander') && contem('ember, scratch, bite'),
+        'o card do lider volta a selecao e o golpe e ensinado');
     clicar(320, 360);
     clicar(398, 150);
     assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');
