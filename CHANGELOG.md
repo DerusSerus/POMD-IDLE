@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Substituido (2026-11-28) -- Catalogo canonico do Kecleon na aba Buy
+
+- Por decisao do dono, os cinco itens fixos da Buy deram lugar ao catalogo gerado das cinco tabelas de `third_party/PMDOSetup/PMDO/Data/Script/origin/common_shop.lua`: 2 essenciais, 1 a 2 municoes, 3 a 4 utilitarios, 1 a 2 orbes e 2 especiais, com `Index`, `Amount` e `Price` preservados. As duplicatas `apricorn_plain` e `orb_escape` viram linhas separadas.
+- `gerarCatalogo(semente)` usa PRNG mulberry32 deterministico e so consome aleatorio nas contagens variaveis, como `EndDayCycle`. A semente padrao e a data local `AAAAMMDD`, gerada uma vez ao criar o estado e estavel ao abrir e fechar a janela; `criarEstado(semente)` aceita semente opcional para teste.
+- `regraComprarItem` debita o `Price` da linha, credita `Math.max(1, Amount)` unidades conforme `ScriptGameInventory.cs:147` e remove exatamente uma linha do catalogo conforme `base_camp_2/init.lua:740-759`. `PRECOS` saiu da Buy; a aba Sell, `PRECO_VENDA` e `regraVenderItem` permanecem inalterados.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 144 assercoes nomeadas, RED de 1 falha na Task 1, RED de 10 falhas na Task 2 e RED de 5 falhas na Task 3 antes dos GREENs; suite completa 27/27 (23 `.cjs` e 4 `.js`), `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML e a copia de conferencia. Nenhum arquivo de `src/` foi alterado nos commits desta rodada.
+- Spec: `docs/superpowers/specs/2026-11-28-kecleon-catalogo-canonico-design.md`. Plano: `docs/superpowers/plans/2026-11-28-kecleon-catalogo-canonico.md`.
+
 ### Adicionado (2026-11-28) -- Kecleon com abas Buy e Sell
 
 - Por decisao do dono, a janela do Kecleon passou a ter duas abas: Buy, com os cinco itens que o Kecleon vende e o preco ao lado, e Sell, com os itens da bolsa que tem `Price` no dado canonico, tambem com preco ao lado. A aba inicial e Buy e a compra nao mudou.
@@ -2098,9 +2106,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Cache-bust**: `entidades.js` em `jogo.html` (`v=20261116_vidasub`).
 
 ### Corrigido (2026-11-16) - Animacao Idle congelando (frame sempre 2)
-- **src/entities/entidades.js** (_determinarFrame): o parametro de loop era passado como clamp (one-shot), fazendo a pose Idle/Walk/Sleep segurar eternamente o ultimo frame (coluna travada em 2). Agora o metodo aceita loop como segundo parametro e quando 	rue faz 	 % total (modula corretamente entre os frames); quando alse, cresce o tempo ate o ultimo frame (one-shot).
+- **src/entities/entidades.js** (_determinarFrame): o parametro de loop era passado como clamp (one-shot), fazendo a pose Idle/Walk/Sleep segurar eternamente o ultimo frame (coluna travada em 2). Agora o metodo aceita loop como segundo parametro e quando 	rue faz 	 % total (modula corretamente entre os frames); quando 
+alse, cresce o tempo ate o ultimo frame (one-shot).
 - **src/entities/entidades.js** (tualizarEAnimar): removida a chamada duplicada de _avancarAnimacao (passo 3 repetindo o passo 2; a pose andava 2 frames por render).
-- **Cache-bust**: entidades.js em jogo.html (=20261116_framefix).
+- **Cache-bust**: entidades.js em jogo.html (
+=20261116_framefix).
 
 ### Adicionado (2026-11-16) - Fase 5 (onda 10) foco de combate: hit pose, poses canônicas e Dig
 - **`src/entities/entidades.js`** (`Personagem.receberDano`): o alvo agora troca para a pose Hurt (`CharAnimHurt`) ao receber dano (HitCharAction canônico) e volta para Idle sozinho — inimigos mostram Hurt→Idle ao serem atingidos (antes calado, só o líder tinha essa pose via player.js).
