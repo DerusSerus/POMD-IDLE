@@ -81,4 +81,18 @@ assert(mult(-1) === 0.8, 'estagio -1 = 4/5');
 assert(mult(-3) === 4 / 7, 'estagio -3 = 4/7');
 assert(dano({ estagioAtk: 1 }) === 17, 'estagio +1 em A = 25 e dano 17');
 
+console.log('--- Tarefa 3: critico e piso do ataque basico ---');
+Math.random = () => 0.1;
+assert(calc({ critBoost: 1 }).critico === true, 'critBoost 1 com rolagem 1 critica (tabela 3/12)');
+assert(calc({ critBoost: 0 }).critico === false, 'critBoost 0 nao critica com rolagem 1');
+assert(calc({ critBoost: 4 }).critico === true, 'critBoost limitado a 4');
+Math.random = () => 0.5;
+const fraco = {
+  nivelAtacante: 1, poderMagia: 1, atkFisicoUsuario: 1,
+  defFisicaAlvo: 1000, tipoAtaque: 'NORMAL', tipo1Alvo: 'PEDRA'
+};
+assert(calc({ ...fraco, idGolpe: 0 }).valorDano === 0, 'ataque basico pode causar 0');
+assert(calc({ ...fraco, idGolpe: 33 }).valorDano === 1, 'golpe comum mantem piso 1');
+assert(calc({ ...fraco, idGolpe: undefined }).valorDano === 1, 'idGolpe ausente mantem piso 1');
+
 console.log('Asserções: ' + total);

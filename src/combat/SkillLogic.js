@@ -406,10 +406,12 @@ class SkillLogicEngine {
  const superEfetivoExtra = eeArray
   .filter(ev => ev && typeof ev.$type === 'string' && ev.$type.indexOf('TypeSuperEvent') >= 0 && ev.Element)
   .map(ev => window.elementoSkillParaPt(ev.Element)).filter(t => t && t !== 'NORMAL');
+ const dadosId = Number((dadosGolpe && dadosGolpe.id != null) ? dadosGolpe.id : -1);
  const pack = {
  nivelAtacante: atacante.nivel || 1,
  nivelDefensor: (alvo && alvo.nivel) || 1,
  poderMagia: Number(dadosGolpe.basePower) || 0,
+ idGolpe: dadosId,
  ehBideDinamico: Number(dadosGolpe.ehBideDinamico) || 0,
  tipoAtaque: elementoPt,
  categoriaAtaque: Number(dadosGolpe.category) || 1,
@@ -438,7 +440,6 @@ class SkillLogicEngine {
  estagioSpDef: window.statStageEngine ? window.statStageEngine.obterEstagio(alvo, 'spDef') : 0
  };
   // BoostCriticalEvent: cada AddCrit dobra a chance critica (Slash, Razor Leaf...).
-  const dadosId = Number((dadosGolpe && dadosGolpe.id != null) ? dadosGolpe.id : -1);
 
   // CutHPDamageEvent (Self-Destruct 120, Explosion 153, Super Fang 162): o FX
   // aplica o dano como metade da vida atual do alvo â€” nÃ£o usa a fÃ³rmula de dano comum.

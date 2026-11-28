@@ -229,11 +229,10 @@ class CalculadoraCombate {
         parcial = Math.trunc(parcial * (90 + Math.floor(Math.random() * 11)) / 100);
 
         // Modificadores finais (DmgMult no PMDO)
-        // Crítico: balanceado de 1/8 default; cada AddCrit dobra a chance (BoostCriticalEvent → 1/4; 2+ → 1/2).
-        const critBoost = Math.max(0, Math.min(3, Number(dadosCombate.critBoost) || 0));
-        // 8 >> 0 = 8 (default), 8 >> 1 = 4 (1 AddCrit), 8 >> 2 = 2 (2 AddCrits), 8 >> 3 = 1 (sempre crítico)
-        const modCritico = Math.floor(Math.random() * (8 >> critBoost));
-        const critico = (dadosCombate.critico === true) || (modCritico === 0);
+        // CritRateLevelTableState: CritLevels = { 0, 3, 4, 6, 12 }, rolagem em 12.
+        const critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
+        const chanceCritico = [0, 3, 4, 6, 12][critBoost];
+        const critico = (dadosCombate.critico === true) || (Math.random() * 12 < chanceCritico);
         // Overgrow/Blaze/Torrent e multiplicadores por habilidade
         let pinchMult = 1;
         if (typeof window !== "undefined" && window.abilities && typeof window.abilities.pinchGolpe === 'function') {
@@ -250,7 +249,8 @@ class CalculadoraCombate {
             } catch (_) {}
         }
         danoFinalLiquido = this._aplicarMultiplicadoresHeld(danoFinalLiquido, dadosCombate, tipoAtaque, M);
-        if (danoFinalLiquido < 1) danoFinalLiquido = 1;
+        // DirectDamageBattleEvent.cs:244-245 — o DefaultSkill (id 0) pode causar 0.
+        if (danoFinalLiquido < 1 && Number(dadosCombate.idGolpe) !== 0) danoFinalLiquido = 1;
 
         return {
             valorDano: danoFinalLiquido,
