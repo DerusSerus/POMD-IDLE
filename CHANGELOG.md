@@ -1,5 +1,24 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Implementado (2026-11-27) -- Alinhamento canonico de turnos e estados
+
+Implementacao das dez metas do spec `docs/superpowers/specs/2026-11-27-canonicidade-turnos-estados-design.md`, em nove tasks com teste headless proprio. As duas divergencias de Velocidade aceitas pelo dono do jogo permanecem intactas.
+
+- G1: `src/turns/turnos.js` passou a aceitar `MovementSpeed >= 0` no TIER_0 sem exigir `TurnWait <= 0`; Velocidade +2/+3 volta a ter quatro slots apos agir sem andar. Coberto por `tools/test_turnos_headless.cjs`.
+- G2: o tick de fim de rodada ignora atores com `dead`, alem de `estaMorrendo`. Coberto por `tools/test_turnos_headless.cjs`.
+- G3: a ordem de fim de rodada passou a limpar ordem/fila, processar os eventos de mapa, avancar o contador e so depois reiniciar contadores de ator e regenerar a fila, pelo novo `_resetOrderForMapTurnEnd()`; `resetRound()` manteve assinatura e comportamento publicos. Coberto por `tools/test_turnos_headless.cjs`.
+- G4: `SpeedPowerEvent` em `src/combat/battleEventHandlers.js` usa `window.turnos.getMovementSpeed()` com piso 1, em vez da velocidade bruta da especie. Coberto por `tools/test_speed_power_headless.cjs`.
+- G5: `src/combat/futureAttacks.js` (novo) agenda o golpe de `FutureAttackEvent` para o proximo turno do alvo, com execucao unica e guarda anti-duplicata. Coberto por `tools/test_future_attack_headless.cjs`.
+- G6: `PreserveTurnEvent` e o sinal `TurnCancel` preservam o turno via `ctx.preservarTurno` sem transformar `ctx.cancelado` nesse sinal. Coberto por `tools/test_preserve_turn_headless.cjs`.
+- G7: `sleep` decrementa em `OnTurnStarts` pelo novo `tickInicioDeTurno()` de `src/combat/statusEngine.js`, com marcacao de status recem-aplicado para nao consumir o proprio turno. Coberto por `tools/test_status_headless.cjs`.
+- G8: fome passiva de 8 pontos por rodada em `src/world/fome.js` (novo), com avisos em 20/10/0 e `barriga` mantido como alias de `belly`; sementes e armadilhas passaram a usar o modulo. Coberto por `tools/test_fome_headless.cjs`.
+- G9: `onTurnEnds` e `onTurnStarts` em `src/combat/abilities.js` unificam os ticks de habilidade, removendo a duplicacao de Slush Rush e Dry Skin do coordenador de turnos. Coberto por `tools/test_abilities_turnos_headless.cjs`.
+- G10: `totalTurns` e incrementado por rodada e persistido em `data.global.totalTurns`, com migracao de checkpoints antigos; `obterTurnoInicial()` expoe a ordem inicial. Coberto por `tools/test_save_headless.cjs` e `tools/test_turnos_headless.cjs`.
+
+Aproximacoes documentadas: o motor nao tem `HPState` serializavel, entao o dano de `FutureAttackEvent` fica congelado como numero; a barriga usa escala 0..100 em vez de 0..1000 (`Fullness=80` vira `-8`); o `fresh turn` e um metodo, nao um evento; `TimeLimitEvent` e os alertas 300/200/100 ficaram fora do escopo por spec. Os 74 helds do catalogo nao usam `OnTurnEnds`, portanto nao ha divergencia pratica nesse item.
+
+Validacao: 25 suites headless verdes e `node --check` limpo nos arquivos alterados; `tools/test_temas.js` continua vermelho pela falha de linha de base em `:358`, presente antes desta mudanca. Cache-busting final aplicado em `jogo.html` aos dez scripts alterados. O smoke no navegador nao pode ser feito contra este checkout: o servidor local na porta 8002 e o workspace do navegador apontam para a worktree antiga, sem estas alteracoes. O dono do jogo deve testar diretamente em `F:\POMD IDLE` com o cache-busting final.
+
 ### Decidido (2026-11-27) -- Divergencias aceitas no sistema de turnos
 
 - Referencia canonica consultada: `third_party/PMDC/RogueEssence/RogueEssence/Dungeon/Turns/TurnState.cs:135-152` (elegibilidade por tier) e `TurnOrder.cs:8-13` (seis tiers). O motor local mantem as seis faixas/tiers e a formula de `TurnWait`, mas duas condicoes foram deliberadamente divergentes.
