@@ -128,11 +128,16 @@ class CalculadoraCombate {
             const tab = this.TABELA_EFETIVIDADE[t];
             if (tab) tabsEF.push(tab);
         }
-        // Slot do defensor com o element listado no TypeSuperEvent conta como 2.0
+        // A matriz mestre usa a escala generica (2.0 / 1.0 / 0.5). O PMDO
+        // serializa a eficacia como S_E_2=6, NRM_2=4, NVE_2=2 sobre 4,
+        // ou seja 1.5 / 1.0 / 0.5; o caso duplo e 9/4 = 2.25.
+        const escalaCanonica = (v) => (v === 2.0 ? 1.5 : v);
+
+        // Slot do defensor com o element listado no TypeSuperEvent conta como super efetivo
         const slotMult = (tab, def) => {
             const d = String(def);
-            if (superExtra.length > 0 && superExtra.includes(d)) return 2.0;
-            return tab[d] !== undefined ? tab[d] : 1.0;
+            if (superExtra.length > 0 && superExtra.includes(d)) return 1.5;
+            return escalaCanonica(tab[d] !== undefined ? tab[d] : 1.0);
         };
         const efetividade = (tab) => {
             const m1 = slotMult(tab, tipo1Alvo);
@@ -153,7 +158,7 @@ class CalculadoraCombate {
         // third_party/PMDC/.../ElementEffectEvent.cs): N_E e NVE viram S_E,
         // S_E vira NVE. A imunidade deixa de existir enquanto o status atua.
         if (typeof window !== "undefined" && window.mapStatus?.obterId?.() === "inverse") {
-            if (M === 0.0 || (M > 0 && M < 1.0)) M = 2.0;
+            if (M === 0.0 || (M > 0 && M < 1.0)) M = 1.5;
             else if (M > 1.0) M = 0.5;
         }
 
@@ -168,16 +173,13 @@ class CalculadoraCombate {
         let stab = 1.0;
         const tiposAtacante = Array.isArray(dadosCombate.tiposAtacante) ? dadosCombate.tiposAtacante : null;
         if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
-            stab = 3 / 2;
+            stab = 4 / 3;
         }
         // Flash Fire (canonico AbsorbElementEvent -> StatusID type_boosted fire): golpes de Fogo x2 enquanto o buff estiver ativo
         if (dadosCombate.atacanteRef && dadosCombate.atacanteRef.boostTipoFire && String(tipoAtaque).toUpperCase() === 'FOGO') {
             stab = Math.max(stab, 2.0);
         }
-        // Tinted Lens (canônico MultiplyEffectiveEvent Reverse=true): se a efetividade seria < 1, x(3/2)
-        if (String(dadosCombate.intrinsicAtacante || '') === 'tinted_lens' && M > 0 && M < 1.0) {
-            M = M * (3 / 2);
-        }
+        // Tinted Lens e aplicado uma unica vez pelos hooks de habilidade (abilities.js).
 
         // Clima/terreno (PMDO canônico, MapStatusInfo.cs: MultiplyElementEvent 3/2 e 1/2).
         // Aplicado como multiplicador do dano (x STAB), não como "máximo" — o STAB do
