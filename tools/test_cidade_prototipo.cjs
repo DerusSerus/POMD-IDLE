@@ -76,4 +76,19 @@ if (window.__cidade) {
         assert(c.registro.some(m => /item/.test(m) || /ouro/.test(m)),
             'negativas registram o motivo');
     }
+
+    if (typeof window.__cidade.regraMisturarSuco !== 'function') {
+        assert(false, 'maca gera 100 EXP');
+    } else {
+        const s = window.__cidade.criarEstado();
+        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 100, 'maca gera 100 EXP');
+        assert(window.__cidade.regraMisturarSuco(s, 'food_apple_big') === 300, 'maca grande gera 300 EXP');
+        assert(s.bolsa.food_apple === 1 && s.bolsa.food_apple_big === 0,
+            'a mistura consome os itens usados');
+        const antes = JSON.stringify(s.bolsa);
+        assert(window.__cidade.regraMisturarSuco(s, 'berry_oran') === 0, 'item fora da tabela e recusado');
+        assert(JSON.stringify(s.bolsa) === antes, 'item recusado nao e consumido');
+        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 100, 'ultima maca gera 100 EXP');
+        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 0, 'sem item na bolsa nao gera boost');
+    }
 }

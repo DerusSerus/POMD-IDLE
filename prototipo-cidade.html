@@ -84,7 +84,32 @@
     return true;
   }
 
-  window.__cidade = { criarEstado, registrar, alternarCena, PRECOS, regraComprarItem, regraVenderItem };
+  const BOOSTS = {
+    food_apple: 100,
+    food_apple_big: 300,
+    food_apple_huge: 2500,
+    food_apple_perfect: 25000
+  };
+
+  function regraMisturarSuco(estado, id) {
+    const ganho = BOOSTS[id];
+    if (!ganho) {
+      registrar(estado, 'Item fora da tabela de sucos: ' + id);
+      return 0;
+    }
+    if (!(estado.bolsa[id] > 0)) {
+      registrar(estado, 'Sem ' + id + ' para misturar');
+      return 0;
+    }
+    estado.bolsa[id] -= 1;
+    registrar(estado, 'Misturou ' + id + ' e gerou ' + ganho + ' EXP');
+    return ganho;
+  }
+
+  window.__cidade = {
+    criarEstado, registrar, alternarCena, PRECOS, BOOSTS,
+    regraComprarItem, regraVenderItem, regraMisturarSuco
+  };
 })();
 </script>
 
@@ -120,6 +145,30 @@
       retangulo(438, y - 14, 52, 22, '#2f5f3a');
       texto('VENDER', 446, y + 2, 10, '#e7ffe9');
       area(438, y - 14, 52, 22, () => window.__cidade.regraVenderItem(estado, id));
+    }
+    retangulo(280, 348, 80, 30, '#187b18');
+    texto('SAIR', 306, 369, 12, '#e7ffe9');
+    area(280, 348, 80, 30, () => { janela = null; });
+  }
+
+  function abrirJanelaSucos() {
+    janela = 'sucos';
+    window.__cidade.registrar(estado, 'Balcao: KECLEON SUCOS');
+  }
+
+  function desenharJanelaSucos() {
+    retangulo(112, 72, 416, 336, '#10203a');
+    retangulo(120, 80, 400, 320, '#0d1728');
+    texto('JUICE SHOP DO KECLEON', 136, 108, 14, '#ffe6a8');
+    texto('Misture um item e receba o boost canonico.', 136, 132, 11, '#9fc8d8');
+    const ids = Object.keys(window.__cidade.BOOSTS);
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const y = 166 + i * 38;
+      texto(id + '  x' + (estado.bolsa[id] || 0) + '  +' + window.__cidade.BOOSTS[id] + ' EXP', 136, y, 12, '#e7ffe9');
+      retangulo(404, y - 16, 96, 24, '#187b18');
+      texto('MISTURAR', 414, y, 11, '#e7ffe9');
+      area(404, y - 16, 96, 24, () => window.__cidade.regraMisturarSuco(estado, id));
     }
     retangulo(280, 348, 80, 30, '#187b18');
     texto('SAIR', 306, 369, 12, '#e7ffe9');
@@ -167,6 +216,7 @@
       texto('Clique para abrir', b.x + 22, 180, 11, '#0d1728');
       area(b.x, 120, 176, 88, () => {
         if (b.titulo === 'KECLEON ITENS') abrirJanelaItens();
+        else if (b.titulo === 'KECLEON SUCOS') abrirJanelaSucos();
         else window.__cidade.registrar(estado, 'Balcao: ' + b.titulo);
       });
     }
@@ -199,6 +249,7 @@
     else if (estado.cena === 'cidade') desenharCidade();
     else desenharArea();
     if (janela === 'itens') desenharJanelaItens();
+    else if (janela === 'sucos') desenharJanelaSucos();
     const linhas = estado.registro.slice(-2);
     for (let i = 0; i < linhas.length; i++) texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
   }
