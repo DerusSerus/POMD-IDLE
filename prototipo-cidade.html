@@ -124,9 +124,41 @@
     return true;
   }
 
+  function regraEvoluir(estado, indice) {
+    const aliado = estado.time[indice];
+    if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) {
+      registrar(estado, 'Aliado sem evolucao disponivel');
+      return false;
+    }
+    if (aliado.item === 'evo_harmony_scarf') {
+      registrar(estado, 'evo_harmony_scarf bloqueia a evolucao no Luminous Site');
+      return false;
+    }
+    if (aliado.req.tipo === 'nivel') {
+      if (aliado.nivel < aliado.req.valor) {
+        registrar(estado, 'Nivel insuficiente: ' + aliado.nivel + '/' + aliado.req.valor);
+        return false;
+      }
+    } else if (aliado.req.tipo === 'item') {
+      if (!(estado.bolsa[aliado.req.item] > 0)) {
+        registrar(estado, 'Sem ' + aliado.req.item + ' para evoluir ' + aliado.nome);
+        return false;
+      }
+      estado.bolsa[aliado.req.item] -= 1;
+    } else {
+      registrar(estado, 'Requisito de evolucao desconhecido');
+      return false;
+    }
+    const origem = aliado.nome;
+    aliado.nome = aliado.req.destino;
+    registrar(estado, origem + ' evoluiu para ' + aliado.nome);
+    return true;
+  }
+
   window.__cidade = {
     criarEstado, registrar, alternarCena, PRECOS, BOOSTS, TMS,
-    regraComprarItem, regraVenderItem, regraMisturarSuco, regraComprarTm
+    regraComprarItem, regraVenderItem, regraMisturarSuco, regraComprarTm,
+    regraEvoluir
   };
 })();
 </script>
@@ -276,10 +308,47 @@
     for (let x = 0; x < 640; x += 24) {
       for (let y = 64; y < 408; y += 24) retangulo(x, y, 23, 23, '#101b30');
     }
-    retangulo(232, 112, 176, 176, '#2f5f3a');
-    retangulo(264, 144, 112, 112, '#0d1728');
-    texto('EVOLUCAO', 282, 208, 14, '#ffe6a8');
-    texto('Escolha um aliado na lista ao lado.', 32, 328, 13, '#9fc8d8');
+    ctx.fillStyle = '#2f5f3a';
+    ctx.beginPath();
+    ctx.arc(320, 208, 88, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0d1728';
+    ctx.beginPath();
+    ctx.arc(320, 208, 56, 0, Math.PI * 2);
+    ctx.fill();
+    texto('EVOLUCAO', 292, 214, 14, '#ffe6a8');
+
+    texto('ALIADOS', 24, 96, 12, '#ffe6a8');
+    for (let i = 0; i < estado.time.length; i++) {
+      const aliado = estado.time[i];
+      const y = 120 + i * 72;
+      retangulo(24, y, 192, 60, '#14253d');
+      texto(aliado.nome + '  N' + aliado.nivel, 34, y + 20, 12, '#e7ffe9');
+      const req = aliado.req;
+      const detalhe = req.tipo === 'nivel'
+        ? ('Nivel ' + req.valor + ' -> ' + req.destino)
+        : (req.item + ' -> ' + req.destino);
+      texto(detalhe, 34, y + 38, 10, '#9fc8d8');
+      retangulo(148, y + 14, 60, 30, '#187b18');
+      texto('EVOLUIR', 154, y + 34, 10, '#e7ffe9');
+      area(148, y + 14, 60, 30, () => window.__cidade.regraEvoluir(estado, i));
+    }
+
+    texto('REQUISITOS', 424, 96, 12, '#ffe6a8');
+    retangulo(424, 108, 192, 268, '#10203a');
+    const requisitos = [
+      'Luminous Site',
+      'AskEvoEvent',
+      'EvoLevel: nivel >= alvo',
+      'EvoItem: item na bolsa',
+      'OnPromote consome item',
+      'ExceptionItem:',
+      'evo_harmony_scarf'
+    ];
+    for (let i = 0; i < requisitos.length; i++) {
+      texto(requisitos[i], 436, 134 + i * 30, 10, '#9fc8d8');
+    }
+
     retangulo(440, 424, 176, 32, '#187b18');
     texto('VOLTAR A CIDADE', 456, 446, 12, '#e7ffe9');
     area(440, 424, 176, 32, () => window.__cidade.alternarCena(estado, 'cidade'));

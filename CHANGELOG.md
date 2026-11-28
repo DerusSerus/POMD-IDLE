@@ -1,5 +1,14 @@
 ﻿## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-28) -- Prototipo da cidade com NPCs e evolucao
+
+- Novo prototipo descartavel em `prototipo-cidade.html`: cidade propria com Kecleon de itens, Kecleon da Juice Shop e vendedor de TM, entrada pelo lobby, retorno ao lobby e acesso a Area Luminosa. Nenhum arquivo de `src/` foi alterado.
+- Regras simuladas com fonte canonica: precos de `src/data/precosItensPmdo.js` e venda por `Price * Amount`; boosts de `base_camp_2_juice.lua` (maça 100, maça grande 300, maça enorme 2500, maça perfeita 25000 EXP); custos de TM em `common_tutor.lua` (swift 5, bite 3, metal_claw 2); evolucao por `EvoLevel` e `EvoItem` de `PromoteBranch.cs`, com bloqueio de `evo_harmony_scarf` conforme `tile_evo.json`.
+- A Juice Shop comeca desbloqueada no prototipo; a quest canonica de desbloqueio nao foi simulada. Os dados de aliados e itens sao minimos e ficam embutidos no HTML.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 35 assercoes nomeadas, RED observado nas cinco tasks antes do GREEN, suite completa com 27 de 27 arquivos verdes e `node --check` limpo.
+- Validacao da camada de tela com stub de canvas: lobby, cidade, tres janelas, Area Luminosa, clique de evolucao e volta, sem excecoes. O smoke no navegador nao foi executado porque o dono do jogo informou que nao pode testar no navegador nesta rodada.
+- Spec: `docs/superpowers/specs/2026-11-28-cidade-npcs-evolucao-design.md`. Plano: `docs/superpowers/plans/2026-11-28-cidade-npcs-evolucao.md`.
+
 ### Corrigido (2026-11-28) -- Validacao de temas
 
 - `tools/test_temas.js`: a extração do corpo de `temaDoAndar()` usava uma regex que parava no primeiro `\n ` e truncava o método quando ele ganhou o bloco da zona ativa. O `new Function` resultante lançava `SyntaxError: Unexpected token ')'` e impedia as seções 4 e 5. A extração agora conta chaves até o fechamento real do método.

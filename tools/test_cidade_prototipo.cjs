@@ -105,4 +105,27 @@ if (window.__cidade) {
         assert(window.__cidade.regraComprarTm(t, 'bite') === false, 'compra de TM sem ouro e recusada');
         assert(!t.tms.bite && t.ouro === 0, 'compra de TM sem ouro nao altera estado');
     }
+
+    if (typeof window.__cidade.regraEvoluir !== 'function') {
+        assert(false, 'Charmander nivel 16 evolui');
+    } else {
+        const v = window.__cidade.criarEstado();
+        assert(window.__cidade.regraEvoluir(v, 0) === true, 'Charmander nivel 16 evolui');
+        assert(v.time[0].nome === 'Charmeleon', 'a especie mudou para Charmeleon');
+        v.bolsa.evo_fire_stone = 1;
+        assert(window.__cidade.regraEvoluir(v, 1) === true, 'Eevee evolui com pedra de fogo');
+        assert(v.time[1].nome === 'Flareon' && v.bolsa.evo_fire_stone === 0,
+            'a pedra e consumida na evolucao');
+        assert(window.__cidade.regraEvoluir(v, 2) === false, 'Rattata nivel 10 nao evolui');
+        assert(v.time[2].nome === 'Rattata', 'requisito faltante nao muda o aliado');
+        v.time[0] = {
+            nome: 'Eevee', nivel: 20,
+            req: { tipo: 'item', item: 'evo_fire_stone', destino: 'Flareon' },
+            item: 'evo_harmony_scarf'
+        };
+        v.bolsa.evo_fire_stone = 1;
+        assert(window.__cidade.regraEvoluir(v, 0) === false, 'scarf bloqueia a evolucao');
+        assert(v.bolsa.evo_fire_stone === 1, 'scarf bloqueado nao consome o item');
+        assert(window.__cidade.alternarCena(v, 'cidade') === 'cidade', 'a area devolve para a cidade');
+    }
 }
