@@ -194,8 +194,45 @@
     xcl_element_water_gem: 1600
   };
 
+  function regraComprarItem(estado, idOuIndice) {
+    const indice = typeof idOuIndice === 'number'
+      ? idOuIndice
+      : estado.catalogo.findIndex(l => l.id === idOuIndice);
+    const linha = estado.catalogo[indice];
+    if (!linha) {
+      registrar(estado, 'Item desconhecido na loja: ' + idOuIndice);
+      return false;
+    }
+    if (estado.ouro < linha.preco) {
+      registrar(estado, 'Sem ouro para comprar o item ' + linha.id);
+      return false;
+    }
+    estado.ouro -= linha.preco;
+    estado.bolsa[linha.id] = (estado.bolsa[linha.id] || 0) + Math.max(1, linha.quantidade);
+    estado.catalogo.splice(indice, 1);
+    registrar(estado, 'Comprou ' + linha.id + ' por ' + linha.preco + ' de ouro');
+    return true;
+  }
+
+  function regraVenderItem(estado, id) {
+    if (!Object.prototype.hasOwnProperty.call(PRECO_VENDA, id)) {
+      registrar(estado, 'Item fora do catalogo da loja: ' + id);
+      return false;
+    }
+    if (!(estado.bolsa[id] > 0)) {
+      registrar(estado, 'Item ' + id + ' nao esta na bolsa');
+      return false;
+    }
+    const valor = PRECO_VENDA[id];
+    estado.bolsa[id] -= 1;
+    estado.ouro += valor;
+    registrar(estado, 'Vendeu ' + id + ' por ' + valor + ' de ouro');
+    return true;
+  }
+
   window.CidadeRegras = {
     CATEGORIAS_LOJA, PRECO_VENDA,
-    criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia
+    criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia,
+    regraComprarItem, regraVenderItem
   };
 })();

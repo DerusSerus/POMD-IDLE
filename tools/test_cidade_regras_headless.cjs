@@ -67,5 +67,45 @@ if (R && typeof R.criarEstado === 'function') {
     check(e.registro.length === 40, 'o registro guarda no maximo 40 mensagens');
 }
 
+const comprar = R && R.regraComprarItem;
+const vender = R && R.regraVenderItem;
+check(typeof comprar === 'function', 'regraComprarItem existe');
+check(typeof vender === 'function', 'regraVenderItem existe');
+if (typeof comprar === 'function' && typeof vender === 'function') {
+    const c1 = R.criarEstado();
+    c1.catalogo = [{ id: 'food_apple', quantidade: 1, preco: 50, categoria: 'essenciais' }];
+    check(comprar(c1, 'food_apple') === true, 'comprar item do catalogo retorna true');
+    check(c1.ouro === 4950, 'comprar debita o preco do ouro');
+    check(c1.bolsa.food_apple === 3, 'comprar entrega o item a bolsa');
+    check(c1.catalogo.length === 0, 'comprar remove a linha do catalogo');
+
+    const c2 = R.criarEstado();
+    c2.ouro = 0;
+    c2.catalogo = [{ id: 'food_apple', quantidade: 1, preco: 50, categoria: 'essenciais' }];
+    const antesC2 = JSON.stringify({ ouro: c2.ouro, bolsa: c2.bolsa, catalogo: c2.catalogo });
+    check(comprar(c2, 0) === false, 'comprar sem ouro retorna false');
+    check(JSON.stringify({ ouro: c2.ouro, bolsa: c2.bolsa, catalogo: c2.catalogo }) === antesC2,
+        'comprar sem ouro nao altera ouro, bolsa ou catalogo');
+
+    const c3 = R.criarEstado();
+    check(comprar(c3, 'nao_existe') === false, 'comprar item desconhecido retorna false');
+    check(c3.registro.some(m => m.includes('Item desconhecido na loja')),
+        'comprar item desconhecido registra o motivo');
+
+    const v1 = R.criarEstado();
+    v1.ouro = 0;
+    v1.bolsa.loot_heart_scale = 2;
+    check(vender(v1, 'loot_heart_scale') === true, 'vender item do catalogo retorna true');
+    check(v1.ouro === 100, 'vender credita o preco de venda');
+    check(v1.bolsa.loot_heart_scale === 1, 'vender remove uma unidade da bolsa');
+    check(v1.registro.some(m => m.includes('Vendeu loot_heart_scale por 100 de ouro')),
+        'vender registra o item e o valor');
+
+    const v2 = R.criarEstado();
+    v2.ouro = 0;
+    check(vender(v2, 'nao_existe') === false, 'vender item fora do catalogo retorna false');
+    check(v2.ouro === 0, 'vender item fora do catalogo nao altera o ouro');
+}
+
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;
