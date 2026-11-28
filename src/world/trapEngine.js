@@ -837,7 +837,11 @@ class TrapEngine {
         const heal = Number(ev.heal);
         if (!Number.isFinite(heal)) return false;
         for (const alvo of lista) {
-          alvo.barriga = Math.max(0, (Number(alvo.barriga) || 0) + heal);
+          if (window.fome && typeof window.fome.aplicar === 'function') {
+            window.fome.aplicar(alvo, heal);
+          } else {
+            alvo.barriga = Math.max(0, (Number(alvo.barriga) || 0) + heal);
+          }
         }
         return true;
       }

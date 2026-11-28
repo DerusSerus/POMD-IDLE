@@ -1136,6 +1136,10 @@ class TurnManager {
         seen.add(ator);
         this.ensureTurnProps(ator);
         window.statusEngine.tickFimDaRodada(ator);
+        // Fullness do mapa: -8 por rodada na escala 0..100 do projeto.
+        if (window.fome && typeof window.fome.tickRodada === 'function') {
+          try { window.fome.tickRodada(ator); } catch (_) { /* silencioso */ }
+        }
         if (window.mapStatus && typeof window.mapStatus.tickAlvo === "function") window.mapStatus.tickAlvo(ator);
         if (ator === (window.player || window.player) && window.shopSystem && typeof window.shopSystem.tickFimRodada === 'function') {
           try { window.shopSystem.tickFimRodada(); } catch (_) {}

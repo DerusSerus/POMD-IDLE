@@ -979,8 +979,13 @@ constructor() {
     const aplicarBelly = (delta) => {
       const d = Number(delta);
       if (!Number.isFinite(d) || d === 0) return;
+      if (window.fome && typeof window.fome.aplicar === 'function') {
+        window.fome.aplicar(alvo, d);
+        return;
+      }
       const atual = Number.isFinite(Number(alvo.belly)) ? Number(alvo.belly) : 100;
       alvo.belly = Math.max(0, Math.min(100, atual + d));
+      alvo.barriga = alvo.belly;
     };
     aplicarBelly(def && def.belly);
     if (!def) {
