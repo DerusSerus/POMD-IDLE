@@ -484,6 +484,9 @@ class TurnManager {
       while (this.turnState.currentOrder.turnIndex < list.length) {
         const ator = list[this.turnState.currentOrder.turnIndex];
         if (ator && !ator.estaMorrendo && this.canCharacterMoveOnTier(ator, this.turnState.currentOrder.turnTier) && this.canActorTakeAnotherTurnThisRound(ator)) {
+          if (window.abilities && typeof window.abilities.onTurnStarts === 'function') {
+            try { window.abilities.onTurnStarts(ator, { rodada: this.numeroRodada }); } catch (_) { /* silencioso */ }
+          }
           if (window.statusEngine && typeof window.statusEngine.tickInicioDeTurno === 'function') {
             window.statusEngine.tickInicioDeTurno(ator);
             // OnTurnStarts pode encerrar o status que bloqueava a acao; quando
@@ -1164,30 +1167,11 @@ class TurnManager {
     // Regenerator/Natural Cure (Data/Intrinsic): quando a contagio abaixa/HP cheio, o NPC e lider sentem o efeito no fim da rodada
     if (typeof window !== 'undefined' && window.abilities) {
       const alvosRg = [window.player].concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(a => a && !a.estaMorrendo && !a.dead);
-      const climaAgora = (window.climaEngine && typeof window.climaEngine.get === 'function') ? window.climaEngine.get() : null;
       for (const a of alvosRg) {
-        try { if (typeof window.abilities.tickEndTurn === 'function') window.abilities.tickEndTurn(a); } catch (_) {}
-        try { if (typeof window.abilities.tickRegenerator === 'function') window.abilities.tickRegenerator(a); } catch (_) {}
-        try { if (typeof window.abilities.tickNaturalCure === 'function') window.abilities.tickNaturalCure(a); } catch (_) {}
-        // Slush Rush (canonico OnRefresh WeatherSpeedEvent hail/snow): Speed +1 estagio no fim da rodada
-        if (a && String(a.intrinsic || '') === 'slush_rush' && (climaAgora === 'hail' || climaAgora === 'snow')) {
-          if (window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
-            try { window.statStageEngine.aplicarEstagio(a, 'spd', 1, { silencioso: true }); } catch (_) {}
-          }
-        }
-        // Dry Skin (canonico OnMapTurnEnds WeatherAlignedEvent sunny/rain): sunny drena 1/16; chuva cura 1/16
-        if (a && String(a.intrinsic || '') === 'dry_skin' && (climaAgora === 'sunny' || climaAgora === 'rain')) {
-          const maxD = (typeof a.obterVidaMaxima === 'function') ? a.obterVidaMaxima() : (a.vidaMaximaBase || 45);
-          const hpD = (typeof a._hpAtualDe === 'function') ? a._hpAtualDe(a) : (typeof a.hpAtual === 'number' ? a.hpAtual : 0);
-          const passo = Math.max(1, Math.floor(maxD / 16));
-          if (climaAgora === 'sunny' && hpD > 1) {
-            if (typeof a._setHP === 'function') a._setHP(a, hpD - passo);
-            else if (a === window.player && typeof window.heroiHP === 'number') window.heroiHP = Math.max(1, hpD - passo);
-          } else if (climaAgora === 'rain' && hpD < maxD) {
-            if (typeof a._setHP === 'function') a._setHP(a, hpD + passo);
-            else if (a === window.player && typeof window.heroiHP === 'number') window.heroiHP = Math.min(maxD, hpD + passo);
-          }
-        }
+        // OnTurnEnds unificado em abilities.js: tickEndTurn (Dry Skin 1/8,
+        // Slush Rush, clima) e tickRegenerator uma vez cada. Nao replicar
+        // efeitos aqui, sob pena de dano/cura duplos.
+        try { if (typeof window.abilities.onTurnEnds === 'function') window.abilities.onTurnEnds(a, { rodada: this.numeroRodada }); } catch (_) { /* silencioso */ }
       }
     }
     if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();

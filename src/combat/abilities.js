@@ -386,6 +386,21 @@ window.abilities = (() => {
     }
   }
 
+  // Hooks de turno do PMDO (OnTurnEnds/OnTurnStarts). Mantidos em um unico
+  // ponto para que o coordenador de turnos nao replique efeitos de clima.
+  function onTurnEnds(actor, ctx={}){
+    if (!actor || actor.estaMorrendo) return;
+    // tickEndTurn ja cobre Dry Skin em 1/8, Slush Rush e os demais eventos de
+    // clima/fim de rodada; nao repetir aqui.
+    tickEndTurn(actor);
+    tickRegenerator(actor);
+  }
+
+  function onTurnStarts(actor, ctx={}){
+    if (!actor || actor.estaMorrendo) return;
+    tickNaturalCure(actor);
+  }
+
   function onMoveUsed(atacante, dadosGolpe, alvo){
     const id = intrinsicOf(atacante);
     if (!id) return;
@@ -452,6 +467,7 @@ window.abilities = (() => {
     modifyDamageTaken, modifyDamageDealt, modifyAccuracy, canHit,
     afterBeingHit,
     tickEndTurn, tickRegenerator, tickNaturalCure,
+    onTurnEnds, onTurnStarts,
     onMoveUsed, onFoeFainted,
     onBeforeStatStage, onStatStageChanged,
     preventsCrit, isImmuneToCrit, blocksRecoil, ignoresWeatherDamage, speedMultiplier,
