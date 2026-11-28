@@ -339,6 +339,23 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         check(cidadeNova.clicar(x, y) === true && cidadeNova.modo === 'cidade',
             'o ponto (' + x + ',' + y + ') do botao VOLTAR A CIDADE responde');
     }
+
+    // Indice selecionado obsoleto nao pode quebrar o tutor se o time encolher.
+    const estadoEncolhido = window.CidadeEstado.criar();
+    const cidadeEncolhida = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: estadoEncolhido
+    });
+    cidadeEncolhida.clicar(400, 140);
+    cidadeEncolhida.clicar(150, 270);
+    estadoEncolhido.time = [estadoEncolhido.time[0]];
+    let erroDesenho = null;
+    try {
+        textos = []; textosPosicionados = []; cidadeEncolhida.desenhar();
+    } catch (erro) {
+        erroDesenho = erro;
+    }
+    check(erroDesenho === null, 'o tutor nao quebra quando o time encolhe');
+    check(temTexto('> Charmander'), 'o tutor volta ao primeiro aliado apos o time encolher');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

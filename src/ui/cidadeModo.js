@@ -360,6 +360,9 @@
 
     function desenhar() {
       regioes = [];
+      if (indiceSelecionado < 0 || indiceSelecionado >= estado.time.length) {
+        indiceSelecionado = 0;
+      }
       retangulo(0, 0, 640, 480, '#07101d');
       if (modo === 'cidade') desenharCidade();
       else desenharArea();

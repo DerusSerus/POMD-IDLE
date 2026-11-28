@@ -6,8 +6,9 @@
 - A Area Luminosa agora usa o fundo `assets/ui/pmdo/MenuBG.png` com o mesmo 9-patch translucido da bolsa e dos moves, com `drawImage` direto como fallback.
 - A coluna da esquerda seleciona o aliado; o painel da direita mostra o requisito daquele aliado, o progresso (nivel atual ou quantidade na bolsa) e a excecao `Cachecol da Harmonia`. O botao EVOLUIR continua na linha do aliado.
 - O botao AREA LUMINOSA recebeu a mesma borda 9-patch das faixas. O botao VOLTAR A CIDADE e o botao AREA LUMINOSA passaram a usar as mesmas constantes para o retangulo pintado e a area de clique, cobrindo todos os pontos visiveis dos botoes.
-- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_tutor_area`.
-- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 6 falhas e GREEN 66/66, incluindo os quatro cantos do botao VOLTAR A CIDADE; `tools/test_cidade_lobby_headless.cjs` com RED local de 1 falha e GREEN 22/22. Suite completa: 35 arquivos, zero falhas. Validado no navegador com `ignoreCache`, console limpo.
+- O indice do aliado selecionado e normalizado no desenho, evitando erro caso o time encolha enquanto uma janela esta aberta.
+- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_tutor_area_fix`.
+- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 6 falhas nas melhorias e 2 na guarda de indice, GREEN 68/68, incluindo os quatro cantos do botao VOLTAR A CIDADE; `tools/test_cidade_lobby_headless.cjs` com RED local de 1 falha e GREEN 22/22. Suite completa: 35 arquivos, zero falhas. Validado no navegador com `ignoreCache`, console limpo.
 
 ### Corrigido (2026-11-28) -- Nomes legiveis e borda da bolsa/moves na cidade
 
