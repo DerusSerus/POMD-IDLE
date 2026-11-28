@@ -275,7 +275,26 @@
     return true;
   }
 
+  // Ao abrir o lobby fora da dungeon, o checkpoint e mais antigo que a memoria:
+  // um recruta feito no mapa ainda nao foi gravado. A memoria vem primeiro e
+  // os DTOs do save entram apenas para nomes que ela ainda nao conhece.
+  function unirBaseComSave(emMemoria, salvos) {
+    const vistos = new Set();
+    const unidos = [];
+    const adicionar = dto => {
+      if (!dto || typeof dto.nome !== 'string' || !dto.nome) return;
+      const chave = dto.nome.toLowerCase();
+      if (vistos.has(chave)) return;
+      vistos.add(chave);
+      unidos.push(Object.assign({}, dto));
+    };
+    (Array.isArray(emMemoria) ? emMemoria : []).forEach(adicionar);
+    (Array.isArray(salvos) ? salvos : []).forEach(adicionar);
+    return unidos;
+  }
+
   window.CidadeEstado = {
-    criar, aplicar, sincronizar, comprar, vender, caixasIniciais, REQS_EVOLUCAO
+    criar, aplicar, sincronizar, comprar, vender, caixasIniciais, unirBaseComSave,
+    REQS_EVOLUCAO
   };
 })();

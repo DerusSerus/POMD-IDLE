@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Recruta em memoria na Area Luminosa
+
+- Abrir o lobby sem ter encerrado o mapa fazia `mostrarLobby` substituir `window.baseAliados` pelo checkpoint antigo. Um Bulbasaur recem-recrutado so aparecia para evoluir depois de terminar a dungeon e gravar o save.
+- Nova `window.CidadeEstado.unirBaseComSave` mescla a base em memoria com os DTOs do save: a memoria vem primeiro e nomes repetidos nao entram duas vezes. `jogo.html` aplica a mesclagem a `base`, `baseDtos` e `window.baseAliados`.
+- RED: `unirBaseComSave is not a function` no teste de estado. GREEN 24/24 no estado, 24/24 no lobby, 82/82 no modo e 13/13 na regressao. No navegador com `ignoreCache`, save com Rattata e recruta Bulbasaur em memoria resultaram em `['bulbasaur','rattata']`, com `Nivel 16 -> Ivysaur` no painel direito e console limpo.
+- Cache-busting atualizado para `cidadeEstado.js?v=20261128_recruta_base`.
+
 ### Corrigido (2026-11-28) -- Evolucoes canonicas, base e area de clique
 
 - Os requisitos de evolucao deixaram de ser limitados a Charmander, Eevee e Rattata. O novo `data/evolucoes_pmdo.js` transpoe 405 especies dos JSONs canonicos do PMDO (`Object.Promotions`), com `EvoLevel` e `EvoItem`; os tres requisitos aprovados no prototipo foram preservados.

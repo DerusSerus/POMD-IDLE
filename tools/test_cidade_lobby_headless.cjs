@@ -152,13 +152,15 @@ if (window.LobbyCena) {
     for (const script of [
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
-        'src/world/cidadeEstado.js?v=20261128_evolucoes_base',
+        'src/world/cidadeEstado.js?v=20261128_recruta_base',
         'src/ui/cidadeModo.js?v=20261128_evolucoes_base',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
         'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }
+    check(html.includes('window.CidadeEstado.unirBaseComSave(baseDtos, salvos)'),
+        'o lobby preserva o recruta em memoria ao abrir a cidade');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

@@ -119,6 +119,17 @@ if (window.CidadeEstado && typeof window.CidadeEstado.criar === 'function') {
     check(!!guardado && guardado._real === window.baseAliados[0] && !!guardado.req
         && guardado.req.tipo === 'nivel' && guardado.req.valor === 20,
         'o pokemon da base aparece com requisito e aponta para o DTO real');
+
+    // Recruta feito no mapa nao pode ser descartado pelo save antigo no lobby.
+    const dtoBulba = { nome: 'bulbasaur', nivel: 16, hpAtual: 30, hpMaximo: 30, expAtual: 0 };
+    const dtoRattata = { nome: 'rattata', nivel: 5, hpAtual: 20, hpMaximo: 20, expAtual: 0 };
+    const unidos = window.CidadeEstado.unirBaseComSave([dtoBulba], [dtoRattata]);
+    check(unidos.some(d => d.nome === 'bulbasaur'),
+        'o recruta em memoria sobrevive ao save antigo do lobby');
+    check(unidos.some(d => d.nome === 'rattata'),
+        'os pokemon do save continuam na base unida');
+    check(window.CidadeEstado.unirBaseComSave([dtoRattata], [dtoRattata]).length === 1,
+        'o mesmo pokemon nao entra duas vezes na base unida');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
