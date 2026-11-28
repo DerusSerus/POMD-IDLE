@@ -91,6 +91,9 @@
        acertos: b.acertos != null ? b.acertos : 0,
        acaoTipo: b.acaoTipo != null ? b.acaoTipo : null,
        cancelado: !!b.cancelado,
+       // Sinal separado de cancelado: preserva o turno do ator mesmo quando a
+       // acao de batalha e interrompida (PreserveTurnEvent/TurnCancel).
+       preservarTurno: !!b.preservarTurno,
        flags: b.flags && typeof b.flags === 'object' ? { ...b.flags } : {},
        estado: b.estado && typeof b.estado === 'object' ? b.estado : Object.create(null),
        log: Array.isArray(b.log) ? b.log : []
@@ -146,6 +149,7 @@
      try {
        const meta = { fase: fase || (ctx && ctx.fase) || null, tipo };
        const ret = h(ctx, ev, meta);
+       if (ret && ret.preservarTurno && ctx) ctx.preservarTurno = true;
        stats.tratados++;
        return { handled: true, tipo, result: ret };
      } catch (err) {

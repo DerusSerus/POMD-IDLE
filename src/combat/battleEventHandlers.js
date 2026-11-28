@@ -2950,6 +2950,19 @@
               return { ok:false, noop:true, motivo:'sem_dispatcher' };
             });
 
+            // PreserveTurnEvent/TurnCancel: interrompem a acao, mas devolvem o
+            // turno ao ator. O sinal e propagado pelo dispatcher via ret.
+            for (const tipo of [
+              'PMDC.Dungeon.PreserveTurnEvent',
+              'PMDC.Dungeon.PreserveTurnEvent, PMDC',
+              'PMDC.Dungeon.TurnCancel',
+              'PMDC.Dungeon.TurnCancel, PMDC'
+            ]) {
+              d.registrarHandler(tipo, function (ctx, ev) {
+                return { ok: true, preservarTurno: true };
+              });
+            }
+
             const NOOP_SEGURO = [];
             for (const tipo of NOOP_SEGURO) {
               if (!d._handlers || !d._handlers[tipo]) {

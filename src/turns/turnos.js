@@ -268,6 +268,8 @@ class TurnManager {
     this.ensureTurnProps(ator);
     const walked = !!opts.walked;
     const action = opts.action !== false;
+    // Preservar turno (action === false) apenas desmarca turnUsed: nao conta
+    // acao na rodada e nao altera turnWait (TurnState.cs: consumir turno).
     ator.turnUsed = !!action;
     if (action) {
       ator.turnWait = (walked ? -this.getMovementSpeed(ator) : 0) + 1;
@@ -572,9 +574,11 @@ class TurnManager {
     const playerTurn = current === ator || this.estadoAtual === "AGUARDANDO_PLAYER" || this.estadoAtual === "EXECUTANDO_PLAYER";
     if (!ator || !playerTurn) return;
 
-    const actionConsumes = (opts && Object.prototype.hasOwnProperty.call(opts, "action"))
-      ? !!opts.action
-      : (!!atacou || !!(opts && (opts.walked || opts.move || opts.wait || opts.blocked)));
+    const actionConsumes = (opts && opts.preservarTurno === true)
+      ? false
+      : ((opts && Object.prototype.hasOwnProperty.call(opts, "action"))
+        ? !!opts.action
+        : (!!atacou || !!(opts && (opts.walked || opts.move || opts.wait || opts.blocked))));
 
     if (current !== ator) {
       this.regenerateTurnMap();
