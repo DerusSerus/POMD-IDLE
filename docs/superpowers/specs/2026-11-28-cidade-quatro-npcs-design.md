@@ -6,6 +6,8 @@ Ajustar o prototipo descartavel da cidade para espelhar os quatro atendentes da 
 
 Esta spec substitui `2026-11-28-cidade-npcs-evolucao-design.md`, que previa dois Kecleon e um vendedor de TM generico.
 
+A secao do Blaziken foi parcialmente substituida por `2026-11-28-blaziken-so-tutor-design.md`: o tutor agora apenas adiciona golpes.
+
 ## Decisoes do dono do jogo (28/11/2026)
 
 - A primeira cidade tem quatro atendentes: um Kecleon, um Blaziken, um Sableye e um Voltorb.

@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Substituido (2026-11-28) -- Blaziken apenas adiciona golpes
+
+- Por decisao do dono do jogo, o Blaziken da cidade passou a ser somente tutor de adicao de golpes: relembrar, esquecer e o campo `esquecidos` sairam do prototipo, porque o sistema do jogo ja permite tirar e colocar skills a qualquer momento. O tutor cobra escalas de coracao (`bite` 3, `metal_claw` 2, `swift` 5, conforme `common_tutor.lua:19/25/278`), recusa golpes ja conhecidos e respeita o limite de quatro golpes (`common.lua:480`, `ScriptGameCharacters.cs:92-100`).
+- A janela do tutor mostra um botao por golpe para cada aliado; nao ha mais botoes de RELEMBRAR ou ESQUECER. Kecleon, Sableye, Voltorb e a Area Luminosa permanecem como na rodada anterior. Nenhum arquivo de `src/` foi alterado.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 84 asserções nomeadas, com RED de 6 falhas antes do GREEN; suite completa 27/27, `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML e a copia de conferencia.
+- Spec: `docs/superpowers/specs/2026-11-28-blaziken-so-tutor-design.md`. Plano: `docs/superpowers/plans/2026-11-28-blaziken-so-tutor.md`. A spec `2026-11-28-cidade-quatro-npcs-design.md` continua valida exceto pela regra do tutor.
+
 ### Substituido (2026-11-28) -- Cidade com os quatro atendentes canonicos
 
 - O prototipo `prototipo-cidade.html` trocou os tres balcoes (itens, Juice Shop e TM) pelos quatro atendentes da primeira cidade do PMDO: Kecleon (itens), Blaziken (tutor), Sableye (troca de tesouro) e Voltorb (avaliacao de caixas). A Juice Shop e as regras de suco e TM com ouro sairam do prototipo; a Area Luminosa continua como cena separada. Nenhum arquivo de `src/` foi alterado.
