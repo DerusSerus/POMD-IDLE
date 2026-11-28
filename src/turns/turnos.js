@@ -21,6 +21,8 @@ class TurnManager {
   constructor() {
     this.estadoAtual = "AGUARDANDO_PLAYER";
     this.numeroRodada = 1; // equivalente pr?tico ao (MapTurns + 1) exibido
+    this.totalTurns = 0; // total persistido no checkpoint (SaveSystem global.totalTurns)
+    this._totalTurnsCarregado = false;
 
     this.turnState = {
       currentOrder: { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 },
@@ -415,6 +417,27 @@ class TurnManager {
     if (!this.turnState || !this.turnState.currentOrder) {
       this.turnState = { currentOrder: { turnTier: TurnManager.TurnTier.TIER_0, faction: TurnManager.Faction.PLAYER, turnIndex: 0 }, turnToChar: [] };
     }
+    // O total de turnos e restaurado uma unica vez do checkpoint; depois disso
+    // as rodadas passam a incrementar o valor em memoria.
+    if (!this._totalTurnsCarregado) {
+      this._totalTurnsCarregado = true;
+      try {
+        const salvo = (window.saveSystem && typeof window.saveSystem.carregar === 'function')
+          ? window.saveSystem.carregar() : null;
+        const total = salvo && salvo.data && salvo.data.global
+          ? Number(salvo.data.global.totalTurns) : 0;
+        if (Number.isInteger(total) && total >= 0) this.totalTurns = total;
+      } catch (_) { /* silencioso em headless */ }
+    }
+  }
+
+  // Ordem inicial de uma maquina nova (fresh turn do RogueEssence).
+  obterTurnoInicial() {
+    return {
+      faction: TurnManager.Faction.PLAYER,
+      turnTier: TurnManager.TurnTier.TIER_0,
+      turnIndex: 0
+    };
   }
 
   _advanceOrderPastCurrentFactionTier() {
@@ -1178,6 +1201,7 @@ class TurnManager {
     if (window.respawnInimigos && typeof window.respawnInimigos.verificarReposicao === "function") window.respawnInimigos.verificarReposicao(this.numeroRodada);
 
     this.numeroRodada++;
+    this.totalTurns++;
     this.resetRound();
     this._roundPhase = "idle";
     this.mudarEstado("AGUARDANDO_PLAYER", "A??o do jogador liberada");

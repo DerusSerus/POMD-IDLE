@@ -147,7 +147,8 @@ class SaveSystem {
                     armazenamento: [],
                     modoAutomatico: false,
                     _aliadoInicialCriado: false,
-                    mapaDebugSemCriaturas: false
+                    mapaDebugSemCriaturas: false,
+                    totalTurns: 0
                 }
             }
         };
@@ -221,7 +222,8 @@ class SaveSystem {
                 armazenamento: armazenamento.map(item => ({ ...item })),
                 modoAutomatico: !!globais.modoAutomatico,
                 _aliadoInicialCriado: !!globais._aliadoInicialCriado,
-                mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas
+                mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas,
+                totalTurns: Number(globais.turnos && globais.turnos.totalTurns) || 0
             }
         };
     }
@@ -249,6 +251,7 @@ class SaveSystem {
         if (typeof data.global.modoAutomatico !== "boolean") data.global.modoAutomatico = false;
         if (typeof data.global._aliadoInicialCriado !== "boolean") data.global._aliadoInicialCriado = false;
         if (typeof data.global.mapaDebugSemCriaturas !== "boolean") data.global.mapaDebugSemCriaturas = false;
+        if (!Number.isInteger(data.global.totalTurns) || data.global.totalTurns < 0) data.global.totalTurns = 0;
         if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
         if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
         if (typeof envelope.motivo !== "string") envelope.motivo = "manual";

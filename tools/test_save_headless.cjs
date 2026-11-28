@@ -106,6 +106,21 @@ assert(!!dados.get('pomd_idle_save_v1'), 'save de versao futura preservado');
 dados.set('pomd_idle_save_v1', JSON.stringify({ saveVersion: 1, data: { player: { nome: '' }, aliados: [], global: { andarAtual: 0 } } }));
 assert(window.saveSystem.carregar() === null, 'estrutura invalida rejeitada');
 
+// 6b. Migracao e persistencia do contador global de turnos
+const antigo = JSON.parse(JSON.stringify(envelope.data));
+delete antigo.global.totalTurns;
+dados.set('pomd_idle_save_v1', JSON.stringify({ saveVersion: 1, data: antigo }));
+const migrado = window.saveSystem.carregar();
+assert(migrado && migrado.data.global.totalTurns === 0,
+    'checkpoint antigo e migrado com totalTurns zero');
+montarMundo();
+window.turnos = { totalTurns: 17 };
+assert(window.saveSystem.salvar('contador') === true, 'salvar() com totalTurns e aceito');
+const comTotal = window.saveSystem.carregar();
+assert(comTotal && comTotal.data.global.totalTurns === 17,
+    'totalTurns do TurnManager e persistido no checkpoint');
+delete window.turnos;
+
 // 7. Apagar remove somente a chave do save
 dados.clear();
 montarMundo();

@@ -59,13 +59,17 @@ assert(!!TurnTier && TurnTier.TIER_0 === 0 && TurnTier.TIER_1_4 === 1
 const metodos = [
     'canCharacterMoveOnTier', 'getEligibleTierList', 'getTotalTurnSlots',
     'canActorTakeAnotherTurnThisRound', 'isEligibleToMove', 'consumirTurnoAtor',
-    'regenerateTurnMap', 'moveToUsableTurn', '_finalizarRodadaInterna', 'obterResumoTurno'
+    'regenerateTurnMap', 'moveToUsableTurn', '_finalizarRodadaInterna', 'obterResumoTurno',
+    'obterTurnoInicial'
 ];
 for (const nome of metodos) {
     assert(typeof t[nome] === 'function', 'TurnManager expoe ' + nome);
 }
 assert(criarAtor('tmp', 'Temporario', 3).movementSpeed === 3,
     'o helper criarAtor aceita velocidade explicita');
+const inicial = t.obterTurnoInicial();
+assert(inicial.faction === 0 && inicial.turnTier === 0 && inicial.turnIndex === 0,
+    'fresh turn e PLAYER/TIER_0/indice 0');
 
 // 2. Elegibilidade por tier (TurnState.cs:135-152). A tabela usa turnWait = 0
 // para todas as velocidades; as duas divergencias aceitas sao verificadas a parte.
@@ -280,6 +284,7 @@ assert(t.turnState.currentOrder.faction === Faction.PLAYER
 const tickVelocidadeOriginal = window.statStageEngine.tickVelocidade;
 window.statStageEngine.tickVelocidade = (ator) => { ator._turnWaitNoTick = ator.turnWait; };
 heroiRodada.turnWait = 1;
+const totalTurnsAntes = t.totalTurns;
 const acionouAuto = t._finalizarRodadaInterna();
 window.statStageEngine.tickVelocidade = tickVelocidadeOriginal;
 assert(acionouAuto === false,
@@ -299,6 +304,8 @@ assert(typeof t._resetOrderForMapTurnEnd === 'function',
     'TurnManager expoe _resetOrderForMapTurnEnd');
 assert(t.numeroRodada === 2,
     'o contador de rodada avanca de 1 para 2');
+assert(t.totalTurns === totalTurnsAntes + 1,
+    'o total de turnos persistido avanca junto com a rodada');
 assert(t.turnState.currentOrder.faction === Faction.PLAYER
     && t.turnState.currentOrder.turnTier === TurnTier.TIER_0,
     'a ordem volta para PLAYER/TIER_0 apos o fim da rodada');
