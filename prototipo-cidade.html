@@ -299,8 +299,7 @@
   }
 
   function desenharJanelaItens() {
-    retangulo(112, 72, 416, 336, '#10203a');
-    retangulo(120, 80, 400, 320, '#0d1728');
+    molduraJanela();
     texto('LOJA DO KECLEON - ITENS', 136, 108, 14, '#ffe6a8');
     texto('Ouro: ' + estado.ouro, 136, 132, 12, '#5ace5a');
     const ids = Object.keys(window.__cidade.PRECOS);
@@ -315,9 +314,93 @@
       texto('VENDER', 446, y + 2, 10, '#e7ffe9');
       area(438, y - 14, 52, 22, () => window.__cidade.regraVenderItem(estado, id));
     }
+    botaoSairJanela();
+  }
+
+  function molduraJanela() {
+    retangulo(112, 72, 416, 336, '#10203a');
+    retangulo(120, 80, 400, 320, '#0d1728');
+  }
+
+  function botaoSairJanela() {
     retangulo(280, 348, 80, 30, '#187b18');
     texto('SAIR', 306, 369, 12, '#e7ffe9');
     area(280, 348, 80, 30, () => { janela = null; });
+  }
+
+  function abrirJanelaTutor() {
+    janela = 'tutor';
+    window.__cidade.registrar(estado, 'Balcao: BLAZIKEN');
+  }
+
+  function desenharJanelaTutor() {
+    molduraJanela();
+    texto('TUTOR DO BLAZIKEN', 136, 108, 14, '#ffe6a8');
+    texto('Relembrar custa 250 de ouro; esquecer e gratis; ensinar custa escalas', 136, 130, 11, '#9fc8d8');
+    for (let i = 0; i < estado.time.length; i++) {
+      const aliado = estado.time[i];
+      const y = 148 + i * 48;
+      texto(aliado.nome + ': ' + aliado.golpes.join(', '), 136, y + 12, 11, '#e7ffe9');
+      const esquecido = aliado.esquecidos[0];
+      if (esquecido) {
+        retangulo(136, y + 18, 92, 22, '#187b18');
+        texto('RELEMBRAR', 142, y + 34, 10, '#e7ffe9');
+        area(136, y + 18, 92, 22, () => window.__cidade.regraRelembrar(estado, i, esquecido));
+      }
+      retangulo(236, y + 18, 84, 22, '#2f5f3a');
+      texto('ESQUECER', 242, y + 34, 10, '#e7ffe9');
+      area(236, y + 18, 84, 22, () => window.__cidade.regraEsquecer(estado, i, aliado.golpes[0]));
+      const novoGolpe = Object.keys(window.__cidade.TUTOR).find(g => !aliado.golpes.includes(g));
+      if (novoGolpe) {
+        retangulo(330, y + 18, 84, 22, '#187b18');
+        texto('ENSINAR', 336, y + 34, 10, '#e7ffe9');
+        area(330, y + 18, 84, 22, () => window.__cidade.regraEnsinar(estado, i, novoGolpe));
+      }
+    }
+    botaoSairJanela();
+  }
+
+  function abrirJanelaTroca() {
+    janela = 'troca';
+    window.__cidade.registrar(estado, 'Balcao: SABLEYE');
+  }
+
+  function desenharJanelaTroca() {
+    molduraJanela();
+    texto('TROCA DE TESOURO DO SABLEYE', 136, 108, 14, '#ffe6a8');
+    texto('Tributos na bolsa ou equipados; preco conforme a raridade', 136, 130, 11, '#9fc8d8');
+    const ids = Object.keys(window.__cidade.TROCAS);
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const troca = window.__cidade.TROCAS[id];
+      const y = 148 + i * 52;
+      texto(id, 136, y + 14, 11, '#e7ffe9');
+      texto(troca.req.join(' + ') + '  custo ' + troca.custo, 136, y + 30, 10, '#9fc8d8');
+      retangulo(400, y, 72, 24, '#187b18');
+      texto('TROCAR', 406, y + 16, 10, '#e7ffe9');
+      area(400, y, 72, 24, () => window.__cidade.regraTrocar(estado, id));
+    }
+    botaoSairJanela();
+  }
+
+  function abrirJanelaAvaliacao() {
+    janela = 'avaliacao';
+    window.__cidade.registrar(estado, 'Balcao: VOLTORB');
+  }
+
+  function desenharJanelaAvaliacao() {
+    molduraJanela();
+    texto('AVALIACAO DO VOLTORB', 136, 108, 14, '#ffe6a8');
+    texto('Custa 150 de ouro por caixa e entrega o conteudo', 136, 130, 11, '#9fc8d8');
+    for (let i = 0; i < estado.caixas.length; i++) {
+      const caixa = estado.caixas[i];
+      const y = 148 + i * 52;
+      texto(caixa.id + ' -> ' + caixa.conteudo, 136, y + 16, 11, '#e7ffe9');
+      retangulo(400, y, 72, 24, '#187b18');
+      texto('AVALIAR', 404, y + 16, 10, '#e7ffe9');
+      area(400, y, 72, 24, () => window.__cidade.regraAvaliar(estado, i));
+    }
+    botaoSairJanela();
   }
 
   function retangulo(x, y, w, h, cor) {
@@ -351,16 +434,16 @@
       }
     }
     const balcoes = [
-      { titulo: 'KECLEON ITENS', x: 40, cor: '#21a521' }
+      { titulo: 'KECLEON', x: 24, cor: '#21a521', acao: abrirJanelaItens },
+      { titulo: 'BLAZIKEN', x: 176, cor: '#b45a2a', acao: abrirJanelaTutor },
+      { titulo: 'SABLEYE', x: 328, cor: '#5f4a8a', acao: abrirJanelaTroca },
+      { titulo: 'VOLTORB', x: 480, cor: '#d9c23a', acao: abrirJanelaAvaliacao }
     ];
     for (const b of balcoes) {
-      retangulo(b.x, 120, 176, 88, b.cor);
+      retangulo(b.x, 120, 140, 88, b.cor);
       texto(b.titulo, b.x + 10, 152, 12, '#0d1728');
-      texto('Clique para abrir', b.x + 22, 180, 11, '#0d1728');
-      area(b.x, 120, 176, 88, () => {
-        if (b.titulo === 'KECLEON ITENS') abrirJanelaItens();
-        else window.__cidade.registrar(estado, 'Balcao: ' + b.titulo);
-      });
+      texto('Clique para abrir', b.x + 10, 180, 10, '#0d1728');
+      area(b.x, 120, 140, 88, b.acao);
     }
     retangulo(216, 288, 208, 52, '#187b18');
     texto('AREA LUMINOSA', 248, 320, 16, '#e7ffe9');
@@ -429,6 +512,9 @@
     else desenharArea();
     if (janela) regioes = [];
     if (janela === 'itens') desenharJanelaItens();
+    else if (janela === 'tutor') desenharJanelaTutor();
+    else if (janela === 'troca') desenharJanelaTroca();
+    else if (janela === 'avaliacao') desenharJanelaAvaliacao();
     const linhas = estado.registro.slice(-2);
     for (let i = 0; i < linhas.length; i++) texto(linhas[i], 16, 472 - i * 14, 11, '#9fc8d8');
   }

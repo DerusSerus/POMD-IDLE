@@ -221,13 +221,28 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
 
     assert(contem('CASA DA EQUIPE'), 'tela inicial mostra o lobby');
     clicar(320, 250);
-    assert(contem('KECLEON ITENS') && contem('AREA LUMINOSA'),
+    assert(contem('KECLEON') && contem('AREA LUMINOSA'),
         'tela da cidade mostra balcoes e entrada da area');
-    clicar(120, 150);
+    assert(contem('KECLEON') && contem('BLAZIKEN') && contem('SABLEYE') && contem('VOLTORB'),
+        'a cidade mostra os quatro atendentes');
+    assert(!contem('SUCOS'), 'a Juice Shop nao aparece');
+    clicar(94, 150);
     assert(contem('LOJA DO KECLEON - ITENS'), 'janela de itens abre sobre a cidade');
     clicar(320, 310);
     assert(contem('LOJA DO KECLEON - ITENS') && !contem('REQUISITOS'),
         'clique na moldura da janela nao atravessa para a area');
+    clicar(320, 360);
+    clicar(246, 150);
+    assert(contem('TUTOR DO BLAZIKEN'), 'a janela do tutor abre');
+    clicar(320, 310);
+    assert(contem('TUTOR DO BLAZIKEN') && !contem('REQUISITOS'),
+        'clique na moldura do tutor nao atravessa para a area');
+    clicar(320, 360);
+    clicar(398, 150);
+    assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');
+    clicar(320, 360);
+    clicar(550, 150);
+    assert(contem('AVALIACAO DO VOLTORB'), 'a janela da avaliacao abre');
     clicar(320, 360);
     assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
     clicar(320, 310);
