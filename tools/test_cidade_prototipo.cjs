@@ -103,34 +103,17 @@ if (window.__cidade) {
             'venda fora do catalogo nao corrompe o ouro');
     }
 
-    if (typeof window.__cidade.regraMisturarSuco !== 'function') {
-        assert(false, 'maca gera 100 EXP');
-    } else {
-        const s = window.__cidade.criarEstado();
-        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 100, 'maca gera 100 EXP');
-        assert(window.__cidade.regraMisturarSuco(s, 'food_apple_big') === 300, 'maca grande gera 300 EXP');
-        assert(s.bolsa.food_apple === 1 && s.bolsa.food_apple_big === 0,
-            'a mistura consome os itens usados');
-        const antes = JSON.stringify(s.bolsa);
-        assert(window.__cidade.regraMisturarSuco(s, 'berry_oran') === 0, 'item fora da tabela e recusado');
-        assert(JSON.stringify(s.bolsa) === antes, 'item recusado nao e consumido');
-        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 100, 'ultima maca gera 100 EXP');
-        assert(window.__cidade.regraMisturarSuco(s, 'food_apple') === 0, 'sem item na bolsa nao gera boost');
-    }
-
-    if (typeof window.__cidade.regraComprarTm !== 'function') {
-        assert(false, 'comprar TM Swift e permitido');
-    } else {
-        const t = window.__cidade.criarEstado();
-        const ouroInicial = t.ouro;
-        assert(window.__cidade.regraComprarTm(t, 'swift') === true, 'comprar TM Swift e permitido');
-        assert(t.ouro === ouroInicial - 5 && t.tms.swift === 1, 'TM Swift custa 5 e entra na lista');
-        assert(window.__cidade.regraComprarTm(t, 'metal_claw') === true, 'comprar TM Metal Claw e permitido');
-        assert(t.ouro === ouroInicial - 7 && t.tms.metal_claw === 1, 'TM Metal Claw custa 2');
-        t.ouro = 0;
-        assert(window.__cidade.regraComprarTm(t, 'bite') === false, 'compra de TM sem ouro e recusada');
-        assert(!t.tms.bite && t.ouro === 0, 'compra de TM sem ouro nao altera estado');
-    }
+    const e0 = window.__cidade.criarEstado();
+    assert(e0.bolsa.loot_heart_scale === 6, 'o estado comeca com seis escalas de coracao');
+    assert(Array.isArray(e0.caixas) && e0.caixas.length === 3, 'ha tres caixas para avaliar');
+    assert(Array.isArray(e0.time[0].golpes) && e0.time[0].golpes.length === 2
+        && Array.isArray(e0.time[0].esquecidos) && e0.time[0].esquecidos.length === 1,
+        'o time traz golpes atuais e esquecidos');
+    assert(window.__cidade.BOOSTS === undefined && window.__cidade.TMS === undefined,
+        'sucos e TM generico sairam da API');
+    assert(typeof window.__cidade.regraMisturarSuco !== 'function'
+        && typeof window.__cidade.regraComprarTm !== 'function',
+        'as regras antigas de suco e TM sairam da API');
 
     if (typeof window.__cidade.regraEvoluir !== 'function') {
         assert(false, 'Charmander nivel 16 evolui');
@@ -182,12 +165,6 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
         'clique na moldura da janela nao atravessa para a area');
     clicar(320, 360);
     assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
-    clicar(310, 150);
-    assert(contem('JUICE SHOP DO KECLEON'), 'janela da Juice Shop abre');
-    clicar(320, 360);
-    clicar(500, 150);
-    assert(contem('VENDEDOR DE TM'), 'janela do vendedor de TM abre');
-    clicar(320, 360);
     clicar(320, 310);
     assert(contem('ALIADOS') && contem('REQUISITOS'), 'area luminosa abre sem janela');
     clicar(178, 148);
