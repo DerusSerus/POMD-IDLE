@@ -217,11 +217,10 @@ class TurnManager {
     const speed = this.getMovementSpeed(ator);
     switch (turnTier) {
       case TurnManager.TurnTier.TIER_0:
-        // Faixa neutra (-1 a +1): o ator age sempre, como Velocidade 0.
-        // Se a Velocidade for -2 ou menor, só age quando o turnWait zerar
-        // (perde rodadas). Se for +2 ou maior, age normalmente e ganha os
-        // tiers superiores extras.
-        if (speed >= -1 && speed <= 1) return true;
+        // TurnState.cs:141: MovementSpeed >= 0 || TurnWait <= 0.
+        // Divergencia aceita pelo dono do jogo: a faixa neutra local inclui -1.
+        // Assim +2/+3 nao perdem o TIER_0 apos agir sem andar (turnWait = 1).
+        if (speed >= -1) return true;
         return (Number(ator.turnWait) || 0) <= 0;
       case TurnManager.TurnTier.TIER_1_4:
       case TurnManager.TurnTier.TIER_3_4:
@@ -372,6 +371,20 @@ class TurnManager {
       if (speed < 0) a.turnWait = Math.max(0, (Number(a.turnWait) || 0) - 1);
       else a.turnWait = 0;
     }
+  }
+
+  // DSceneZone.cs:920 chama ResetRound() antes de ProcessMapTurnEnd(). O
+  // equivalente local limpa apenas ordem e fila nesse ponto: contadores de ator
+  // e turnWait continuam intactos ate o reinicio da proxima rodada.
+  _resetOrderForMapTurnEnd() {
+    this._ensureBootstrapState();
+    this.turnState.currentOrder = {
+      turnTier: TurnManager.TurnTier.TIER_0,
+      faction: TurnManager.Faction.PLAYER,
+      turnIndex: 0
+    };
+    this.turnState.turnToChar = [];
+    this._turnMapKey = null;
   }
 
   resetRound() {
@@ -1095,12 +1108,13 @@ class TurnManager {
 
   _finalizarRodadaInterna() {
     this._roundPhase = "map_turn_end";
+    this._resetOrderForMapTurnEnd();
 
     if (window.statusEngine && typeof window.statusEngine.tickFimDaRodada === "function") {
       const alvos = [window.player, ...(window.listaInimigos || []), ...(window.listaAliados || [])];
       const seen = new Set();
       for (const ator of alvos) {
-        if (!ator || seen.has(ator) || ator.estaMorrendo) continue;
+        if (!ator || seen.has(ator) || ator.estaMorrendo || ator.dead) continue;
         seen.add(ator);
         this.ensureTurnProps(ator);
         window.statusEngine.tickFimDaRodada(ator);
@@ -1127,7 +1141,7 @@ class TurnManager {
     if (window.regen && typeof window.regen.aplicarRegeneracaoRodada === "function") window.regen.aplicarRegeneracaoRodada();
     // Regenerator/Natural Cure (Data/Intrinsic): quando a contagio abaixa/HP cheio, o NPC e lider sentem o efeito no fim da rodada
     if (typeof window !== 'undefined' && window.abilities) {
-      const alvosRg = [window.player].concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(a => a && !a.estaMorrendo);
+      const alvosRg = [window.player].concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(a => a && !a.estaMorrendo && !a.dead);
       const climaAgora = (window.climaEngine && typeof window.climaEngine.get === 'function') ? window.climaEngine.get() : null;
       for (const a of alvosRg) {
         try { if (typeof window.abilities.tickEndTurn === 'function') window.abilities.tickEndTurn(a); } catch (_) {}

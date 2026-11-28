@@ -135,14 +135,19 @@ for (let i = 0; i < 3; i++) {
     assert(rapido._turnsActedThisRound === i + 1,
         'acao ' + (i + 1) + ' incrementa _turnsActedThisRound');
 }
-// Divergencia observada, pendente de decisao do dono do jogo: o TIER_0 de
-// +2/+3 depende de turnWait <= 0, enquanto TurnState.cs:141 aceita >= 0.
-assert(t.canCharacterMoveOnTier(rapido, TurnTier.TIER_0) === false,
-    'divergencia pendente: apos agir sem andar, velocidade +3 perde o TIER_0');
-assert(t.getTotalTurnSlots(rapido) === 3,
-    'velocidade +3 fica com tres slots apos a primeira acao');
+assert(t.canCharacterMoveOnTier(rapido, TurnTier.TIER_0) === true,
+    'apos agir sem andar, velocidade +3 continua elegivel no TIER_0');
+assert(t.getTotalTurnSlots(rapido) === 4,
+    'velocidade +3 mantem quatro slots apos a primeira acao');
+assert(t.canActorTakeAnotherTurnThisRound(rapido) === true,
+    'velocidade +3 ainda tem o quarto slot apos tres acoes');
+t.consumirTurnoAtor(rapido, { action: true, walked: false });
 assert(t.canActorTakeAnotherTurnThisRound(rapido) === false,
-    'velocidade +3 esgota os slots apos tres acoes');
+    'velocidade +3 esgota os slots apos quatro acoes');
+const lentoCanonico = criarAtor('lentoCanonico', 'Lento canonico', -2);
+lentoCanonico.turnWait = 2;
+assert(t.canCharacterMoveOnTier(lentoCanonico, TurnTier.TIER_0) === false,
+    'velocidade -2 com turnWait 2 perde o TIER_0');
 
 const parado = criarAtor('parado', 'Parado', 0);
 t.consumirTurnoAtor(parado, { action: true, walked: false });
@@ -245,8 +250,9 @@ window.heroiHP = 20;
 
 const heroiRodada = criarAtor('heroiRodada', 'Heroi da rodada', 0);
 const inimigoRodada = criarAtor('inimigoRodada', 'Inimigo da rodada', 0);
-const mortoTick = criarAtor('mortoTick', 'Inimigo em morrimento', 0);
-mortoTick.estaMorrendo = true;
+const mortoTick = criarAtor('mortoTick', 'Inimigo morto', 0);
+mortoTick.dead = true;
+mortoTick.estaMorrendo = false;
 window.player = heroiRodada;
 window.listaAliados = [];
 window.listaInimigos = [inimigoRodada, mortoTick];
@@ -271,16 +277,26 @@ assert(t.turnState.currentOrder.faction === Faction.PLAYER
     && t.turnState.currentOrder.turnTier === TurnTier.TIER_0,
     'o ciclo permanece no PLAYER/TIER_0 apos selecionar o ator');
 
+const tickVelocidadeOriginal = window.statStageEngine.tickVelocidade;
+window.statStageEngine.tickVelocidade = (ator) => { ator._turnWaitNoTick = ator.turnWait; };
+heroiRodada.turnWait = 1;
 const acionouAuto = t._finalizarRodadaInterna();
+window.statStageEngine.tickVelocidade = tickVelocidadeOriginal;
 assert(acionouAuto === false,
     'sem charge pendente, o fim de rodada nao dispara acao automatica');
-// O filtro local usa estaMorrendo (turnos.js:1103); DSceneZone.cs:1057 usa Dead.
+// DSceneZone.cs:1057 usa Dead; o filtro local tambem passa a considerar dead.
 assert(heroiRodada._ticksFimRodada === 1 && inimigoRodada._ticksFimRodada === 1
     && mortoTick._ticksFimRodada === undefined,
-    'atores vivos recebem um tick de fim de rodada; quem esta morrendo, nenhum');
+    'atores vivos recebem um tick de fim de rodada; quem esta morto, nenhum');
 assert(heroiRodada._ticksMapStatus === 1 && inimigoRodada._ticksMapStatus === 1
     && mortoTick._ticksMapStatus === undefined,
-    'atores vivos recebem um tick de map status; quem esta morrendo, nenhum');
+    'atores vivos recebem um tick de map status; quem esta morto, nenhum');
+assert(mortoTick._ticksFimRodada === undefined,
+    'ator com dead nao recebe tick de fim de rodada');
+assert(heroiRodada._turnWaitNoTick === 1,
+    'tick de fim de rodada ve o turnWait anterior ao reset');
+assert(typeof t._resetOrderForMapTurnEnd === 'function',
+    'TurnManager expoe _resetOrderForMapTurnEnd');
 assert(t.numeroRodada === 2,
     'o contador de rodada avanca de 1 para 2');
 assert(t.turnState.currentOrder.faction === Faction.PLAYER
