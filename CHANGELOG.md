@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-28) -- Cidade integrada ao jogo como modo do lobby
+
+- A cidade aprovada no prototipo passou a existir no `jogo.html`: o lobby ganhou o botao `ENTRAR NA CIDADE` e as quatro faixas com portraits e nomes das lojas, a Area Luminosa e o botao de voltar, tudo no mesmo canvas e no mesmo loop do `LobbyCena`.
+- As regras do prototipo foram portadas para `src/world/cidadeRegras.js` e operam sobre o estado real por meio de `src/world/cidadeEstado.js`: ouro, bolsa, golpes e aliados do jogo; a cena e as janelas ficam em `src/ui/cidadeModo.js`.
+- Compra, venda, tutor, troca, avaliacao e evolucao usam os objetos reais do jogo. Golpes do tutor sao convertidos entre os nomes do prototipo e os IDs numericos de `learnedSkillIds`/`equipadas`. As caixas do Voltorb sao locais, sem persistencia no save, conforme decisao aprovada.
+- A loja do Kecleon da cidade vende e compra pelos precos e quantidades do catalogo canonico do prototipo; `valorVenda()` passou a usar esse catalogo, caindo para o preco bruto apenas fora dele.
+- Coberto por cinco testes headless novos (`test_cidade_regras_headless.cjs`, `test_cidade_estado_headless.cjs`, `test_cidade_modo_headless.cjs`, `test_cidade_lobby_headless.cjs` e `test_kecleon_cidade_headless.cjs`), cada um com RED observado antes do GREEN. Suite completa: 32 arquivos, 134 asserções, nenhuma falha; `node --check` e `git diff --check` limpos.
+- Spec: `docs/superpowers/specs/2026-11-28-cidade-integracao-jogo-design.md`. Plano: `docs/superpowers/plans/2026-11-28-cidade-integracao-jogo.md`.
+
 ### Substituido (2026-11-28) -- Cena da cidade com portraits dos vendedores
 
 - Por decisao do dono, os quatro cards de texto da cidade deram lugar a faixas com a portrait do Pokemon vendedor e o nome da loja ao lado: Kecleon, Blaziken, Sableye e Voltorb, com as imagens de 40x40 de `SpriteCollab/portrait/`. A imagem completa `docs/Referencia Imagem POMD/Base_Town_Full.png` ficou apenas como referencia e nao entrou na cena.
