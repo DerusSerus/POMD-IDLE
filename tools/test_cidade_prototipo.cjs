@@ -161,6 +161,25 @@ if (window.__cidade) {
         assert(equip.time[0].item === null, 'o tributo equipado e consumido');
     }
 
+    if (typeof window.__cidade.regraAvaliar !== 'function') {
+        assert(false, 'a avaliacao de caixas do voltorb esta exposta');
+    } else {
+        const v = window.__cidade.criarEstado();
+        assert(window.__cidade.regraAvaliar(v, 0) === true, 'avaliar uma caixa e permitido');
+        assert(v.ouro === 4850 && v.bolsa.xcl_element_fire_gem === 1 && v.caixas.length === 2,
+            'a avaliacao cobra 150, entrega o conteudo e remove a caixa');
+        assert(window.__cidade.regraAvaliar(v, 99) === false, 'indice de caixa invalido e recusado');
+        const eq = window.__cidade.criarEstado();
+        assert(window.__cidade.regraAvaliar(eq, 2) === true, 'caixa equipada pode ser avaliada');
+        assert(eq.time[1].item === null && eq.bolsa.xcl_element_fire_globe === 1,
+            'a caixa equipada e substituida pelo conteudo');
+        const pobre = window.__cidade.criarEstado();
+        pobre.ouro = 149;
+        assert(window.__cidade.regraAvaliar(pobre, 0) === false, 'avaliar sem ouro e recusado');
+        assert(pobre.caixas.length === 3 && pobre.ouro === 149,
+            'avaliacao recusada nao consome caixa nem ouro');
+    }
+
     if (typeof window.__cidade.regraEvoluir !== 'function') {
         assert(false, 'Charmander nivel 16 evolui');
     } else {

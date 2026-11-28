@@ -219,6 +219,27 @@
     return true;
   }
 
+  const PRECO_AVALIACAO = 150;
+
+  function regraAvaliar(estado, indice) {
+    const caixa = estado.caixas[indice];
+    if (!caixa) {
+      registrar(estado, 'Caixa invalida para avaliacao: ' + indice);
+      return false;
+    }
+    if (estado.ouro < PRECO_AVALIACAO) {
+      registrar(estado, 'Sem ouro para avaliar a caixa');
+      return false;
+    }
+    estado.ouro -= PRECO_AVALIACAO;
+    estado.bolsa[caixa.conteudo] = (estado.bolsa[caixa.conteudo] || 0) + 1;
+    if (caixa.portador !== null) estado.time[caixa.portador].item = null;
+    estado.caixas.splice(indice, 1);
+    registrar(estado, 'Avaliou ' + caixa.id + ' por ' + PRECO_AVALIACAO
+      + ' de ouro e recebeu ' + caixa.conteudo);
+    return true;
+  }
+
   function regraEvoluir(estado, indice) {
     const aliado = estado.time[indice];
     if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) {
@@ -254,9 +275,9 @@
   }
 
   window.__cidade = {
-    criarEstado, registrar, alternarCena, PRECOS, TUTOR, TROCAS,
+    criarEstado, registrar, alternarCena, PRECOS, TUTOR, TROCAS, PRECO_AVALIACAO,
     regraComprarItem, regraVenderItem,
-    regraRelembrar, regraEsquecer, regraEnsinar, regraTrocar, regraEvoluir
+    regraRelembrar, regraEsquecer, regraEnsinar, regraTrocar, regraAvaliar, regraEvoluir
   };
 })();
 </script>
