@@ -91,3 +91,56 @@ const morto = criarAtor('morto', 'Morto', 3);
 morto.dead = true;
 assert(t.getEligibleTierList(morto).length === 0,
     'ator morto nao e elegivel em nenhum tier');
+
+// 3. Slots por velocidade, consumo de turno e espera (turnos.js:239-277).
+const slotsEsperados = { '-3': 1, '-2': 1, '-1': 1, '0': 1, '1': 1, '2': 3, '3': 4 };
+for (let velocidade = -3; velocidade <= 3; velocidade++) {
+    const ator = criarAtor('slot' + velocidade, 'Slots ' + velocidade, velocidade);
+    assert(t.getTotalTurnSlots(ator) === slotsEsperados[String(velocidade)],
+        'velocidade ' + velocidade + ' tem ' + slotsEsperados[String(velocidade)] + ' slots no round');
+}
+
+const rapido = criarAtor('rapido', 'Rapido', 3);
+assert(t.getTotalTurnSlots(rapido) === 4,
+    'velocidade +3 comeca o round com quatro slots');
+for (let i = 0; i < 3; i++) {
+    assert(t.canActorTakeAnotherTurnThisRound(rapido) === true,
+        'velocidade +3 ainda tem turno antes da acao ' + (i + 1));
+    t.consumirTurnoAtor(rapido, { action: true, walked: false });
+    assert(rapido._turnsActedThisRound === i + 1,
+        'acao ' + (i + 1) + ' incrementa _turnsActedThisRound');
+}
+// Comportamento local observado: o TIER_0 de +2/+3 depende de turnWait <= 0,
+// enquanto o canonico (TurnState.cs:141) aceita qualquer MovementSpeed >= 0.
+assert(t.canCharacterMoveOnTier(rapido, TurnTier.TIER_0) === false,
+    'divergencia local: apos agir sem andar, velocidade +3 perde o TIER_0');
+assert(t.getTotalTurnSlots(rapido) === 3,
+    'velocidade +3 fica com tres slots apos a primeira acao');
+assert(t.canActorTakeAnotherTurnThisRound(rapido) === false,
+    'velocidade +3 esgota os slots apos tres acoes');
+
+const parado = criarAtor('parado', 'Parado', 0);
+t.consumirTurnoAtor(parado, { action: true, walked: false });
+assert(parado.turnUsed === true && parado.turnWait === 1,
+    'consumir turno sem andar marca turnUsed e define turnWait = 1');
+
+const andando = criarAtor('andando', 'Andando', 2);
+t.consumirTurnoAtor(andando, { action: true, walked: true });
+assert(andando.turnUsed === true && andando.turnWait === -1,
+    'consumir turno andando com velocidade +2 define turnWait = -1');
+
+const gratuito = criarAtor('gratuito', 'Gratuito', 0);
+gratuito.turnWait = 5;
+t.consumirTurnoAtor(gratuito, { action: false });
+assert(gratuito.turnUsed === false && gratuito.turnWait === 5
+    && (gratuito._turnsActedThisRound || 0) === 0,
+    'acao sem consumo nao altera turnUsed, turnWait nem contador de acoes');
+
+t.turnState.currentOrder.turnTier = TurnTier.TIER_0;
+const bloqueado = criarAtor('bloqueado', 'Bloqueado', 0);
+bloqueado.turnUsed = true;
+assert(t.isEligibleToMove(bloqueado) === false,
+    'ator que ja agiu nao esta elegivel no tier atual');
+const livre = criarAtor('livre', 'Livre', 0);
+assert(t.isEligibleToMove(livre) === true,
+    'ator com turnUsed falso esta elegivel no TIER_0');
