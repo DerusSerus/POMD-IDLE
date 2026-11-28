@@ -144,3 +144,64 @@ assert(t.isEligibleToMove(bloqueado) === false,
 const livre = criarAtor('livre', 'Livre', 0);
 assert(t.isEligibleToMove(livre) === true,
     'ator com turnUsed falso esta elegivel no TIER_0');
+
+// 4. Avanco de faccao/tier e regeneracao da fila (DSceneZone.cs:887-985).
+const lider = criarAtor('lider', 'Lider', 0);
+const aliado = criarAtor('aliado', 'Aliado', 0);
+window.player = lider;
+window.listaAliados = [aliado];
+window.listaInimigos = [];
+window.engineControles = { indiceAlvoMira: null };
+window.jogoIniciado = true;
+window.controlarEquipe = false;
+t._equipeNaRodada = false;
+
+const avancar = (faction, tier) => {
+    t.turnState.currentOrder = { faction, turnTier: tier, turnIndex: 0 };
+    const resultado = t._advanceOrderPastCurrentFactionTier();
+    return { resultado, order: { ...t.turnState.currentOrder } };
+};
+let passo = avancar(Faction.PLAYER, TurnTier.TIER_0);
+assert(passo.order.faction === Faction.FRIEND && passo.order.turnTier === TurnTier.TIER_0
+    && passo.resultado === 'faction',
+    'PLAYER avanca para FRIEND no mesmo tier');
+passo = avancar(Faction.FRIEND, TurnTier.TIER_0);
+assert(passo.order.faction === Faction.FOE && passo.resultado === 'faction',
+    'FRIEND avanca para FOE no mesmo tier');
+passo = avancar(Faction.FOE, TurnTier.TIER_0);
+assert(passo.order.faction === Faction.PLAYER
+    && passo.order.turnTier === TurnTier.TIER_1_4 && passo.resultado === 'tier',
+    'FOE no TIER_0 reinicia a faccao PLAYER no TIER_1_4');
+passo = avancar(Faction.FOE, TurnTier.TIER_3_4);
+assert(passo.resultado === 'round_end' && passo.order.faction === Faction.FOE
+    && passo.order.turnTier === TurnTier.TIER_3_4,
+    'FOE no ultimo tier encerra a rodada sem mudar a ordem');
+t._equipeNaRodada = true;
+passo = avancar(Faction.PLAYER, TurnTier.TIER_0);
+assert(passo.order.faction === Faction.FOE && passo.resultado === 'faction',
+    'com equipe, PLAYER avanca direto para FOE');
+t._equipeNaRodada = false;
+
+const mortoFila = criarAtor('mortoFila', 'Morto da fila', 0);
+mortoFila.dead = true;
+const usado = criarAtor('usadoFila', 'Ja agiu', 0);
+usado.turnUsed = true;
+const pronto = criarAtor('prontoFila', 'Pronto', 0);
+const lento = criarAtor('lentoFila', 'Lento com espera', -2);
+lento.turnWait = 2;
+window.listaInimigos = [mortoFila, usado, pronto, lento];
+t.turnState.currentOrder = { faction: Faction.FOE, turnTier: TurnTier.TIER_0, turnIndex: 0 };
+t.regenerateTurnMap();
+assert(t.turnState.turnToChar.length === 1 && t.turnState.turnToChar[0] === pronto,
+    'a fila so contem o ator vivo, nao usado e elegivel');
+
+const primeiro = criarAtor('primeiroFila', 'Primeiro', 0);
+primeiro._ordemSpawnTurno = 1;
+const segundo = criarAtor('segundoFila', 'Segundo', 0);
+segundo._ordemSpawnTurno = 2;
+window.listaInimigos = [segundo, primeiro];
+t.turnState.currentOrder = { faction: Faction.FOE, turnTier: TurnTier.TIER_0, turnIndex: 0 };
+t.regenerateTurnMap();
+t.regenerateTurnMap();
+assert(t.turnState.turnToChar[0] === primeiro && t.turnState.turnToChar[1] === segundo,
+    'a fila mantem a ordem estavel por _ordemSpawnTurno');
