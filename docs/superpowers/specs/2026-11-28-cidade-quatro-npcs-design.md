@@ -23,7 +23,7 @@ Arquivo: `third_party/PMDOSetup/PMDO/Data/Ground/base_camp_2.rsground`.
 | EntName | Especie | Funcao |
 | --- | --- | --- |
 | `Shop_Owner` | kecleon | loja de itens |
-| `Tutor_Owner` | blaziken | relembrar, esquecer e ensinar golpes |
+| `Tutor_Owner` | blaziken | ensinar golpes (relembrar e esquecer substituidos na rodada 3) |
 | `Swap_Owner` | sableye | Troca de Tesouro |
 | `Appraisal_Owner` | voltorb | avaliacao de caixas |
 
@@ -49,8 +49,8 @@ A Juice Shop e outro personagem (`Juice_Owner`, shuckle), fora do quarteto citad
 ### Blaziken - tutor
 
 - `base_camp_2/init.lua:1427` delega a `base_camp_2/base_camp_2_tutor.lua:203-288`.
-- Relembrar custa 250 de ouro (`:206` e `:86-89`); no prototipo `FreeRelearn` fica falso, entao o preco e sempre 250.
-- Esquecer nao cobra nada (`:103-142`).
+- Historico da rodada 2, substituido na rodada 3: relembrar custava 250 de ouro (`:206` e `:86-89`); no prototipo `FreeRelearn` ficou falso, entao o preco era sempre 250.
+- Historico da rodada 2, substituido na rodada 3: esquecer nao cobrava nada (`:103-142`).
 - Ensinar consome `COMMON.TUTOR[move].Cost` unidades de `loot_heart_scale` (`:178-190`), nao ouro.
 - Custos usados no prototipo: `common_tutor.lua:19` (bite 3), `:25` (metal_claw 2), `:278` (swift 5).
 
@@ -88,8 +88,8 @@ A Juice Shop e outro personagem (`Juice_Owner`, shuckle), fora do quarteto citad
 
 ```
 entrada (clique no NPC ou no letreiro)
-  -> acao (comprar, vender, relembrar, esquecer, ensinar, trocar, avaliar, evoluir, voltar)
-     -> regra canonica (Price * Amount, 250/0/Cost em Heart Scale, ReqItem e Rarity, 150 por caixa, EvoLevel/EvoItem)
+  -> acao (comprar, vender, ensinar, trocar, avaliar, evoluir, voltar)
+     -> regra canonica (Price * Amount, Cost em Heart Scale, ReqItem e Rarity, 150 por caixa, EvoLevel/EvoItem)
         -> estado (ouro, bolsa, equipados, golpes, time, cena atual)
            -> tela (cidade, janela, area luminosa, rodape)
               -> registro (log de cada passo)
@@ -99,13 +99,13 @@ entrada (clique no NPC ou no letreiro)
 
 - Inclui: cidade navegavel por clique com quatro balcoes, ida e volta da Area Luminosa, evolucao por nivel e por item, mensagens de requisito nao atendido.
 - Nao inclui: integracao com `src/`, sprites reais, Juice Shop, quests, todos os NPCs do `base_camp_2`, armazenamento (storage), RNG de tesouro, TimeLimitEvent, persistencia em save.
-- Aproximacoes declaradas: catalogo de troca reduzido a fogo e agua; conteudo das caixas embutido no HTML (`box_deluxe` com gem de fogo ou de agua) em vez de gerado por mapa; tres golpes de tutor disponiveis desde o inicio; `FreeRelearn` falso; bolsa e equipados apenas.
+- Aproximacoes declaradas: catalogo de troca reduzido a fogo e agua; conteudo das caixas embutido no HTML (`box_deluxe` com gem de fogo ou de agua) em vez de gerado por mapa; tres golpes de tutor disponiveis desde o inicio; `FreeRelearn` falso (historico: relembrar/esquecer sairam na rodada 3); bolsa e equipados apenas.
 
 ## Criterios de aceite
 
 1. A cidade abre com quatro balcoes e a entrada da Area Luminosa; nenhuma janela de suco aparece.
 2. Kecleon: comprar debita ouro e acrescenta item; vender credita `Price * Amount` e remove o item; item fora do catalogo e recusado sem corromper o ouro.
-3. Blaziken: relembrar custa 250; esquecer e gratuito; ensinar consome `Cost` escalas de coracao; sem recursos, nada muda e o motivo e registrado.
+3. Blaziken: ensinar consome `Cost` escalas de coracao e respeita o limite de quatro golpes; golpe ja conhecido, sem espaco ou sem escalas e recusado e o motivo e registrado. Criterio historico da rodada 2: relembrar custava 250 e esquecer era gratuito, substituido na rodada 3.
 4. Sableye: troca exige todos os itens da receita e cobra 1000, 5000 ou 25000 conforme a raridade do item recebido; faltando item ou ouro, nada muda.
 5. Voltorb: avaliar custa 150 por caixa, consome a caixa da bolsa ou do equipado e entrega o conteudo; sem caixa ou sem ouro, nada muda.
 6. Na Area Luminosa, aliado com nivel suficiente evolui; evolucao por item consome o equipado primeiro e depois a bolsa; requisito faltante mostra o motivo; `evo_harmony_scarf` e excecao do tile.

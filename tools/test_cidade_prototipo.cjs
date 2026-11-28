@@ -108,7 +108,7 @@ if (window.__cidade) {
     });
 
     const e0 = window.__cidade.criarEstado();
-    assert(e0.bolsa.loot_heart_scale === 6, 'o estado comeca com seis escalas de coracao');
+    assert(e0.bolsa.loot_heart_scale === 10, 'o estado comeca com dez escalas de coracao');
     assert(Array.isArray(e0.caixas) && e0.caixas.length === 3, 'ha tres caixas para avaliar');
     assert(Array.isArray(e0.time[0].golpes) && e0.time[0].golpes.length === 2,
         'o time traz os golpes atuais');
@@ -132,8 +132,9 @@ if (window.__cidade) {
     } else {
         const t = window.__cidade.criarEstado();
         assert(window.__cidade.regraEnsinar(t, 1, 'swift') === true, 'ensinar swift consome cinco escalas');
-        assert(t.bolsa.loot_heart_scale === 1 && t.time[1].golpes.includes('swift'),
+        assert(t.bolsa.loot_heart_scale === 5 && t.time[1].golpes.includes('swift'),
             'o custo do tutor e pago em escalas de coracao');
+        t.bolsa.loot_heart_scale = 0;
         const antesSemEscalas = retrato(t);
         assert(window.__cidade.regraEnsinar(t, 0, 'metal_claw') === false, 'ensinar sem escalas e recusado');
         assert(retrato(t) === antesSemEscalas, 'ensinar sem escalas nao altera ouro, bolsa, time ou caixas');
@@ -279,6 +280,9 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(180, 166);
     assert(contem('Charmander: ember, scratch, bite'),
         'o botao bite ensina bite');
+    clicar(398, 166);
+    assert(contem('Charmander: ember, scratch, bite, swift'),
+        'o botao swift ensina swift');
     clicar(320, 360);
     clicar(398, 150);
     assert(contem('TROCA DE TESOURO DO SABLEYE'), 'a janela da troca abre');

@@ -4,7 +4,8 @@
 
 - Por decisao do dono do jogo, o Blaziken da cidade passou a ser somente tutor de adicao de golpes: relembrar, esquecer e o campo `esquecidos` sairam do prototipo, porque o sistema do jogo ja permite tirar e colocar skills a qualquer momento. O tutor cobra escalas de coracao (`bite` 3, `metal_claw` 2, `swift` 5, conforme `common_tutor.lua:19/25/278`), recusa golpes ja conhecidos e respeita o limite de quatro golpes (`common.lua:480`, `ScriptGameCharacters.cs:92-100`).
 - A janela do tutor mostra um botao por golpe para cada aliado; nao ha mais botoes de RELEMBRAR ou ESQUECER. Kecleon, Sableye, Voltorb e a Area Luminosa permanecem como na rodada anterior. Nenhum arquivo de `src/` foi alterado.
-- Coberto por `tools/test_cidade_prototipo.cjs`: 84 asserções nomeadas, com RED de 6 falhas antes do GREEN; suite completa 27/27, `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML e a copia de conferencia.
+- Coberto por `tools/test_cidade_prototipo.cjs`: 85 asserções nomeadas, com RED de 6 falhas antes do GREEN; correcoes pos-revisao observadas em RED de 3 falhas antes do GREEN; suite completa 27/27, `node --check` e `git diff --check` limpos, SHA-256 identico entre o HTML e a copia de conferencia.
+- Correcoes pos-revisao com teste antes do codigo: o saldo inicial do prototipo passou de 6 para 10 escalas de coracao para exercitar os tres botoes do tutor por clique, sem alterar custos ou limite canonico; a spec nova foi alinhada e a spec da rodada 2 teve os trechos de relembrar/esquecer marcados como historicos.
 - Spec: `docs/superpowers/specs/2026-11-28-blaziken-so-tutor-design.md`. Plano: `docs/superpowers/plans/2026-11-28-blaziken-so-tutor.md`. A spec `2026-11-28-cidade-quatro-npcs-design.md` continua valida exceto pela regra do tutor.
 
 ### Substituido (2026-11-28) -- Cidade com os quatro atendentes canonicos

@@ -10,7 +10,7 @@ No POMD Idle as skills podem ser tiradas e postas a qualquer momento. O dono dec
 
 - Manter os quatro atendentes. Somente o Blaziken muda.
 - `regraEnsinar` continua cobrando 3, 2 ou 5 escalas de coracao (`bite`, `metal_claw`, `swift`) e respeitando o limite de quatro golpes.
-- A janela do tutor mostra, para cada aliado, um botao por golpe do catalogo que ele ainda nao sabe.
+- A janela do tutor mostra, para cada aliado, um botao por golpe do catalogo; o botao de um golpe ja conhecido ou sem escalas e recusado pela regra.
 - Sair da API, do estado e da tela: `regraRelembrar`, `regraEsquecer`, `PRECO_RELEMBRAR` e `time[].esquecidos`.
 
 ## Nao objetivos
