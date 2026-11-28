@@ -95,4 +95,17 @@ assert(calc({ ...fraco, idGolpe: 0 }).valorDano === 0, 'ataque basico pode causa
 assert(calc({ ...fraco, idGolpe: 33 }).valorDano === 1, 'golpe comum mantem piso 1');
 assert(calc({ ...fraco, idGolpe: undefined }).valorDano === 1, 'idGolpe ausente mantem piso 1');
 
+console.log('--- Tarefa 4: multiplicadores de habilidade ---');
+// Dados controlados para isolar o PinchEvent real de outros intrinsics.
+window.GEN1_INTRINSIC_DATA = {
+  overgrow: { ev: [{ h: 'OnActions', t: 'PinchEvent', PinchElement: 'grass' }] }
+};
+const atkPinch = { intrinsic: 'overgrow', hpAtual: 1, maxHp: 10 };
+assert(window.abilities.pinchGolpe(atkPinch, 'PLANTA') === 2, 'Pinch = 2,0');
+assert(window.abilities.modifyDamageDealt({ intrinsic: 'tinted_lens' }, null, { category: 1 }, 'FOGO', 10, { efetividade: 0.5 }).dano === 15, 'Tinted Lens = 1,5 uma vez');
+assert(window.abilities.modifyDamageDealt({ intrinsic: 'adaptability' }, null, { category: 1 }, 'NORMAL', 100, { stab: 4 / 3 }).dano === 125, 'Adaptabilidade = 5/4');
+assert(window.abilities.modifyAccuracy({ intrinsic: 'hustle' }, null, { category: 1 }, 100) === 100, 'Hustle sem penalidade de precisao');
+assert(window.abilities.modifyAccuracy(null, null, {}, 200) === 200, 'sem teto superior em modifyAccuracy');
+assert(calc({ idGolpe: 0, tipoAtaque: 'FOGO', atacanteRef: { intrinsic: 'adaptability' }, tiposAtacante: ['FOGO'], poderMagia: 1, atkFisicoUsuario: 1, defFisicaAlvo: 1000, tipo1Alvo: 'PEDRA' }).valorDano === 0, 'hook de habilidade nao reintroduz piso no basico');
+
 console.log('Asserções: ' + total);

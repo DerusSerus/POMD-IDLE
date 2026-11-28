@@ -150,7 +150,7 @@ window.abilities = (() => {
     const pinches = eventsOf(atacante, 'OnActions', 'PinchEvent');
     for (const e of pinches) {
       const el = tipoPt(e.PinchElement || e.Element);
-      if (el && String(tipoGolpePt||'').toUpperCase() === String(el).toUpperCase() && hpFrac(atacante) <= (1/3)) return 1.5;
+      if (el && String(tipoGolpePt||'').toUpperCase() === String(el).toUpperCase() && hpFrac(atacante) <= (1/3)) return 2;
     }
     return 1;
   }
@@ -234,7 +234,10 @@ window.abilities = (() => {
     if (id === 'multiscale' && hpAtual(defensor) >= hpMax(defensor)) mult *= 0.5;
     if (id === 'fur_coat' && cat === 1) mult *= 0.5;
     if (id === 'marvel_scale' && cat === 1 && defensor.statusAtual) mult *= 2/3;
-    if (mult !== 1) dano = Math.max(1, Math.floor(dano * mult));
+    if (mult !== 1) {
+      const ehBasico = Number(dadosGolpe && dadosGolpe.idGolpe) === 0;
+      dano = ehBasico ? Math.floor(dano * mult) : Math.max(1, Math.floor(dano * mult));
+    }
     return { dano, absorbed:false, immune:false, msg:null };
   }
 
@@ -249,13 +252,13 @@ window.abilities = (() => {
     if ((id === 'guts') && cat === 1 && atacante.statusAtual) mult *= 1.5;
     for (const e of eventsOf(atacante,'OnActions','PinchEvent')) {
       const eEl = tipoCanon(e.PinchElement || e.Element);
-      if (eEl && eEl === el && hpFrac(atacante) <= 1/3) mult *= 1.5;
+      if (eEl && eEl === el && hpFrac(atacante) <= 1/3) mult *= 2;
     }
     if (id === 'technician' && cat !== 3 && (Number(dadosGolpe?.basePower)||0) <= 60) mult *= 1.5;
-    if (id === 'tinted_lens' && Number(ctx.efetividade) > 0 && Number(ctx.efetividade) < 1) mult *= 2;
+    if (id === 'tinted_lens' && Number(ctx.efetividade) > 0 && Number(ctx.efetividade) < 1) mult *= 1.5;
     if (id === 'reckless' && ctx.recoil) mult *= 1.2;
     if (id === 'iron_fist' && dadosGolpe?.flags?.punch) mult *= 1.2;
-    if (id === 'adaptability' && Number(ctx.stab) > 1) mult *= 4/3; // approximate: stronger STAB
+    if (id === 'adaptability' && Number(ctx.stab) > 1) mult *= 5/4;
     if (atacante.boostTipoFire && el==='fire') mult *= 1.5;
     // Data-driven MultiplyCategoryEvent
     for (const e of eventsOf(atacante,'OnActions','MultiplyCategoryEvent')) {
@@ -265,7 +268,10 @@ window.abilities = (() => {
         if (d) mult *= n/d;
       }
     }
-    if (mult !== 1) dano = Math.max(1, Math.floor(dano * mult));
+    if (mult !== 1) {
+      const ehBasico = Number(dadosGolpe && dadosGolpe.idGolpe) === 0;
+      dano = ehBasico ? Math.floor(dano * mult) : Math.max(1, Math.floor(dano * mult));
+    }
     return { dano };
   }
 
@@ -275,11 +281,10 @@ window.abilities = (() => {
     if (!Number.isFinite(a)) a = 100;
     if (has(atacante,'no_guard') || has(alvo,'no_guard')) return 100;
     if (has(atacante,'compound_eyes')) a = Math.floor(a * 1.3);
-    if (has(atacante,'hustle') && moveCategory(dadosGolpe)===1) a = Math.floor(a * 0.8);
     if (has(alvo,'sand_veil') && isWeather('sandstorm')) a = Math.floor(a * 0.8);
     if (has(alvo,'snow_cloak') && (isWeather('hail') || isWeather('snow'))) a = Math.floor(a * 0.8);
     if (has(alvo,'tangled_feet') && hasStatus(alvo,'confuse')) a = Math.floor(a * 0.5);
-    return Math.max(1, Math.min(100, a));
+    return Math.max(1, a);
   }
 
   function canHit(atacante, alvo, dadosGolpe, tipoAtaquePt, ctx={}){

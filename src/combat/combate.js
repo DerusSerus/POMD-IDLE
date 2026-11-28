@@ -233,12 +233,8 @@ class CalculadoraCombate {
         const critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
         const chanceCritico = [0, 3, 4, 6, 12][critBoost];
         const critico = (dadosCombate.critico === true) || (Math.random() * 12 < chanceCritico);
-        // Overgrow/Blaze/Torrent e multiplicadores por habilidade
-        let pinchMult = 1;
-        if (typeof window !== "undefined" && window.abilities && typeof window.abilities.pinchGolpe === 'function') {
-            pinchMult = window.abilities.pinchGolpe(dadosCombate.atacanteRef, tipoAtaque);
-        }
-        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1) * pinchMult);
+        // Overgrow/Blaze/Torrent e demais multiplicadores entram pelos hooks de abilities.
+        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
         if (typeof window !== 'undefined' && window.abilities) {
             try {
                 const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosCombate.dadosGolpe || {}, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
