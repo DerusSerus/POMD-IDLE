@@ -1,3 +1,5 @@
+> **Substituido em 2026-11-28:** esta spec foi substituida por `docs/superpowers/specs/2026-11-28-cidade-quatro-npcs-design.md`. O prototipo entregue tem os quatro atendentes canonicos (Kecleon, Blaziken, Sableye e Voltorb), sem Juice Shop e sem vendedor de TM.
+
 # Cidade com NPCs de venda e cena de evolucao
 
 ## Intencao

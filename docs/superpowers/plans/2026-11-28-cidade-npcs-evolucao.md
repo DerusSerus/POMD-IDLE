@@ -1,3 +1,5 @@
+> **Substituido em 2026-11-28:** este plano foi substituido por `docs/superpowers/plans/2026-11-28-cidade-quatro-npcs.md`. A execucao entregou os quatro atendentes canonicos (Kecleon, Blaziken, Sableye e Voltorb), sem Juice Shop e sem vendedor de TM.
+
 # Cidade com NPCs de venda e cena de evolucao - Plano de implementação
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
