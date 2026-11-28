@@ -151,7 +151,7 @@ if (window.LobbyCena) {
     for (const script of [
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'src/world/cidadeEstado.js?v=20261128_cidade_jogo',
-        'src/ui/cidadeModo.js?v=20261128_cidade_jogo',
+        'src/ui/cidadeModo.js?v=20261128_nomes_bordas',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
         'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {

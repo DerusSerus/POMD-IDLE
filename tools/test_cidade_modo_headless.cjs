@@ -35,7 +35,9 @@ function load(file) {
 
 const codigoKecleon = fs.readFileSync(path.join(ROOT, 'src/world/kecleonCidade.js'), 'utf8');
 const idsLoja = [...new Set([...codigoKecleon.matchAll(/id:\s*'([a-z0-9_]+)'/g)].map(m => m[1]))];
-window.ITENS_PMDO = Object.fromEntries(idsLoja.map(id => [id, { sprite: id }]));
+const idsCidade = ['box_deluxe', 'evo_fire_stone', 'evo_harmony_scarf', 'xcl_element_fire_silk'];
+window.ITENS_PMDO = Object.fromEntries([...new Set([...idsLoja, ...idsCidade])]
+    .map(id => [id, { sprite: id, nomePt: 'Nome ' + id }]));
 window.PRECOS_ITENS_PMDO = {};
 window.ouro = 5000;
 window.inventarioJogador = [];
@@ -66,11 +68,16 @@ check(!!window.CidadeModo && typeof window.CidadeModo.criar === 'function',
 if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     let textos = [];
     let imagens = [];
+    let bordas = [];
+    let chamadasBorda = [];
     const ctx = {
         imageSmoothingEnabled: true,
-        fillStyle: '', font: '',
+        fillStyle: '', font: '', strokeStyle: '', lineWidth: 0,
         fillRect() {}, beginPath() {}, arc() {}, fill() {},
         fillText(texto) { textos.push(String(texto)); },
+        strokeRect(x, y, w, h) {
+            bordas.push({ tipo: 'stroke', x, y, w, h, cor: ctx.strokeStyle, largura: ctx.lineWidth });
+        },
         drawImage(imagem, x, y, w, h) { imagens.push({ src: imagem.src, x, y, w, h }); }
     };
     const canvas = {
@@ -84,7 +91,9 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     });
 
     const temTexto = trecho => textos.some(t => t.includes(trecho));
-    const limpar = () => { textos = []; imagens = []; cidade.desenhar(); };
+    const limpar = () => {
+        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidade.desenhar();
+    };
 
     check(cidade.modo === 'cidade', 'a cena comeca no modo cidade');
     limpar();
@@ -143,6 +152,97 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     cidade.clicar(88, 440);
     check(cidade.pediuVoltarAoLobby === true, 'VOLTAR AO LOBBY sinaliza o retorno');
+
+    // Nomes legiveis dos itens nas janelas da cidade.
+    window.inventarioJogador = [{ id: 'food_apple', qtd: 2 }];
+    window.listaAliados = [{ nome: 'eevee', nivel: 20, equipadoItem: null,
+        learnedSkillIds: [], equipadas: [] }];
+    const estadoNomes = window.CidadeEstado.criar();
+    estadoNomes.catalogo = [{ id: 'food_apple', quantidade: 1, preco: 50, categoria: 'loja' }];
+    const cidadeNomes = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: estadoNomes
+    });
+    const limparNomes = () => {
+        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeNomes.desenhar();
+    };
+    const semIdCrudo = id => !textos.some(t => t.startsWith(id + ' x'));
+
+    cidadeNomes.clicar(94, 140);
+    limparNomes();
+    check(temTexto('Nome food_apple'), 'a aba BUY mostra o nome legivel do item');
+    check(semIdCrudo('food_apple'), 'a aba BUY nao mostra o ID cru do item');
+
+    cidadeNomes.clicar(330, 152);
+    limparNomes();
+    check(temTexto('Nome food_apple'), 'a aba SELL mostra o nome legivel do item');
+    check(semIdCrudo('food_apple'), 'a aba SELL nao mostra o ID cru do item');
+
+    cidadeNomes.clicar(320, 360);
+    cidadeNomes.clicar(94, 220);
+    limparNomes();
+    check(temTexto('Nome xcl_element_fire_silk'), 'a troca mostra o nome legivel do requisito');
+    check(!textos.some(t => t.startsWith('xcl_element_fire_silk +')),
+        'a troca nao mostra o ID cru do requisito');
+
+    cidadeNomes.clicar(320, 360);
+    cidadeNomes.clicar(400, 220);
+    limparNomes();
+    check(temTexto('Nome box_deluxe'), 'a avaliacao mostra o nome legivel da caixa');
+    check(!textos.some(t => t === 'box_deluxe'), 'a avaliacao nao mostra o ID cru da caixa');
+
+    cidadeNomes.clicar(320, 360);
+    cidadeNomes.clicar(320, 310);
+    limparNomes();
+    check(temTexto('Nome evo_fire_stone'),
+        'a Area Luminosa mostra o nome legivel do item de evolucao');
+    check(temTexto('Nome evo_harmony_scarf'),
+        'a Area Luminosa mostra o nome legivel da excecao');
+
+    // Borda identica a da bolsa e dos moves.
+    delete window.menuBolsa;
+    delete window.menuHabilidades;
+    delete window.menuBau;
+    const cidadeBorda = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    const limparBorda = () => {
+        textos = []; imagens = []; bordas = []; chamadasBorda = []; cidadeBorda.desenhar();
+    };
+    const faixas = [
+        [24, 112, 280, 72], [336, 112, 280, 72],
+        [24, 192, 280, 72], [336, 192, 280, 72]
+    ];
+    limparBorda();
+    for (const [x, y, w, h] of faixas) {
+        check(bordas.some(b => b.tipo === 'stroke' && b.x === x + 1 && b.y === y + 1
+            && b.w === w - 2 && b.h === h - 2), 'a faixa (' + x + ',' + y + ') recebe a borda');
+    }
+    check(bordas.every(b => b.cor === '#2fa84f' && b.largura === 2),
+        'a borda de fallback usa a cor e a espessura da bolsa');
+
+    cidadeBorda.clicar(94, 140);
+    limparBorda();
+    check(bordas.some(b => b.tipo === 'stroke' && b.x === 113 && b.y === 73
+        && b.w === 414 && b.h === 334), 'a janela da loja recebe a borda');
+
+    const imagemBorda = { src: 'MenuBorder.png', complete: true };
+    window.menuBolsa = {
+        bordaEstilo: 2, bordaFlash: 1, tamanhoTileUI: 8,
+        img: { borda: imagemBorda },
+        desenhar9Patch(ctx9, img, x, y, w, h, ox, oy) {
+            chamadasBorda.push({ ctx: ctx9, img, x, y, w, h, ox, oy });
+        }
+    };
+    limparBorda();
+    for (const [x, y, w, h] of faixas) {
+        check(chamadasBorda.some(c => c.x === x && c.y === y && c.w === w && c.h === h
+            && c.ox === 48 && c.oy === 24 && c.img === imagemBorda && c.ctx === ctx),
+        'a faixa (' + x + ',' + y + ') usa o 9-patch da bolsa');
+    }
+    check(chamadasBorda.some(c => c.x === 112 && c.y === 72 && c.w === 416 && c.h === 336
+        && c.ox === 48 && c.oy === 24), 'a janela usa o 9-patch da bolsa');
+    check(bordas.length === 0, 'com o 9-patch disponivel nao ha borda de fallback');
+    delete window.menuBolsa;
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

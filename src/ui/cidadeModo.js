@@ -54,13 +54,44 @@
 
     function area(x, y, w, h, acao) { regioes.push({ x, y, w, h, acao }); }
 
+    // Mesma moldura da bolsa e dos moves: 9-patch do MenuBorder com a variante
+    // escolhida no menu; fallback de strokeRect quando a imagem nao carregou.
+    function aplicarBorda(x, y, w, h) {
+      const fonte = typeof window !== 'undefined'
+        ? (window.menuBolsa || window.menuHabilidades || window.menuBau) : null;
+      const imagem = fonte && fonte.img && fonte.img.borda;
+      if (imagem && imagem.complete !== false && typeof fonte.desenhar9Patch === 'function') {
+        const estilo = Math.max(0, Math.min(4, Math.trunc(Number(fonte.bordaEstilo) || 0)));
+        const flash = Math.max(0, Math.min(2, Math.trunc(Number(fonte.bordaFlash) || 0)));
+        fonte.desenhar9Patch(ctx, imagem, x, y, w, h, estilo * 24, flash * 24);
+        return;
+      }
+      if (typeof ctx.strokeRect === 'function') {
+        ctx.strokeStyle = '#2fa84f';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      }
+    }
+
     // A janela canvas usa as operacoes reais da loja pela ponte de estado;
     // as regras puras continuam como fallback se a ponte nao estiver cargada.
     function ponte() { return (typeof window !== 'undefined' && window.CidadeEstado) || null; }
 
+    function nomeItem(id) {
+      const texto = String(id || '');
+      if (typeof window !== 'undefined' && typeof window.obterNomeItemPorIdioma === 'function') {
+        const nome = window.obterNomeItemPorIdioma(texto);
+        if (nome) return nome;
+      }
+      const ficha = typeof window !== 'undefined' && window.ITENS_PMDO
+        ? window.ITENS_PMDO[texto] : null;
+      return (ficha && (ficha.nomePt || ficha.nomeEn)) || texto;
+    }
+
     function molduraJanela() {
       retangulo(112, 72, 416, 336, '#10203a');
       retangulo(120, 80, 400, 320, '#0d1728');
+      aplicarBorda(112, 72, 416, 336);
     }
 
     function botaoSairJanela() {
@@ -90,7 +121,7 @@
           const linha = estado.catalogo[i];
           const x = 136 + (i < 6 ? 0 : 1) * 190;
           const y = 176 + (i % 6) * 28;
-          texto(linha.id + ' x' + Math.max(1, linha.quantidade) + ' ' + linha.preco,
+          texto(nomeItem(linha.id) + ' x' + Math.max(1, linha.quantidade) + ' ' + linha.preco,
             x, y, 10, '#e7ffe9');
           retangulo(x + 150, y - 10, 36, 16, '#187b18');
           texto('COMPRAR', x + 152, y + 2, 8, '#e7ffe9');
@@ -107,7 +138,7 @@
           const id = ids[i];
           const x = 136 + (i < 6 ? 0 : 1) * 190;
           const y = 176 + (i % 6) * 28;
-          texto(id + ' x' + estado.bolsa[id] + ' ' + regras.PRECO_VENDA[id],
+          texto(nomeItem(id) + ' x' + estado.bolsa[id] + ' ' + regras.PRECO_VENDA[id],
             x, y, 10, '#e7ffe9');
           retangulo(x + 150, y - 10, 36, 16, '#2f5f3a');
           texto('VENDER', x + 153, y + 2, 8, '#e7ffe9');
@@ -173,8 +204,9 @@
         const id = ids[i];
         const troca = regras.TROCAS[id];
         const y = 148 + i * 52;
-        texto(id, 136, y + 14, 11, '#e7ffe9');
-        texto(troca.req.join(' + ') + '  custo ' + troca.custo, 136, y + 30, 10, '#9fc8d8');
+        texto(nomeItem(id), 136, y + 14, 11, '#e7ffe9');
+        texto(troca.req.map(nomeItem).join(' + ') + '  custo ' + troca.custo,
+          136, y + 30, 10, '#9fc8d8');
         retangulo(400, y, 72, 24, '#187b18');
         texto('TROCAR', 406, y + 16, 10, '#e7ffe9');
         area(400, y, 72, 24, () => regras.regraTrocar(estado, id));
@@ -194,7 +226,7 @@
       for (let i = 0; i < estado.caixas.length; i++) {
         const caixa = estado.caixas[i];
         const y = 148 + i * 52;
-        texto(caixa.id, 136, y + 16, 11, '#e7ffe9');
+        texto(nomeItem(caixa.id), 136, y + 16, 11, '#e7ffe9');
         if (caixa.portador !== null) texto('equipada', 250, y + 16, 10, '#9fc8d8');
         retangulo(400, y, 72, 24, '#187b18');
         texto('AVALIAR', 404, y + 16, 10, '#e7ffe9');
@@ -220,6 +252,7 @@
         retangulo(v.x, v.y, 280, 72, v.cor);
         ctx.drawImage(portraits[v.portrait].imagem, v.x + 12, v.y + 16, 40, 40);
         texto(v.nome, v.x + 64, v.y + 34, 11, '#0d1728');
+        aplicarBorda(v.x, v.y, 280, 72);
         area(v.x, v.y, 280, 72, v.acao);
       }
       retangulo(216, 288, 208, 52, '#187b18');
@@ -255,7 +288,7 @@
         const detalhe = req
           ? (req.tipo === 'nivel'
             ? ('Nivel ' + req.valor + ' -> ' + req.destino)
-            : (req.item + ' -> ' + req.destino))
+            : (nomeItem(req.item) + ' -> ' + req.destino))
           : 'Sem evolucao disponivel';
         texto(detalhe, 34, y + 38, 10, '#9fc8d8');
         retangulo(148, y + 14, 60, 30, '#187b18');
@@ -272,7 +305,7 @@
         'EvoItem: item na bolsa',
         'OnPromote consome item',
         'ExceptionItem:',
-        'evo_harmony_scarf'
+        nomeItem('evo_harmony_scarf')
       ];
       for (let i = 0; i < requisitos.length; i++) {
         texto(requisitos[i], 436, 134 + i * 30, 10, '#9fc8d8');

@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Nomes legiveis e borda da bolsa/moves na cidade
+
+- As janelas da cidade passaram a exibir `Semente Reviver`, `Maça`, `Caixa Luxo` etc. em vez de IDs crus como `seed_reviver`; a resolucao usa `obterNomeItemPorIdioma()`, com fallback para `nomePt`/`nomeEn` do catalogo.
+- Compra, venda, troca do Sableye, avaliacao do Voltorb e requisitos da Area Luminosa mostram nomes legiveis; os ids continuam sendo usados apenas nas regras e nos cliques.
+- As quatro faixas e a moldura das janelas receberam a mesma borda 9-patch do `MenuBorder.png` da bolsa e dos moves, na variante `bordaEstilo`/`bordaFlash` escolhida no menu, com fallback de `strokeRect` verde.
+- Cache-busting de `cidadeModo.js` atualizado para `?v=20261128_nomes_bordas`.
+- Coberto por `tools/test_cidade_modo_headless.cjs` com RED de 20 falhas e GREEN 49/49; `tools/test_cidade_lobby_headless.cjs` com RED local de 1 falha e GREEN 22/22.
+
 ### Alterado (2026-11-28) -- ENTRAR NA CIDADE como botao DOM
 
 - `ENTRAR NA CIDADE` deixou de ser um retangulo no canvas e passou a ser um botao `button.btn-poke` em `#lobby-acoes`, ao lado de `ABRIR MAPAS`, com o mesmo estilo de `GERENCIAR`.
