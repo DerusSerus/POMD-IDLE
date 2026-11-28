@@ -103,6 +103,10 @@ if (window.__cidade) {
             'venda fora do catalogo nao corrompe o ouro');
     }
 
+    const retrato = e => JSON.stringify({
+        ouro: e.ouro, bolsa: e.bolsa, time: e.time, caixas: e.caixas
+    });
+
     const e0 = window.__cidade.criarEstado();
     assert(e0.bolsa.loot_heart_scale === 6, 'o estado comeca com seis escalas de coracao');
     assert(Array.isArray(e0.caixas) && e0.caixas.length === 3, 'ha tres caixas para avaliar');
@@ -135,8 +139,30 @@ if (window.__cidade) {
         t.ouro = 100;
         assert(window.__cidade.regraRelembrar(t, 0, 'ember') === false, 'relembrar sem ouro e recusado');
         assert(t.ouro === 100, 'relembrar sem ouro nao altera o ouro');
+        const antesSemEscalas = retrato(t);
         assert(window.__cidade.regraEnsinar(t, 0, 'metal_claw') === false, 'ensinar sem escalas e recusado');
+        assert(retrato(t) === antesSemEscalas, 'ensinar sem escalas nao altera ouro, bolsa, time ou caixas');
         assert(window.__cidade.regraEnsinar(t, 0, 'golpe_inventado') === false, 'golpe fora do tutor e recusado');
+        assert(retrato(t) === antesSemEscalas, 'golpe fora do tutor nao altera ouro, bolsa, time ou caixas');
+
+        const seq = window.__cidade.criarEstado();
+        assert(window.__cidade.regraEnsinar(seq, 0, 'bite') === true,
+            'ensinar bite e permitido para quem o esqueceu');
+        assert(!seq.time[0].esquecidos.includes('bite'),
+            'ensinar bite remove o golpe da lista de relembaveis');
+        assert(window.__cidade.regraRelembrar(seq, 0, 'bite') === false,
+            'relembrar golpe ja aprendido e recusado');
+        assert(seq.time[0].golpes.filter(g => g === 'bite').length === 1,
+            'o golpe aprendido nao aparece duplicado');
+        assert(seq.ouro === 5000, 'relembrar recusado nao cobra 250');
+        assert(window.__cidade.regraEsquecer(seq, 0, 'bite') === true,
+            'esquecer o golpe ensinado e permitido');
+        assert(seq.time[0].esquecidos.filter(g => g === 'bite').length === 1,
+            'a lista de esquecidos nao duplica o golpe');
+        assert(window.__cidade.regraRelembrar(seq, 0, 'bite') === true,
+            'relembrar apos esquecer e permitido');
+        assert(seq.time[0].golpes.filter(g => g === 'bite').length === 1,
+            'o golpe relembrado aparece uma unica vez');
     }
 
     if (typeof window.__cidade.regraTrocar !== 'function') {
@@ -153,6 +179,13 @@ if (window.__cidade) {
             'globe sem a gema exigida e recusado');
         assert(falha.ouro === 5000 && falha.bolsa.xcl_element_fire_silk === 1,
             'troca recusada nao consome tributo nem ouro');
+        const semOuro = window.__cidade.criarEstado();
+        semOuro.ouro = 4999;
+        const antesTroca = retrato(semOuro);
+        assert(window.__cidade.regraTrocar(semOuro, 'xcl_element_fire_gem') === false,
+            'troca com receita completa e ouro insuficiente e recusada');
+        assert(retrato(semOuro) === antesTroca,
+            'troca recusada nao consome tributo nem ouro');
         const equip = window.__cidade.criarEstado();
         equip.bolsa.xcl_element_water_silk = 0;
         equip.time[0].item = 'xcl_element_water_silk';
@@ -168,7 +201,10 @@ if (window.__cidade) {
         assert(window.__cidade.regraAvaliar(v, 0) === true, 'avaliar uma caixa e permitido');
         assert(v.ouro === 4850 && v.bolsa.xcl_element_fire_gem === 1 && v.caixas.length === 2,
             'a avaliacao cobra 150, entrega o conteudo e remove a caixa');
+        const antesCaixa = retrato(v);
         assert(window.__cidade.regraAvaliar(v, 99) === false, 'indice de caixa invalido e recusado');
+        assert(retrato(v) === antesCaixa,
+            'indice invalido nao altera ouro, bolsa, time ou caixas');
         const eq = window.__cidade.criarEstado();
         assert(window.__cidade.regraAvaliar(eq, 2) === true, 'caixa equipada pode ser avaliada');
         assert(eq.time[1].item === null && eq.bolsa.xcl_element_fire_globe === 1,
@@ -243,6 +279,8 @@ if (carregou && window.__cidade && typeof manipuladorClique === 'function') {
     clicar(320, 360);
     clicar(550, 150);
     assert(contem('AVALIACAO DO VOLTORB'), 'a janela da avaliacao abre');
+    assert(!contem('xcl_element_fire_gem'),
+        'a janela nao revela o conteudo da caixa antes da avaliacao');
     clicar(320, 360);
     assert(!contem('LOJA DO KECLEON - ITENS'), 'botao sair fecha a janela');
     clicar(320, 310);
