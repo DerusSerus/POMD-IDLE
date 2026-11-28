@@ -151,7 +151,7 @@ if (window.LobbyCena) {
         'src/world/cidadeEstado.js?v=20261128_cidade_jogo',
         'src/ui/cidadeModo.js?v=20261128_cidade_jogo',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
-        'src/ui/lobby.js?v=20261128_cidade_jogo'
+        'src/ui/lobby.js?v=20261128_cidade_controles'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }

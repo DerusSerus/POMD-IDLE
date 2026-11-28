@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- GERENCIAR restrito ao lobby
+
+- O botao `btn-gerenciador-mesa` passou a ser controlado pelo modo da `LobbyCena`: aparece so no modo equipe e fica oculto na cidade e na Area Luminosa.
+- `mostrarLobby()` agora chama `lobbyCena.voltarAoLobby()`: ao voltar dos mapas a sala reabre no modo equipe, sem cidade e sem GERENCIAR sobreposto.
+- Cache-busting de `lobby.js` atualizado para `?v=20261128_cidade_controles`.
+- Coberto por `tools/test_lobby_controles_modo_headless.cjs` com RED de 5 falhas e GREEN 10/10; validado no navegador em lobby, cidade, Area Luminosa, mapas e retorno. Suite completa: 35 arquivos, 169 asserções, nenhuma falha.
 ### Corrigido (2026-11-28) -- Revisao da integracao da cidade
 
 - `CidadeEstado.aplicar()` nao reconstrói mais `equipadas` a cada clique: navegacao, troca de aba e SAIR preservam loadout, aprendidos e stacks separados da bolsa. O tutor ensina no primeiro slot livre.

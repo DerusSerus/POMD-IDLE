@@ -31,8 +31,16 @@ class LobbyCena {
         this._instalarInteracaoBaus();
     }
 
+    // GERENCIAR e um controle da sala (modo equipe). Fora dele o canvas e
+    // usado pela cidade e pela Area Luminosa, entao o botao nao pode aparecer.
+    _setControleGerenciadorVisivel(visivel) {
+        const botao = document.getElementById('btn-gerenciador-mesa');
+        if (botao) botao.style.display = visivel ? '' : 'none';
+    }
+
     entrarCidade() {
         if (!window.CidadeModo || !window.CidadeEstado || !window.CidadeRegras) return;
+        this._setControleGerenciadorVisivel(false);
         this.cidade = window.CidadeModo.criar({
             ctx: this.ctx,
             canvas: this.canvas,
@@ -47,6 +55,7 @@ class LobbyCena {
     voltarAoLobby() {
         this.modo = "equipe";
         this.cidade = null;
+        this._setControleGerenciadorVisivel(true);
         this.desenhar();
     }
 
