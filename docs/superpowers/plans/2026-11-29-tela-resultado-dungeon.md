@@ -174,7 +174,7 @@ git commit -m "feat: tela de resultado da dungeon"
 - Consumes: `window.snapshotDungeon.iniciar/finalizar` (Task 1), `window.TelaResultadoDungeon` (Task 3), `window.audio.pararBGM(fadeMs)` (ja existente em `src/audio/audioManager.js:406`).
 - Produces: `window.telaResultadoDungeon`, instancia unica criada no boot.
 
-- [ ] **Step 1: Escrever o teste de contrato que falha**
+- [x] **Step 1: Escrever o teste de contrato que falha**
 
 `tools/test_integracao_resultado_dungeon_headless.cjs` le `jogo.html`, `src/turns/turnos.js` e `CHANGELOG.md` como texto. Assertions:
 
@@ -186,12 +186,12 @@ git commit -m "feat: tela de resultado da dungeon"
 - `src/turns/turnos.js:486` contem `window.sairDaDungeon?.('derrota')` com guarda `window.jogoIniciado && !window._resultadoDerrotaDisparado`.
 - `CHANGELOG.md` contem `Tela de resultado da dungeon`.
 
-- [ ] **Step 2: Rodar o teste e confirmar que falha**
+- [x] **Step 2: Rodar o teste e confirmar que falha**
 
 Run: `node tools/test_integracao_resultado_dungeon_headless.cjs`
 Expected: FAIL pela ausencia da div/canvas e das chamadas.
 
-- [ ] **Step 3: Integrar**
+- [x] **Step 3: Integrar**
 
 Em `jogo.html`:
 
@@ -206,7 +206,7 @@ Em `src/turns/turnos.js:486`, trocar o ramo de derrota por: verificar `window.jo
 
 Em `CHANGELOG.md`, adicionar entrada com `Tela de resultado da dungeon`, itens, deltas, rank, parada da BGM e Supply Analysis reservado.
 
-- [ ] **Step 4: Rodar o teste de contrato e todos os testes do projeto**
+- [x] **Step 4: Rodar o teste de contrato e todos os testes do projeto**
 
 Run: `node tools/test_integracao_resultado_dungeon_headless.cjs`
 Expected: todos os asserts OK.
@@ -217,7 +217,7 @@ Expected: zero falhas.
 Run (suíte completa): `node tools/test_*_headless.cjs`
 Expected: zero falhas.
 
-- [ ] **Step 5: Commit e publicar**
+- [x] **Step 5: Commit e publicar**
 
 ```bash
 git add jogo.html src/turns/turnos.js CHANGELOG.md
