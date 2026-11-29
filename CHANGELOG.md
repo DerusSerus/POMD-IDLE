@@ -5,7 +5,7 @@
 - `src/core/iqSkillsHooks.js` passa a aceitar mais de um evento por skill e informa o nome do evento como terceiro argumento da funcao registrada; os hooks anteriores continuam com evento unico.
 - `practice_swinger` marca dois turnos no erro de ataque, decrementa no inicio de cada turno e soma +1 em ataque e ataque especial pelo hook de estagio somente enquanto o contador estiver ativo. A base gravada em `statStages` nao e alterada; nenhum numero canonico novo foi inventado.
 - RED verificado em `test_iq_hooks_practice_swinger_headless.cjs` com nove verificacoes falhando antes do codigo; GREEN 15/15, cobrindo o limiar IQ 194, expiracao, reativacao, comparacao diferencial das estatisticas vizinhas (inclusive `acc` e `eva`, que ja recebem deltas de outros hooks) e coexistencia com `wary_fighter`. O teste generico do registrador passou a usar uma skill sintetica porque `practice_swinger` agora tem hook real.
-- Cache-busting atualizado para `?v=20261129_iq_f3_practice_swinger` em `jogo.html` e nos quatro testes de hooks que verificam a versao. Suíte headless final: 60 arquivos, 1890 verificações, 0 falhas; `test_traps.js` segue OK.
+- Cache-busting atualizado para `?v=20261129_iq_f3_practice_swinger_review` em `jogo.html` e nos quatro testes de hooks que verificam a versao. Suíte headless final: 60 arquivos, 1890 verificações, 0 falhas; `test_traps.js` segue OK.
 - Revisao final: a lista de eventos passou a ser normalizada uma vez no registro, sem realocar arrays a cada consulta do hook de estagio.
 - Dependencia registrada: o contador nao e gravado no save; trocar de dungeon na mesma sessao sem um `inicioTurno` pode manter o buff. A limpeza depende de um ponto de entrada de dungeon, fora do plano desta fatia.
 

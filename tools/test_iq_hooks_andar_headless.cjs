@@ -128,7 +128,7 @@ if (hooks) {
         assert(html.includes('ctxIq.' + chave),
             'mudarAndar aplica o efeito ' + chave);
     }
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_practice_swinger'),
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_practice_swinger_review'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
     assert(html.includes('src/turns/turnos.js?v=20261129_iq_f3_andar'),
         'jogo.html atualiza cache-busting de turnos.js');
