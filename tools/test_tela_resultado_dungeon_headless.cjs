@@ -89,10 +89,15 @@ if (window.TelaResultadoDungeon) {
         'listeners instalados com capture');
     assert(textos.some(t => t.texto === 'DUNGEON CONCLUIDA'),
         'titulo de conclusao desenhado');
+    assert(textos.some(t => t.texto.includes('FAMA ANTERIOR')),
+        'fama anterior aparece na aba inicial');
+    textos.length = 0;
+    tela.irParaPagina(1);
     assert(textos.some(t => t.texto.includes('Fruta Oran') && t.texto.includes('5')),
-        'item aparece com nome e quantidade');
+        'item aparece com nome e quantidade na aba EQUIPE');
     assert(textos.some(t => t.texto.includes('SUPPLY ANALYSIS')),
-        'area reservada do Supply Analysis desenhada');
+        'area reservada do Supply Analysis desenhada na aba EQUIPE');
+    tela.irParaPagina(0);
     assert(tela.abrir(relatorio('concluida'), () => {}) === false,
         'abrir retorna false quando ja esta aberta');
 
@@ -143,6 +148,7 @@ if (window.TelaResultadoDungeon) {
     textos.length = 0;
     const real = new window.TelaResultadoDungeon(canvas);
     real.abrir(window.snapshotDungeon.finalizar('concluida'), () => {});
+    real.irParaPagina(1);
     assert(textos.some(t => t.texto.includes('Fruta Pecha')),
         'relatorio gerado pelo snapshot aparece na tela');
     real.fechar();

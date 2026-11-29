@@ -1,5 +1,5 @@
 // =========================================================================
-// TELA DE RESULTADO DA DUNGEON (R2 3.1)
+// TELA DE RESULTADO DA DUNGEON (R2 3.2 - ABAS DE FAMA E EQUIPE)
 // Canvas proprio com loop independente: funciona mesmo com jogoIniciado false.
 // =========================================================================
 (function () {
@@ -9,6 +9,8 @@
     const COR_MOLDURA = '#3c6f9c';
     const COR_TEXTO = '#e7ffe9';
     const COR_DESTAQUE = '#ffe6a8';
+    const ABA_FAMA = { x: 32, y: 70, w: 120, h: 26 };
+    const ABA_EQUIPE = { x: 160, y: 70, w: 120, h: 26 };
     const BOTAO_CONTINUAR = { x: 520, y: 420, w: 100, h: 32 };
 
     const TITULOS = {
@@ -38,6 +40,32 @@
         ctx.fillText(String(conteudo), x, y);
     }
 
+    function dentro(ponto, area) {
+        return !!ponto && !!area && ponto.x >= area.x &&
+            ponto.x <= area.x + area.w && ponto.y >= area.y &&
+            ponto.y <= area.y + area.h;
+    }
+
+    function desenharRetrato(ctx, membro, x, y) {
+        const rend = window.portraitRend;
+        if (rend && typeof rend.desenharRetrato === 'function' &&
+            typeof document !== 'undefined' && typeof document.createElement === 'function') {
+            try {
+                const mini = document.createElement('canvas');
+                mini.width = 48;
+                mini.height = 48;
+                rend.desenharRetrato(mini, membro);
+                ctx.drawImage(mini, x, y, 48, 48);
+                return;
+            } catch (_) {
+                // Sem folha pronta, cai no cartao de texto abaixo.
+            }
+        }
+        retangulo(ctx, x, y, 48, 48, '#16263d');
+        texto(ctx, String((membro && membro.nome) || '?').slice(0, 1).toUpperCase(),
+            x + 18, y + 30, 18, COR_TEXTO);
+    }
+
     class TelaResultadoDungeon {
         constructor(canvas) {
             this.canvas = canvas;
@@ -47,6 +75,7 @@
             this.idQuadro = null;
             this.aoFechar = null;
             this.relatorio = null;
+            this.pagina = 0;
             this._aoTeclado = null;
             this._aoPonteiro = null;
         }
@@ -55,6 +84,7 @@
             if (this.rodando) return false;
             this.relatorio = relatorio || { motivo: 'desconhecido', itens: [], deltas: null, rank: null };
             this.aoFechar = typeof aoFechar === 'function' ? aoFechar : null;
+            this.pagina = 0;
             this.rodando = true;
 
             this._aoTeclado = (evento) => this._tratarTeclado(evento);
@@ -72,6 +102,18 @@
             return true;
         }
 
+        irParaPagina(indice) {
+            const proxima = inteiro(indice);
+            if (proxima !== 0 && proxima !== 1) return false;
+            this.pagina = proxima;
+            this.desenhar();
+            return true;
+        }
+
+        paginaAtual() {
+            return this.pagina;
+        }
+
         _pontoCanvas(evento) {
             if (!this.canvas || typeof this.canvas.getBoundingClientRect !== 'function') return null;
             const rect = this.canvas.getBoundingClientRect();
@@ -82,22 +124,29 @@
             };
         }
 
-        _dentroDoBotao(ponto) {
-            return !!ponto && ponto.x >= BOTAO_CONTINUAR.x &&
-                ponto.x <= BOTAO_CONTINUAR.x + BOTAO_CONTINUAR.w &&
-                ponto.y >= BOTAO_CONTINUAR.y &&
-                ponto.y <= BOTAO_CONTINUAR.y + BOTAO_CONTINUAR.h;
-        }
-
         _tratarPonteiro(evento) {
-            if (!this.rodando || !this._dentroDoBotao(this._pontoCanvas(evento))) return;
-            if (evento && typeof evento.preventDefault === 'function') evento.preventDefault();
+            if (!this.rodando || !evento) return;
+            const ponto = this._pontoCanvas(evento);
+            if (!ponto) return;
+            if (dentro(ponto, ABA_FAMA) || dentro(ponto, ABA_EQUIPE)) {
+                if (typeof evento.preventDefault === 'function') evento.preventDefault();
+                this.irParaPagina(dentro(ponto, ABA_EQUIPE) ? 1 : 0);
+                return;
+            }
+            if (!dentro(ponto, BOTAO_CONTINUAR)) return;
+            if (typeof evento.preventDefault === 'function') evento.preventDefault();
             this.fechar();
         }
 
         _tratarTeclado(evento) {
             if (!this.rodando || !evento) return;
             const tecla = String(evento.key || '');
+            if (tecla === 'ArrowRight' || tecla === 'ArrowLeft') {
+                if (typeof evento.preventDefault === 'function') evento.preventDefault();
+                const delta = tecla === 'ArrowRight' ? 1 : -1;
+                this.irParaPagina(Math.max(0, Math.min(1, this.pagina + delta)));
+                return;
+            }
             if (tecla !== 'Enter' && tecla !== 'Escape') return;
             if (typeof evento.preventDefault === 'function') evento.preventDefault();
             this.fechar();
@@ -119,6 +168,86 @@
             if (callback) callback();
         }
 
+        _desenharFama(ctx, dados, largura) {
+            if (dados.semSnapshot || !dados.deltas || !dados.rank) {
+                texto(ctx, 'DADOS DE ENTRADA INDISPONIVEIS', 32, 130, 14, COR_TEXTO);
+                return;
+            }
+            const deltas = dados.deltas;
+            const rank = dados.rank;
+            texto(ctx, 'FAMA ANTERIOR: ' + inteiro(rank.fameAntes), 32, 130, 15, COR_TEXTO);
+            texto(ctx, 'FAMA GANHA: ' + sinal(rank.fameDepois - rank.fameAntes), 32, 154, 15, COR_DESTAQUE);
+            texto(ctx, 'OURO: ' + sinal(deltas.ouro), 32, 182, 14, COR_TEXTO);
+            texto(ctx, 'RANK: ' + String(rank.rankAntes || '-') + ' -> ' +
+                String(rank.rankDepois || '-'), 32, 210, 14, COR_DESTAQUE);
+
+            const def = (window.RANKS_PMDO || {})[rank.rankDepois] || {};
+            const proximo = def.next ? (window.RANKS_PMDO || {})[def.next] : null;
+            const alvo = inteiro(def.fameToNext);
+            const fama = inteiro(rank.fameDepois);
+            const maximo = !proximo || alvo <= 0;
+            const larguraBarra = Math.max(1, largura - 64);
+            const faltam = maximo ? 0 : Math.max(0, alvo - fama);
+            const preenchido = maximo ? larguraBarra :
+                Math.max(0, Math.min(larguraBarra, Math.round(larguraBarra * fama / alvo)));
+
+            texto(ctx, maximo ? 'MAXIMO' :
+                'FALTAM ' + faltam + ' PARA ' + String(proximo.nomePt || proximo.nome || def.next),
+                32, 244, 14, COR_DESTAQUE);
+            retangulo(ctx, 32, 258, larguraBarra, 18, '#16263d');
+            retangulo(ctx, 32, 258, preenchido, 18, '#6ba368');
+            ctx.strokeStyle = COR_MOLDURA;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(32, 258, larguraBarra, 18);
+
+            const promocoes = Array.isArray(rank.promocoes) ? rank.promocoes : [];
+            if (promocoes.length > 0) {
+                texto(ctx, 'PROMOCOES: ' + promocoes.join(', '), 32, 296, 12, COR_TEXTO);
+            }
+        }
+
+        _desenharEquipe(ctx, dados, largura) {
+            if (dados.semSnapshot || !Array.isArray(dados.equipe) || dados.equipe.length === 0) {
+                texto(ctx, 'DADOS DE ENTRADA INDISPONIVEIS', 32, 130, 14, COR_TEXTO);
+            } else {
+                dados.equipe.slice(0, 4).forEach((membro, indice) => {
+                    const coluna = indice % 2;
+                    const linha = Math.floor(indice / 2);
+                    const x = 32 + coluna * 292;
+                    const y = 118 + linha * 112;
+                    const larguraCartao = Math.min(280, largura - x - 32);
+                    retangulo(ctx, x, y, larguraCartao, 104, '#16263d');
+                    ctx.strokeStyle = COR_MOLDURA;
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(x, y, larguraCartao, 104);
+                    desenharRetrato(ctx, membro, x + 8, y + 8);
+                    texto(ctx, String((membro && membro.nome) || 'PKMN').slice(0, 14),
+                        x + 64, y + 24, 14, COR_DESTAQUE);
+                    texto(ctx, 'NIVEL: ' + inteiro(membro && membro.nivelAntes) + ' -> ' +
+                        inteiro(membro && membro.nivelDepois), x + 64, y + 46, 12, COR_TEXTO);
+                    texto(ctx, 'EXP ANTES: ' + inteiro(membro && membro.expAntes),
+                        x + 64, y + 66, 12, COR_TEXTO);
+                    texto(ctx, 'EXP FINAL: ' + inteiro(membro && membro.expDepois),
+                        x + 64, y + 84, 12, COR_TEXTO);
+                    texto(ctx, 'EXP: ' + sinal(membro && membro.deltaExp),
+                        x + 64, y + 100, 12, COR_DESTAQUE);
+                });
+            }
+
+            const itens = Array.isArray(dados.itens) ? dados.itens : [];
+            texto(ctx, 'ITENS OBTIDOS', 32, 350, 14, COR_MOLDURA);
+            if (itens.length === 0) {
+                texto(ctx, 'NENHUM ITEM', 40, 372, 12, COR_TEXTO);
+            } else {
+                const linhas = itens.slice(0, 6).map(item =>
+                    String((item && (item.nome || item.id)) || 'ITEM') + ' x' + inteiro(item && item.qtd));
+                texto(ctx, linhas.join('  '), 40, 372, 12, COR_TEXTO);
+            }
+
+            retangulo(ctx, 32, 390, Math.max(1, largura - 64), 22, '#16263d');
+            texto(ctx, 'SUPPLY ANALYSIS - EM PREPARACAO', 44, 405, 13, COR_MOLDURA);
+        }
+
         desenhar() {
             const ctx = this.ctx;
             if (!ctx || !this.relatorio) return;
@@ -133,45 +262,26 @@
             ctx.strokeStyle = COR_MOLDURA;
             ctx.lineWidth = 3;
             ctx.strokeRect(8, 8, largura - 16, altura - 16);
+            texto(ctx, titulo, 32, 48, 22, COR_DESTAQUE);
 
-            texto(ctx, titulo, 32, 52, 22, COR_DESTAQUE);
-            texto(ctx, 'ITENS OBTIDOS', 32, 92, 15, COR_MOLDURA);
-
-            const itens = Array.isArray(dados.itens) ? dados.itens : [];
-            if (itens.length === 0) {
-                texto(ctx, 'NENHUM ITEM', 40, 118, 14, COR_TEXTO);
-            } else {
-                itens.slice(0, 14).forEach((item, indice) => {
-                    const nome = String((item && (item.nome || item.id)) || 'ITEM');
-                    const qtd = inteiro(item && item.qtd);
-                    texto(ctx, nome + ' x' + qtd, 40, 118 + indice * 20, 14, COR_TEXTO);
-                });
-            }
-
-            texto(ctx, 'GANHOS', 336, 92, 15, COR_MOLDURA);
-            if (dados.semSnapshot || !dados.deltas) {
-                texto(ctx, 'DADOS DE ENTRADA INDISPONIVEIS', 344, 118, 13, COR_TEXTO);
-            } else {
-                const deltas = dados.deltas;
-                texto(ctx, 'NIVEL: ' + sinal(deltas.nivel), 344, 118, 14, COR_TEXTO);
-                texto(ctx, 'EXP: ' + sinal(deltas.exp), 344, 142, 14, COR_TEXTO);
-                texto(ctx, 'OURO: ' + sinal(deltas.ouro), 344, 166, 14, COR_TEXTO);
-                texto(ctx, 'FAMA: ' + sinal(deltas.fame), 344, 190, 14, COR_TEXTO);
-                const rank = dados.rank || {};
-                texto(ctx, 'RANK: ' + String(rank.rankAntes || '-') + ' -> ' +
-                    String(rank.rankDepois || '-'), 344, 218, 13, COR_DESTAQUE);
-                const promocoes = Array.isArray(rank.promocoes) ? rank.promocoes : [];
-                if (promocoes.length > 0) {
-                    texto(ctx, 'PROMOCOES: ' + promocoes.join(', '), 344, 240, 12, COR_TEXTO);
-                }
-            }
-
-            retangulo(ctx, 32, 344, 576, 56, '#16263d');
-            ctx.strokeStyle = COR_MOLDURA;
+            const famaAtiva = this.pagina === 0;
+            retangulo(ctx, ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h,
+                famaAtiva ? '#244363' : '#16263d');
+            ctx.strokeStyle = famaAtiva ? COR_DESTAQUE : COR_MOLDURA;
             ctx.lineWidth = 1;
-            ctx.strokeRect(32, 344, 576, 56);
-            texto(ctx, 'SUPPLY ANALYSIS - EM PREPARACAO', 44, 366, 14, COR_MOLDURA);
-            texto(ctx, 'GASTO E EXP POR TURNO: AGUARDANDO FATIA SEGUINTE', 44, 386, 12, COR_TEXTO);
+            ctx.strokeRect(ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h);
+            texto(ctx, 'FAMA', ABA_FAMA.x + 38, ABA_FAMA.y + 18, 14,
+                famaAtiva ? COR_DESTAQUE : COR_TEXTO);
+
+            retangulo(ctx, ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h,
+                famaAtiva ? '#16263d' : '#244363');
+            ctx.strokeStyle = famaAtiva ? COR_MOLDURA : COR_DESTAQUE;
+            ctx.strokeRect(ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h);
+            texto(ctx, 'EQUIPE', ABA_EQUIPE.x + 26, ABA_EQUIPE.y + 18, 14,
+                famaAtiva ? COR_TEXTO : COR_DESTAQUE);
+
+            if (famaAtiva) this._desenharFama(ctx, dados, largura);
+            else this._desenharEquipe(ctx, dados, largura);
 
             retangulo(ctx, BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
                 BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h, '#244363');

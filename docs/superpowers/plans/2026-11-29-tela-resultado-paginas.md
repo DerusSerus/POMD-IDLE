@@ -78,7 +78,7 @@ git commit -m "feat: capturar equipe no snapshot da dungeon"
 - Consumes: `relatorio.rank` (`rankAntes`, `rankDepois`, `fameAntes`, `fameDepois`, `promocoes`), `relatorio.deltas.ouro`, `relatorio.equipe`, `relatorio.itens`, `window.RANKS_PMDO`, `window.portraitRend.desenharRetrato`.
 - Produces: `tela.pagina` (0 = FAMA, 1 = EQUIPE), `tela.irParaPagina(indice)`, `tela.paginaAtual()`; contrato existente `abrir/fechar/desenhar` inalterado.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `tools/test_tela_resultado_paginas_headless.cjs` reutiliza o mock de canvas/ctx do teste atual e carrega `src/data/ranksPmdo.js` e `src/ui/telaResultadoDungeon.js`. Assertions:
 - `abrir()` comeca na pagina 0; textos `FAMA ANTERIOR`, `FAMA GANHA`, `RANK:` e `FALTAM` aparecem; `ITENS OBTIDOS` nao aparece.
@@ -88,21 +88,21 @@ git commit -m "feat: capturar equipe no snapshot da dungeon"
 - Com `rank: { rankAntes: 'grandmaster', rankDepois: 'grandmaster', fameAntes: 150000, fameDepois: 150100 }`, o texto `MAXIMO` aparece e nenhum texto contem `NaN`.
 - Com `semSnapshot: true`, ambas as paginas mostram `DADOS DE ENTRADA INDISPONIVEIS`.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `node tools/test_tela_resultado_paginas_headless.cjs`
 Expected: falha em `irParaPagina` indefinido.
 
-- [ ] **Step 3: Implementar as duas abas**
+- [x] **Step 3: Implementar as duas abas**
 
 Adicionar `pagina`, `irParaPagina(indice)` e `paginaAtual()`. Desenhar cabecalho com titulo fixo e duas abas em `y: 70`. Na pagina Fama, calcular `def = RANKS_PMDO[rankDepois]`, `faltam = def.next ? Math.max(0, def.fameToNext - fameDepois) : null`; desenhar barra com `fillRect` proporcional a `fameDepois / fameToNext` quando ha proximo, e barra cheia com `MAXIMO` quando nao ha. Na pagina Equipe, desenhar ate 4 cards em grade 2x2 com retrato via `window.portraitRend.desenharRetrato` (fallback de letra inicial) e rodape com itens e `SUPPLY ANALYSIS - EM PREPARACAO`. Estender `_tratarPonteiro` para abas antes do botao e `_tratarTeclado` para setas. Manter listeners `{ capture: true }` e limpeza em `fechar()`.
 
-- [ ] **Step 4: Rodar os testes e confirmar GREEN**
+- [x] **Step 4: Rodar os testes e confirmar GREEN**
 
 Run: `node tools/test_tela_resultado_paginas_headless.cjs && node tools/test_tela_resultado_dungeon_headless.cjs`
 Expected: ambos passam sem `FALHOU`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/telaResultadoDungeon.js tools/test_tela_resultado_paginas_headless.cjs tools/test_tela_resultado_dungeon_headless.cjs
