@@ -48,11 +48,13 @@ const ctxFalso = {
     save() {}, restore() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}
 };
 load('src/world/cidadeEstado.js');
+load('data/iqExplorers.js');
+load('src/core/iqExplorers.js');
 const apiCidadeEstado = window.CidadeEstado;
 
 window.CidadeEstado = {
     tempoDoJogo: () => [
-        { nome: 'Charmander', nivel: 5 },
+        { nome: 'Charmander', nivel: 5, iq: 100 },
         { nome: 'Rattata', nivel: 0 }
     ]
 };
@@ -90,6 +92,29 @@ bloco('abrir normaliza niveis', () => {
     ok(window.resumoEquipe.estado().aberto === false, 'fechar volta a aberto:false');
 });
 
+bloco('iq e skills no tempoDoJogo', () => {
+    window.player = { nome: 'Pikachu', nivel: 7, iq: 42 };
+    window.listaAliados = [{ nome: 'Rattata', nivel: 3 }];
+    window.baseAliados = [];
+    const tempo = apiCidadeEstado.tempoDoJogo();
+    ok(tempo[0].iq === 42, 'tempoDoJogo expoe o iq do lider');
+    ok(tempo[1].iq === 0, 'tempoDoJogo normaliza aliado sem iq');
+});
+
+bloco('abrir mostra iq e skills', () => {
+    if (!window.resumoEquipe) return;
+    textoDesenhado = [];
+    const estado = window.resumoEquipe.abrir(ctxFalso);
+    ok(estado.membros[0].iq === 100, 'resumo preserva iq 100 do lider');
+    ok(estado.membros[1].iq === 0, 'resumo normaliza iq ausente para 0');
+    ok(Array.isArray(estado.membros[0].skillsIq) && estado.membros[0].skillsIq.length > 0,
+        'resumo calcula skills desbloqueadas');
+    ok(textoDesenhado.some(t => t.includes('IQ 100')), 'painel desenha IQ 100');
+    ok(estado.membros[0].skillsIq.some(skill => textoDesenhado.some(t => t.includes(skill.nome))),
+        'painel desenha pelo menos uma skill desbloqueada');
+    window.resumoEquipe.fechar();
+});
+
 bloco('equipe vazia', () => {
     if (!window.resumoEquipe) return;
     window.CidadeEstado.tempoDoJogo = () => [];
@@ -108,6 +133,15 @@ bloco('isolamento', () => {
 bloco('integracao com a cidade', () => {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     ok(/src\/ui\/resumoEquipe\.js\?v=/.test(html), 'jogo.html inclui resumoEquipe.js com cache-busting');
+    for (const arquivo of [
+        'src/entities/entidades.js',
+        'src/core/saveSystem.js',
+        'src/world/itensChao.js',
+        'src/ui/resumoEquipe.js',
+        'src/world/cidadeEstado.js'
+    ]) {
+        ok(html.includes(arquivo + '?v=20261129_iq_f2'), arquivo + ' com cache-busting da F2');
+    }
     const modo = fs.readFileSync(path.join(ROOT, 'src/ui/cidadeModo.js'), 'utf8');
     ok(!modo.includes('RESUMO DA EQUIPE'), 'cidadeModo nao desenha o botao RESUMO DA EQUIPE');
     ok(!modo.includes('resumoEquipe.abrir'), 'cidadeModo nao chama resumoEquipe.abrir por botao');

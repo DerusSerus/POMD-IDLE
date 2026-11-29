@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 IQ F2: estado, Gummis e resumo de equipe
+
+- `Personagem` nasce com `iq = 0`; `toSaveDTO()` grava o valor e `aplicarSaveDTO()` normaliza para inteiro >= 0. Lider e aliados herdam o campo por `super`, sem codigo duplicado.
+- `SaveSystem._migrar()` aplica `iq = 0` em saves antigos do lider, aliados e base, sem alterar `saveVersion` nem `GAME_VERSION`.
+- Comer Gummi concede pontos pela regra classica ja registrada: `gummi_red` da 5 ao mesmo tipo, 4 quando super efetivo, 3 neutro, 2 fraco; `gummi_wonder` da 15 fixos e `gummi_foul` nao concede. O ganho vai para o ator controlado e o log registra o valor.
+- `cidadeEstado.tempoDoJogo()` expoe `iq` e `resumoEquipe.js` desenha `IQ <n>` com as skills desbloqueadas por `skillsIqPara(nome, iq)`.
+- Cache-busting `?v=20261129_iq_f2` em `entidades.js`, `saveSystem.js`, `itensChao.js`, `resumoEquipe.js` e `cidadeEstado.js`.
+- RED com 11 falhas em `test_iq_estado_headless.cjs`, 11 em `test_iq_gummi_headless.cjs` e 13 em `test_resumo_equipe_headless.cjs`; GREEN com 13/13, 12/12 e 31/31. Suite headless completa: 52 arquivos, 1657 verificacoes, zero falhas. F3 (hooks das skills) continua pendente.
+
 ### Corrigido (2026-11-29) -- Quadrado amarelo nos retratos dos balcoes da cidade
 
 - Causa raiz: `cidadeModo.js` instanciava o `Renderer` e chamava `desenharPersonagem(npc)` sobre os quatro atendentes. Como `ator.config` nao era atualizado apos `animDataLoader.carregar`, `sheetAtual` ficava vazio e o renderizador pintava um placeholder `rgba(255, 204, 0, 0.4)` de 24x24 no canto superior esquerdo de cada retrato.

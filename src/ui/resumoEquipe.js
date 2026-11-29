@@ -17,6 +17,10 @@
     return Math.max(1, Math.floor(Number(valor) || 1));
   }
 
+  function iqSeguro(valor) {
+    return Math.max(0, Math.trunc(Number(valor) || 0));
+  }
+
   function retangulo(ctx, x, y, w, h, cor) {
     ctx.fillStyle = cor;
     ctx.fillRect(x, y, w, h);
@@ -61,10 +65,18 @@
       const estado = window.CidadeEstado || window.cidadeEstado;
       const tempo = (estado && typeof estado.tempoDoJogo === 'function')
         ? estado.tempoDoJogo() : [];
-      this._membros = (Array.isArray(tempo) ? tempo : []).map(membro => ({
-        nome: String((membro && membro.nome) || ''),
-        nivel: nivelSeguro(membro && membro.nivel)
-      }));
+      this._membros = (Array.isArray(tempo) ? tempo : []).map(membro => {
+        const nome = String((membro && membro.nome) || '');
+        const iq = iqSeguro(membro && membro.iq);
+        const desbloqueadas = (window.iqExplorers && typeof window.iqExplorers.skillsIqPara === 'function')
+          ? window.iqExplorers.skillsIqPara(nome, iq) : [];
+        return {
+          nome,
+          nivel: nivelSeguro(membro && membro.nivel),
+          iq,
+          skillsIq: desbloqueadas.map(skill => ({ id: skill.id, nome: skill.nome, iq: skill.iq }))
+        };
+      });
       this._aberto = true;
       if (ctx) this.desenhar(ctx);
       return this.estado();
@@ -94,7 +106,10 @@
         const linhaY = Y + 48 + i * 52;
         desenharRetrato(ctx, membro, X + 16, linhaY);
         texto(ctx, membro.nome || '?', X + 76, linhaY + 18, 12, COR_TEXTO);
-        texto(ctx, 'NV ' + membro.nivel, X + 76, linhaY + 36, 11, '#9fc8d8');
+        texto(ctx, 'NV ' + membro.nivel + '  IQ ' + membro.iq, X + 76, linhaY + 36, 11, '#9fc8d8');
+        const nomesSkills = Array.isArray(membro.skillsIq)
+          ? membro.skillsIq.map(skill => skill.nome).join(', ') : '';
+        if (nomesSkills) texto(ctx, nomesSkills.slice(0, 36), X + 76, linhaY + 49, 9, '#88a9b8');
       }
 
       retangulo(ctx, BOTAO_FECHAR.x, BOTAO_FECHAR.y, BOTAO_FECHAR.w, BOTAO_FECHAR.h, '#2f5f3a');

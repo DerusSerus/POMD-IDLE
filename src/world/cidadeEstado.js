@@ -108,6 +108,7 @@
       const aliado = {
         nome,
         nivel: Math.max(1, Math.floor(Number(real.nivel) || 1)),
+        iq: Math.max(0, Math.trunc(Number(real.iq) || 0)),
         req,
         item: itemId,
         golpes
