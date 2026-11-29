@@ -7,9 +7,17 @@ const ROOT = path.join(__dirname, '..');
 const errosCarregamento = [];
 global.window = globalThis;
 global.location = { search: '' };
+global.IMAGEM_GROUND_QUEBRADA = false;
 global.Image = class {
     constructor() { this.complete = true; this.naturalWidth = 40; this.naturalHeight = 40; }
-    set src(v) { this._src = v; }
+    set src(v) {
+        this._src = v;
+        if (/luminous_spring\.png$/.test(v)) {
+            const tam = global.IMAGEM_GROUND_QUEBRADA ? 0 : 600;
+            this.naturalWidth = tam;
+            this.naturalHeight = tam;
+        }
+    }
     get src() { return this._src; }
 };
 global.document = {
@@ -75,8 +83,8 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     let chamadasBorda = [];
     const ctx = {
         imageSmoothingEnabled: true,
-        fillStyle: '', font: '', strokeStyle: '', lineWidth: 0,
-        fillRect(x, y, w, h) { retangulos.push({ x, y, w, h, cor: ctx.fillStyle }); },
+        fillStyle: '', font: '', strokeStyle: '', lineWidth: 0, globalAlpha: 1,
+        fillRect(x, y, w, h) { retangulos.push({ x, y, w, h, cor: ctx.fillStyle, alpha: ctx.globalAlpha }); },
         beginPath() {}, arc() {}, fill() {},
         fillText(texto, x, y) {
             textos.push(String(texto));
@@ -85,7 +93,13 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         strokeRect(x, y, w, h) {
             bordas.push({ tipo: 'stroke', x, y, w, h, cor: ctx.strokeStyle, largura: ctx.lineWidth });
         },
-        drawImage(imagem, x, y, w, h) { imagens.push({ src: imagem.src, x, y, w, h }); }
+        drawImage(imagem) {
+            const args = Array.prototype.slice.call(arguments, 1);
+            imagens.push({
+                src: imagem.src, argc: arguments.length, args,
+                x: args[0], y: args[1], w: args[2], h: args[3], alpha: ctx.globalAlpha
+            });
+        }
     };
     const canvas = {
         width: 640, height: 480,
@@ -358,8 +372,27 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     cidadeNova.clicar(320, 310);
     limparNovo();
+    check(imagens.some(img => img.src === 'assets/grounds/luminous_spring.png'
+        && img.argc === 9 && Math.abs(img.x) < 0.01
+        && Math.abs(img.y - 138.75) < 0.01
+        && Math.abs(img.w - 600) < 0.01
+        && Math.abs(img.h - 322.5) < 0.01
+        && img.args[4] === 0 && img.args[5] === 64
+        && img.args[6] === 640 && img.args[7] === 344),
+    'a Area Luminosa desenha o ground Luminous Spring com recorte proporcional');
+    check(retangulos.some(r => r.x === 0 && r.y === 64 && r.w === 640 && r.h === 344
+        && r.cor === '#07101d' && Math.abs(r.alpha - 0.45) < 0.001),
+    'o ground recebe um veu escuro translucido');
+
+    global.IMAGEM_GROUND_QUEBRADA = true;
+    const cidadeFallback = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    imagens = [];
+    cidadeFallback.clicar(320, 310);
     check(imagens.some(img => img.src === 'assets/ui/pmdo/MenuBG.png'),
-        'a Area Luminosa desenha o fundo MenuBG do PMDO');
+        'ground quebrado cai no fundo MenuBG do PMDO');
+    global.IMAGEM_GROUND_QUEBRADA = false;
     check(textosPosicionados.some(t => t.x >= 424 && t.texto.includes('Charmeleon')),
         'a direita mostra o requisito do aliado selecionado');
     cidadeNova.clicar(100, 220);
