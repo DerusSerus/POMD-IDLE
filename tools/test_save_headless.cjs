@@ -121,6 +121,28 @@ assert(comTotal && comTotal.data.global.totalTurns === 17,
     'totalTurns do TurnManager e persistido no checkpoint');
 delete window.turnos;
 
+// 6c. Rank/fama persistidos e migrados no checkpoint.
+assert(comTotal && comTotal.data.global.rank === 'none', 'rank padrao none no checkpoint');
+assert(comTotal && comTotal.data.global.fame === 0, 'fama padrao zero no checkpoint');
+assert(comTotal && comTotal.data.global.rankExtra === 0, 'rankExtra padrao zero no checkpoint');
+window.rank = 'silver';
+window.fame = 101;
+window.rankExtra = 2;
+assert(window.saveSystem.salvar('rank') === true, 'salvar() com rank/fama e aceito');
+const comRank = window.saveSystem.carregar();
+assert(comRank && comRank.data.global.rank === 'silver', 'rank persistido no checkpoint');
+assert(comRank && comRank.data.global.fame === 101, 'fama persistida no checkpoint');
+assert(comRank && comRank.data.global.rankExtra === 2, 'rankExtra persistido no checkpoint');
+const semRank = JSON.parse(JSON.stringify(comRank.data));
+delete semRank.global.rank;
+delete semRank.global.fame;
+delete semRank.global.rankExtra;
+dados.set('pomd_idle_save_v1', JSON.stringify({ saveVersion: 1, data: semRank }));
+const rankMigrado = window.saveSystem.carregar();
+assert(rankMigrado && rankMigrado.data.global.rank === 'none', 'rank migrado para none em save antigo');
+assert(rankMigrado && rankMigrado.data.global.fame === 0, 'fama migrada para zero em save antigo');
+assert(rankMigrado && rankMigrado.data.global.rankExtra === 0, 'rankExtra migrado para zero em save antigo');
+
 // 7. Apagar remove somente a chave do save
 dados.clear();
 montarMundo();

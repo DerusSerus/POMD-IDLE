@@ -223,7 +223,12 @@ class SaveSystem {
                 modoAutomatico: !!globais.modoAutomatico,
                 _aliadoInicialCriado: !!globais._aliadoInicialCriado,
                 mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas,
-                totalTurns: Number(globais.turnos && globais.turnos.totalTurns) || 0
+                totalTurns: Number(globais.turnos && globais.turnos.totalTurns) || 0,
+                // Rank/fama canonicos (Data/Rank/*.json); saves antigos migram abaixo.
+                rank: typeof globais.rank === 'string' && globais.rank ? globais.rank : 'none',
+                fame: Number.isFinite(Number(globais.fame)) && Number(globais.fame) >= 0 ? Number(globais.fame) : 0,
+                rankExtra: Number.isFinite(Number(globais.rankExtra)) && Number(globais.rankExtra) >= 0
+                    ? Number(globais.rankExtra) : 0
             }
         };
     }
@@ -252,6 +257,9 @@ class SaveSystem {
         if (typeof data.global._aliadoInicialCriado !== "boolean") data.global._aliadoInicialCriado = false;
         if (typeof data.global.mapaDebugSemCriaturas !== "boolean") data.global.mapaDebugSemCriaturas = false;
         if (!Number.isInteger(data.global.totalTurns) || data.global.totalTurns < 0) data.global.totalTurns = 0;
+        if (typeof data.global.rank !== 'string' || !data.global.rank) data.global.rank = 'none';
+        if (!Number.isFinite(Number(data.global.fame)) || Number(data.global.fame) < 0) data.global.fame = 0;
+        if (!Number.isFinite(Number(data.global.rankExtra)) || Number(data.global.rankExtra) < 0) data.global.rankExtra = 0;
         if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
         if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
         if (typeof envelope.motivo !== "string") envelope.motivo = "manual";

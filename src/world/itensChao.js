@@ -315,6 +315,10 @@ constructor() {
  obterCapacidadeBolsa() {
  const cap = Number(window.capacidadeBolsa);
  if (Number.isFinite(cap) && cap > 0) return Math.floor(cap);
+ if (window.rankSystem && typeof window.rankSystem.capacidade === "function") {
+  const capRank = Number(window.rankSystem.capacidade());
+  if (Number.isFinite(capRank) && capRank > 0) return Math.floor(capRank);
+ }
  return (window.menuBolsa && Number(window.menuBolsa.capacidade) > 0) ? Math.floor(window.menuBolsa.capacidade) : 20;
  }
 

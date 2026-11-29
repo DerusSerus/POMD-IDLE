@@ -23,7 +23,9 @@ class MenuBolsa {
     constructor() {
         this.aberto = false;
         this.cursor = 0;      // índice do item selecionado (0..itens.length-1)
-        this.capacidade = 20; // capacidade da bolsa (placeholder; inventário real futuro pode expandir)
+        // Capacidade canonica por rank (Data/Rank/BagSize), descontando aliados equipados.
+        this.capacidade = (window.rankSystem && typeof window.rankSystem.capacidade === "function")
+            ? window.rankSystem.capacidade() : 20;
         if (typeof window.capacidadeBolsa !== "number") window.capacidadeBolsa = this.capacidade;
         // Inventário real do jogador (espelhado pela bolsa). Mutável: pickups adicionam itens aqui.
         if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];

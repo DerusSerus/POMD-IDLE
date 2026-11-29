@@ -229,6 +229,10 @@
           return window.itensChaoManager.obterCapacidadeBolsa();
         }
       } catch (_) {}
+      if (window.rankSystem && typeof window.rankSystem.capacidade === 'function') {
+        const capRank = Number(window.rankSystem.capacidade());
+        if (Number.isFinite(capRank) && capRank > 0) return capRank;
+      }
       return (typeof window.capacidadeBolsa === 'number' && window.capacidadeBolsa > 0) ? window.capacidadeBolsa : 20;
     }
 

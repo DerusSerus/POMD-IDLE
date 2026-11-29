@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.2 F3: Rank e fama
+
+- `src/data/ranksPmdo.js` publica os 12 ranks de `Data/Rank/*.json` v0.8.12 (o brief do plano dizia 13; o dataset tem 12, confirmado por listagem). `nomePt` vem de `LocalTexts.pt` com fallback para `DefaultText`; `bagSize`, `fameToNext` e `next` sao os campos canonicos. `CADEIA_RANKS` percorre `next` a partir de `none`.
+- `src/core/rankSystem.js` inicializa rank/fama/rankExtra do save com `none`/0/0, persiste `setRank` e `definirFama`, promove em cascata ao cruzar `FameToNext`, toca `rankUp` so na promocao e nunca concede fama por conta propria. `capacidade()` devolve o `BagSize` do rank menos um slot por aliado com item equipado.
+- `saveSystem.js` persiste e migra `rank`, `fame` e `rankExtra` sem perder inventario ou ouro. `menuBolsa.js`, `itensChao.js` e `kecleonCidade.js` trocaram o fallback fixo 20 pela capacidade do rank; `rankUp` foi ativado no catalogo de audio e os dois modulos entraram em `jogo.html` com cache-busting `?v=20261129_r2_2_2_rank`.
+- RED com 10 verificacoes falhando em `tools/test_ranks_headless.cjs` (tabela, save, motor, integracoes e audio ausentes); GREEN 21/21. `test_save_headless.cjs` estendido com persistencia e migracao; suite headless completa verde em 44/44 arquivos (incluido `test_cidade_lobby_headless.cjs` atualizado para o novo query string).
+
 ### Adicionado (2026-11-29) -- R2 2.2 F2: Terrenos por piso
 
 - `scripts/gerar_zone_spawns.cjs` extrai os IDs de `Data/Terrain` declarados nos nos `Terrain.Data.ID` dos `GenSteps` de cada piso e no `BaseFloor` de `SingularSegment`: 934 entradas em 50 zonas publicadas em `data/terrenos_zone.json`. `MapTextureStep` so escolhe texturas (confirmado em `MapTextureStep.cs`); os terrenos vem dos passos de geracao, nao das texturas.

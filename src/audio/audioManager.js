@@ -44,7 +44,7 @@ class AudioManager {
             levelDown:       { src: "assets/sound/Fanfare/LevelDown.ogg",            ativo: false },
             missaoCompleta:  { src: "assets/sound/Fanfare/MissionClear.ogg",         ativo: false },
             missaoFalhou:    { src: "assets/sound/Fanfare/MissionFail.ogg",          ativo: false },
-            rankUp:          { src: "assets/sound/Fanfare/RankUp.ogg",               ativo: false },
+            rankUp:          { src: "assets/sound/Fanfare/RankUp.ogg",               ativo: true  },
             promocao:        { src: "assets/sound/Fanfare/Promotion.ogg",            ativo: false },
             novaArea:        { src: "assets/sound/Fanfare/NewArea.ogg",              ativo: false },
             tesouro:         { src: "assets/sound/Fanfare/Treasure.ogg",             ativo: false },
