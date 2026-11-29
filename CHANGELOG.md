@@ -8,12 +8,12 @@
 - RED com 5 falhas (3 em `test_gerenciador_liberar_headless.cjs` e 2 em `test_cidade_estado_headless.cjs`) mais 1 falha em `test_cidade_lobby_headless.cjs` para a sincronizacao do refresh; GREEN nos tres e suite completa de 36 testes sem falhas. No navegador, apos atualizar a pagina apareceram Charmander, Bulbasaur, Rattata N5, Rattata N7, Eevee e Squirtle, e liberar Bulbasaur moveu o card para o fim da lista como BASE, sem erros no console.
 - Cache-busting: `gerenciadorAliados.js?v=20261128_liberar_slot` e `cidadeEstado.js?v=20261128_base_duplicatas`.
 
-### Adicionado (2026-11-28) -- Protótipo visual de ground maps (Guild Hut + Luminous Spring)
+### Adicionado (2026-11-28) -- Protótipo visual de ground maps (Guild Hut + Luminous Spring + Base Camp)
 
-- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar `guild_hut.rsground` e `luminous_spring.rsground` do PMDO v0.8.12 renderizados em tiles 24x24.
+- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar `guild_hut.rsground`, `luminous_spring.rsground` e `base_camp.rsground` do PMDO v0.8.12 renderizados em tiles 24x24.
 - A cena permite selecionar o mapa, com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
 - Render baseado na extração dos tiles de `third_party/PMDOSetup/PMDO/Content/Tile/*.tile` via `index.idx`, com camadas na ordem do mapa e primeiro frame de animação. Sem sprites/personagens e sem alteração do motor.
-- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`; Guild Hut 16x13 (384x312), Luminous Spring 25x25 (600x600).
+- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`; Guild Hut 16x13 (384x312), Luminous Spring 25x25 (600x600), Base Camp 21x24 (504x576).
 - Validação leve: teste RED/GREEN em Node (`test-prototipo-guild-hut.js`, 6 checks) confirmando presença do arquivo, marcadores de Guild Hut, zoom, arrastar, registro e canvas/img.
 
 ### Alterado (2026-11-28) -- Cards sem lembrete e EVOLUIR desabilitado
