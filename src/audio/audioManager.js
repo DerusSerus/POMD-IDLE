@@ -36,6 +36,8 @@ class AudioManager {
             equipar:         { src: "assets/sound/Battle/DUN_Equip.ogg",              ativo: false },
             fome:            { src: "assets/sound/Battle/DUN_Hunger.ogg",             ativo: false },
             maldito:         { src: "assets/sound/Battle/DUN_Sticky.ogg",             ativo: false },
+            tempoAviso:      { src: "assets/sound/Battle/DUN_Wind.ogg",               ativo: true  },
+            tempoEsgotado:   { src: "assets/sound/Battle/DUN_Wind_2.ogg",             ativo: true  },
 
             // â”€â”€ FANFARE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
             levelUp:         { src: "assets/sound/Fanfare/LevelUp.ogg",              ativo: true  },
@@ -69,6 +71,7 @@ class AudioManager {
             dungeon:     { src: "assets/music/Ambush Forest.ogg",  ativo: true  },
             bossBattle:  { src: "assets/music/Boss Battle.ogg",    ativo: false },
             monsterHouse:{ src: "assets/music/Monster House.ogg",  ativo: false },
+            vento:       { src: "assets/music/Wind.ogg",           ativo: true  },
         };
 
         // â”€â”€â”€ FASE 1: ArrayBuffers brutos (carregados antes de qualquer interação)

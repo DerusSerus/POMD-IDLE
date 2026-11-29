@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.2 F1: TimeLimit
+
+- `scripts/gerar_zone_spawns.cjs` extrai `MapTimeLimitStep.TimeLimit` dos pisos e dos `BaseFloor` de `SingularSegment` com `FloorSpan` negativo: 46 passos em 25 zonas publicados em `data/zone_spawns.json`. O piso -1 representa o limite que o motor canonico serve a qualquer andar.
+- `src/data/ZoneLoader.js` expoe `limiteTurnosAndar(zona, andar)`, com precedencia do limite explicito do piso sobre o fallback -1 e `null` para zonas sem limite; nenhum valor e inventado.
+- `src/world/timeLimit.js` implementa o `TimeLimitEvent` canonico: contador por andar separado de `totalTurns`, avisos unicos em 300/200/100 com os textos de `stringsEx.resx`, partículas de vento, fanfarra quando a BGM nao e `Wind.ogg` ou SE quando e, e timeout com remocao de status, log, BGM parada, SE final, fade e `resultadoSegmento = 'TimedOut'`.
+- Os tres audios canonicos entraram em `assets/`: `Wind.ogg`, `DUN_Wind.ogg` e `DUN_Wind_2.ogg`, registrados como `vento`, `tempoAviso` e `tempoEsgotado`. O tick foi ligado ao fim da rodada em `src/turns/turnos.js` sem alterar o contador global persistido.
+- RED com 12 verificacoes falhando em `tools/test_time_limit_headless.cjs` (arquivo, extracao, loader, motor e assets ausentes); GREEN 29/29. Suite headless completa verde em 42/42 arquivos. Cache-busting: `ZoneLoader.js`, `turnos.js`, `audioManager.js` e `timeLimit.js` com `?v=20261129_r2_2_2_timelimit`.
+
 ### Adicionado (2026-11-29) -- R2 2.1: IA e batalha
 
 - Enum `AIFlags` com os nove bits canonicos de `third_party/PMDC/PMDC/Dungeon/AI/AIPlan.cs` e mapa com os 37 IDs unicos das 38 tacticas de `third_party/PMDODump/DataGenerator/Data/AIInfo.cs` (`stick_together` aparece duas vezes). Publicado em `src/entities/aiFlags.js` como `window.AIFlags` e `window.TATICAS_AI_CANONICAS`.

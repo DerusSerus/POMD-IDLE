@@ -1200,6 +1200,9 @@ class TurnManager {
     if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
     if (window.respawnInimigos && typeof window.respawnInimigos.verificarReposicao === "function") window.respawnInimigos.verificarReposicao(this.numeroRodada);
 
+    // TimeLimit e uma regra do mapa por andar, nao da campanha: tick antes de
+    // avancar a rodada, sem confundir com totalTurns (persistido no save).
+    if (window.timeLimit && typeof window.timeLimit.tick === "function") window.timeLimit.tick();
     this.numeroRodada++;
     this.totalTurns++;
     this.resetRound();

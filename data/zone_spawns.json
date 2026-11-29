@@ -1,6 +1,6 @@
 {
-  "geradoEm": "2026-11-25",
-  "fonte": "PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep) + Data/Monster (IndexNum)",
+  "geradoEm": "2026-11-29",
+  "fonte": "PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep + MapTimeLimitStep) + Data/Monster (IndexNum)",
   "geracoesAtivas": [
     1,
     2,
@@ -418,7 +418,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 1,
@@ -655,7 +654,14 @@
             "sandstorm"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": 22,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 0
     },
     {
       "id": "guildmaster_island",
@@ -665,10 +671,64 @@
       "especificos": [],
       "reposicao": [],
       "populacaoInicial": [],
-      "gen1Ativas": 0,
       "escadas": [],
       "visao": [],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 0,
+          "limite": 600
+        },
+        {
+          "piso": 1,
+          "limite": 600
+        },
+        {
+          "piso": 2,
+          "limite": 600
+        },
+        {
+          "piso": 3,
+          "limite": 600
+        },
+        {
+          "piso": 4,
+          "limite": 600
+        },
+        {
+          "piso": 5,
+          "limite": 600
+        },
+        {
+          "piso": 6,
+          "limite": 600
+        },
+        {
+          "piso": 7,
+          "limite": 600
+        },
+        {
+          "piso": 8,
+          "limite": 600
+        },
+        {
+          "piso": 9,
+          "limite": 600
+        },
+        {
+          "piso": 10,
+          "limite": 600
+        },
+        {
+          "piso": 11,
+          "limite": 600
+        },
+        {
+          "piso": 12,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 0
     },
     {
       "id": "cave_of_whispers",
@@ -952,7 +1012,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -1149,7 +1208,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "eon_island",
@@ -1212,7 +1273,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -1253,7 +1313,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "guildmaster_trail",
@@ -5641,7 +5703,6 @@
           ]
         }
       ],
-      "gen1Ativas": 43,
       "escadas": [
         {
           "piso": 0,
@@ -6006,7 +6067,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 43
     },
     {
       "id": "labyrinth_of_the_lost",
@@ -6069,7 +6132,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -6110,7 +6172,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "secret_garden",
@@ -6762,7 +6826,7 @@
           "forma": 0,
           "dex": 60,
           "gen": 1,
-          "chave": "polywag",
+          "chave": "poliwag",
           "nome": "Poliwag",
           "nivelMin": 11,
           "nivelMax": 11,
@@ -7033,7 +7097,7 @@
           "forma": 0,
           "dex": 83,
           "gen": 1,
-          "chave": "farfetchd",
+          "chave": null,
           "nome": "Farfetch'd",
           "nivelMin": 21,
           "nivelMax": 21,
@@ -9399,8 +9463,8 @@
           "forma": 0,
           "dex": 32,
           "gen": 1,
-          "chave": "nidoran_halo",
-          "nome": "Nidoran",
+          "chave": "nidoran_m",
+          "nome": "Nidoran♂",
           "nivelMin": 6,
           "nivelMax": 6,
           "alcanceMin": 1,
@@ -9426,8 +9490,8 @@
           "forma": 0,
           "dex": 29,
           "gen": 1,
-          "chave": "nidoran",
-          "nome": "Nidoran",
+          "chave": "nidoran_f",
+          "nome": "Nidoran♀",
           "nivelMin": 6,
           "nivelMax": 6,
           "alcanceMin": 1,
@@ -10286,7 +10350,6 @@
           ]
         }
       ],
-      "gen1Ativas": 43,
       "escadas": [
         {
           "piso": 0,
@@ -10706,7 +10769,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 42
     },
     {
       "id": "the_neverending_tale",
@@ -10769,7 +10834,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -10810,7 +10874,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "tiny_tunnel",
@@ -11464,7 +11530,6 @@
           ]
         }
       ],
-      "gen1Ativas": 3,
       "escadas": [
         {
           "piso": 0,
@@ -11565,7 +11630,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 8,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 3
     },
     {
       "id": "tropical_path",
@@ -11855,7 +11927,6 @@
           ]
         }
       ],
-      "gen1Ativas": 2,
       "escadas": [
         {
           "piso": 0,
@@ -11908,7 +11979,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 4,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 2
     },
     {
       "id": "bramble_woods",
@@ -11920,8 +11998,8 @@
           "forma": 0,
           "dex": 32,
           "gen": 1,
-          "chave": "nidoran_halo",
-          "nome": "Nidoran",
+          "chave": "nidoran_m",
+          "nome": "Nidoran♂",
           "nivelMin": 7,
           "nivelMax": 7,
           "alcanceMin": 0,
@@ -11947,8 +12025,8 @@
           "forma": 0,
           "dex": 29,
           "gen": 1,
-          "chave": "nidoran",
-          "nome": "Nidoran",
+          "chave": "nidoran_f",
+          "nome": "Nidoran♀",
           "nivelMin": 7,
           "nivelMax": 7,
           "alcanceMin": 0,
@@ -12160,8 +12238,8 @@
           "forma": 0,
           "dex": 32,
           "gen": 1,
-          "chave": "nidoran_halo",
-          "nome": "Nidoran",
+          "chave": "nidoran_m",
+          "nome": "Nidoran♂",
           "nivelMin": 7,
           "nivelMax": 7,
           "alcanceMin": 0,
@@ -12187,8 +12265,8 @@
           "forma": 0,
           "dex": 29,
           "gen": 1,
-          "chave": "nidoran",
-          "nome": "Nidoran",
+          "chave": "nidoran_f",
+          "nome": "Nidoran♀",
           "nivelMin": 7,
           "nivelMax": 7,
           "alcanceMin": 0,
@@ -12546,7 +12624,6 @@
           ]
         }
       ],
-      "gen1Ativas": 12,
       "escadas": [
         {
           "piso": 0,
@@ -12656,7 +12733,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 7,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 12
     },
     {
       "id": "faded_trail",
@@ -12829,7 +12913,7 @@
           "forma": 0,
           "dex": 60,
           "gen": 1,
-          "chave": "polywag",
+          "chave": "poliwag",
           "nome": "Poliwag",
           "nivelMin": 8,
           "nivelMax": 8,
@@ -13133,7 +13217,6 @@
           ]
         }
       ],
-      "gen1Ativas": 3,
       "escadas": [
         {
           "piso": 0,
@@ -13243,7 +13326,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 3
     },
     {
       "id": "prism_isles",
@@ -13306,7 +13391,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -13347,7 +13431,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "training_maze",
@@ -13357,7 +13443,6 @@
       "especificos": [],
       "reposicao": [],
       "populacaoInicial": [],
-      "gen1Ativas": 0,
       "escadas": [],
       "visao": [
         {
@@ -13389,7 +13474,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "faultline_ridge",
@@ -13761,7 +13848,6 @@
           ]
         }
       ],
-      "gen1Ativas": 2,
       "escadas": [
         {
           "piso": 0,
@@ -13886,7 +13972,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 2
     },
     {
       "id": "fertile_valley",
@@ -13925,7 +14018,7 @@
           "forma": 0,
           "dex": 84,
           "gen": 1,
-          "chave": "dudodo",
+          "chave": "doduo",
           "nome": "Doduo",
           "nivelMin": 12,
           "nivelMax": 12,
@@ -14576,7 +14669,6 @@
           ]
         }
       ],
-      "gen1Ativas": 5,
       "escadas": [
         {
           "piso": 0,
@@ -14712,7 +14804,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 5
     },
     {
       "id": "bravery_road",
@@ -14928,7 +15027,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -15077,7 +15175,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "flyaway_cliffs",
@@ -15274,7 +15374,7 @@
           "forma": 0,
           "dex": 83,
           "gen": 1,
-          "chave": "farfetchd",
+          "chave": null,
           "nome": "Farfetch'd",
           "nivelMin": 25,
           "nivelMax": 25,
@@ -15571,7 +15671,6 @@
           ]
         }
       ],
-      "gen1Ativas": 3,
       "escadas": [
         {
           "piso": 0,
@@ -15767,7 +15866,14 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 2
     },
     {
       "id": "geode_crevice",
@@ -16784,7 +16890,7 @@
           "forma": 0,
           "dex": 82,
           "gen": 1,
-          "chave": "magnetron",
+          "chave": "magneton",
           "nome": "Magneton",
           "nivelMin": 30,
           "nivelMax": 30,
@@ -17211,7 +17317,6 @@
           ]
         }
       ],
-      "gen1Ativas": 6,
       "escadas": [
         {
           "piso": 0,
@@ -17372,7 +17477,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 13,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 6
     },
     {
       "id": "lava_floe_island",
@@ -18533,7 +18645,6 @@
           ]
         }
       ],
-      "gen1Ativas": 8,
       "escadas": [
         {
           "piso": 0,
@@ -18800,7 +18911,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 8
     },
     {
       "id": "overgrown_wilds",
@@ -19700,7 +19818,6 @@
           ]
         }
       ],
-      "gen1Ativas": 4,
       "escadas": [
         {
           "piso": 0,
@@ -19877,7 +19994,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 12,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 4
     },
     {
       "id": "trickster_woods",
@@ -20722,7 +20850,6 @@
           ]
         }
       ],
-      "gen1Ativas": 6,
       "escadas": [
         {
           "piso": 0,
@@ -20875,7 +21002,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 6
     },
     {
       "id": "wayward_wetlands",
@@ -22081,7 +22215,6 @@
           ]
         }
       ],
-      "gen1Ativas": 9,
       "escadas": [
         {
           "piso": 0,
@@ -22278,7 +22411,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": 16,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 9
     },
     {
       "id": "copper_quarry",
@@ -23150,7 +23290,6 @@
           ]
         }
       ],
-      "gen1Ativas": 8,
       "escadas": [
         {
           "piso": 0,
@@ -23315,7 +23454,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 11,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 8
     },
     {
       "id": "depleted_basin",
@@ -23848,7 +23998,6 @@
           ]
         }
       ],
-      "gen1Ativas": 2,
       "escadas": [
         {
           "piso": 0,
@@ -23989,7 +24138,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 9,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 2
     },
     {
       "id": "deserted_fortress",
@@ -24307,7 +24467,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -24528,7 +24687,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "moonlit_courtyard",
@@ -24917,7 +25078,7 @@
           "forma": 0,
           "dex": 122,
           "gen": 1,
-          "chave": "mrmime",
+          "chave": null,
           "nome": "Mr. Mime",
           "nivelMin": 26,
           "nivelMax": 26,
@@ -25610,7 +25771,6 @@
           ]
         }
       ],
-      "gen1Ativas": 4,
       "escadas": [
         {
           "piso": 0,
@@ -25886,7 +26046,18 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 14,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 3
     },
     {
       "id": "sickly_hollow",
@@ -26982,7 +27153,6 @@
           ]
         }
       ],
-      "gen1Ativas": 7,
       "escadas": [
         {
           "piso": 0,
@@ -27179,7 +27349,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 16,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 7
     },
     {
       "id": "ambush_forest",
@@ -28196,7 +28377,6 @@
           ]
         }
       ],
-      "gen1Ativas": 7,
       "escadas": [
         {
           "piso": 0,
@@ -28441,7 +28621,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 7
     },
     {
       "id": "castaway_cave",
@@ -29361,7 +29548,6 @@
           ]
         }
       ],
-      "gen1Ativas": 4,
       "escadas": [],
       "visao": [
         {
@@ -29449,7 +29635,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 4
     },
     {
       "id": "forsaken_desert",
@@ -29944,7 +30132,6 @@
         }
       ],
       "populacaoInicial": [],
-      "gen1Ativas": 5,
       "escadas": [],
       "visao": [
         {
@@ -29989,7 +30176,18 @@
             "sunny"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": 4,
+          "limite": 600
+        },
+        {
+          "piso": 5,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 5
     },
     {
       "id": "sleeping_caldera",
@@ -31417,7 +31615,6 @@
           ]
         }
       ],
-      "gen1Ativas": 16,
       "escadas": [],
       "visao": [
         {
@@ -31628,7 +31825,9 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [],
+      "gen1Ativas": 16
     },
     {
       "id": "thunderstruck_pass",
@@ -32150,7 +32349,6 @@
           ]
         }
       ],
-      "gen1Ativas": 6,
       "escadas": [
         {
           "piso": 0,
@@ -32323,7 +32521,14 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 6
     },
     {
       "id": "wisdom_road",
@@ -32539,7 +32744,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -32688,7 +32892,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "energy_garden",
@@ -32904,7 +33110,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -33053,7 +33258,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "relic_tower",
@@ -33753,7 +33960,6 @@
           ]
         }
       ],
-      "gen1Ativas": 1,
       "escadas": [
         {
           "piso": 0,
@@ -33914,7 +34120,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 13,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 1
     },
     {
       "id": "starfall_heights",
@@ -33977,7 +34194,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -34018,7 +34234,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "veiled_ridge",
@@ -35020,7 +35238,6 @@
           ]
         }
       ],
-      "gen1Ativas": 4,
       "escadas": [
         {
           "piso": 0,
@@ -35259,7 +35476,18 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        },
+        {
+          "piso": 16,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 4
     },
     {
       "id": "barren_tundra",
@@ -36524,7 +36752,6 @@
           ]
         }
       ],
-      "gen1Ativas": 4,
       "escadas": [
         {
           "piso": 0,
@@ -37078,7 +37305,9 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [],
+      "gen1Ativas": 4
     },
     {
       "id": "hope_road",
@@ -37328,7 +37557,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -37501,7 +37729,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "snowbound_path",
@@ -38464,7 +38694,6 @@
           ]
         }
       ],
-      "gen1Ativas": 5,
       "escadas": [
         {
           "piso": 0,
@@ -38847,7 +39076,14 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 5
     },
     {
       "id": "treacherous_mountain",
@@ -39789,7 +40025,6 @@
           ]
         }
       ],
-      "gen1Ativas": 3,
       "escadas": [
         {
           "piso": 0,
@@ -40156,7 +40391,14 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": -1,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 3
     },
     {
       "id": "champions_road",
@@ -41943,7 +42185,6 @@
           ]
         }
       ],
-      "gen1Ativas": 5,
       "escadas": [
         {
           "piso": 0,
@@ -42277,7 +42518,18 @@
             "clear"
           ]
         }
-      ]
+      ],
+      "limitesTurnos": [
+        {
+          "piso": 23,
+          "limite": 600
+        },
+        {
+          "piso": 24,
+          "limite": 600
+        }
+      ],
+      "gen1Ativas": 5
     },
     {
       "id": "sacred_tower",
@@ -43479,7 +43731,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -44324,7 +44575,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "uncharted_waters",
@@ -46104,7 +46357,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -46887,7 +47139,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "inscribed_cave",
@@ -46950,7 +47204,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -46991,7 +47244,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "the_sky",
@@ -47513,7 +47768,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -47878,7 +48132,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "cave_of_solace",
@@ -48315,7 +48571,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -48620,7 +48875,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "royal_halls",
@@ -49057,7 +49314,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -49362,7 +49618,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     },
     {
       "id": "the_abyss",
@@ -50904,7 +51162,6 @@
           ]
         }
       ],
-      "gen1Ativas": 0,
       "escadas": [
         {
           "piso": 0,
@@ -51989,7 +52246,9 @@
           "charSightRadius": -1
         }
       ],
-      "climasIniciais": []
+      "climasIniciais": [],
+      "limitesTurnos": [],
+      "gen1Ativas": 0
     }
   ]
 }

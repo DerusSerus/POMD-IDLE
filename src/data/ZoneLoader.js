@@ -171,6 +171,25 @@ class ZoneLoader {
         return pisos.find(c => Number(c.piso) === alvo) || null;
     }
 
+    // Limite de turnos do piso (canonico MapTimeLimitStep.TimeLimit).
+    // piso = andar-1 (B1F = 0). A entrada com piso -1 vem de um SingularSegment
+    // com FloorSpan < 0, cujo BaseFloor e servido a qualquer piso pelo motor.
+    // Zona sem definicao devolve null: nenhum limite e inventado.
+    limiteTurnosAndar(zona, andar) {
+        const pisos = (zona && Array.isArray(zona.limitesTurnos)) ? zona.limitesTurnos : [];
+        if (!pisos.length) return null;
+        const alvo = Math.max(0, (Number(andar) || 1) - 1);
+        let escolhido = null;
+        for (const entrada of pisos) {
+            const p = Number(entrada.piso);
+            if (p >= 0 && p <= alvo && (!escolhido || p > Number(escolhido.piso))) escolhido = entrada;
+        }
+        if (!escolhido) escolhido = pisos.find(e => Number(e.piso) === -1) || null;
+        if (!escolhido) return null;
+        const limite = Number(escolhido.limite);
+        return Number.isFinite(limite) ? limite : null;
+    }
+
     // Visibilidade por andar (canonico MapDataStep: TileSight/CharSight e raios).
     // piso = andar-1 (B1F = 0). Sem dado explicito, mantem o comportamento
     // legado do motor: tiles e personagens com visao livre.

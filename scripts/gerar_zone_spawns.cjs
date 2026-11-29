@@ -128,10 +128,26 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   const visao = [];
   // Clima inicial do piso (canonico DefaultMapStatusStep com SetterID default_weather).
   const climasIniciais = [];
+  // Limite de turnos do piso (canonico MapTimeLimitStep.TimeLimit).
+  const limitesTurnos = [];
   let pisoGlobal = 0;
   for (const seg of obj.Segments || []) {
     const raw = seg.Floors;
     let pisos = [];
+    // SingularSegment com FloorSpan < 0 serve o mesmo BaseFloor a qualquer piso
+    // (RogueEssence ZoneSegment.cs:135-139). Registramos com piso -1 para uso
+    // como limite fallback quando o piso nao tiver MapTimeLimitStep explicito.
+    if (seg.BaseFloor && Number(seg.FloorSpan) < 0) {
+      for (const gs of seg.BaseFloor.GenSteps || []) {
+        const v = gs.Value;
+        const t = String(v?.['$type'] || '');
+        if (!t.includes('MapTimeLimitStep')) continue;
+        const limite = Number(v.TimeLimit);
+        if (Number.isFinite(limite) && limite > 0) {
+          limitesTurnos.push({ piso: -1, limite: limite | 0 });
+        }
+      }
+    }
     if (Array.isArray(raw)) {
       pisos = raw.map((floor, i) => ({ floor, piso: pisoGlobal + i, advance: true }));
       pisoGlobal += raw.length;
@@ -184,6 +200,13 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
           });
           continue;
         }
+        if (t.includes('MapTimeLimitStep')) {
+          const limite = Number(v.TimeLimit);
+          if (Number.isFinite(limite) && limite > 0) {
+            limitesTurnos.push({ piso: Number.isFinite(piso) ? piso : 0, limite: limite | 0 });
+          }
+          continue;
+        }
         if (t.includes('DefaultMapStatusStep') && v.SetterID === 'default_weather') {
           const ids = Array.isArray(v.DefaultMapStatus)
             ? v.DefaultMapStatus.map(id => String(id)).filter(Boolean) : [];
@@ -205,6 +228,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   populacaoInicial.sort((a, b) => a.piso - b.piso);
   visao.sort((a, b) => a.piso - b.piso);
   climasIniciais.sort((a, b) => a.piso - b.piso);
+  limitesTurnos.sort((a, b) => a.piso - b.piso);
 
   // Direção da escada por andar. Fonte canônica: GenSteps de cada piso com
   // MapTileStep (Tile.ID) ou FloorStairsStep (Exits[].Tile.ID). O índice em
@@ -252,6 +276,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     escadas,
     visao,
     climasIniciais,
+    limitesTurnos,
     gen1Ativas: ativas,
   });
 }
@@ -260,7 +285,7 @@ zonas.sort((a, b) => (a.nivelPMDO - b.nivelPMDO) || String(a.nome).localeCompare
 
 const saida = {
   geradoEm: new Date().toISOString().slice(0, 10),
-  fonte: 'PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep) + Data/Monster (IndexNum)',
+  fonte: 'PMDO 0.8.12 Data/Zone (TeamSpawnZoneStep + MobSpawnSettingsStep + PlaceRandomMobsStep + MapDataStep + MapTimeLimitStep) + Data/Monster (IndexNum)',
   geracoesAtivas: [1],
   zonas,
 };
