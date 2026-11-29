@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- T1 de canonicidade
+
+- `WeatherNeededEvent` saiu da lista de eventos adiados e ganhou handler generico no dispatcher: os `BaseEvents` so disparam quando o clima do piso bate com `WeatherID`. Os quatro ramos de dano 2/3 de `solar_beam.json` passam a valer; o ramo `sunny` de charge continua tratado por SkillLogic, sem duplicacao.
+- Clima inicial canonico do piso: `scripts/gerar_zone_spawns.cjs` extrai `DefaultMapStatusStep` com `SetterID: default_weather` e grava `climasIniciais` em 9 zonas de `data/zone_spawns.json` (incluindo `snow` em `barren_tundra`). `ZoneLoader.climaDoAndar` e `climaEngine.aplicarClimaDoAndar` aplicam o ID ao entrar no andar; `clear` limpa o clima e o sorteio de 30% so continua como fallback para zonas sem definicao.
+- Continuidade do plano de IA segundo `AI.cs` (`GetNextMove`/`AttemptPlan`): todos os planos continuam sendo avaliados a cada turno, o plano ativo e chamado sem `SwitchedIn` e o campo e limpo quando nenhum plano responde. Isso preserva a persecucao e evita que o `WaitPlan` paralisse os inimigos apos o primeiro turno.
+- RED/GREEN em `tools/test_weather_needed_headless.cjs` (7/7), `tools/test_clima_inicial_headless.cjs` (12/12) e `tools/test_plano_ia_continuo_headless.cjs` (12/12). Suite completa de 36 arquivos headless sem falhas; `node --check` e `git diff --check` limpos. Cache-busting: `battleEventHandlers.js?v=20261129_t1_weather`, `climaEngine.js?v=20261129_t1_clima`, `dungeon.js?v=20261129_t1_clima`, `ZoneLoader.js?v=20261129_t1_clima` e `pokemonai.js?v=20261129_t1_ia`.
+- Pendencia registrada: rodar `node scripts/gerar_zone_spawns.cjs` reescreve campos legados de `data/zone_spawns.json` (`geracoesAtivas`, `specifiedSkills`, `spawnFeatures`, `intrinsic`, `movesOffStartAt` e `itemSpawn`); a geracao desta rodada preservou o JSON anterior e injetou apenas `climasIniciais`. Nao registrar de novo sem revisar o gerador.
+
 ### Adicionado (2026-11-29) -- Aba NPCs na wiki
 
 - A wiki interna ganhou uma quarta aba, NPCs, com os quatro atendentes canonicos da primeira cidade do PMDO: Kecleon (loja de itens), Blaziken (tutor de golpes), Sableye (Troca de Tesouro) e Voltorb (avaliacao de caixas).
