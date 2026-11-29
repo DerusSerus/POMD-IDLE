@@ -214,6 +214,6 @@ if (hooks) {
         assert(html.includes(arquivo + '?v=20261129_iq_f3_combate'),
             'jogo.html atualiza cache-busting de ' + arquivo);
     }
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_combate'),
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_itens'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
 }

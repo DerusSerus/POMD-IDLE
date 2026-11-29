@@ -96,6 +96,20 @@
     ]
   };
 
+  // haggler: negocia precos com o Kecleon da cidade.
+  function precoComIq(preco, operacao) {
+    let valor = Math.max(0, Number(preco) || 0);
+    if (valor > 0 && typeof window !== 'undefined' && window.iqSkillsHooks
+      && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ator = (typeof window.obterAtorControlado === 'function')
+        ? window.obterAtorControlado() || window.player : window.player;
+      const ctx = { preco: valor, operacao };
+      window.iqSkillsHooks.aplicar('precoLoja', ator, ctx);
+      valor = Math.max(0, Math.trunc(Number(ctx.preco) || 0));
+    }
+    return valor;
+  }
+
   const TEXTO = {
     intro: 'Ola. Bem-vindo a Loja do Kecleon.',
     introRetorno: 'Posso ajudar em mais alguma coisa?',
@@ -295,7 +309,7 @@
         if (!entrada || entrada.preco <= 0) continue;
         vistos.add(i);
         escolhidos.push({ indice: i, entrada });
-        total += entrada.preco;
+        total += precoComIq(entrada.preco, 'comprar');
       }
       if (!escolhidos.length) return { ok: false, motivo: 'vazio', pago: 0 };
       if (total > obterOuro()) {
@@ -383,7 +397,7 @@
         const entrada = vendaveis[i];
         vistos.add(i);
         escolhidos.push(entrada);
-        total += entrada.preco;
+        total += precoComIq(entrada.preco, 'vender');
       }
       if (!escolhidos.length) return { ok: false, motivo: 'vazio', ganho: 0 };
       let vendidos = 0;

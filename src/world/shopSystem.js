@@ -15,6 +15,20 @@
     return Number.isFinite(p) && p > 0 ? Math.floor(p) : 0;
   }
 
+  // haggler: negocia com Kecleon (compra mais barata e venda mais cara).
+  function precoComIq(preco, operacao) {
+    let valor = Math.max(0, Number(preco) || 0);
+    if (valor > 0 && typeof window !== 'undefined' && window.iqSkillsHooks
+      && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ator = (typeof window.obterAtorControlado === 'function')
+        ? window.obterAtorControlado() || window.player : window.player;
+      const ctx = { preco: valor, operacao };
+      window.iqSkillsHooks.aplicar('precoLoja', ator, ctx);
+      valor = Math.max(0, Math.trunc(Number(ctx.preco) || 0));
+    }
+    return valor;
+  }
+
   function nomeItem(id) {
     const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
     return window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(id) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || id) : id);
@@ -116,9 +130,9 @@
         if (!item) continue;
         if (Number(item.price) > 0) continue;
         if (!this.tiles.has(this.chave(item.x, item.y))) continue;
-        total += window.economiaPmdo
+        total += precoComIq(window.economiaPmdo
           ? window.economiaPmdo.precoVenda(item.id, 1)
-          : precoItem(item.id);
+          : precoItem(item.id), 'vender');
       }
       return Math.max(0, total);
     }
@@ -135,7 +149,7 @@
 
     totalNaoPago() {
       const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
-      return inv.reduce((acc, it) => acc + ((it && it.shopUnpaid) ? Math.max(0, Number(it.shopPrice) || 0) * Math.max(1, Number(it.qtd)||1) : 0), 0);
+      return inv.reduce((acc, it) => acc + ((it && it.shopUnpaid) ? precoComIq(it.shopPrice, 'comprar') * Math.max(1, Number(it.qtd)||1) : 0), 0);
     }
 
     limparNaoPagos() {
@@ -165,7 +179,7 @@
 
     cobrarItemColetado(item, x, y) {
       if (!this.ativa || this.thief) return { ok: true, pago: 0 };
-      const p = Math.max(0, Number(item?.price || item?.shopPrice) || 0);
+      const p = precoComIq(Math.max(0, Number(item?.price || item?.shopPrice) || 0), 'comprar');
       if (p <= 0) return { ok: true, pago: 0 };
       if (obterOuro() < p) return { ok: false, pago: 0, preco: p };
       adicionarOuro(-p);
@@ -195,9 +209,9 @@
             if (!item) continue;
             const noMat = this.tiles.has(this.chave(item.x, item.y));
             if (noMat && !(Number(item.price) > 0)) {
-              const ganho = window.economiaPmdo
+              const ganho = precoComIq(window.economiaPmdo
                 ? window.economiaPmdo.precoVenda(item.id, 1)
-                : precoItem(item.id);
+                : precoItem(item.id), 'vender');
               adicionarOuro(ganho);
               vendido += ganho;
               this.amount += ganho;

@@ -184,6 +184,53 @@
     if (Math.max(0, atual) / Math.max(1, max) <= 0.25) ctx.alvo = ator;
   });
 
+  // Itens, fome, dinheiro e loja: fatores reaproveitados do proprio motor
+  // (1.5/0.5 da eficacia, 2 da cura/regeneracao e 25% da economia de PP).
+  registrar('coin_watcher', 'coletarMoeda', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.quantidade))) return;
+    const atual = Number(ctx.quantidade);
+    if (atual <= 0) return;
+    ctx.quantidade = Math.max(atual + 1, Math.floor(atual * 1.5));
+  });
+  registrar('survivalist', 'consumirBelly', (ator, ctx) => {
+    if (!ctx) return;
+    const atual = Number(ctx.quantidade) || 0;
+    if (atual > 0) ctx.quantidade = atual + 1;
+    if (String(ctx.id || '') === 'food_grimy') ctx.resistirGrimy = true;
+  });
+  registrar('energy_saver', 'tickFome', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.quantidade))) return;
+    const atual = Number(ctx.quantidade);
+    if (atual < 0) ctx.quantidade = Math.ceil(atual * 0.5);
+  });
+  registrar('nature_gifter', 'efeitoItem', (ator, ctx) => {
+    if (!ctx || !Array.isArray(ctx.alvos)) return;
+    const lider = (typeof window !== 'undefined' && window.obterAtorControlado)
+      ? window.obterAtorControlado() || window.player : window.player;
+    if (!ator || ator !== lider) return;
+    if (!/^(seed_|berry_)/.test(String(ctx.id || ''))) return;
+    const aliados = (typeof window !== 'undefined' && Array.isArray(window.listaAliados))
+      ? window.listaAliados : [];
+    for (const aliado of aliados) {
+      if (aliado && !aliado.estaMorrendo && !ctx.alvos.includes(aliado)) ctx.alvos.push(aliado);
+    }
+  });
+  registrar('haggler', 'precoLoja', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.preco))) return;
+    const atual = Number(ctx.preco);
+    if (atual <= 0) return;
+    ctx.preco = ctx.operacao === 'vender' ? Math.ceil(atual * 1.25) : Math.floor(atual * 0.75);
+  });
+  registrar('power_pitcher', 'danoArremesso', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.dano))) return;
+    ctx.dano = Math.max(1, Math.floor(Number(ctx.dano) * 2));
+  });
+  registrar('pierce_hurler', 'trajetoriaArremesso', (ator, ctx) => {
+    if (!ctx) return;
+    ctx.pararParede = false;
+    ctx.pararAtor = false;
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;

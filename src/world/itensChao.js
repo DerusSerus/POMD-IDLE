@@ -392,7 +392,7 @@ constructor() {
   const idx = this.itens.findIndex(it => it && it.x === x && it.y === y && (it.isMoney || it.id === 'money'));
   if (idx === -1) return false;
   const item = this.itens[idx];
-  const amt = Math.max(1, Number(item.amount) || 0);
+  const amt = this._quantidadeMoeda(this._atorItem(), Math.max(1, Number(item.amount) || 0));
   window.ouro = Math.max(0, Math.floor(Number(window.ouro) || 0) + amt);
   const el = document.getElementById('txt-ouro'); if (el) el.innerText = String(window.ouro);
   this.itens.splice(idx, 1);
@@ -410,7 +410,7 @@ constructor() {
  const emLoja = !!(shop && typeof shop.obterItemLoja === 'function' && shop.obterItemLoja(x, y));
 
  if (item.isMoney || item.id === 'money') {
-   const amt = Math.max(1, Number(item.amount) || 0);
+   const amt = this._quantidadeMoeda(this._atorItem(), Math.max(1, Number(item.amount) || 0));
    window.ouro = Math.max(0, Math.floor(Number(window.ouro) || 0) + amt);
    const el = document.getElementById('txt-ouro'); if (el) el.innerText = String(window.ouro);
    this.itens.splice(idx, 1);
@@ -545,6 +545,63 @@ constructor() {
 
  // Cura total ou parcial do ator da vez; retorna a quantidade efetivamente restaurada
  _atorItem() { return window.obterAtorControlado?.() || window.player; }
+ // coin_watcher: aumenta a quantidade de Poke encontrada no chao.
+ _quantidadeMoeda(ator, amt) {
+  let quantidade = Math.max(1, Number(amt) || 0);
+  if (typeof window !== 'undefined' && window.iqSkillsHooks
+   && typeof window.iqSkillsHooks.aplicar === 'function') {
+   const ctx = { quantidade };
+   window.iqSkillsHooks.aplicar('coletarMoeda', ator || this._atorItem(), ctx);
+   quantidade = Math.max(1, Math.trunc(Number(ctx.quantidade) || quantidade));
+  }
+  return quantidade;
+ }
+ // Dano de item arremessado, com power_pitcher aplicado pelo registrador.
+ _danoArremesso(usuario, base, id, alvo) {
+  let dano = Math.max(1, Number(base) || 0);
+  if (typeof window !== 'undefined' && window.iqSkillsHooks
+   && typeof window.iqSkillsHooks.aplicar === 'function') {
+   const ctx = { dano, id: String(id || ''), usuario, alvo };
+   window.iqSkillsHooks.aplicar('danoArremesso', usuario, ctx);
+   dano = Math.max(1, Math.trunc(Number(ctx.dano) || dano));
+  }
+  return dano;
+ }
+ // nature_gifter: reaplica os efeitos simples de Berry/Semente aos companheiros.
+ _espalharEfeitoConsumivel(fx, aliado) {
+  if (!aliado || aliado.estaMorrendo) return false;
+  let aplicou = false;
+  for (const e of (Array.isArray(fx) ? fx : [])) {
+   if (e.tipo === 'cura') {
+    const val = Number(e.valor) >= 9999 ? Infinity : Math.max(1, Number(e.valor||20));
+    aplicou = this._curarAtorComQuantia(val, aliado) > 0 || aplicou;
+   } else if (e.tipo === 'pp') {
+    const val = Math.max(1, Number(e.valor||10));
+    if (window.skillSchema && typeof window.skillSchema.restaurarCargaSkill === 'function'
+     && Array.isArray(aliado.learnedSkillIds)) {
+     for (const sk of aliado.learnedSkillIds) {
+      const r = window.skillSchema.restaurarCargaSkill(aliado, sk, val);
+      if (r && r.ok && r.restaurado > 0) aplicou = true;
+     }
+    }
+   } else if (e.tipo === 'status' && String(e.status||'')) {
+    try {
+     if (window.statusEngine?.aplicarStatus) window.statusEngine.aplicarStatus(aliado, String(e.status), {silencioso:true});
+     else aliado.statusAtual = String(e.status);
+     aplicou = true;
+    } catch (_) {}
+   } else if (e.tipo === 'stage' && window.statStageEngine?.aplicarEstagio) {
+    try { window.statStageEngine.aplicarEstagio(aliado, e.stat, e.delta, {silencioso:true}); aplicou = true; } catch (_) {}
+   } else if (e.tipo === 'full_heal' && aliado.statusAtual) {
+    try {
+     if (window.statusEngine?.removerStatus) window.statusEngine.removerStatus(aliado, aliado.statusAtual, {silencioso:true});
+     else aliado.statusAtual = null;
+     aplicou = true;
+    } catch (_) {}
+   }
+  }
+  return aplicou;
+ }
  _curarAtorComQuantia(quantidade, alvo = this._atorItem()) {
  if (!alvo) return 0;
  const max = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima() : (Number(window.heroiHP) || 45);
@@ -969,7 +1026,24 @@ constructor() {
     return k.startsWith('seed_');
   }
 
+  // nature_gifter: o efeito da Semente/Berry se espalha para todo o time.
   _aplicarEfeitoSemente(id, alvo, opcoes = {}) {
+    const k = String(id || '');
+    const ctxEfeito = { id: k, alvo, alvos: [alvo] };
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('efeitoItem', this._atorItem(), ctxEfeito);
+    }
+    if (ctxEfeito.alvos.length <= 1) return this._aplicarEfeitoSementeEm(id, alvo, opcoes);
+    let resultado = null;
+    for (const alvoEfeito of ctxEfeito.alvos) {
+      const atual = this._aplicarEfeitoSementeEm(id, alvoEfeito, Object.assign({}, opcoes, { silencioso: true }));
+      if (!resultado || (atual && atual.ok)) resultado = atual;
+    }
+    return resultado;
+  }
+
+  _aplicarEfeitoSementeEm(id, alvo, opcoes = {}) {
     const k = String(id || '');
     const def = (GerenciadorItensChao.EFEITOS_SEMENTES || {})[k];
     const nomeItem = this._nomeItemUso(k);
@@ -2224,6 +2298,13 @@ constructor() {
     }
     let consumiu = true;
     let teveEfeito = false;
+    // survivalist resiste ao gosto ruim da Comida Suja (sem efeito negativo no motor).
+    const ctxBelly = { quantidade: 0, id: k, resistirGrimy: false };
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('consumirBelly', lider, ctxBelly);
+    }
+    const resistirGrimy = ctxBelly.resistirGrimy === true;
     // IQ classico (Explorers/Sky): Gummis sobem pontos pela afinidade de tipo.
     // A tabela ja resolve gummi_foul (0) e gummi_wonder (15 fixos).
     if (/^gummi_/.test(k) && lider) {
@@ -2318,6 +2399,7 @@ constructor() {
       } else if (tipo === 'element') {
         window.hud?.enviarMensagemLog(` <b>${nome}</b>: mudança de tipo ainda não implementada.`); teveEfeito=true;
       } else if (tipo === 'mensagem') {
+        if (resistirGrimy && k === 'food_grimy' && /gosto/i.test(String(e.msg||''))) continue;
         window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ${e.msg||'usou o item'}.`); teveEfeito=true;
       }
     }
@@ -2326,6 +2408,15 @@ constructor() {
       return false;
     }
     if (teveEfeito) {
+      // nature_gifter: efeito de Berry/Semente repassado a todo o time.
+      const ctxEfeito = { id: k, alvo: lider, alvos: [lider] };
+      if (typeof window !== 'undefined' && window.iqSkillsHooks
+       && typeof window.iqSkillsHooks.aplicar === 'function') {
+       window.iqSkillsHooks.aplicar('efeitoItem', lider, ctxEfeito);
+       for (const aliado of ctxEfeito.alvos) {
+        if (aliado !== lider) this._espalharEfeitoConsumivel(fx, aliado);
+       }
+      }
       this.removerDoInventario(k,1);
       window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b>.`);
       return true;
@@ -2399,22 +2490,38 @@ constructor() {
     }
     if (dx === 0 && dy === 0) dy = 1;
     const alcanceMax = 10;
+    // pierce_hurler: o item segue em frente e atinge todos os atores no caminho.
+    const ctxTraj = { pararParede: true, pararAtor: true, atingidos: [] };
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('trajetoriaArremesso', usuario, ctxTraj);
+    }
     let alvo = null;
     let tx = usuario.gridX, ty = usuario.gridY;
     for (let i = 1; i <= alcanceMax; i++) {
       const gx = (usuario.gridX || 0) + dx * i;
       const gy = (usuario.gridY || 0) + dy * i;
       tx = gx; ty = gy;
-      if (window.dungeon && typeof window.dungeon.isChao === "function" && !window.dungeon.isChao(gx, gy)) break;
+      if (window.dungeon && typeof window.dungeon.isChao === "function" && !window.dungeon.isChao(gx, gy)) {
+        if (ctxTraj.pararParede) break;
+        continue;
+      }
       let ator = null;
       if (window.dungeon && typeof window.dungeon.obterAtorEm === "function") {
         try { ator = window.dungeon.obterAtorEm(gx, gy); } catch (_) { ator = null; }
       }
-      if (ator && ator !== usuario && !ator.estaMorrendo) { alvo = ator; break; }
-      if (!alvo && Array.isArray(window.listaInimigos)) alvo = window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
-      if (!alvo && Array.isArray(window.listaAliados)) alvo = window.listaAliados.find(e => e && e !== usuario && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) || null;
-      if (!alvo && window.player && window.player !== usuario && !window.player.estaMorrendo && window.player.gridX === gx && window.player.gridY === gy) alvo = window.player;
-      if (alvo) break;
+      const atingido = (ator && ator !== usuario && !ator.estaMorrendo) ? ator
+        : (Array.isArray(window.listaInimigos)
+          ? window.listaInimigos.find(e => e && e !== usuario && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) : null)
+        || (Array.isArray(window.listaAliados)
+          ? window.listaAliados.find(e => e && e !== usuario && !e.estaMorrendo && e.gridX === gx && e.gridY === gy) : null)
+        || (window.player && window.player !== usuario && !window.player.estaMorrendo
+          && window.player.gridX === gx && window.player.gridY === gy ? window.player : null);
+      if (atingido) {
+        if (!ctxTraj.atingidos.includes(atingido)) ctxTraj.atingidos.push(atingido);
+        if (!alvo) alvo = atingido;
+        if (ctxTraj.pararAtor) break;
+      }
     }
     const origem = { x: (usuario.pixelX || 0) + 12, y: (usuario.pixelY || 0) + 12 };
     const destino = { x: (tx || 0) * 24 + 12, y: (ty || 0) * 24 + 12 };
@@ -2450,24 +2557,29 @@ constructor() {
             // Canonico (SystemBattleEvent.cs:491-510): UsageType.Use vira ataque
             // fisico BasePower 30, sem usar o UseEvent do item. BreakOnThrow=false
             // (LandItemEvent): o item cai no chao no tile atingido.
-            if (alvo && !alvo.estaMorrendo && typeof alvo.receberDano === 'function') {
-              try { alvo.receberDano(30, { atacante: usuario, contact: false, origemItem: id }); } catch (_) {}
+            const danoOrb = this._danoArremesso(usuario, 30, id, alvo);
+            for (const atingido of ctxTraj.atingidos) {
+              if (!atingido || atingido.estaMorrendo || typeof atingido.receberDano !== 'function') continue;
+              try { atingido.receberDano(danoOrb, { atacante: usuario, contact: false, origemItem: id }); } catch (_) {}
             }
             const dropX = alvo && Number.isInteger(alvo.gridX) ? alvo.gridX : tx;
             const dropY = alvo && Number.isInteger(alvo.gridY) ? alvo.gridY : ty;
             if (this._droparItemNoChao) this._droparItemNoChao(id, dropX, dropY);
             window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b>${alvo ? ` em <b>${alvo.nome || 'alvo'}</b>` : ''}!`);
           } else {
-            const dano = 50; // aproximação: ammo PMDO usa BasePower 50 em UseEvent
-            if (typeof alvo.receberDano === "function") {
-              try { alvo.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
-                if (typeof alvo._setHP === "function") alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
+            const dano = this._danoArremesso(usuario, 50, id, alvo); // aproximação: ammo PMDO usa BasePower 50 em UseEvent
+            for (const atingido of ctxTraj.atingidos) {
+              if (!atingido || atingido.estaMorrendo) continue;
+              if (typeof atingido.receberDano === "function") {
+                try { atingido.receberDano(dano, { atacante: usuario, contact: false }); } catch (_) {
+                  if (typeof atingido._setHP === "function") atingido._setHP(atingido, Math.max(0, (atingido.hpAtual || 0) - dano));
+                }
+              } else if (typeof atingido._setHP === "function") {
+                atingido._setHP(atingido, Math.max(0, (atingido.hpAtual || 0) - dano));
               }
-            } else if (typeof alvo._setHP === "function") {
-              alvo._setHP(alvo, Math.max(0, (alvo.hpAtual || 0) - dano));
             }
             // Efeito adicional simples (PMDO ammo tem AdditionalEvent/flinch; manter flinch como fallback seguro)
-            if (window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
+            if (typeof alvo.receberDano === 'function' && window.statusEngine && typeof window.statusEngine.aplicarStatus === "function") {
               try { window.statusEngine.aplicarStatus(alvo, "flinch", { silencioso: false }); } catch (_) {}
             }
             window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> arremessou <b>${nome}</b> em <b>${alvo.nome || "alvo"}</b>!`);

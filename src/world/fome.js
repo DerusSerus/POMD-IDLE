@@ -21,11 +21,18 @@
     return clamp(bruto);
   }
 
-  function aplicar(ator, delta) {
+  function aplicar(ator, delta, opcoes = {}) {
     if (!ator || typeof ator !== 'object') return 0;
     const anterior = lerAtual(ator);
     const d = Number(delta);
-    const passo = Number.isFinite(d) ? d : 0;
+    let passo = Number.isFinite(d) ? d : 0;
+    // IQ Skills: ganho extra de barriga ao comer (survivalist).
+    if (passo > 0 && !opcoes.semHook && typeof window !== 'undefined'
+      && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ctx = { quantidade: passo, id: String(opcoes.id || '') };
+      window.iqSkillsHooks.aplicar('consumirBelly', ator, ctx);
+      passo = Math.max(0, Number(ctx.quantidade) || 0);
+    }
     const final = clamp(anterior + passo);
     ator.belly = final;
     ator.barriga = final;
@@ -46,7 +53,15 @@
   }
 
   function tickRodada(ator) {
-    return aplicar(ator, CUSTO_POR_RODADA);
+    let quantidade = CUSTO_POR_RODADA;
+    // IQ Skills: energy_saver reduz a drenagem passiva da barriga.
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+      && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ctx = { quantidade };
+      window.iqSkillsHooks.aplicar('tickFome', ator, ctx);
+      quantidade = Number.isFinite(Number(ctx.quantidade)) ? Number(ctx.quantidade) : quantidade;
+    }
+    return aplicar(ator, quantidade, { semHook: true });
   }
 
   function listarAvisos(ator) {
