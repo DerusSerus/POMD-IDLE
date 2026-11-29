@@ -1340,10 +1340,23 @@ class AITactic {
  }
 
  processarTurno(ator, alvo, ai, extra) {
- for (const plano of this.planos) {
- const acao = plano.executar(ator, alvo, ai, extra);
- if (acao) return acao;
+ // Canonico (AI.cs GetNextMove/AttemptPlan): varre todos os planos a cada
+ // turno; o plano ativo e chamado direto, sem SwitchedIn, quando o tipo
+ // coincide. So nenhuma acao limpa o plano ativo.
+ const planos = this.planos || [];
+ const anterior = ator && ator._planoIAAtual;
+ for (const plano of planos) {
+ const continuo = !!(anterior && plano && plano.constructor === anterior.constructor);
+ if (!continuo && typeof plano.switchedIn === "function") {
+ try { plano.switchedIn(anterior || null); } catch (_) {}
  }
+ const acao = plano.executar(ator, alvo, ai, extra);
+ if (acao) {
+ if (ator) ator._planoIAAtual = plano;
+ return acao;
+ }
+ }
+ if (ator) ator._planoIAAtual = null;
  return { tipo: "WAIT" };
  }
 }
