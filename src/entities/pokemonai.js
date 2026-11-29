@@ -1788,7 +1788,14 @@ class PokemonAI {
    try {
     const mapa = window.dungeon;
     if (!mapa) return 0;
-    // Extensao futura: terrenos agua/lava/void podem expor mobility/blockType.
+    // BlockType canonico de Data/Terrain (R2 2.2 F2): 1 agua, 2 lava, 4 abismo.
+    if (typeof window !== "undefined" && window.terreno
+        && typeof window.terreno.blockTypeEm === "function") {
+     const bt = window.terreno.blockTypeEm(x, y);
+     if (bt === 1) return 2;
+     if (bt === 2) return 4;
+     if (bt === 4) return 8;
+    }
     if (typeof mapa.obterMobilityTile === 'function') return Number(mapa.obterMobilityTile(x, y)) || 0;
     if (typeof mapa.obterTipoTerreno === 'function') {
      const t = String(mapa.obterTipoTerreno(x, y) || '').toLowerCase();

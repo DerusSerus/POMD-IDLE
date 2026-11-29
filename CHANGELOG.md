@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.2 F2: Terrenos por piso
+
+- `scripts/gerar_zone_spawns.cjs` extrai os IDs de `Data/Terrain` declarados nos nos `Terrain.Data.ID` dos `GenSteps` de cada piso e no `BaseFloor` de `SingularSegment`: 934 entradas em 50 zonas publicadas em `data/terrenos_zone.json`. `MapTextureStep` so escolhe texturas (confirmado em `MapTextureStep.cs`); os terrenos vem dos passos de geracao, nao das texturas.
+- `src/data/ZoneLoader.js` carrega o bundle auxiliar e expoe `terrenosDoAndar(zona, andar)`, com precedencia do piso explicito sobre o fallback -1 e `null` para zonas sem declaracao. Nenhum tipo e inventado.
+- `src/world/terreno.js` implementa a camada informativa com os `BlockType` canonicos de `Data/Terrain` (water=1, lava=2, pit=4), estados de terreno e distribuicao deterministic por faixas. `mapGenerator.js` aceita `opcoes.terrenos` sem alterar a matriz binaria, e `dungeon.js` usa a camada em `terrenoTipo`/`terrenoEstados`; `pokemonai.js` converte `blockType` em flags de mobilidade.
+- RED com 6 verificacoes falhando em `tools/test_terrenos_headless.cjs` (bundle, loader, motor e camada do mapa ausentes); GREEN 14/14. `test_area_ground_headless.cjs` 8/8. Suite headless completa verde em 43/43 arquivos. Cache-busting: `terreno.js`, `ZoneLoader.js`, `mapGenerator.js`, `dungeon.js` e `pokemonai.js` com `?v=20261129_r2_2_2_terrenos`.
+
 ### Adicionado (2026-11-29) -- R2 2.2 F1: TimeLimit
 
 - `scripts/gerar_zone_spawns.cjs` extrai `MapTimeLimitStep.TimeLimit` dos pisos e dos `BaseFloor` de `SingularSegment` com `FloorSpan` negativo: 46 passos em 25 zonas publicados em `data/zone_spawns.json`. O piso -1 representa o limite que o motor canonico serve a qualquer andar.

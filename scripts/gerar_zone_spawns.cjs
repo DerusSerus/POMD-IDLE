@@ -11,6 +11,28 @@ const PMDO = 'F:/POMD IDLE/third_party/PMDOSetup/PMDO/Data';
 const SAIDA = 'F:/POMD IDLE/data/zone_spawns.json';
 const ANIM_LOADER = 'F:/POMD IDLE/src/data/AnimDataLoader.js';
 
+// IDs canonicos de Data/Terrain e os que realmente representam um terreno
+// gerado (os tres basicos do mapa binario nao entram na camada informativa).
+const TIPOS_TERRENO = new Set(['floor', 'floor_cloud', 'grass', 'water', 'water_poison', 'lava', 'pit', 'unbreakable', 'wall']);
+const TIPOS_GERADOS = new Set(['floor_cloud', 'grass', 'water', 'water_poison', 'lava', 'pit']);
+const SAIDA_TERRENOS = 'F:/POMD IDLE/data/terrenos_zone.json';
+
+// MapTextureStep so escolhe texturas (MapTextureStep.cs:69-103); os terrenos
+// vem dos nos Tile/Terrain.Data.ID nos GenSteps e nos tiles dos mapas.
+function coletarTerrenos(no, chave, achados) {
+  if (!no || typeof no !== 'object') return;
+  if (Array.isArray(no)) {
+    for (const v of no) coletarTerrenos(v, chave, achados);
+    return;
+  }
+  const tipo = String(no['$type'] || '');
+  if (TIPOS_TERRENO.has(no.ID) &&
+      (chave === 'Terrain' || chave === 'Data' || chave === 'Tiles' || tipo.includes('Tile'))) {
+    achados.add(no.ID);
+  }
+  for (const [k, v] of Object.entries(no)) coletarTerrenos(v, k, achados);
+}
+
 function load(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, ''));
 }
@@ -130,6 +152,8 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   const climasIniciais = [];
   // Limite de turnos do piso (canonico MapTimeLimitStep.TimeLimit).
   const limitesTurnos = [];
+  // Terrenos gerados no piso (IDs canonicos de Data/Terrain).
+  const terrenos = [];
   let pisoGlobal = 0;
   for (const seg of obj.Segments || []) {
     const raw = seg.Floors;
@@ -138,6 +162,10 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     // (RogueEssence ZoneSegment.cs:135-139). Registramos com piso -1 para uso
     // como limite fallback quando o piso nao tiver MapTimeLimitStep explicito.
     if (seg.BaseFloor && Number(seg.FloorSpan) < 0) {
+      const achadosBase = new Set();
+      coletarTerrenos(seg.BaseFloor, '', achadosBase);
+      const tiposBase = [...achadosBase].filter(t => TIPOS_GERADOS.has(t)).sort();
+      if (tiposBase.length) terrenos.push({ piso: -1, tipos: tiposBase });
       for (const gs of seg.BaseFloor.GenSteps || []) {
         const v = gs.Value;
         const t = String(v?.['$type'] || '');
@@ -155,6 +183,12 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
       pisos = Object.entries(raw).map(([k, floor]) => ({ floor, piso: Number(k), advance: false }));
     }
     for (const { floor, piso } of pisos) {
+      const achados = new Set();
+      coletarTerrenos(floor, '', achados);
+      const tiposGerados = [...achados].filter(t => TIPOS_GERADOS.has(t)).sort();
+      if (tiposGerados.length) {
+        terrenos.push({ piso: Number.isFinite(piso) ? piso : 0, tipos: tiposGerados });
+      }
       for (const gs of floor.GenSteps || []) {
         const v = gs.Value;
         const t = String(v?.['$type'] || '');
@@ -229,6 +263,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   visao.sort((a, b) => a.piso - b.piso);
   climasIniciais.sort((a, b) => a.piso - b.piso);
   limitesTurnos.sort((a, b) => a.piso - b.piso);
+  terrenos.sort((a, b) => a.piso - b.piso);
 
   // Direção da escada por andar. Fonte canônica: GenSteps de cada piso com
   // MapTileStep (Tile.ID) ou FloorStairsStep (Exits[].Tile.ID). O índice em
@@ -277,6 +312,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     visao,
     climasIniciais,
     limitesTurnos,
+    terrenos,
     gen1Ativas: ativas,
   });
 }
@@ -301,7 +337,19 @@ if (anterior) {
 
 fs.mkdirSync(path.dirname(SAIDA), { recursive: true });
 fs.writeFileSync(SAIDA, JSON.stringify(saida, null, 2));
+
+// Bundle separado de terrenos, na mesma ordem de zonas do bundle principal.
+// Cada entrada guarda os IDs canonicos de Data/Terrain encontrados nos GenSteps
+// do piso. piso -1 = BaseFloor de SingularSegment (serve qualquer andar).
+const saidaTerrenos = {
+  geradoEm: saida.geradoEm,
+  fonte: 'PMDO 0.8.12 Data/Zone (Tile/Terrain.Data.ID nos GenSteps) + Data/Terrain (IDs)',
+  zonas: zonas.map(z => ({ id: z.id, terrenos: z.terrenos })),
+};
+fs.mkdirSync(path.dirname(SAIDA_TERRENOS), { recursive: true });
+fs.writeFileSync(SAIDA_TERRENOS, JSON.stringify(saidaTerrenos, null, 2));
 console.log('zonas:', zonas.length, '| arquivo:', SAIDA, '| KB:', Math.round(fs.statSync(SAIDA).size / 1024));
+console.log('terrenos:', zonas.reduce((n, z) => n + z.terrenos.length, 0), 'pisos | arquivo:', SAIDA_TERRENOS);
 for (const z of zonas) {
   const rp = z.reposicao || [];
   const pi = z.populacaoInicial || [];

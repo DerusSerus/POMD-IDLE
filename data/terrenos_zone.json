@@ -1,0 +1,5995 @@
+{
+  "geradoEm": "2026-11-29",
+  "fonte": "PMDO 0.8.12 Data/Zone (Tile/Terrain.Data.ID nos GenSteps) + Data/Terrain (IDs)",
+  "zonas": [
+    {
+      "id": "debug_zone",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "pit",
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guildmaster_island",
+      "terrenos": []
+    },
+    {
+      "id": "cave_of_whispers",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eon_island",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guildmaster_trail",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "lava",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "labyrinth_of_the_lost",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "secret_garden",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 30,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 31,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 32,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 33,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 34,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 35,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 36,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 37,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 38,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 39,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_neverending_tale",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiny_tunnel",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tropical_path",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bramble_woods",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faded_trail",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prism_isles",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training_maze",
+      "terrenos": [
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 49,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faultline_ridge",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fertile_valley",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bravery_road",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flyaway_cliffs",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geode_crevice",
+      "terrenos": [
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lava_floe_island",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "lava"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overgrown_wilds",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trickster_woods",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wayward_wetlands",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "copper_quarry",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "depleted_basin",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deserted_fortress",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moonlit_courtyard",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sickly_hollow",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water_poison"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambush_forest",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "castaway_cave",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forsaken_desert",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sleeping_caldera",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thunderstruck_pass",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wisdom_road",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energy_garden",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "relic_tower",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "starfall_heights",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "veiled_ridge",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "barren_tundra",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hope_road",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snowbound_path",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treacherous_mountain",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "grass"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champions_road",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "grass",
+            "pit"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "pit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sacred_tower",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 30,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 31,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 32,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 33,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 34,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 35,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 36,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 37,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 38,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 39,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 40,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 41,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 42,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 43,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 44,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 45,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 46,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 47,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 48,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 49,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 50,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 51,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 52,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 53,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 54,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 55,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 56,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 57,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 58,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 59,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 60,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 61,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 62,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 63,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 64,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 65,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 66,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 67,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 68,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 69,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uncharted_waters",
+      "terrenos": [
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": -1,
+          "tipos": [
+            "pit"
+          ]
+        },
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 30,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 31,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 32,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 33,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 34,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 35,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 36,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 37,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 38,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 39,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 40,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 41,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 42,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 43,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 44,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 45,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 46,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 47,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 48,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 49,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 50,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 51,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 52,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 53,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 54,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 55,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 56,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 57,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 58,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 59,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 60,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 61,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 62,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 63,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 64,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 65,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 66,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 67,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 68,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 69,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 70,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 71,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 72,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 73,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 74,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 75,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 76,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 77,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 78,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 79,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 80,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 81,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 82,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 83,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 84,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 85,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 86,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 87,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 88,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 89,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 90,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 91,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 92,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 93,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 94,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 95,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 96,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 97,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 98,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 99,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 100,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 101,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 102,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 103,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inscribed_cave",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_sky",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cave_of_solace",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "royal_halls",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the_abyss",
+      "terrenos": [
+        {
+          "piso": 0,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 1,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 2,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 3,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 4,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 5,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 6,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 7,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 8,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 9,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 10,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 11,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 12,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 13,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 14,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 15,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 16,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 17,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 18,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 19,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 20,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 21,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 22,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 23,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 24,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 25,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 26,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 27,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 28,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 29,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 30,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 31,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 32,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 33,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 34,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 35,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 36,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 37,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 38,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 39,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 40,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 41,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 42,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 43,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 44,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 45,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 46,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 47,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 48,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 49,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 50,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 51,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 52,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 53,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 54,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 55,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 56,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 57,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 58,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 59,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 60,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 61,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 62,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 63,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 64,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 65,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 66,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 67,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 68,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 69,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 70,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 71,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 72,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 73,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 74,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 75,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 76,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 77,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 78,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 79,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 80,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 81,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 82,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 83,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 84,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 85,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 86,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 87,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 88,
+          "tipos": [
+            "water"
+          ]
+        },
+        {
+          "piso": 89,
+          "tipos": [
+            "water"
+          ]
+        }
+      ]
+    }
+  ]
+}

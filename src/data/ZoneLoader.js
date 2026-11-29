@@ -46,6 +46,7 @@ class ZoneLoader {
         // Carrega spawns de itens/dinheiro (PMDO ItemSpawnZoneStep/MoneySpawnZoneStep) em paralelo best-effort.
         try { await this._lerItemSpawns(); } catch (_) {}
         try { await this._lerTemasPorAndar(); } catch (_) {}
+        try { await this._lerTerrenosPorAndar(); } catch (_) {}
         return this.dados;
     }
 
@@ -95,6 +96,43 @@ class ZoneLoader {
                 .then(j => { this.temasPorAndar = j || {}; return this.temasPorAndar; });
         }
         return this.carregandoTemasPorAndar;
+    }
+
+    // Bundle separado de terrenos, gerado dos IDs canonicos de Data/Terrain
+    // presentes nos GenSteps de cada zona/piso.
+    async _lerTerrenosPorAndar() {
+        if (this.terrenosPorAndar) return this.terrenosPorAndar;
+        if (!this.carregandoTerrenosPorAndar) {
+            this.carregandoTerrenosPorAndar = fetch('data/terrenos_zone.json?v=20261129_r2_2_2_terrenos')
+                .then(r => (r.ok ? r.json() : {}))
+                .catch(() => ({}))
+                .then(j => {
+                    const porZona = {};
+                    for (const z of (j && j.zonas) || []) porZona[z.id] = z.terrenos || [];
+                    this.terrenosPorAndar = { bruto: j || {}, porZona };
+                    return this.terrenosPorAndar;
+                });
+        }
+        return this.carregandoTerrenosPorAndar;
+    }
+
+    // Terrenos gerados no andar (andar 1 = piso 0). Entradas com piso -1 vem
+    // de SingularSegment com FloorSpan negativo e valem como fallback para
+    // qualquer andar. Zona sem declaracao devolve null; nenhum tipo e inventado.
+    terrenosDoAndar(zona, andar) {
+        if (!zona) return null;
+        const tabela = this.terrenosPorAndar && this.terrenosPorAndar.porZona;
+        const pisos = tabela && tabela[zona.id];
+        if (!pisos || !pisos.length) return null;
+        const alvo = Math.max(0, (Number(andar) || 1) - 1);
+        let escolhido = null;
+        for (const entrada of pisos) {
+            const p = Number(entrada.piso);
+            if (p >= 0 && p <= alvo && (!escolhido || p > Number(escolhido.piso))) escolhido = entrada;
+        }
+        if (!escolhido) escolhido = pisos.find(e => Number(e.piso) === -1) || null;
+        if (!escolhido || !Array.isArray(escolhido.tipos) || !escolhido.tipos.length) return null;
+        return escolhido.tipos.slice();
     }
 
     temaDoAndarDaZona(zona, andar) {

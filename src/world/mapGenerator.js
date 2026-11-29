@@ -18,6 +18,17 @@ class MapGeneratorPMDO {
      * @param {number} linsGrade - Células verticais (padrão: 3)
      */
     gerar(larguraTotal = 42, alturaTotal = 32, colsGrade = 3, linsGrade = 3) {
+        // Aceita também um objeto de opcoes (usado pela camada de terreno da R2 2.2)
+        // sem quebrar as chamadas posicionais existentes (42, 32, 3, 3).
+        let tiposTerreno = null;
+        if (larguraTotal && typeof larguraTotal === 'object') {
+            const opcoes = larguraTotal;
+            larguraTotal = Number(opcoes.largura) || 42;
+            alturaTotal = Number(opcoes.altura) || 32;
+            colsGrade = Number(opcoes.colsGrade) || 3;
+            linsGrade = Number(opcoes.linsGrade) || 3;
+            tiposTerreno = Array.isArray(opcoes.terrenos) ? opcoes.terrenos : null;
+        }
         // 1. Inicializa o mundo inteiro com rocha maciça impenetrável
         const matriz = Array.from({ length: alturaTotal }, () =>
             new Uint8Array(larguraTotal).fill(this.TIPO_PAREDE)
@@ -218,7 +229,11 @@ class MapGeneratorPMDO {
             salas: salas,
             spawnLider: spawnLider,
             spawnsInimigos: spawnsInimigos,
-            escada: escada
+            escada: escada,
+            // Camada informativa de terreno, separada da matriz binaria (0 chao/1 parede).
+            camadaTerreno: (window.terreno && typeof window.terreno.gerarCamada === 'function')
+                ? window.terreno.gerarCamada(tiposTerreno, larguraTotal, alturaTotal)
+                : null
         };
     }
 

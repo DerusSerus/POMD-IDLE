@@ -522,7 +522,21 @@ class DungeonManager {
  this.armadilhas = new Map();
 
  if (this.gerador) {
- this.mapaAtual = this.gerador.gerar(this.colunasGrid, this.linhasGrid, 3, 3);
+ // Terrenos declarados pela zona/piso entram como camada informativa; a
+ // matriz binaria do mapa nao e alterada (R2 2.2 F2).
+ let tiposTerreno = null;
+ try {
+  const andar = (typeof window !== "undefined" && Number(window.andarAtual) > 0) ? Number(window.andarAtual) : 1;
+  const zona = (typeof window !== "undefined" && window.zoneLoader?.zonaDoAndar)
+   ? window.zoneLoader.zonaDoAndar(andar) : null;
+  if (zona && typeof window.zoneLoader.terrenosDoAndar === "function") {
+   tiposTerreno = window.zoneLoader.terrenosDoAndar(zona, andar);
+  }
+ } catch (_) { tiposTerreno = null; }
+ this.mapaAtual = this.gerador.gerar({
+  largura: this.colunasGrid, altura: this.linhasGrid,
+  colsGrade: 3, linsGrade: 3, terrenos: tiposTerreno
+ });
  this.matrizTiles = this.mapaAtual.matriz;
  } else {
  // Fallback de segurança se MapGeneratorPMDO ainda não estiver carregado
@@ -640,14 +654,24 @@ class DungeonManager {
  if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
  if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return null;
  if (!this.matrizTiles) return null;
- if (this.matrizTiles[y][x] === 0) return "floor";
- return this._ehBordaDoMapa(x, y) ? "unbreakable" : "wall";
+ if (this.matrizTiles[y][x] !== 0) return this._ehBordaDoMapa(x, y) ? "unbreakable" : "wall";
+ // Camada informativa da R2 2.2: tipos gerados declarados pelo piso.
+ if (typeof window !== "undefined" && window.terreno
+     && typeof window.terreno.tipoEm === "function") {
+  const tipo = window.terreno.tipoEm(x, y);
+  if (tipo && tipo !== "floor" && tipo !== "wall") return tipo;
+ }
+ return "floor";
  }
 
  terrenoEstados(x, y) {
  const tipo = this.terrenoTipo(x, y);
+ if (typeof window !== "undefined" && window.terreno
+     && typeof window.terreno.estadosEm === "function") {
+  const estados = window.terreno.estadosEm(x, y);
+  if (estados.length) return estados;
+ }
  if (tipo === "wall") return ["WallTerrainState"];
- if (tipo === "floor") return [];
  return [];
  }
 
