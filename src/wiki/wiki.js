@@ -28,6 +28,8 @@
     selectedPokemonKey: null,
     selectedItemId: null,
     selectedMapId: null,
+    selectedNpcId: null,
+    npcs: Array.isArray(window.NPCsWiki) ? window.NPCsWiki : [],
     maps: [],
     itemSpawnsZones: [],
     zoneFloorThemes: {},
@@ -37,6 +39,10 @@
     en: {
       title: 'POMD Idle Wiki', sub: 'Project data: stats, moves, IQ group/intrinsics, and spawn locations.',
       back: 'Back to game', pokemon: 'Pokemon', items: 'Items', maps: 'Maps', searchPokemon: 'Search Pokemon', searchItem: 'Search item', searchMap: 'Search map',
+      npc: 'NPCs', searchNpc: 'Search NPC', phNpc: 'Name, role, dex...', countNpcs: n => n + ' NPCs',
+      npcFunction: 'Role', npcRules: 'Canonical rules', npcSources: 'Sources', npcWhere: 'Where it appears',
+      npcWhereNote: 'Source: <code>base_camp_2.rsground</code> and the city scene in the game.',
+      selectNpc: 'Select an NPC from the list.', selectNpcWhere: 'Select an NPC to see where it appears.', noFilterNpc: 'No NPC in current filter.',
       phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', phMap: 'Name, id...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
       loading: 'Loading...', loadData: 'Loading data...', loadErr: 'Error loading data.', countPokemon: n => n + ' Pokemon', countItems: n => n + ' items', countMaps: n => n + ' maps',
       data: 'Data', where: 'Where it appears', selectPokemon: 'Select a Pokemon from the list.', selectItem: 'Select an item from the list.', selectMap: 'Select a map from the list.',
@@ -64,6 +70,10 @@
     pt: {
       title: 'Wiki POMD Idle', sub: 'Dados do projeto: status, golpes, grupo de QI/intrínsecas e locais de aparição.',
       back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', maps: 'Mapas', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item', searchMap: 'Buscar mapa',
+      npc: 'NPCs', searchNpc: 'Buscar NPC', phNpc: 'Nome, função, dex...', countNpcs: n => n + ' NPCs',
+      npcFunction: 'Função', npcRules: 'Regras canônicas', npcSources: 'Fontes', npcWhere: 'Onde aparece',
+      npcWhereNote: 'Fonte: <code>base_camp_2.rsground</code> e a cena da cidade no jogo.',
+      selectNpc: 'Selecione um NPC na lista.', selectNpcWhere: 'Selecione um NPC para ver onde aparece.', noFilterNpc: 'Nenhum NPC no filtro atual.',
       phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', phMap: 'Nome, id...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
       loading: 'Carregando...', loadData: 'Carregando dados...', loadErr: 'Erro ao carregar dados.', countPokemon: n => n + ' Pokémon', countItems: n => n + ' itens', countMaps: n => n + ' mapas',
       data: 'Dados', where: 'Onde pode aparecer', selectPokemon: 'Selecione um Pokémon na lista.', selectItem: 'Selecione um item na lista.', selectMap: 'Selecione um mapa na lista.',
@@ -451,9 +461,94 @@
     });
   }
 
+  function getFilteredNpcs() {
+    const q = norm(els.busca.value);
+    return state.npcs.filter(n => {
+      if (!q) return true;
+      const funcao = state.lang === 'pt' ? n.funcaoPT : n.funcaoEN;
+      return norm([n.nome, funcao, n.dex].join(' ')).includes(q);
+    });
+  }
+
+  function npcPortraitHtml(n, classe) {
+    return `<img class="${classe}" src="${esc(n.portrait)}" width="80" height="80" alt="${esc(n.nome)}" onerror="this.style.visibility='hidden'">`;
+  }
+
+  function selectNpc(id) {
+    const n = state.npcs.find(x => x.id === id);
+    if (!n) return;
+    state.selectedNpcId = id;
+    document.querySelectorAll('.npc-row').forEach(b => b.classList.toggle('active', b.dataset.key === id));
+    renderNpcDetail(n);
+    renderNpcAppearances(n);
+  }
+
+  function renderNpcList() {
+    const items = getFilteredNpcs();
+    els.contagem.textContent = t('countNpcs', items.length);
+    els.lista.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const n of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'poke-item npc-row' + (n.id === state.selectedNpcId ? ' active' : '');
+      btn.dataset.key = n.id;
+      const funcao = state.lang === 'pt' ? n.funcaoPT : n.funcaoEN;
+      btn.innerHTML = `
+        ${npcPortraitHtml(n, 'npc-portrait')}
+        <span class="poke-name">${esc(n.nome)}<span class="npc-funcao"><br>${esc(funcao)}</span></span>
+        <span class="poke-id">#${String(n.dex).padStart(3, '0')}</span>
+      `;
+      btn.addEventListener('click', () => selectNpc(n.id));
+      frag.appendChild(btn);
+    }
+    els.lista.appendChild(frag);
+    if (!state.selectedNpcId && items.length) selectNpc(items[0].id);
+    else if (state.selectedNpcId && !items.some(n => n.id === state.selectedNpcId)) {
+      state.selectedNpcId = null;
+      els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterNpc'))}</div>`;
+      els.aparicoes.innerHTML = `<div class="detail-empty">${esc(t('noFilterNpc'))}</div>`;
+    }
+  }
+
+  function renderNpcDetail(n) {
+    const funcao = state.lang === 'pt' ? n.funcaoPT : n.funcaoEN;
+    const resumo = state.lang === 'pt' ? n.resumoPT : n.resumoEN;
+    const regras = state.lang === 'pt' ? n.regrasPT : n.regrasEN;
+    els.detalhe.innerHTML = `
+      <div class="detail-header">
+        ${npcPortraitHtml(n, 'npc-detail-portrait')}
+        <div>
+          <div class="detail-id">#${String(n.dex).padStart(3, '0')}</div>
+          <h2>${esc(n.nome)}</h2>
+          <div class="chip">${esc(funcao)}</div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>${esc(t('description'))}</h3><p>${esc(resumo)}</p></div>
+        <div class="card"><h3>${esc(t('npcRules'))}</h3><ul>${regras.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      </div>
+      <div class="card"><h3>${esc(t('npcSources'))}</h3><ul>${n.fontes.map(f => `<li><code>${esc(f)}</code></li>`).join('')}</ul></div>
+    `;
+  }
+
+  function renderNpcAppearances(n) {
+    els.aparicoes.innerHTML = `
+      <p class="muted">${t('npcWhereNote')}</p>
+      <div class="cards">
+        <div class="card">
+          <h3>${esc(n.mapa)}</h3>
+          <p><code>third_party/PMDOSetup/PMDO/Data/Ground/${esc(n.mapa)}.rsground</code></p>
+          <p>${esc(n.balcao)}</p>
+        </div>
+      </div>
+    `;
+  }
+
   function renderList() {
     if (state.mode === 'pokemon') renderPokemonList();
     else if (state.mode === 'items') renderItemList();
+    else if (state.mode === 'npcs') renderNpcList();
     else renderMapList();
   }
 
@@ -893,12 +988,13 @@
     const sub = document.getElementById('subtitulo-wiki'); if (sub) sub.innerHTML = t('sub');
     set('link-jogo', t('back'));
     const inMaps = state.mode === 'maps';
-    set('tab-btn-dados', inMaps ? t('mapPokemon') : t('data'));
-    set('tab-btn-aparicoes', inMaps ? t('mapItems') : t('where'));
+    const inNpcs = state.mode === 'npcs';
+    set('tab-btn-dados', inNpcs ? t('npcFunction') : inMaps ? t('mapPokemon') : t('data'));
+    set('tab-btn-aparicoes', inNpcs ? t('npcWhere') : inMaps ? t('mapItems') : t('where'));
     set('label-filtro-zona', t('zone'));
     document.querySelectorAll('.mode-btn').forEach(btn => {
       const m = btn.dataset.mode;
-      btn.textContent = m === 'pokemon' ? t('pokemon') : m === 'items' ? t('items') : t('maps');
+      btn.textContent = m === 'pokemon' ? t('pokemon') : m === 'items' ? t('items') : m === 'npcs' ? t('npc') : t('maps');
     });
     document.querySelectorAll('.lang-btn').forEach(btn => {
       const active = btn.dataset.lang === state.lang;
@@ -906,7 +1002,7 @@
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     const filtersEl = document.querySelector('.filters');
-    if (filtersEl) filtersEl.style.display = inMaps ? 'none' : '';
+    if (filtersEl) filtersEl.style.display = (inMaps || inNpcs) ? 'none' : '';
     if (state.mode === 'pokemon') {
       els.labelBusca.textContent = t('searchPokemon');
       els.busca.placeholder = t('phPokemon');
@@ -915,6 +1011,9 @@
       els.labelBusca.textContent = t('searchItem');
       els.busca.placeholder = t('phItem');
       els.labelFiltro1.textContent = t('category');
+    } else if (state.mode === 'npcs') {
+      els.labelBusca.textContent = t('searchNpc');
+      els.busca.placeholder = t('phNpc');
     } else {
       els.labelBusca.textContent = t('searchMap');
       els.busca.placeholder = t('phMap');
@@ -926,6 +1025,7 @@
     if (state.mode === 'pokemon' && state.selectedPokemonKey) { const m=state.monstersByKey.get(state.selectedPokemonKey); if(m){ renderPokemonDetail(m); renderPokemonAppearances(m);} }
     if ((state.mode === 'items' || state.mode === 'itens') && state.selectedItemId) { const it=state.itemsById.get(state.selectedItemId); if(it){ renderItemDetail(it); renderItemAppearances(it);} }
     if (state.mode === 'maps' && state.selectedMapId) { const m=state.maps.find(x=>x.id===state.selectedMapId); if(m){ renderMapPokemon(m); renderMapItems(m);} }
+    if (state.mode === 'npcs' && state.selectedNpcId) { const n=state.npcs.find(x=>x.id===state.selectedNpcId); if(n){ renderNpcDetail(n); renderNpcAppearances(n);} }
   }
 
   function setLang(lang) {

@@ -29,11 +29,15 @@ a { color: var(--accent); }
 .field input:focus, .field select:focus { outline: 2px solid rgba(108,196,255,.35); border-color: var(--accent); }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .count { margin-top: 12px; color: var(--muted); font-size: .9rem; }
-.mode-toggle { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.mode-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .mode-btn { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #131d29; color: var(--text); cursor: pointer; font: inherit; font-weight: 600; }
 .mode-btn.active { background: #18314a; border-color: var(--accent); color: #fff; }
 .poke-item.item-row { grid-template-columns: 40px minmax(0,1fr) auto; }
 .poke-item.map-row { grid-template-columns: 72px minmax(0,1fr) auto; }
+.poke-item.npc-row { grid-template-columns: 80px minmax(0,1fr) auto; }
+.npc-portrait { width: 80px; height: 80px; image-rendering: pixelated; object-fit: contain; background: #0f1822; border: 1px solid #243548; border-radius: 10px; padding: 2px; }
+.npc-detail-portrait { width: 80px; height: 80px; image-rendering: pixelated; object-fit: contain; background: #0f1822; border: 1px solid #243548; border-radius: 10px; padding: 2px; }
+.npc-funcao { color: var(--muted); font-size: .85rem; }
 .item-icon { width: 32px; height: 32px; image-rendering: pixelated; object-fit: contain; background: #0f1822; border: 1px solid #243548; border-radius: 8px; padding: 2px; }
 .item-icon-empty { display: inline-block; width: 32px; height: 32px; background: #0f1822; border: 1px solid #243548; border-radius: 8px; }
 .poke-sprite-icon { width: 40px; height: 40px; image-rendering: pixelated; background: #0f1822; border: 1px solid #243548; border-radius: 8px; flex: 0 0 auto; }
