@@ -733,7 +733,17 @@ class DungeonManager {
  }
 
  verificarChaoCaminhavel(x, y, ignorarAtor = null) {
- if (!this.isChao(x, y)) return false;
+ const ctxTerreno = {
+   tipo: (typeof this.terrenoTipo === 'function') ? this.terrenoTipo(x, y) : null,
+   podePassar: this.isChao(x, y)
+ };
+ if (typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+  const ator = (typeof window.obterAtorControlado === 'function')
+    ? window.obterAtorControlado() || window.player : window.player;
+  window.iqSkillsHooks.aplicar('terrenoPassagem', ator, ctxTerreno);
+ }
+ if (!ctxTerreno.podePassar) return false;
  return !this.obterAtorEm(x, y, ignorarAtor);
  }
 

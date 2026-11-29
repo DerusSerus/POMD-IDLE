@@ -399,7 +399,15 @@ class Personagem {
     obterVidaMaxima() {
         // Vida infinita: o Substitute do DevTool e o dummy de teste (auditoria de skills)
         if (this.vidaInfinita) return 999999;
-        return Math.max(1, Math.trunc(Number(this.vidaMaximaBase) || 0) + Math.trunc(Number(this.vidaMaximaExtra) || 0));
+        let extra = Math.trunc(Number(this.vidaMaximaExtra) || 0);
+        // brick_tough: bonus passivo de HP (nao altera a base gravada).
+        if (typeof window !== 'undefined' && window.iqSkillsHooks
+            && typeof window.iqSkillsHooks.aplicar === 'function') {
+            const ctx = { extra: 0 };
+            window.iqSkillsHooks.aplicar('vidaMaxima', this, ctx);
+            extra += Math.trunc(Number(ctx.extra) || 0);
+        }
+        return Math.max(1, Math.trunc(Number(this.vidaMaximaBase) || 0) + extra);
     }
 
     _hpAtualDe(ent) {
@@ -561,21 +569,41 @@ class Personagem {
             const xp = Math.max(0, Number(this.expYield) || 10);
             if (xp > 0) {
                 const atacante = this._ultimoAtacante || window.player;
+                let xpFinal = xp;
+                let buffs = [];
+                if (typeof window !== 'undefined' && window.iqSkillsHooks
+                    && typeof window.iqSkillsHooks.aplicar === 'function') {
+                    const ctxExp = { quantidade: xp };
+                    window.iqSkillsHooks.aplicar('expAbate', atacante, ctxExp);
+                    xpFinal = Math.max(0, Math.trunc(Number(ctxExp.quantidade) || 0));
+                    const ctxBuff = { atacante, aliados: [], buffs };
+                    if (window.player) ctxBuff.aliados.push(window.player);
+                    if (Array.isArray(window.listaAliados)) ctxBuff.aliados.push(...window.listaAliados);
+                    window.iqSkillsHooks.aplicar('abateInimigo', atacante, ctxBuff);
+                    buffs = ctxBuff.buffs;
+                }
                 if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.onFoeFainted === 'function') {
                     try { window.abilities.onFoeFainted(atacante, this); } catch (_) {}
                 }
                 try {
                     if (typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
-                        window.player.ganharExp(xp);
+                        window.player.ganharExp(xpFinal);
                     }
                 } catch (_) {}
                 try {
                     const aliados = (typeof window !== 'undefined' && Array.isArray(window.listaAliados)) ? window.listaAliados : [];
                     for (const a of aliados) {
                         if (!a || a === this || a.estaMorrendo) continue;
-                        if (typeof a.ganharExp === 'function') a.ganharExp(xp);
+                        if (typeof a.ganharExp === 'function') a.ganharExp(xpFinal);
                     }
                 } catch (_) {}
+                for (const b of buffs) {
+                    try {
+                        if (window.statStageEngine && typeof window.statStageEngine.aplicarEstagio === 'function') {
+                            window.statStageEngine.aplicarEstagio(b.alvo, b.stat, b.delta, { silencioso: true });
+                        }
+                    } catch (_) {}
+                }
             }
         }
         // O motor de turnos/respawn/IA detecta estaMorrendo para remover do mundo

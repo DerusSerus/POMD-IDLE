@@ -210,10 +210,12 @@ if (hooks) {
 
     console.log('--- cache-busting ---');
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    for (const arquivo of ['combate.js', 'statStages.js', 'skillSchema.js', 'SkillLogic.js', 'entidades.js']) {
+    for (const arquivo of ['combate.js', 'statStages.js', 'skillSchema.js', 'SkillLogic.js']) {
         assert(html.includes(arquivo + '?v=20261129_iq_f3_combate'),
             'jogo.html atualiza cache-busting de ' + arquivo);
     }
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_itens'),
+    assert(html.includes('entidades.js?v=20261129_iq_f3_terreno'),
+        'jogo.html atualiza cache-busting de entidades.js');
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
 }

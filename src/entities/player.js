@@ -316,7 +316,14 @@ class Player extends Personagem {
  }
 
  obterVidaMaxima() {
- return this.vidaMaximaBase + this.vidaMaximaExtra;
+ let extra = Math.trunc(Number(this.vidaMaximaExtra) || 0);
+ if (typeof window !== 'undefined' && window.iqSkillsHooks
+  && typeof window.iqSkillsHooks.aplicar === 'function') {
+  const ctx = { extra: 0 };
+  window.iqSkillsHooks.aplicar('vidaMaxima', this, ctx);
+  extra += Math.trunc(Number(ctx.extra) || 0);
+ }
+ return Math.trunc(Number(this.vidaMaximaBase) || 0) + extra;
  }
 
  receberDano(quantidade, opcoes) {

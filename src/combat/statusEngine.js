@@ -565,7 +565,13 @@ class StatusEngine {
  // No PMDO o evento soma Alignment.Friend/Foe ao HitboxAction.TargetAlignments.
  aplicarTraicao(ator, alinhamentos) {
   let fa = Number(alinhamentos) || 0;
-  if (!this.temConfuse(ator)) return fa;
+  const ctxIq = { alinhamentos: fa, bloquearAliados: false };
+  if (typeof window !== 'undefined' && window.iqSkillsHooks
+   && typeof window.iqSkillsHooks.aplicar === 'function') {
+   window.iqSkillsHooks.aplicar('alvoTraicao', ator, ctxIq);
+  }
+  if (ctxIq.bloquearAliados) fa &= ~2;
+  if (!this.temConfuse(ator) || ctxIq.bloquearAliados) return fa;
   if (fa & 4) fa |= 2;
   if (fa & 2) fa |= 4;
   return fa;

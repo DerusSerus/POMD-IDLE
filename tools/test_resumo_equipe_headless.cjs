@@ -133,14 +133,15 @@ bloco('isolamento', () => {
 bloco('integracao com a cidade', () => {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     ok(/src\/ui\/resumoEquipe\.js\?v=/.test(html), 'jogo.html inclui resumoEquipe.js com cache-busting');
-    for (const arquivo of [
-        'src/entities/entidades.js',
-        'src/core/saveSystem.js',
-        'src/world/itensChao.js',
-        'src/ui/resumoEquipe.js',
-        'src/world/cidadeEstado.js'
-    ]) {
-        ok(html.includes(arquivo + '?v=20261129_iq_f2'), arquivo + ' com cache-busting da F2');
+    const versoes = {
+        'src/entities/entidades.js': '20261129_iq_f3_terreno',
+        'src/core/saveSystem.js': '20261129_iq_f2',
+        'src/world/itensChao.js': '20261129_iq_f3_terreno',
+        'src/ui/resumoEquipe.js': '20261129_iq_f2',
+        'src/world/cidadeEstado.js': '20261129_iq_f2'
+    };
+    for (const [arquivo, versao] of Object.entries(versoes)) {
+        ok(html.includes(arquivo + '?v=' + versao), arquivo + ' com cache-busting ' + versao);
     }
     const modo = fs.readFileSync(path.join(ROOT, 'src/ui/cidadeModo.js'), 'utf8');
     ok(!modo.includes('RESUMO DA EQUIPE'), 'cidadeModo nao desenha o botao RESUMO DA EQUIPE');

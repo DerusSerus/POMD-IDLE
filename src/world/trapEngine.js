@@ -568,6 +568,22 @@ class TrapEngine {
     const owner = armadilha.owner || 'none';
     if (owner !== 'none' && owner === this._donoDoAtor(ator)) return null;
     if (ator._temTrapState === true || armadilha._triggering === true) return null;
+    // IQ classica: Trap Seer revela sem ativar e Trap Buster pode remover.
+    const ctxIq = { ignorar: false, remover: false, revelar: false, armadilha };
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+      && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('pisarArmadilha', ator, ctxIq);
+    }
+    if (ctxIq.ignorar) {
+      if (ctxIq.revelar) armadilha.revelada = true;
+      this.sincronizarLista(mapa);
+      return null;
+    }
+    if (ctxIq.remover) {
+      mapa.removerArmadilha(x, y);
+      this.sincronizarLista(mapa);
+      return null;
+    }
     armadilha._triggering = true;
     try {
       // BattleSE("DUN_Tile_Step") antes de revelar e aplicar o efeito.

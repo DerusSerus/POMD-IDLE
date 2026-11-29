@@ -231,6 +231,70 @@
     ctx.pararAtor = false;
   });
 
+  // Terreno, armadilhas e trajetoria: a passabilidade ja e binaria no motor
+  // (isChao), entao as skills so ajustam o contexto antes da decisao.
+  registrar('lava_evader', 'terrenoPassagem', (ator, ctx) => {
+    if (!ctx || String(ctx.tipo || '') !== 'lava') return;
+    ctx.podePassar = false;
+  });
+  registrar('all_terrain_hiker', 'terrenoPassagem', (ator, ctx) => {
+    const tipo = String((ctx && ctx.tipo) || '');
+    if (['water', 'water_poison', 'lava', 'pit'].includes(tipo)) ctx.podePassar = true;
+  });
+  registrar('absolute_mover', 'terrenoPassagem', (ator, ctx) => {
+    const tipo = String((ctx && ctx.tipo) || '');
+    if (tipo === 'wall' || ['water', 'water_poison', 'lava', 'pit'].includes(tipo)) ctx.podePassar = true;
+  });
+  registrar('trap_avoider', 'evitarArmadilha', (ator, ctx) => {
+    if (!ctx || !ctx.armadilha || ctx.armadilha.revelada !== true) return;
+    ctx.permitido = false;
+  });
+  registrar('trap_seer', 'pisarArmadilha', (ator, ctx) => {
+    if (!ctx || !ctx.armadilha || ctx.armadilha.revelada === true) return;
+    ctx.ignorar = true;
+    ctx.revelar = true;
+  });
+  registrar('trap_buster', 'pisarArmadilha', (ator, ctx) => {
+    if (!ctx) return;
+    // "May remove": reaproveita os 25% ja usados pela economia de PP do motor.
+    if (Math.random() < 0.25) ctx.remover = true;
+  });
+  registrar('course_checker', 'trajetoriaAtaque', (ator, ctx) => {
+    if (!ctx || !ctx.obstaculo || ctx.ignorarAliados) return;
+    ctx.bloquear = true;
+  });
+  registrar('gap_prober', 'trajetoriaAtaque', (ator, ctx) => {
+    if (!ctx || !ctx.obstaculo || ctx.obstaculo.tipo !== 'aliado') return;
+    ctx.ignorarAliados = true;
+    ctx.bloquear = false;
+  });
+  registrar('fast_friend', 'taxaRecrutamento', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.taxa))) return;
+    ctx.taxa = Math.floor(Number(ctx.taxa) * 1.5);
+  });
+  registrar('brick_tough', 'vidaMaxima', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.extra))) return;
+    // +4 e o mesmo ganho permanente de HP por nivel em player.js/entidades.js.
+    ctx.extra = Number(ctx.extra) + 4;
+  });
+  registrar('exp_elite', 'expAbate', (ator, ctx) => {
+    if (!ctx || !Number.isFinite(Number(ctx.quantidade))) return;
+    ctx.quantidade = Math.floor(Number(ctx.quantidade) * 1.5);
+  });
+  registrar('cheerleader', 'abateInimigo', (ator, ctx) => {
+    if (!ctx || !Array.isArray(ctx.aliados) || !Array.isArray(ctx.buffs)) return;
+    for (const aliado of ctx.aliados) {
+      if (!aliado || aliado.estaMorrendo || aliado === ator) continue;
+      ctx.buffs.push({ alvo: aliado, stat: 'atk', delta: 1 });
+      ctx.buffs.push({ alvo: aliado, stat: 'spAtk', delta: 1 });
+    }
+  });
+  registrar('nontraitor', 'alvoTraicao', (ator, ctx) => {
+    if (!ctx) return;
+    const status = String((ator && ator.statusAtual) || '').toLowerCase();
+    if (status === 'confuse' || status === 'cowering') ctx.bloquearAliados = true;
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;

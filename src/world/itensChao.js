@@ -2491,11 +2491,17 @@ constructor() {
     if (dx === 0 && dy === 0) dy = 1;
     const alcanceMax = 10;
     // pierce_hurler: o item segue em frente e atinge todos os atores no caminho.
-    const ctxTraj = { pararParede: true, pararAtor: true, atingidos: [] };
+    const ctxTraj = {
+      pararParede: true, pararAtor: true, atingidos: [],
+      obstaculo: null, ignorarAliados: false, bloquear: false
+    };
     if (typeof window !== 'undefined' && window.iqSkillsHooks
      && typeof window.iqSkillsHooks.aplicar === 'function') {
       window.iqSkillsHooks.aplicar('trajetoriaArremesso', usuario, ctxTraj);
     }
+    // Course Checker/Gap Prober avaliam a linha quando a IA mira (ou quando o
+    // chamador pede explicitamente); o arremesso do jogador segue inalterado.
+    const checarCurso = (usuario && usuario.ehInimigo === true) || opcoes.checarCurso === true;
     let alvo = null;
     let tx = usuario.gridX, ty = usuario.gridY;
     for (let i = 1; i <= alcanceMax; i++) {
@@ -2503,6 +2509,7 @@ constructor() {
       const gy = (usuario.gridY || 0) + dy * i;
       tx = gx; ty = gy;
       if (window.dungeon && typeof window.dungeon.isChao === "function" && !window.dungeon.isChao(gx, gy)) {
+        if (!ctxTraj.obstaculo) ctxTraj.obstaculo = { tipo: 'parede', x: gx, y: gy };
         if (ctxTraj.pararParede) break;
         continue;
       }
@@ -2518,10 +2525,22 @@ constructor() {
         || (window.player && window.player !== usuario && !window.player.estaMorrendo
           && window.player.gridX === gx && window.player.gridY === gy ? window.player : null);
       if (atingido) {
+        const companheiro = atingido === window.player
+          || (Array.isArray(window.listaAliados) && window.listaAliados.includes(atingido));
+        if (companheiro && ctxTraj.ignorarAliados) continue;
+        if (companheiro && !ctxTraj.obstaculo) ctxTraj.obstaculo = { tipo: 'aliado', ator: atingido };
         if (!ctxTraj.atingidos.includes(atingido)) ctxTraj.atingidos.push(atingido);
         if (!alvo) alvo = atingido;
         if (ctxTraj.pararAtor) break;
       }
+    }
+    if (checarCurso && typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('trajetoriaAtaque', usuario, ctxTraj);
+    }
+    if (ctxTraj.bloquear) {
+      window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> parou: ha algo no caminho.`);
+      return false;
     }
     const origem = { x: (usuario.pixelX || 0) + 12, y: (usuario.pixelY || 0) + 12 };
     const destino = { x: (tx || 0) * 24 + 12, y: (ty || 0) * 24 + 12 };
@@ -2687,6 +2706,12 @@ constructor() {
     const maxHp = Math.max(1, Number(alvo.vidaMaxima ?? alvo.maxHp ?? alvo.hpMax ?? 1));
     let totalRate = (Number(joinRate) || 0) + (Number(boost) || 0);
     totalRate = Math.floor(totalRate * (maxHp * 2 - hp) / maxHp);
+    if (typeof window !== 'undefined' && window.iqSkillsHooks
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ctxIq = { taxa: totalRate };
+      window.iqSkillsHooks.aplicar('taxaRecrutamento', usuario, ctxIq);
+      totalRate = Math.trunc(Number(ctxIq.taxa) || 0);
+    }
     const lvlU = Number(usuario?.nivel || 1);
     const lvlA = Number(alvo?.nivel || 1);
     if (lvlA > lvlU + 5) {

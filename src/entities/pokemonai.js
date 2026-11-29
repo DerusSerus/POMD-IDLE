@@ -454,9 +454,25 @@ class FollowLeaderPlan {
 
   _podeMoverPara(ator, nx, ny, dx, dy, ai = null, respectPeers = true) {
    if (!window.dungeon || typeof window.dungeon.isChao !== 'function') return false;
-   if (!window.dungeon.isChao(nx, ny)) return false;
+   const ctxTerreno = {
+    tipo: typeof window.dungeon.terrenoTipo === 'function'
+      ? window.dungeon.terrenoTipo(nx, ny) : null,
+    podePassar: window.dungeon.isChao(nx, ny)
+   };
+   if (typeof window.iqSkillsHooks !== 'undefined'
+    && typeof window.iqSkillsHooks.aplicar === 'function') {
+    window.iqSkillsHooks.aplicar('terrenoPassagem', ator, ctxTerreno);
+   }
+   if (!ctxTerreno.podePassar) return false;
    const trap = window.dungeon.obterArmadilha ? window.dungeon.obterArmadilha(nx, ny) : null;
-   if (trap && trap.revelada) return false;
+   if (trap) {
+    const ctxTrap = { permitido: true, armadilha: trap };
+    if (typeof window.iqSkillsHooks !== 'undefined'
+     && typeof window.iqSkillsHooks.aplicar === 'function') {
+     window.iqSkillsHooks.aplicar('evitarArmadilha', ator, ctxTrap);
+    }
+    if (!ctxTrap.permitido) return false;
+   }
    // No preThink o RogueEssence nao chama canPassChar: pares e inimigos sao
    // ignorados no tryDir. Na fase de acao qualquer ator no destino bloqueia.
    if (respectPeers) {
