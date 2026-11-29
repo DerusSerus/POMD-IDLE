@@ -203,12 +203,12 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **O que fazer (POMD IDLE):**
 - Modelar `iq`, `iqGroup` e IQ Skills desbloqueadas/ativas por Pokémon.
 - Adicionar consumo de Gummis/Nectar/Wonder Gummi e aplicação de ganho de IQ por afinidade de tipo.
-- Criar registro de IQ Groups/Skills (fonte canônica PMDO/RogueEssence antes de implementar).
+- Criar registro de IQ Groups/Skills (Bulbapedia Explorers/Sky, referência externa clássica; ver spec 2026-11-29-iq-skills-explorers-design.md).
 - Hookar IQ Skills em eventos: movimento, armadilha, item, turno, combate, mira da IA, EXP/alvo, arremesso.
 - UI: menu de IQ/skills, toggle, feedback de ganho.
 - Itens: integrar `gummi_*`, `nectar`, `iq_booster`/equivalentes ao inventário e spawn.
 
-**Canônico:** `RogueEssence`/PMDO (confirmar nomes/estrutura exata: IQ/IQ Skills/AutoSkill/SharedSkill conforme versão); dados locais de itens `gummi_*.json`, itens relacionados; referências clássicas PMD Explorers para comportamento esperado.
+**Canônico:** Bulbapedia Explorers/Sky (referência externa clássica; ver spec 2026-11-29-iq-skills-explorers-design.md) para grupos, skills e ganho por Gummi; PMDO/RogueEssence local não possui tabela própria de IQ. Dados locais de itens `gummi_*.json`, itens relacionados; referências clássicas PMD Explorers para comportamento esperado.
 **Arquivos prováveis:** `src/entities/player.js`, `src/entities/entidades.js`, `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/combat/*`, novo `src/data/iqData.js` ou equivalente, UI de menu.
 **Dependências:** inventário/consumíveis; útil ter aliados/IA e fome/itens maduros. Pode ser implementado em fases (primeiro Gummis + IQ + poucas skills).
 

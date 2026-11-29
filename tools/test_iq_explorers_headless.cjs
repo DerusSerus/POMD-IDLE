@@ -31,6 +31,11 @@ bloco('carregamento da tabela', () => {
   ok(!!IQ, 'tabela window.IQ_EXPLORERS disponivel');
 });
 
+bloco('carregamento das consultas', () => {
+  load('src/core/iqExplorers.js');
+  ok(!!window.iqExplorers, 'consultas window.iqExplorers disponiveis');
+});
+
 if (IQ) {
   bloco('grupos por especie', () => {
     const chaves = Object.keys(IQ.gruposPorEspecie);
@@ -80,6 +85,39 @@ if (IQ) {
     const texto = JSON.stringify(IQ.fontes);
     ok(/Bulbapedia/.test(texto) && /Serebii/.test(texto), 'fontes Bulbapedia e Serebii registradas');
     ok(/classica|cl[áa]ssica/i.test(texto), 'fontes marcadas como referencia classica');
+  });
+}
+
+if (window.iqExplorers) {
+  bloco('consulta de grupo', () => {
+    const api = window.iqExplorers;
+    ok(api.grupoIqPorEspecie('Charmander') === 'C', 'Charmander no grupo C');
+    ok(api.grupoIqPorEspecie('pikachu') === 'D', 'Pikachu no grupo D');
+    ok(api.grupoIqPorEspecie('Ho-Oh') === 'D', 'Ho-Oh no grupo D');
+    ok(api.grupoIqPorEspecie('Porygon-Z') === 'E', 'Porygon-Z no grupo E');
+    ok(api.grupoIqPorEspecie('missingno') === null, 'especie desconhecida sem grupo');
+    ok(api.grupoIqPorEspecie(null) === null, 'nome nulo sem grupo');
+  });
+
+  bloco('consulta de skills', () => {
+    const api = window.iqExplorers;
+    ok(api.skillsIqPara('charmander', 990).length === 24, 'Charmander com 24 skills no IQ 990');
+    ok(api.skillsIqPara('charmander', 0).length === 0, 'nenhuma skill com IQ zero');
+    ok(api.skillsIqPara('missingno', 990).length === 8, 'especie sem grupo mantem as 8 skills comuns');
+    ok(api.skillsIqPara('charmander', 990).every((skill) => skill.iq <= 990), 'nenhuma skill acima do limiar');
+    ok(api.skillsIqPara('charmander', 1).every((skill) => skill.iq <= 1), 'limiar 1 respeitado');
+  });
+
+  bloco('consulta de pontos de Gummi', () => {
+    const api = window.iqExplorers;
+    ok(api.pontosIqPorGummi('gummi_red', ['FOGO']) === 5, 'Gummi de Fogo em Pokemon de Fogo da 5 pontos');
+    ok(api.pontosIqPorGummi('gummi_red', ['PLANTA']) === 4, 'Gummi de Fogo contra Planta da 4 pontos');
+    ok(api.pontosIqPorGummi('gummi_red', ['ÁGUA']) === 2, 'Gummi de Fogo contra Agua da 2 pontos');
+    ok(api.pontosIqPorGummi('gummi_red', ['NORMAL']) === 3, 'Gummi de Fogo contra Normal da 3 pontos');
+    ok(api.pontosIqPorGummi('gummi_purple', ['NORMAL']) === 1, 'Gummi de Fantasma contra Normal da 1 ponto');
+    ok(api.pontosIqPorGummi('gummi_foul', ['FOGO']) === 0, 'Gummi Podre nao da IQ');
+    ok(api.pontosIqPorGummi('gummi_wonder', ['FOGO']) === 15, 'Gummi Maravilha da 15 pontos fixos');
+    ok(api.pontosIqPorGummi('gummi_desconhecido', ['FOGO']) === 0, 'Gummi desconhecido nao da IQ');
   });
 }
 

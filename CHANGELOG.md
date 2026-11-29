@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 IQ F1: registro classico de IQ por especie
+
+- `data/iqExplorers.js` registra 493 especies com grupo classico A-J, 62 skills (8 comuns + 16 por grupo, IQ de 1 a 990), pontos por Gummi (5/4/3/2/1), efetividade classica de 18 tipos e 19 Gummis com ganho de IQ; `gummi_foul` fica fora e `gummi_wonder` da 15 pontos fixos.
+- Fonte externa classica de Explorers/Sky (Bulbapedia, cruzada com Serebii), registrada como referencia e nao como dado nativo do PMDO; as 416 especies sem grupo mantem apenas as 8 skills comuns.
+- `src/core/iqExplorers.js` expoe `grupoIqPorEspecie`, `skillsIqPara` e `pontosIqPorGummi`, com precedencia do Gummi do mesmo tipo sobre a efetividade.
+- `jogo.html` carrega os dois arquivos novos com cache-busting `?v=20261129_iq_explorers_f1`; `ROADMAP.md` passa a apontar a fonte confirmada.
+- RED com 1 verificacao falhando em `tools/test_iq_explorers_headless.cjs`; GREEN com 57 verificacoes. Suite headless fechou em 49/49 arquivos. F2 (estado/persistencia/consumo) e F3 (hooks das skills) continuam pendentes.
+
 ### Adicionado (2026-11-29) -- R2 2.3 F4: resumo de equipe na cidade
 
 - `src/ui/resumoEquipe.js` abre um painel sobreposto com nome e nivel do lider e dos aliados de `cidadeEstado.tempoDoJogo()`, normalizando nivel com piso 1 e reaproveitando `PortraitRend` quando ha folha pronta.
