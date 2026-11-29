@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.1: IA e batalha
+
+- Enum `AIFlags` com os nove bits canonicos de `third_party/PMDC/PMDC/Dungeon/AI/AIPlan.cs` e mapa com os 37 IDs unicos das 38 tacticas de `third_party/PMDODump/DataGenerator/Data/AIInfo.cs` (`stick_together` aparece duas vezes). Publicado em `src/entities/aiFlags.js` como `window.AIFlags` e `window.TATICAS_AI_CANONICAS`.
+- As nove flags passaram a alterar decisoes reais do motor em `src/entities/pokemonai.js`: `KnowsMatchups` usa SmartAttack, `WontDisturb` espera alvo dormindo/congelado, `TrapAvoider` bloqueia armadilha nao revelada e terreno perigoso, `ItemGrabber` coleta item, `Cannibal` inclui aliados da mesma faccao como alvo, `PlayerSense` ignora alvo passivo, `AttackToEscape` recorre a teleport quando ferido e `ItemMaster` permite usar item equipado. `TeamPartner` preserva a regra de nao atacar companheiros. Tacticas sem flags mantem o comportamento da T1.
+- Cobertura de `AdditionalEvent`/`AdditionalEndEvent` provada em `tools/test_additional_event_cobertura_headless.cjs`: as 145 skills com `AdditionalEffectState` em `data/skills_battle_data.json` tem evento e chance em `data/skill_effects.json` (132 em `onHits` e 13 em `afterActions`), sem alteracao de dados. O teste tambem confirma que os handlers so despacham com dano e chance maiores que zero.
+- Ciclo de tres turnos de `thrash`, `outrage` e `petal_dance` segundo os JSONs canonicos de `third_party/PMDOSetup/PMDO/Data/Status/` (CountDownState 3, ImmobilizationEvent, AttackOnlyEvent, ForceMoveEvent e GiveStatusEvent `confuse` com contador 10). `statusEngine.acaoForcada` devolve o golpe somente quando ele esta no moveset; `naoPodeAndar` e `podeUsarSkill` respeitam imobilizacao e restricao a ataques; o `confuse` nascido no tick nao perde contador.
+- RED/GREEN em `tools/test_ai_flags_headless.cjs` (6/6), `tools/test_ai_flags_comportamento_headless.cjs` (19/19), `tools/test_additional_event_cobertura_headless.cjs` (10/10) e `tools/test_status_furia_headless.cjs` (32/32). Suite headless completa de 41 arquivos sem falhas; `test_status_headless.cjs` e `test_plano_ia_continuo_headless.cjs` seguem verdes. Cache-busting atualizado para `aiFlags.js`, `pokemonai.js` e `statusEngine.js` com `?v=20261129_r2_2_1_*`.
+
 ### Adicionado (2026-11-29) -- T1 de canonicidade
 
 - `WeatherNeededEvent` saiu da lista de eventos adiados e ganhou handler generico no dispatcher: os `BaseEvents` so disparam quando o clima do piso bate com `WeatherID`. Os quatro ramos de dano 2/3 de `solar_beam.json` passam a valer; o ramo `sunny` de charge continua tratado por SkillLogic, sem duplicacao.
