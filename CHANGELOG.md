@@ -1,11 +1,19 @@
 ## [Nao Lancado] - 2026-11-27
 
-### Adicionado (2026-11-28) -- Protótipo visual da Guild Hut (mapa)
+### Adicionado (2026-11-28) -- Protótipo visual de ground maps (Guild Hut + Luminous Spring)
 
-- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar o `guild_hut.rsground` do PMDO v0.8.12 renderizado em tiles 24x24.
-- A cena mostra o mapa com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
+- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar `guild_hut.rsground` e `luminous_spring.rsground` do PMDO v0.8.12 renderizados em tiles 24x24.
+- A cena permite selecionar o mapa, com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
 - Render baseado na extração dos tiles de `third_party/PMDOSetup/PMDO/Content/Tile/*.tile` via `index.idx`, com camadas na ordem do mapa e primeiro frame de animação. Sem sprites/personagens e sem alteração do motor.
+- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`; Guild Hut 16x13 (384x312), Luminous Spring 25x25 (600x600).
 - Validação leve: teste RED/GREEN em Node (`test-prototipo-guild-hut.js`, 6 checks) confirmando presença do arquivo, marcadores de Guild Hut, zoom, arrastar, registro e canvas/img.
+
+### Alterado (2026-11-28) -- Cards sem lembrete e EVOLUIR desabilitado
+
+- Removidos os textos `requisito a direita` e `clique para ver o requisito` de dentro dos cards da Area Luminosa. O painel de requisito a direita continua disponivel.
+- O botao EVOLUIR agora e pintado em cinza (`#6b6b6b`, com texto `#c9c9c9`) quando a regra nao pode ser atendida: sem evolucao, ja evoluido, `evo_harmony_scarf` equipado, nivel abaixo do exigido ou item ausente na bolsa. Quando o requisito e atendido, permanece verde (`#187b18`). A regra `regraEvoluir` continua validando no clique.
+- RED com 3 falhas em `test_cidade_modo_headless.cjs` apos estender o stub com `fillRect`; GREEN 96/96 e suite completa de 35 testes sem falhas. No navegador, Bulbasaur N16 ficou verde e Rattata N5, Eevee sem pedra e Squirtle N6 ficaram cinzas, sem lembretes nos cards e sem erros no console.
+- Cache-busting: `cidadeModo.js?v=20261128_botoes_cinzas`.
 
 ### Adicionado (2026-11-28) -- Retratos nos cards da Area Luminosa
 
