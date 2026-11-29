@@ -14,6 +14,35 @@ const ANIM_LOADER = 'F:/POMD IDLE/src/data/AnimDataLoader.js';
 function load(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, ''));
 }
+
+// O JSON publicado acumula enriquecimentos feitos a parte (specifiedSkills,
+// intrinsic, spawnFeatures, movesOffStartAt, itemSpawn) e a decisao de quais
+// geracoes estao ativas. Regenerar so pode trocar os dados que este script
+// extrai do PMDO; todo o resto vem do arquivo anterior.
+const anterior = fs.existsSync(SAIDA) ? load(SAIDA) : null;
+function mesclarEntradas(novas, antigas) {
+  if (!Array.isArray(novas) || !Array.isArray(antigas)) return;
+  const porChave = new Map();
+  for (const antiga of antigas) {
+    const chave = [antiga.especie, antiga.nivelMin, antiga.nivelMax].join('|');
+    if (!porChave.has(chave)) porChave.set(chave, []);
+    porChave.get(chave).push(antiga);
+  }
+  const consumidas = new Map();
+  for (const nova of novas) {
+    const chave = [nova.especie, nova.nivelMin, nova.nivelMax].join('|');
+    const lista = porChave.get(chave);
+    if (!lista) continue;
+    const indice = consumidas.get(chave) || 0;
+    consumidas.set(chave, indice + 1);
+    const velha = lista[indice];
+    if (!velha) continue;
+    for (const campo of Object.keys(velha)) {
+      if (!(campo in nova)) nova[campo] = velha[campo];
+    }
+  }
+}
+
 const genDe = (dex) =>
   dex <= 151 ? 1 : dex <= 251 ? 2 : dex <= 386 ? 3 : dex <= 493 ? 4 :
   dex <= 649 ? 5 : dex <= 721 ? 6 : dex <= 809 ? 7 : dex <= 905 ? 8 : 9;
@@ -235,6 +264,16 @@ const saida = {
   geracoesAtivas: [1],
   zonas,
 };
+// Preserva decisoes e enriquecimentos que nao vem do Data/Zone.
+if (anterior) {
+  if (Array.isArray(anterior.geracoesAtivas)) saida.geracoesAtivas = anterior.geracoesAtivas;
+  const porId = new Map((anterior.zonas || []).map(z => [z.id, z]));
+  for (const zona of saida.zonas) {
+    const velha = porId.get(zona.id);
+    if (velha) mesclarEntradas(zona.equipe, velha.equipe);
+  }
+}
+
 fs.mkdirSync(path.dirname(SAIDA), { recursive: true });
 fs.writeFileSync(SAIDA, JSON.stringify(saida, null, 2));
 console.log('zonas:', zonas.length, '| arquivo:', SAIDA, '| KB:', Math.round(fs.statSync(SAIDA).size / 1024));
