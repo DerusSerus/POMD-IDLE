@@ -88,6 +88,8 @@ load('data/evolucoes_pmdo.js');
 load('data/skills_battle_data_data.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeEstado.js');
+load('data/npcs_wiki.js');
+load('src/ui/npcsCidade.js');
 load('src/ui/cidadeModo.js');
 load('src/ui/lobby.js');
 
@@ -153,7 +155,7 @@ if (window.LobbyCena) {
         'src/world/cidadeRegras.js?v=20261129_r2_2_3_storage',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
         'src/world/cidadeEstado.js?v=20261129_r2_2_3_economia',
-        'src/ui/cidadeModo.js?v=20261129_r2_2_3_economia',
+        'src/ui/cidadeModo.js?v=20261129_r2_2_3_npcs',
         'src/world/kecleonCidade.js?v=20261129_r2_2_3_storage',
         'src/ui/lobby.js?v=20261129_r2_2_3_storage'
     ]) {

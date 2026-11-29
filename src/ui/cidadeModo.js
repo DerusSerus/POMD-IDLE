@@ -37,6 +37,18 @@
     let indiceSelecionado = 0;
     let modo = 'cidade';
 
+    // Os NPCs recebem as janelas reais desta cena; o renderizador local desenha
+    // as mesmas folhas de sprite usadas pelo lobby, no mesmo canvas.
+    window.cidadeModoJanelas = {
+      abrirJanelaItens,
+      abrirJanelaTutor,
+      abrirJanelaTroca,
+      abrirJanelaAvaliacao
+    };
+    const npcs = (window.npcsCidade && typeof window.npcsCidade.criar === 'function')
+      ? window.npcsCidade.criar(window.cidadeModoJanelas) : [];
+    const renderizadorNpcs = (typeof Renderer === 'function') ? new Renderer(canvas) : null;
+
     const api = {
       modo: 'cidade',
       janela: null,
@@ -340,18 +352,17 @@
           retangulo(x, y, 23, 23, ((x + y) / 24) % 2 === 0 ? '#14253d' : '#172b46');
         }
       }
-      const vendedores = [
-        { nome: 'LOJA DO KECLEON - ITENS', x: 24, y: 112, cor: '#21a521', portrait: 0, acao: abrirJanelaItens },
-        { nome: 'TUTOR DO BLAZIKEN', x: 336, y: 112, cor: '#b45a2a', portrait: 1, acao: abrirJanelaTutor },
-        { nome: 'TROCA DE TESOURO DO SABLEYE', x: 24, y: 192, cor: '#5f4a8a', portrait: 2, acao: abrirJanelaTroca },
-        { nome: 'AVALIACAO DO VOLTORB', x: 336, y: 192, cor: '#d9c23a', portrait: 3, acao: abrirJanelaAvaliacao }
-      ];
-      for (const v of vendedores) {
-        retangulo(v.x, v.y, 280, 72, v.cor);
-        ctx.drawImage(portraits[v.portrait].imagem, v.x + 12, v.y + 16, 40, 40);
-        texto(v.nome, v.x + 64, v.y + 34, 11, '#0d1728');
-        aplicarBorda(v.x, v.y, 280, 72);
-        area(v.x, v.y, 280, 72, v.acao);
+      for (let i = 0; i < npcs.length; i++) {
+        const npc = npcs[i];
+        retangulo(npc.x, npc.y, 280, 72, npc.cor || '#14253d');
+        const retrato = portraits[i] && portraits[i].imagem;
+        if (retrato && typeof ctx.drawImage === 'function') {
+          ctx.drawImage(retrato, npc.x + 12, npc.y + 16, 40, 40);
+        }
+        if (renderizadorNpcs) renderizadorNpcs.desenharPersonagem(npc);
+        texto(npc.balcao, npc.x + 64, npc.y + 34, 11, '#0d1728');
+        aplicarBorda(npc.x, npc.y, 280, 72);
+        area(npc.x, npc.y, 280, 72, npc.acao);
       }
       retangulo(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h, '#187b18');
       texto('AREA LUMINOSA', 248, 320, 16, '#e7ffe9');

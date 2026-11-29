@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.3 F3: NPCs com sprite no mapa
+
+- `src/ui/npcsCidade.js` cria Kecleon, Blaziken, Sableye e Voltorb a partir de `window.NPCsWiki` (MapInfo.cs:1137-1155), nas mesmas posicoes dos balcoes, com sprite `SpriteCollab/sprite/<dex>`, Idle em loop, sombra e acao que abre a janela correspondente.
+- `cidadeModo.js` injeta as quatro janelas reais e desenha a portrait 40x40 junto ao sprite; nenhum NPC entra em `listaInimigos`/`listaAliados`.
+- `jogo.html` carrega `data/npcs_wiki.js` e `src/ui/npcsCidade.js` com cache-busting `?v=20261129_r2_2_3_npcs`, apos `entidades.js`.
+- RED com 4 verificacoes falhando em `tools/test_npcs_cidade_headless.cjs`; GREEN 16/16. Suite headless fechou em 47/47 arquivos.
+
 ### Adicionado (2026-11-29) -- R2 2.3 F2: storage, banco e estoque diario
 
 - `src/core/storageSystem.js` transpoe `ExplorerTeam` (`Team.cs:396-409,508-582`): `storage` e um dicionario id -> quantidade, `boxStorage` preserva itens com `shopUnpaid`/`shopPrice` e `bank` recusa debitos acima do saldo.

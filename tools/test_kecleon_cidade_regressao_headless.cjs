@@ -59,6 +59,8 @@ load('src/world/cidadeRegras.js');
 load('data/skills_battle_data_data.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeEstado.js');
+load('data/npcs_wiki.js');
+load('src/ui/npcsCidade.js');
 load('src/ui/cidadeModo.js');
 
 let total = 0;
