@@ -1,11 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
-### Corrigido (2026-11-28) -- Circulo da Area Luminosa e botao ABRIR MAPAS
+### Corrigido (2026-11-28) -- Circulo da Area Luminosa e controles do lobby
 
 - Removido o circulo central com o rotulo `EVOLUCAO` da Area Luminosa; o ground do Luminous Spring fica visivel sem a sobreposicao.
-- O botao ABRIR MAPAS ganhou o id `btn-abrir-mapas` e entrou no grupo `_setControlesSalaVisiveis` de `lobby.js`. Ele so aparece no lobby, junto com a Casa da Equipe e GERENCIAR, e some na cidade, na Area Luminosa e ao abrir os mapas; volta quando o lobby e restaurado.
-- RED com 2 falhas em `test_cidade_modo_headless.cjs` (circulo e rotulo) e 6 entre `test_lobby_controles_modo_headless.cjs` e `test_cidade_lobby_headless.cjs` (visibilidade e cache-busting); GREEN 100/100, 14/14 e 27/27. Validado no navegador: lobby com os tres botoes, cidade e area sem nenhum, retorno ao lobby restaura os tres e console sem erros.
-- Cache-busting: `lobby.js?v=20261128_mapas_lobby`.
+- O botao ABRIR MAPAS ganhou o id `btn-abrir-mapas` e entrou no grupo `_setControlesSalaVisiveis` de `lobby.js`. A frase `CASA DA EQUIPE` do `lobby-rodape` entrou no mesmo grupo. Os dois so aparecem no lobby, junto com GERENCIAR e ENTRAR NA CIDADE, e somem na cidade, na Area Luminosa e ao abrir os mapas; voltam quando o lobby e restaurado.
+- RED com 2 falhas em `test_cidade_modo_headless.cjs` (circulo e rotulo) e 11 entre `test_lobby_controles_modo_headless.cjs` e `test_cidade_lobby_headless.cjs` (visibilidade, frase e cache-busting); GREEN 100/100, 14/14 e 27/27. Validado no navegador: lobby com os tres botoes e a frase, cidade e area sem nenhum, retorno ao lobby restaura todos e console sem erros.
+- Cache-busting: `lobby.js?v=20261128_rodape_lobby`.
 
 ### Alterado (2026-11-28) -- Fundo da Area Luminosa
 
