@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-28) -- Protótipo visual da Guild Hut (mapa)
+
+- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar o `guild_hut.rsground` do PMDO v0.8.12 renderizado em tiles 24x24.
+- A cena mostra o mapa com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
+- Render baseado na extração dos tiles de `third_party/PMDOSetup/PMDO/Content/Tile/*.tile` via `index.idx`, com camadas na ordem do mapa e primeiro frame de animação. Sem sprites/personagens e sem alteração do motor.
+- Validação leve: teste RED/GREEN em Node (`test-prototipo-guild-hut.js`, 6 checks) confirmando presença do arquivo, marcadores de Guild Hut, zoom, arrastar, registro e canvas/img.
+
 ### Adicionado (2026-11-28) -- Retratos nos cards da Area Luminosa
 
 - Cada card da lista de aliados passou a exibir o retrato do Pokemon, resolvido pelo mesmo dex canonico do gerenciador de aliados: `animDataLoader.obterCaminho(nome)` e `SpriteCollab/portrait/<dex>/Normal.png`.
