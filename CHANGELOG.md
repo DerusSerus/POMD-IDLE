@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 3.2: Tela de resultado em abas
+
+- A tela de resultado passou a ter duas abas: FAMA (fama anterior e ganha, rank antes/depois, ouro e barra de quanto falta para o proximo rank) e EQUIPE (um card por membro com nivel e EXP antes/final/diferenca, mais os itens obtidos no rodape). Navegacao por clique nas abas e pelas setas; CONTINUAR/Enter/Escape continua fechando.
+- `src/core/snapshotDungeon.js` captura lider e ate tres aliados na entrada e devolve `relatorio.equipe` com `deltaExp` por membro; aliado sem funcao de EXP recebe delta zero, sem NaN.
+- `sairDaDungeon` chama `window.minimap?.reiniciar?.()` para limpar a nevoa e recalibrar o minimapa ao terminar a dungeon; o painel continua visivel.
+- Cache-busting `?v=20261129_r2_3_2_paginas` em snapshotDungeon, telaResultadoDungeon, itensChao e turnos; validacao headless e suite completa.
+
 ### Adicionado (2026-11-29) -- R2 3.1: Tela de resultado da dungeon
 
 - Tela de resultado da dungeon em canvas proprio, aberta em conclusao, fuga, Orbe de Fuga e derrota; mostra itens obtidos (inclusive os usados depois), deltas de nivel/EXP/ouro e rank/fama, com fallback quando nao ha snapshot de entrada.

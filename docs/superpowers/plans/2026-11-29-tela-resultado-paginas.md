@@ -122,25 +122,25 @@ git commit -m "feat: tela de resultado com abas de fama e equipe"
 - Consumes: `window.minimap.reiniciar()`, `window.telaResultadoDungeon.abrir`, `window.snapshotDungeon.finalizar`.
 - Produces: tela aberta na saida com o relatorio contendo `equipe`; minimapa reiniciado na saida.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 Em `tools/test_integracao_resultado_dungeon_headless.cjs`, dentro do corpo de `sairDaDungeon`, adicionar assertions para `window.minimap?.reiniciar?.()` e para as tres URLs com `?v=20261129_r2_3_2_paginas` (`snapshotDungeon.js`, `telaResultadoDungeon.js`, `itensChao.js`) e `turnos.js`. Atualizar `tools/test_iq_hooks_andar_headless.cjs` e `tools/test_resumo_equipe_headless.cjs` para a versao nova onde citam a antiga.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `node tools/test_integracao_resultado_dungeon_headless.cjs`
 Expected: falha na ausencia de `window.minimap?.reiniciar?.()`.
 
-- [ ] **Step 3: Integrar**
+- [x] **Step 3: Integrar**
 
 Em `sairDaDungeon`, chamar `window.minimap?.reiniciar?.()` logo apos `window.audio?.pararBGM?.(500)`. Trocar o cache-busting dos quatro scripts para `20261129_r2_3_2_paginas`. Acrescentar entradas no `CHANGELOG.md` para as abas, a captura da equipe e o reset do minimapa.
 
-- [ ] **Step 4: Rodar a suite completa**
+- [x] **Step 4: Rodar a suite completa**
 
 Run: todos os `node tools/test_*_headless.cjs` e `node tools/test_traps.js`
 Expected: zero falhas; validar no navegador do dono na porta 8001 que as abas trocam e que o minimapa limpa ao terminar a dungeon.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add jogo.html CHANGELOG.md tools/test_integracao_resultado_dungeon_headless.cjs tools/test_iq_hooks_andar_headless.cjs tools/test_resumo_equipe_headless.cjs

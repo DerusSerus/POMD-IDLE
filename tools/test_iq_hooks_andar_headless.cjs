@@ -130,6 +130,6 @@ if (hooks) {
     }
     assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_practice_swinger_review'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
-    assert(html.includes('src/turns/turnos.js?v=20261129_r2_3_1_resultado'),
+    assert(html.includes('src/turns/turnos.js?v=20261129_r2_3_2_paginas'),
         'jogo.html atualiza cache-busting de turnos.js');
 }

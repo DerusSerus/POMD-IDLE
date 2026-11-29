@@ -43,10 +43,10 @@ assert(/#resultado-canvas\s*\{[^}]*width:\s*640px/.test(html),
 
 console.log('--- cache-busting ---');
 for (const script of [
-    'src/core/snapshotDungeon.js?v=20261129_r2_3_1_resultado',
-    'src/ui/telaResultadoDungeon.js?v=20261129_r2_3_1_resultado',
-    'src/world/itensChao.js?v=20261129_r2_3_1_resultado',
-    'src/turns/turnos.js?v=20261129_r2_3_1_resultado'
+    'src/core/snapshotDungeon.js?v=20261129_r2_3_2_paginas',
+    'src/ui/telaResultadoDungeon.js?v=20261129_r2_3_2_paginas',
+    'src/world/itensChao.js?v=20261129_r2_3_2_paginas',
+    'src/turns/turnos.js?v=20261129_r2_3_2_paginas'
 ]) {
     assert(html.includes(script), 'script carregado: ' + script);
 }
@@ -54,6 +54,8 @@ for (const script of [
 console.log('--- corpo de sairDaDungeon ---');
 assert(corpoSaida.includes('window.audio?.pararBGM?.(500)'),
     'BGM da dungeon e parada antes de abrir a tela');
+assert(corpoSaida.includes('window.minimap?.reiniciar?.()'),
+    'minimapa e reiniciado na saida da dungeon');
 assert(corpoSaida.includes('const motivoRelatorio'), 'motivoRelatorio calculado');
 assert(corpoSaida.includes('window.snapshotDungeon?.finalizar?.(motivoRelatorio)'),
     'relatorio finalizado na saida');
