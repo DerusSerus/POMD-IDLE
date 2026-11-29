@@ -1,5 +1,19 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Circulo da Area Luminosa e botao ABRIR MAPAS
+
+- Removido o circulo central com o rotulo `EVOLUCAO` da Area Luminosa; o ground do Luminous Spring fica visivel sem a sobreposicao.
+- O botao ABRIR MAPAS ganhou o id `btn-abrir-mapas` e entrou no grupo `_setControlesSalaVisiveis` de `lobby.js`. Ele so aparece no lobby, junto com a Casa da Equipe e GERENCIAR, e some na cidade, na Area Luminosa e ao abrir os mapas; volta quando o lobby e restaurado.
+- RED com 2 falhas em `test_cidade_modo_headless.cjs` (circulo e rotulo) e 6 entre `test_lobby_controles_modo_headless.cjs` e `test_cidade_lobby_headless.cjs` (visibilidade e cache-busting); GREEN 100/100, 14/14 e 27/27. Validado no navegador: lobby com os tres botoes, cidade e area sem nenhum, retorno ao lobby restaura os tres e console sem erros.
+- Cache-busting: `lobby.js?v=20261128_mapas_lobby`.
+
+### Alterado (2026-11-28) -- Fundo da Area Luminosa
+
+- O fundo da Area Luminosa agora e o ground canonico `luminous_spring.rsground`, extraido do prototipo `prototipo-guild-hut-mapa.html` para `assets/grounds/luminous_spring.png` (600x600, tiles de 24 px).
+- `desenharFundoArea` desenha o ground com recorte central proporcional na faixa (0, 64, 640, 344), sem distorcer os tiles, e aplica um veu `#07101d` com opacidade 0.28, calibrado apos revisao visual, para manter cards, botoes e textos legiveis sem apagar o ground.
+- Se a imagem nao carregar, o fundo volta ao MenuBG do PMDO (9-patch da bolsa quando disponivel). Regras de evolucao, cards e regioes de clique nao mudaram.
+- RED com 5 falhas em `test_area_ground_headless.cjs` e 2 em `test_cidade_modo_headless.cjs`; GREEN 8/8 e 100/100 apos a calibracao do veu, suite completa sem falhas. Cache-busting: `cidadeModo.js?v=20261128_ground_luminous`.
+
 ### Corrigido (2026-11-28) -- Liberar no gerenciador e elenco da Area Luminosa
 
 - O botao LIBERAR do gerenciador agora tira o Pokemon do time e libera o slot dele: o checkpoint grava o aliado na base, as listas vivas (`window.listaAliados` e `window.baseAliados`) acompanham a mudanca sem recarregar a pagina e o gerenciador e reaberto com o aliado rotulado como BASE. A regra do modal (progresso mantido) continua valendo: nao e exclusao definitiva.
@@ -8,12 +22,12 @@
 - RED com 5 falhas (3 em `test_gerenciador_liberar_headless.cjs` e 2 em `test_cidade_estado_headless.cjs`) mais 1 falha em `test_cidade_lobby_headless.cjs` para a sincronizacao do refresh; GREEN nos tres e suite completa de 36 testes sem falhas. No navegador, apos atualizar a pagina apareceram Charmander, Bulbasaur, Rattata N5, Rattata N7, Eevee e Squirtle, e liberar Bulbasaur moveu o card para o fim da lista como BASE, sem erros no console.
 - Cache-busting: `gerenciadorAliados.js?v=20261128_liberar_slot` e `cidadeEstado.js?v=20261128_base_duplicatas`.
 
-### Adicionado (2026-11-28) -- Protótipo visual de ground maps (Guild Hut + Luminous Spring + Base Camp)
+### Adicionado (2026-11-28) -- Protótipo visual de ground maps (todos os .rsground)
 
-- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar `guild_hut.rsground`, `luminous_spring.rsground` e `base_camp.rsground` do PMDO v0.8.12 renderizados em tiles 24x24.
+- Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar todos os 18 arquivos `*.rsground` de `third_party/PMDOSetup/PMDO/Data/Ground` (PMDO v0.8.12) renderizados em tiles 24x24.
 - A cena permite selecionar o mapa, com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
 - Render baseado na extração dos tiles de `third_party/PMDOSetup/PMDO/Content/Tile/*.tile` via `index.idx`, com camadas na ordem do mapa e primeiro frame de animação. Sem sprites/personagens e sem alteração do motor.
-- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`; Guild Hut 16x13 (384x312), Luminous Spring 25x25 (600x600), Base Camp 21x24 (504x576).
+- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`. Autotiles não resolvidos são avisados (ex.: `end_moonlit_temple` usa `wish_cave_1_floor/wall`).
 - Validação leve: teste RED/GREEN em Node (`test-prototipo-guild-hut.js`, 6 checks) confirmando presença do arquivo, marcadores de Guild Hut, zoom, arrastar, registro e canvas/img.
 
 ### Alterado (2026-11-28) -- Cards sem lembrete e EVOLUIR desabilitado
