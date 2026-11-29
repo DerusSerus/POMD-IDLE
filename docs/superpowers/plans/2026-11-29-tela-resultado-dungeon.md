@@ -129,7 +129,7 @@ git commit -m "feat: registrar itens coletados na dungeon"
 - Consumes: relatorio de `window.snapshotDungeon.finalizar(motivo)` (Task 1) e `window.ITENS_PMDO[id].nomePt` para nomes.
 - Produces: `window.TelaResultadoDungeon` (classe) com `constructor(canvas)`, `abrir(relatorio, aoFechar)`, `fechar()`, `desenhar()`. `abrir` retorna `true` quando iniciou e `false` quando ja estava aberta.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `tools/test_tela_resultado_dungeon_headless.cjs`: mock de canvas com `getContext()` devolvendo um ctx com `fillRect`, `fillText`, `strokeRect`, `save`, `restore`, `measureText` e propriedades atributiveis; `document.getElementById` devolvendo null; `requestAnimationFrame`/`cancelAnimationFrame` mockados; `window.addEventListener`/`removeEventListener` contabilizados. Carregar `src/data/itensPmdo.js`, `src/core/snapshotDungeon.js` (para o relatorio) e `src/ui/telaResultadoDungeon.js`. Assertions:
 
@@ -140,21 +140,21 @@ git commit -m "feat: registrar itens coletados na dungeon"
 - Simular clique dentro do retangulo do botao (`x: 520..620, y: 420..452`) chama `cb` uma vez; um segundo clique nao chama de novo.
 - `fechar()` remove os 2 listeners e cancela o quadro; chamar `fechar()` duas vezes nao lanca excecao.
 
-- [ ] **Step 2: Rodar o teste e confirmar que falha**
+- [x] **Step 2: Rodar o teste e confirmar que falha**
 
 Run: `node tools/test_tela_resultado_dungeon_headless.cjs`
 Expected: FAIL com `window.TelaResultadoDungeon` indefinido.
 
-- [ ] **Step 3: Implementar `src/ui/telaResultadoDungeon.js`**
+- [x] **Step 3: Implementar `src/ui/telaResultadoDungeon.js`**
 
 Classe no padrao de `src/ui/lobby.js`: `constructor(canvas)` pega `getContext('2d')`, desliga `imageSmoothingEnabled`, guarda `rodando = false`, `idQuadro = null`, `aoFechar = null`. `abrir(relatorio, aoFechar)` guarda os dados, instala listeners com `capture: true`, inicia o loop com `requestAnimationFrame` e retorna `true`. `desenhar()` limpa o canvas com `#0c1724`, desenha moldura `#3c6f9c`, titulo por motivo (`concluida` -> `DUNGEON CONCLUIDA`, `fugir` -> `FUGIU DA DUNGEON`, `escapou` -> `ESCAPOU DA DUNGEON`, `derrota` -> `DERROTA`), lista de itens em coluna esquerda, deltas de nivel/EXP/ouro e rank/fama em coluna direita, area reservada `SUPPLY ANALYSIS - EM PREPARACAO` e botao `CONTINUAR` em `{ x: 520, y: 420, w: 100, h: 32 }`. Para `semSnapshot`, desenhar `DADOS DE ENTRADA INDISPONIVEIS` no lugar dos deltas. `fechar()` para o loop, remove listeners, limpa `aoFechar` antes de chama-lo (evita duplo disparo) e chama o callback. Textos apenas em pt-BR e sem Unicode decorativo.
 
-- [ ] **Step 4: Rodar o teste e confirmar que passa**
+- [x] **Step 4: Rodar o teste e confirmar que passa**
 
 Run: `node tools/test_tela_resultado_dungeon_headless.cjs`
 Expected: todos os asserts OK.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/telaResultadoDungeon.js tools/test_tela_resultado_dungeon_headless.cjs
