@@ -17,6 +17,24 @@ function embaralharDirecoes(base) {
     return a;
 }
 
+// AIFlags canonicas (PMDC/PMDC/Dungeon/AI/AIPlan.cs). O modulo aiFlags.js e
+// carregado antes deste script; sem ele as flags sao zero e o motor segue o
+// comportamento da T1. Planos carregam suas proprias flags; atores usam as da
+// tatica ativa.
+function flagsCanonicasIA(ator) {
+    const F = window.AIFlags;
+    if (!ator || !F || typeof F.tem !== 'function') return 0;
+    if (ator.flags != null) return Number(ator.flags) || 0;
+    const tatica = ator.tatica || (window.AITactic && typeof window.AITactic.obter === 'function'
+        ? window.AITactic.obter(ator.taticaId) : null);
+    return tatica && tatica.flags != null ? Number(tatica.flags) || 0 : 0;
+}
+
+function iaTemFlag(flags, bit) {
+    const F = window.AIFlags;
+    return !!(F && bit && typeof F.tem === 'function' && F.tem(flags, bit));
+}
+
 const DIRECOES_PMD = [
  { x: 0, y: 1, linha: 0, nome: "Sul" },
  { x: 1, y: 1, linha: 1, nome: "Sudeste" },
@@ -106,6 +124,7 @@ class AttackFoesPlan {
   this.abandonRangeOnHit = config.abandonRangeOnHit ?? true;
   this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
   this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
+  this.flags = Number(config.flags ?? 0) || 0;
  }
 
  // Alcance maximo de uma skill ofensiva no moveset (ex.: String Shot range 6)
@@ -160,6 +179,27 @@ class AttackFoesPlan {
 
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
+ // AIFlags canonicas: KnowsMatchups usa SmartAttack, WontDisturb/PlayerSense
+ // esperam alvos dormindo/congelados e AttackToEscape usa teleport quando ferido.
+ const F = window.AIFlags || {};
+ const flags = Number(this.flags) || 0;
+ const statusAlvo = String(alvo.statusAtual || '').toLowerCase();
+ if ((statusAlvo === 'sleep' || statusAlvo === 'freeze')
+     && (iaTemFlag(flags, F.WontDisturb) || iaTemFlag(flags, F.PlayerSense)
+         || iaTemFlag(flags, F.TeamPartner))) {
+  return { tipo: 'WAIT' };
+ }
+ const pattern = iaTemFlag(flags, F.KnowsMatchups) ? 4 : this.attackPattern;
+ const vidaMax = Number(ator.obterVidaMaxima ? ator.obterVidaMaxima() : (ator.hpMaximo || ator.hpAtual));
+ if (iaTemFlag(flags, F.AttackToEscape) && Number(ator.hpAtual) < vidaMax
+     && Array.isArray(ator.equipadas) && ator.equipadas.map(Number).includes(100)) {
+  return {
+   tipo: 'ATTACK',
+   alvo: alvo,
+   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
+   skillId: 100
+  };
+ }
 
   // Alcance maximo do moveset (ex.: String Shot range 6)
   const rangeMov = AttackFoesPlan._rangeAtaqueOfensiva(ator);
@@ -183,7 +223,7 @@ class AttackFoesPlan {
   // CantWalk (canônico: usa move no lugar de andar) - tenta qualquer move utilizavel agora
   if (cantWalk) {
    const choice = (typeof window !== 'undefined' && window.AIChoiceEngine)
-    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
+    ? window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon) : null;
    if (choice) return {
     tipo: "ATTACK",
     alvo: alvo,
@@ -198,7 +238,7 @@ class AttackFoesPlan {
     : window.AIChoiceEngine && window.AIChoiceEngine.canAttackTarget(ator, alvo));
   // Tenta usar move utilizavel agora (ofensiva ou status util) antes de se mover.
   const choiceAgora = (typeof window !== 'undefined' && window.AIChoiceEngine)
-   ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon) : null;
+   ? window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon) : null;
   const soStatusSemDano = !!(window.AIChoiceEngine && typeof window.AIChoiceEngine.choiceEhStatusSemDano === 'function'
    ? window.AIChoiceEngine.choiceEhStatusSemDano(choiceAgora) : false);
 
@@ -231,7 +271,7 @@ class AttackFoesPlan {
   // Ha ataque ofensivo disponivel: prefere dano a status sem dano (ex.: Leer no Spearow).
   if (soStatusSemDano) {
    const soAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine)
-    ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, abandon, true) : null;
+    ? window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon, true) : null;
    if (soAtaque) {
     return {
      tipo: "ATTACK",
@@ -1058,10 +1098,13 @@ class FindItemPlan {
   this.includeMoney = !!(config && config.includeMoney);
   this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
   this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
+  this.flags = Number(config.flags ?? 0) || 0;
  }
 
  executar(ator, alvo, ai) {
   if (!window.dungeon) return null;
+  // ItemGrabber canonico (AIPlan.cs): sem a flag o NPC nao coleta item.
+  if (!iaTemFlag(this.flags, (window.AIFlags || {}).ItemGrabber)) return null;
   // DontWantItem can�nico: se o NPC j� tem item equipado, n�o coleta outro
   if (ator && ator.equipadoItem) return null;
   const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
@@ -1333,10 +1376,14 @@ class PrepareWithLeaderPlan {
 }
 
 class AITactic {
- constructor(id, nome, planos = []) {
+ constructor(id, nome, planos = [], flags = 0) {
  this.id = id;
  this.nome = nome;
  this.planos = planos;
+ this.flags = Number(flags) || 0;
+ for (const plano of planos) {
+  if (plano && plano.flags == null) plano.flags = this.flags;
+ }
  }
 
  processarTurno(ator, alvo, ai, extra) {
@@ -1627,6 +1674,23 @@ AITactic.MOON_DANCE = new AITactic("moon_dance", "Moon Dance", [
  new WaitPlan()
 ]);
 
+// Aplica as flags canonicas (AIInfo.cs) a todas as tacticas predefinidas ja
+// construidas. Aliases apontam para o mesmo objeto e sao processados uma vez.
+(function aplicarFlagsCanonicas() {
+ const mapa = window.TATICAS_AI_CANONICAS || {};
+ const vistos = new Set();
+ for (const tatica of Object.values(AITactic)) {
+  if (!(tatica instanceof AITactic) || vistos.has(tatica)) continue;
+  vistos.add(tatica);
+  const canonica = mapa[tatica.id];
+  if (!canonica) continue;
+  tatica.flags = Number(canonica.flags) || 0;
+  for (const plano of (tatica.planos || [])) {
+   if (plano && plano.flags == null) plano.flags = tatica.flags;
+  }
+ }
+})();
+
 AITactic.POR_ID = {
  wander_normal: AITactic.WANDER_NORMAL,
  wander_normal_itemless: AITactic.WANDER_NORMAL,
@@ -1770,6 +1834,18 @@ class PokemonAI {
     if (!mapa || typeof mapa.verificarChaoCaminhavel !== 'function') return false;
     if (!mapa.verificarChaoCaminhavel(x, y, ator)) return false;
     if (this.tileBloqueadoPorArmadilhaRevelada(x, y)) return false;
+    // TrapAvoider canonico (AIPlan.cs BlockedByTrap): armadilhas nao reveladas
+    // e terrenos perigosos bloqueiam o passo quando a tatica tem a flag.
+    const flags = plan && plan.flags != null ? Number(plan.flags) : flagsCanonicasIA(ator);
+    if (iaTemFlag(flags, (window.AIFlags || {}).TrapAvoider)) {
+     const trap = typeof mapa.obterArmadilha === 'function' ? mapa.obterArmadilha(x, y) : null;
+     if (trap && !trap.revelada && !trap.visivel && !trap.exposta) return false;
+     const tipo = typeof mapa.obterTipoTerreno === 'function'
+      ? String(mapa.obterTipoTerreno(x, y) || '').toLowerCase() : '';
+     const elemento = String(ator && (ator.intrinsic || ator.tipo) || '').toLowerCase();
+     if (tipo === 'lava' && elemento !== 'fire') return false;
+     if (tipo === 'water_poison' && elemento !== 'poison' && elemento !== 'steel') return false;
+    }
     if (this.tileBloqueadoPorRestricaoMobility(x, y, ator, plan)) return false;
     return true;
    } catch (_) { return false; }
@@ -2110,8 +2186,12 @@ class PokemonAI {
  obterAlvosAceitaveis(ator) {
   const lider = window.player || this.player;
   const ehFoe = this._ehFoe(ator);
+  const flags = flagsCanonicasIA(ator);
+  const F = window.AIFlags || {};
+  const canibal = iaTemFlag(flags, F.Cannibal);
   const candidatos = ehFoe
-   ? [lider, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])]
+   ? [lider, ...(Array.isArray(window.listaAliados) ? window.listaAliados : []),
+      ...(canibal && Array.isArray(window.listaInimigos) ? window.listaInimigos : [])]
    : (Array.isArray(window.listaInimigos) ? window.listaInimigos : []);
   const vivos = [];
   for (const c of candidatos) {
@@ -2120,6 +2200,23 @@ class PokemonAI {
    // vende itens e so reage quando shopSystem.thief e ativado. Mesmo padrao
    // de controles.js, turnos.js e entidades.js:receberDano.
    if (!ehAlvoHostilParaIA(ator, c)) continue;
+   // TeamPartner canonico: nao atacar companheiros da propria faccao; Cannibal
+   // e a excecao explicita que os torna alvos.
+   if (!canibal && iaTemFlag(flags, F.TeamPartner)
+       && Array.isArray(window.listaInimigos) && window.listaInimigos.includes(c)) continue;
+   // PlayerSense canonico (playerSensibleToAttack): ignora alvo passivo que
+   // ainda nao atacou ninguem e alvo dormindo/congelado com mais de um turno.
+   if (iaTemFlag(flags, F.PlayerSense)) {
+    const taticaAlvo = String(c.taticaId || (c.tatica && c.tatica.id) || '').toLowerCase();
+    const marcouAlvo = !!(c.volateis && c.volateis.last_targeted_by);
+    if (taticaAlvo === 'weird_tree' && !marcouAlvo) continue;
+    const statusAlvo = String(c.statusAtual || '').toLowerCase();
+    if (statusAlvo === 'sleep' || statusAlvo === 'freeze') {
+     const vol = (c.volateis && (c.volateis[statusAlvo] || c.volateis[statusAlvo + 'Counter'])) || null;
+     const contador = vol ? Number(vol._contador ?? vol.contador ?? vol.Counter ?? 0) : 0;
+     if (contador > 1) continue;
+    }
+   }
    if (ehFoe) {
     if (c === lider && (Number(window.heroiHP) <= 0)) continue;
     const oculto = c.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[c.statusAtual] && window.STATUS_PMDO[c.statusAtual].oculto;
@@ -2321,6 +2418,9 @@ class PokemonAI {
 
  _tentarUsarItemTatico(aliado, lider, foe) {
   if (!aliado || aliado.estaMorrendo) return null;
+  // ItemMaster canonico (SingleCharEvent.cs): sem a flag o ator nao usa item
+  // tatico por iniciativa propria.
+  if (!iaTemFlag(flagsCanonicasIA(aliado), (window.AIFlags || {}).ItemMaster)) return null;
   if (!window.itensChaoManager || typeof window.itensChaoManager.usarItemEquipado !== 'function') return null;
   // PMDO: aliados usam apenas o item equipado/segurado por eles (nao a bolsa da equipe).
   const itemId = String(aliado.equipadoItem || '');
