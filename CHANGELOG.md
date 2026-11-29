@@ -1,5 +1,22 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- Wiki: grupos e habilidades de QI (PMD EoS/T/D)
+
+- `data/iq_eos_data.js` adiciona os 10 grupos de QI (A-J) e as 24 habilidades de cada grupo de Pokémon Mystery Dungeon: Explorers of Time/Darkness/Sky, com mapeamento por ndex/nome; fonte: Bulbapedia (IQ / List of Pokémon by IQ group).
+- `wiki.html` ganha a aba/modo `QI`; `src/wiki/wiki.js` mostra a lista de grupos, e ao selecionar um grupo exibe as habilidades de QI e abaixo os Pokémon que pertencem àquele grupo. Na aba do Pokémon, o card de QI mostra o grupo e aponta para a aba QI.
+
+### Adicionado (2026-11-29) -- R2 IQ F3: hooks de habilidades de QI
+
+- `src/core/iqSkillsHooks.js` centraliza 53 hooks executados somente quando o ator tem a skill desbloqueada. Oito skills continuam `hookPendente` por não terem evento equivalente no motor; `practice_swinger` também ficou sem hook porque o plano desta fatia não previu o evento de erro de ataque. Nenhum número canônico foi inventado: os fatores 1.5/0.5, 2, 2.25/0.25 e 25% já existiam no motor.
+- Task 1: registrador e marcação dos pendentes com RED verificado; GREEN 17/17 em `test_iq_hooks_headless.cjs` e 57/57 em `test_iq_explorers_headless.cjs`.
+- Task 2 (status, cura e regeneração): `wise_healer` ignora `regen` para não duplicar a cura do `quick_healer`. GREEN 22/22 em `test_iq_hooks_status_headless.cjs` (status 59/59, regen 14/14, fúria 32/32).
+- Task 3 (seleção de alvo e IA): `menorHp`, `tipoFraco` e `maisExp` ordenam alvos com `hpFrac`, efetividade e `expYield` do próprio motor. GREEN 16/16 em `test_iq_hooks_ia_headless.cjs` (IA 19/19 e 12/12).
+- Task 4 (combate, acerto, crítico e estágios): GREEN 51/51 em `test_iq_hooks_combate_headless.cjs` (dano 39/39, skills 60/60, hitbox 24/24).
+- Task 5 (itens, fome, dinheiro e loja): `coin_watcher`, `survivalist`, `energy_saver`, `nature_gifter`, `haggler`, `power_pitcher` e `pierce_hurler`. GREEN 30/30 em `test_iq_hooks_itens_headless.cjs` (itens 84/84, canônicos 169/169, economia 21/21, cidade 29/29, Kecleon 11/11).
+- Task 6 (terreno, armadilha, trajetória e recrutamento): `absolute_mover` abre apenas paredes internas, nunca a borda do mapa; `trap_seer` revela sem ativar e `trap_buster` usa os 25% já existentes. RED inicial com 30 falhas; GREEN 60/60 em `test_iq_hooks_terreno_headless.cjs`, `test_traps.js` OK.
+- Task 7 (novo andar e velocidade): `acute_sniffer`, `deep_breather`, `stair_sensor` e `map_surveyor` agem no `BeginFloor` do `mudarAndar`; `deep_breather` recupera 1 PP por skill e `time_tripper` soma +1 ao estágio efetivo de velocidade sem alterar a base. RED com 16 falhas; GREEN 22/22 em `test_iq_hooks_andar_headless.cjs` (velocidade 5/5, turnos 112/112).
+- Cache-busting final da F3 em `iqSkillsHooks.js`, `jogo.html` e nos módulos tocados (`?v=20261129_iq_f3_itens`, `..._combate`, `..._ia`, `..._status`, `..._terreno` e `..._andar`). Suíte headless completa: 59 arquivos, 1875 verificações, 0 falhas; nenhum dos arquivos em edição do dono entrou nos commits da fatia.
+
 ### Adicionado (2026-11-29) -- R2 IQ F2: estado, Gummis e resumo de equipe
 
 - `Personagem` nasce com `iq = 0`; `toSaveDTO()` grava o valor e `aplicarSaveDTO()` normaliza para inteiro >= 0. Lider e aliados herdam o campo por `super`, sem codigo duplicado.
