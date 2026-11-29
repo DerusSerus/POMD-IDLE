@@ -24,10 +24,19 @@ function embaralharDirecoes(base) {
 function flagsCanonicasIA(ator) {
     const F = window.AIFlags;
     if (!ator || !F || typeof F.tem !== 'function') return 0;
-    if (ator.flags != null) return Number(ator.flags) || 0;
-    const tatica = ator.tatica || (window.AITactic && typeof window.AITactic.obter === 'function'
-        ? window.AITactic.obter(ator.taticaId) : null);
-    return tatica && tatica.flags != null ? Number(tatica.flags) || 0 : 0;
+    let flags = 0;
+    if (ator.flags != null) flags = Number(ator.flags) || 0;
+    else {
+        const tatica = ator.tatica || (window.AITactic && typeof window.AITactic.obter === 'function'
+            ? window.AITactic.obter(ator.taticaId) : null);
+        flags = tatica && tatica.flags != null ? Number(tatica.flags) || 0 : 0;
+    }
+    // IQ Skills podem ligar flags canonicas ja existentes (ex.: ItemMaster).
+    const contextoIq = { flags };
+    if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+        window.iqSkillsHooks.aplicar('flagsIA', ator, contextoIq);
+    }
+    return Number(contextoIq.flags) || 0;
 }
 
 function iaTemFlag(flags, bit) {
@@ -2292,13 +2301,34 @@ class PokemonAI {
     }
     if (ator.ultimoAlvoIA && ator.ultimoAlvoIA === alvo && !alvo.estaMorrendo) coord += 20;
    }
+   let efetividade = 1;
+   try {
+    for (const id of (Array.isArray(ator.equipadas) ? ator.equipadas : [])) {
+     const ficha = window.AIChoiceEngine._ficha(id);
+     if (!ficha) continue;
+     efetividade = Math.max(efetividade, window.AIChoiceEngine.efetividade(ficha, alvo));
+    }
+   } catch (_) { }
    const hpFrac = (typeof alvo.obterVidaMaxima === 'function' && alvo.hpAtual !== undefined)
     ? (Math.max(0, alvo.hpAtual) / Math.max(1, alvo.obterVidaMaxima())) : 1;
-   scored.push({ alvo, dist, atacavel, valor, potencial, coord, hpFrac });
+   const contextoIq = {
+    ator, alvo, hpFrac, efetividade,
+    expYield: Number(alvo.expYield) || 0, criterios: []
+   };
+   if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+    window.iqSkillsHooks.aplicar('pontuarAlvo', ator, contextoIq);
+   }
+   scored.push({ alvo, dist, atacavel, valor, potencial, coord, hpFrac, criterios: contextoIq.criterios });
   }
   scored.sort((a, b) => {
    if (b.atacavel !== a.atacavel) return b.atacavel - a.atacavel;
    if (a.atacavel && b.valor !== a.valor) return b.valor - a.valor;
+   // IQ Skills so trocam a ordem quando o criterio classico esta desbloqueado.
+   for (const chave of ['menorHp', 'tipoFraco', 'maisExp']) {
+    const va = a.criterios.find(c => c.chave === chave);
+    const vb = b.criterios.find(c => c.chave === chave);
+    if (va && vb && vb.valor !== va.valor) return vb.valor - va.valor;
+   }
    if (b.coord !== a.coord) return b.coord - a.coord;
    if (b.potencial !== a.potencial) return b.potencial - a.potencial;
    if (a.dist !== b.dist) return a.dist - b.dist;

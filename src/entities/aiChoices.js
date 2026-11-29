@@ -222,6 +222,16 @@ class AIChoiceEngine {
         } catch (_) { return 1; }
     }
 
+    // IQ Skills ajustam so o valor ja calculado pelo motor, sem nova formula.
+    static aplicarIqAoValor(ator, valor) {
+        const contexto = { valor: Number(valor) || 0 };
+        if (typeof window !== 'undefined' && window.iqSkillsHooks
+            && typeof window.iqSkillsHooks.aplicar === 'function') {
+            window.iqSkillsHooks.aplicar('valorAcao', ator, contexto);
+        }
+        return Math.max(0, Number(contexto.valor) || 0);
+    }
+
     // Fase 3: consulta o statusEngine (TauntEvent/MoveLockEvent/DisableEvent).
     static _bloqueadoPorVolatil(ator, id) {
         try {
@@ -586,7 +596,7 @@ class AIChoiceEngine {
                     const maxPP = Number(ficha.charges) || 0;
                     if (Number.isFinite(sc) && maxPP > 0) ppRatio = Math.max(0.1, Math.min(1, sc / maxPP));
                 } catch (_) {}
-                valor = valor * (0.85 + 0.15 * ppRatio);
+                valor = AIChoiceEngine.aplicarIqAoValor(ator, valor * (0.85 + 0.15 * ppRatio));
                 candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
             }
         }

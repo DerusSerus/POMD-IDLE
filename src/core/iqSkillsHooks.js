@@ -75,6 +75,31 @@
     }
   });
 
+  // IA: so reordena criterios que o motor ja calcula (HP, efetividade, EXP,
+  // valor do golpe e flags canonicas de tatica).
+  registrar('dedicated_traveler', 'valorAcao', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.valor))) ctx.valor = Math.floor(Number(ctx.valor) / 2);
+  });
+  registrar('efficiency_expert', 'pontuarAlvo', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.hpFrac))) {
+      ctx.criterios.push({ chave: 'menorHp', valor: -Number(ctx.hpFrac) });
+    }
+  });
+  registrar('weak_type_picker', 'pontuarAlvo', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.efetividade))) {
+      ctx.criterios.push({ chave: 'tipoFraco', valor: Number(ctx.efetividade) });
+    }
+  });
+  registrar('exp_go_getter', 'pontuarAlvo', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.expYield))) {
+      ctx.criterios.push({ chave: 'maisExp', valor: Number(ctx.expYield) });
+    }
+  });
+  registrar('item_master', 'flagsIA', (ator, ctx) => {
+    const bit = (typeof window !== 'undefined' && window.AIFlags) ? window.AIFlags.ItemMaster : 0;
+    if (ctx && bit) ctx.flags = (Number(ctx.flags) || 0) | bit;
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;
