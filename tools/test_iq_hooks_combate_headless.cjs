@@ -216,6 +216,6 @@ if (hooks) {
     }
     assert(html.includes('entidades.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de entidades.js');
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_terreno'),
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_andar'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
 }

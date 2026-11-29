@@ -295,6 +295,29 @@
     if (status === 'confuse' || status === 'cowering') ctx.bloquearAliados = true;
   });
 
+  // Novo andar e velocidade: traducao direta para os eventos que o motor ja tem.
+  registrar('acute_sniffer', 'novoAndar', (ator, ctx) => {
+    if (!ctx) return;
+    ctx.revelarItens = true;
+  });
+  registrar('deep_breather', 'novoAndar', (ator, ctx) => {
+    if (!ctx) return;
+    // "Slightly": +1 PP por skill, a menor recuperacao existente no motor.
+    ctx.restaurarPP = 1;
+  });
+  registrar('stair_sensor', 'novoAndar', (ator, ctx) => {
+    if (!ctx) return;
+    ctx.revelarEscada = true;
+  });
+  registrar('map_surveyor', 'novoAndar', (ator, ctx) => {
+    if (!ctx) return;
+    ctx.revelarMapa = true;
+  });
+  registrar('time_tripper', 'estagio', (ator, ctx) => {
+    if (!ctx || !Array.isArray(ctx.deltas)) return;
+    ctx.deltas.push({ stat: 'spd', delta: 1 });
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;
