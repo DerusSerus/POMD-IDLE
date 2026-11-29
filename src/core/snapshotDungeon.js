@@ -25,13 +25,18 @@
         return Math.max(minimo, numero);
     }
 
-    function expAcumulada(nivel, expAtual, calcularExpNecessaria) {
+    function expAcumulada(nivel, expAtual, calcularExpNecessaria, dono) {
         const alvo = Math.min(1000, inteiroSeguro(nivel, 1));
         let total = inteiroSeguro(expAtual, 0);
         for (let lv = 1; lv < alvo; lv++) {
             let necessaria = 0;
             try {
-                necessaria = Number(calcularExpNecessaria && calcularExpNecessaria(lv)) || 0;
+                // As funcoes reais de player/aliado leem this.nome: o receiver
+                // precisa ser o personagem, senao o try engole o TypeError e
+                // cada nivel entra como zero.
+                necessaria = Number(calcularExpNecessaria && (dono === undefined
+                    ? calcularExpNecessaria(lv)
+                    : calcularExpNecessaria.call(dono, lv))) || 0;
             } catch (_) {
                 necessaria = 0;
             }
@@ -81,7 +86,9 @@
             expAtual: inteiroSeguro(lider.expAtual, 0),
             calcular: typeof lider.calcularExpNecessaria === 'function'
                 ? lider.calcularExpNecessaria
-                : null
+                : null,
+            campo: 'calcularExpNecessaria',
+            dono: lider
         }];
         const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
         aliados.slice(0, 3).forEach((aliado, indice) => {
@@ -93,7 +100,9 @@
                 expAtual: inteiroSeguro(membro.expAtual, 0),
                 calcular: typeof membro.calcularExpNecessariaAliado === 'function'
                     ? membro.calcularExpNecessariaAliado
-                    : null
+                    : null,
+                campo: 'calcularExpNecessariaAliado',
+                dono: membro
             });
         });
         return capturados.map(membro => ({
@@ -101,8 +110,10 @@
             nome: membro.nome,
             nivel: membro.nivel,
             expAtual: membro.expAtual,
-            expTotal: expAcumulada(membro.nivel, membro.expAtual, membro.calcular),
-            calcular: membro.calcular
+            expTotal: expAcumulada(membro.nivel, membro.expAtual, membro.calcular, membro.dono),
+            calcular: membro.calcular,
+            campo: membro.campo,
+            dono: membro.dono
         }));
     }
 
@@ -118,7 +129,13 @@
         if (!Array.isArray(capturados)) return null;
         return capturados.map(capturado => {
             const final = membroFinal(capturado.chave);
-            const expDepois = expAcumulada(final.nivel, final.expAtual, capturado.calcular);
+            const calcular = typeof capturado.calcular === 'function' ? capturado.calcular : null;
+            const dono = final && typeof final[capturado.campo] === 'function'
+                ? final : capturado.dono;
+            // Sem funcao de EXP nao ha curva confiavel: mantem o zero do contrato.
+            const expDepois = calcular
+                ? expAcumulada(final.nivel, final.expAtual, calcular, dono)
+                : capturado.expTotal;
             return {
                 chave: capturado.chave,
                 nome: String(final.nome || capturado.nome || ''),
@@ -208,8 +225,8 @@
             const calcular = typeof jogador.calcularExpNecessaria === 'function'
                 ? jogador.calcularExpNecessaria
                 : null;
-            const expFinal = expAcumulada(jogador.nivel, jogador.expAtual, calcular);
-            const expInicial = expAcumulada(snapshot.nivel, snapshot.expAtual, calcular);
+            const expFinal = expAcumulada(jogador.nivel, jogador.expAtual, calcular, jogador);
+            const expInicial = expAcumulada(snapshot.nivel, snapshot.expAtual, calcular, jogador);
             const estadoFinal = lerEstadoRank();
 
             deltas = {

@@ -54,3 +54,27 @@ assert(porChave['aliado-2'] && porChave['aliado-2'].deltaExp === 0,
     'aliado sem funcao de EXP tem delta zero, sem NaN');
 assert(Array.isArray(relatorio.itens) && !!relatorio.rank,
     'itens e rank continuam no relatorio');
+
+console.log('--- receiver das funcoes de EXP ---');
+window.speciesData = {
+    expNecessariaEspecie(nome, lv) {
+        return nome === 'Pikachu' ? 4 : null;
+    }
+};
+window.player.nome = 'Pikachu';
+window.player.nivel = 3;
+window.player.expAtual = 0;
+window.player.calcularExpNecessaria = function (lv) {
+    return window.speciesData.expNecessariaEspecie(this.nome, lv);
+};
+const reinicio = window.snapshotDungeon.iniciar();
+assert(reinicio.equipe[0].expTotal === 8,
+    'funcao de EXP do lider e chamada com o receiver e conta os niveis');
+window.listaAliados[1].expAtual = 99;
+const relatorioReceiver = window.snapshotDungeon.finalizar('concluida');
+const liderReceiver = (relatorioReceiver.equipe || []).find(m => m.chave === 'lider');
+const semFuncao = (relatorioReceiver.equipe || []).find(m => m.chave === 'aliado-2');
+assert(liderReceiver && liderReceiver.deltaExp === 0,
+    'lider com receiver correto nao inventa delta');
+assert(semFuncao && semFuncao.expAntes === 0 && semFuncao.expDepois === 0 && semFuncao.deltaExp === 0,
+    'aliado sem funcao de EXP mantem delta zero mesmo com expAtual mudando');
