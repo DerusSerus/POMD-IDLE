@@ -179,6 +179,39 @@
 
     renovarEstoque(semente) { return this.gerarEstoque(semente); }
 
+    // common.lua:1327-1370 (EndDayCycle): uma vez por dia zera base_shop e
+    // reamostra com GAME:GetDailySeed(). A semente do dia e a chave da renovacao.
+    sincronizarDia() {
+      const regras = window.CidadeRegras;
+      const semente = (regras && typeof regras.sementeDoDia === 'function')
+        ? regras.sementeDoDia() : 0;
+      const save = (window.saveSystem && typeof window.saveSystem.carregar === 'function')
+        ? window.saveSystem.carregar() : null;
+      const global = (save && save.data && save.data.global) || {};
+      if (Number.isFinite(Number(global.diaEstoque)) && Number(global.diaEstoque) > 0) {
+        window.diaEstoque = Math.trunc(Number(global.diaEstoque));
+      }
+      const dia = Number.isFinite(Number(window.diaEstoque)) ? Math.trunc(Number(window.diaEstoque)) : 0;
+      if (dia === semente) {
+        if (Array.isArray(global.estoqueCidade) && global.estoqueCidade.length > 0) {
+          this.estoque = global.estoqueCidade.map(entrada => ({ ...entrada }));
+          this.selecao.clear();
+          window.estoqueCidade = this.estoque;
+        } else if (!Array.isArray(window.estoqueCidade)) {
+          window.estoqueCidade = [];
+        }
+        return { renovado: false, dia: semente };
+      }
+      this.gerarEstoque(semente);
+      window.diaEstoque = semente;
+      window.estoqueCidade = this.estoque.map(entrada => ({ ...entrada }));
+      if (window.saveSystem && typeof window.saveSystem.temSave === 'function'
+          && window.saveSystem.temSave()) {
+        window.saveSystem.salvar('estoque_diario');
+      }
+      return { renovado: true, dia: semente };
+    }
+
     // NPC de ground: na cidade do PMDO ele e um GroundChar, sem Faction, Alignment ou
     // Tatica de batalha (base_camp_2.rsground:307751-307766). Por isso nao entra em
     // listaInimigos/listaAliados e nunca e alvo da IA. Nao e colocado em nenhum mapa.

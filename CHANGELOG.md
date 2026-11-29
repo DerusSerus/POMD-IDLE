@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.3 F2: storage, banco e estoque diario
+
+- `src/core/storageSystem.js` transpoe `ExplorerTeam` (`Team.cs:396-409,508-582`): `storage` e um dicionario id -> quantidade, `boxStorage` preserva itens com `shopUnpaid`/`shopPrice` e `bank` recusa debitos acima do saldo.
+- `saveSystem.js` persiste `storage`, `boxStorage`, `bank`, `diaEstoque` e `estoqueCidade`. Save v1 com `armazenamento` migra uma unica vez para `boxStorage`, sem perder metadados nem duplicar itens.
+- `kecleonCidade.sincronizarDia()` aplica `common.lua:1327-1370`: reamostra a loja com a semente do dia e congela o estoque no mesmo dia; `lobby.js` chama a sincronizacao ao entrar na cidade.
+- `menuBau` delega guardar/retirar ao `storageSystem` e mostra uma visao unificada de baú e caixa. `jogo.html` preserva e restaura as cinco chaves novas no checkpoint, com cache-busting `?v=20261129_r2_2_3_storage`.
+- RED com 16 verificacoes falhando em `tools/test_storage_headless.cjs`; GREEN 35/35. Suite headless fechou em 46/46 arquivos.
+
 ### Adicionado (2026-11-29) -- R2 2.3 F1: GetSellValue
 
 - `tools/gerarMaxStackItens.js` extrai o campo `MaxStack` dos 1999 itens Released de `Data/Item` para `src/data/maxStackItensPmdo.js`. Nenhum valor é escrito à mão.

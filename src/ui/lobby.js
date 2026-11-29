@@ -43,6 +43,10 @@ class LobbyCena {
 
     entrarCidade() {
         if (!window.CidadeModo || !window.CidadeEstado || !window.CidadeRegras) return;
+        // EndDayCycle (common.lua:1327): reamostra a loja quando o dia mudou.
+        if (window.kecleonCidade && typeof window.kecleonCidade.sincronizarDia === 'function') {
+            window.kecleonCidade.sincronizarDia();
+        }
         this._setControlesSalaVisiveis(false);
         this.cidade = window.CidadeModo.criar({
             ctx: this.ctx,

@@ -203,6 +203,18 @@ class SaveSystem {
         const baseAliados = Array.isArray(globais.baseAliados) ? globais.baseAliados : [];
         const inventario = Array.isArray(globais.inventarioJogador) ? globais.inventarioJogador : [];
         const armazenamento = Array.isArray(globais.armazenamentoJogador) ? globais.armazenamentoJogador : [];
+        const estadoStorage = (globais.storageSystem && typeof globais.storageSystem.estado === "function")
+            ? globais.storageSystem.estado()
+            : { storage: globais.storage, boxStorage: globais.boxStorage, bank: globais.bank };
+        const storage = (estadoStorage.storage && typeof estadoStorage.storage === "object"
+            && !Array.isArray(estadoStorage.storage)) ? estadoStorage.storage : {};
+        const boxStorage = Array.isArray(estadoStorage.boxStorage) ? estadoStorage.boxStorage : [];
+        const bank = (Number.isFinite(Number(estadoStorage.bank)) && Number(estadoStorage.bank) >= 0)
+            ? Number(estadoStorage.bank) : 0;
+        const diaEstoque = (Number.isFinite(Number(globais.diaEstoque)) && Number(globais.diaEstoque) > 0)
+            ? Math.trunc(Number(globais.diaEstoque)) : null;
+        const estoqueCidade = Array.isArray(globais.estoqueCidade)
+            ? globais.estoqueCidade.map(item => ({ ...item })) : [];
         return {
             player: (player && typeof player.toSaveDTO === "function") ? player.toSaveDTO() : null,
             aliados: aliados
@@ -218,8 +230,13 @@ class SaveSystem {
                 ouro: Number(globais.ouro) || 0,
                 dungeonId: globais._dungeonSelecionadaId || null,
                 inventario: inventario.map(item => ({ ...item })),
-                // Storage da equipe fora da dungeon (ExplorerTeam.Storage/BoxStorage).
+                // Storage da equipe fora da dungeon (ExplorerTeam.Storage/BoxStorage/Bank).
                 armazenamento: armazenamento.map(item => ({ ...item })),
+                storage: { ...storage },
+                boxStorage: boxStorage.map(item => ({ ...item })),
+                bank,
+                diaEstoque,
+                estoqueCidade,
                 modoAutomatico: !!globais.modoAutomatico,
                 _aliadoInicialCriado: !!globais._aliadoInicialCriado,
                 mapaDebugSemCriaturas: !!globais.mapaDebugSemCriaturas,
@@ -251,6 +268,24 @@ class SaveSystem {
         if (!Array.isArray(data.baseAliados)) data.baseAliados = [];
         if (!Array.isArray(data.global.inventario)) data.global.inventario = [];
         if (!Array.isArray(data.global.armazenamento)) data.global.armazenamento = [];
+        // Save v1 sem as chaves novas: migra uma unica vez para nao duplicar itens
+        // quando o checkpoint ja carregar storage/boxStorage separados.
+        const temChavesNovas = Object.prototype.hasOwnProperty.call(data.global, "storage")
+            || Object.prototype.hasOwnProperty.call(data.global, "boxStorage");
+        if (Array.isArray(data.global.armazenamento) && !temChavesNovas
+            && typeof window !== "undefined" && window.storageSystem
+            && typeof window.storageSystem.migrar === "function") {
+            window.storageSystem.migrar(data.global.armazenamento);
+            const migrado = window.storageSystem.estado();
+            data.global.storage = { ...migrado.storage };
+            data.global.boxStorage = migrado.boxStorage.map(item => ({ ...item }));
+            data.global.bank = migrado.bank;
+        }
+        if (!data.global.storage || typeof data.global.storage !== "object" || Array.isArray(data.global.storage)) data.global.storage = {};
+        if (!Array.isArray(data.global.boxStorage)) data.global.boxStorage = [];
+        if (!Number.isFinite(Number(data.global.bank)) || Number(data.global.bank) < 0) data.global.bank = 0;
+        if (!Number.isFinite(Number(data.global.diaEstoque)) || Number(data.global.diaEstoque) <= 0) data.global.diaEstoque = null;
+        if (!Array.isArray(data.global.estoqueCidade)) data.global.estoqueCidade = [];
         if (!Number.isFinite(Number(data.global.ouro))) data.global.ouro = 0;
         if (typeof data.global.dungeonId !== "string") data.global.dungeonId = null;
         if (typeof data.global.modoAutomatico !== "boolean") data.global.modoAutomatico = false;

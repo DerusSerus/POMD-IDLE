@@ -57,12 +57,20 @@ class MenuBau {
     }
 
     get armazenamento() {
+        if (window.storageSystem && typeof window.storageSystem.itens === 'function') {
+            return window.storageSystem.itens();
+        }
         this._garantirArrays();
         return window.armazenamentoJogador;
     }
 
     reiniciar() {
         window.armazenamentoJogador = [];
+        if (window.storageSystem && typeof window.storageSystem.estado === 'function') {
+            window.storage = {};
+            window.boxStorage = [];
+            window.bank = 0;
+        }
         this._carregadoDoSave = true;
         this.cursorBolsa = 0;
         this.cursorBau = 0;
@@ -76,9 +84,27 @@ class MenuBau {
         const save = (window.saveSystem && typeof window.saveSystem.carregar === "function")
             ? window.saveSystem.carregar()
             : null;
-        const armazenamento = save && save.data && save.data.global && save.data.global.armazenamento;
+        const global = save && save.data && save.data.global;
+        const armazenamento = global && global.armazenamento;
         if (Array.isArray(armazenamento)) {
             window.armazenamentoJogador = armazenamento.map(item => ({ ...item }));
+        }
+        if (global && window.storageSystem && typeof window.storageSystem.estado === 'function') {
+            const temChavesNovas = Object.prototype.hasOwnProperty.call(global, 'storage')
+                || Object.prototype.hasOwnProperty.call(global, 'boxStorage');
+            if (temChavesNovas) {
+                window.storage = (global.storage && typeof global.storage === 'object'
+                    && !Array.isArray(global.storage)) ? { ...global.storage } : {};
+                window.boxStorage = Array.isArray(global.boxStorage)
+                    ? global.boxStorage.map(item => ({ ...item })) : [];
+                window.bank = Number.isFinite(Number(global.bank)) && Number(global.bank) >= 0
+                    ? Number(global.bank) : 0;
+            } else if (Array.isArray(armazenamento)) {
+                window.storage = {};
+                window.boxStorage = [];
+                window.bank = 0;
+                window.storageSystem.migrar(armazenamento);
+            }
         }
         this._carregadoDoSave = true;
     }
@@ -218,7 +244,11 @@ class MenuBau {
         const disponivel = Math.max(1, Math.trunc(Number(selecionado.qtd) || 1));
         const quantidade = tudo ? disponivel : 1;
         if (quantidade > disponivel) return false;
-        this._adicionarAoBau(selecionado, quantidade);
+        if (window.storageSystem && typeof window.storageSystem.guardar === 'function') {
+            if (!window.storageSystem.guardar(selecionado, quantidade)) return false;
+        } else {
+            this._adicionarAoBau(selecionado, quantidade);
+        }
         if (quantidade >= disponivel) this.bolsa.splice(indice, 1);
         else selecionado.qtd = disponivel - quantidade;
         this.mensagem = tudo ? "ITENS GUARDADOS" : "ITEM GUARDADO";
@@ -255,13 +285,29 @@ class MenuBau {
         const opcoes = selecionado.shopUnpaid
             ? { shopUnpaid: true, shopPrice: Number(selecionado.shopPrice) || 0 }
             : {};
+        if (window.storageSystem && typeof window.storageSystem.retirar === 'function') {
+            const atual = window.storageSystem.estado();
+            const noBau = (Number(atual.storage[selecionado.id]) || 0)
+                + atual.boxStorage
+                    .filter(slot => slot && String(slot.id) === String(selecionado.id))
+                    .reduce((soma, slot) => soma + (Number(slot.qtd) || 1), 0);
+            if (noBau < 1) {
+                this.mensagem = "ITEM INDISPONIVEL";
+                return false;
+            }
+        }
         const adicionado = gerenciador.adicionarAoInventario(selecionado.id, 1, opcoes);
         if (!adicionado) {
             this.mensagem = "A BOLSA ESTA CHEIA";
             return false;
         }
-        if ((Number(selecionado.qtd) || 1) <= 1) this.armazenamento.splice(indice, 1);
-        else selecionado.qtd = (Number(selecionado.qtd) || 1) - 1;
+        if (window.storageSystem && typeof window.storageSystem.retirar === 'function') {
+            window.storageSystem.retirar(selecionado.id, 1);
+        } else if ((Number(selecionado.qtd) || 1) <= 1) {
+            this.armazenamento.splice(indice, 1);
+        } else {
+            selecionado.qtd = (Number(selecionado.qtd) || 1) - 1;
+        }
         this.mensagem = "ITEM RETIRADO";
         this._limitarCursors();
         if (persistir) this._persistir();

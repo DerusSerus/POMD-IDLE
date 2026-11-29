@@ -154,7 +154,7 @@ if (window.LobbyCena) {
         !codigoLobby.includes('fillText("ENTRAR NA CIDADE"') &&
         !codigoLobby.includes('ponto.x >= 208'),
         'o desenho e o clique antigos do canvas foram removidos');
-    check(html.includes('src/ui/lobby.js?v=20261128_rodape_lobby'),
+    check(html.includes('src/ui/lobby.js?v=20261129_r2_2_3_storage'),
         'jogo.html usa o cache-busting atualizado de lobby.js');
     const inicio = html.indexOf('window.mostrarLobby = async function() {');
     check(inicio >= 0, 'jogo.html define window.mostrarLobby');
