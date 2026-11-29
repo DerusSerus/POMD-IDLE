@@ -65,7 +65,7 @@ class RankSystem {
         }
         this._persistir();
         if (mudou) {
-            try { window.audioManager?.tocar?.('rankUp'); } catch (_) { /* audio best-effort */ }
+            try { (window.audio || window.audioManager)?.tocar?.('rankUp'); } catch (_) { /* audio best-effort */ }
         }
         return this.estado();
     }

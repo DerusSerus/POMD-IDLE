@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- Validacao no navegador da R2 2.2
+
+- `jogo.html` tinha quatro tags `<script src=...>` sem `</script>` (terreno.js, timeLimit.js, ranksPmdo.js e saveSystem.js), inseridas durante as tres fatias. O navegador interpretava os scripts seguintes como conteudo das tags abertas e nao carregava `saveSystem.js`, `rankSystem.js` nem `mapGenerator.js`. Corrigido; agora `window.saveSystem`, `rankSystem`, `audio`, `turnos`, `mapGenerator`, `terreno` e `timeLimit` estao presentes e o console nao reporta erros.
+- `timeLimit.js` e `rankSystem.js` procuravam `window.audioManager`, mas a instancia real do jogo e `window.audio`. A fanfarra de aviso/timeout e o `rankUp` agora usam `window.audio || window.audioManager`.
+- `rankSystem.inicializar()` passou a ser chamado no boot e na restauracao do checkpoint; a capacidade da bolsa sai do placeholder 20 para o `BagSize` canonico do rank (24 em `none`) antes de qualquer interacao. `aplicarTimeLimitDoAndar()` reinicia o contador por piso na entrada da partida e na descida de andar; antes disso o TimeLimit ficava com limite 0 e nunca decrementava.
+- Validacao no navegador: 12 ranks e cadeia canonica, `capacidadeBolsa = 24`, camada de terreno de `secret_garden` com `grass`, e `tiny_tunnel` andar 9 com limite 600 decrementando para 595 apos cinco ticks. Suite headless verde em 44/44 arquivos.
+
 ### Adicionado (2026-11-29) -- R2 2.2 F3: Rank e fama
 
 - `src/data/ranksPmdo.js` publica os 12 ranks de `Data/Rank/*.json` v0.8.12 (o brief do plano dizia 13; o dataset tem 12, confirmado por listagem). `nomePt` vem de `LocalTexts.pt` com fallback para `DefaultText`; `bagSize`, `fameToNext` e `next` sao os campos canonicos. `CADEIA_RANKS` percorre `next` a partir de `none`.

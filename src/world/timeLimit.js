@@ -46,7 +46,7 @@ class TimeLimitEngine {
     }
 
     _bgmAtual() {
-        const audio = window.audioManager;
+        const audio = window.audio || window.audioManager;
         if (!audio) return null;
         if (typeof audio.bgmAtual === 'function') return audio.bgmAtual();
         return audio._bgmChave || null;
@@ -57,7 +57,7 @@ class TimeLimitEngine {
         this.avisos[valor] = true;
         window.hud?.enviarMensagemLog?.(this.MENSAGENS[valor]);
         this._emitirVento();
-        const audio = window.audioManager;
+        const audio = window.audio || window.audioManager;
         if (!audio) return;
         // Canonico: se a BGM atual nao e Wind.ogg, toca como fanfarra;
         // se ja e a BGM do evento, toca como SE de batalha.
@@ -94,7 +94,7 @@ class TimeLimitEngine {
         window.mapStatus?.limpar?.();
         window.hud?.enviarMensagemLog?.(this.MENSAGENS[0]);
         this._emitirVento();
-        const audio = window.audioManager;
+        const audio = window.audio || window.audioManager;
         audio?.pararBGM?.(0);
         audio?.tocar?.('tempoEsgotado');
         this._fadeAtivo = true;
