@@ -1158,10 +1158,10 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.controlarEquipe = false;
  const btnAuto = document.getElementById('btn-auto');
  if (btnAuto) { btnAuto.innerText = 'Modo Automatico: DESLIGADO'; btnAuto.classList.remove('ativo'); }
- // Para o desenho da dungeon e limpa o canvas antes de abrir o lobby.
+ // Para o desenho da dungeon e limpa o canvas antes de abrir a tela de resultado.
+ // O card do lider continua visivel durante a tela: mostrarLobby() sincroniza os
+ // retratos quando o callback de Continuar/Enter for chamado.
  window.jogoIniciado = false;
- const painelAzul = document.getElementById('painel-lider-pmd');
- if (painelAzul) painelAzul.style.display = 'none';
  if (render && render.ctx) { render.ctx.fillStyle = '#0c1724'; render.ctx.fillRect(0, 0, canvas.width, canvas.height); }
  // A conclusao ja registrou o resultado especifico acima; evita log duplicado.
  if (motivoNormalizado !== 'concluida') {

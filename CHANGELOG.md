@@ -8,6 +8,7 @@
 - `src/turns/turnos.js` envia a derrota por HP zero para `sairDaDungeon('derrota')` com guarda contra disparo duplo.
 - `sairDaDungeon` para a BGM da dungeon com `pararBGM(500)`, distingue fuga com penalidade de Orbe de Fuga e so volta ao lobby depois de fechar a tela.
 - `SUPPLY ANALYSIS - EM PREPARACAO` reserva a area para o grafico de gasto e EXP por turno da proxima fatia.
+- Corrigido: `sairDaDungeon` nao esconde mais o card do lider (`#painel-lider-pmd`) antes da tela de resultado; o retrato permanece visivel ate `mostrarLobby()` sincronizar os cards ao fechar.
 - Cache-busting `?v=20261129_r2_3_1_resultado` em snapshotDungeon, telaResultadoDungeon, itensChao e turnos; validacao headless das quatro tarefas e da suite completa.
 
 ### Adicionado (2026-11-29) -- R2 IQ F3: practice_swinger

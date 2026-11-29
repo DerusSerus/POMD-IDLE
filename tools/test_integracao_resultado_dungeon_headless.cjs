@@ -62,6 +62,9 @@ assert(corpoSaida.includes('window.telaResultadoDungeon?.abrir?.(relatorio, () =
 const chamadasLobby = corpoSaida.split('window.mostrarLobby?.()').length - 1;
 assert(chamadasLobby === 2,
     'mostrarLobby aparece so no callback e no fallback (2 ocorrencias, encontradas ' + chamadasLobby + ')');
+const escondeRetratoLider = /painel-lider-pmd[\s\S]{0,160}?style\.display\s*=\s*['"]none['"]/.test(corpoSaida);
+assert(!escondeRetratoLider,
+    'saida da dungeon nao esconde o retrato do lider antes da tela de resultado');
 assert(corpoSaida.includes("getElementById('tela-resultado')") &&
     corpoSaida.includes("style.display = 'block'") &&
     corpoLobby.includes("style.display = 'none'"),
