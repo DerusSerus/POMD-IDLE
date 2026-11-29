@@ -668,6 +668,15 @@ class StatusEngine {
    }
   } catch (_) {}
  }
+ // 0.55 IQ Skills: reaproveita os bloqueios de status ja existentes no motor.
+ const contextoIq = { id, opcoes };
+ if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+  window.iqSkillsHooks.aplicar('antesStatus', alvo, contextoIq);
+ }
+ if (contextoIq.bloquear) {
+  if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> resistiu a ${def.nomePt.toLowerCase()} (${contextoIq.bloquear}).`);
+  return { ok: false, motivo: contextoIq.bloquear };
+ }
  // 0.5 Sleepless bloqueia a aplicacao de sleep e yawning (PreventStatusCheck do dump)
  if ((id === "sleep" || id === "yawning") && alvo.statusAtual === "sleepless") {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> esta insone - nao consegue adormecer!');
@@ -1315,7 +1324,12 @@ class StatusEngine {
  }
 
  // A cura por qualquer meio (itens e afins) � o veneno corta a recupera��o pela metade (PMDO RestoreHPMultEvent)
- ajustarCura(alvo, quantidade) { const q = Math.floor(Number(quantidade) || 0);
+ ajustarCura(alvo, quantidade, origem) {
+ const contextoIq = { quantidade: Math.floor(Number(quantidade) || 0), origem: origem || '' };
+ if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+  window.iqSkillsHooks.aplicar('ajustarCura', alvo, contextoIq);
+ }
+ const q = Math.max(0, Math.trunc(Number(contextoIq.quantidade) || 0));
  if (alvo && alvo.statusAtual && (alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic")) {
  return Math.max(1, Math.floor(q / 2));
  }
@@ -1615,6 +1629,12 @@ class StatusEngine {
  // durante o proprio OnTurnEnds (yawning).
  tickInicioDeTurno(alvo) {
   if (!alvo || alvo.estaMorrendo || alvo.dead) return;
+  // IQ Skills de contra-ataque aplicam status que o motor ja possui.
+  if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+   window.iqSkillsHooks.aplicar('inicioTurno', alvo, {
+    aplicarStatus: id => this.aplicarStatus(alvo, id, { silencioso: true })
+   });
+  }
   const recem = !!alvo.statusRecemAplicado;
   alvo.statusRecemAplicado = false;
   if (recem || alvo.statusAtual !== "sleep") return;
@@ -1632,6 +1652,12 @@ class StatusEngine {
  if (!alvo || alvo.estaMorrendo) {
  if (alvo) this._removerLeechSeed(alvo, { silencioso: true }); // hospedeiro caiu ? semente murcha
  return;
+ }
+ // IQ Skills de curacao delegam ao removerStatus existente.
+ if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+  window.iqSkillsHooks.aplicar('tickStatus', alvo, {
+   removerStatus: id => this.removerStatus(alvo, id, { silencioso: true })
+  });
  }
  // Volateis (OnTurnEnds dos CountDownRemove/Nightmare/CountDown do yawning)
  const recemAplicado = this._tickVolateis(alvo);

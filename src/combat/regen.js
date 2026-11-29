@@ -43,7 +43,7 @@ class RegenManager {
  // Cura aplicando o multiplicador de cura do veneno (veneno corta pela metade).
  _curarComVeneno(alvo, quantidade) {
  if (window.statusEngine && typeof window.statusEngine.ajustarCura === "function") {
- return window.statusEngine.ajustarCura(alvo, quantidade);
+ return window.statusEngine.ajustarCura(alvo, quantidade, 'regen');
  }
  return Math.floor(quantidade);
  }
@@ -52,7 +52,11 @@ class RegenManager {
  aplicarRegeneracao(alvo, opcoes = {}) {
  if (!alvo || alvo.estaMorrendo) return 0;
  if (this.estaEmCombate()) return 0;
- const bruto = this._calcularRegeneracao(alvo);
+ const contextoIq = { quantidade: this._calcularRegeneracao(alvo) };
+ if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+  window.iqSkillsHooks.aplicar('regenNatural', alvo, contextoIq);
+ }
+ const bruto = Math.max(0, Math.trunc(Number(contextoIq.quantidade) || 0));
  const maxHP = (typeof alvo.obterVidaMaxima === "function") ? alvo.obterVidaMaxima()
  : (alvo.vidaMaximaBase || alvo.hpMaximo || 45);
  if (alvo === window.player && typeof window.heroiHP === "number") {

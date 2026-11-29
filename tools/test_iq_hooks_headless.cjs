@@ -78,7 +78,7 @@ if (hooks) {
     assert(esperados.every(id => marcadas.some(skill => skill.id === id)), 'marcacao cobre as oito skills pendentes');
 
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_hooks'),
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_status'),
         'jogo.html carrega o registrador com cache-busting');
 
     const roadmap = fs.readFileSync(path.join(ROOT, 'ROADMAP.md'), 'utf8');

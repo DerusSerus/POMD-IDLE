@@ -42,6 +42,39 @@
     }
   }
 
+  // Status, cura e regeneracao: so delega para mecanicos que o motor ja tem.
+  // Os fatores de cura (2) e regeneracao (1/16) ja existem em statusEngine/regen.
+  registrar('status_checker', 'antesStatus', (ator, ctx) => {
+    if (ctx && ctx.id && ctx.id === ator.statusAtual) ctx.bloquear = 'status_checker';
+  });
+  registrar('nonsleeper', 'antesStatus', (ator, ctx) => {
+    if (ctx && (ctx.id === 'sleep' || ctx.id === 'yawning')) ctx.bloquear = 'nonsleeper';
+  });
+  registrar('self_curer', 'tickStatus', (ator, ctx) => {
+    if (ator.statusAtual && ctx && typeof ctx.removerStatus === 'function') ctx.removerStatus(ator.statusAtual);
+  });
+  registrar('counter_basher', 'inicioTurno', (ator, ctx) => {
+    if (ctx && typeof ctx.aplicarStatus === 'function' && !(ator.volateis && ator.volateis.counter)) {
+      ctx.aplicarStatus('counter');
+    }
+  });
+  registrar('counter_hitter', 'inicioTurno', (ator, ctx) => {
+    if (ctx && typeof ctx.aplicarStatus === 'function' && !(ator.volateis && ator.volateis.mini_counter)) {
+      ctx.aplicarStatus('mini_counter');
+    }
+  });
+  registrar('wise_healer', 'ajustarCura', (ator, ctx) => {
+    // A skill clássica vale para cura por golpe/item, nao para regeneracao natural.
+    if (ctx && ctx.origem !== 'regen' && Number.isFinite(Number(ctx.quantidade))) {
+      ctx.quantidade = Math.floor(Number(ctx.quantidade) * 2);
+    }
+  });
+  registrar('quick_healer', 'regenNatural', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.quantidade))) {
+      ctx.quantidade = Math.floor(Number(ctx.quantidade) * 2);
+    }
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;
