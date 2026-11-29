@@ -97,6 +97,8 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   const reposicao = [];
   // Visibilidade por piso (canonico MapDataStep: TileSight/CharSight e raios).
   const visao = [];
+  // Clima inicial do piso (canonico DefaultMapStatusStep com SetterID default_weather).
+  const climasIniciais = [];
   let pisoGlobal = 0;
   for (const seg of obj.Segments || []) {
     const raw = seg.Floors;
@@ -153,6 +155,12 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
           });
           continue;
         }
+        if (t.includes('DefaultMapStatusStep') && v.SetterID === 'default_weather') {
+          const ids = Array.isArray(v.DefaultMapStatus)
+            ? v.DefaultMapStatus.map(id => String(id)).filter(Boolean) : [];
+          if (ids.length) climasIniciais.push({ piso: Number.isFinite(piso) ? piso : 0, ids });
+          continue;
+        }
         if (!t.includes('MobSpawnSettingsStep')) continue;
         const rep = v.Respawn || {};
         reposicao.push({
@@ -167,6 +175,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
   reposicao.sort((a, b) => a.piso - b.piso);
   populacaoInicial.sort((a, b) => a.piso - b.piso);
   visao.sort((a, b) => a.piso - b.piso);
+  climasIniciais.sort((a, b) => a.piso - b.piso);
 
   // Direção da escada por andar. Fonte canônica: GenSteps de cada piso com
   // MapTileStep (Tile.ID) ou FloorStairsStep (Exits[].Tile.ID). O índice em
@@ -213,6 +222,7 @@ for (const f of fs.readdirSync(path.join(PMDO, 'Zone'))) {
     populacaoInicial,
     escadas,
     visao,
+    climasIniciais,
     gen1Ativas: ativas,
   });
 }

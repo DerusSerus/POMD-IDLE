@@ -350,7 +350,22 @@ class DungeonManager {
  }
  }
 
- _infoTema(id) {
+  _aplicarClimaDoAndar() {
+   const andar = (typeof window !== "undefined" && window.andarAtual) || 1;
+   const zona = (typeof window !== "undefined" && window.zoneLoader?.zonaDoAndar)
+     ? window.zoneLoader.zonaDoAndar(andar) : null;
+   let aplicado = null;
+   if (typeof window !== "undefined" && window.climaEngine
+       && typeof window.climaEngine.aplicarClimaDoAndar === "function") {
+   aplicado = window.climaEngine.aplicarClimaDoAndar(zona, andar);
+   }
+   if (aplicado === null && typeof window !== "undefined" && window.climaEngine
+       && typeof window.climaEngine.sortearParaAndar === "function") {
+   window.climaEngine.sortearParaAndar();
+   }
+  }
+
+  _infoTema(id) {
  if (!this.manifestoTemas) return null;
  return this.manifestoTemas.temas.find(t => t.id === id) || null;
  }
@@ -491,7 +506,7 @@ class DungeonManager {
   window.escadaGrid = escada;
   if (window.itensChaoManager && typeof window.itensChaoManager.limpar === "function") window.itensChaoManager.limpar();
   this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
-  if (window.climaEngine && typeof window.climaEngine.sortearParaAndar === "function") window.climaEngine.sortearParaAndar();
+  this._aplicarClimaDoAndar();
   window.mapaDebugSemCriaturas = true;
   return this.mapaAtual;
  }
@@ -578,10 +593,8 @@ class DungeonManager {
  // rotação _legado (B1F) → 154 temas PMDO (B2F+) → repete no ciclo
  this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
 
- // Sorteia o clima do andar (30% de chance dos 4 climas; vale pelo andar):
- if (window.climaEngine && typeof window.climaEngine.sortearParaAndar === "function") {
- window.climaEngine.sortearParaAndar();
- }
+ // Clima canonico do piso; sorteio de 30% so como fallback:
+ this._aplicarClimaDoAndar();
 
  return this.mapaAtual;
  }

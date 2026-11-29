@@ -34,7 +34,7 @@ class ZoneLoader {
 
     async _lerArquivo() {
         try {
-            const resposta = await fetch('data/zone_spawns.json?v=20261126_gen23');
+            const resposta = await fetch('data/zone_spawns.json?v=20261129_t1_clima');
             if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
             this.dados = await resposta.json();
         } catch (e) {
@@ -160,6 +160,15 @@ class ZoneLoader {
             .filter(e => Number(e.piso) <= piso && (e.id === 'stairs_go_up' || e.id === 'stairs_go_down'))
             .sort((a, b) => Number(b.piso) - Number(a.piso))[0];
         return anterior && anterior.id === 'stairs_go_up' ? 'subir' : 'descer';
+    }
+
+    // Clima inicial canonico do piso (DefaultMapStatusStep com SetterID
+    // default_weather). piso = andar-1 (B1F = 0). Sem definicao, devolve null.
+    climaDoAndar(zona, andar) {
+        const pisos = (zona && Array.isArray(zona.climasIniciais)) ? zona.climasIniciais : [];
+        if (!pisos.length) return null;
+        const alvo = Math.max(0, (Number(andar) || 1) - 1);
+        return pisos.find(c => Number(c.piso) === alvo) || null;
     }
 
     // Visibilidade por andar (canonico MapDataStep: TileSight/CharSight e raios).

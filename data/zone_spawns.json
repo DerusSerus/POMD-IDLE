@@ -641,6 +641,20 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 1,
+          "ids": [
+            "rain"
+          ]
+        },
+        {
+          "piso": 6,
+          "ids": [
+            "sandstorm"
+          ]
+        }
       ]
     },
     {
@@ -653,7 +667,8 @@
       "populacaoInicial": [],
       "gen1Ativas": 0,
       "escadas": [],
-      "visao": []
+      "visao": [],
+      "climasIniciais": []
     },
     {
       "id": "cave_of_whispers",
@@ -1133,7 +1148,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "eon_island",
@@ -1236,7 +1252,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "guildmaster_trail",
@@ -5988,7 +6005,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "labyrinth_of_the_lost",
@@ -6091,7 +6109,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "secret_garden",
@@ -10686,7 +10705,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "the_neverending_tale",
@@ -10789,7 +10809,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "tiny_tunnel",
@@ -11543,7 +11564,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "tropical_path",
@@ -11885,7 +11907,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "bramble_woods",
@@ -12632,7 +12655,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "faded_trail",
@@ -13218,7 +13242,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "prism_isles",
@@ -13321,7 +13346,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "training_maze",
@@ -13362,7 +13388,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "faultline_ridge",
@@ -13858,7 +13885,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "fertile_valley",
@@ -14683,7 +14711,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "bravery_road",
@@ -15047,7 +15076,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "flyaway_cliffs",
@@ -15664,6 +15694,78 @@
           "charSight": 1,
           "tileSightRadius": -1,
           "charSightRadius": -1
+        }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 3,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 4,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 5,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 6,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 7,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 9,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
         }
       ]
     },
@@ -17269,7 +17371,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "lava_floe_island",
@@ -18696,7 +18799,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "overgrown_wilds",
@@ -19772,7 +19876,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "trickster_woods",
@@ -20769,7 +20874,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "wayward_wetlands",
@@ -22171,7 +22277,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "copper_quarry",
@@ -23207,7 +23314,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "depleted_basin",
@@ -23880,7 +23988,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "deserted_fortress",
@@ -24418,7 +24527,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "moonlit_courtyard",
@@ -25714,6 +25824,68 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 7,
+          "ids": [
+            "misty_terrain"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 9,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 10,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 11,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 12,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 13,
+          "ids": [
+            "misty_terrain",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        }
       ]
     },
     {
@@ -27006,7 +27178,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "ambush_forest",
@@ -28267,7 +28440,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "castaway_cave",
@@ -29274,7 +29448,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "forsaken_desert",
@@ -29799,6 +29974,20 @@
           "charSight": 1,
           "tileSightRadius": -1,
           "charSightRadius": -1
+        }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 1,
+          "ids": [
+            "sunny"
+          ]
+        },
+        {
+          "piso": 3,
+          "ids": [
+            "sunny"
+          ]
         }
       ]
     },
@@ -31357,6 +31546,88 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 1,
+          "ids": [
+            "sunny",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 2,
+          "ids": [
+            "sunny",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 3,
+          "ids": [
+            "sunny",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 4,
+          "ids": [
+            "sunny",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 5,
+          "ids": [
+            "sunny",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "rain",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 9,
+          "ids": [
+            "rain",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 10,
+          "ids": [
+            "rain",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 11,
+          "ids": [
+            "rain",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 12,
+          "ids": [
+            "rain",
+            "clear",
+            "clear"
+          ]
+        }
       ]
     },
     {
@@ -32051,7 +32322,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "wisdom_road",
@@ -32415,7 +32687,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "energy_garden",
@@ -32779,7 +33052,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "relic_tower",
@@ -33639,7 +33913,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "starfall_heights",
@@ -33742,7 +34017,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "veiled_ridge",
@@ -34982,7 +35258,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "barren_tundra",
@@ -36611,6 +36888,196 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 0,
+          "ids": [
+            "snow"
+          ]
+        },
+        {
+          "piso": 1,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 2,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 3,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 4,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 5,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 6,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 7,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 9,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 10,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 11,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 12,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 13,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 14,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 15,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 16,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 17,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 18,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 19,
+          "ids": [
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 20,
+          "ids": [
+            "hail",
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 22,
+          "ids": [
+            "hail",
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 24,
+          "ids": [
+            "hail",
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 26,
+          "ids": [
+            "hail",
+            "snow",
+            "clear"
+          ]
+        },
+        {
+          "piso": 28,
+          "ids": [
+            "hail",
+            "snow",
+            "clear"
+          ]
+        }
       ]
     },
     {
@@ -37033,7 +37500,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "snowbound_path",
@@ -38258,6 +38726,127 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 4,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 5,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 6,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 7,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 9,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 10,
+          "ids": [
+            "snow",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 11,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 12,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 13,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 14,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 15,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 16,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 17,
+          "ids": [
+            "snow",
+            "clear",
+            "clear"
+          ]
+        }
       ]
     },
     {
@@ -39443,6 +40032,129 @@
           "charSight": 1,
           "tileSightRadius": -1,
           "charSightRadius": -1
+        }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 0,
+          "ids": [
+            "sandstorm",
+            "hail"
+          ]
+        },
+        {
+          "piso": 2,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 4,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 6,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 8,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 10,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 12,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 14,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 16,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 17,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 18,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 19,
+          "ids": [
+            "sandstorm",
+            "hail",
+            "clear",
+            "clear",
+            "clear",
+            "clear"
+          ]
         }
       ]
     },
@@ -41539,6 +42251,32 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
+      ],
+      "climasIniciais": [
+        {
+          "piso": 26,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 27,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear"
+          ]
+        },
+        {
+          "piso": 28,
+          "ids": [
+            "cloudy",
+            "clear",
+            "clear"
+          ]
+        }
       ]
     },
     {
@@ -43585,7 +44323,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "uncharted_waters",
@@ -46147,7 +46886,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "inscribed_cave",
@@ -46250,7 +46990,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "the_sky",
@@ -47136,7 +47877,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "cave_of_solace",
@@ -47877,7 +48619,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "royal_halls",
@@ -48618,7 +49361,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     },
     {
       "id": "the_abyss",
@@ -51244,7 +51988,8 @@
           "tileSightRadius": -1,
           "charSightRadius": -1
         }
-      ]
+      ],
+      "climasIniciais": []
     }
   ]
 }

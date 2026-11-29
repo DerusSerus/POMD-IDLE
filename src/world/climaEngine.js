@@ -68,7 +68,20 @@ window.climaEngine = (() => {
  // -1 => acerto certo (Blizzard sob hail/snow, Thunder/Hurricane sob chuva)
  // 50 => cinquenta por cento (qualquer um sob sol)
  // null => sem mudança (usa o HitRate de base da ficha)
- function modificadorAccuracy(idSkill) {
+ function aplicarClimaDoAndar(zona, andar) {
+  if (typeof window === 'undefined' || !window.zoneLoader
+      || typeof window.zoneLoader.climaDoAndar !== 'function') return null;
+  const entrada = window.zoneLoader.climaDoAndar(zona, andar);
+  if (!entrada || !Array.isArray(entrada.ids)) return null;
+  for (const bruto of entrada.ids) {
+  const id = String(bruto || '');
+  if (id === 'clear') { limpar(); return 'clear'; }
+  if (CLIMAS[id]) { aplicar(id); return id; }
+  }
+  return null;
+  }
+
+  function modificadorAccuracy(idSkill) {
  const cfg = POR_CLIMA_SKILL[Number(idSkill)];
  if (!cfg) return null;
  const climaAgora = get();
@@ -78,6 +91,6 @@ window.climaEngine = (() => {
  }
 
  return {
- CLIMAS, get, getNome, aplicar, limpar, sortearParaAndar, modificadorAccuracy
+ CLIMAS, get, getNome, aplicar, limpar, sortearParaAndar, aplicarClimaDoAndar, modificadorAccuracy
  };
 })();
