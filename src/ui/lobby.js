@@ -31,11 +31,11 @@ class LobbyCena {
         this._instalarInteracaoBaus();
     }
 
-    // GERENCIAR e ENTRAR NA CIDADE sao controles da sala (modo equipe). Fora
-    // dela o canvas e usado pela cidade e pela Area Luminosa, entao nenhum dos
-    // dois pode aparecer.
+    // GERENCIAR, a frase CASA DA EQUIPE, ENTRAR NA CIDADE e ABRIR MAPAS sao
+    // controles da sala (modo equipe). Fora dela o canvas e usado pela cidade
+    // e pela Area Luminosa, entao nenhum deles pode aparecer.
     _setControlesSalaVisiveis(visivel) {
-        for (const id of ['btn-gerenciador-mesa', 'btn-entrar-cidade']) {
+        for (const id of ['btn-gerenciador-mesa', 'btn-entrar-cidade', 'btn-abrir-mapas', 'lobby-rodape']) {
             const botao = document.getElementById(id);
             if (botao) botao.style.display = visivel ? '' : 'none';
         }

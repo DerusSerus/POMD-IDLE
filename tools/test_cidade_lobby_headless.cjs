@@ -153,9 +153,9 @@ if (window.LobbyCena) {
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
         'src/world/cidadeEstado.js?v=20261128_base_duplicatas',
-        'src/ui/cidadeModo.js?v=20261128_botoes_cinzas',
+        'src/ui/cidadeModo.js?v=20261128_ground_luminous',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
-        'src/ui/lobby.js?v=20261128_cidade_botao_dom'
+        'src/ui/lobby.js?v=20261128_rodape_lobby'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }
