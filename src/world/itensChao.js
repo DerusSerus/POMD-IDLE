@@ -2683,7 +2683,28 @@ constructor() {
       const base = (Array.isArray(window.baseAliados) ? window.baseAliados : [])
         .filter(a => a && a.nome)
         .map(paraDTO);
-      return salvar.call(window.saveSystem, lider, time, base) !== false;
+      // A memoria da dungeon pode estar incompleta. Gravar apenas ela apagaria
+      // do save os pokemon que ja estavam na base antes da captura.
+      const carregado = typeof window.saveSystem.carregar === 'function'
+        ? window.saveSystem.carregar() : null;
+      const salvos = carregado && carregado.data
+        && Array.isArray(carregado.data.baseAliados) ? carregado.data.baseAliados : [];
+      const unir = window.CidadeEstado && typeof window.CidadeEstado.unirBaseComSave === 'function'
+        ? window.CidadeEstado.unirBaseComSave
+        : (emMemoria, antigos) => {
+            const vistos = new Set();
+            const resultado = [];
+            for (const dto of (emMemoria || []).concat(antigos || [])) {
+              if (!dto || !dto.nome) continue;
+              const chave = String(dto.nome).toLowerCase();
+              if (vistos.has(chave)) continue;
+              vistos.add(chave);
+              resultado.push(dto);
+            }
+            return resultado;
+          };
+      const baseCompleta = unir(base, salvos);
+      return salvar.call(window.saveSystem, lider, time, baseCompleta) !== false;
     } catch (erro) {
       console.warn('[SAVE] falha ao gravar recruta:', erro);
       return false;

@@ -209,7 +209,19 @@ window.listaInimigos = [nidoranMachoAlias];
 window.listaAliados = [];
 window.player = p;
 let organizacaoSalva = null;
+const baseAntiga = [{ nome: 'Rattata', nivel: 5, hpAtual: 20 },
+                    { nome: 'Pikachu', nivel: 7, hpAtual: 24 }];
 window.saveSystem = {
+    carregar() {
+        return {
+            data: {
+                player: { nome: 'Pikachu', nivel: 12, hpAtual: 50 },
+                aliados: [],
+                baseAliados: baseAntiga.map(a => ({ ...a })),
+                global: { andarAtual: 3, inventario: [], ouro: 100, armazenamento: [] }
+            }
+        };
+    },
     salvarOrganizacao(lider, aliados, base) {
         organizacaoSalva = { lider, aliados: aliados.slice(), base: base.slice() };
         return true;
@@ -224,6 +236,9 @@ assert(window.listaAliados.includes(nidoranMachoAlias), 'Nidoran macho entrou na
 assert(!window.listaInimigos.includes(nidoranMachoAlias), 'Nidoran macho saiu da lista de inimigos');
 assert(organizacaoSalva && organizacaoSalva.aliados.includes(nidoranMachoAlias),
     'recruta que entra no time e gravado no save');
+assert(organizacaoSalva && organizacaoSalva.base.some(a => a.nome === 'Rattata')
+    && organizacaoSalva.base.some(a => a.nome === 'Pikachu'),
+    'gravar o recruta nao apaga os pokemon antigos da base');
 
 // ---------- 7. Captura com o time cheio: trocar ou mandar para a base ----------
 const aliadoFake = (nome) => ({ nome, ehAliado: true, ehInimigo: false, hpAtual: 20, vidaMaxima: 20, nivel: 5 });
@@ -274,6 +289,9 @@ assert(window.baseAliados.length === 1 && window.baseAliados[0] === presoBase,
     'Base: recruta vai para a base');
 assert(organizacaoSalva && organizacaoSalva.base.includes(presoBase),
     'recruta mandado para a base e gravado no save, antes de terminar o mapa');
+assert(organizacaoSalva && organizacaoSalva.base.some(a => a.nome === 'Rattata')
+    && organizacaoSalva.base.some(a => a.nome === 'Pikachu'),
+    'a base salva continua com todos os pokemon, nao apenas o recruta');
 
 // ---------- Resumo ----------
 const idSet = new Set(dropTable.map(e => e.id));

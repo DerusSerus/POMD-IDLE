@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Base completa ao gravar recruta
+
+- `_persistirRecrutamento` passava `window.baseAliados` direto a `salvarOrganizacao`. Como a memoria dentro da dungeon pode estar incompleta, o save era sobrescrito e apenas o recruta (Bulbasaur) sobrevivia; os demais pokemon da base desapareciam da Area Luminosa.
+- Antes de gravar, a base em memoria agora e mesclada com `save.data.baseAliados` por `CidadeEstado.unirBaseComSave` (com fallback local), preservando todos os nomes sem duplicatas. Andar, ouro e inventario do envelope continuam intactos.
+- RED com 2 falhas em `test_itens_headless.cjs`; GREEN completo. No navegador, save com Rattata, Eevee e Squirtle mais o recruta Bulbasaur resultou em `['bulbasaur','rattata','eevee','squirtle']`, com andar 9 e ouro 120 preservados. Apos recarregar, os quatro apareceram na lista da Area Luminosa e o console ficou sem erros.
+- Cache-busting: `itensChao.js?v=20261128_base_completa`.
+
 ### Corrigido (2026-11-28) -- Recruta persistido e borda dos botoes de voltar
 
 - O recruta enviado para a base (ou para o time) no meio da dungeon existia apenas em memoria. Ao recarregar a pagina antes de terminar o mapa, o lobby lia o checkpoint antigo e o Bulbasaur desaparecia da Area Luminosa.
