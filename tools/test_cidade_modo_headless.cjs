@@ -264,6 +264,38 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         'imagem quebrada cai no fallback verde da bolsa');
     delete window.menuBolsa;
 
+    // Os botoes de voltar usam a mesma borda verde da bolsa.
+    const cidadeBotoes = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    const limparBotoes = () => {
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        cidadeBotoes.desenhar();
+    };
+    limparBotoes();
+    check(bordas.some(b => b.tipo === 'stroke' && b.x === 25 && b.y === 425
+        && b.w === 126 && b.h === 30), 'o botao VOLTAR AO LOBBY recebe a borda da bolsa');
+    cidadeBotoes.clicar(320, 310);
+    limparBotoes();
+    check(bordas.some(b => b.tipo === 'stroke' && b.x === 441 && b.y === 425
+        && b.w === 174 && b.h === 30), 'o botao VOLTAR A CIDADE recebe a borda da bolsa');
+
+    window.menuBolsa = {
+        bordaEstilo: 0, bordaFlash: 0, tamanhoTileUI: 8,
+        img: { borda: imagemBorda },
+        desenhar9Patch(ctx9, img, x, y, w, h, ox, oy) {
+            chamadasBorda.push({ ctx: ctx9, img, x, y, w, h, ox, oy });
+        }
+    };
+    limparBotoes();
+    check(chamadasBorda.some(c => c.x === 440 && c.y === 424 && c.w === 176 && c.h === 32),
+        'o botao VOLTAR A CIDADE usa o 9-patch da bolsa');
+    cidadeBotoes.clicar(440, 424);
+    limparBotoes();
+    check(chamadasBorda.some(c => c.x === 24 && c.y === 424 && c.w === 128 && c.h === 32),
+        'o botao VOLTAR AO LOBBY usa o 9-patch da bolsa');
+    delete window.menuBolsa;
+
     // Caminho canonico de nomes: helper real e idioma.
     const menuBolsaAnterior = window.menuBolsa;
     const itensAnteriores = window.ITENS_PMDO;

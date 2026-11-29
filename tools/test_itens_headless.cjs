@@ -208,6 +208,13 @@ assert(nidoranAliasSpawn.tiposElementais.includes('VENENOSO'), 'Alias Nidoran_ha
 window.listaInimigos = [nidoranMachoAlias];
 window.listaAliados = [];
 window.player = p;
+let organizacaoSalva = null;
+window.saveSystem = {
+    salvarOrganizacao(lider, aliados, base) {
+        organizacaoSalva = { lider, aliados: aliados.slice(), base: base.slice() };
+        return true;
+    }
+};
 const randomOriginal = Math.random;
 Math.random = () => 0;
 const capturou = window.itensChaoManager._tentarRecrutarComApricorn(p, nidoranMachoAlias, 'apricorn_purple', 'Apricorn Roxo');
@@ -215,6 +222,8 @@ Math.random = randomOriginal;
 assert(capturou.drop === false, 'Captura bem-sucedida nao devolve o Apricorn');
 assert(window.listaAliados.includes(nidoranMachoAlias), 'Nidoran macho entrou na equipe');
 assert(!window.listaInimigos.includes(nidoranMachoAlias), 'Nidoran macho saiu da lista de inimigos');
+assert(organizacaoSalva && organizacaoSalva.aliados.includes(nidoranMachoAlias),
+    'recruta que entra no time e gravado no save');
 
 // ---------- 7. Captura com o time cheio: trocar ou mandar para a base ----------
 const aliadoFake = (nome) => ({ nome, ehAliado: true, ehInimigo: false, hpAtual: 20, vidaMaxima: 20, nivel: 5 });
@@ -246,6 +255,8 @@ assert(window.listaAliados.length === 3 && window.listaAliados.includes(preso) &
 assert(window.baseAliados.length === 1 && window.baseAliados[0] === a2,
     'Troca: substituido vai para a base e nao e excluido');
 assert(!window.listaInimigos.includes(preso), 'Troca: recruta sai da lista de inimigos');
+assert(organizacaoSalva && organizacaoSalva.aliados.includes(preso)
+    && organizacaoSalva.base.includes(a2), 'troca de recruta e gravada no save');
 
 const presoBase = alvoCheio();
 window.listaInimigos = [presoBase];
@@ -261,6 +272,8 @@ assert(window.listaAliados.length === 3 && !window.listaAliados.includes(presoBa
     'Base: time cheio permanece inalterado');
 assert(window.baseAliados.length === 1 && window.baseAliados[0] === presoBase,
     'Base: recruta vai para a base');
+assert(organizacaoSalva && organizacaoSalva.base.includes(presoBase),
+    'recruta mandado para a base e gravado no save, antes de terminar o mapa');
 
 // ---------- Resumo ----------
 const idSet = new Set(dropTable.map(e => e.id));

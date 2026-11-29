@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Recruta persistido e borda dos botoes de voltar
+
+- O recruta enviado para a base (ou para o time) no meio da dungeon existia apenas em memoria. Ao recarregar a pagina antes de terminar o mapa, o lobby lia o checkpoint antigo e o Bulbasaur desaparecia da Area Luminosa.
+- Novo `GerenciadorItensChao._persistirRecrutamento()` grava time e base com `saveSystem.salvarOrganizacao` imediatamente apos o recrutamento, preservando andar, ouro e inventario do envelope atual. Vale para entrada direta no time, troca de aliado e envio para a base.
+- Os botoes `VOLTAR AO LOBBY` e `VOLTAR A CIDADE` receberam a mesma borda 9-patch do MenuBorder usada pela bolsa, com fallback de `strokeRect` verde. A area de clique continua identica ao retangulo pintado.
+- RED com 3 falhas em `test_itens_headless.cjs` e 4 em `test_cidade_modo_headless.cjs`; GREEN completo. No navegador, apos gravar e recarregar, a base carregou `bulbasaur`, a lista mostrou `> Bulbasaur  N16`, o andar 9 foi preservado e as duas bordas foram aplicadas via 9-patch.
+- Cache-busting: `itensChao.js` e `cidadeModo.js` com `?v=20261128_recruta_persistido`.
+
 ### Corrigido (2026-11-28) -- Recruta em memoria na Area Luminosa
 
 - Abrir o lobby sem ter encerrado o mapa fazia `mostrarLobby` substituir `window.baseAliados` pelo checkpoint antigo. Um Bulbasaur recem-recrutado so aparecia para evoluir depois de terminar a dungeon e gravar o save.

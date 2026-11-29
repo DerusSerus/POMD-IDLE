@@ -297,6 +297,7 @@
       aplicarBorda(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h);
       area(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h, () => { modo = 'area'; });
       retangulo(24, 424, 128, 32, '#2f5f3a');
+      aplicarBorda(24, 424, 128, 32);
       texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
     }
@@ -361,6 +362,8 @@
 
       retangulo(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
         BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, '#187b18');
+      aplicarBorda(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
+        BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h);
       texto('VOLTAR A CIDADE', 456, 446, 12, '#e7ffe9');
       area(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
         BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, () => { modo = 'cidade'; });

@@ -2597,17 +2597,20 @@ constructor() {
           window.listaAliados.splice(escolha.indice, 1);
           window.baseAliados.unshift(substituido);
           hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe! <b>${substituido.nome || ''}</b> voltou para a base.`);
+          this._persistirRecrutamento();
           return;
         }
         const indiceRecruta = window.listaAliados.indexOf(recruta);
         if (indiceRecruta >= 0) window.listaAliados.splice(indiceRecruta, 1);
         window.baseAliados.unshift(recruta);
         hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> foi para a base.`);
+        this._persistirRecrutamento();
       }, { atrasoMs: atrasoPromptMs });
       return { esperaMs: atrasoPromptMs + 250, drop: false };
     }
     this._converterInimigoEmAliado(alvo);
     hud?.enviarMensagemLog?.(` <b>${nomeAlvo}</b> entrou para a equipe!`);
+    this._persistirRecrutamento();
     return { esperaMs, drop: false };
   }
 
@@ -2660,6 +2663,30 @@ constructor() {
       case 'apricorn_yellow': return byType(['electric','steel']);
       case 'apricorn_glittery': return isShiny ? 40 : -50;
       default: return 0;
+    }
+  }
+
+  // Um recruta entra na base (ou no time) no meio da dungeon. Sem gravar a
+  // organizacao na hora, recarregar a pagina volta ao checkpoint anterior e o
+  // pokemon desaparece da Area Luminosa. salvarOrganizacao preserva andar,
+  // ouro e inventario do envelope atual.
+  _persistirRecrutamento() {
+    try {
+      const salvar = window.saveSystem && window.saveSystem.salvarOrganizacao;
+      if (typeof salvar !== 'function') return false;
+      const paraDTO = alvo => (alvo && typeof alvo.toSaveDTO === 'function')
+        ? alvo.toSaveDTO() : alvo;
+      const lider = paraDTO(window.player);
+      const time = (Array.isArray(window.listaAliados) ? window.listaAliados : [])
+        .filter(a => a && a.nome && !a.estaMorrendo && !a.dead)
+        .map(paraDTO);
+      const base = (Array.isArray(window.baseAliados) ? window.baseAliados : [])
+        .filter(a => a && a.nome)
+        .map(paraDTO);
+      return salvar.call(window.saveSystem, lider, time, base) !== false;
+    } catch (erro) {
+      console.warn('[SAVE] falha ao gravar recruta:', erro);
+      return false;
     }
   }
 
