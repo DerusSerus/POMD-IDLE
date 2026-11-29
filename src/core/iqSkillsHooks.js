@@ -17,7 +17,12 @@
     if (!id || typeof fn !== 'function' || registradas[id]) return;
     // Skills sem evento equivalente no motor nao recebem comportamento inventado.
     if (pendentes().includes(id)) return;
-    registradas[id] = { evento: Array.isArray(evento) ? evento.slice() : String(evento || ''), fn };
+    const eventos = Array.isArray(evento) ? evento.slice() : [String(evento || '')];
+    registradas[id] = {
+      evento: Array.isArray(evento) ? evento.slice() : String(evento || ''),
+      eventos,
+      fn
+    };
   }
 
   function aplicar(evento, ator, contexto) {
@@ -32,8 +37,7 @@
     const ids = new Set(desbloqueadas.map(skill => skill.id));
     for (const id of Object.keys(registradas)) {
       const registro = registradas[id];
-      const eventos = Array.isArray(registro.evento) ? registro.evento : [registro.evento];
-      if (!eventos.includes(alvo) || !ids.has(id)) continue;
+      if (!registro.eventos.includes(alvo) || !ids.has(id)) continue;
       try { registro.fn(ator, contexto, alvo); }
       catch (erro) {
         if (typeof console !== 'undefined' && console.warn) {

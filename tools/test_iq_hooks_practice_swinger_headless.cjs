@@ -57,20 +57,33 @@ if (hooks) {
         'registro multi-evento');
     assert(hooks.registradas.wary_fighter && hooks.registradas.wary_fighter.evento === 'erroAtaque',
         'registro de evento unico continua string');
+    const eventos = hooks.registradas.practice_swinger && hooks.registradas.practice_swinger.eventos;
+    assert(Array.isArray(eventos) && ['erroAtaque', 'inicioTurno', 'estagio'].every(e => eventos.includes(e)),
+        'registro guarda a lista normalizada de eventos');
 
     console.log('--- ativacao pelo erro ---');
     const semSkill = ator('aerodactyl', 0);
     hooks.aplicar('erroAtaque', semSkill, { alvo: {} });
     assert(semSkill._iqPracticeSwingerTurnos === undefined, 'sem skill nao ativa o contador');
 
+    const abaixoDoLimiar = ator('aerodactyl', 194);
+    hooks.aplicar('erroAtaque', abaixoDoLimiar, { alvo: {} });
+    assert(abaixoDoLimiar._iqPracticeSwingerTurnos === undefined &&
+        deltasPara(abaixoDoLimiar, 'atk').length === 0,
+        'IQ 194 (um abaixo do limiar) nao ativa o contador nem o delta');
+
     const ativo = ator('aerodactyl', 195);
+    const vizinhas = ['def', 'spDef', 'spd', 'acc', 'eva'];
+    const deltasAntes = {};
+    for (const stat of vizinhas) deltasAntes[stat] = deltasPara(ativo, stat);
     hooks.aplicar('erroAtaque', ativo, { alvo: {} });
     assert(ativo._iqPracticeSwingerTurnos === 2, 'erro ativa o contador em dois turnos');
 
     console.log('--- deltas de estagio ---');
-    const def = deltasPara(ativo, 'def');
-    const spd = deltasPara(ativo, 'spd');
-    assert(def.length === 0 && spd.length === 0, 'o buff nao vaza para outras estatisticas');
+    const deltasDepois = {};
+    for (const stat of vizinhas) deltasDepois[stat] = deltasPara(ativo, stat);
+    assert(vizinhas.every(stat => JSON.stringify(deltasAntes[stat]) === JSON.stringify(deltasDepois[stat])),
+        'o buff nao altera def, spDef, spd, acc nem eva');
 
     const deltasAtk = deltasPara(ativo, 'atk');
     assert(deltasAtk.length === 1 && deltasAtk[0].stat === 'atk' && deltasAtk[0].delta === 1,
