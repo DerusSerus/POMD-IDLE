@@ -72,12 +72,72 @@
         return promocoes;
     }
 
+    function capturarEquipe() {
+        const lider = window.player || {};
+        const capturados = [{
+            chave: 'lider',
+            nome: String(lider.nome || ''),
+            nivel: inteiroSeguro(lider.nivel, 1),
+            expAtual: inteiroSeguro(lider.expAtual, 0),
+            calcular: typeof lider.calcularExpNecessaria === 'function'
+                ? lider.calcularExpNecessaria
+                : null
+        }];
+        const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+        aliados.slice(0, 3).forEach((aliado, indice) => {
+            const membro = aliado || {};
+            capturados.push({
+                chave: 'aliado-' + (indice + 1),
+                nome: String(membro.nome || ''),
+                nivel: inteiroSeguro(membro.nivel, 1),
+                expAtual: inteiroSeguro(membro.expAtual, 0),
+                calcular: typeof membro.calcularExpNecessariaAliado === 'function'
+                    ? membro.calcularExpNecessariaAliado
+                    : null
+            });
+        });
+        return capturados.map(membro => ({
+            chave: membro.chave,
+            nome: membro.nome,
+            nivel: membro.nivel,
+            expAtual: membro.expAtual,
+            expTotal: expAcumulada(membro.nivel, membro.expAtual, membro.calcular),
+            calcular: membro.calcular
+        }));
+    }
+
+    function membroFinal(chave) {
+        if (chave === 'lider') return window.player || {};
+        const parte = String(chave || '').split('aliado-')[1];
+        const indice = inteiroSeguro(parte, 1) - 1;
+        const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+        return aliados[indice] || {};
+    }
+
+    function relatorioEquipe(capturados) {
+        if (!Array.isArray(capturados)) return null;
+        return capturados.map(capturado => {
+            const final = membroFinal(capturado.chave);
+            const expDepois = expAcumulada(final.nivel, final.expAtual, capturado.calcular);
+            return {
+                chave: capturado.chave,
+                nome: String(final.nome || capturado.nome || ''),
+                nivelAntes: capturado.nivel,
+                nivelDepois: inteiroSeguro(final.nivel, 0),
+                expAntes: capturado.expTotal,
+                expDepois: expDepois,
+                deltaExp: expDepois - capturado.expTotal
+            };
+        });
+    }
+
     function iniciar() {
         const jogador = window.player || {};
         const inventario = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
         const estadoRank = lerEstadoRank();
 
         snapshot = {
+            equipe: capturarEquipe(),
             nivel: inteiroSeguro(jogador.nivel, 1),
             expAtual: inteiroSeguro(jogador.expAtual, 0),
             ouro: inteiroSeguro(window.ouro, 0),
@@ -98,6 +158,13 @@
             ouro: snapshot.ouro,
             fame: snapshot.fame,
             rank: snapshot.rank,
+            equipe: snapshot.equipe.map(membro => ({
+                chave: membro.chave,
+                nome: membro.nome,
+                nivel: membro.nivel,
+                expAtual: membro.expAtual,
+                expTotal: membro.expTotal
+            })),
             inventario: snapshot.inventario.map(item => ({ id: item.id, qtd: item.qtd }))
         };
     }
@@ -164,6 +231,7 @@
             motivo: motivoFinal,
             semSnapshot: snapshot === null,
             itens: itensFinais,
+            equipe: relatorioEquipe(snapshot && snapshot.equipe),
             deltas: deltas,
             rank: rank,
             serie: serie.map(amostra => Object.assign({}, amostra)),

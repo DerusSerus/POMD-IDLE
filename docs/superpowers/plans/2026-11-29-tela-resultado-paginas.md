@@ -39,28 +39,28 @@
 - Consumes: `window.expAcumulada(nivel, expAtual, fnNecessaria)` (propria do modulo), `window.player`, `window.listaAliados`.
 - Produces: `relatorio.equipe` = array de `{ chave, nome, nivelAntes, nivelDepois, expAntes, expDepois, deltaExp }`; chaves `lider` e `aliado-1..3`. `deltas`, `rank`, `itens`, `serie` e `totais` permanecem intactos.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `tools/test_snapshot_equipe_resultado_headless.cjs` carrega `src/data/itensPmdo.js`, `src/data/ranksPmdo.js` e `src/core/snapshotDungeon.js` com `(0, eval)` apos definir `global.window = globalThis`. Montar `window.player = { nome: 'Pikachu', nivel: 2, expAtual: 10, calcularExpNecessaria: () => 100 }` e `window.listaAliados = [{ nome: 'Bulbasaur', nivel: 3, expAtual: 20, calcularExpNecessariaAliado: () => 80 }, { nome: 'Squirtle', nivel: 1, expAtual: 0 }]`. Assertions:
 - `iniciar()` retorna objeto com `equipe` de 3 itens, chaves `['lider','aliado-1','aliado-2']` e `expTotal` finito em cada um.
 - Depois de alterar nivel/EXP do lider e do primeiro aliado, `finalizar('concluida').equipe` contem `deltaExp` igual a `expDepois - expAntes` para os dois, `nivelAntes`/`nivelDepois` corretos e `deltaExp === 0` para o aliado sem funcao de EXP.
 - `relatorio.itens` e `relatorio.rank` continuam presentes.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `node tools/test_snapshot_equipe_resultado_headless.cjs`
 Expected: falha em `equipe` ausente no retorno de `iniciar()`.
 
-- [ ] **Step 3: Implementar a captura da equipe**
+- [x] **Step 3: Implementar a captura da equipe**
 
 Em `iniciar()`, montar `equipe` com o lider (`chave: 'lider'`, funcao `calcularExpNecessaria`) e cada aliado de `window.listaAliados` (`chave: 'aliado-' + (i+1)`, funcao `calcularExpNecessariaAliado`), usando `expAcumulada` para `expTotal`. Guardar no `snapshot` e devolver copia no retorno. Em `finalizar()`, para cada membro capturado localizar o correspondente no estado final e produzir `relatorio.equipe` com os sete campos da interface. Valores ausentes viram 0; nunca `NaN`.
 
-- [ ] **Step 4: Rodar o teste e confirmar GREEN**
+- [x] **Step 4: Rodar o teste e confirmar GREEN**
 
 Run: `node tools/test_snapshot_equipe_resultado_headless.cjs && node tools/test_snapshot_dungeon_headless.cjs`
 Expected: ambos passam sem `FALHOU`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/core/snapshotDungeon.js tools/test_snapshot_equipe_resultado_headless.cjs
