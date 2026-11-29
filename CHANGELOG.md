@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 IQ F3: practice_swinger
+
+- `src/core/iqSkillsHooks.js` passa a aceitar mais de um evento por skill e informa o nome do evento como terceiro argumento da funcao registrada; os hooks anteriores continuam com evento unico.
+- `practice_swinger` marca dois turnos no erro de ataque, decrementa no inicio de cada turno e soma +1 em ataque e ataque especial pelo hook de estagio somente enquanto o contador estiver ativo. A base gravada em `statStages` nao e alterada; nenhum numero canonico novo foi inventado.
+- RED verificado em `test_iq_hooks_practice_swinger_headless.cjs` com nove verificacoes falhando antes do codigo; GREEN 13/13, cobrindo expiracao, reativacao, estatisticas vizinhas e coexistencia com `wary_fighter`. O teste generico do registrador passou a usar uma skill sintetica porque `practice_swinger` agora tem hook real.
+- Cache-busting atualizado para `?v=20261129_iq_f3_practice_swinger` em `jogo.html` e nos quatro testes de hooks que verificam a versao. Suíte headless final: 60 arquivos, 1888 verificações, 0 falhas; `test_traps.js` segue OK.
+
 ### Adicionado (2026-11-29) -- Wiki: grupos e habilidades de QI (PMD EoS/T/D)
 
 - `data/iq_eos_data.js` adiciona os 10 grupos de QI (A-J) e as 24 habilidades de cada grupo de Pokémon Mystery Dungeon: Explorers of Time/Darkness/Sky, com mapeamento por ndex/nome; fonte: Bulbapedia (IQ / List of Pokémon by IQ group).
