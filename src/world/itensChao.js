@@ -351,6 +351,8 @@ constructor() {
   if (window.menuBolsa && typeof window.menuBolsa._obterImgItem === "function") {
   window.menuBolsa._obterImgItem(sprite);
   }
+  // Registro best-effort para o relatorio da dungeon (item coletado e depois usado continua na tela).
+  try { window.snapshotDungeon?.registrarItem?.(id, qtd); } catch (_) { /* registro nunca impede a coleta */ }
   return true;
   }
 
