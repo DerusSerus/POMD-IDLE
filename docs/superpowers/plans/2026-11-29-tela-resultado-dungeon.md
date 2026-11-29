@@ -86,7 +86,7 @@ git commit -m "feat: snapshot e deltas da dungeon"
 - Consumes: `window.snapshotDungeon.registrarItem(id, qtd)` da Task 1.
 - Produces: nenhuma interface nova; efeito observavel e o acumulador de itens do snapshot.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 `tools/test_registro_itens_dungeon_headless.cjs`: mock de `window`, `document`, `Image` e `window.hud`; carregar `src/world/itensChao.js`. Substituir `window.snapshotDungeon` por `{ registrarItem(id, qtd) { chamadas.push([id, qtd]); return true; } }`. Assertions:
 
@@ -96,21 +96,21 @@ git commit -m "feat: snapshot e deltas da dungeon"
 - Com id vazio (`''`), retorna `false` e nao registra.
 - Sem `window.snapshotDungeon`, a funcao continua funcionando (ausencia e best-effort).
 
-- [ ] **Step 2: Rodar o teste e confirmar que falha**
+- [x] **Step 2: Rodar o teste e confirmar que falha**
 
 Run: `node tools/test_registro_itens_dungeon_headless.cjs`
 Expected: FAIL porque `adicionarAoInventario` ainda nao chama `registrarItem`.
 
-- [ ] **Step 3: Implementar o registro**
+- [x] **Step 3: Implementar o registro**
 
 Logo antes do `return true` de `adicionarAoInventario`, chamar `window.snapshotDungeon?.registrarItem?.(id, qtd)` dentro de `try/catch` vazio (registro e best-effort e nao pode impedir a coleta). Nao mudar a logica de empilhamento, sprites ou `shopUnpaid`.
 
-- [ ] **Step 4: Rodar o teste e confirmar que passa**
+- [x] **Step 4: Rodar o teste e confirmar que passa**
 
 Run: `node tools/test_registro_itens_dungeon_headless.cjs`
 Expected: todos os asserts OK.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/world/itensChao.js tools/test_registro_itens_dungeon_headless.cjs
