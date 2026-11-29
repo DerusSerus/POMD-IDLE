@@ -33,10 +33,16 @@ assert(hooks && typeof hooks.aplicar === 'function', 'aplicar e uma funcao');
 assert(hooks && hooks.registradas && typeof hooks.registradas === 'object', 'registradas e um mapa');
 
 if (hooks) {
+    // Skill sintetica: practice_swinger agora tem hook real, entao o teste
+    // generico do registrador nao pode mais reaproveitar esse id.
+    window.IQ_EXPLORERS.skills.push({
+        id: '__teste_registrador', nome: 'Teste Registrador', iq: 1,
+        grupos: ['all'], descricao: 'skill sintetica usada apenas neste teste'
+    });
     const chamadas = [];
     const primeira = (ator, ctx) => chamadas.push(['primeira', ator.nome, ctx.valor]);
-    hooks.registrar('practice_swinger', 'testeIQ', primeira);
-    assert(!!hooks.registradas.practice_swinger && hooks.registradas.practice_swinger.evento === 'testeIQ',
+    hooks.registrar('__teste_registrador', 'testeIQ', primeira);
+    assert(!!hooks.registradas.__teste_registrador && hooks.registradas.__teste_registrador.evento === 'testeIQ',
         'registrar guarda o evento da skill');
 
     hooks.aplicar('testeIQ', { nome: 'Pikachu', iq: 0 }, { valor: 1 });
@@ -49,7 +55,7 @@ if (hooks) {
     assert(chamadas.length === 1 && chamadas[0][0] === 'primeira' && chamadas[0][1] === 'Pikachu' && chamadas[0][2] === 7,
         'skill desbloqueada recebe ator e contexto');
 
-    hooks.registrar('practice_swinger', 'testeIQ', () => chamadas.push(['segunda']));
+    hooks.registrar('__teste_registrador', 'testeIQ', () => chamadas.push(['segunda']));
     hooks.aplicar('testeIQ', { nome: 'Pikachu', iq: 200 }, { valor: 1 });
     assert(chamadas.length === 2 && chamadas[1][0] === 'primeira', 'registro duplicado e ignorado');
 

@@ -17,7 +17,7 @@
     if (!id || typeof fn !== 'function' || registradas[id]) return;
     // Skills sem evento equivalente no motor nao recebem comportamento inventado.
     if (pendentes().includes(id)) return;
-    registradas[id] = { evento: String(evento || ''), fn };
+    registradas[id] = { evento: Array.isArray(evento) ? evento.slice() : String(evento || ''), fn };
   }
 
   function aplicar(evento, ator, contexto) {
@@ -32,8 +32,9 @@
     const ids = new Set(desbloqueadas.map(skill => skill.id));
     for (const id of Object.keys(registradas)) {
       const registro = registradas[id];
-      if (registro.evento !== alvo || !ids.has(id)) continue;
-      try { registro.fn(ator, contexto); }
+      const eventos = Array.isArray(registro.evento) ? registro.evento : [registro.evento];
+      if (!eventos.includes(alvo) || !ids.has(id)) continue;
+      try { registro.fn(ator, contexto, alvo); }
       catch (erro) {
         if (typeof console !== 'undefined' && console.warn) {
           console.warn('[IQ] falha no hook ' + id + ': ' + (erro && erro.message ? erro.message : erro));
@@ -151,6 +152,23 @@
     const passoX = dx || (dy ? 0 : -1);
     ator.moverPara((Number(ator.gridX) || 0) + passoX, (Number(ator.gridY) || 0) + dy,
       { forcar: true, semOnWalk: true });
+  });
+  // Erro de ataque eleva Ataque e Ataque Especial somente no proximo turno.
+  // O contador vale dois turnos: o do erro e o seguinte (inicioTurno decrementa).
+  registrar('practice_swinger', ['erroAtaque', 'inicioTurno', 'estagio'], (ator, ctx, evento) => {
+    if (!ator || !ctx) return;
+    if (evento === 'erroAtaque') {
+      ator._iqPracticeSwingerTurnos = 2;
+      return;
+    }
+    if (evento === 'inicioTurno') {
+      if (Number(ator._iqPracticeSwingerTurnos) > 0) ator._iqPracticeSwingerTurnos -= 1;
+      return;
+    }
+    if (evento !== 'estagio' || !Array.isArray(ctx.deltas)) return;
+    if (!(Number(ator._iqPracticeSwingerTurnos) > 0)) return;
+    if (ctx.stat === 'atk') ctx.deltas.push({ stat: 'atk', delta: 1 });
+    else if (ctx.stat === 'spAtk') ctx.deltas.push({ stat: 'spAtk', delta: 1 });
   });
   registrar('pp_saver', 'custoPP', (ator, ctx) => {
     if (ctx && Math.random() < 0.25) ctx.quantidade = 0;
