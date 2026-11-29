@@ -153,7 +153,7 @@ if (window.LobbyCena) {
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
         'src/world/cidadeEstado.js?v=20261128_recruta_base',
-        'src/ui/cidadeModo.js?v=20261128_recruta_persistido',
+        'src/ui/cidadeModo.js?v=20261128_retratos_cards',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
         'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {

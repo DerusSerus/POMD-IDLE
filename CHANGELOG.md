@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-28) -- Retratos nos cards da Area Luminosa
+
+- Cada card da lista de aliados passou a exibir o retrato do Pokemon, resolvido pelo mesmo dex canonico do gerenciador de aliados: `animDataLoader.obterCaminho(nome)` e `SpriteCollab/portrait/<dex>/Normal.png`.
+- Os retratos ocupam 28x28 a 28 pixels da borda esquerda do card; o nome e o nivel foram deslocados para nao sobrepor a imagem. Se o dex nao resolver ou a imagem falhar, o card mostra a inicial do nome como fallback.
+- RED com 4 falhas em `test_cidade_modo_headless.cjs` (inclusive com o desenho temporariamente desativado para provar que o teste detecta a ausencia da feature); GREEN com 91/91 e suite completa de 35 testes sem falhas. No navegador, Bulbasaur (0001), Rattata (0019), Eevee (0133) e Squirtle (0007) desenharam retratos 28x28 nas posicoes esperadas, sem erros no console, e o loop da cena redesenha automaticamente apos o carregamento das imagens.
+- Cache-busting: `cidadeModo.js?v=20261128_retratos_cards`.
+
 ### Corrigido (2026-11-28) -- Base completa ao gravar recruta
 
 - `_persistirRecrutamento` passava `window.baseAliados` direto a `salvarOrganizacao`. Como a memoria dentro da dungeon pode estar incompleta, o save era sobrescrito e apenas o recruta (Bulbasaur) sobrevivia; os demais pokemon da base desapareciam da Area Luminosa.

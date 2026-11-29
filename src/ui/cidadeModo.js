@@ -80,6 +80,46 @@
       }
     }
 
+    // Retrato dos cards da Area Luminosa: mesmo dex canonico do gerenciador de
+    // aliados (AnimDataLoader.obterCaminho -> pasta de 4 digitos no SpriteCollab).
+    const retratosCards = new Map();
+
+    function dexPorNome(nome) {
+      const carregador = typeof window !== 'undefined' ? window.animDataLoader : null;
+      if (!carregador || typeof carregador.obterCaminho !== 'function') return null;
+      let caminho = '';
+      try { caminho = String(carregador.obterCaminho(nome) || ''); }
+      catch (_) { return null; }
+      const encontrado = caminho.match(/\/(\d{4,})$/);
+      if (!encontrado || encontrado[1] === '0000') return null;
+      return encontrado[1];
+    }
+
+    function imagemRetrato(nome) {
+      const dex = dexPorNome(nome);
+      if (!dex) return null;
+      if (!retratosCards.has(dex)) {
+        const img = new Image();
+        img.src = 'SpriteCollab/portrait/' + dex + '/Normal.png';
+        retratosCards.set(dex, img);
+      }
+      const img = retratosCards.get(dex);
+      return img && img.complete !== false
+        && (typeof img.naturalWidth !== 'number' || img.naturalWidth > 0) ? img : null;
+    }
+
+    function desenharRetratoCard(nome, x, y, tam) {
+      retangulo(x, y, tam, tam, '#0f1a2e');
+      const img = imagemRetrato(nome);
+      if (img) ctx.drawImage(img, x, y, tam, tam);
+      else texto(String(nome || '?').charAt(0).toUpperCase(), x + tam / 2, y + 2, 9, '#5ace5a');
+      if (typeof ctx.strokeRect === 'function') {
+        ctx.strokeStyle = '#187b18';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, tam - 1, tam - 1);
+      }
+    }
+
     // Fundo do PMDO (MenuBG) na Area Luminosa, com o mesmo 9-patch translucido
     // usado pela bolsa e pelos moves; drawImage direto se o menu nao estiver carregado.
     function desenharFundoArea() {
@@ -327,8 +367,11 @@
         const yBotao = compacta ? y + 4 : y + 14;
         const alturaBotao = compacta ? 20 : 30;
         retangulo(24, y, 192, alturaLinha, selecionado ? '#24507a' : '#14253d');
+        const tamRetrato = 28;
+        desenharRetratoCard(aliado.nome, 28,
+          y + Math.max(0, Math.floor((alturaLinha - tamRetrato) / 2)), tamRetrato);
         texto((selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel,
-          34, compacta ? y + 17 : y + 20, compacta ? 10 : 12, '#e7ffe9');
+          62, compacta ? y + 17 : y + 20, compacta ? 9 : 10, '#e7ffe9');
         if (!compacta) {
           texto(selecionado ? 'requisito a direita' : 'clique para ver o requisito',
             34, y + 38, 10, '#9fc8d8');

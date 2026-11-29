@@ -365,6 +365,37 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     check(textosPosicionados.some(t => t.x >= 424 && t.texto.includes('Flareon')),
         'a direita troca o requisito quando outro aliado e selecionado');
 
+    // Retratos nos cards da Area Luminosa, pelo mesmo dex canonico do gerenciador de aliados.
+    window.animDataLoader = {
+        obterCaminho(nome) {
+            const dex = { charmander: '0004', eevee: '0133', rattata: '0019' }
+                [String(nome || '').toLowerCase()];
+            return dex ? 'SpriteCollab/sprite/' + dex : '';
+        }
+    };
+    const cidadeRetratos = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    const limparRetratos = () => {
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        cidadeRetratos.desenhar();
+    };
+    cidadeRetratos.clicar(320, 310);
+    limparRetratos();
+    check(imagens.some(img => img.src === 'SpriteCollab/portrait/0133/Normal.png'),
+        'o card do Eevee desenha o retrato canonico na Area Luminosa');
+    check(imagens.some(img => img.src === 'SpriteCollab/portrait/0019/Normal.png'),
+        'o card do Rattata desenha o retrato canonico na Area Luminosa');
+    check(imagens.filter(img => /^SpriteCollab\/portrait\/\d{4}\/Normal\.png$/.test(img.src)
+        && img.x === 28 && img.w === 28 && img.h === 28).length === 3,
+    'os tres cards desenham retrato de 28x28 na mesma posicao');
+    delete window.animDataLoader;
+    limparRetratos();
+    check(!imagens.some(img => /^SpriteCollab\/portrait\//.test(img.src)),
+        'sem resolvedor de dex, nenhum retrato e desenhado');
+    check(textosPosicionados.some(t => t.texto === 'E' && t.y >= 120 && t.y < 200),
+        'sem retrato, o card mostra a inicial do Pokemon como fallback');
+
     check(cidadeNova.regioes.some(r => r.x === 440 && r.y === 424 && r.w === 176 && r.h === 32),
         'a regiao do botao VOLTAR A CIDADE e exatamente o retangulo pintado');
     for (const [x, y] of [[441, 425], [615, 425], [441, 455], [615, 455]]) {
