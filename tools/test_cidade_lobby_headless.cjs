@@ -152,8 +152,8 @@ if (window.LobbyCena) {
     for (const script of [
         'src/world/cidadeRegras.js?v=20261128_cidade_jogo',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
-        'src/world/cidadeEstado.js?v=20261128_recruta_base',
-        'src/ui/cidadeModo.js?v=20261128_retratos_cards',
+        'src/world/cidadeEstado.js?v=20261128_base_duplicatas',
+        'src/ui/cidadeModo.js?v=20261128_botoes_cinzas',
         'src/world/kecleonCidade.js?v=20261128_cidade_jogo',
         'src/ui/lobby.js?v=20261128_cidade_botao_dom'
     ]) {
@@ -161,6 +161,31 @@ if (window.LobbyCena) {
     }
     check(html.includes('window.CidadeEstado.unirBaseComSave(baseDtos, salvos)'),
         'o lobby preserva o recruta em memoria ao abrir a cidade');
+
+    // Apos atualizar a pagina o checkpoint e a fonte de verdade do time: a
+    // Area Luminosa le window.player e window.listaAliados, entao o lobby
+    // precisa repovoar essa memoria antes de criar a cidade.
+    const sincronizacao = html.match(/function sincronizarTimeComSave\(dados\) \{[\s\S]*?\n  \}/);
+    check(!!sincronizacao && html.includes('sincronizarTimeComSave(save.data)'),
+        'o refresh sincroniza lider e time do checkpoint com a memoria viva');
+    if (sincronizacao) {
+        window.sincronizarTimeComSave = (0, eval)('(' + sincronizacao[0] + ')');
+        window.player = null;
+        window.listaAliados = [];
+        window.baseAliados = [];
+        sincronizarTimeComSave({
+            player: { nome: 'charmander', nivel: 16, equipadas: [], learnedSkillIds: [] },
+            aliados: [{ nome: 'bulbasaur', nivel: 16, equipadas: [], learnedSkillIds: [] }]
+        });
+        check(window.player && window.player.nome === 'charmander'
+            && window.listaAliados.length === 1 && window.listaAliados[0].nome === 'bulbasaur',
+            'a sincronizacao repovoa o lider e o time vivos apos atualizar a pagina');
+        const estadoAposRefresh = window.CidadeEstado.criar();
+        check(estadoAposRefresh.time.length === 2
+            && estadoAposRefresh.time.some(a => a.nome === 'Charmander')
+            && estadoAposRefresh.time.some(a => a.nome === 'Bulbasaur'),
+            'a Area Luminosa ve o time salvo apos atualizar a pagina');
+    }
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

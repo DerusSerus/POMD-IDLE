@@ -130,6 +130,15 @@ if (window.CidadeEstado && typeof window.CidadeEstado.criar === 'function') {
         'os pokemon do save continuam na base unida');
     check(window.CidadeEstado.unirBaseComSave([dtoRattata], [dtoRattata]).length === 1,
         'o mesmo pokemon nao entra duas vezes na base unida');
+
+    // Duas criaturas da mesma especie sao individuos distintos: atualizar a
+    // pagina nao pode derrubar uma delas so por causa do nome repetido.
+    const rattataN5 = { nome: 'rattata', nivel: 5, hpAtual: 20, expAtual: 0 };
+    const rattataN7 = { nome: 'rattata', nivel: 7, hpAtual: 20, expAtual: 12 };
+    check(window.CidadeEstado.unirBaseComSave([], [rattataN5, rattataN7]).length === 2,
+        'os dois Rattata do checkpoint continuam na base apos atualizar a pagina');
+    check(window.CidadeEstado.unirBaseComSave([rattataN5], [rattataN5, rattataN7]).length === 2,
+        'o recruta em memoria nao faz o outro Rattata do save desaparecer');
 }
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

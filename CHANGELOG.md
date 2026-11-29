@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-28) -- Liberar no gerenciador e elenco da Area Luminosa
+
+- O botao LIBERAR do gerenciador agora tira o Pokemon do time e libera o slot dele: o checkpoint grava o aliado na base, as listas vivas (`window.listaAliados` e `window.baseAliados`) acompanham a mudanca sem recarregar a pagina e o gerenciador e reaberto com o aliado rotulado como BASE. A regra do modal (progresso mantido) continua valendo: nao e exclusao definitiva.
+- `CidadeEstado.unirBaseComSave` nao deduplica mais por nome. A comparacao passa a ser por quantidade de ocorrencias de cada nome, preservando individuos distintos da mesma especie (por exemplo, dois Rattata) ao abrir o lobby.
+- `mostrarLobby` agora repovoa `window.player` e `window.listaAliados` com o checkpoint quando nao ha sessao de dungeon. A Area Luminosa voltou a mostrar o time salvo apos atualizar a pagina; antes so apareciam os Pokemon da base.
+- RED com 5 falhas (3 em `test_gerenciador_liberar_headless.cjs` e 2 em `test_cidade_estado_headless.cjs`) mais 1 falha em `test_cidade_lobby_headless.cjs` para a sincronizacao do refresh; GREEN nos tres e suite completa de 36 testes sem falhas. No navegador, apos atualizar a pagina apareceram Charmander, Bulbasaur, Rattata N5, Rattata N7, Eevee e Squirtle, e liberar Bulbasaur moveu o card para o fim da lista como BASE, sem erros no console.
+- Cache-busting: `gerenciadorAliados.js?v=20261128_liberar_slot` e `cidadeEstado.js?v=20261128_base_duplicatas`.
+
 ### Adicionado (2026-11-28) -- Protótipo visual de ground maps (Guild Hut + Luminous Spring)
 
 - Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar `guild_hut.rsground` e `luminous_spring.rsground` do PMDO v0.8.12 renderizados em tiles 24x24.

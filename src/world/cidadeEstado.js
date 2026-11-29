@@ -276,20 +276,38 @@
   }
 
   // Ao abrir o lobby fora da dungeon, o checkpoint e mais antigo que a memoria:
-  // um recruta feito no mapa ainda nao foi gravado. A memoria vem primeiro e
-  // os DTOs do save entram apenas para nomes que ela ainda nao conhece.
+  // um recruta feito no mapa ainda nao foi gravado. A memoria vem primeiro e o
+  // save so contribui com as ocorrencias que a memoria ainda nao conhece.
+  // Contar por nome (e nao deduplicar) preserva individuos da mesma especie.
   function unirBaseComSave(emMemoria, salvos) {
-    const vistos = new Set();
-    const unidos = [];
-    const adicionar = dto => {
-      if (!dto || typeof dto.nome !== 'string' || !dto.nome) return;
-      const chave = dto.nome.toLowerCase();
-      if (vistos.has(chave)) return;
-      vistos.add(chave);
-      unidos.push(Object.assign({}, dto));
+    const memoria = (Array.isArray(emMemoria) ? emMemoria : [])
+      .filter(dto => dto && typeof dto.nome === 'string' && dto.nome);
+    const checkpoint = (Array.isArray(salvos) ? salvos : [])
+      .filter(dto => dto && typeof dto.nome === 'string' && dto.nome);
+    const chave = dto => dto.nome.toLowerCase();
+    const contar = lista => {
+      const mapa = new Map();
+      for (const dto of lista) {
+        const k = chave(dto);
+        mapa.set(k, (mapa.get(k) || 0) + 1);
+      }
+      return mapa;
     };
-    (Array.isArray(emMemoria) ? emMemoria : []).forEach(adicionar);
-    (Array.isArray(salvos) ? salvos : []).forEach(adicionar);
+    const emMemoriaPorNome = contar(memoria);
+    const extrasPorNome = contar(checkpoint);
+    for (const [nome, quantidade] of emMemoriaPorNome) {
+      extrasPorNome.set(nome, Math.max(0, (extrasPorNome.get(nome) || 0) - quantidade));
+    }
+    const unidos = memoria.map(dto => Object.assign({}, dto));
+    const adicionados = new Map();
+    for (const dto of checkpoint) {
+      const k = chave(dto);
+      const extras = extrasPorNome.get(k) || 0;
+      const usados = adicionados.get(k) || 0;
+      if (usados >= extras) continue;
+      adicionados.set(k, usados + 1);
+      unidos.push(Object.assign({}, dto));
+    }
     return unidos;
   }
 
