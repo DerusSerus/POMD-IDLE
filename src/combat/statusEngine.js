@@ -175,6 +175,27 @@ var STATUS_PMDO = {
  major: false, counter: 2, tipoImune: [],
  descPt: "Nao pode agir; o cansaco passa apos alguns turnos."
  },
+ thrash: {
+  id: "thrash", nomePt: "Furia", nomeEn: "Thrash",
+  icone: "", cor: "#e08050", major: false, counter: 3, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", forcaGolpe: 37,
+  viraAoFim: "confuse", imobiliza: true, soAtaque: true,
+  descPt: "O ator repete Thrash por tres turnos e termina confuso de cansaco."
+ },
+ outrage: {
+  id: "outrage", nomePt: "Furia Draconica", nomeEn: "Outrage",
+  icone: "", cor: "#c060a0", major: false, counter: 3, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", forcaGolpe: 200,
+  viraAoFim: "confuse", imobiliza: true, soAtaque: true,
+  descPt: "O ator repete Outrage por tres turnos e termina confuso de cansaco."
+ },
+ petal_dance: {
+  id: "petal_dance", nomePt: "Danca das Petalas", nomeEn: "Petal Dance",
+  icone: "", cor: "#f090b0", major: false, counter: 3, tipoImune: [],
+  volatil: true, quandoConta: "fimRodada", forcaGolpe: 80,
+  viraAoFim: "confuse", imobiliza: true, soAtaque: true,
+  descPt: "O ator repete Petal Dance por tres turnos e termina confuso de cansaco."
+ },
   // === Volateis da Fase 3 (ver _aplicarVolatil/_tickVolateis abaixo) ===
   flinch: {
   id: "flinch", nomePt: "Encolhido", nomeEn: "Cringing",
@@ -452,6 +473,12 @@ var STATUS_PMDO = {
   }
 };
 window.STATUS_PMDO = STATUS_PMDO;
+
+// thrash.json/outrage.json/petal_dance.json (PMDO 0.8.12): CountDownState 3,
+// OnRefresh ImmobilizationEvent + AttackOnlyEvent, BeforeTryActions
+// ForceMoveEvent do golpe, OnTurnEnds CountDownEvent -> RemoveEvent +
+// GiveStatusEvent confuse com CountDownState 10.
+var STATUS_FURIA_IDS = Object.freeze(['thrash', 'outrage', 'petal_dance']);
 
 // StatusStates canonicos (extraidos de third_party/PMDOSetup/PMDO/Data/Status/*.json).
 // O motor nao modela as classes de StatusState do RogueEssence: cada combatente tem
@@ -821,6 +848,20 @@ class StatusEngine {
   return !!(alvo && alvo.volateis && alvo.volateis[id]);
  }
 
+ // ForceMoveEvent (thrash/outrage/petal_dance): o golpe e forçado enquanto o
+ // volatil estiver ativo. Sem o golpe no moveset o ator nao fica travado.
+ acaoForcada(alvo) {
+  const vol = alvo && alvo.volateis;
+  if (!vol) return null;
+  for (const id of STATUS_FURIA_IDS) {
+   const def = STATUS_PMDO[id];
+   if (!vol[id] || !def) continue;
+   const skillId = def.forcaGolpe;
+   return this._slotDeSkill(alvo, skillId) >= 0 ? skillId : null;
+  }
+  return null;
+ }
+
  // Safeguard: BeforeStatusAdds ExceptInfiltratorStatusEvent -> StateStatusCheck
  // BadStatusState. Bloqueia status negativos; Infiltrator (ContextState das skills
  // 498/533) atravessa a protecao.
@@ -837,6 +878,12 @@ class StatusEngine {
   if (ator.contaVinculo || ator.acumulaBiding) return true;
   if (typeof this.ehCharge === 'function' && this.ehCharge(ator)) return true;
   const vol = ator.volateis;
+  if (vol) {
+   for (const id of STATUS_FURIA_IDS) {
+    const def = STATUS_PMDO[id];
+    if (vol[id] && def && def.imobiliza) return true;
+   }
+  }
   return !!(vol && (vol.immobilized || vol.ingrain));
  }
 
@@ -953,6 +1000,14 @@ class StatusEngine {
   if (!vol) return { pode: true };
   const idNum = Number(idSkill);
   const slot = this._slotDeSkill(alvo, idNum);
+  // AttackOnlyEvent (thrash/outrage/petal_dance): so golpes de ataque.
+  for (const id of STATUS_FURIA_IDS) {
+   const def = STATUS_PMDO[id];
+   if (!vol[id] || !def || !def.soAtaque || idNum === 0) continue;
+   const fichaFuria = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
+    ? window.skillDataBank.obterFichaTecnica(idNum) : null;
+   if (fichaFuria && Number(fichaFuria.category) === 3) return { pode: false, motivo: id };
+  }
   if (vol.taunted && idNum !== 0) {
    const ficha = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
     ? window.skillDataBank.obterFichaTecnica(idNum) : null;
@@ -976,6 +1031,23 @@ class StatusEngine {
   let recemAplicado = false;
   // OnTurnStarts so conta uma vez por turno do ator; o reset vale para o proximo turno.
   if (vol.flinch) vol.flinch._contadoNesteTurno = false;
+
+  // CountDownEvent dos golpes de furia: 3 -> 2 -> 1 -> 0, depois RemoveEvent
+  // e GiveStatusEvent confuse (CountDownState 10). O sinal de "recem aplicado"
+  // evita que o confuse perca um turno no proprio tick em que nasceu.
+  for (const id of STATUS_FURIA_IDS) {
+   const reg = vol[id];
+   if (!reg) continue;
+   reg.counter = (Number(reg.counter) || 0) - 1;
+   if (reg.counter > 0) continue;
+   const def = STATUS_PMDO[id];
+   delete vol[id];
+   const vira = def && def.viraAoFim;
+   if (vira && STATUS_PMDO[vira]) {
+    const r = this.aplicarStatus(alvo, vira, { counter: STATUS_PMDO[vira].counter });
+    if (r && r.ok) recemAplicado = true;
+   }
+  }
 
   // NightmareEvent: dano 1/Denominator do MaxHP apenas enquanto o alvo dorme;
   // depois o CountDownRemoveEvent decrementa o contador.
