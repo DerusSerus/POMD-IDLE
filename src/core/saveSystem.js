@@ -266,6 +266,14 @@ class SaveSystem {
         const data = envelope.data;
         if (!Array.isArray(data.aliados)) data.aliados = [];
         if (!Array.isArray(data.baseAliados)) data.baseAliados = [];
+        // IQ classico: saves anteriores nao tinham o campo; normaliza para inteiro >= 0.
+        const normalizarIq = dto => {
+            if (!dto || typeof dto !== 'object') return;
+            dto.iq = Math.max(0, Math.trunc(Number(dto.iq) || 0));
+        };
+        normalizarIq(data.player);
+        data.aliados.forEach(normalizarIq);
+        data.baseAliados.forEach(normalizarIq);
         if (!Array.isArray(data.global.inventario)) data.global.inventario = [];
         if (!Array.isArray(data.global.armazenamento)) data.global.armazenamento = [];
         // Save v1 sem as chaves novas: migra uma unica vez para nao duplicar itens

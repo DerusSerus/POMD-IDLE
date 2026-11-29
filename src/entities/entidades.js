@@ -102,6 +102,7 @@ class Personagem {
         this.vidaMaximaBase = 20;
         this.vidaMaximaExtra = 0;
         this.nivel = 1;
+        this.iq = 0;
         this.hpAtual = this.obterVidaMaxima();
         this.hpRemainder = 0; // acúmulo 1/1000 (canônico: dano residual por turno)
         // Status vivo
@@ -167,6 +168,7 @@ class Personagem {
         return {
             nome: this.nome,
             nivel: num(this.nivel, 1),
+            iq: Math.max(0, Math.trunc(num(this.iq, 0))),
             expAtual: num(this.expAtual, 0),
             expProximoNivel: num(this.expProximoNivel, 0),
             hpAtual: num(hp, 1),
@@ -205,6 +207,7 @@ class Personagem {
         const num = (valor, atual) => (Number.isFinite(Number(valor)) ? Number(valor) : atual);
         if (typeof dto.nome === "string" && dto.nome) this.nome = dto.nome;
         this.nivel = Math.max(1, Math.trunc(num(dto.nivel, this.nivel)));
+        this.iq = Math.max(0, Math.trunc(num(dto.iq, 0)));
         this.expAtual = Math.max(0, num(dto.expAtual, this.expAtual || 0));
         this.expProximoNivel = Math.max(1, num(dto.expProximoNivel, this.expProximoNivel || 1));
         this.vidaMaximaBase = Math.max(1, Math.trunc(num(dto.vidaMaximaBase, this.vidaMaximaBase)));
