@@ -109,8 +109,8 @@ bloco('integracao com a cidade', () => {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     ok(/src\/ui\/resumoEquipe\.js\?v=/.test(html), 'jogo.html inclui resumoEquipe.js com cache-busting');
     const modo = fs.readFileSync(path.join(ROOT, 'src/ui/cidadeModo.js'), 'utf8');
-    ok(modo.includes('RESUMO DA EQUIPE'), 'cidadeModo tem o botao RESUMO DA EQUIPE');
-    ok(modo.includes('resumoEquipe.abrir'), 'botao da cidade chama resumoEquipe.abrir');
+    ok(!modo.includes('RESUMO DA EQUIPE'), 'cidadeModo nao desenha o botao RESUMO DA EQUIPE');
+    ok(!modo.includes('resumoEquipe.abrir'), 'cidadeModo nao chama resumoEquipe.abrir por botao');
 });
 
 if (falhas) {

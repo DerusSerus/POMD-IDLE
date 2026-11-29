@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- Retratos do lobby com checkpoint e remocao do botao de resumo
+
+- Causa raiz: `sincronizarTimeComSave` poe DTOs sem folha de sprite em `window.player`/`window.listaAliados`; `PortraitRend.atualizarMiniaturaLider` preferia esses DTOs as entidades da cena do lobby, que tem as folhas carregadas, e desenhava os quatro cards com fundo vazio.
+- `PortraitRend.js` agora escolhe a entidade com folha pronta (`_folhaPronta`) para lider e aliados quando a memoria so tem DTOs; dentro da dungeon as entidades reais continuam sendo a fonte.
+- `cidadeModo.js` nao desenha mais o botao `RESUMO DA EQUIPE`, conforme pedido do dono; o modulo `resumoEquipe.js` permanece carregado para uso futuro.
+- Cache-busting atualizado para `PortraitRend.js`, `cidadeModo.js` e assercao correspondente em `test_cidade_lobby_headless.cjs`.
+- RED com 4 asserções falhando em `tools/test_retrato_lobby_save_headless.cjs` e 2 em `test_resumo_equipe_headless.cjs`; GREEN com 7/7 e 18/18. Suite headless fechou em 50/50 arquivos. Validado no navegador na porta 8001 com checkpoint de quatro membros.
+
 ### Adicionado (2026-11-29) -- R2 IQ F1: registro classico de IQ por especie
 
 - `data/iqExplorers.js` registra 493 especies com grupo classico A-J, 62 skills (8 comuns + 16 por grupo, IQ de 1 a 990), pontos por Gummi (5/4/3/2/1), efetividade classica de 18 tipos e 19 Gummis com ganho de IQ; `gummi_foul` fica fora e `gummi_wonder` da 15 pontos fixos.

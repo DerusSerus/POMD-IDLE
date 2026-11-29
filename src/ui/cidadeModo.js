@@ -30,7 +30,6 @@
     // O retangulo pintado e a area de clique usam as mesmas constantes.
     const BOTAO_AREA = { x: 216, y: 288, w: 208, h: 52 };
     const BOTAO_VOLTAR_CIDADE = { x: 440, y: 424, w: 176, h: 32 };
-    const BOTAO_RESUMO = { x: 168, y: 424, w: 176, h: 32 };
 
     let regioes = [];
     let janela = null;
@@ -373,14 +372,6 @@
       aplicarBorda(24, 424, 128, 32);
       texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
-      retangulo(BOTAO_RESUMO.x, BOTAO_RESUMO.y, BOTAO_RESUMO.w, BOTAO_RESUMO.h, '#24507a');
-      aplicarBorda(BOTAO_RESUMO.x, BOTAO_RESUMO.y, BOTAO_RESUMO.w, BOTAO_RESUMO.h);
-      texto('RESUMO DA EQUIPE', BOTAO_RESUMO.x + 12, BOTAO_RESUMO.y + 20, 11, '#e7ffe9');
-      area(BOTAO_RESUMO.x, BOTAO_RESUMO.y, BOTAO_RESUMO.w, BOTAO_RESUMO.h, () => {
-        if (window.resumoEquipe && typeof window.resumoEquipe.abrir === 'function') {
-          window.resumoEquipe.abrir(ctx);
-        }
-      });
     }
 
     // Mesmas condicoes de CidadeRegras.regraEvoluir, usadas apenas para pintar

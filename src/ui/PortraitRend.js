@@ -418,6 +418,17 @@ class PortraitRenderer {
         this._atualizarQuadroItem('held-quadro-aliado-' + i, 'held-img-aliado-' + i, aliado);
     }
 
+    // No lobby com checkpoint, sincronizarTimeComSave poe DTOs em
+    // window.player/listaAliados: eles tem nome/HP/EXP, mas nenhuma folha de
+    // sprite. A cena do lobby, por sua vez, ja tem Personagens com as folhas
+    // carregadas. Usar o DTO aqui desenhava os quatro cards com fundo vazio.
+    _folhaPronta(entidade) {
+        if (!entidade || !entidade.animationSheets) return false;
+        const folha = entidade.animationSheets.Idle || entidade.animationSheets.Walk
+            || entidade.animationSheets.Attack;
+        return !!(folha && folha.complete !== false && folha.naturalWidth !== 0);
+    }
+
     atualizarMiniaturaLider(forcar, fallback) {
         if (!window.jogoIniciado && !forcar) return;
 
@@ -428,7 +439,10 @@ class PortraitRenderer {
 
         // Apos refresh com checkpoint, window.player/listaAliados ainda nao foram
         // reconstruidos; o fallback sao as entidades jacriadas pela cena do lobby.
-        const lider = window.player || (fallback && fallback.lider) || null;
+        const liderMemoria = window.player || (fallback && fallback.lider) || null;
+        const liderFallback = fallback && fallback.lider;
+        const lider = this._folhaPronta(liderMemoria) ? liderMemoria
+            : (this._folhaPronta(liderFallback) ? liderFallback : liderMemoria);
         if (lider) {
             this._desenharRetrato("miniCanvasAvatar", lider);
             this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', lider);
@@ -441,7 +455,7 @@ class PortraitRenderer {
             this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', null);
         }
 
-        const slotsFallback = !window.player && fallback && Array.isArray(fallback.aliados)
+        const slotsFallback = !this._folhaPronta(window.player) && fallback && Array.isArray(fallback.aliados)
             ? fallback.aliados
             : null;
         const slots = this._obterAliadosSlots(slotsFallback);
