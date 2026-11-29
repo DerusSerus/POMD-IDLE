@@ -81,11 +81,12 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     let bordas = [];
     let retangulos = [];
     let chamadasBorda = [];
+    let arcos = [];
     const ctx = {
         imageSmoothingEnabled: true,
         fillStyle: '', font: '', strokeStyle: '', lineWidth: 0, globalAlpha: 1,
         fillRect(x, y, w, h) { retangulos.push({ x, y, w, h, cor: ctx.fillStyle, alpha: ctx.globalAlpha }); },
-        beginPath() {}, arc() {}, fill() {},
+        beginPath() {}, arc(x, y, r) { arcos.push({ x, y, r }); }, fill() {},
         fillText(texto, x, y) {
             textos.push(String(texto));
             textosPosicionados.push({ texto: String(texto), x, y });
@@ -113,7 +114,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     const temTexto = trecho => textos.some(t => t.includes(trecho));
     const limpar = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; cidade.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; arcos = []; cidade.desenhar();
     };
 
     check(cidade.modo === 'cidade', 'a cena comeca no modo cidade');
@@ -166,7 +167,9 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     cidade.clicar(320, 310);
     limpar();
     check(cidade.modo === 'area', 'a Area Luminosa troca o modo para area');
-    check(temTexto('EVOLUCAO') && temTexto('VOLTAR A CIDADE'), 'a area mostra evolucao e volta');
+    check(temTexto('VOLTAR A CIDADE'), 'a area mostra o botao de voltar');
+    check(!temTexto('EVOLUCAO'), 'a area nao mostra mais o rotulo central EVOLUCAO');
+    check(arcos.length === 0, 'a area nao desenha mais o circulo central');
     cidade.clicar(528, 440);
     limpar();
     check(cidade.modo === 'cidade', 'VOLTAR A CIDADE retorna ao modo cidade');
@@ -381,7 +384,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         && img.args[6] === 640 && img.args[7] === 344),
     'a Area Luminosa desenha o ground Luminous Spring com recorte proporcional');
     check(retangulos.some(r => r.x === 0 && r.y === 64 && r.w === 640 && r.h === 344
-        && r.cor === '#07101d' && Math.abs(r.alpha - 0.45) < 0.001),
+        && r.cor === '#07101d' && Math.abs(r.alpha - 0.28) < 0.001),
     'o ground recebe um veu escuro translucido');
 
     global.IMAGEM_GROUND_QUEBRADA = true;

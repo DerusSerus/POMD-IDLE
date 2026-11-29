@@ -29,7 +29,7 @@ if (fs.existsSync(asset)) {
 const codigo = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'cidadeModo.js'), 'utf8');
 check(codigo.includes('assets/grounds/luminous_spring.png'),
     'cidadeModo carrega o PNG do Luminous Spring');
-check(codigo.includes('VEU_AREA_ALPHA = 0.45'), 'o veu da area usa opacidade 0.45');
+check(codigo.includes('VEU_AREA_ALPHA = 0.28'), 'o veu da area usa opacidade 0.28');
 check(codigo.includes('VEU_AREA_COR'), 'a cor do veu e uma constante nomeada');
 check(/drawImage\s*\(\s*fundoGround\s*,\s*sx\s*,\s*sy\s*,\s*sw\s*,\s*sh\s*,/.test(codigo),
     'o ground e desenhado com recorte de origem (9 argumentos)');

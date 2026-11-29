@@ -10,6 +10,11 @@
     'SpriteCollab/portrait/0100/Normal.png'
   ];
 
+  // Ground da Area Luminosa, extraido do luminous_spring.rsground pelo prototipo.
+  const LUMINOUS_GROUND = 'assets/grounds/luminous_spring.png';
+  const VEU_AREA_COR = '#07101d';
+  const VEU_AREA_ALPHA = 0.28;
+
   function criar(opcoes) {
     const config = opcoes || {};
     const ctx = config.ctx;
@@ -20,6 +25,7 @@
 
     const portraits = PORTRAITS.map(src => ({ src, imagem: new Image() }));
     const fundoArea = new Image();
+    const fundoGround = new Image();
 
     // O retangulo pintado e a area de clique usam as mesmas constantes.
     const BOTAO_AREA = { x: 216, y: 288, w: 208, h: 52 };
@@ -120,13 +126,27 @@
       }
     }
 
-    // Fundo do PMDO (MenuBG) na Area Luminosa, com o mesmo 9-patch translucido
-    // usado pela bolsa e pelos moves; drawImage direto se o menu nao estiver carregado.
+    // Ground canonico do Luminous Spring na Area Luminosa. O recorte central
+    // preserva os tiles de 24px sem distorcer; o veu mantem os cards legiveis.
+    // MenuBG continua como fallback enquanto a imagem nao carrega ou falha.
     function desenharFundoArea() {
       const x = 0;
       const y = 64;
       const w = 640;
       const h = 344;
+      if (fundoGround.complete !== false && fundoGround.naturalWidth > 0
+          && fundoGround.naturalHeight > 0 && typeof ctx.drawImage === 'function') {
+        const escala = Math.max(w / fundoGround.naturalWidth, h / fundoGround.naturalHeight);
+        const sw = w / escala;
+        const sh = h / escala;
+        const sx = (fundoGround.naturalWidth - sw) / 2;
+        const sy = (fundoGround.naturalHeight - sh) / 2;
+        ctx.drawImage(fundoGround, sx, sy, sw, sh, x, y, w, h);
+        ctx.globalAlpha = VEU_AREA_ALPHA;
+        retangulo(x, y, w, h, VEU_AREA_COR);
+        ctx.globalAlpha = 1;
+        return;
+      }
       const fonte = typeof window !== 'undefined' ? window.menuBolsa : null;
       const imagem = fonte && fonte.img && fonte.img.bg;
       if (imagem && imagem.complete !== false
@@ -358,15 +378,6 @@
     function desenharArea() {
       desenharFundoArea();
       texto('AREA LUMINOSA', 24, 40, 20, '#ffe6a8');
-      ctx.fillStyle = '#2f5f3a';
-      ctx.beginPath();
-      ctx.arc(320, 208, 88, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0d1728';
-      ctx.beginPath();
-      ctx.arc(320, 208, 56, 0, Math.PI * 2);
-      ctx.fill();
-      texto('EVOLUCAO', 292, 214, 14, '#ffe6a8');
 
       texto('ALIADOS', 24, 96, 12, '#ffe6a8');
       // O jogo permite ate dez pokemon entre time e base; a linha compacta
@@ -465,6 +476,8 @@
     }
     fundoArea.onload = () => desenhar();
     fundoArea.src = 'assets/ui/pmdo/MenuBG.png';
+    fundoGround.onload = () => desenhar();
+    fundoGround.src = LUMINOUS_GROUND;
     desenhar();
     return api;
   }
