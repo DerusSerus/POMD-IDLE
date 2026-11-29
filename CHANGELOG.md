@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.3 F4: resumo de equipe na cidade
+
+- `src/ui/resumoEquipe.js` abre um painel sobreposto com nome e nivel do lider e dos aliados de `cidadeEstado.tempoDoJogo()`, normalizando nivel com piso 1 e reaproveitando `PortraitRend` quando ha folha pronta.
+- `cidadeModo.js` ganha o botao `RESUMO DA EQUIPE` ao lado de `VOLTAR AO LOBBY`; com o painel aberto, so o botao `FECHAR` responde, sem substituir `organizacaoEquipe.js` nem o HUD de dungeon.
+- `jogo.html` carrega `src/ui/resumoEquipe.js` com cache-busting `?v=20261129_r2_2_3_resumo`.
+- RED com 4 verificacoes falhando em `tools/test_resumo_equipe_headless.cjs`; GREEN 18/18. Suite headless fechou em 48/48 arquivos.
+
 ### Adicionado (2026-11-29) -- R2 2.3 F3: NPCs com sprite no mapa
 
 - `src/ui/npcsCidade.js` cria Kecleon, Blaziken, Sableye e Voltorb a partir de `window.NPCsWiki` (MapInfo.cs:1137-1155), nas mesmas posicoes dos balcoes, com sprite `SpriteCollab/sprite/<dex>`, Idle em loop, sombra e acao que abre a janela correspondente.
