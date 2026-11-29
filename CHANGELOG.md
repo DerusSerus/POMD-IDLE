@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- Quadrado amarelo nos retratos dos balcoes da cidade
+
+- Causa raiz: `cidadeModo.js` instanciava o `Renderer` e chamava `desenharPersonagem(npc)` sobre os quatro atendentes. Como `ator.config` nao era atualizado apos `animDataLoader.carregar`, `sheetAtual` ficava vazio e o renderizador pintava um placeholder `rgba(255, 204, 0, 0.4)` de 24x24 no canto superior esquerdo de cada retrato.
+- Conforme decidido pelo dono, os balcoes e os retratos PNG permanecem; so o desenho do personagem foi removido. Nenhuma folha de sprite de NPC sera carregada nesta etapa.
+- Cache-busting de `cidadeModo.js` atualizado para `?v=20261129_sem_placeholder_npc`, com assercao correspondente em `test_cidade_lobby_headless.cjs`.
+- RED com 2 asserções falhando; GREEN com 29/29. Suite headless completa rodada apos a alteracao.
+
 ### Corrigido (2026-11-29) -- Retratos do lobby com checkpoint e remocao do botao de resumo
 
 - Causa raiz: `sincronizarTimeComSave` poe DTOs sem folha de sprite em `window.player`/`window.listaAliados`; `PortraitRend.atualizarMiniaturaLider` preferia esses DTOs as entidades da cena do lobby, que tem as folhas carregadas, e desenhava os quatro cards com fundo vazio.

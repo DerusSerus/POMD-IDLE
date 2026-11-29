@@ -155,7 +155,7 @@ if (window.LobbyCena) {
         'src/world/cidadeRegras.js?v=20261129_r2_2_3_storage',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
         'src/world/cidadeEstado.js?v=20261129_r2_2_3_resumo',
-        'src/ui/cidadeModo.js?v=20261129_retrato_lobby_save',
+        'src/ui/cidadeModo.js?v=20261129_sem_placeholder_npc',
         'src/world/kecleonCidade.js?v=20261129_r2_2_3_storage',
         'src/ui/lobby.js?v=20261129_r2_2_3_storage'
     ]) {
@@ -163,6 +163,14 @@ if (window.LobbyCena) {
     }
     check(html.includes('window.CidadeEstado.unirBaseComSave(baseDtos, salvos)'),
         'o lobby preserva o recruta em memoria ao abrir a cidade');
+
+    // O quadrado amarelo no canto dos retratos vinha do placeholder do Renderer,
+    // chamado para NPCs que nao tem folha de sprite carregada na cidade.
+    const codigoCidade = fs.readFileSync(path.join(ROOT, 'src/ui/cidadeModo.js'), 'utf8');
+    check(!codigoCidade.includes('renderizadorNpcs.desenharPersonagem'),
+        'a cidade nao desenha personagens sobre os retratos (sem placeholder amarelo)');
+    check(!codigoCidade.includes('const renderizadorNpcs'),
+        'a cidade nao instancia mais o Renderer para os balcoes');
 
     // Apos atualizar a pagina o checkpoint e a fonte de verdade do time: a
     // Area Luminosa le window.player e window.listaAliados, entao o lobby

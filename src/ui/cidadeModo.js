@@ -47,7 +47,9 @@
     };
     const npcs = (window.npcsCidade && typeof window.npcsCidade.criar === 'function')
       ? window.npcsCidade.criar(window.cidadeModoJanelas) : [];
-    const renderizadorNpcs = (typeof Renderer === 'function') ? new Renderer(canvas) : null;
+    // So o retrato (PNG de portrait) e desenhado nos balcoes. O Renderer nao
+    // entra aqui: sem folha de sprite carregada ele pintava um quadrado
+    // amarelo de 24x24 sobre o canto de cada retrato.
 
     const api = {
       modo: 'cidade',
@@ -359,7 +361,6 @@
         if (retrato && typeof ctx.drawImage === 'function') {
           ctx.drawImage(retrato, npc.x + 12, npc.y + 16, 40, 40);
         }
-        if (renderizadorNpcs) renderizadorNpcs.desenharPersonagem(npc);
         texto(npc.balcao, npc.x + 64, npc.y + 34, 11, '#0d1728');
         aplicarBorda(npc.x, npc.y, 280, 72);
         area(npc.x, npc.y, 280, 72, npc.acao);
