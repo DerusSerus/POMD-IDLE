@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- Aba NPCs na wiki
+
+- A wiki interna ganhou uma quarta aba, NPCs, com os quatro atendentes canonicos da primeira cidade do PMDO: Kecleon (loja de itens), Blaziken (tutor de golpes), Sableye (Troca de Tesouro) e Voltorb (avaliacao de caixas).
+- Os dados ficam em `data/npcs_wiki.js` (`window.NPCsWiki`), com resumo, regras e fontes em PT-BR e EN. As regras foram copiadas das specs aprovadas da cidade; nenhuma regra de jogo, tela da cidade ou save foi alterado.
+- A renderizacao usa os mesmos retratos dos balcoes da cidade, ampliados de 40x40 para 80x80 com pixel art preservada. Se a imagem falhar, ela e escondida e o nome e a funcao continuam legiveis. A busca filtra por nome, funcao e dex; a segunda aba mostra `base_camp_2.rsground` e o balcao de cada NPC.
+- RED com 34 falhas na interface e 1 no CHANGELOG em `tools/test_wiki_npcs_headless.cjs`; GREEN 68/68. Cache-busting: `wiki.css?v=20261128_wiki_npcs`, `data/npcs_wiki.js?v=20261128_wiki_npcs` e `wiki.js?v=20261128_wiki_npcs`.
+
 ### Corrigido (2026-11-28) -- Circulo da Area Luminosa e controles do lobby
 
 - Removido o circulo central com o rotulo `EVOLUCAO` da Area Luminosa; o ground do Luminous Spring fica visivel sem a sobreposicao.

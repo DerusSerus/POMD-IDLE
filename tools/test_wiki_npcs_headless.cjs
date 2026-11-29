@@ -63,5 +63,8 @@ for (const chave of ['npc:', 'searchNpc:', 'phNpc:', 'countNpcs:', 'npcFunction:
     check(i18nPt.includes(chave), 'I18N PT: ' + chave);
 }
 
+const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+check(/Aba NPCs|aba NPCs/.test(changelog), 'CHANGELOG registra a aba NPCs');
+
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exit(1);
