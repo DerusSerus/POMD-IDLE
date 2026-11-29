@@ -1,5 +1,15 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 3.1: Tela de resultado da dungeon
+
+- Tela de resultado da dungeon em canvas proprio, aberta em conclusao, fuga, Orbe de Fuga e derrota; mostra itens obtidos (inclusive os usados depois), deltas de nivel/EXP/ouro e rank/fama, com fallback quando nao ha snapshot de entrada.
+- `src/core/snapshotDungeon.js` guarda o snapshot de entrada, acumula coletas por id e amostras por turno; conclusao concede +100 de fama por decisao do dono (extensao local, nao regra canonica do PMDO).
+- `src/world/itensChao.js` registra cada item adquirido no snapshot antes de devolver a coleta; registro e best-effort.
+- `src/turns/turnos.js` envia a derrota por HP zero para `sairDaDungeon('derrota')` com guarda contra disparo duplo.
+- `sairDaDungeon` para a BGM da dungeon com `pararBGM(500)`, distingue fuga com penalidade de Orbe de Fuga e so volta ao lobby depois de fechar a tela.
+- `SUPPLY ANALYSIS - EM PREPARACAO` reserva a area para o grafico de gasto e EXP por turno da proxima fatia.
+- Cache-busting `?v=20261129_r2_3_1_resultado` em snapshotDungeon, telaResultadoDungeon, itensChao e turnos; validacao headless das quatro tarefas e da suite completa.
+
 ### Adicionado (2026-11-29) -- R2 IQ F3: practice_swinger
 
 - `src/core/iqSkillsHooks.js` passa a aceitar mais de um evento por skill e informa o nome do evento como terceiro argumento da funcao registrada; os hooks anteriores continuam com evento unico.

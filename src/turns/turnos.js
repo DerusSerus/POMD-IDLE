@@ -483,7 +483,14 @@ class TurnManager {
     }
     let steps = 0;
     while (steps++ < maxSteps) {
-      if (window.heroiHP <= 0) { this.mudarEstado("AGUARDANDO_PLAYER", "Her?i derrotado"); return null; }
+      if (window.heroiHP <= 0) {
+        if (window.jogoIniciado && !window._resultadoDerrotaDisparado) {
+          window._resultadoDerrotaDisparado = true;
+          window.sairDaDungeon?.('derrota');
+        }
+        this.mudarEstado("AGUARDANDO_PLAYER", "Her?i derrotado");
+        return null;
+      }
       const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0, turnIndex: 0 };
       const turnMapKey = `${Number(this.numeroRodada) || 0}|${order.faction}|${order.turnTier}`;
       if (this._turnMapKey !== turnMapKey || !Array.isArray(this.turnState.turnToChar)) {

@@ -136,7 +136,7 @@ bloco('integracao com a cidade', () => {
     const versoes = {
         'src/entities/entidades.js': '20261129_iq_f3_terreno',
         'src/core/saveSystem.js': '20261129_iq_f2',
-        'src/world/itensChao.js': '20261129_iq_f3_terreno',
+        'src/world/itensChao.js': '20261129_r2_3_1_resultado',
         'src/ui/resumoEquipe.js': '20261129_iq_f2',
         'src/world/cidadeEstado.js': '20261129_iq_f2'
     };
