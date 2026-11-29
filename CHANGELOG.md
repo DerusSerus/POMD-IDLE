@@ -27,7 +27,7 @@
 - Criado `prototipo-guild-hut-mapa.html` (protótipo descartável, HTML único na raiz) para visualizar todos os 18 arquivos `*.rsground` de `third_party/PMDOSetup/PMDO/Data/Ground` (PMDO v0.8.12) renderizados em tiles 24x24.
 - A cena permite selecionar o mapa, com pan (arrastar), zoom (roda/+/-/R/F), reset/ajustar, metadados de camadas/grade e registro de ações.
 - Render baseado na extração dos tiles de `third_party/PMDOSetup/PMDO/Content/Tile/*.tile` via `index.idx`, com camadas na ordem do mapa e primeiro frame de animação. Sem sprites/personagens e sem alteração do motor.
-- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`. Autotiles não resolvidos são avisados (ex.: `end_moonlit_temple` usa `wish_cave_1_floor/wall`).
+- Correção canônica: orientação de grade ajustada para `Tiles[x][y]` (X=coluna, Y=linha), conforme `RogueEssence.Ground.GroundMap`/`MapLayer`; Guild Hut 16x13 (384x312), Luminous Spring 25x25 (600x600). Autotiles não resolvidos são avisados (ex.: `end_moonlit_temple` usa `wish_cave_1_floor/wall`).
 - Validação leve: teste RED/GREEN em Node (`test-prototipo-guild-hut.js`, 6 checks) confirmando presença do arquivo, marcadores de Guild Hut, zoom, arrastar, registro e canvas/img.
 
 ### Alterado (2026-11-28) -- Cards sem lembrete e EVOLUIR desabilitado
