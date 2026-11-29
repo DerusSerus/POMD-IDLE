@@ -47,7 +47,10 @@ const ctxFalso = {
     fillText(valor) { textoDesenhado.push(String(valor)); },
     save() {}, restore() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}
 };
-window.cidadeEstado = {
+load('src/world/cidadeEstado.js');
+const apiCidadeEstado = window.CidadeEstado;
+
+window.CidadeEstado = {
     tempoDoJogo: () => [
         { nome: 'Charmander', nivel: 5 },
         { nome: 'Rattata', nivel: 0 }
@@ -55,6 +58,9 @@ window.cidadeEstado = {
 };
 
 loadSeExiste('src/ui/resumoEquipe.js');
+
+ok(apiCidadeEstado && typeof apiCidadeEstado.tempoDoJogo === 'function',
+    'CidadeEstado exporta tempoDoJogo para o resumo');
 
 bloco('estado inicial', () => {
     ok(!!window.resumoEquipe, 'window.resumoEquipe existe');
@@ -86,7 +92,7 @@ bloco('abrir normaliza niveis', () => {
 
 bloco('equipe vazia', () => {
     if (!window.resumoEquipe) return;
-    window.cidadeEstado.tempoDoJogo = () => [];
+    window.CidadeEstado.tempoDoJogo = () => [];
     window.resumoEquipe.abrir(ctxFalso);
     ok(window.resumoEquipe.estado().membros.length === 0, 'abrir com equipe vazia nao lanca');
 });

@@ -154,7 +154,7 @@ if (window.LobbyCena) {
     for (const script of [
         'src/world/cidadeRegras.js?v=20261129_r2_2_3_storage',
         'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
-        'src/world/cidadeEstado.js?v=20261129_r2_2_3_economia',
+        'src/world/cidadeEstado.js?v=20261129_r2_2_3_resumo',
         'src/ui/cidadeModo.js?v=20261129_r2_2_3_npcs',
         'src/world/kecleonCidade.js?v=20261129_r2_2_3_storage',
         'src/ui/lobby.js?v=20261129_r2_2_3_storage'

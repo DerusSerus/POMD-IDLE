@@ -4,8 +4,9 @@
 
 - `src/ui/resumoEquipe.js` abre um painel sobreposto com nome e nivel do lider e dos aliados de `cidadeEstado.tempoDoJogo()`, normalizando nivel com piso 1 e reaproveitando `PortraitRend` quando ha folha pronta.
 - `cidadeModo.js` ganha o botao `RESUMO DA EQUIPE` ao lado de `VOLTAR AO LOBBY`; com o painel aberto, so o botao `FECHAR` responde, sem substituir `organizacaoEquipe.js` nem o HUD de dungeon.
-- `jogo.html` carrega `src/ui/resumoEquipe.js` com cache-busting `?v=20261129_r2_2_3_resumo`.
-- RED com 4 verificacoes falhando em `tools/test_resumo_equipe_headless.cjs`; GREEN 18/18. Suite headless fechou em 48/48 arquivos.
+- `jogo.html` carrega `src/ui/resumoEquipe.js` com cache-busting `?v=20261129_r2_2_3_resumo_v2` e `cidadeEstado.js` com `?v=20261129_r2_2_3_resumo`.
+- Correcao de integracao encontrada no navegador: `resumoEquipe` passou a ler a global real `window.CidadeEstado`, e `CidadeEstado` agora exporta `tempoDoJogo`, que antes era privado; sem isso o painel abria com a equipe vazia.
+- RED com 4 verificacoes falhando em `tools/test_resumo_equipe_headless.cjs`; GREEN 19/19 apos a correcao. Suite headless fechou em 48/48 arquivos.
 
 ### Adicionado (2026-11-29) -- R2 2.3 F3: NPCs com sprite no mapa
 

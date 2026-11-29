@@ -58,7 +58,7 @@
     }
 
     abrir(ctx) {
-      const estado = window.cidadeEstado;
+      const estado = window.CidadeEstado || window.cidadeEstado;
       const tempo = (estado && typeof estado.tempoDoJogo === 'function')
         ? estado.tempoDoJogo() : [];
       this._membros = (Array.isArray(tempo) ? tempo : []).map(membro => ({

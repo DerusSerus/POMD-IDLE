@@ -312,6 +312,6 @@
 
   window.CidadeEstado = {
     criar, aplicar, sincronizar, comprar, vender, caixasIniciais, unirBaseComSave,
-    REQS_EVOLUCAO
+    tempoDoJogo, REQS_EVOLUCAO
   };
 })();
