@@ -312,8 +312,7 @@
      'PMDC.Dungeon.TriggerTrapEvent',
      'PMDC.Dungeon.CounterTrapEvent',
      'PMDC.Dungeon.KillTrapEvent',              // futuro: quando traps existirem
-     'PMDC.Dungeon.WeatherNeededEvent',         // requer state de clima no contexto (adiado)
-     'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn j� tratado por pendenteOcultoCharge (SkillLogic)
+          'PMDC.Dungeon.ChargeOrReleaseEvent',       // caminho de charge 2-turn j� tratado por pendenteOcultoCharge (SkillLogic)
      'PMDC.Dungeon.WatchOrStrikeEvent',         // ciclo de 2 turnos em SkillLogic (chargeInfo) + FollowUp em statusEngine
      // ElementEffectEvent (PMDC GameEffects/ElementEffectEvent.cs): modificadores
      // de eficacia de tipo aplicados por PreTypeEvent, NAO eventos de batalha.
@@ -432,6 +431,24 @@
    }
 
    function registrarCondicionais(d) {
+      // WeatherNeededEvent (PMDC): so aplica os BaseEvents quando o clima do
+      // piso bate com WeatherID. Solar Beam usa quatro ramos de dano 2/3 e um
+      // ramo sunny de charge, ja tratado por SkillLogic.
+      d.registrarHandler('PMDC.Dungeon.WeatherNeededEvent', function (ctx, ev) {
+        const esperado = pick(ev, ['WeatherID'], null);
+        const clima = (typeof window !== 'undefined' && window.climaEngine && typeof window.climaEngine.get === 'function')
+          ? String(window.climaEngine.get() || '') : '';
+        if (!esperado || clima !== String(esperado)) {
+          return { ok: false, motivo: 'clima', clima, esperado };
+        }
+        const base = Array.isArray(ev && ev.BaseEvents) ? ev.BaseEvents : [];
+        if (!base.length) return { ok: false, noop: true, motivo: 'sem_baseevents' };
+        if (d && typeof d.despacharAninhados === 'function') {
+          try { d.despacharAninhados(base, ctx, ev); return { ok: true, clima, count: base.length }; } catch (_) {}
+        }
+        return { ok: false, noop: true, motivo: 'sem_dispatcher' };
+      });
+
      // AdditionalEvent (OnHits): DamageDealt > 0 e Rand.Next(100) < EffectChance.
      d.registrarHandler('PMDC.Dungeon.AdditionalEvent', function (ctx, ev, meta) {
        if (danoDealtDoStrike(ctx) <= 0) return { ok: false, motivo: 'sem_dano' };
