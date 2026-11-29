@@ -153,6 +153,18 @@ class CalculadoraCombate {
             M = Math.max.apply(null, tabsEF.map(efetividade));
         }
 
+        // IQ Skills intensificam a eficacia que o motor ja calculou (atacante ou alvo).
+        if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+            const ctxEf = {
+                valor: M,
+                atacante: dadosCombate.atacanteRef || dadosCombate.atacante,
+                alvo: dadosCombate.alvoRef || dadosCombate.alvo
+            };
+            window.iqSkillsHooks.aplicar('eficacia', ctxEf.atacante, ctxEf);
+            window.iqSkillsHooks.aplicar('eficacia', ctxEf.alvo, ctxEf);
+            M = Number(ctxEf.valor);
+        }
+
         // Exposed (NoImmunityEvent + NoResistanceEvent): golpes ignoram imunidade
         // e resistencia do alvo.
         if (dadosCombate.alvoExpuesto && (M === 0.0 || M === 0.5)) M = 1.0;
@@ -235,9 +247,23 @@ class CalculadoraCombate {
 
         // Modificadores finais (DmgMult no PMDO)
         // CritRateLevelTableState: CritLevels = { 0, 3, 4, 6, 12 }, rolagem em 12.
-        const critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
-        const chanceCritico = [0, 3, 4, 6, 12][critBoost];
-        const critico = (dadosCombate.critico === true) || (Math.random() * 12 < chanceCritico);
+        let critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
+        const rolagemCritico = Math.random() * 12;
+        let critico = (dadosCombate.critico === true) || (rolagemCritico < [0, 3, 4, 6, 12][critBoost]);
+        if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+            const ctxCrit = {
+                critBoost,
+                eficacia: M,
+                critico,
+                atacante: dadosCombate.atacanteRef || dadosCombate.atacante,
+                alvo: dadosCombate.alvoRef || dadosCombate.alvo
+            };
+            window.iqSkillsHooks.aplicar('calcularCritico', ctxCrit.atacante, ctxCrit);
+            window.iqSkillsHooks.aplicar('calcularCritico', ctxCrit.alvo, ctxCrit);
+            critBoost = Math.max(0, Math.min(4, Number(ctxCrit.critBoost) || 0));
+            critico = !ctxCrit.bloquear
+                && (dadosCombate.critico === true || rolagemCritico < [0, 3, 4, 6, 12][critBoost]);
+        }
         // Overgrow/Blaze/Torrent e demais multiplicadores entram pelos hooks de abilities.
         let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
         if (typeof window !== 'undefined' && window.abilities) {

@@ -160,7 +160,19 @@ class SkillLogicEngine {
   const ss = (typeof window !== 'undefined') ? window.skillSchema : null;
   if (ss && typeof ss.consumirCargaSkill === 'function') {
     ss.garantirSlotSkill?.(atacante, id);
-    const r = ss.consumirCargaSkill(atacante, id, 1);
+    let custo = 1;
+    const ctxCusto = {
+      quantidade: 1,
+      idSkill: id,
+      ehCarga: !!(typeof window !== 'undefined' && window.SKILLS_EMITTER_FX
+        && window.SKILLS_EMITTER_FX[String(id)] && window.SKILLS_EMITTER_FX[String(id)].charge)
+    };
+    if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+      window.iqSkillsHooks.aplicar('custoPP', atacante, ctxCusto);
+      custo = Math.max(0, Number(ctxCusto.quantidade) || 0);
+    }
+    if (custo === 0) return { esgotada: false };
+    const r = ss.consumirCargaSkill(atacante, id, custo);
     if (r && r.ok) return { esgotada: false, slot: r.slot };
     if (r && r.motivo === 'sem_pp') {
       const nome = (ficha && (window.idiomaItens === "en" ? ficha.nome : ficha.nomePt)) || ("#" + id);
@@ -551,6 +563,12 @@ class SkillLogicEngine {
  h = Math.trunc(h * velocidade(atacante) / velocidade(alvo));
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyAccuracy === 'function') {
   try { h = window.abilities.modifyAccuracy(atacante, alvo, ficha || {}, h); } catch (_) {}
+  // IQ Skills de acerto ajustam a precisao final calculada pelo motor.
+  if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+   const ctxPrecisao = { h, idSkill: id, atacante, alvo };
+   window.iqSkillsHooks.aplicar('precisao', atacante, ctxPrecisao);
+   h = Math.max(0, Number(ctxPrecisao.h) || 0);
+  }
  }
  return h;
  }
@@ -1203,7 +1221,15 @@ class SkillLogicEngine {
  const fx = (typeof window !== "undefined" && window.SKILLS_EMITTER_FX) ? window.SKILLS_EMITTER_FX[String(idSkill)] : null;
  return (fx && fx.charge) || null;
  })();
- if (chargeInfo && chargeInfo.chargeStatus && window.statusEngine && typeof window.statusEngine.temStatus === "function") {
+ // no_charger descarrega no mesmo turno (o PP extra ja foi cobrado em _cobrarCargas).
+ let ignorarCarga = false;
+ if (chargeInfo && typeof window !== 'undefined' && window.iqSkillsHooks
+  && typeof window.iqSkillsHooks.aplicar === 'function') {
+  const ctxCarga = { quantidade: 1, idSkill: Number(idSkill), ehCarga: true, ignorarCarga: false };
+  window.iqSkillsHooks.aplicar('custoPP', atacante, ctxCarga);
+  ignorarCarga = !!ctxCarga.ignorarCarga;
+ }
+ if (chargeInfo && chargeInfo.chargeStatus && !ignorarCarga && window.statusEngine && typeof window.statusEngine.temStatus === "function") {
    if (!window.statusEngine.temStatus(atacante, chargeInfo.chargeStatus)) {
        // ComposiÃ§Ã£o especial do charge: APENAS para Razor Wind (id 13):
        //   Turno 1 (charge): pose Rotate (AnimData do PokÃ©mon; actionType 42),

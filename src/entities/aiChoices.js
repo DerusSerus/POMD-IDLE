@@ -613,6 +613,16 @@ class AIChoiceEngine {
             candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
         }
 
+        // exclusive_move_user remove o ataque basico e golpes sem PP da lista.
+        if (typeof window !== 'undefined' && window.iqSkillsHooks
+            && typeof window.iqSkillsHooks.aplicar === 'function') {
+            const ctxCandidatos = { candidatos };
+            window.iqSkillsHooks.aplicar('candidatosAtaque', ator, ctxCandidatos);
+            const filtrados = ctxCandidatos.candidatos.slice();
+            candidatos.length = 0;
+            candidatos.push(...filtrados);
+        }
+
         if (candidatos.length === 0) return null; // nada ao alcance -> posicionamento
 
         let pool = candidatos;

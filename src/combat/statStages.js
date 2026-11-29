@@ -51,11 +51,25 @@ class StatStageEngine {
  return alvo.statStages;
  }
 
- obterEstagio(alvo, stat) {
+ // Valor bruto gravado no combatente (sem os modificadores passivos de IQ).
+ _obterBase(alvo, stat) {
  const m = this._mapa(alvo);
  if (!m || !STAT_STAGES_DEF[stat]) return 0;
  const v = Number(m[stat]) || 0;
  return Math.max(STAT_STAGES_DEF[stat].min, Math.min(STAT_STAGES_DEF[stat].max, v));
+ }
+
+ obterEstagio(alvo, stat) {
+ const def = STAT_STAGES_DEF[stat];
+ if (!def) return 0;
+ let valor = this._obterBase(alvo, stat);
+ // IQ Skills passive: somam ao estagio ja calculado, sem alterar a base gravada.
+ if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+  const ctx = { stat, valor, deltas: [] };
+  window.iqSkillsHooks.aplicar('estagio', alvo, ctx);
+  for (const d of ctx.deltas) if (d.stat === stat) valor += Number(d.delta) || 0;
+ }
+ return Math.max(def.min, Math.min(def.max, valor));
  }
 
  // Aplica delta estágios (clampado). Retorna { ok, motivo, valor, mudou }
@@ -63,7 +77,7 @@ class StatStageEngine {
  const def = STAT_STAGES_DEF[stat];
  if (!alvo || !def) return { ok: false, motivo: 'invalido' };
  if (alvo.estaMorrendo) return { ok: false, motivo: 'morto' };
- const antes = this.obterEstagio(alvo, stat);
+ const antes = this._obterBase(alvo, stat);
  // Hook de intrinsics (Keen Eye, Hyper Cutter, Clear Body, Big Pecks etc.)
  if (Number(delta) < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onBeforeStatStage === 'function') {
   try {

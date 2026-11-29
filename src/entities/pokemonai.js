@@ -2334,7 +2334,18 @@ class PokemonAI {
    if (a.dist !== b.dist) return a.dist - b.dist;
    return a.hpFrac - b.hpFrac;
   });
-  return scored[0].alvo;
+  let alvoEscolhido = scored[0].alvo;
+  // bodyguard: um companheiro adjacente e com HP baixo intercepta o ataque.
+  if (typeof window !== 'undefined' && window.iqSkillsHooks
+   && typeof window.iqSkillsHooks.aplicar === 'function' && Array.isArray(window.listaAliados)) {
+   const ctxGuarda = { alvo: alvoEscolhido, alvos };
+   for (const guarda of window.listaAliados) {
+    if (!guarda || guarda === alvoEscolhido || guarda.estaMorrendo) continue;
+    window.iqSkillsHooks.aplicar('redirecionarAlvo', guarda, ctxGuarda);
+   }
+   alvoEscolhido = ctxGuarda.alvo;
+  }
+  return alvoEscolhido;
  }
 
  _aplicarAcaoIA(ator, acao) {

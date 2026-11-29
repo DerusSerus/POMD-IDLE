@@ -100,6 +100,90 @@
     if (ctx && bit) ctx.flags = (Number(ctx.flags) || 0) | bit;
   });
 
+  // Combate: todos os efeitos abaixo reaproveitam valores já presentes no motor
+  // (+1 estagio, critBoost +1, escala 1.5/2.25/0.25 e 25% de economia de PP).
+  registrar('sharpshooter', 'calcularCritico', (ator, ctx) => {
+    if (ctx) ctx.critBoost = (Number(ctx.critBoost) || 0) + 1;
+  });
+  registrar('type_advantage_master', 'calcularCritico', (ator, ctx) => {
+    if (ctx && Number(ctx.eficacia) > 1) ctx.critBoost = (Number(ctx.critBoost) || 0) + 1;
+  });
+  registrar('critical_dodger', 'calcularCritico', (ator, ctx) => {
+    if (ctx && ctx.alvo === ator) { ctx.critico = false; ctx.bloquear = true; }
+  });
+  registrar('erratic_player', 'eficacia', (ator, ctx) => {
+    if (!ctx || ctx.aplicado || !Number.isFinite(Number(ctx.valor))) return;
+    const valor = Number(ctx.valor);
+    if (valor === 1.5) ctx.valor = 2.25;
+    else if (valor === 0.5) ctx.valor = 0.25;
+    ctx.aplicado = true;
+  });
+  registrar('concentrator', 'estagio', (ator, ctx) => {
+    if (!ctx || ctx.stat !== 'acc' && ctx.stat !== 'eva') return;
+    ctx.deltas.push({ stat: ctx.stat, delta: ctx.stat === 'acc' ? 1 : -1 });
+  });
+  registrar('quick_dodger', 'estagio', (ator, ctx) => {
+    if (ctx && ctx.stat === 'eva') ctx.deltas.push({ stat: 'eva', delta: 1 });
+  });
+  registrar('clutch_performer', 'estagio', (ator, ctx) => {
+    if (!ctx || ctx.stat !== 'eva') return;
+    const max = (ator && typeof ator.obterVidaMaxima === 'function') ? ator.obterVidaMaxima() : 1;
+    const atual = ator && Number.isFinite(Number(ator.hpAtual)) ? Number(ator.hpAtual) : max;
+    if (Math.max(0, atual) / Math.max(1, max) <= 0.25) ctx.deltas.push({ stat: 'eva', delta: 2 });
+  });
+  registrar('aggressor', 'estagio', (ator, ctx) => {
+    if (!ctx) return;
+    const mods = { atk: 1, spAtk: 1, def: -1, spDef: -1 };
+    if (mods[ctx.stat] !== undefined) ctx.deltas.push({ stat: ctx.stat, delta: mods[ctx.stat] });
+  });
+  registrar('defender', 'estagio', (ator, ctx) => {
+    if (!ctx) return;
+    const mods = { atk: -1, spAtk: -1, def: 1, spDef: 1 };
+    if (mods[ctx.stat] !== undefined) ctx.deltas.push({ stat: ctx.stat, delta: mods[ctx.stat] });
+  });
+  registrar('sure_hit_attacker', 'precisao', (ator, ctx) => {
+    if (ctx && Number(ctx.idSkill) < 0) ctx.h = 101;
+  });
+  registrar('wary_fighter', 'erroAtaque', (ator, ctx) => {
+    if (!ctx || !ator || typeof ator.moverPara !== 'function' || !ctx.alvo) return;
+    const dx = Math.sign((Number(ator.gridX) || 0) - (Number(ctx.alvo.gridX) || 0));
+    const dy = Math.sign((Number(ator.gridY) || 0) - (Number(ctx.alvo.gridY) || 0));
+    const passoX = dx || (dy ? 0 : -1);
+    ator.moverPara((Number(ator.gridX) || 0) + passoX, (Number(ator.gridY) || 0) + dy,
+      { forcar: true, semOnWalk: true });
+  });
+  registrar('pp_saver', 'custoPP', (ator, ctx) => {
+    if (ctx && Math.random() < 0.25) ctx.quantidade = 0;
+  });
+  registrar('no_charger', 'custoPP', (ator, ctx) => {
+    if (!ctx) return;
+    if (ctx.ehCarga) {
+      ctx.quantidade = (Number(ctx.quantidade) || 0) + 1;
+      ctx.ignorarCarga = true;
+    }
+  });
+  registrar('multitalent', 'slotSkill', (ator, ctx) => {
+    if (ctx && Number.isFinite(Number(ctx.maxCharges))) ctx.maxCharges = Number(ctx.maxCharges) + 1;
+  });
+  registrar('exclusive_move_user', 'candidatosAtaque', (ator, ctx) => {
+    if (!ctx || !Array.isArray(ctx.candidatos)) return;
+    ctx.candidatos = ctx.candidatos.filter(c => {
+      if (!c || c.basico) return false;
+      const slot = (typeof window !== 'undefined' && window.skillSchema && window.skillSchema.obterSlotSkill)
+        ? window.skillSchema.obterSlotSkill(ator, c.id) : null;
+      return !(slot && slot.maxCharges > 0 && Number(slot.charges) <= 0);
+    });
+  });
+  registrar('bodyguard', 'redirecionarAlvo', (ator, ctx) => {
+    if (!ctx || !ctx.alvo || ctx.alvo.ehInimigo || ator.ehInimigo) return;
+    const dist = Math.max(Math.abs((Number(ator.gridX) || 0) - (Number(ctx.alvo.gridX) || 0)),
+      Math.abs((Number(ator.gridY) || 0) - (Number(ctx.alvo.gridY) || 0)));
+    if (dist !== 1) return;
+    const max = (ator && typeof ator.obterVidaMaxima === 'function') ? ator.obterVidaMaxima() : 1;
+    const atual = Number.isFinite(Number(ator.hpAtual)) ? Number(ator.hpAtual) : max;
+    if (Math.max(0, atual) / Math.max(1, max) <= 0.25) ctx.alvo = ator;
+  });
+
   const api = { registrar, aplicar, registradas };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;

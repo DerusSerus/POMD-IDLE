@@ -484,7 +484,14 @@
     const ficha = obter(id);
     const inst = (atacante && atacante.skillInstances && atacante.skillInstances[id] && typeof atacante.skillInstances[id] === 'object')
       ? atacante.skillInstances[id] : null;
-    const maxFicha = ficha ? toInt(ficha.charges != null ? ficha.charges : ficha.baseCharges, 0) : 0;
+    let maxFicha = ficha ? toInt(ficha.charges != null ? ficha.charges : ficha.baseCharges, 0) : 0;
+    // multitalent aumenta o teto de cargas da ficha; o valor ja gravado no ator prevalece.
+    if (atacante && typeof window !== 'undefined' && window.iqSkillsHooks
+      && typeof window.iqSkillsHooks.aplicar === 'function') {
+      const ctxSlot = { maxCharges: maxFicha };
+      window.iqSkillsHooks.aplicar('slotSkill', atacante, ctxSlot);
+      maxFicha = Math.max(0, Number(ctxSlot.maxCharges) || 0);
+    }
     const max = (atacante && atacante.skillMaxCharges && atacante.skillMaxCharges[id] !== undefined)
       ? Math.max(0, toInt(atacante.skillMaxCharges[id], maxFicha))
       : maxFicha;
@@ -550,7 +557,8 @@
     const id = toInt(idSkill, 0);
     const slot = garantirSlotSkill(atacante, id);
     if (!slot) return { ok: false, motivo: 'invalido' };
-    const qtd = Math.max(1, toInt(quantidade, 1));
+    const qtd = Math.max(0, toInt(quantidade, 1));
+    if (qtd === 0) return { ok: true, semCusto: true, slot };
     if (slot.maxCharges <= 0) return { ok: true, ilimitada: true, slot };
     if (slot.charges < qtd) return { ok: false, motivo: 'sem_pp', slot };
     const novo = slot.charges - qtd;

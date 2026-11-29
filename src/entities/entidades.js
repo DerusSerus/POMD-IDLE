@@ -1407,6 +1407,10 @@ class Personagem {
                 try { if (typeof _spawnNumeroFlutuante === 'function') _spawnNumeroFlutuante(t, 'Miss', '#FFFFFF'); } catch (_) {}
             }
             if (typeof t.registrarErro === 'function') try { t.registrarErro(); } catch (_) {}
+            // wary_fighter recua um passo quando o golpe erra.
+            if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+                try { window.iqSkillsHooks.aplicar('erroAtaque', this, { ator: this, alvo: t }); } catch (_) {}
+            }
         }
 
         // Descongelamento de gelo por FOGO (ThawEvent): apenas no acerto
