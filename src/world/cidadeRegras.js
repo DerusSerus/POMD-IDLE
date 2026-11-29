@@ -179,20 +179,7 @@
     return agora.getFullYear() * 10000 + (agora.getMonth() + 1) * 100 + agora.getDate();
   }
 
-  const PRECO_VENDA = {
-    food_apple: 10,
-    food_apple_big: 30,
-    berry_oran: 50,
-    evo_fire_stone: 1000,
-    evo_harmony_scarf: 2500,
-    loot_heart_scale: 100,
-    xcl_element_fire_silk: 800,
-    xcl_element_fire_dust: 800,
-    xcl_element_water_silk: 800,
-    xcl_element_water_dust: 800,
-    xcl_element_fire_gem: 1600,
-    xcl_element_water_gem: 1600
-  };
+  // A venda usa window.economiaPmdo.precoVenda (InvItem.GetSellValue).
 
   function regraComprarItem(estado, idOuIndice) {
     const indice = typeof idOuIndice === 'number'
@@ -215,7 +202,10 @@
   }
 
   function regraVenderItem(estado, id) {
-    if (!Object.prototype.hasOwnProperty.call(PRECO_VENDA, id)) {
+    const valor = (window.economiaPmdo && typeof window.economiaPmdo.precoVenda === 'function')
+      ? window.economiaPmdo.precoVenda(id, 1)
+      : 0;
+    if (!(valor > 0)) {
       registrar(estado, 'Item fora do catalogo da loja: ' + id);
       return false;
     }
@@ -223,7 +213,6 @@
       registrar(estado, 'Item ' + id + ' nao esta na bolsa');
       return false;
     }
-    const valor = PRECO_VENDA[id];
     estado.bolsa[id] -= 1;
     estado.ouro += valor;
     registrar(estado, 'Vendeu ' + id + ' por ' + valor + ' de ouro');
@@ -384,7 +373,7 @@
   }
 
   window.CidadeRegras = {
-    CATEGORIAS_LOJA, PRECO_VENDA,
+    CATEGORIAS_LOJA,
     criarEstado, registrar, alternarCena, gerarCatalogo, sementeDoDia,
     regraComprarItem, regraVenderItem,
     TUTOR, TUTOR_POR_ALIADO, PROMOVE_DE, TROCAS, PRECO_AVALIACAO,

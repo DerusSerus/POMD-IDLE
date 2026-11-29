@@ -116,8 +116,9 @@
         if (!item) continue;
         if (Number(item.price) > 0) continue;
         if (!this.tiles.has(this.chave(item.x, item.y))) continue;
-        const p = precoItem(item.id);
-        total += Math.floor(p / 2); // aproximação: sell = 50% do preço
+        total += window.economiaPmdo
+          ? window.economiaPmdo.precoVenda(item.id, 1)
+          : precoItem(item.id);
       }
       return Math.max(0, total);
     }
@@ -194,8 +195,9 @@
             if (!item) continue;
             const noMat = this.tiles.has(this.chave(item.x, item.y));
             if (noMat && !(Number(item.price) > 0)) {
-              const p = precoItem(item.id);
-              const ganho = Math.floor(p / 2);
+              const ganho = window.economiaPmdo
+                ? window.economiaPmdo.precoVenda(item.id, 1)
+                : precoItem(item.id);
               adicionarOuro(ganho);
               vendido += ganho;
               this.amount += ganho;
@@ -292,7 +294,10 @@
       sk.team = 'enemy';
       sk.taticaId = 'shopkeeper';
       if (window.AITactic && typeof window.AITactic.obter === 'function') sk.tatica = window.AITactic.obter('shopkeeper');
-      if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(sk)) window.listaInimigos.push(sk);
+      if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(sk)) {
+        if (window.turnos && !Number.isFinite(sk._ordemSpawnTurno)) { if (!Number.isFinite(window.turnos._nextSpawnOrder)) window.turnos._nextSpawnOrder = 1; sk._ordemSpawnTurno = window.turnos._nextSpawnOrder++; }
+        window.listaInimigos.push(sk);
+      }
       if (Array.isArray(window.listaAliados)) window.listaAliados = window.listaAliados.filter(a => a !== sk);
     }
 
@@ -354,7 +359,10 @@
         g.team = 'enemy';
         g.taticaId = 'shopkeeper';
         if (window.AITactic && typeof window.AITactic.obter === 'function') g.tatica = window.AITactic.obter('shopkeeper');
-        if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(g)) window.listaInimigos.push(g);
+        if (Array.isArray(window.listaInimigos) && !window.listaInimigos.includes(g)) {
+          if (window.turnos && !Number.isFinite(g._ordemSpawnTurno)) { if (!Number.isFinite(window.turnos._nextSpawnOrder)) window.turnos._nextSpawnOrder = 1; g._ordemSpawnTurno = window.turnos._nextSpawnOrder++; }
+          window.listaInimigos.push(g);
+        }
         this.guardsSpawned++;
       } catch (_) {}
     }
@@ -425,6 +433,7 @@
         sk.team = 'shop';
         sk.taticaId = 'shopkeeper';
         if (window.AITactic && typeof window.AITactic.obter === 'function') sk.tatica = window.AITactic.obter('shopkeeper');
+        if (window.turnos && !Number.isFinite(sk._ordemSpawnTurno)) { if (!Number.isFinite(window.turnos._nextSpawnOrder)) window.turnos._nextSpawnOrder = 1; sk._ordemSpawnTurno = window.turnos._nextSpawnOrder++; }
         window.listaInimigos.push(sk);
         this.shopkeeperUid = sk.uid || null;
       } catch (_) {}

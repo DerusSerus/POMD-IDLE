@@ -71,6 +71,8 @@ function load(file) {
     }
 }
 
+load('src/data/maxStackItensPmdo.js');
+load('src/core/economiaPmdo.js');
 load('src/world/kecleonCidade.js');
 load('src/world/cidadeRegras.js');
 
@@ -118,22 +120,23 @@ if (window.kecleonCidade) {
         check(window.inventarioJogador.some(item => item.id === linha.id && item.qtd === linha.qtd),
             'comprar entrega a quantidade canonica da entrada');
 
-        // A UI DOM antiga continua usando o Price bruto do motor.
+        // A venda da UI DOM e da cidade passa a usar GetSellValue.
         window.ouro = 0;
         window.inventarioJogador = [{ id: linha.id, qtd: 2, sprite: linha.id }];
-        const bruto = window.PRECOS_ITENS_PMDO[linha.id];
+        const esperado = window.economiaPmdo.precoVenda(linha.id, 2);
         const venda = loja.vender([0]);
-        check(venda.ok === true && venda.ganho === bruto * 2
-            && window.ouro === bruto * 2,
-        'a venda da UI DOM continua creditando o preco bruto multiplicado');
+        check(venda.ok === true && venda.ganho === esperado
+            && window.ouro === esperado,
+        'a venda da UI DOM credita GetSellValue pela quantidade');
 
-        // A cidade passa a tabela PRECO_VENDA do prototipo como operacao real.
+        // food_apple nao tem pilha: vende por Price, nao por Price x Amount.
         window.ouro = 0;
         window.inventarioJogador = [{ id: 'food_apple', qtd: 3, sprite: 'apple' }];
-        const vendaCidade = loja.vender([0], window.CidadeRegras.PRECO_VENDA);
-        check(vendaCidade.ok === true && vendaCidade.ganho === 30
-            && window.ouro === 30,
-        'a venda da cidade credita PRECO_VENDA multiplicado pela quantidade');
+        const precoVendaApple = window.PRECOS_ITENS_PMDO.food_apple;
+        const vendaCidade = loja.vender([0]);
+        check(vendaCidade.ok === true && vendaCidade.ganho === precoVendaApple
+            && window.ouro === precoVendaApple,
+        'a venda da cidade credita Price para item sem pilha');
     } else {
         check(false, 'pelo menos uma linha do estoque tem preco bruto divergente para provar a compra');
     }

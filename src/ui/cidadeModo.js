@@ -227,13 +227,14 @@
           });
         }
       } else {
-        const ids = Object.keys(regras.PRECO_VENDA)
+        const ids = Object.keys(estado.bolsa)
           .filter(id => (estado.bolsa[id] || 0) > 0);
         for (let i = 0; i < ids.length; i++) {
           const id = ids[i];
+          const preco = window.economiaPmdo ? window.economiaPmdo.precoVenda(id, 1) : 0;
           const x = 136 + (i < 6 ? 0 : 1) * 190;
           const y = 176 + (i % 6) * 28;
-          texto(nomeItem(id) + ' x' + estado.bolsa[id] + ' ' + regras.PRECO_VENDA[id],
+          texto(nomeItem(id) + ' x' + estado.bolsa[id] + ' ' + preco,
             x, y, 10, '#e7ffe9');
           retangulo(x + 150, y - 10, 36, 16, '#2f5f3a');
           texto('VENDER', x + 153, y + 2, 8, '#e7ffe9');

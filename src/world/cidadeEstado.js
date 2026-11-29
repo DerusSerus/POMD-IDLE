@@ -256,16 +256,15 @@
 
   function vender(estado, id) {
     const loja = window.kecleonCidade;
-    const precos = (window.CidadeRegras && window.CidadeRegras.PRECO_VENDA) || null;
     if (!estado || !loja || typeof loja.vender !== 'function') return false;
     const vendaveis = typeof loja.obterItensVendaveis === 'function'
-      ? loja.obterItensVendaveis(precos) : [];
+      ? loja.obterItensVendaveis() : [];
     const indice = vendaveis.findIndex(item => item && item.origem === 'bolsa' && item.id === id);
     if (indice < 0) {
       registrarTexto(estado, 'Item ' + id + ' nao esta na bolsa');
       return false;
     }
-    const resultado = loja.vender([indice], precos);
+    const resultado = loja.vender([indice]);
     if (!resultado || !resultado.ok) {
       registrarTexto(estado, loja.mensagem || ('Nao foi possivel vender ' + id));
       return false;

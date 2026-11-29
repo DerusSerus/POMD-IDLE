@@ -33,6 +33,9 @@ function load(file) {
     }
 }
 
+load('src/data/precosItensPmdo.js');
+load('src/data/maxStackItensPmdo.js');
+load('src/core/economiaPmdo.js');
 load('src/world/cidadeRegras.js');
 
 let total = 0;

@@ -243,10 +243,8 @@
     }
 
     // InvItem.GetSellValue(): Price * Amount quando ha pilha, senao Price.
-    // A UI DOM continua usando o preco bruto do motor; a cidade passa a tabela
-    // PRECO_VENDA do prototipo como argumento nas suas proprias operacoes.
     valorVenda(id, qtd) {
-      return precoItem(id) * Math.max(1, Number(qtd) || 1);
+      return window.economiaPmdo ? window.economiaPmdo.precoVenda(id, qtd) : 0;
     }
 
     // init.lua:729-763: soma os precos do catalogo, debita o ouro, entrega os itens

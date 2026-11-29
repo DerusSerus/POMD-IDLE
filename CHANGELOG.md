@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 2.3 F1: GetSellValue
+
+- `tools/gerarMaxStackItens.js` extrai o campo `MaxStack` dos 1999 itens Released de `Data/Item` para `src/data/maxStackItensPmdo.js`. Nenhum valor é escrito à mão.
+- `src/core/economiaPmdo.js` aplica `InvItem.GetSellValue()`: item inexistente vale 0, item com `MaxStack > 1` vale `Price * Amount`, item sem pilha vale apenas `Price`, qualquer que seja a quantidade.
+- `kecleonCidade.valorVenda`, os dois caminhos de venda de `shopSystem` e `cidadeRegras.regraVenderItem` passam a usar a mesma regra. A antiga tabela `PRECO_VENDA`, com apenas 12 itens, e a aproximação de 50% do preço foram removidas.
+- `cidadeEstado.vender` e a janela de venda de `cidadeModo.js` deixaram de repassar/consultar a tabela antiga. Todo JS tocado entrou em `jogo.html` com cache-busting `?v=20261129_r2_2_3_economia`.
+- RED com 10 verificações falhando em `tools/test_economia_headless.cjs`; GREEN 20/20. Testes de cidade foram atualizados para a regra canônica e a suíte headless fechou em 45/45 arquivos.
+
 ### Corrigido (2026-11-29) -- Validacao no navegador da R2 2.2
 
 - `jogo.html` tinha quatro tags `<script src=...>` sem `</script>` (terreno.js, timeLimit.js, ranksPmdo.js e saveSystem.js), inseridas durante as tres fatias. O navegador interpretava os scripts seguintes como conteudo das tags abertas e nao carregava `saveSystem.js`, `rankSystem.js` nem `mapGenerator.js`. Corrigido; agora `window.saveSystem`, `rankSystem`, `audio`, `turnos`, `mapGenerator`, `terreno` e `timeLimit` estao presentes e o console nao reporta erros.

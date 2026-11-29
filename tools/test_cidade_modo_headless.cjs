@@ -55,6 +55,8 @@ window.player = {
 };
 window.listaAliados = [];
 
+load('src/data/maxStackItensPmdo.js');
+load('src/core/economiaPmdo.js');
 load('src/world/cidadeRegras.js');
 load('data/evolucoes_pmdo.js');
 load('data/skills_battle_data_data.js');

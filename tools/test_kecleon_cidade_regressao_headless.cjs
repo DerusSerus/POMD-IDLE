@@ -52,6 +52,8 @@ window.player = {
 };
 window.listaAliados = [];
 
+load('src/data/maxStackItensPmdo.js');
+load('src/core/economiaPmdo.js');
 load('src/items/heldSystem.js');
 load('src/world/cidadeRegras.js');
 load('data/skills_battle_data_data.js');
@@ -81,20 +83,20 @@ check(!!window.kecleonCidade && !!window.CidadeEstado && !!window.CidadeModo,
 if (window.kecleonCidade && window.CidadeEstado && window.CidadeModo) {
     const loja = window.kecleonCidade;
 
-    // A UI DOM antiga continua pagando o preco bruto do motor.
-    check(loja.valorVenda('food_apple', 3) === 6,
-        'valorVenda da UI DOM continua usando o preco bruto');
+    // GetSellValue: food_apple nao tem pilha, entao vende por Price.
+    check(loja.valorVenda('food_apple', 3) === 2,
+        'valorVenda usa GetSellValue para item sem pilha');
     let antes = window.ouro;
     let venda = loja.vender([0]);
-    check(venda.ok === true && venda.ganho === 6 && window.ouro === antes + 6,
-        'vender sem tabela de precos credita o preco bruto multiplicado');
+    check(venda.ok === true && venda.ganho === 2 && window.ouro === antes + 2,
+        'vender sem tabela de precos credita GetSellValue');
 
-    // A cidade passa a tabela PRECO_VENDA do prototipo como operacao real.
+    // A ponte da cidade nao passa mais a tabela limitada do prototipo.
     window.inventarioJogador = [{ id: 'food_apple', qtd: 3, sprite: 'apple' }];
     antes = window.ouro;
-    venda = loja.vender([0], window.CidadeRegras.PRECO_VENDA);
-    check(venda.ok === true && venda.ganho === 30 && window.ouro === antes + 30,
-        'vender com a tabela da cidade credita PRECO_VENDA multiplicado');
+    venda = loja.vender([0]);
+    check(venda.ok === true && venda.ganho === 2 && window.ouro === antes + 2,
+        'vender pela ponte da cidade credita GetSellValue');
 
     check(typeof window.CidadeEstado.comprar === 'function'
         && typeof window.CidadeEstado.vender === 'function',
