@@ -2217,7 +2217,6 @@ constructor() {
     if (!fx || !Array.isArray(fx) || fx.length===0) {
       const existeNoDb = !!(window.ITENS_PMDO && window.ITENS_PMDO[k]);
       if (!existeNoDb) return false;
-      if (/^(gummi_)/.test(k)) { window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de IQ ainda não implementado.`); return false; }
       if (/^(berry_|food_|herb_|boost_|medicine_|elixir)/.test(k)) {
         window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> usou <b>${nome}</b>.`); this.removerDoInventario(k,1); return true;
       }
@@ -2225,6 +2224,18 @@ constructor() {
     }
     let consumiu = true;
     let teveEfeito = false;
+    // IQ classico (Explorers/Sky): Gummis sobem pontos pela afinidade de tipo.
+    // A tabela ja resolve gummi_foul (0) e gummi_wonder (15 fixos).
+    if (/^gummi_/.test(k) && lider) {
+      const ganho = Math.max(0, Math.trunc(Number(
+        window.iqExplorers?.pontosIqPorGummi?.(k, lider.tiposElementais || ['NORMAL'])
+      ) || 0));
+      if (ganho > 0) {
+        lider.iq = Math.max(0, Math.trunc(Number(lider.iq) || 0)) + ganho;
+        teveEfeito = true;
+        window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> ganhou <b>+${ganho}</b> de IQ com <b>${nome}</b>.`);
+      }
+    }
     for (const e of fx) {
       const tipo = e.tipo;
       if (tipo === 'cura') {
@@ -2298,8 +2309,7 @@ constructor() {
           teveEfeito=true;
         }
       } else if (tipo === 'gummi') {
-        if (typeof lider.ganharExperiencia==='function') { lider.ganharExperiencia(25); teveEfeito=true; }
-        window.hud?.enviarMensagemLog(` <b>${lider.nome}</b> comeu <b>${nome}</b>. (IQ/Gummi completo ainda não implementado)`);
+        // Pontos de IQ aplicados antes do loop; o motor nao tem ganharExperiencia.
       } else if (tipo === 'level') {
         const delta=Number(e.delta||1);
         if (delta>0 && typeof lider.ganharExperiencia==='function' && typeof lider.obterExpParaProximoNivel==='function') {
