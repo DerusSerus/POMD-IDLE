@@ -212,6 +212,8 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **Arquivos prováveis:** `src/entities/player.js`, `src/entities/entidades.js`, `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/combat/*`, novo `src/data/iqData.js` ou equivalente, UI de menu.
 **Dependências:** inventário/consumíveis; útil ter aliados/IA e fome/itens maduros. Pode ser implementado em fases (primeiro Gummis + IQ + poucas skills).
 
+**F3 - hooks pendentes (2026-11-29):** as oito skills classicas sem evento equivalente no motor ficam marcadas com `hookPendente: true` em `data/iqExplorers.js` e nao recebem comportamento inventado: `escapist`, `item_catcher`, `hit_and_runner`, `collector`, `extra_striker`, `intimidator`, `quick_striker`, `house_avoider`. As demais 54 sao ligadas apenas a eventos que o motor ja possui, via `src/core/iqSkillsHooks.js`.
+
 #### 9. Refinamento TOTAL das Skills no canônico PMDO — L — 🟡 Em andamento
 
 ** Objetivo:** levar as **643 skills** do IDLE à paridade absoluta com o ROM do PMDO — nenhum erro de dado, nenhuma sprite quebrada, nenhuma camada de VFX faltando. Skill por skill até o fim, sem nenhuma exceção.
