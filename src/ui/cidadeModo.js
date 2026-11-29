@@ -342,6 +342,19 @@
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
     }
 
+    // Mesmas condicoes de CidadeRegras.regraEvoluir, usadas apenas para pintar
+    // o botao. A regra continua validando de novo no clique.
+    function podeEvoluir(estado, aliado) {
+      if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) return false;
+      if (aliado.item === 'evo_harmony_scarf') return false;
+      if (aliado.req.tipo === 'nivel') return aliado.nivel >= aliado.req.valor;
+      if (aliado.req.tipo === 'item') {
+        return aliado.item === aliado.req.item
+          || Number(estado.bolsa && estado.bolsa[aliado.req.item]) > 0;
+      }
+      return false;
+    }
+
     function desenharArea() {
       desenharFundoArea();
       texto('AREA LUMINOSA', 24, 40, 20, '#ffe6a8');
@@ -372,12 +385,10 @@
           y + Math.max(0, Math.floor((alturaLinha - tamRetrato) / 2)), tamRetrato);
         texto((selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel,
           62, compacta ? y + 17 : y + 20, compacta ? 9 : 10, '#e7ffe9');
-        if (!compacta) {
-          texto(selecionado ? 'requisito a direita' : 'clique para ver o requisito',
-            34, y + 38, 10, '#9fc8d8');
-        }
-        retangulo(148, yBotao, 60, alturaBotao, '#187b18');
-        texto('EVOLUIR', 154, compacta ? y + 18 : y + 34, compacta ? 9 : 10, '#e7ffe9');
+        const liberado = podeEvoluir(estado, aliado);
+        retangulo(148, yBotao, 60, alturaBotao, liberado ? '#187b18' : '#6b6b6b');
+        texto('EVOLUIR', 154, compacta ? y + 18 : y + 34, compacta ? 9 : 10,
+          liberado ? '#e7ffe9' : '#c9c9c9');
         area(24, y, 192, alturaLinha, () => { indiceSelecionado = i; });
         area(148, yBotao, 60, alturaBotao, () => regras.regraEvoluir(estado, i));
       }

@@ -71,11 +71,13 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
     let textosPosicionados = [];
     let imagens = [];
     let bordas = [];
+    let retangulos = [];
     let chamadasBorda = [];
     const ctx = {
         imageSmoothingEnabled: true,
         fillStyle: '', font: '', strokeStyle: '', lineWidth: 0,
-        fillRect() {}, beginPath() {}, arc() {}, fill() {},
+        fillRect(x, y, w, h) { retangulos.push({ x, y, w, h, cor: ctx.fillStyle }); },
+        beginPath() {}, arc() {}, fill() {},
         fillText(texto, x, y) {
             textos.push(String(texto));
             textosPosicionados.push({ texto: String(texto), x, y });
@@ -97,7 +99,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
 
     const temTexto = trecho => textos.some(t => t.includes(trecho));
     const limpar = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidade.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; cidade.desenhar();
     };
 
     check(cidade.modo === 'cidade', 'a cena comeca no modo cidade');
@@ -168,7 +170,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoNomes
     });
     const limparNomes = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeNomes.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; cidadeNomes.desenhar();
     };
     const semIdCrudo = id => !textos.some(t => t.startsWith(id + ' x'));
 
@@ -212,7 +214,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
     });
     const limparBorda = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeBorda.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; cidadeBorda.desenhar();
     };
     const faixas = [
         [24, 112, 280, 72], [336, 112, 280, 72],
@@ -269,7 +271,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
     });
     const limparBotoes = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = [];
         cidadeBotoes.desenhar();
     };
     limparBotoes();
@@ -308,7 +310,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoIdioma
     });
     const limparIdioma = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = []; cidadeIdioma.desenhar();
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = []; cidadeIdioma.desenhar();
     };
     window.idiomaItens = 'pt';
     cidadeIdioma.clicar(94, 140);
@@ -337,7 +339,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoNovo
     });
     const limparNovo = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = [];
         cidadeNova.desenhar();
     };
 
@@ -377,7 +379,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
     });
     const limparRetratos = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = [];
         cidadeRetratos.desenhar();
     };
     cidadeRetratos.clicar(320, 310);
@@ -395,6 +397,41 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         'sem resolvedor de dex, nenhum retrato e desenhado');
     check(textosPosicionados.some(t => t.texto === 'E' && t.y >= 120 && t.y < 200),
         'sem retrato, o card mostra a inicial do Pokemon como fallback');
+
+    // O card nao repete mais onde fica o requisito e o botao so fica verde
+    // quando a regra de evolucao pode ser atendida.
+    window.inventarioJogador = [{ id: 'loot_heart_scale', qtd: 10 }];
+    const cidadeBotoesEvoluir = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    const limparBotoesEvoluir = () => {
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = [];
+        chamadasBorda = []; cidadeBotoesEvoluir.desenhar();
+    };
+    const corBotao = y => (retangulos.find(r => r.x === 148 && r.y === y
+        && r.w === 60 && r.h === 30) || {}).cor;
+    cidadeBotoesEvoluir.clicar(320, 310);
+    limparBotoesEvoluir();
+    check(!textos.some(t => /requisito a direita|clique para ver o requisito/i.test(t)),
+        'os cards nao mostram mais o lembrete do requisito a direita');
+    check(corBotao(134) === '#187b18',
+        'o botao do Charmander com o nivel atingido continua verde');
+    check(corBotao(194) === '#6b6b6b',
+        'o botao do Eevee sem a pedra de fogo fica cinza');
+    check(corBotao(254) === '#6b6b6b',
+        'o botao do Rattata com nivel insuficiente fica cinza');
+
+    window.inventarioJogador = [
+        { id: 'loot_heart_scale', qtd: 10 }, { id: 'evo_fire_stone', qtd: 1 }
+    ];
+    const cidadeComPedra = window.CidadeModo.criar({
+        ctx, canvas, regras: window.CidadeRegras, estado: window.CidadeEstado.criar()
+    });
+    cidadeComPedra.clicar(320, 310);
+    textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = [];
+    chamadasBorda = []; cidadeComPedra.desenhar();
+    check(corBotao(194) === '#187b18',
+        'o botao do Eevee volta a ficar verde quando a pedra esta na bolsa');
 
     check(cidadeNova.regioes.some(r => r.x === 440 && r.y === 424 && r.w === 176 && r.h === 32),
         'a regiao do botao VOLTAR A CIDADE e exatamente o retangulo pintado');
@@ -445,7 +482,7 @@ if (window.CidadeModo && typeof window.CidadeModo.criar === 'function') {
         ctx, canvas, regras: window.CidadeRegras, estado: estadoDez
     });
     const limparDez = () => {
-        textos = []; textosPosicionados = []; imagens = []; bordas = []; chamadasBorda = [];
+        textos = []; textosPosicionados = []; imagens = []; bordas = []; retangulos = []; chamadasBorda = [];
         cidadeDez.desenhar();
     };
     cidadeDez.clicar(320, 310);
