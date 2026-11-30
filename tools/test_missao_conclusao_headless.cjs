@@ -1,4 +1,4 @@
-// Teste headless da conclusao e recompensa das missoes na saida da dungeon.
+// Teste headless da entrega da missao pelo Board e do credito da recompensa.
 // Uso: node tools/test_missao_conclusao_headless.cjs
 const fs = require('fs');
 const path = require('path');
@@ -78,49 +78,53 @@ check(moduloEntrega.aceitar(cardsEntrega[1].id) === true,
     'outro card pode ser aceito na hora');
 
 const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-const inicio = html.indexOf('window.concluirMissaoNaSaida = function(');
+const inicio = html.indexOf('window.concluirMissaoNoBoard = function(');
 const fim = html.indexOf('window.sairDaDungeon = function(', inicio);
-check(inicio >= 0 && fim > inicio, 'a funcao de conclusao existe no HTML');
+check(inicio >= 0 && fim > inicio, 'a funcao de entrega do Board existe no HTML');
 if (inicio < 0 || fim <= inicio) { encerrar(); return; }
-(0, eval)(html.slice(inicio, fim) + '\n//# sourceURL=jogo.html:concluirMissaoNaSaida');
+(0, eval)(html.slice(inicio, fim) + '\n//# sourceURL=jogo.html:concluirMissaoNoBoard');
 
 const recompensa = { poke: 200, oran: 1, leppa: 1, fama: 20 };
 const listaLogs = [];
 const listaItens = [];
+const eventos = [];
+const saves = [];
 let famaDefinida = null;
-let resposta = { concluida: false, motivo: 'outro' };
-const motivos = [];
+let resposta = { concluida: false };
 window.ouro = 500;
 window.fame = 100;
 window.inventarioJogador = [];
 window.itensChaoManager = {
-    adicionarAoInventario(id, qtd) { listaItens.push([id, qtd]); }
+    adicionarAoInventario(id, qtd) { listaItens.push([id, qtd]); eventos.push('item'); }
 };
-window.rankSystem = { definirFama(valor) { famaDefinida = valor; } };
+window.rankSystem = { definirFama(valor) { famaDefinida = valor; eventos.push('fama'); } };
 window.hud = { enviarMensagemLog(texto) { listaLogs.push(String(texto)); } };
+window.saveSystem = {
+    salvar(motivo) { saves.push(String(motivo)); eventos.push('save'); }
+};
 window.missoes = {
-    registrarFimDungeon(motivo) {
-        motivos.push(motivo);
-        return resposta;
-    }
+    concluirNoBoard() { return resposta; },
+    registrarFimDungeon() { return resposta; }
 };
 
-const fn = window.concluirMissaoNaSaida;
-check(typeof fn === 'function', 'concluirMissaoNaSaida foi instalada no window');
+const fn = window.concluirMissaoNoBoard;
+check(typeof fn === 'function', 'concluirMissaoNoBoard foi instalada no window');
+check(typeof window.concluirMissaoNaSaida === 'function',
+    'o alias antigo permanece temporariamente para a saida');
 
-check(fn('outro') === null && window.ouro === 500 && famaDefinida === null
-    && listaItens.length === 0, 'sem conclusao nao credita nada');
-check(motivos[motivos.length - 1] === 'outro', 'o motivo e encaminhado ao modulo de missoes');
+check(fn() === null && window.ouro === 500 && famaDefinida === null
+    && listaItens.length === 0 && saves.length === 0,
+    'sem conclusao nao credita nada');
 
 resposta = {
-    concluida: true, motivo: 'concluida', recompensa,
+    concluida: true, recompensa,
     especie: 'bulbasaur', nome: 'Bulbasaur', dungeon: 'Zona A'
 };
-const resultado = fn('concluida');
+const resultado = fn();
 check(!!resultado && resultado.concluida === true
     && resultado.especie === 'bulbasaur' && resultado.dungeon === 'Zona A'
     && resultado.recompensa === recompensa,
-    'o relatorio recebe o objeto da missao concluida');
+    'a entrega do Board devolve o resultado da missao');
 check(window.ouro === 700, 'o ouro da recompensa e creditado');
 check(listaItens.length === 2 && listaItens[0][0] === 'berry_oran'
     && listaItens[0][1] === 1 && listaItens[1][0] === 'berry_leppa'
@@ -128,15 +132,17 @@ check(listaItens.length === 2 && listaItens[0][0] === 'berry_oran'
 check(famaDefinida === 120, 'a fama e absoluta: fama atual mais o ganho');
 check(listaLogs.some(t => t.includes('MISSAO CONCLUIDA') && t.includes('BULBASAUR')
     && t.includes('ZONA A')), 'o log registra a especie e a dungeon');
+check(saves[0] === 'missao_concluida',
+    'o save e gravado com o motivo da entrega');
+check(eventos.slice(-4).join(',') === 'item,item,fama,save',
+    'o save acontece depois de ouro, itens e fama');
 
-for (const motivo of ['concluida', 'fugir', 'escapou', 'derrota']) {
+for (const especie of ['pikachu', 'charmander', 'squirtle']) {
     const antes = window.ouro;
-    resposta = { concluida: true, motivo, recompensa, especie: 'pikachu', dungeon: 'Zona B' };
-    const pago = fn(motivo);
+    resposta = { concluida: true, recompensa, especie, dungeon: 'Zona B' };
+    const pago = fn();
     check(!!pago && pago.concluida === true && window.ouro === antes + 200,
-        'o motivo ' + motivo + ' paga a recompensa cheia');
-    check(motivos[motivos.length - 1] === motivo,
-        'o motivo ' + motivo + ' chega intacto ao modulo de missoes');
+        'a entrega de ' + especie + ' paga a recompensa cheia');
 }
 
 const corpoSaida = html.slice(fim, html.indexOf('window.alternarModoJogo', fim));

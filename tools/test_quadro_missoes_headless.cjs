@@ -60,9 +60,10 @@ const cards = [
         dex: '0025', nivelPMDO: 61, andarInicio: 4, andarFim: 6 }
 ];
 let ativaId = null;
+let resgatada = false;
 const aceitos = [];
 window.missoes = {
-    estado: () => ({ cards, ativaId }),
+    estado: () => ({ cards, ativaId, resgatada }),
     aceitar(id) {
         if (ativaId) return false;
         ativaId = id;
@@ -118,6 +119,38 @@ check(aceitos.length === 1 && aceitos[0] === cards[0].id,
     'um segundo aceitar nao troca a missao ativa');
 q.fechar();
 check(elementos['quadro-missoes'].style.display === 'none', 'fechar esconde o quadro');
+
+let concluidasNoBoard = 0;
+window.concluirMissaoNoBoard = () => { concluidasNoBoard++; return { concluida: true }; };
+const aceitosAntes = aceitos.length;
+ativaId = cards[0].id;
+resgatada = true;
+q.abrir();
+let cartaoAtivo = elementos['quadro-missoes-cards'].children[0];
+let botaoAtivo = cartaoAtivo.children.find(c => c.tagName === 'BUTTON');
+check(!!botaoAtivo && botaoAtivo.textContent === 'CONCLUIR',
+    'o card ativo resgatado mostra o botao CONCLUIR');
+botaoAtivo.click();
+check(concluidasNoBoard === 1,
+    'CONCLUIR chama concluirMissaoNoBoard uma vez');
+check(aceitos.length === aceitosAntes,
+    'CONCLUIR nao chama missoes.aceitar');
+
+resgatada = false;
+q.abrir();
+cartaoAtivo = elementos['quadro-missoes-cards'].children[0];
+botaoAtivo = cartaoAtivo.children.find(c => c.tagName === 'BUTTON');
+check(!!botaoAtivo && botaoAtivo.textContent === 'ATIVA',
+    'sem resgate o card ativo mantem o botao de missao ativa');
+
+cards[0].concluido = true;
+q.abrir();
+const cartaoConcluido = elementos['quadro-missoes-cards'].children[0];
+check(cartaoConcluido.className.includes('concluido'),
+    'o card entregue recebe a classe visual de concluido');
+check(!cartaoConcluido.children.some(c => c.tagName === 'BUTTON'),
+    'o card entregue nao mostra botao de aceitar');
+q.fechar();
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;

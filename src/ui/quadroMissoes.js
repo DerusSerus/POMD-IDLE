@@ -63,14 +63,20 @@
                 ? window.missoes.estado() : null;
             const cards = (estado && Array.isArray(estado.cards)) ? estado.cards : [];
             const ativaId = estado ? estado.ativaId : null;
+            const resgatada = estado ? !!estado.resgatada : false;
 
             cards.forEach((card, indice) => {
                 const ativo = card.id === ativaId;
+                const concluido = card.concluido === true;
                 const cartao = document.createElement('div');
-                cartao.className = 'card-missao' + (ativo ? ' ativo' : '');
+                cartao.className = 'card-missao' + (ativo ? ' ativo' : '')
+                    + (concluido ? ' concluido' : '');
                 cartao.style.cssText = 'width:88px;padding:4px;border:2px solid '
-                    + (ativo ? '#ffe6a8' : '#3c6f9c') + ';background:#16293c;color:#e7ffe9;'
-                    + 'font:8px "Press Start 2P",monospace;text-align:center;';
+                    + (concluido ? '#555555' : (ativo ? '#ffe6a8' : '#3c6f9c'))
+                    + ';background:' + (concluido ? '#222222' : '#16293c')
+                    + ';color:' + (concluido ? '#999999' : '#e7ffe9')
+                    + ';opacity:' + (concluido ? '0.55' : '1')
+                    + ';font:8px "Press Start 2P",monospace;text-align:center;';
 
                 const retrato = document.createElement('img');
                 retrato.src = this._retrato(card);
@@ -97,14 +103,32 @@
                     + Number(recompensa.fama) + ' FAMA';
                 cartao.appendChild(pagamento);
 
-                const botao = document.createElement('button');
-                botao.className = 'btn-poke';
-                botao.textContent = ativo ? 'ATIVA' : 'ACEITAR';
-                botao.addEventListener('click', () => this.aceitar(indice));
-                cartao.appendChild(botao);
+                if (!concluido) {
+                    const botao = document.createElement('button');
+                    botao.className = 'btn-poke';
+                    if (ativo && resgatada) {
+                        botao.textContent = 'CONCLUIR';
+                        botao.addEventListener('click', () => this.concluir());
+                    } else {
+                        botao.textContent = ativo ? 'ATIVA' : 'ACEITAR';
+                        botao.addEventListener('click', () => this.aceitar(indice));
+                    }
+                    cartao.appendChild(botao);
+                }
 
                 container.appendChild(cartao);
             });
+        }
+
+        concluir() {
+            if (typeof window.concluirMissaoNoBoard !== 'function') return false;
+            const resultado = window.concluirMissaoNoBoard();
+            if (!resultado || !resultado.concluida) {
+                this._renderizar();
+                return false;
+            }
+            this._renderizar();
+            return true;
         }
 
         aceitar(indice) {
