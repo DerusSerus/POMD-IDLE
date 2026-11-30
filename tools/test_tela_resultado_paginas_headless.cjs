@@ -40,6 +40,7 @@ const ctx = {
         eventos.push({ tipo: 'borda', cor: String(v) });
     },
     fillRect() {}, strokeRect() {}, clearRect() {}, save() {}, restore() {},
+    createLinearGradient() { return { addColorStop() {} }; },
     beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, closePath() {},
     arc() {},
     drawImage(img, ...args) {
@@ -47,7 +48,7 @@ const ctx = {
     },
     measureText(t) { return { width: String(t).length * 8 }; },
     fillText(t, x, y) {
-        textos.push({ texto: String(t), x: Number(x), y: Number(y) });
+        textos.push({ texto: String(t), x: Number(x), y: Number(y), fonte: String(this.font) });
         eventos.push({ tipo: 'texto', texto: String(t) });
     }
 };
@@ -122,10 +123,10 @@ assert(!!iconeOran && iconeOran.args.length === 4 &&
     iconeOran.args[2] === 16 && iconeOran.args[3] === 16,
     'icone da Fruta Oran desenhado em 16x16 na aba EQUIPE');
 assert(tela.paginaAtual() === 1, 'irParaPagina troca para a pagina 1');
-assert(contem('EXP:') && contem('ANTES') && contem('FINAL'), 'EXP antes e final desenhadas');
+assert(contem('EXP:') && !contem('EXP ANTES') && !contem('EXP FINAL'), 'EXP unica desenhada');
 assert(contem('+110') && contem('+65'), 'diferencas de EXP dos membros desenhadas');
 assert(contem('ITENS OBTIDOS') && contem('Fruta Oran'), 'itens no rodape da aba EQUIPE');
-assert(contem('SUPPLY ANALYSIS - EM PREPARACAO'), 'espaco reservado do Supply Analysis');
+assert(!contem('SUPPLY ANALYSIS'), 'Supply Analysis removido do rodape');
 
 console.log('--- navegacao ---');
 const ponteiro = listeners.add.filter(l => l.tipo === 'pointerdown').pop();
@@ -217,76 +218,71 @@ assert(contem('DADOS DE ENTRADA INDISPONIVEIS'), 'aba EQUIPE sem snapshot');
 assert(!contem('NaN') && !contem('undefined'), 'sem NaN ou undefined sem snapshot');
 vazia.fechar();
 
-console.log('--- retratos com folha Idle ---');
-const folha = (w, h, completa = true) => ({
-    complete: completa, naturalWidth: w * 4, naturalHeight: h * 8, src: 'assets/idle.png'
-});
-const entidade = (nome, fw, fh, frames = 2, extra = {}) => Object.assign({
-    nome,
-    config: { Idle: { width: fw, height: fh, frames } },
-    animationSheets: { Idle: folha(fw, fh) },
-    fw, fh,
-    acaoAtual: 'Idle',
-    coluna: 0,
-    linha: 0
-}, extra);
-const desenharAtores = (atores, equipe) => {
+console.log('--- retrato canonico da pasta ---');
+const loaderRetratos = {
+    obterCaminho: nome => ({
+        Mewtwo: 'SpriteCollab/sprite/0150',
+        Onix: 'SpriteCollab/sprite/0095'
+    })[nome] || null
+};
+window.animDataLoader = loaderRetratos;
+const nomesComFonte = [];
+const desenharMembros = (membros, atores) => {
     textos.length = 0;
     eventos.length = 0;
     retratosRecebidos.length = 0;
-    window.lobbyCena = { atores };
+    nomesComFonte.length = 0;
+    window.lobbyCena = { atores: atores || [] };
     const tela = new window.TelaResultadoDungeon(canvas);
-    tela.abrir(relatorio(equipe ? { equipe } : null), () => {});
+    tela.abrir(relatorio({ equipe: membros }), () => {});
     tela.irParaPagina(1);
-    const desenhos = eventos.filter(e => e.tipo === 'imagem' && e.src === 'assets/idle.png');
+    const desenhos = eventos.filter(e => e.tipo === 'imagem' && String(e.src).includes('/portrait/'));
+    textos.forEach(t => nomesComFonte.push(t));
     tela.fechar();
     delete window.lobbyCena;
     return desenhos;
 };
-const membro = (nome, indice) => ({
+const membroRetrato = (nome, indice, extra) => Object.assign({
     chave: indice === 0 ? 'lider' : 'aliado-' + indice,
-    nome, nivelAntes: 1, nivelDepois: 2, expAntes: 0, expDepois: 10, deltaExp: 10
-});
-
-const atoresTres = [
-    entidade('Mewtwo', 32, 64),
-    entidade('Onix', 96, 104),
-    entidade('Larga', 96, 40)
+    nome, nivelAntes: 27, nivelDepois: 27, expAntes: 0, expDepois: 10, deltaExp: 10
+}, extra || {});
+const membrosBase = [
+    membroRetrato('Mewtwo', 0), membroRetrato('Onix', 1),
+    membroRetrato('Spearow', 2), membroRetrato('Pikachu', 3)
 ];
-atoresTres.forEach(a => { a.sheetAtual = a.animationSheets.Idle; });
-const desenhosTres = desenharAtores(
-    atoresTres,
-    ['Mewtwo', 'Onix', 'Larga'].map(membro)
-);
-assert(desenhosTres.length === 3, 'tres sprites desenhadas na aba EQUIPE');
-assert(desenhosTres.every(d => d.suave === false) && ctx.imageSmoothingEnabled === false,
-    'sprites usam pixel art nitido e mantem a suavizacao desligada da tela');
-assert(retratosRecebidos.length === 0, 'helper nao usa mais portraitRend');
-const mewtwo = (desenhosTres[0] && desenhosTres[0].args) || [];
-assert(mewtwo.length === 8 && mewtwo[2] === 32 && mewtwo[3] === 64 &&
-    mewtwo[6] === 20 && mewtwo[7] === 40 && mewtwo[4] === 54 && mewtwo[5] === 130,
-    'Mewtwo 32x64 desenhado em 20x40, centralizado e sem distorcao');
-const onix = (desenhosTres[1] && desenhosTres[1].args) || [];
-assert(onix[6] === 37 && onix[7] === 40 && onix[1] === 0 &&
-    onix.every(n => Number.isFinite(n) && n >= 0),
-    'Onix 96x104 cabe em 37x40 com a cabeca dentro do card');
-const larga = (desenhosTres[2] && desenhosTres[2].args) || [];
-assert(larga[6] === 40 && larga[7] === 17 &&
-    Number.isFinite(larga[6]) && Number.isFinite(larga[7]) &&
-    Math.abs(larga[6] / larga[7] - 96 / 40) < 0.05,
-    'sprite larga preserva a proporcao dentro de 40x40');
+const desenhosRetratos = desenharMembros(membrosBase, membrosBase);
+assert(desenhosRetratos.length === 2, 'dois retratos canonicos desenhados na aba EQUIPE');
+assert(desenhosRetratos[0].src.endsWith('/0150/Normal.png') &&
+    desenhosRetratos[0].args.length === 4 &&
+    desenhosRetratos[0].args[2] === 40 && desenhosRetratos[0].args[3] === 40,
+    'retrato do Mewtwo e 40x40 sem esticamento');
+assert(desenhosRetratos[1].src.endsWith('/0095/Normal.png') &&
+    desenhosRetratos[1].args.length === 4,
+    'retrato do Onix vem da pasta canonica 0095');
+assert(!eventos.some(e => e.tipo === 'imagem' && String(e.src).includes('Idle-Anim')),
+    'card nao usa mais a sprite Idle');
+assert(retratosRecebidos.length === 0, 'helper nao usa portraitRend');
+assert(textos.some(t => t.texto === 'S') && textos.some(t => t.texto === 'P'),
+    'sem dex resolvido cai no cartao com a inicial');
+assert(!textos.some(t => t.texto.includes('SUPPLY ANALYSIS')),
+    'Supply Analysis foi removido da tela');
+assert(!textos.some(t => t.texto.startsWith('NIVEL:')),
+    'sem progresso de nivel nenhuma linha aparece');
+assert(textos.some(t => t.texto === 'EXP: +10') &&
+    !textos.some(t => t.texto.startsWith('EXP ANTES') || t.texto.startsWith('EXP FINAL')),
+    'so uma linha de EXP aparece');
+assert(nomesComFonte.some(t => t.texto === 'Mewtwo' && t.fonte.includes('Press Start 2P')),
+    'nome do card usa a fonte do HUD da esquerda');
 
-const semFolha = entidade('Pikachu', 32, 64);
-semFolha.animationSheets.Idle = folha(32, 64, false);
-semFolha.config.Idle = { width: 32, height: 64, frames: 2 };
-const desenhosSem = desenharAtores([semFolha], [membro('Pikachu', 0)]);
-assert(desenhosSem.length === 0 && textos.some(t => t.texto === 'P'),
-    'sem folha pronta desenha a inicial e nenhuma sprite');
+const membrosSubiu = [membroRetrato('Mewtwo', 0, { nivelDepois: 28, deltaExp: 0 })];
+desenharMembros(membrosSubiu, membrosSubiu);
+assert(textos.some(t => t.texto === 'NIVEL: 27 -> 28'),
+    'com progresso o nivel aparece como antes -> depois');
+assert(textos.some(t => t.texto === 'EXP: +0'), 'sem EXP ganha aparece +0');
 
-const limites = entidade('Limites', 32, 64, 2, { coluna: 99, linha: 99 });
-limites.sheetAtual = limites.animationSheets.Idle;
-const desenhosLimites = desenharAtores([limites], [membro('Limites', 0)]);
-const argsLimites = (desenhosLimites[0] && desenhosLimites[0].args) || [];
-assert(desenhosLimites.length === 1 &&
-    argsLimites.length === 8 && argsLimites[0] === 0 && argsLimites[1] === 448,
-    'coluna e linha fora da folha sao limitadas ao intervalo valido');
+delete window.animDataLoader;
+const semLoader = [membroRetrato('Mewtwo', 0)];
+const desenhosSemLoader = desenharMembros(semLoader, semLoader);
+assert(desenhosSemLoader.length === 0 && textos.some(t => t.texto === 'M'),
+    'sem animDataLoader o retrato cai no cartao de texto');
+window.animDataLoader = loaderRetratos;

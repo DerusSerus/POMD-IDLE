@@ -16,6 +16,11 @@
     const ABA_FAMA = { x: 32, y: 70, w: 120, h: 26 };
     const ABA_EQUIPE = { x: 160, y: 70, w: 120, h: 26 };
     const BOTAO_CONTINUAR = { x: 520, y: 420, w: 100, h: 32 };
+    const COR_RETRATO_INICIO = '#ffebaa';
+    const COR_RETRATO_FIM = '#ffb84d';
+    const COR_RETRATO_BORDA = '#f8e0a0';
+    const retratosCache = new Map();
+    let instanciaAtiva = null;
 
     const TITULOS = {
         concluida: 'DUNGEON CONCLUIDA',
@@ -33,6 +38,12 @@
         return (numero > 0 ? '+' : '') + numero;
     }
 
+    // O resultado mostra exp zerada como "+0", igual ao pedido do dono.
+    function sinalExp(valor) {
+        const numero = inteiro(valor);
+        return (numero >= 0 ? '+' : '') + numero;
+    }
+
     function retangulo(ctx, x, y, w, h, cor) {
         ctx.fillStyle = cor;
         ctx.fillRect(x, y, w, h);
@@ -44,72 +55,77 @@
         ctx.fillText(String(conteudo), x, y);
     }
 
+    // Mesma fonte do nome no retrato do HUD da esquerda (PortraitRend).
+    function textoHud(ctx, conteudo, x, y, tamanho, cor) {
+        ctx.fillStyle = cor || COR_TEXTO;
+        ctx.font = tamanho + "px 'Press Start 2P', monospace";
+        ctx.fillText(String(conteudo), x, y);
+    }
+
     function dentro(ponto, area) {
         return !!ponto && !!area && ponto.x >= area.x &&
             ponto.x <= area.x + area.w && ponto.y >= area.y &&
             ponto.y <= area.y + area.h;
     }
 
-    function folhaPronta(entidade) {
-        const folhas = entidade && entidade.animationSheets;
-        const folha = folhas && (folhas.Idle || folhas.Walk || folhas.Attack);
-        return !!(folha && folha.complete !== false && folha.naturalWidth !== 0);
-    }
-
-    // O snapshot guarda so nivel/EXP; o retrato precisa da entidade com as
-    // folhas carregadas. A cena do lobby e a fonte mais confiavel apos sair
-    // da dungeon; player/listAliados cobrem a sessao ainda ativa.
-    function resolverEntidadeRetrato(membro, indice) {
-        const nome = String((membro && membro.nome) || '');
+    // Retrato canonico: SpriteCollab/portrait/<dex>/Normal.png, o mesmo padrao
+    // usado pela cidade, pelo seletor de mapas e pelo gerenciador de aliados.
+    function dexPorRetrato(nome) {
         const cena = (typeof window !== 'undefined') ? window : {};
-        const atores = cena.lobbyCena && Array.isArray(cena.lobbyCena.atores)
-            ? cena.lobbyCena.atores : [];
-        const candidatos = [];
-        if (atores[indice]) candidatos.push(atores[indice]);
-        const vivo = indice === 0 ? cena.player
-            : (Array.isArray(cena.listAliados) ? cena.listAliados[indice - 1] : null);
-        if (vivo) candidatos.push(vivo);
-        const compativeis = candidatos.filter(c => c && (!nome || c.nome === nome));
-        return compativeis.find(folhaPronta) || compativeis[0] || membro;
+        const loader = cena.animDataLoader || cena.__animDataLoader;
+        if (!loader || typeof loader.obterCaminho !== 'function') return null;
+        let caminho = null;
+        try {
+            caminho = loader.obterCaminho(String(nome || ''));
+        } catch (_) {
+            return null;
+        }
+        const correspondencia = String(caminho || '').match(/(\d{4,})$/);
+        const dex = correspondencia ? correspondencia[1] : null;
+        return dex && dex !== '0000' ? dex : null;
     }
 
-    function desenharRetrato(ctx, membro, x, y, indice) {
-        const entidade = resolverEntidadeRetrato(membro, indice);
-        const folhas = entidade && entidade.animationSheets;
-        const folha = (folhas && (folhas.Idle || folhas.Walk || folhas.Attack))
-            || (entidade && entidade.sheetAtual) || null;
-        if (!folha || folha.complete === false || folha.naturalWidth === 0) {
-            retangulo(ctx, x, y, 48, 48, '#16263d');
+    function imagemRetrato(nome) {
+        const dex = dexPorRetrato(nome);
+        if (!dex || typeof Image !== 'function') return null;
+        if (!retratosCache.has(dex)) {
+            const imagem = new Image();
+            imagem.onload = () => {
+                if (instanciaAtiva && instanciaAtiva.rodando) instanciaAtiva.desenhar();
+            };
+            imagem.onerror = () => {};
+            imagem.src = 'SpriteCollab/portrait/' + dex + '/Normal.png';
+            retratosCache.set(dex, imagem);
+        }
+        const imagem = retratosCache.get(dex);
+        return imagem && imagem.complete !== false && imagem.naturalWidth > 0 ? imagem : null;
+    }
+
+    function desenharRetrato(ctx, membro, x, y) {
+        if (ctx.createLinearGradient) {
+            const gradiente = ctx.createLinearGradient(x, y, x + 48, y + 48);
+            gradiente.addColorStop(0, COR_RETRATO_INICIO);
+            gradiente.addColorStop(1, COR_RETRATO_FIM);
+            ctx.fillStyle = gradiente;
+        } else {
+            ctx.fillStyle = COR_RETRATO_INICIO;
+        }
+        ctx.fillRect(x, y, 48, 48);
+
+        const imagem = imagemRetrato((membro && membro.nome) || '');
+        if (imagem) {
+            const suavizacaoOriginal = ctx.imageSmoothingEnabled;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(imagem, x + 4, y + 4, 40, 40);
+            ctx.imageSmoothingEnabled = suavizacaoOriginal;
+        } else {
+            retangulo(ctx, x + 4, y + 4, 40, 40, '#16263d');
             texto(ctx, String((membro && membro.nome) || '?').slice(0, 1).toUpperCase(),
                 x + 18, y + 30, 18, COR_TEXTO);
-            return;
         }
-        const cfg = (entidade && entidade.config && entidade.config.Idle) || {};
-        const fw = Math.max(1, inteiro(cfg.width) || inteiro(entidade.fw) || 24);
-        const fh = Math.max(1, inteiro(cfg.height) || inteiro(entidade.fh) || 32);
-        // Recorte direto da folha: escala uniforme cabe em 40x40 e nao corta a cabeca.
-        const escala = Math.min(40 / fw, 40 / fh);
-        const largura = Math.max(1, Math.round(fw * escala));
-        const altura = Math.max(1, Math.round(fh * escala));
-        const colunas = Math.max(1, Math.floor(folha.naturalWidth / fw));
-        const linhas = Math.max(1, Math.floor(folha.naturalHeight / fh));
-        let coluna = (entidade.acaoAtual === 'Idle' && entidade.sheetAtual === folha)
-            ? inteiro(entidade.coluna) : 0;
-        const frames = Math.max(1, inteiro(cfg.frames) || 1);
-        if (coluna >= frames) coluna = 0;
-        coluna = Math.max(0, Math.min(coluna, colunas - 1));
-        let linha = Number.isFinite(entidade.linha) ? Math.trunc(entidade.linha) : 0;
-        linha = Math.max(0, Math.min(linha, linhas - 1));
-        retangulo(ctx, x, y, 48, 48, '#16263d');
-        const suavizacaoOriginal = ctx.imageSmoothingEnabled;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(
-            folha, coluna * fw, linha * fh, fw, fh,
-            Math.floor(x + (48 - largura) / 2),
-            Math.floor(y + (48 - altura) / 2),
-            largura, altura
-        );
-        ctx.imageSmoothingEnabled = suavizacaoOriginal;
+        ctx.strokeStyle = COR_RETRATO_BORDA;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, y + 1, 46, 46);
     }
 
     class TelaResultadoDungeon {
@@ -184,6 +200,7 @@
             this.aoFechar = typeof aoFechar === 'function' ? aoFechar : null;
             this.pagina = 0;
             this.rodando = true;
+            instanciaAtiva = this;
 
             this._aoTeclado = (evento) => this._tratarTeclado(evento);
             this._aoPonteiro = (evento) => this._tratarPonteiro(evento);
@@ -253,6 +270,7 @@
         fechar() {
             if (!this.rodando) return;
             this.rodando = false;
+            if (instanciaAtiva === this) instanciaAtiva = null;
             if (this.idQuadro !== null && typeof cancelAnimationFrame === 'function') {
                 cancelAnimationFrame(this.idQuadro);
             }
@@ -318,17 +336,17 @@
                     ctx.strokeStyle = COR_MOLDURA;
                     ctx.lineWidth = 1;
                     ctx.strokeRect(x, y, larguraCartao, 104);
-                    desenharRetrato(ctx, membro, x + 8, y + 8, indice);
-                    texto(ctx, String((membro && membro.nome) || 'PKMN').slice(0, 14),
-                        x + 64, y + 24, 14, COR_DESTAQUE);
-                    texto(ctx, 'NIVEL: ' + inteiro(membro && membro.nivelAntes) + ' -> ' +
-                        inteiro(membro && membro.nivelDepois), x + 64, y + 46, 12, COR_TEXTO);
-                    texto(ctx, 'EXP ANTES: ' + inteiro(membro && membro.expAntes),
-                        x + 64, y + 66, 12, COR_TEXTO);
-                    texto(ctx, 'EXP FINAL: ' + inteiro(membro && membro.expDepois),
-                        x + 64, y + 84, 12, COR_TEXTO);
-                    texto(ctx, 'EXP: ' + sinal(membro && membro.deltaExp),
-                        x + 64, y + 100, 12, COR_DESTAQUE);
+                    desenharRetrato(ctx, membro, x + 8, y + 8);
+                    textoHud(ctx, String((membro && membro.nome) || 'PKMN').slice(0, 14),
+                        x + 64, y + 24, 8, COR_DESTAQUE);
+                    const nivelAntes = inteiro(membro && membro.nivelAntes);
+                    const nivelDepois = inteiro(membro && membro.nivelDepois);
+                    if (nivelDepois > nivelAntes) {
+                        texto(ctx, 'NIVEL: ' + nivelAntes + ' -> ' + nivelDepois,
+                            x + 64, y + 46, 12, COR_TEXTO);
+                    }
+                    texto(ctx, 'EXP: ' + sinalExp(membro && membro.deltaExp),
+                        x + 64, y + 66, 12, COR_DESTAQUE);
                 });
             }
 
@@ -350,9 +368,6 @@
                     texto(ctx, nome + ' x' + inteiro(item && item.qtd), x + 20, y, 12, COR_TEXTO);
                 });
             }
-
-            retangulo(ctx, 32, 422, Math.max(1, largura - 64), 22, '#16263d');
-            texto(ctx, 'SUPPLY ANALYSIS - EM PREPARACAO', 44, 436, 13, COR_MOLDURA);
         }
 
         desenhar() {

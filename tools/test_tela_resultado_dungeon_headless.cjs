@@ -95,8 +95,8 @@ if (window.TelaResultadoDungeon) {
     tela.irParaPagina(1);
     assert(textos.some(t => t.texto.includes('Fruta Oran') && t.texto.includes('5')),
         'item aparece com nome e quantidade na aba EQUIPE');
-    assert(textos.some(t => t.texto.includes('SUPPLY ANALYSIS')),
-        'area reservada do Supply Analysis desenhada na aba EQUIPE');
+    assert(!textos.some(t => t.texto.includes('SUPPLY ANALYSIS')),
+        'Supply Analysis removido da aba EQUIPE');
     tela.irParaPagina(0);
     assert(tela.abrir(relatorio('concluida'), () => {}) === false,
         'abrir retorna false quando ja esta aberta');

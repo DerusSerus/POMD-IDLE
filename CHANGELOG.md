@@ -1,5 +1,13 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- R2 3.7: Retrato canonico e linhas enxutas na aba EQUIPE
+
+- Os cards da aba EQUIPE passaram a usar o retrato canonico de `SpriteCollab/portrait/<dex>/Normal.png`, 40x40, com o gradiente amarelo e a moldura do retrato do HUD da esquerda; Onix usa `0095/Normal.png` e aparece inteiro.
+- A linha de nivel so aparece quando ha progresso (`27 -> 28`); sem progresso ela some. A EXP passou a ser uma unica linha, com `EXP: +0` quando nao ha ganho.
+- O bloco `SUPPLY ANALYSIS - EM PREPARACAO` foi removido da tela de resultado.
+- O nome do Pokemon no card usa `Press Start 2P`, a mesma fonte do nome no retrato do HUD da esquerda.
+- Cache-busting `?v=20261129_r2_3_7_retrato_hud` em telaResultadoDungeon; teste headless atualizado e suite completa.
+
 ### Corrigido (2026-11-29) -- R2 3.6: Sprite idle sem torcao e corte
 
 - O retrato dos cards da aba EQUIPE passou a recortar o quadro Idle direto da folha, com escala uniforme limitada a 40x40; antes o canvas 44x52 do `PortraitRend` era redesenhado em 48x48, esticando a largura e comprimindo a altura.
