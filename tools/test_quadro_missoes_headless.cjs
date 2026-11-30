@@ -49,6 +49,19 @@ function check(condicao, mensagem) {
     else { console.error('[FALHA] ' + mensagem); falhas++; }
 }
 
+function estiloBalao() {
+    const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
+    const encontrado = html.match(/<div id="quadro-missoes" style="([^"]*)"/);
+    return encontrado ? encontrado[1] : '';
+}
+check(estiloBalao().includes('width:560px'), 'o balao do Board fica mais largo');
+check(estiloBalao().includes('left:40px') && estiloBalao().includes('top:40px'),
+    'o balao fica centralizado no lobby');
+check(estiloBalao().includes('box-sizing:border-box')
+    && estiloBalao().includes('padding:12px'),
+    'o balao usa largura total com padding interno');
+check(estiloBalao().includes('text-align:center'), 'o balao centraliza titulo e botao');
+
 const cards = [
     { id: 'zona_a:bulbasaur:1', especie: 'bulbasaur', nome: 'Bulbasaur', zonaNome: 'Zona A',
         dex: '0001', nivelPMDO: 15, andarInicio: 1, andarFim: 3 },
