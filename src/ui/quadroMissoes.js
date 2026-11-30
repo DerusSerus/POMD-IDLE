@@ -71,7 +71,9 @@
                 const cartao = document.createElement('div');
                 cartao.className = 'card-missao' + (ativo ? ' ativo' : '')
                     + (concluido ? ' concluido' : '');
-                cartao.style.cssText = 'width:88px;padding:4px;border:2px solid '
+                cartao.style.cssText = 'display:flex;flex-direction:column;flex:1 1 0;'
+                    + 'height:260px;box-sizing:border-box;overflow-wrap:anywhere;'
+                    + 'padding:4px;border:2px solid '
                     + (concluido ? '#555555' : (ativo ? '#ffe6a8' : '#3c6f9c'))
                     + ';background:' + (concluido ? '#222222' : '#16293c')
                     + ';color:' + (concluido ? '#999999' : '#e7ffe9')
@@ -80,10 +82,10 @@
 
                 const retrato = document.createElement('img');
                 retrato.src = this._retrato(card);
-                retrato.width = 72;
-                retrato.height = 72;
+                retrato.width = 96;
+                retrato.height = 96;
                 retrato.alt = card.nome;
-                retrato.style.cssText = 'display:block;width:72px;height:72px;margin:0 auto 4px;';
+                retrato.style.cssText = 'display:block;width:96px;height:96px;margin:0 auto 4px;';
                 retrato.onerror = () => { retrato.style.display = 'none'; };
                 cartao.appendChild(retrato);
 
@@ -94,18 +96,36 @@
                 const destino = document.createElement('div');
                 destino.textContent = String(card.zonaNome || 'Jornada').toUpperCase()
                     + ' B' + Number(card.andarInicio) + 'F-B' + Number(card.andarFim) + 'F';
+                destino.style.cssText = 'color:#ffe6a8;margin:4px 0;';
                 cartao.appendChild(destino);
 
                 const recompensa = (window.missoes && typeof window.missoes.recompensa === 'function')
                     ? window.missoes.recompensa(card) : { poke: 0, fama: 0 };
                 const pagamento = document.createElement('div');
-                pagamento.textContent = '+' + Number(recompensa.poke) + ' POKE | 1 ORAN | 1 LEPA | +'
-                    + Number(recompensa.fama) + ' FAMA';
+                pagamento.style.cssText = 'margin:4px 0;line-height:1.6;';
+                const moeda = document.createElement('img');
+                moeda.src = 'assets/ui/font_glyphs/Icon_Dinheiro.png';
+                moeda.width = 16;
+                moeda.height = 16;
+                moeda.alt = '';
+                moeda.style.cssText = 'width:16px;height:16px;image-rendering:pixelated;'
+                    + 'margin-right:2px;vertical-align:middle;';
+                pagamento.appendChild(moeda);
+                const valor = document.createElement('span');
+                valor.textContent = String(Number(recompensa.poke));
+                pagamento.appendChild(valor);
+                for (const parte of [' 1 ORAN', ' 1 LEPA', ' +' + Number(recompensa.fama) + ' FAMA']) {
+                    const item = document.createElement('span');
+                    item.textContent = parte;
+                    pagamento.appendChild(item);
+                }
                 cartao.appendChild(pagamento);
 
                 if (!concluido) {
                     const botao = document.createElement('button');
                     botao.className = 'btn-poke';
+                    botao.style.cssText = 'margin-top:auto;width:100%;height:24px;'
+                        + 'flex:0 0 24px;box-sizing:border-box;';
                     if (ativo && resgatada) {
                         botao.textContent = 'CONCLUIR';
                         botao.addEventListener('click', () => this.concluir());

@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- Balao do Board ampliado
+
+- O balao do quadro de missoes passou a ocupar 560 px, centralizado no lobby, com titulo e botao FECHAR alinhados ao centro.
+- Os quatro cards agora tem a mesma largura e altura, retrato de 96 px, nome e dungeon centralizados, e botao ACEITAR/CONCLUIR/ATIVA fixo na base; card entregue continua cinza e com a mesma altura.
+- A dungeon e a faixa de andares aparecem em amarelo, e o valor da recompensa usa o glifo `assets/ui/font_glyphs/Icon_Dinheiro.png` no lugar da palavra POKE.
+- `tools/test_quadro_missoes_headless.cjs` cobre o balao, a simetria, o botao, a cor, o glifo e o cache-busting `?v=20261130_board_v3` em `quadroMissoes.js`.
+
 ### Corrigido (2026-11-30) -- Cards de resgate aleatorios
 
 - `missoes.inicializar()` agora aguarda `zoneLoader.carregar()` antes de sortear os cards; antes disso, `jornada()` retornava vazio e o quadro caia no fallback fixo Bulbasaur, Charmander, Squirtle e Pikachu, todos com dungeon Jornada.

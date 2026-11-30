@@ -54,6 +54,8 @@ function estiloBalao() {
     const encontrado = html.match(/<div id="quadro-missoes" style="([^"]*)"/);
     return encontrado ? encontrado[1] : '';
 }
+const textoRecursivo = el => [el.textContent || '',
+    ...(el.children || []).map(textoRecursivo)].join(' ');
 check(estiloBalao().includes('width:560px'), 'o balao do Board fica mais largo');
 check(estiloBalao().includes('left:40px') && estiloBalao().includes('top:40px'),
     'o balao fica centralizado no lobby');
@@ -113,12 +115,37 @@ const primeiro = elementos['quadro-missoes-cards'].children[0];
 const img = primeiro.children.find(c => c.tagName === 'IMG');
 check(!!img && img.src === 'SpriteCollab/portrait/0001/Normal.png',
     'o card usa o retrato canonico do dex');
-const textos = primeiro.children.map(c => c.textContent).join(' | ');
+const textos = textoRecursivo(primeiro);
 check(textos.includes('BULBASAUR'), 'o card mostra o nome da especie');
-check(textos.includes('ZONA A B1F-B3F'), 'o card mostra a dungeon e a faixa de andares');
-check(textos.includes('200 POKE') && textos.includes('1 ORAN')
-    && textos.includes('1 LEPA') && textos.includes('20 FAMA'),
-    'o card mostra a recompensa completa');
+check(textos.includes('ZONA A') && textos.includes('B1F-B3F'),
+    'o card mostra a dungeon e a faixa de andares');
+check([0, 1, 2, 3].every(i => {
+    const css = elementos['quadro-missoes-cards'].children[i].style.cssText || '';
+    return css.includes('flex:1 1 0') && css.includes('height:260px')
+        && css.includes('display:flex') && css.includes('flex-direction:column')
+        && css.includes('box-sizing:border-box') && css.includes('overflow-wrap:anywhere');
+}), 'os quatro cards tem a mesma largura, altura e quebra de texto');
+const cssBotao = primeiro.children.find(c => c.tagName === 'BUTTON').style.cssText || '';
+check(cssBotao.includes('margin-top:auto') && cssBotao.includes('width:100%')
+    && cssBotao.includes('height:24px'),
+    'o botao fica fixo na base do card');
+const dungeon = primeiro.children.find(c => c.style.cssText
+    && c.style.cssText.includes('color:#ffe6a8'));
+const textoDungeon = dungeon ? textoRecursivo(dungeon) : '';
+check(!!dungeon && textoDungeon.includes('ZONA A')
+    && textoDungeon.includes('B1F-B3F'),
+    'a dungeon e a faixa aparecem em amarelo');
+const pagamento = primeiro.children.find(c => (c.children || []).some(f => f.tagName === 'IMG'));
+const moeda = pagamento && pagamento.children.find(c => c.tagName === 'IMG');
+check(!!moeda && moeda.src === 'assets/ui/font_glyphs/Icon_Dinheiro.png',
+    'a recompensa usa o glifo de dinheiro');
+const textoPagamento = pagamento ? textoRecursivo(pagamento) : '';
+check(!textoPagamento.includes('POKE')
+    && textoPagamento.includes('200')
+    && textoPagamento.includes('ORAN')
+    && textoPagamento.includes('LEPA')
+    && textoPagamento.includes('FAMA'),
+    'a recompensa mantem os valores sem escrever POKE');
 
 q.aceitar(0);
 check(aceitos.length === 1 && aceitos[0] === cards[0].id,
@@ -163,7 +190,14 @@ check(cartaoConcluido.className.includes('concluido'),
     'o card entregue recebe a classe visual de concluido');
 check(!cartaoConcluido.children.some(c => c.tagName === 'BUTTON'),
     'o card entregue nao mostra botao de aceitar');
+const cssConcluido = cartaoConcluido.style.cssText || '';
+check(cssConcluido.includes('height:260px')
+    && !cartaoConcluido.children.some(c => c.tagName === 'BUTTON'),
+    'o card concluido mantem a altura sem botao');
 q.fechar();
+check(fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8')
+    .includes('src/ui/quadroMissoes.js?v=20261130_board_v3'),
+    'o cache-busting do quadro foi atualizado');
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;
