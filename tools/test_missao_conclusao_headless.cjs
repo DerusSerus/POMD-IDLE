@@ -45,7 +45,8 @@ window.zoneLoader = {
     sortearEspecie: zona => (zona && zona.equipe && zona.equipe[0]) || null,
     maxAndarDaZona: () => 12
 };
-window.saveSystem = { salvar() {} };
+let savesModulo = 0;
+window.saveSystem = { salvar() { savesModulo++; } };
 let sementeEntrega = 0;
 Math.random = () => { sementeEntrega = (sementeEntrega + 0.13) % 1; return sementeEntrega; };
 load('src/core/missoes.js');
@@ -60,6 +61,7 @@ check(moduloEntrega.concluirNoBoard() === null,
     'ativa sem resgate a entrega retorna null');
 check(moduloEntrega.registrarResgate({ nome: 'Bulbasaur' }) === true,
     'o resgate e registrado');
+const savesAntesEntrega = savesModulo;
 const entrega = moduloEntrega.concluirNoBoard();
 check(!!entrega && entrega.concluida === true && entrega.especie === cardsEntrega[0].especie
     && entrega.nome === cardsEntrega[0].nome && entrega.dungeon === cardsEntrega[0].zonaNome
@@ -74,6 +76,10 @@ check(moduloEntrega.estado().ativaId === null && moduloEntrega.estado().resgatad
     'a entrega libera a missao ativa');
 check(moduloEntrega.concluirNoBoard() === null,
     'clique duplo em CONCLUIR nao paga duas vezes');
+check(savesModulo === savesAntesEntrega,
+    'concluirNoBoard nao grava antes dos creditos do Board');
+check(moduloEntrega.aceitar(cardsEntrega[0].id) === false,
+        'um card entregue nao pode ser aceito de novo');
 check(moduloEntrega.aceitar(cardsEntrega[1].id) === true,
     'outro card pode ser aceito na hora');
 

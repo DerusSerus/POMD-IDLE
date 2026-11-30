@@ -111,5 +111,32 @@ check(g.sel >= 0 && g.sel < g.entradas.length,
     'a selecao continua valida depois da remocao');
 check(!g.dialogo, 'a confirmacao e fechada apos remover');
 
+const vivo = (nome, nivel) => ({ ...dto(nome, nivel), toSaveDTO() { return { ...this }; } });
+const prepararRepetidos = () => {
+    window.player = vivo('pikachu', 12);
+    window.listaAliados = [vivo('bulbasaur', 16)];
+    window.baseAliados = [vivo('bulbasaur', 5)];
+    window.saveSystem.salvarOrganizacao(window.player, window.listaAliados, window.baseAliados);
+    const ger = new window.GerenciadorAliados(canvas);
+    ger.abrir();
+    return ger;
+};
+
+let ger = prepararRepetidos();
+let indiceBase = ger.entradas.findIndex(e => e.origem === 'base' && e.nome === 'bulbasaur');
+ger._confirmarLiberar(indiceBase);
+check(window.baseAliados.length === 0 && window.listaAliados.length === 1,
+    'liberar o da base remove so a base, preservando o Bulbasaur do time');
+check(lerSave().baseAliados.length === 0 && lerSave().aliados.length === 1,
+    'o checkpoint mantem o Bulbasaur do time apos liberar o da base');
+
+ger = prepararRepetidos();
+let indiceTime = ger.entradas.findIndex(e => e.origem === 'time' && e.nome === 'bulbasaur');
+ger._confirmarLiberar(indiceTime);
+check(window.listaAliados.length === 0 && window.baseAliados.length === 1,
+    'liberar o do time remove so o time, preservando o Bulbasaur da base');
+check(lerSave().aliados.length === 0 && lerSave().baseAliados.length === 1,
+    'o checkpoint mantem o Bulbasaur da base apos liberar o do time');
+
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;

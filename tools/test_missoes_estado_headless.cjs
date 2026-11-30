@@ -149,7 +149,7 @@ estado().ativaId = null;
 estado().resgatada = false;
 
 estado().dungeonsDesdeReset = 8;
-m.aceitar(estado().cards[0].id);
+m.aceitar(estado().cards[1].id);
 m.resetSeNecessario();
 check(estado().dungeonsDesdeReset === 8,
     'o reset nao dispara com missao ativa pendente');

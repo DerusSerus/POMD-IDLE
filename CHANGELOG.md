@@ -1,5 +1,17 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-30) -- Revisao final do Board
+
+- `concluirNoBoard()` nao grava mais o checkpoint antes dos creditos: o Board salva uma unica vez, depois de ouro, Oran, Lepa e fama, evitando missao entregue sem recompensa se o save final falhar.
+- `aceitar()` rejeita card ja concluido, inclusive por chamada direta no console; os cards ainda pendentes continuam podendo ser aceitos na hora.
+- `tools/test_missao_conclusao_headless.cjs` cobre os dois casos; cache-busting `?v=20261130_board_v4` em `missoes.js`.
+
+### Corrigido (2026-11-30) -- LIBERAR com nomes repetidos
+
+- `_confirmarLiberar()` passou a remover o Pokemon somente da lista da sua origem: `time`/`lider` em `window.listaAliados`, `base` em `window.baseAliados`.
+- Com dois Bulbasaur de mesmo nome e indice 0, liberar o da base preserva o do time, e vice-versa; o checkpoint e a memoria viva acompanham a mesma remocao.
+- `tools/test_gerenciador_liberar_headless.cjs` cobre os dois sentidos; cache-busting `?v=20261130_board_v2` em `gerenciadorAliados.js`.
+
 ### Corrigido (2026-11-30) -- Alvo de resgate na dungeon do card
 
 - O card passa a guardar `maxAndar` e cobre a dungeon inteira: `andarInicio = 1` e `andarFim = maxAndar`; o quadro mostra a faixa completa.

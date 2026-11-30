@@ -142,7 +142,7 @@
         aceitar(id) {
             if (this.estadoAtual.ativaId) return false;
             const card = this.estadoAtual.cards.find(c => c.id === id);
-            if (!card) return false;
+            if (!card || card.concluido) return false;
             this.estadoAtual.ativaId = card.id;
             this.estadoAtual.resgatada = false;
             this.estadoAtual.alvoResgatado = null;
@@ -194,7 +194,6 @@
             estado.ativaId = null;
             estado.resgatada = false;
             estado.alvoResgatado = null;
-            this.persistir();
             return resposta;
         }
 

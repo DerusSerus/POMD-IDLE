@@ -672,20 +672,19 @@
         this.aviso = avisoAntigo || ('Nao foi possivel salvar a remocao de ' + nome + '.');
         return;
       }
-      // Remocao definitiva: o checkpoint e a memoria viva perdem o aliado.
-      // Nenhuma das duas listas recebe o DTO de volta.
-      const chave = String(nome || '').toLowerCase();
-      const removerDaLista = (lista) => {
-        if (!Array.isArray(lista)) return;
+      // Remocao definitiva: so a lista de origem perde o aliado. Nomes
+      // repetidos entre time e base nao podem apagar o Pokemon errado.
+      const listaViva = a.origem === 'base' ? window.baseAliados
+        : (a.origem === 'time' ? window.listaAliados : null);
+      if (Array.isArray(listaViva)) {
+        const chave = String(nome || '').toLowerCase();
         let pos = indiceVivo;
-        if (pos < 0 || pos >= lista.length
-            || String((lista[pos] && lista[pos].nome) || '').toLowerCase() !== chave) {
-          pos = lista.findIndex(x => String((x && x.nome) || '').toLowerCase() === chave);
+        if (pos < 0 || pos >= listaViva.length
+            || String((listaViva[pos] && listaViva[pos].nome) || '').toLowerCase() !== chave) {
+          pos = listaViva.findIndex(x => String((x && x.nome) || '').toLowerCase() === chave);
         }
-        if (pos >= 0) lista.splice(pos, 1);
-      };
-      removerDaLista(window.listaAliados);
-      removerDaLista(window.baseAliados);
+        if (pos >= 0) listaViva.splice(pos, 1);
+      }
       this.dialogo = null;
       try { window.sincronizarCasaComEstado?.(); } catch (_) { /* casa ausente no headless */ }
       this.aviso = nome + ' foi removido da equipe.';
