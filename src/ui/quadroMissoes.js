@@ -102,30 +102,42 @@
                 const recompensa = (window.missoes && typeof window.missoes.recompensa === 'function')
                     ? window.missoes.recompensa(card) : { poke: 0, fama: 0 };
                 const pagamento = document.createElement('div');
-                pagamento.style.cssText = 'margin:4px 0;line-height:1.6;';
-                const moeda = document.createElement('img');
-                moeda.src = 'assets/ui/font_glyphs/Icon_Dinheiro.png';
-                moeda.width = 16;
-                moeda.height = 16;
-                moeda.alt = '';
-                moeda.style.cssText = 'width:16px;height:16px;image-rendering:pixelated;'
-                    + 'margin-right:2px;vertical-align:middle;';
-                pagamento.appendChild(moeda);
-                const valor = document.createElement('span');
-                valor.textContent = String(Number(recompensa.poke));
-                pagamento.appendChild(valor);
-                for (const parte of [' 1 ORAN', ' 1 LEPA', ' +' + Number(recompensa.fama) + ' FAMA']) {
-                    const item = document.createElement('span');
-                    item.textContent = parte;
-                    pagamento.appendChild(item);
-                }
+                pagamento.style.cssText = 'margin:4px 0;max-width:100%;box-sizing:border-box;';
+
+                const linhaRecompensa = (iconeSrc, texto) => {
+                    const linha = document.createElement('div');
+                    linha.style.cssText = 'display:flex;align-items:center;max-width:100%;'
+                        + 'box-sizing:border-box;overflow:hidden;margin:2px 0;';
+                    if (iconeSrc) {
+                        const icone = document.createElement('img');
+                        icone.src = iconeSrc;
+                        icone.width = 16;
+                        icone.height = 16;
+                        icone.alt = '';
+                        icone.style.cssText = 'width:16px;height:16px;image-rendering:pixelated;'
+                            + 'flex:0 0 16px;margin-right:4px;';
+                        linha.appendChild(icone);
+                    }
+                    const descricao = document.createElement('span');
+                    descricao.textContent = texto;
+                    descricao.style.cssText = 'overflow:hidden;text-overflow:ellipsis;'
+                        + 'white-space:nowrap;max-width:100%;';
+                    linha.appendChild(descricao);
+                    return linha;
+                };
+
+                pagamento.appendChild(linhaRecompensa(
+                    'assets/ui/font_glyphs/Icon_Dinheiro.png', String(Number(recompensa.poke))));
+                pagamento.appendChild(linhaRecompensa('assets/itens/Oran_Berry.png', '1 ORAN'));
+                pagamento.appendChild(linhaRecompensa('assets/itens/Leppa_Berry.png', '1 LEPA'));
+                pagamento.appendChild(linhaRecompensa('', '+' + Number(recompensa.fama) + ' FAMA'));
                 cartao.appendChild(pagamento);
 
                 if (!concluido) {
                     const botao = document.createElement('button');
                     botao.className = 'btn-poke';
                     botao.style.cssText = 'margin-top:auto;width:100%;height:24px;'
-                        + 'flex:0 0 24px;box-sizing:border-box;';
+                        + 'flex:0 0 24px;box-sizing:border-box;padding:0 4px;line-height:16px;';
                     if (ativo && resgatada) {
                         botao.textContent = 'CONCLUIR';
                         botao.addEventListener('click', () => this.concluir());

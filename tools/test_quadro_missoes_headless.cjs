@@ -129,23 +129,41 @@ const cssBotao = primeiro.children.find(c => c.tagName === 'BUTTON').style.cssTe
 check(cssBotao.includes('margin-top:auto') && cssBotao.includes('width:100%')
     && cssBotao.includes('height:24px'),
     'o botao fica fixo na base do card');
+check(cssBotao.includes('padding:0 4px') && cssBotao.includes('line-height:16px'),
+    'o botao nao aumenta de altura por causa do padding global');
 const dungeon = primeiro.children.find(c => c.style.cssText
     && c.style.cssText.includes('color:#ffe6a8'));
 const textoDungeon = dungeon ? textoRecursivo(dungeon) : '';
 check(!!dungeon && textoDungeon.includes('ZONA A')
     && !textoDungeon.includes('B1F'),
     'a dungeon aparece em amarelo, sem faixa de andares');
-const pagamento = primeiro.children.find(c => (c.children || []).some(f => f.tagName === 'IMG'));
-const moeda = pagamento && pagamento.children.find(c => c.tagName === 'IMG');
+const pagamento = primeiro.children.find(c => textoRecursivo(c).includes('FAMA'));
+const moeda = pagamento && pagamento.children[0]
+    && pagamento.children[0].children.find(c => c.tagName === 'IMG');
 check(!!moeda && moeda.src === 'assets/ui/font_glyphs/Icon_Dinheiro.png',
     'a recompensa usa o glifo de dinheiro');
 const textoPagamento = pagamento ? textoRecursivo(pagamento) : '';
-check(!textoPagamento.includes('POKE')
-    && textoPagamento.includes('200')
-    && textoPagamento.includes('ORAN')
-    && textoPagamento.includes('LEPA')
-    && textoPagamento.includes('FAMA'),
-    'a recompensa mantem os valores sem escrever POKE');
+const linhas = pagamento ? pagamento.children : [];
+check(linhas.length === 4 && linhas.every(l => l.tagName === 'DIV'
+    && (l.style.cssText || '').includes('max-width:100%')
+    && (l.style.cssText || '').includes('box-sizing:border-box')
+    && (l.style.cssText || '').includes('overflow:hidden')),
+    'as quatro recompensas ficam em linhas separadas e contidas');
+check(!textoPagamento.includes('|') && !textoPagamento.includes('POKE')
+    && (linhas[0] ? textoRecursivo(linhas[0]) : '').includes('200')
+    && (linhas[1] ? textoRecursivo(linhas[1]) : '').includes('1 ORAN')
+    && (linhas[2] ? textoRecursivo(linhas[2]) : '').includes('1 LEPA')
+    && (linhas[3] ? textoRecursivo(linhas[3]) : '').includes('20 FAMA'),
+    'cada recompensa mostra nome e quantidade sem separadores');
+check(linhas.slice(0, 3).every(l => {
+    const icone = l.children.find(c => c.tagName === 'IMG');
+    return !!icone && (icone.style.cssText || '').includes('image-rendering:pixelated');
+}), 'moeda, Oran e Lepa mostram o icone pixelado');
+check((linhas[1] && linhas[1].children || []).some(c => c.tagName === 'IMG'
+    && c.src === 'assets/itens/Oran_Berry.png')
+    && (linhas[2] && linhas[2].children || []).some(c => c.tagName === 'IMG'
+    && c.src === 'assets/itens/Leppa_Berry.png'),
+    'os icones dos itens usam os sprites do projeto');
 
 q.aceitar(0);
 check(aceitos.length === 1 && aceitos[0] === cards[0].id,

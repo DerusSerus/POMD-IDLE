@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-30) -- Recompensas empilhadas com icones
+
+- Cada recompensa ocupa uma linha propria dentro do card: glifo da moeda com o valor, sprite de Oran com `1 ORAN`, sprite de Lepa com `1 LEPA` e fama como texto.
+- As linhas usam largura maxima de 100%, `box-sizing:border-box`, `overflow:hidden` e texto com reticencias, para nada vazar do card.
+- O botao do card recebe `padding:0 4px` e `line-height:16px`, evitando que o estilo global de `.btn-poke` aumente sua altura.
+- `tools/test_quadro_missoes_headless.cjs` cobre as quatro linhas, os icones e a contencao.
+
 ### Alterado (2026-11-30) -- Card de missao sem faixa de andares
 
 - O card mostra somente o nome da dungeon em amarelo; a faixa `B1F-B...F` foi removida a pedido do dono.
