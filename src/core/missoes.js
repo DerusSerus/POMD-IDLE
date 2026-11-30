@@ -31,19 +31,26 @@
             return this.estadoAtual;
         }
 
-        inicializar() {
+        async inicializar() {
+            const loader = window.zoneLoader;
+            if (loader && typeof loader.carregar === 'function') {
+                try { await loader.carregar(); }
+                catch (erro) { console.warn('[MISSOES] falha ao carregar zonas:', erro); }
+            }
             const save = (window.saveSystem && typeof window.saveSystem.carregar === 'function')
                 ? window.saveSystem.carregar() : null;
             const dados = (save && save.data && save.data.global)
                 ? save.data.global.missoes : null;
-            this.carregarDoSave(dados);
-            if (!dados) this.persistir();
+            const reparado = this.carregarDoSave(dados);
+            if (!dados || reparado) this.persistir();
             return this.estadoAtual;
         }
 
         carregarDoSave(dados) {
             const base = this._estadoVazio();
+            let reparado = false;
             if (dados && typeof dados === 'object' && !Array.isArray(dados)) {
+                const idAtivoSalvo = typeof dados.ativaId === 'string' ? dados.ativaId : null;
                 const cards = Array.isArray(dados.cards)
                     ? dados.cards
                         .filter(c => c && typeof c.id === 'string' && typeof c.especie === 'string')
@@ -67,9 +74,33 @@
                         })
                     : [];
                 base.cards = cards.length === TOTAL_CARDS ? cards : this.gerarCards();
-                const ids = base.cards.map(c => c.id);
-                base.ativaId = (typeof dados.ativaId === 'string' && ids.includes(dados.ativaId))
-                    ? dados.ativaId : null;
+                if (cards.length !== TOTAL_CARDS) reparado = true;
+                if (this._cardsFallback(base.cards)) {
+                    const antigoAtivo = base.cards.find(c => c.id === idAtivoSalvo) || null;
+                    const novos = this.gerarCards();
+                    let ativoReparado = null;
+                    if (antigoAtivo && novos.length) {
+                        const destino = novos[0];
+                        const cardReparado = {
+                            ...antigoAtivo,
+                            id: destino.id,
+                            zonaId: destino.zonaId,
+                            zonaNome: destino.zonaNome,
+                            maxAndar: destino.maxAndar,
+                            andarInicio: 1,
+                            andarFim: destino.maxAndar
+                        };
+                        novos[0] = cardReparado;
+                        ativoReparado = cardReparado.id;
+                    }
+                    base.cards = novos;
+                    base.ativaId = ativoReparado;
+                    reparado = true;
+                } else {
+                    const ids = base.cards.map(c => c.id);
+                    base.ativaId = (idAtivoSalvo && ids.includes(idAtivoSalvo))
+                        ? idAtivoSalvo : null;
+                }
                 base.resgatada = base.ativaId ? !!dados.resgatada : false;
                 base.alvoResgatado = base.resgatada ? String(dados.alvoResgatado || '') : null;
                 base.dungeonsDesdeReset = Math.max(0, Math.trunc(Number(dados.dungeonsDesdeReset) || 0));
@@ -78,7 +109,12 @@
             }
             this.estadoAtual = base;
             this.resetSeNecessario();
-            return this.estadoAtual;
+            return reparado;
+        }
+
+        _cardsFallback(cards) {
+            return cards.length === TOTAL_CARDS && cards.every(c =>
+                String(c.zonaId) === 'jornada' && String(c.id).indexOf('jornada:') === 0);
         }
 
         // Sorteio dentro do pool da zona (Rate do PMDO via ZoneLoader). O dex

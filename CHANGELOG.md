@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-30) -- Cards de resgate aleatorios
+
+- `missoes.inicializar()` agora aguarda `zoneLoader.carregar()` antes de sortear os cards; antes disso, `jornada()` retornava vazio e o quadro caia no fallback fixo Bulbasaur, Charmander, Squirtle e Pikachu, todos com dungeon Jornada.
+- Saves com o quarteto invalido sao reparados no carregamento e regravados com zonas e especies sorteadas; se houver missao ativa, o alvo, o dex e o nivel sao preservados e o card recebe uma dungeon real.
+- `tools/test_missoes_carregamento_headless.cjs` cobre a corrida, o reparo do save e a preservacao da missao ativa; cache-busting `?v=20261130_board_v5` em `missoes.js`.
+
 ### Corrigido (2026-11-30) -- Revisao final do Board
 
 - `concluirNoBoard()` nao grava mais o checkpoint antes dos creditos: o Board salva uma unica vez, depois de ouro, Oran, Lepa e fama, evitando missao entregue sem recompensa se o save final falhar.
