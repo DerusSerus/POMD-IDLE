@@ -35,6 +35,17 @@ global.document = {
     createElement: tag => elemento(tag)
 };
 
+const ouvintesWindow = {};
+window.addEventListener = (tipo, callback, captura) => {
+    (ouvintesWindow[tipo] = ouvintesWindow[tipo] || []).push({ callback, captura });
+};
+window.removeEventListener = () => {};
+const teclar = (chave, evento = {}) => {
+    for (const ouvinte of ouvintesWindow.keydown || []) {
+        ouvinte.callback({ key: chave, preventDefault() {}, stopPropagation() {}, ...evento });
+    }
+};
+
 function load(arquivo) {
     const codigo = fs.readFileSync(path.join(ROOT, arquivo), 'utf8');
     (0, eval)(codigo + '\n//# sourceURL=' + arquivo);
@@ -220,6 +231,24 @@ q.fechar();
 check(fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8')
     .includes('src/ui/quadroMissoes.js?v=20261130_board_v4'),
     'o cache-busting do quadro foi atualizado');
+
+q.abrir();
+let preventDefault = 0;
+let stopPropagation = 0;
+teclar('Escape', {
+    preventDefault: () => preventDefault++,
+    stopPropagation: () => stopPropagation++
+});
+check(elementos['quadro-missoes'].style.display === 'none',
+    'ESC fecha o balao do Board');
+check(preventDefault === 1 && stopPropagation === 1,
+    'ESC consome o evento e nao abre o menu de pausa');
+teclar('Escape', {
+    preventDefault: () => preventDefault++,
+    stopPropagation: () => stopPropagation++
+});
+check(preventDefault === 1 && stopPropagation === 1,
+    'ESC com o balao fechado nao interfere em outros menus');
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;

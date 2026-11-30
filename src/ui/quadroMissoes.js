@@ -15,9 +15,21 @@
             const botao = document.getElementById('quadro-missoes-fechar');
             if (botao && !this.iniciado) {
                 botao.addEventListener('click', () => this.fechar());
+                if (typeof window.addEventListener === 'function') {
+                    window.addEventListener('keydown', evento => this._aoTeclado(evento), true);
+                }
                 this.iniciado = true;
             }
             return this;
+        }
+
+        _aoTeclado(evento) {
+            if (!evento || evento.key !== 'Escape') return;
+            const quadro = document.getElementById('quadro-missoes');
+            if (!quadro || quadro.style.display === 'none') return;
+            if (typeof evento.preventDefault === 'function') evento.preventDefault();
+            if (typeof evento.stopPropagation === 'function') evento.stopPropagation();
+            this.fechar();
         }
 
         abrir() {

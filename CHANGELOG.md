@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- ESC fecha o Board
+
+- Com o balao do quadro aberto, ESC fecha o Board, consome o evento e nao abre o menu de pausa por cima.
+- Com o balao fechado, ESC continua livre para os demais menus.
+- `tools/test_quadro_missoes_headless.cjs` cobre o fechamento, o consumo do evento e a ausencia de interferencia.
+
 ### Alterado (2026-11-30) -- Recompensas empilhadas com icones
 
 - Cada recompensa ocupa uma linha propria dentro do card: glifo da moeda com o valor, sprite de Oran com `1 ORAN`, sprite de Lepa com `1 LEPA` e fama como texto.
