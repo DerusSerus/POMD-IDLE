@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-29) -- R2 3.4: Janela verde e icones na tela de resultado
+
+- A tela de resultado passou a usar os mesmos sprites da bolsa, `MenuBG.png` e `MenuBorder.png`, em 9-patch com a borda verde desenhada por cima de todo o conteudo; se as imagens nao estiverem prontas, cai no fundo translucido e na borda `#2fa84f` da bolsa.
+- O rodape da aba EQUIPE mostra o icone 16x16 de cada item obtido, resolvido pelo id em `window.ITENS_PMDO` e carregado de `assets/itens/<sprite>.png`, com ate seis itens em duas linhas e fallback de quadrado escuro sem sprite.
+- `SUPPLY ANALYSIS - EM PREPARACAO` foi movido para fora da area dos itens.
+- Cache-busting `?v=20261129_r2_3_4_janela_verde` em telaResultadoDungeon; validacao headless e suite completa.
+
 ### Adicionado (2026-11-29) -- R2 3.2: Tela de resultado em abas
 
 - A tela de resultado passou a ter duas abas: FAMA (fama anterior e ganha, rank antes/depois, ouro e barra de quanto falta para o proximo rank) e EQUIPE (um card por membro com nivel e EXP antes/final/diferenca, mais os itens obtidos no rodape). Navegacao por clique nas abas e pelas setas; CONTINUAR/Enter/Escape continua fechando.

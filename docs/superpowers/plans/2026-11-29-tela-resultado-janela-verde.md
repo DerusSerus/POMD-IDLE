@@ -1,6 +1,6 @@
 # Tela de resultado com janela verde e icones Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Fazer a tela de resultado da dungeon usar a janela verde com os sprites da bolsa e mostrar os icones 16x16 dos itens obtidos.
 
@@ -39,28 +39,28 @@
 - Consumes: `assets/ui/pmdo/MenuBG.png`, `assets/ui/pmdo/MenuBorder.png`, o padrao 9-patch de `src/ui/menuBolsa.js:263-289,766-771`.
 - Produces: `desenhar9Patch(ctx, img, x, y, w, h, origemX, origemY)`, `desenharJanelaFallback(ctx, x, y, largura, altura)` e `_imagensProntas()` no modulo da tela; contrato `abrir/fechar/desenhar/irParaPagina/paginaAtual` inalterado.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 Em `tools/test_tela_resultado_paginas_headless.cjs`, instrumentar `ctx.drawImage` para registrar `{ src, args }` usando `imagem.src`, e `global.Image` para guardar o `src` e aceitar um modo `complete = false`. Assertions:
 - Durante `abrir()`, exists `drawImage` com `MenuBG.png` e outro com `MenuBorder.png`.
 - Um `drawImage` de borda ocorre depois do ultimo `fillText` de conteudo da aba FAMA.
 - Com imagens marcadas como nao prontas (`complete = false`), `ctx.strokeStyle` recebe `#2fa84f` e nenhum `drawImage` de janela ocorre.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `node tools/test_tela_resultado_paginas_headless.cjs`
 Expected: falha nas assertions de `MenuBG/MenuBorder` e de fallback.
 
-- [ ] **Step 3: Implementar a janela**
+- [x] **Step 3: Implementar a janela**
 
 No construtor, criar `this._imgJanela = { bg: new Image(), borda: new Image() }` com os mesmos `src` da bolsa. Adicionar `_imagensProntas()`, `desenhar9Patch(...)` (tile 8, mesma sequencia cantos/arestas/centro da bolsa) e `desenharJanelaFallback(...)` com `rgba(32, 32, 32, 0.78)`, `lineWidth 2` e `#2fa84f`. Em `desenhar()`, desenhar o fundo 9-patch com `globalAlpha = 0.78` antes do cabecalho, e a borda 9-patch em `(0, 0)` depois de todo o conteudo e antes do `ctx.restore()`. Janela em `x=16, y=16, largura=largura-32, altura=altura-32`.
 
-- [ ] **Step 4: Rodar os testes e confirmar GREEN**
+- [x] **Step 4: Rodar os testes e confirmar GREEN**
 
 Run: `node tools/test_tela_resultado_paginas_headless.cjs && node tools/test_tela_resultado_dungeon_headless.cjs`
 Expected: ambos passam sem `FALHOU`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/ui/telaResultadoDungeon.js tools/test_tela_resultado_paginas_headless.cjs docs/superpowers/plans/2026-11-29-tela-resultado-janela-verde.md
@@ -81,7 +81,7 @@ git commit -m "feat: janela verde da bolsa na tela de resultado"
 - Consumes: `relatorio.itens` (`id`, `nome`, `qtd`), `window.ITENS_PMDO[id].sprite`, `assets/itens/<sprite>.png`.
 - Produces: `_obterImgItem(id)` retornando `Image` ou `null`, com cache por sprite em `this._imgItens`; rodape da aba EQUIPE com icone 16x16 por item.
 
-- [ ] **Step 1: Escrever o teste que falha**
+- [x] **Step 1: Escrever o teste que falha**
 
 Em `tools/test_tela_resultado_paginas_headless.cjs`, assertions:
 - Depois de `irParaPagina(1)`, exists `drawImage` com `src === 'assets/itens/Berry_Oran.png'` e tamanho 16x16.
@@ -89,20 +89,20 @@ Em `tools/test_tela_resultado_paginas_headless.cjs`, assertions:
 - Com sete itens, nenhum texto contem `NaN` e o ultimo item desenhado fica acima de `y=410`.
 Em `tools/test_tela_resultado_dungeon_headless.cjs`, manter a verificacao de `Fruta Pecha` na aba EQUIPE apos `irParaPagina(1)`.
 
-- [ ] **Step 2: Rodar o teste e confirmar RED**
+- [x] **Step 2: Rodar o teste e confirmar RED**
 
 Run: `node tools/test_tela_resultado_paginas_headless.cjs`
 Expected: falha no `drawImage` do icone.
 
-- [ ] **Step 3: Implementar os icones**
+- [x] **Step 3: Implementar os icones**
 
 Adicionar `_obterImgItem(id)`: resolver `window.ITENS_PMDO[id].sprite`, criar e cachear `new Image()` com `src = 'assets/itens/' + sprite + '.png'`, retornar `null` sem sprite. No rodape da aba EQUIPE, desenhar ate seis itens em duas linhas de tres colunas (`x = 40, 230, 420`; `y = 368, 388`), com `drawImage(icone, x, y - 12, 16, 16)` quando pronto e `fillRect` escuro 16x16 como fallback; nome truncado a 12 caracteres e `x<qtd>` ao lado. `SUPPLY ANALYSIS` vai para `y=436`, fora da area dos itens.
 
-- [ ] **Step 4: Integrar e rodar a suite**
+- [x] **Step 4: Integrar e rodar a suite**
 
 Em `jogo.html`, trocar apenas a URL de `src/ui/telaResultadoDungeon.js` para `?v=20261129_r2_3_4_janela_verde` e atualizar apenas essa entrada em `tools/test_integracao_resultado_dungeon_headless.cjs`. Acrescentar entrada no `CHANGELOG.md`. Rodar todos os `node tools/test_*_headless.cjs` e `node tools/test_traps.js`; zero falhas. Validar no navegador da porta 8001 que a janela aparece verde, os icones aparecem na aba EQUIPE e as abas continuam trocando.
 
-- [ ] **Step 5: Commit e push**
+- [x] **Step 5: Commit e push**
 
 ```bash
 git add src/ui/telaResultadoDungeon.js tools/test_tela_resultado_paginas_headless.cjs tools/test_tela_resultado_dungeon_headless.cjs jogo.html tools/test_integracao_resultado_dungeon_headless.cjs CHANGELOG.md docs/superpowers/plans/2026-11-29-tela-resultado-janela-verde.md

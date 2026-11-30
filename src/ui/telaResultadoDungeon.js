@@ -82,12 +82,26 @@
             this.pagina = 0;
             this._aoTeclado = null;
             this._aoPonteiro = null;
+            this._imgItens = {};
             this._imgJanela = {
                 bg: typeof Image === 'function' ? new Image() : null,
                 borda: typeof Image === 'function' ? new Image() : null
             };
             if (this._imgJanela.bg) this._imgJanela.bg.src = SRC_MENU_BG;
             if (this._imgJanela.borda) this._imgJanela.borda.src = SRC_MENU_BORDER;
+        }
+
+        _obterImgItem(id) {
+            const dados = (window.ITENS_PMDO || {})[String(id || '')];
+            const sprite = dados && dados.sprite;
+            if (!sprite) return null;
+            if (!this._imgItens[sprite]) {
+                if (typeof Image !== 'function') return null;
+                const imagem = new Image();
+                imagem.src = 'assets/itens/' + sprite + '.png';
+                this._imgItens[sprite] = imagem;
+            }
+            return this._imgItens[sprite];
         }
 
         _imagensProntas() {
@@ -281,13 +295,22 @@
             if (itens.length === 0) {
                 texto(ctx, 'NENHUM ITEM', 40, 372, 12, COR_TEXTO);
             } else {
-                const linhas = itens.slice(0, 6).map(item =>
-                    String((item && (item.nome || item.id)) || 'ITEM') + ' x' + inteiro(item && item.qtd));
-                texto(ctx, linhas.join('  '), 40, 372, 12, COR_TEXTO);
+                itens.slice(0, 6).forEach((item, indice) => {
+                    const x = 40 + (indice % 3) * 190;
+                    const y = 368 + Math.floor(indice / 3) * 20;
+                    const icone = this._obterImgItem(item && item.id);
+                    if (icone && icone.complete && icone.naturalWidth > 0) {
+                        ctx.drawImage(icone, x, y - 12, 16, 16);
+                    } else {
+                        retangulo(ctx, x, y - 12, 16, 16, '#16263d');
+                    }
+                    const nome = String((item && (item.nome || item.id)) || 'ITEM').slice(0, 12);
+                    texto(ctx, nome + ' x' + inteiro(item && item.qtd), x + 20, y, 12, COR_TEXTO);
+                });
             }
 
-            retangulo(ctx, 32, 390, Math.max(1, largura - 64), 22, '#16263d');
-            texto(ctx, 'SUPPLY ANALYSIS - EM PREPARACAO', 44, 405, 13, COR_MOLDURA);
+            retangulo(ctx, 32, 422, Math.max(1, largura - 64), 22, '#16263d');
+            texto(ctx, 'SUPPLY ANALYSIS - EM PREPARACAO', 44, 436, 13, COR_MOLDURA);
         }
 
         desenhar() {

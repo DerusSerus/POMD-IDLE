@@ -42,8 +42,8 @@ const ctx = {
     fillRect() {}, strokeRect() {}, clearRect() {}, save() {}, restore() {},
     beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, closePath() {},
     arc() {},
-    drawImage(img) {
-        eventos.push({ tipo: 'imagem', src: String((img && img.src) || '') });
+    drawImage(img, ...args) {
+        eventos.push({ tipo: 'imagem', src: String((img && img.src) || ''), args });
     },
     measureText(t) { return { width: String(t).length * 8 }; },
     fillText(t, x, y) {
@@ -75,7 +75,7 @@ const assert = (condicao, mensagem) => {
 };
 const contem = (parte) => textos.some(t => t.texto.includes(parte));
 
-['src/data/ranksPmdo.js', 'src/ui/telaResultadoDungeon.js'].forEach(load);
+['src/data/ranksPmdo.js', 'src/data/itensPmdo.js', 'src/ui/telaResultadoDungeon.js'].forEach(load);
 window.portraitRend = { desenharRetrato() {} };
 
 function relatorio(extra) {
@@ -110,7 +110,12 @@ assert(!contem('ITENS OBTIDOS'), 'itens nao aparecem na aba FAMA');
 
 console.log('--- aba EQUIPE ---');
 textos.length = 0;
+eventos.length = 0;
 tela.irParaPagina(1);
+const iconeOran = eventos.find(e => e.tipo === 'imagem' && e.src === 'assets/itens/Berry_Oran.png');
+assert(!!iconeOran && iconeOran.args.length === 4 &&
+    iconeOran.args[2] === 16 && iconeOran.args[3] === 16,
+    'icone da Fruta Oran desenhado em 16x16 na aba EQUIPE');
 assert(tela.paginaAtual() === 1, 'irParaPagina troca para a pagina 1');
 assert(contem('EXP:') && contem('ANTES') && contem('FINAL'), 'EXP antes e final desenhadas');
 assert(contem('+110') && contem('+65'), 'diferencas de EXP dos membros desenhadas');
@@ -158,6 +163,33 @@ assert(!eventos.some(e => e.tipo === 'imagem' && /Menu(BG|Border)\.png/.test(e.s
     'sem sprites de janela quando as imagens nao estao prontas');
 definirImagensProntas(true);
 telaJanela.fechar();
+
+console.log('--- itens sem sprite e limite ---');
+textos.length = 0;
+eventos.length = 0;
+const telaSemSprite = new window.TelaResultadoDungeon(canvas);
+telaSemSprite.abrir(relatorio({
+    itens: [{ id: 'item_sem_sprite', nome: 'Item', qtd: 1 }]
+}), () => {});
+telaSemSprite.irParaPagina(1);
+assert(!eventos.some(e => e.tipo === 'imagem' && e.src.startsWith('assets/itens/')),
+    'item sem sprite no catalogo nao gera drawImage de icone');
+assert(contem('Item x1'), 'item sem sprite continua com nome e quantidade');
+telaSemSprite.fechar();
+
+textos.length = 0;
+eventos.length = 0;
+const telaSete = new window.TelaResultadoDungeon(canvas);
+telaSete.abrir(relatorio({
+    itens: Array.from({ length: 7 }, (_, i) => ({
+        id: 'berry_oran', nome: 'Item ' + (i + 1), qtd: i + 1
+    }))
+}), () => {});
+telaSete.irParaPagina(1);
+const ultimoItem = textos.filter(t => /Item [1-7]/.test(t.texto)).pop();
+assert(!contem('NaN') && !contem('undefined'), 'sete itens nao geram NaN ou undefined');
+assert(!!ultimoItem && ultimoItem.y < 410, 'ultimo item desenhado fica acima do botao CONTINUAR');
+telaSete.fechar();
 
 console.log('--- rank maximo ---');
 textos.length = 0;
