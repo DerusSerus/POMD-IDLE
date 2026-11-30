@@ -50,7 +50,30 @@
             ponto.y <= area.y + area.h;
     }
 
-    function desenharRetrato(ctx, membro, x, y) {
+    function folhaPronta(entidade) {
+        const folhas = entidade && entidade.animationSheets;
+        const folha = folhas && (folhas.Idle || folhas.Walk || folhas.Attack);
+        return !!(folha && folha.complete !== false && folha.naturalWidth !== 0);
+    }
+
+    // O snapshot guarda so nivel/EXP; o retrato precisa da entidade com as
+    // folhas carregadas. A cena do lobby e a fonte mais confiavel apos sair
+    // da dungeon; player/listAliados cobrem a sessao ainda ativa.
+    function resolverEntidadeRetrato(membro, indice) {
+        const nome = String((membro && membro.nome) || '');
+        const cena = (typeof window !== 'undefined') ? window : {};
+        const atores = cena.lobbyCena && Array.isArray(cena.lobbyCena.atores)
+            ? cena.lobbyCena.atores : [];
+        const candidatos = [];
+        if (atores[indice]) candidatos.push(atores[indice]);
+        const vivo = indice === 0 ? cena.player
+            : (Array.isArray(cena.listAliados) ? cena.listAliados[indice - 1] : null);
+        if (vivo) candidatos.push(vivo);
+        const compativeis = candidatos.filter(c => c && (!nome || c.nome === nome));
+        return compativeis.find(folhaPronta) || compativeis[0] || membro;
+    }
+
+    function desenharRetrato(ctx, membro, x, y, indice) {
         const rend = window.portraitRend;
         if (rend && typeof rend.desenharRetrato === 'function' &&
             typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -58,7 +81,7 @@
                 const mini = document.createElement('canvas');
                 mini.width = 48;
                 mini.height = 48;
-                rend.desenharRetrato(mini, membro);
+                rend.desenharRetrato(mini, resolverEntidadeRetrato(membro, indice));
                 ctx.drawImage(mini, x, y, 48, 48);
                 return;
             } catch (_) {
@@ -276,7 +299,7 @@
                     ctx.strokeStyle = COR_MOLDURA;
                     ctx.lineWidth = 1;
                     ctx.strokeRect(x, y, larguraCartao, 104);
-                    desenharRetrato(ctx, membro, x + 8, y + 8);
+                    desenharRetrato(ctx, membro, x + 8, y + 8, indice);
                     texto(ctx, String((membro && membro.nome) || 'PKMN').slice(0, 14),
                         x + 64, y + 24, 14, COR_DESTAQUE);
                     texto(ctx, 'NIVEL: ' + inteiro(membro && membro.nivelAntes) + ' -> ' +

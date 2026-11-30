@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- R2 3.5: Retratos na aba EQUIPE
+
+- A aba EQUIPE passou a resolver cada card para a entidade real com as folhas de animacao carregadas, em vez de usar so os metadados do snapshot; com isso o retrato idle aparece no lugar do cartao amarelo generico.
+- A cena do lobby e a fonte preferida apos sair da dungeon, com fallback para `window.player` e `window.listAliados` na sessao ativa; o nome do membro precisa coincidir e, sem entidade compativel, o cartao de texto antigo permanece.
+- Cache-busting `?v=20261129_r2_3_5_retratos` em telaResultadoDungeon; teste headless de regressao e suite completa.
+
 ### Adicionado (2026-11-29) -- R2 3.4: Janela verde e icones na tela de resultado
 
 - A tela de resultado passou a usar os mesmos sprites da bolsa, `MenuBG.png` e `MenuBorder.png`, em 9-patch com a borda verde desenhada por cima de todo o conteudo; se as imagens nao estiverem prontas, cai no fundo translucido e na borda `#2fa84f` da bolsa.

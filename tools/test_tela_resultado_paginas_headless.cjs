@@ -76,7 +76,12 @@ const assert = (condicao, mensagem) => {
 const contem = (parte) => textos.some(t => t.texto.includes(parte));
 
 ['src/data/ranksPmdo.js', 'src/data/itensPmdo.js', 'src/ui/telaResultadoDungeon.js'].forEach(load);
-window.portraitRend = { desenharRetrato() {} };
+const retratosRecebidos = [];
+window.portraitRend = {
+    desenharRetrato(canvas, personagem) {
+        retratosRecebidos.push(personagem);
+    }
+};
 
 function relatorio(extra) {
     return Object.assign({
@@ -211,3 +216,23 @@ vazia.irParaPagina(1);
 assert(contem('DADOS DE ENTRADA INDISPONIVEIS'), 'aba EQUIPE sem snapshot');
 assert(!contem('NaN') && !contem('undefined'), 'sem NaN ou undefined sem snapshot');
 vazia.fechar();
+
+console.log('--- retratos com folha Idle ---');
+textos.length = 0;
+eventos.length = 0;
+retratosRecebidos.length = 0;
+const folhaIdle = { complete: true, naturalWidth: 16, naturalHeight: 16 };
+const atores = ['Pikachu', 'Bulbasaur'].map(nome => ({
+    nome,
+    config: { Idle: { width: 16, height: 16, frames: 1 } },
+    animationSheets: { Idle: folhaIdle }
+}));
+window.lobbyCena = { atores };
+const telaRetrato = new window.TelaResultadoDungeon(canvas);
+telaRetrato.abrir(relatorio(), () => {});
+telaRetrato.irParaPagina(1);
+assert(retratosRecebidos.length === 2 &&
+    retratosRecebidos.every(p => p && p.animationSheets && p.animationSheets.Idle === folhaIdle),
+    'aba EQUIPE envia entidades com folha Idle ao retrato, nao so metadados');
+telaRetrato.fechar();
+delete window.lobbyCena;
