@@ -606,9 +606,9 @@
 
     _desenharModalLiberar(ctx, a) {
       painel(ctx, 176, 238, 288, 118, false);
-      texto(ctx, 'LIBERAR ALIADO', 320, 250, 8, COR.dourado, 'center');
-      texto(ctx, truncar(ctx, 'Liberar ' + a.nome.toUpperCase() + ' para a base?', 6, 260), 320, 270, 6, COR.verdeTexto, 'center');
-      texto(ctx, 'O progresso do aliado sera mantido.', 320, 282, 6, COR.cinza, 'center');
+      texto(ctx, 'REMOVER ALIADO', 320, 250, 8, COR.dourado, 'center');
+      texto(ctx, truncar(ctx, 'Remover ' + a.nome.toUpperCase() + ' de vez?', 6, 260), 320, 270, 6, COR.verdeTexto, 'center');
+      texto(ctx, 'O Pokemon nao volta para a equipe nem para a base.', 320, 282, 6, COR.cinza, 'center');
       botao(ctx, 196, 294, 110, 26, 'CONFIRMAR', true, 6);
       botao(ctx, 334, 294, 110, 26, 'CANCELAR', true, 6);
       this._regiao(196, 294, 110, 26, () => this._confirmarLiberar(this.dialogo.indice));
@@ -660,32 +660,35 @@
         return;
       }
       const nome = a.nome;
-      const eraParceiro = a.parceiro;
-      const dtoLiberado = clonar(a._original || {});
-      const chave = String(nome || '').toLowerCase();
-      a.time = false;
-      a.parceiro = false;
-      a.origem = 'base';
+      const indiceVivo = Number.isInteger(a.indice) ? a.indice : -1;
+      const avisoAntigo = this.aviso;
+      this.entradas.splice(indice, 1);
+      this.sel = Math.min(this.sel, this.entradas.length - 1);
       const salvou = this._persistir();
       if (!salvou) {
-        a.time = true;
-        a.parceiro = eraParceiro;
-        a.origem = 'time';
+        this.entradas.splice(indice, 0, a);
+        this.sel = indice;
         this.dialogo = null;
-        this.aviso = 'Nao foi possivel salvar a liberacao de ' + nome + '.';
+        this.aviso = avisoAntigo || ('Nao foi possivel salvar a remocao de ' + nome + '.');
         return;
       }
-      // A memoria viva acompanha o checkpoint: o time perde o aliado e a base
-      // ganha o DTO, sem exigir recarregar a pagina para a Area Luminosa atualizar.
-      const vivos = Array.isArray(window.listaAliados) ? window.listaAliados : null;
-      if (vivos) {
-        const pos = vivos.findIndex(x => String((x && x.nome) || '').toLowerCase() === chave);
-        if (pos >= 0) vivos.splice(pos, 1);
-      }
-      if (!Array.isArray(window.baseAliados)) window.baseAliados = [];
-      window.baseAliados.push(dtoLiberado);
-      this.abrir();
-      this.aviso = nome + ' foi liberado para a base.';
+      // Remocao definitiva: o checkpoint e a memoria viva perdem o aliado.
+      // Nenhuma das duas listas recebe o DTO de volta.
+      const chave = String(nome || '').toLowerCase();
+      const removerDaLista = (lista) => {
+        if (!Array.isArray(lista)) return;
+        let pos = indiceVivo;
+        if (pos < 0 || pos >= lista.length
+            || String((lista[pos] && lista[pos].nome) || '').toLowerCase() !== chave) {
+          pos = lista.findIndex(x => String((x && x.nome) || '').toLowerCase() === chave);
+        }
+        if (pos >= 0) lista.splice(pos, 1);
+      };
+      removerDaLista(window.listaAliados);
+      removerDaLista(window.baseAliados);
+      this.dialogo = null;
+      try { window.sincronizarCasaComEstado?.(); } catch (_) { /* casa ausente no headless */ }
+      this.aviso = nome + ' foi removido da equipe.';
     }
 
     desenhar() {

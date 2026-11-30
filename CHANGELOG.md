@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-30) -- LIBERAR remove o aliado de vez
+
+- O botao LIBERAR do Gerenciador deixou de empurrar o Pokemon para a base: ele agora sai do time, nao entra na base, nao aparece na casa e nao volta no checkpoint.
+- A confirmacao fala em remocao definitiva e a cena da casa e reconstruida por `window.sincronizarCasaComEstado()` logo apos a gravacao; lider e favoritos continuam protegidos.
+- `tools/test_gerenciador_liberar_headless.cjs` passou a cobrir o novo contrato; cache-busting `?v=20261130_liberar_remocao` em gerenciadorAliados e lobby.
+
 ### Documentado (2026-11-30) -- ROADMAP: recrutamento marcado como concluido
 
 - Item 10 passou de pendente para concluido: a captura por Apricorn ja esta implementada e testada desde 24/11.

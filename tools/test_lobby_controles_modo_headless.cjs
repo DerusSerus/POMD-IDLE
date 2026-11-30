@@ -154,8 +154,10 @@ if (window.LobbyCena) {
         !codigoLobby.includes('fillText("ENTRAR NA CIDADE"') &&
         !codigoLobby.includes('ponto.x >= 208'),
         'o desenho e o clique antigos do canvas foram removidos');
-    check(html.includes('src/ui/lobby.js?v=20261129_r2_2_3_storage'),
+    check(html.includes('src/ui/lobby.js?v=20261130_liberar_remocao'),
         'jogo.html usa o cache-busting atualizado de lobby.js');
+    check(html.includes('window.sincronizarCasaComEstado = async function()'),
+        'jogo.html expoe a reconstrucao da casa para o gerenciador');
     const inicio = html.indexOf('window.mostrarLobby = async function() {');
     check(inicio >= 0, 'jogo.html define window.mostrarLobby');
     if (inicio >= 0) {
@@ -183,9 +185,13 @@ if (window.LobbyCena) {
             window.lobbyCena = cenaEspiao;
             window.portraitRend = { atualizarMiniaturaLider() {} };
             window.saveSystem = { carregar() { return null; } };
+            let sincronizouCasa = 0;
+            window.sincronizarCasaComEstado = async function() { sincronizouCasa++; };
             window.mostrarLobby().then(() => {
                 check(cenaEspiao.chamadasVoltar === 1 && cenaEspiao.modo === 'equipe',
                     'mostrarLobby restaura o modo equipe ao voltar dos mapas');
+                check(sincronizouCasa === 1,
+                    'mostrarLobby reconstrui a casa pelo ponto unico de sincronizacao');
                 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
                 if (falhas) process.exitCode = 1;
             }).catch(erro => {

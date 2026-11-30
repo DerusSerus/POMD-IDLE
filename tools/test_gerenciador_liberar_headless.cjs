@@ -97,20 +97,19 @@ clique(251, 307);
 
 const salvo = lerSave();
 check(!salvo.aliados.some(a => a.nome === 'bulbasaur')
-    && salvo.baseAliados.some(a => a.nome === 'bulbasaur'),
-    'o checkpoint tira o Pokemon do time e o guarda na base');
-const liberado = g.entradas.find(e => e.nome === 'bulbasaur');
+    && !salvo.baseAliados.some(a => a.nome === 'bulbasaur'),
+    'o checkpoint nao guarda o Pokemon no time nem na base');
+check(!nomesVivosTime().includes('bulbasaur') && !nomesVivosBase().includes('bulbasaur'),
+    'a memoria viva nao guarda o Pokemon no time nem na base');
 const slotsTime = g.entradas.filter(e => e.time).map(e => e.nome);
-check(nomes().length === 5 && !!liberado && !liberado.time && liberado.origem === 'base'
+check(nomes().length === 4 && !nomes().includes('bulbasaur')
     && slotsTime.join(',') === 'charmander',
-    'o Pokemon sai do time, vira BASE e o slot dele e liberado');
-check(!nomesVivosTime().includes('bulbasaur'),
-    'a lista viva do time perde o Pokemon liberado');
-check(nomesVivosBase().includes('bulbasaur'),
-    'a lista viva da base ganha o Pokemon liberado');
+    'o gerenciador perde o card e libera o slot do time');
+check(g.aviso.includes('removido') && !g.aviso.includes('base'),
+    'o aviso fala em remocao definitiva');
 check(g.sel >= 0 && g.sel < g.entradas.length,
-    'a selecao continua valida depois da liberacao');
-check(!g.dialogo, 'a confirmacao e fechada apos liberar');
+    'a selecao continua valida depois da remocao');
+check(!g.dialogo, 'a confirmacao e fechada apos remover');
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);
 if (falhas) process.exitCode = 1;
