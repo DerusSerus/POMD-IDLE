@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-30) -- Card de missao sem faixa de andares
+
+- O card mostra somente o nome da dungeon em amarelo; a faixa `B1F-B...F` foi removida a pedido do dono.
+- O card entregue agora fica totalmente cinza, inclusive a dungeon, mantendo a mesma altura dos demais.
+- Cache-busting `?v=20261130_board_v4` em `quadroMissoes.js`.
+
 ### Adicionado (2026-11-30) -- Balao do Board ampliado
 
 - O balao do quadro de missoes passou a ocupar 560 px, centralizado no lobby, com titulo e botao FECHAR alinhados ao centro.

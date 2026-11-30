@@ -117,8 +117,8 @@ check(!!img && img.src === 'SpriteCollab/portrait/0001/Normal.png',
     'o card usa o retrato canonico do dex');
 const textos = textoRecursivo(primeiro);
 check(textos.includes('BULBASAUR'), 'o card mostra o nome da especie');
-check(textos.includes('ZONA A') && textos.includes('B1F-B3F'),
-    'o card mostra a dungeon e a faixa de andares');
+check(textos.includes('ZONA A') && !textos.includes('B1F') && !textos.includes('B3F'),
+    'o card mostra so o nome da dungeon, sem faixa de andares');
 check([0, 1, 2, 3].every(i => {
     const css = elementos['quadro-missoes-cards'].children[i].style.cssText || '';
     return css.includes('flex:1 1 0') && css.includes('height:260px')
@@ -133,8 +133,8 @@ const dungeon = primeiro.children.find(c => c.style.cssText
     && c.style.cssText.includes('color:#ffe6a8'));
 const textoDungeon = dungeon ? textoRecursivo(dungeon) : '';
 check(!!dungeon && textoDungeon.includes('ZONA A')
-    && textoDungeon.includes('B1F-B3F'),
-    'a dungeon e a faixa aparecem em amarelo');
+    && !textoDungeon.includes('B1F'),
+    'a dungeon aparece em amarelo, sem faixa de andares');
 const pagamento = primeiro.children.find(c => (c.children || []).some(f => f.tagName === 'IMG'));
 const moeda = pagamento && pagamento.children.find(c => c.tagName === 'IMG');
 check(!!moeda && moeda.src === 'assets/ui/font_glyphs/Icon_Dinheiro.png',
@@ -188,6 +188,10 @@ q.abrir();
 const cartaoConcluido = elementos['quadro-missoes-cards'].children[0];
 check(cartaoConcluido.className.includes('concluido'),
     'o card entregue recebe a classe visual de concluido');
+const dungeonConcluida = cartaoConcluido.children.find(c =>
+    textoRecursivo(c).includes('ZONA A'));
+check(!!dungeonConcluida && !(dungeonConcluida.style.cssText || '').includes('#ffe6a8'),
+    'a dungeon do card entregue nao fica amarela');
 check(!cartaoConcluido.children.some(c => c.tagName === 'BUTTON'),
     'o card entregue nao mostra botao de aceitar');
 const cssConcluido = cartaoConcluido.style.cssText || '';
@@ -196,7 +200,7 @@ check(cssConcluido.includes('height:260px')
     'o card concluido mantem a altura sem botao');
 q.fechar();
 check(fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8')
-    .includes('src/ui/quadroMissoes.js?v=20261130_board_v3'),
+    .includes('src/ui/quadroMissoes.js?v=20261130_board_v4'),
     'o cache-busting do quadro foi atualizado');
 
 console.log('TOTAL ' + total + ' OK ' + (total - falhas) + ' FALHOU ' + falhas);

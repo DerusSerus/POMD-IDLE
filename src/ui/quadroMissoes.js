@@ -94,9 +94,9 @@
                 cartao.appendChild(nome);
 
                 const destino = document.createElement('div');
-                destino.textContent = String(card.zonaNome || 'Jornada').toUpperCase()
-                    + ' B' + Number(card.andarInicio) + 'F-B' + Number(card.andarFim) + 'F';
-                destino.style.cssText = 'color:#ffe6a8;margin:4px 0;';
+                destino.textContent = String(card.zonaNome || 'Jornada').toUpperCase();
+                destino.style.cssText = (concluido ? '' : 'color:#ffe6a8;')
+                    + 'margin:4px 0;';
                 cartao.appendChild(destino);
 
                 const recompensa = (window.missoes && typeof window.missoes.recompensa === 'function')
