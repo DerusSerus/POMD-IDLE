@@ -218,13 +218,31 @@ class SaveSystem {
         return {
             player: (player && typeof player.toSaveDTO === "function") ? player.toSaveDTO() : null,
             aliados: aliados
-                .filter(a => a && typeof a.toSaveDTO === "function" && !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
-                .map(a => a.toSaveDTO()),
+                .filter(a => {
+                    if (!a || typeof a.toSaveDTO !== "function") return false;
+                    if (a.caidoNaDungeon === true) return true;
+                    return !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0;
+                })
+                .map(a => {
+                    const dto = a.toSaveDTO();
+                    if (a.caidoNaDungeon === true && dto && typeof dto === 'object') dto.caidoNaDungeon = true;
+                    return dto;
+                }),
             baseAliados: baseAliados
-                .filter(a => a && (typeof a.toSaveDTO === "function"
-                    ? (!a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0)
-                    : !!a.nome))
-                .map(a => (typeof a.toSaveDTO === "function" ? a.toSaveDTO() : this._clonarDTO(a))),
+                .filter(a => {
+                    if (!a) return false;
+                    if (typeof a.toSaveDTO === "function") {
+                        if (a.caidoNaDungeon === true) return true;
+                        return !a.estaMorrendo && !a.dead && Number(a.hpAtual) > 0;
+                    }
+                    if (a.caidoNaDungeon === true) return !!a.nome;
+                    return !!a.nome;
+                })
+                .map(a => {
+                    const dto = (typeof a.toSaveDTO === "function") ? a.toSaveDTO() : this._clonarDTO(a);
+                    if (a && a.caidoNaDungeon === true && dto && typeof dto === 'object') dto.caidoNaDungeon = true;
+                    return dto;
+                }),
             global: {
                 andarAtual: Number(globais.andarAtual) || 1,
                 ouro: Number(globais.ouro) || 0,
@@ -322,6 +340,26 @@ class SaveSystem {
         } catch (erro) {
             console.warn("[SAVE] nao foi possivel preservar checkpoint corrompido:", erro);
         }
+    }
+
+    // Aliados caídos não revividos ficam salvos no roster e voltam utilizáveis
+    // na próxima dungeon. Restaura HP para o máximo conhecido e limpa flags de morte.
+    restaurarAliadosCaidosParaNovaDungeon(lista) {
+        const origem = Array.isArray(lista) ? lista : [];
+        return origem.map(item => {
+            const dto = (item && typeof item.toSaveDTO === 'function')
+                ? item.toSaveDTO()
+                : (item && typeof item === 'object' ? JSON.parse(JSON.stringify(item)) : item);
+            if (!dto || typeof dto !== 'object' || dto.caidoNaDungeon !== true) return dto;
+            const base = Number.isFinite(Number(dto.vidaMaximaBase)) ? Number(dto.vidaMaximaBase) : 0;
+            const extra = Number.isFinite(Number(dto.vidaMaximaExtra)) ? Number(dto.vidaMaximaExtra) : 0;
+            const maximo = Math.max(1, base + extra, Number.isFinite(Number(dto.vidaMaxima)) ? Number(dto.vidaMaxima) : 0, Number.isFinite(Number(dto.hpMax)) ? Number(dto.hpMax) : 0);
+            dto.caidoNaDungeon = false;
+            dto.dead = false;
+            dto.estaMorrendo = false;
+            dto.hpAtual = maximo;
+            return dto;
+        });
     }
 }
 

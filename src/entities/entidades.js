@@ -93,6 +93,7 @@ class Personagem {
         this.maxFrames = 1;
         this.estaMorrendo = false;
         this.dead = false;
+        this.caidoNaDungeon = false;
         // Identificação de turno (ITurnChar)
         this.turnUsed = false;
         this.turnWait = 0;
@@ -196,6 +197,7 @@ class Personagem {
             movementSpeed: num(this.movementSpeed, 0),
             estaMorrendo: !!this.estaMorrendo,
             dead: !!this.dead,
+            caidoNaDungeon: !!this.caidoNaDungeon,
             // HELD canonico: objeto normalizado; saves antigos com string sao lidos por aplicarSaveDTO.
             equipadoItem: (window.HeldSystem && typeof window.HeldSystem.toSaveDTO === "function")
                 ? window.HeldSystem.toSaveDTO(this) : (this.equipadoItem || null)
@@ -233,6 +235,7 @@ class Personagem {
         this.movementSpeed = num(dto.movementSpeed, this.movementSpeed);
         this.estaMorrendo = !!dto.estaMorrendo;
         this.dead = !!dto.dead;
+        this.caidoNaDungeon = !!dto.caidoNaDungeon;
         if (dto.equipadoItem !== undefined) {
             if (window.HeldSystem && typeof window.HeldSystem.applySaveDTO === "function") {
                 window.HeldSystem.applySaveDTO(this, dto.equipadoItem);
@@ -1729,17 +1732,31 @@ class Personagem {
                     } catch (_) {}
                 }
                 if (eraAliado && typeof window !== 'undefined') {
+                    // Aliado caído não revivido: sai da equipe ativa da dungeon, mas fica
+                    // salvo no roster para a próxima dungeon (não apagar do save).
+                    this.caidoNaDungeon = true;
+                    this.dead = true;
+                    this.estaMorrendo = false;
+                    this._deathShakeX = 0;
+                    this._deathShakeY = 0;
+                    this.opacidadeVisual = 0;
+                    try {
+                        if (!Array.isArray(window.baseAliados)) window.baseAliados = [];
+                        const jaNaBase = window.baseAliados.indexOf(this) >= 0;
+                        if (!jaNaBase) window.baseAliados.unshift(this);
+                    } catch (_) {}
                     try {
                         if (window.hud && typeof window.hud.enviarMensagemLog === 'function') {
-                            window.hud.enviarMensagemLog(` <b>${this.nome}</b> caiu em batalha e deixou a equipe!`);
+                            window.hud.enviarMensagemLog(` <b>${this.nome}</b> caiu em batalha e ficou salvo no roster.`);
                         }
                     } catch (_) {}
                     try {
-                        const vivos = Array.isArray(window.listaAliados) ? window.listaAliados.filter(a => a && !a.estaMorrendo) : [];
+                        const vivos = Array.isArray(window.listaAliados)
+                            ? window.listaAliados.filter(a => a && !a.estaMorrendo && !a.dead && !a.caidoNaDungeon)
+                            : [];
                         if (typeof window.indiceAliadoTaticaSelecionado === 'number' && window.indiceAliadoTaticaSelecionado >= vivos.length) {
                             window.indiceAliadoTaticaSelecionado = Math.max(0, vivos.length - 1);
                         }
-                        // Limpa referencias de alvo/IA para evitar foco em entidade removida
                         for (const a of vivos) {
                             if (a && a.ultimoAlvoIA === this) a.ultimoAlvoIA = null;
                         }

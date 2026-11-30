@@ -511,15 +511,16 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
    let lider = window._liderSelecionado || { nome: 'Pikachu', xmlConfig: null };
    const vivo = a => a && a.nome && !a.estaMorrendo && !a.dead
     && (a.hpAtual === undefined || Number(a.hpAtual) > 0);
+   const salvoNoRoster = a => a && a.nome && (vivo(a) || a.caidoNaDungeon === true);
    let aliados = (window.listaAliados || [])
-    .filter(vivo)
+    .filter(a => vivo(a) && !a.caidoNaDungeon)
     .map(a => ({ nome: a.nome, config: a.config }));
    let dtos = null;
    let base = (window.baseAliados || [])
-    .filter(vivo)
+    .filter(salvoNoRoster)
     .map(a => ({ nome: a.nome, config: a.config || null }));
    let baseDtos = (window.baseAliados || [])
-    .filter(vivo)
+    .filter(salvoNoRoster)
     .map(a => (typeof a.toSaveDTO === 'function' ? a.toSaveDTO() : JSON.parse(JSON.stringify(a))));
    const save = window.saveSystem?.carregar?.();
    // Fora da dungeon o checkpoint e a fonte de verdade: ele e gravado ao sair da
@@ -538,13 +539,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
     }
     if (Array.isArray(save.data.aliados)) {
      aliados = save.data.aliados
-      .filter(vivo)
+      .filter(a => vivo(a) && !a.caidoNaDungeon)
       .map(dto => ({ nome: dto.nome, config: null }));
-     dtos = { lider: save.data.player, aliados: save.data.aliados };
+     dtos = { lider: save.data.player, aliados: save.data.aliados.filter(a => vivo(a) && !a.caidoNaDungeon) };
     }
     sincronizarTimeComSave(save.data);
     if (Array.isArray(save.data.baseAliados)) {
-     const salvos = save.data.baseAliados.filter(vivo);
+     const salvos = save.data.baseAliados.filter(salvoNoRoster);
      // A memoria pode ter recruta feito no mapa que o checkpoint ainda nao tem.
      const unidos = window.CidadeEstado.unirBaseComSave(baseDtos, salvos);
      baseDtos = unidos;
@@ -738,6 +739,7 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.snapshotDungeon?.iniciar?.();
  window._resultadoDerrotaDisparado = false;
  const checkpoint = save || null;
+ const ehNovaDungeon = !checkpoint || checkpoint.motivo === 'novo_mapa';
  if (!checkpoint && !window._liderSelecionado) return;
  window.hud?.iniciarTransicaoAndar?.();
 
@@ -769,6 +771,9 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  window.baseAliados = Array.isArray(checkpointBase)
   ? checkpointBase.map(dto => ({ ...dto }))
   : [];
+ if (ehNovaDungeon && window.saveSystem?.restaurarAliadosCaidosParaNovaDungeon) {
+  window.baseAliados = window.saveSystem.restaurarAliadosCaidosParaNovaDungeon(window.baseAliados);
+ }
 
  if (checkpoint) {
   window.ouro = checkpoint.data.global.ouro;
@@ -800,6 +805,13 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
   window.mapaDebugSemCriaturas = !!checkpoint.data.global.mapaDebugSemCriaturas;
   for (const dto of checkpoint.data.aliados) {
    if (!dto || !dto.nome) continue;
+   if (dto.caidoNaDungeon) {
+    if (ehNovaDungeon && window.saveSystem?.restaurarAliadosCaidosParaNovaDungeon) {
+     const [restaurado] = window.saveSystem.restaurarAliadosCaidosParaNovaDungeon([dto]);
+     if (restaurado && restaurado.nome) window.baseAliados.push(restaurado);
+    }
+    continue;
+   }
    let xmlAliado = null;
    try { xmlAliado = await window.animDataLoader.carregar(dto.nome); } catch (_) { xmlAliado = null; }
    const aliado = new InimigoSelvagem(0, 0, dto.nome, () => xmlAliado,
