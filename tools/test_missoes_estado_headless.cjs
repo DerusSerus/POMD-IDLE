@@ -102,30 +102,49 @@ check(JSON.stringify(m.recompensa(card))
     === JSON.stringify({ poke: 200, oran: 1, leppa: 1, fama: 20 }),
     'a recompensa escala ouro e fama com o tier');
 
-const pagamentos = [];
 for (const motivo of ['concluida', 'fugir', 'escapou', 'derrota']) {
     const ativo = estado().cards[0];
     if (!estado().ativaId) m.aceitar(ativo.id);
     m.registrarResgate({ nome: ativo.nome });
     const antes = estado().dungeonsDesdeReset;
+    const idAntes = estado().ativaId;
     const resultado = m.registrarFimDungeon(motivo);
-    pagamentos.push(resultado);
-    check(resultado.concluida === true && resultado.recompensa.poke === 200
-        && resultado.recompensa.fama === 20 && estado().dungeonsDesdeReset === antes + 1,
-        'o motivo ' + motivo + ' paga a recompensa cheia e conta a dungeon');
+    const cardAtivo = estado().cards.find(c => c.id === idAntes);
+    check(resultado.concluida === false && resultado.dungeon === true
+        && resultado.motivo === motivo && resultado.recompensa === undefined
+        && estado().dungeonsDesdeReset === antes + 1 && estado().ativaId === idAntes
+        && estado().resgatada === true && cardAtivo && cardAtivo.concluido !== true,
+        'o motivo ' + motivo + ' conta a dungeon e mantem o resgate pendente no Board');
 }
 
+estado().ativaId = null;
+estado().resgatada = false;
 const semResgate = estado().cards[2];
 m.aceitar(semResgate.id);
 const antesSem = estado().dungeonsDesdeReset;
 const sem = m.registrarFimDungeon('concluida');
-check(sem.concluida === false && !sem.recompensa
+check(sem.concluida === false && sem.dungeon === true && !sem.recompensa
     && estado().dungeonsDesdeReset === antesSem + 1,
-    'sem resgate nao paga, mas a dungeon entra na contagem');
-check(m.registrarFimDungeon('outro').concluida === false,
-    'motivo desconhecido nao paga');
+    'sem resgate nao entrega, mas a dungeon entra na contagem');
+const desconhecido = m.registrarFimDungeon('outro');
+check(desconhecido.concluida === false && desconhecido.dungeon === false
+    && estado().dungeonsDesdeReset === antesSem + 1,
+    'motivo desconhecido nao conta dungeon nem entrega');
 
 estado().ativaId = null;
+estado().resgatada = false;
+const idEntregue = estado().cards[0].id;
+m.aceitar(idEntregue);
+m.registrarResgate({ nome: estado().cards[0].nome });
+const entrega = m.concluirNoBoard();
+check(!!entrega && entrega.cardId === idEntregue
+    && estado().cards[0].concluido === true && estado().ativaId === null,
+    'concluirNoBoard marca o card entregue e libera a missao');
+check(m.aceitar(estado().cards[1].id) === true && estado().ativaId === estado().cards[1].id,
+    'outra missao pode ser aceita na hora');
+estado().ativaId = null;
+estado().resgatada = false;
+
 estado().dungeonsDesdeReset = 8;
 m.aceitar(estado().cards[0].id);
 m.resetSeNecessario();
@@ -134,8 +153,9 @@ check(estado().dungeonsDesdeReset === 8,
 estado().ativaId = null;
 estado().resgatada = false;
 m.resetSeNecessario();
-check(estado().dungeonsDesdeReset === 0 && estado().cards.length === 4,
-    'o reset reordena os cards e zera o contador sem missao pendente');
+check(estado().dungeonsDesdeReset === 0 && estado().cards.length === 4
+    && estado().cards.every(c => c.concluido !== true),
+    'o reset troca os cards entregues e zera o contador sem missao pendente');
 
 window.saveSystem.salvar('missoes');
 const salvo = window.saveSystem.carregar();

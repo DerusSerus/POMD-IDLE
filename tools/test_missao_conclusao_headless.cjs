@@ -109,8 +109,8 @@ window.missoes = {
 
 const fn = window.concluirMissaoNoBoard;
 check(typeof fn === 'function', 'concluirMissaoNoBoard foi instalada no window');
-check(typeof window.concluirMissaoNaSaida === 'function',
-    'o alias antigo permanece temporariamente para a saida');
+check(typeof window.concluirMissaoNaSaida !== 'function',
+    'o alias antigo de pagamento na saida foi removido');
 
 check(fn() === null && window.ouro === 500 && famaDefinida === null
     && listaItens.length === 0 && saves.length === 0,
@@ -146,15 +146,17 @@ for (const especie of ['pikachu', 'charmander', 'squirtle']) {
 }
 
 const corpoSaida = html.slice(fim, html.indexOf('window.alternarModoJogo', fim));
-check(corpoSaida.includes('window.concluirMissaoNaSaida?.(motivoNormalizado)'),
-    'sairDaDungeon aciona a conclusao com o motivo normalizado');
-check(corpoSaida.indexOf('concluirMissaoNaSaida') < corpoSaida.indexOf('snapshotDungeon?.finalizar'),
-    'a recompensa entra antes do snapshot para o relatorio ver o ouro');
-check(corpoSaida.indexOf('concluirMissaoNaSaida') < corpoSaida.indexOf("saveSystem?.salvar?.(motivoNormalizado)"),
-    'a recompensa entra no checkpoint gravado na saida');
-check(corpoSaida.includes('relatorio.missao = missao'),
-    'o relatorio recebe o resultado da missao');
-check(/registrarSaidaPorRecarga[\s\S]{0,400}?concluirMissaoNaSaida\?.\('fugir'\)/.test(html),
+check(corpoSaida.includes('window.missoes?.registrarFimDungeon?.(motivoNormalizado)'),
+    'sairDaDungeon so contabiliza a dungeon com o motivo normalizado');
+check(!html.includes('concluirMissaoNaSaida'),
+    'nenhum caminho de saida paga a recompensa');
+check(!corpoSaida.includes('relatorio.missao'),
+    'o relatorio nao recebe mais recompensa de missao');
+check(corpoSaida.indexOf('registrarFimDungeon') < corpoSaida.indexOf('snapshotDungeon?.finalizar'),
+    'a contagem entra antes do snapshot do relatorio');
+check(corpoSaida.indexOf('registrarFimDungeon') < corpoSaida.indexOf("saveSystem?.salvar?.(motivoNormalizado)"),
+    'a contagem entra no checkpoint gravado na saida');
+check(/registrarSaidaPorRecarga[\s\S]{0,400}?registrarFimDungeon\?.\('fugir'\)/.test(html),
     'a saida por recarga tambem conta como fuga para a missao');
 
 const textosDesenhados = [];
@@ -184,9 +186,9 @@ const dados = {
     missao: { concluida: true, especie: 'bulbasaur', dungeon: 'Zona A', recompensa }
 };
 tela._desenharFama(ctx, dados, 640);
-check(textosDesenhados.includes('MISSAO DE RESGATE CONCLUIDA'),
-    'a tela de resultado desenha o aviso da missao');
-check(textosDesenhados.includes('+200 POKE | 1 ORAN | 1 LEPA | +20 FAMA'),
-    'a tela mostra a recompensa completa');
+check(!textosDesenhados.includes('MISSAO DE RESGATE CONCLUIDA'),
+    'a tela de resultado nao anuncia missao concluida na saida');
+check(!textosDesenhados.some(t => t.includes('200 POKE') && t.includes('ORAN')),
+    'a tela de resultado nao mostra a recompensa da missao');
 
 encerrar();

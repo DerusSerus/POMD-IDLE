@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Alterado (2026-11-30) -- Entrega da missao no Board
+
+- A recompensa de resgate deixou de ser creditada na saida da dungeon: `registrarFimDungeon()` so conta a dungeon, aplica o reset apos oito dungeons sem missao ativa e preserva o resgate pendente.
+- O card resgatado mostra CONCLUIR no quadro; `concluirMissaoNoBoard()` credita Poké, Oran, Lepa e fama, grava `missao_concluida`, marca o card como concluido (cinza) e libera a missao para aceitar outra na hora.
+- A tela de resultado nao anuncia mais a conclusao; cache-busting `?v=20261130_board_v2` em `missoes.js`, `quadroMissoes.js`, `telaResultadoDungeon.js` e `jogo.html`.
+
 ### Adicionado (2026-11-30) -- Recompensa de resgate na tela de resultado
 
 - `concluirMissaoNaSaida()` credita Poké, Fruta Oran, Fruta Lepa e fama quando o resgate aconteceu; `concluida`, `fugir`, `escapou` e `derrota` pagam o valor cheio, sem reducao pela penalidade de fuga.

@@ -194,31 +194,12 @@
 
         registrarFimDungeon(motivo) {
             const m = String(motivo || '');
-            if (!MOTIVOS.includes(m)) return { concluida: false, motivo: m };
+            if (!MOTIVOS.includes(m)) return { concluida: false, dungeon: false, motivo: m };
             const estado = this.estadoAtual;
             estado.dungeonsDesdeReset += 1;
-            const card = this.alvoAtivo();
-            const concluida = !!(estado.ativaId && estado.resgatada && card);
-            let resposta = { concluida: false, motivo: m };
-            if (concluida) {
-                resposta = {
-                    concluida: true,
-                    motivo: m,
-                    recompensa: this.recompensa(card),
-                    especie: card.especie,
-                    nome: card.nome,
-                    dungeon: card.zonaNome,
-                    zonaId: card.zonaId,
-                    andarInicio: card.andarInicio,
-                    andarFim: card.andarFim
-                };
-                estado.ativaId = null;
-                estado.resgatada = false;
-                estado.alvoResgatado = null;
-            }
             this.resetSeNecessario();
             this.persistir();
-            return resposta;
+            return { concluida: false, dungeon: true, motivo: m };
         }
 
         resetSeNecessario() {
