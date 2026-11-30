@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Documentado (2026-11-30) -- ROADMAP: recrutamento marcado como concluido
+
+- Item 10 passou de pendente para concluido: a captura por Apricorn ja esta implementada e testada desde 24/11.
+- O detalhamento trocou a descricao generica "apos derrotar mob" pela via real de captura, com a taxa canonica de `RecruitmentBattleEvent.cs`, o limite de nivel, o teto de 10 aliados e a janela da equipe cheia.
+- `tools/test_itens_headless.cjs` passou a verificar o contrato do roadmap; nenhum comportamento de gameplay foi alterado.
+
 ### Documentado (2026-11-29) -- R2 IQ F4: backlog de hooks fechado
 
 - As oito skills de IQ sem evento equivalente passaram a declarar `preRequisito` em `data/iqExplorers.js`.

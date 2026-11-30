@@ -293,6 +293,19 @@ assert(organizacaoSalva && organizacaoSalva.base.some(a => a.nome === 'Rattata')
     && organizacaoSalva.base.some(a => a.nome === 'Pikachu'),
     'a base salva continua com todos os pokemon, nao apenas o recruta');
 
+// ---------- Contrato do roadmap: recrutamento concluido ----------
+const roadmap = fs.readFileSync(path.join(ROOT, 'ROADMAP.md'), 'utf8');
+const linhasRoadmap = roadmap.split(/\r?\n/);
+const linhaRecrutamento = linhasRoadmap.find(l => l.trim().startsWith('| 10 |')) || '';
+assert(linhaRecrutamento.includes('Concluído'), 'ROADMAP marca recrutamento como concluido');
+const inicioRecrutamento = linhasRoadmap.findIndex(l => l.startsWith('#### 10. Recrutamento'));
+assert(inicioRecrutamento >= 0, 'ROADMAP detalha o recrutamento');
+const fimRecrutamento = linhasRoadmap.findIndex((l, i) => i > inicioRecrutamento && l.startsWith('#### '));
+const detalheRecrutamento = linhasRoadmap.slice(inicioRecrutamento,
+    fimRecrutamento > inicioRecrutamento ? fimRecrutamento : undefined).join('\n');
+assert(/Apricorn/i.test(detalheRecrutamento), 'detalhamento cita Apricorn como via de captura');
+assert(/taxa|JoinRate/i.test(detalheRecrutamento), 'detalhamento cita a taxa de recrutamento canonica');
+
 // ---------- Resumo ----------
 const idSet = new Set(dropTable.map(e => e.id));
 console.log('\nDrop table:', [...idSet].join(', '));

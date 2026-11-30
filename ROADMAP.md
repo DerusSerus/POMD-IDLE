@@ -87,7 +87,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
 | 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | Parcial — F1-F3 entregues; 8 skills aguardam sistema do motor |
 | 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | 🟡 Em andamento |
-| 10 | Recrutamento de monstros | L | ⬜ Pendente |
+| 10 | Recrutamento de monstros | L | ✅ Concluído |
 | 11 | Evolução | L | ⬜ Pendente |
 | 12 | Dinheiro + loja no mapa | L | 🟡 Parcial |
 | 13 | Missões de resgate | L | ⬜ Pendente |
@@ -240,9 +240,10 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **️ Arquivos:** `tools/audit_visual.js`, `tools/render_visual_report.js`, `tools/extract_fx_assets.cjs`, `src/combat/SkillLogic.js`, `src/combat/skillEffects.js`, `src/combat/attackArea.js`, `src/effects/effectManager.js`, `data/skills_emitter_fx_data.js`, `assets/particle/`, `assets/statusico/`, `RELATORIO-SKILLS-2026-11-12.md`, `RELATORIO-VISUAL-SKILLS-2026-11-12.md`
 ** Dependências:** nenhuma — o trabalho é de fechamento de paridade. **Esforço L (várias sessões: 643 skills × ~1,5 min + correções de assets/motor).**
 
-#### 10. Recrutamento de Monstros — L
-** O que fazer:** após derrotar mob, chance de recrutar (dependente de nível/amizade); vira aliado com stats reais; limite de tamanho de equipe; UI da equipe.
-** Canônico:** `RogueEssence/Dungeon/Team.cs` completo, `LevelGen/Spawning/MultiTeamSpawner/` (GitHub).
+#### 10. Recrutamento de Monstros — L — ✅ Concluído
+** Implementado:** arremesso de Apricorn em Pokémon selvagem. A taxa segue o canônico `(JoinRate + RecruitBoost) * (2*HPmax - HP) / HPmax`, com bônus por tipo, limite de nível, teto de 10 aliados entre time e base e janela para trocar um membro ou enviar o recruta para a base quando a equipe está cheia. O recruta é gravado no save na hora, sem perder os demais Pokémon da base.
+** Canônico:** `RogueEssence/Dungeon/Team.cs` completo, `LevelGen/Spawning/MultiTeamSpawner/` (GitHub) e `PMDC/Dungeon/GameEffects/BattleEvent/RecruitmentBattleEvent.cs` (taxa).
+** Arquivos:** `src/world/itensChao.js` (`_tentarRecrutarComApricorn`), `src/ui/organizacaoEquipe.js` (`promptRecrutamentoEquipe`), `src/core/iqSkillsHooks.js` (hook `taxaRecrutamento` de `fast_friend`). Testes: `tools/test_itens_headless.cjs`, `tools/test_organizacao_headless.cjs`.
 
 #### 11. Evolução — L
 ** O que fazer:** `PromoteBranch` por espécie (níveis/itens de gatilho), troca de forma + sprites (AnimData da evolução já carregável pelo `AnimDataLoader`!), evento visual no `tile_evo`. **Para o IDLE, evolução automática é um dos maiores atrativos de progressão.**
