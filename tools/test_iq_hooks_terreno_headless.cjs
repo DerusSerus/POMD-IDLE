@@ -255,7 +255,7 @@ if (hooks) {
         'jogo.html atualiza cache-busting de dungeon.js');
     assert(html.includes('src/world/trapEngine.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de trapEngine.js');
-    assert(html.includes('src/entities/pokemonai.js?v=20261129_iq_f3_terreno'),
+    assert(html.includes('src/entities/pokemonai.js?v=20261130_missao_alvo_v1'),
         'jogo.html atualiza cache-busting de pokemonai.js');
     assert(html.includes('src/entities/entidades.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de entidades.js');

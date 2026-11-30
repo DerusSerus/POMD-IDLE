@@ -656,6 +656,15 @@ class GerenciadorControles {
  ? window.alvoNaVisaoDoOlhar(ator) // mesmo checador do DevTool — inimigo à frente na reta
  : window.listaInimigos.find(e => e && !e.estaMorrendo && e.gridX === alvoX && e.gridY === alvoY);
 
+ // Alvo de resgate olhado diretamente: F conversa e resgata sem atacar.
+ const alvoMissao = (window.missaoSpawn && typeof window.missaoSpawn.alvoVivo === "function")
+ ? window.missaoSpawn.alvoVivo() : null;
+ if (alvoMissao && alvoMissao.gridX === alvoX && alvoMissao.gridY === alvoY
+ && window.missaoSpawn && typeof window.missaoSpawn.resgatar === "function") {
+ window.missaoSpawn.resgatar(alvoMissao);
+ return;
+ }
+
   // F perto do Kecleon: conversa/pagamento em vez de atacar (can?nico de loja).
   if (inimigoAlvo && inimigoAlvo._shopkeeper && window.shopSystem && !window.shopSystem.thief) {
     window.shopSystem.interagirComKecleon(ator);

@@ -54,7 +54,8 @@ class RespawnInimigos {
  }
 
  inimigosVivos() {
- return (window.listaInimigos || []).filter(e => e && !e.estaMorrendo).length;
+ // O alvo de resgate e neutro: nao entra na cota de reposicao de inimigos.
+ return (window.listaInimigos || []).filter(e => e && !e.estaMorrendo && !e.alvoMissao).length;
  }
 
  // Checagem canônica do fim da rodada (roda ANTES do numeroRodada++,

@@ -1383,6 +1383,7 @@ class PrepareWithLeaderPlan {
   const lista = [];
   for (const foe of (window.listaInimigos || [])) {
    if (!foe || foe.estaMorrendo) continue;
+   if (foe.alvoMissao) continue; // alvo neutro nao e considerado inimigo pela IA
    if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, foe)) continue;
    const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, foe.gridX, foe.gridY);
    let atacavel = false;

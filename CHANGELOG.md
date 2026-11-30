@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- Alvo de resgate neutro
+
+- `src/world/missaoSpawn.js` cria o alvo da missao ativa no andar da faixa contratada, com 25% de chance, em tile livre fora da visao, com tatica `slow_wander` e sem guarda de dano.
+- A tecla F olhando para o alvo registra o resgate, remove a entidade do mapa e consome o turno sem disparar o motor de ataques; sem alvo na frente o ataque permanece normal.
+- A reposicao de inimigos e a IA nao contam o alvo neutro; `tools/test_missao_spawn_headless.cjs` cobre o contrato e os quatro JS tocados ganharam cache-busting `?v=20261130_missao_alvo_v1`.
+
 ### Adicionado (2026-11-30) -- Quadro de missoes no lobby
 
 - O mural Mission_Board.png da sala da equipe abre um quadro com quatro cards verticais: retrato, destino, faixa de andares e recompensa, com um botao ACEITAR por card.
