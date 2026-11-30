@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- R2 3.6: Sprite idle sem torcao e corte
+
+- O retrato dos cards da aba EQUIPE passou a recortar o quadro Idle direto da folha, com escala uniforme limitada a 40x40; antes o canvas 44x52 do `PortraitRend` era redesenhado em 48x48, esticando a largura e comprimindo a altura.
+- Quadros altos, como Mewtwo 32x64 e Onix 96x104, deixaram de ter a cabeca cortada: Onix agora aparece em cerca de 37x40 com a cabeca inteira dentro do card, mantendo a proporcao do `AnimData.xml`.
+- Coluna e linha do frame sao limitadas ao tamanho real da folha; sem folha pronta, o cartao com a inicial continua.
+- Cache-busting `?v=20261129_r2_3_6_sprite40` em telaResultadoDungeon; teste headless com os argumentos do `drawImage` e suite completa.
+
 ### Corrigido (2026-11-29) -- R2 3.5: Retratos na aba EQUIPE
 
 - A aba EQUIPE passou a resolver cada card para a entidade real com as folhas de animacao carregadas, em vez de usar so os metadados do snapshot; com isso o retrato idle aparece no lugar do cartao amarelo generico.

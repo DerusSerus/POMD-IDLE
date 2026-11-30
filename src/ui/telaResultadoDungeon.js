@@ -74,23 +74,42 @@
     }
 
     function desenharRetrato(ctx, membro, x, y, indice) {
-        const rend = window.portraitRend;
-        if (rend && typeof rend.desenharRetrato === 'function' &&
-            typeof document !== 'undefined' && typeof document.createElement === 'function') {
-            try {
-                const mini = document.createElement('canvas');
-                mini.width = 48;
-                mini.height = 48;
-                rend.desenharRetrato(mini, resolverEntidadeRetrato(membro, indice));
-                ctx.drawImage(mini, x, y, 48, 48);
-                return;
-            } catch (_) {
-                // Sem folha pronta, cai no cartao de texto abaixo.
-            }
+        const entidade = resolverEntidadeRetrato(membro, indice);
+        const folhas = entidade && entidade.animationSheets;
+        const folha = (folhas && (folhas.Idle || folhas.Walk || folhas.Attack))
+            || (entidade && entidade.sheetAtual) || null;
+        if (!folha || folha.complete === false || folha.naturalWidth === 0) {
+            retangulo(ctx, x, y, 48, 48, '#16263d');
+            texto(ctx, String((membro && membro.nome) || '?').slice(0, 1).toUpperCase(),
+                x + 18, y + 30, 18, COR_TEXTO);
+            return;
         }
+        const cfg = (entidade && entidade.config && entidade.config.Idle) || {};
+        const fw = Math.max(1, inteiro(cfg.width) || inteiro(entidade.fw) || 24);
+        const fh = Math.max(1, inteiro(cfg.height) || inteiro(entidade.fh) || 32);
+        // Recorte direto da folha: escala uniforme cabe em 40x40 e nao corta a cabeca.
+        const escala = Math.min(40 / fw, 40 / fh);
+        const largura = Math.max(1, Math.round(fw * escala));
+        const altura = Math.max(1, Math.round(fh * escala));
+        const colunas = Math.max(1, Math.floor(folha.naturalWidth / fw));
+        const linhas = Math.max(1, Math.floor(folha.naturalHeight / fh));
+        let coluna = (entidade.acaoAtual === 'Idle' && entidade.sheetAtual === folha)
+            ? inteiro(entidade.coluna) : 0;
+        const frames = Math.max(1, inteiro(cfg.frames) || 1);
+        if (coluna >= frames) coluna = 0;
+        coluna = Math.max(0, Math.min(coluna, colunas - 1));
+        let linha = Number.isFinite(entidade.linha) ? Math.trunc(entidade.linha) : 0;
+        linha = Math.max(0, Math.min(linha, linhas - 1));
         retangulo(ctx, x, y, 48, 48, '#16263d');
-        texto(ctx, String((membro && membro.nome) || '?').slice(0, 1).toUpperCase(),
-            x + 18, y + 30, 18, COR_TEXTO);
+        const suavizacaoOriginal = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+            folha, coluna * fw, linha * fh, fw, fh,
+            Math.floor(x + (48 - largura) / 2),
+            Math.floor(y + (48 - altura) / 2),
+            largura, altura
+        );
+        ctx.imageSmoothingEnabled = suavizacaoOriginal;
     }
 
     class TelaResultadoDungeon {
