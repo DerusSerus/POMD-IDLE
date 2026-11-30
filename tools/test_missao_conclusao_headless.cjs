@@ -28,6 +28,55 @@ function encerrar() {
     if (falhas) process.exitCode = 1;
 }
 
+// Contrato da entrega pelo Board, testado no modulo real antes de evalar o HTML.
+const entrada = (especie, nome, dex, nivelPMDO) => ({
+    especie, nome, dex, chave: especie, gen: 1,
+    nivelMin: nivelPMDO, nivelMax: nivelPMDO, alcanceMin: 0, alcanceMax: 10,
+    rate: 10, tatica: 'wander_normal'
+});
+const zonasEntrega = [
+    { id: 'zona_a', nome: 'Zona A', nivelPMDO: 15, equipe: [entrada('bulbasaur', 'Bulbasaur', 1, 5)] },
+    { id: 'zona_b', nome: 'Zona B', nivelPMDO: 28, equipe: [entrada('charmander', 'Charmander', 4, 8)] },
+    { id: 'zona_c', nome: 'Zona C', nivelPMDO: 43, equipe: [entrada('squirtle', 'Squirtle', 7, 12)] },
+    { id: 'zona_d', nome: 'Zona D', nivelPMDO: 61, equipe: [entrada('pikachu', 'Pikachu', 25, 16)] }
+];
+window.zoneLoader = {
+    jornada: () => zonasEntrega,
+    sortearEspecie: zona => (zona && zona.equipe && zona.equipe[0]) || null,
+    maxAndarDaZona: () => 12
+};
+window.saveSystem = { salvar() {} };
+let sementeEntrega = 0;
+Math.random = () => { sementeEntrega = (sementeEntrega + 0.13) % 1; return sementeEntrega; };
+load('src/core/missoes.js');
+const moduloEntrega = new window.Missoes();
+moduloEntrega.inicializar();
+check(moduloEntrega.concluirNoBoard() === null,
+    'sem missao ativa a entrega retorna null');
+const cardsEntrega = moduloEntrega.estado().cards;
+check(moduloEntrega.aceitar(cardsEntrega[0].id) === true,
+    'a primeira missao e aceita');
+check(moduloEntrega.concluirNoBoard() === null,
+    'ativa sem resgate a entrega retorna null');
+check(moduloEntrega.registrarResgate({ nome: 'Bulbasaur' }) === true,
+    'o resgate e registrado');
+const entrega = moduloEntrega.concluirNoBoard();
+check(!!entrega && entrega.concluida === true && entrega.especie === cardsEntrega[0].especie
+    && entrega.nome === cardsEntrega[0].nome && entrega.dungeon === cardsEntrega[0].zonaNome
+    && entrega.cardId === cardsEntrega[0].id
+    && entrega.recompensa.poke > 0 && entrega.recompensa.oran === 1
+    && entrega.recompensa.leppa === 1 && entrega.recompensa.fama > 0,
+    'a entrega devolve especie, nome, dungeon, cardId e recompensa');
+check(moduloEntrega.estado().cards[0].concluido === true,
+    'o card entregue fica marcado como concluido');
+check(moduloEntrega.estado().ativaId === null && moduloEntrega.estado().resgatada === false
+    && moduloEntrega.estado().alvoResgatado === null,
+    'a entrega libera a missao ativa');
+check(moduloEntrega.concluirNoBoard() === null,
+    'clique duplo em CONCLUIR nao paga duas vezes');
+check(moduloEntrega.aceitar(cardsEntrega[1].id) === true,
+    'outro card pode ser aceito na hora');
+
 const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
 const inicio = html.indexOf('window.concluirMissaoNaSaida = function(');
 const fim = html.indexOf('window.sairDaDungeon = function(', inicio);

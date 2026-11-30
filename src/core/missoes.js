@@ -57,7 +57,8 @@
                             dex: String(c.dex || '0000').padStart(4, '0'),
                             nivelPMDO: Math.max(1, Math.trunc(Number(c.nivelPMDO) || 1)),
                             andarInicio: Math.max(1, Math.trunc(Number(c.andarInicio) || 1)),
-                            andarFim: Math.max(1, Math.trunc(Number(c.andarFim) || 1))
+                            andarFim: Math.max(1, Math.trunc(Number(c.andarFim) || 1)),
+                            concluido: !!c.concluido
                         }))
                     : [];
                 base.cards = cards.length === TOTAL_CARDS ? cards : this.gerarCards();
@@ -168,6 +169,27 @@
         recompensa(card) {
             const tier = this.dificuldade(card);
             return { poke: 100 * tier, oran: 1, leppa: 1, fama: 10 * tier };
+        }
+
+        concluirNoBoard() {
+            const estado = this.estadoAtual;
+            const card = this.alvoAtivo();
+            if (!estado.ativaId || !estado.resgatada || !card) return null;
+            const resposta = {
+                concluida: true,
+                recompensa: this.recompensa(card),
+                especie: card.especie,
+                nome: card.nome,
+                dungeon: card.zonaNome,
+                zonaId: card.zonaId,
+                cardId: card.id
+            };
+            card.concluido = true;
+            estado.ativaId = null;
+            estado.resgatada = false;
+            estado.alvoResgatado = null;
+            this.persistir();
+            return resposta;
         }
 
         registrarFimDungeon(motivo) {
