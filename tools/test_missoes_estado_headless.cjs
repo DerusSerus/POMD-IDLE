@@ -82,6 +82,9 @@ const m = window.missoes;
 m.inicializar();
 const estado = () => m.estado();
 check(estado().cards.length === 4, 'a inicializacao gera quatro cards');
+check(estado().cards.every(c => c.maxAndar >= 1 && c.andarInicio === 1
+    && c.andarFim === c.maxAndar),
+    'o card cobre a dungeon inteira, do primeiro ao ultimo andar');
 check(estado().ativaId === null && estado().dungeonsDesdeReset === 0
     && estado().resgatada === false, 'o estado comeca sem missao ativa e com contador zero');
 
@@ -163,8 +166,10 @@ check(salvo.data.global.missoes && salvo.data.global.missoes.cards.length === 4,
     'o checkpoint guarda o estado das missoes');
 const m2 = new window.Missoes();
 m2.carregarDoSave(salvo.data.global.missoes);
-check(m2.estado().cards[0].id === estado().cards[0].id,
-    'o estado carregado preserva os cards sorteados');
+check(m2.estado().cards[0].id === estado().cards[0].id
+    && m2.estado().cards[0].maxAndar === estado().cards[0].maxAndar
+    && m2.estado().cards[0].andarFim === m2.estado().cards[0].maxAndar,
+    'o estado carregado preserva os cards sorteados e o ultimo andar');
 delete salvo.data.global.missoes;
 m2.carregarDoSave(null);
 check(m2.estado().cards.length === 4 && m2.estado().ativaId === null,

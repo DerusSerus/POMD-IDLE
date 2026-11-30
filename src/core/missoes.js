@@ -9,7 +9,7 @@
     const TOTAL_CARDS = 4;
     const MAX_DUNGEONS = 8;
     const CHANCE_SPAWN = 0.25;
-    const FAIXA_ANDARES = 3;
+    const ANDARES_FINAIS = 3;
     const MOTIVOS = ['concluida', 'fugir', 'escapou', 'derrota'];
 
     class Missoes {
@@ -48,18 +48,23 @@
                     ? dados.cards
                         .filter(c => c && typeof c.id === 'string' && typeof c.especie === 'string')
                         .slice(0, TOTAL_CARDS)
-                        .map(c => ({
-                            id: String(c.id),
-                            zonaId: String(c.zonaId || ''),
-                            zonaNome: String(c.zonaNome || ''),
-                            especie: String(c.especie),
-                            nome: String(c.nome || c.especie),
-                            dex: String(c.dex || '0000').padStart(4, '0'),
-                            nivelPMDO: Math.max(1, Math.trunc(Number(c.nivelPMDO) || 1)),
-                            andarInicio: Math.max(1, Math.trunc(Number(c.andarInicio) || 1)),
-                            andarFim: Math.max(1, Math.trunc(Number(c.andarFim) || 1)),
-                            concluido: !!c.concluido
-                        }))
+                        .map(c => {
+                            const maxAndar = Math.max(1, Math.trunc(
+                                Number(c.maxAndar) || Number(c.andarFim) || 1));
+                            return {
+                                id: String(c.id),
+                                zonaId: String(c.zonaId || ''),
+                                zonaNome: String(c.zonaNome || ''),
+                                especie: String(c.especie),
+                                nome: String(c.nome || c.especie),
+                                dex: String(c.dex || '0000').padStart(4, '0'),
+                                nivelPMDO: Math.max(1, Math.trunc(Number(c.nivelPMDO) || 1)),
+                                maxAndar,
+                                andarInicio: 1,
+                                andarFim: maxAndar,
+                                concluido: !!c.concluido
+                            };
+                        })
                     : [];
                 base.cards = cards.length === TOTAL_CARDS ? cards : this.gerarCards();
                 const ids = base.cards.map(c => c.id);
@@ -96,13 +101,12 @@
                         if (!/^\d{4}$/.test(dex) || dex === '0000') continue;
                         const maxAndar = (loader && typeof loader.maxAndarDaZona === 'function')
                             ? Number(loader.maxAndarDaZona(escolhida)) || 1 : 1;
-                        const inicio = 1 + Math.floor(Math.random()
-                            * Math.max(1, maxAndar - FAIXA_ANDARES + 1));
+                        const inicio = 1;
                         const id = [escolhida.id, entrada.especie, inicio].join(':');
                         if (usados.has(id)) continue;
                         usados.add(id);
                         zona = escolhida;
-                        candidato = { entrada, dex, inicio, id };
+                        candidato = { entrada, dex, inicio, maxAndar, id };
                         break;
                     }
                 }
@@ -114,7 +118,8 @@
                         entrada: { especie: genericos[i], nome: nomes[i] },
                         dex: dexes[i],
                         inicio: 1,
-                        id: ['jornada', genericos[i], 1].join(':')
+                        maxAndar: 1,
+                        id: ['jornada', genericos[i], 1].join(':'),
                     };
                 }
                 const especie = String(candidato.entrada.especie || '').toLowerCase();
@@ -126,8 +131,9 @@
                     nome: String(candidato.entrada.nome || especie),
                     dex: candidato.dex,
                     nivelPMDO: Math.max(1, Math.trunc(Number(zona && zona.nivelPMDO) || 5)),
-                    andarInicio: candidato.inicio,
-                    andarFim: candidato.inicio + FAIXA_ANDARES - 1
+                    maxAndar: candidato.maxAndar,
+                    andarInicio: 1,
+                    andarFim: candidato.maxAndar
                 });
             }
             return cards;
@@ -224,5 +230,5 @@
 
     window.Missoes = Missoes;
     window.missoes = new Missoes();
-    window.MISSOES_CONFIG = { TOTAL_CARDS, MAX_DUNGEONS, CHANCE_SPAWN, FAIXA_ANDARES };
+    window.MISSOES_CONFIG = { TOTAL_CARDS, MAX_DUNGEONS, CHANCE_SPAWN, ANDARES_FINAIS };
 })();

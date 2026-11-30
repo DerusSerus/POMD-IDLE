@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-30) -- Alvo de resgate na dungeon do card
+
+- O card passa a guardar `maxAndar` e cobre a dungeon inteira: `andarInicio = 1` e `andarFim = maxAndar`; o quadro mostra a faixa completa.
+- `missaoSpawn.chanceNoAndar()` começa em 25% no primeiro andar e chega a 100% nos tres ultimos; o alvo so nasce na dungeon do card e dentro do ultimo andar.
+- O spawn deixou de usar DevSandbox: `missaoSpawn.js` escolhe tiles do gerador (com fallback em `respawnInimigos.tilesLivresForaDaVisao()`), carrega o AnimData e cria um `InimigoSelvagem` com tatica `slow_wander`, flags de alvo e ordem de turno, como os NPCs de loja.
+- `tools/test_missao_spawn_headless.cjs` cobre a fabrica assincrona e a ausencia de DevSandbox; cache-busting `?v=20261130_board_v3` em `missoes.js` e `?v=20261130_board_v2` em `missaoSpawn.js`.
+
 ### Alterado (2026-11-30) -- Entrega da missao no Board
 
 - A recompensa de resgate deixou de ser creditada na saida da dungeon: `registrarFimDungeon()` so conta a dungeon, aplica o reset apos oito dungeons sem missao ativa e preserva o resgate pendente.
