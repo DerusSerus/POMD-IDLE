@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- Estado das missoes de resgate
+
+- `src/core/missoes.js` gerencia quatro cards sorteados do pool da zona, uma missao ativa por corrida, o contador de oito dungeons e a recompensa por tier do `nivelPMDO`.
+- `concluida`, `fugir`, `escapou` e `derrota` pagam a recompensa cheia quando o alvo foi resgatado; o estado passa a persistir em `data.global.missoes` e saves antigos sao normalizados.
+- `tools/test_missoes_estado_headless.cjs` cobre o contrato; cache-busting `?v=20261130_missoes_v1` em saveSystem e missoes.
+
 ### Corrigido (2026-11-30) -- LIBERAR remove o aliado de vez
 
 - O botao LIBERAR do Gerenciador deixou de empurrar o Pokemon para a base: ele agora sai do time, nao entra na base, nao aparece na casa e nao volta no checkpoint.

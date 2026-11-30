@@ -245,7 +245,10 @@ class SaveSystem {
                 rank: typeof globais.rank === 'string' && globais.rank ? globais.rank : 'none',
                 fame: Number.isFinite(Number(globais.fame)) && Number(globais.fame) >= 0 ? Number(globais.fame) : 0,
                 rankExtra: Number.isFinite(Number(globais.rankExtra)) && Number(globais.rankExtra) >= 0
-                    ? Number(globais.rankExtra) : 0
+                    ? Number(globais.rankExtra) : 0,
+                // Quadro de missoes de resgate (estado da corrida + cards sorteados).
+                missoes: (globais.missoes && typeof globais.missoes.estado === 'function')
+                    ? globais.missoes.estado() : null
             }
         };
     }
@@ -303,6 +306,9 @@ class SaveSystem {
         if (typeof data.global.rank !== 'string' || !data.global.rank) data.global.rank = 'none';
         if (!Number.isFinite(Number(data.global.fame)) || Number(data.global.fame) < 0) data.global.fame = 0;
         if (!Number.isFinite(Number(data.global.rankExtra)) || Number(data.global.rankExtra) < 0) data.global.rankExtra = 0;
+        // Missoes: saves anteriores ao quadro nao tem o campo; o modulo gera cards.
+        if (!data.global.missoes || typeof data.global.missoes !== 'object'
+            || Array.isArray(data.global.missoes)) data.global.missoes = null;
         if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
         if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
         if (typeof envelope.motivo !== "string") envelope.motivo = "manual";
