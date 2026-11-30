@@ -266,8 +266,9 @@ assert(textos.some(t => t.texto === 'S') && textos.some(t => t.texto === 'P'),
     'sem dex resolvido cai no cartao com a inicial');
 assert(!textos.some(t => t.texto.includes('SUPPLY ANALYSIS')),
     'Supply Analysis foi removido da tela');
-assert(!textos.some(t => t.texto.startsWith('NIVEL:')),
-    'sem progresso de nivel nenhuma linha aparece');
+assert(textos.some(t => t.texto === 'NIVEL: 27') &&
+    !textos.some(t => t.texto.includes('NIVEL: 27 ->')),
+    'sem progresso o nivel aparece somente com o numero atual');
 assert(textos.some(t => t.texto === 'EXP: +10') &&
     !textos.some(t => t.texto.startsWith('EXP ANTES') || t.texto.startsWith('EXP FINAL')),
     'so uma linha de EXP aparece');

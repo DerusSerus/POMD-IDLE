@@ -341,10 +341,9 @@
                         x + 64, y + 24, 8, COR_DESTAQUE);
                     const nivelAntes = inteiro(membro && membro.nivelAntes);
                     const nivelDepois = inteiro(membro && membro.nivelDepois);
-                    if (nivelDepois > nivelAntes) {
-                        texto(ctx, 'NIVEL: ' + nivelAntes + ' -> ' + nivelDepois,
-                            x + 64, y + 46, 12, COR_TEXTO);
-                    }
+                    const progresso = nivelDepois > nivelAntes ? ' -> ' + nivelDepois : '';
+                    texto(ctx, 'NIVEL: ' + nivelAntes + progresso,
+                        x + 64, y + 46, 12, COR_TEXTO);
                     texto(ctx, 'EXP: ' + sinalExp(membro && membro.deltaExp),
                         x + 64, y + 66, 12, COR_DESTAQUE);
                 });

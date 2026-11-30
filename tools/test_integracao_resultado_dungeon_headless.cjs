@@ -44,7 +44,7 @@ assert(/#resultado-canvas\s*\{[^}]*width:\s*640px/.test(html),
 console.log('--- cache-busting ---');
 for (const script of [
     'src/core/snapshotDungeon.js?v=20261129_r2_3_3_exp_receiver',
-    'src/ui/telaResultadoDungeon.js?v=20261129_r2_3_7_retrato_hud',
+    'src/ui/telaResultadoDungeon.js?v=20261129_r2_3_8_nivel',
     'src/world/itensChao.js?v=20261129_r2_3_2_paginas',
     'src/turns/turnos.js?v=20261129_r2_3_2_paginas'
 ]) {

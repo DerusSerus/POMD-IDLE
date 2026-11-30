@@ -15,7 +15,7 @@
 - Todas as mensagens, comentarios e documentacao em portugues do Brasil, sem emojis ou simbolos decorativos.
 - Retrato canonico: `SpriteCollab/portrait/<dex 4 digitos>/Normal.png`, 40x40, sem esticamento.
 - Dex resolvido por `window.animDataLoader.obterCaminho(nome)` com fallback para `window.__animDataLoader` e regex `/(\d{4,})$/`; nunca inventar tabela de nomes.
-- Nivel aparece somente quando `nivelDepois > nivelAntes`, no formato `NIVEL: 27 -> 28`.
+- Nivel aparece sempre como `NIVEL: 27`; o sufixo ` -> 28` so e acrescentado quando `nivelDepois > nivelAntes` (corrigido em R2 3.8).
 - EXP aparece somente como `EXP: +<delta>`, inclusive `EXP: +0`.
 - Nenhuma linha ou retangulo de `SUPPLY ANALYSIS - EM PREPARACAO`.
 - Nome do Pokemon do card em `'Press Start 2P', monospace`, igual ao HUD da esquerda.
@@ -28,7 +28,7 @@
 
 - Onix: uma pessoa espera ver o retrato `0095/Normal.png` inteiro em 40x40; o teste fixa `src` e os quatro argumentos de destino.
 - Sem dex resolvido: uma pessoa espera o cartao de texto com a inicial, nao um buraco; o teste fixed nenhum `drawImage` do retrato e a inicial desenhada.
-- Sem progresso de nivel: uma pessoa espera nenhuma linha `NIVEL`; o teste fixa ausencia de texto `NIVEL:` quando antes e depois sao iguais.
+- Sem progresso de nivel: uma pessoa espera `NIVEL: 27` sem seta; o teste fixa presenca do numero e ausencia de `->` quando antes e depois sao iguais.
 - Sem EXP ganha: uma pessoa espera `EXP: +0` e nenhum `EXP ANTES`/`EXP FINAL`; o teste fixa as tres condicoes.
 - Fonte do nome: uma pessoa espera o mesmo visual do retrato da esquerda; o teste fixa `ctx.font` com `Press Start 2P` no `fillText` do nome.
 
@@ -63,7 +63,7 @@ Com `window.lobbyCena = { atores: [...] }` e um relatorio com quatro membros (Me
 - Exatamente dois desenhos de retrato com `src` terminando em `/0150/Normal.png` e `/0095/Normal.png`, cada um com `drawImage` de 4 argumentos `[x + 4, y + 4, 40, 40]`; Spearow e Pikachu sem dex caem no cartao de texto.
 - Nenhum evento de imagem com `Idle-Anim.png`.
 - Nenhum texto contendo `SUPPLY ANALYSIS` e nenhum retangulo na area `y = 422`.
-- Com `nivelAntes === nivelDepois`, nenhum texto comecando com `NIVEL:`.
+- Com `nivelAntes === nivelDepois`, exatamente um texto `NIVEL: 27` e nenhum `NIVEL: 27 ->`.
 - Com `nivelAntes = 27` e `nivelDepois = 28`, exatamente um texto `NIVEL: 27 -> 28`.
 - Com `deltaExp = 0`, exatamente um texto `EXP: +0` e nenhum texto `EXP ANTES` ou `EXP FINAL`.
 - O `fillText` do nome `Mewtwo` registrado com `fonte` contendo `Press Start 2P`.
@@ -88,7 +88,7 @@ Em `src/ui/telaResultadoDungeon.js`:
 Em `_desenharEquipe`, dentro do `forEach`:
 
 - Nome: chamar `textoHud(...)` no lugar de `texto(...)`.
-- Substituir as quatro linhas de nivel/EXP por: se `nivelDepois > nivelAntes`, `texto(ctx, 'NIVEL: ' + antes + ' -> ' + depois, x + 64, y + 46, 12, COR_TEXTO)`; sempre `texto(ctx, 'EXP: ' + sinal(deltaExp), x + 64, y + 66, 12, COR_DESTAQUE)`.
+- Substituir as quatro linhas de nivel/EXP por: sempre `texto(ctx, 'NIVEL: ' + antes + (depois > antes ? ' -> ' + depois : ''), x + 64, y + 46, 12, COR_TEXTO)`; sempre `texto(ctx, 'EXP: ' + sinalExp(deltaExp), x + 64, y + 66, 12, COR_DESTAQUE)`.
 - Remover as duas linhas do rodapé de Supply Analysis (`retangulo` em `32, 422` e `texto`).
 
 - [ ] **Step 5: Rodar o teste e confirmar que passa**

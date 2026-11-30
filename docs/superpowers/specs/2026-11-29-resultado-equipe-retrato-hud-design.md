@@ -21,7 +21,7 @@ O dono quer que os cards da aba EQUIPE da tela `DUNGEON CONCLUIDA` mostrem o ret
 
 - Substituir o recorte da folha Idle pelo retrato `SpriteCollab/portrait/<dex>/Normal.png`, desenhado em 40x40 dentro do card de 48x48.
 - Desenhar fundo amarelo de HUD (gradiente `#ffebaa` a `#ffb84d`) com moldura clara ao redor do retrato, mantendo o visual do retrato da esquerda.
-- Mostrar `NIVEL: antes -> depois` somente quando `nivelDepois > nivelAntes`; caso contrario, nenhuma linha de nivel.
+- Mostrar `NIVEL: antes` em todos os cards e acrescentar ` -> depois` somente quando `nivelDepois > nivelAntes`; corrigido em R2 3.8 apos o dono pedir que o nivel continuasse visivel sem progresso.
 - Mostrar somente `EXP: +<delta>` (com `+0` quando o delta e zero).
 - Remover o retangulo e o texto de `SUPPLY ANALYSIS - EM PREPARACAO`.
 - Usar `Press Start 2P` no nome do Pokemon do card.

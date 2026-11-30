@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-29) -- R2 3.8: Nivel sempre visivel na aba EQUIPE
+
+- A linha de nivel voltou a aparecer em todos os cards da aba EQUIPE, mesmo quando o Pokemon nao subiu de nivel.
+- O trecho `-> X` so e acrescentado quando ha progresso real (`NIVEL: 27 -> 28`); sem progresso, o card mostra apenas `NIVEL: 27`.
+- Cache-busting `?v=20261129_r2_3_8_nivel` em telaResultadoDungeon; teste headless ajustado e suite completa.
+
 ### Corrigido (2026-11-29) -- R2 3.7: Retrato canonico e linhas enxutas na aba EQUIPE
 
 - Os cards da aba EQUIPE passaram a usar o retrato canonico de `SpriteCollab/portrait/<dex>/Normal.png`, 40x40, com o gradiente amarelo e a moldura do retrato do HUD da esquerda; Onix usa `0095/Normal.png` e aparece inteiro.
