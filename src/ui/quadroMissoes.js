@@ -84,7 +84,7 @@
                 cartao.className = 'card-missao' + (ativo ? ' ativo' : '')
                     + (concluido ? ' concluido' : '');
                 cartao.style.cssText = 'display:flex;flex-direction:column;flex:1 1 0;'
-                    + 'height:260px;box-sizing:border-box;overflow-wrap:anywhere;'
+                    + 'height:260px;box-sizing:border-box;overflow-wrap:anywhere;overflow:hidden;'
                     + 'padding:4px;border:2px solid '
                     + (concluido ? '#555555' : (ativo ? '#ffe6a8' : '#3c6f9c'))
                     + ';background:' + (concluido ? '#222222' : '#16293c')
@@ -97,7 +97,8 @@
                 retrato.width = 96;
                 retrato.height = 96;
                 retrato.alt = card.nome;
-                retrato.style.cssText = 'display:block;width:96px;height:96px;margin:0 auto 4px;';
+                retrato.style.cssText = 'display:block;width:96px;height:96px;margin:0 auto 4px;'
+                    + 'flex:0 0 96px;max-width:96px;max-height:96px;';
                 retrato.onerror = () => { retrato.style.display = 'none'; };
                 cartao.appendChild(retrato);
 
@@ -108,7 +109,8 @@
                 const destino = document.createElement('div');
                 destino.textContent = String(card.zonaNome || 'Jornada').toUpperCase();
                 destino.style.cssText = (concluido ? '' : 'color:#ffe6a8;')
-                    + 'margin:4px 0;';
+                    + 'margin:4px 0;max-width:100%;box-sizing:border-box;'
+                    + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
                 cartao.appendChild(destino);
 
                 const recompensa = (window.missoes && typeof window.missoes.recompensa === 'function')

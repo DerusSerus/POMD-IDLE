@@ -1,5 +1,10 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Corrigido (2026-11-30) -- Contencao do nome da dungeon
+
+- O nome da dungeon fica em uma linha com reticencias, o retrato nao pode ser comprimido e o card usa `overflow:hidden` como rede de seguranca; nomes como `Labyrinth of the Lost` nao empurram o botao para fora.
+- `tools/test_quadro_missoes_headless.cjs` cobre o nome longo, o retrato fixo e o vazamento do card.
+
 ### Adicionado (2026-11-30) -- ESC fecha o Board
 
 - Com o balao do quadro aberto, ESC fecha o Board, consome o evento e nao abre o menu de pausa por cima.

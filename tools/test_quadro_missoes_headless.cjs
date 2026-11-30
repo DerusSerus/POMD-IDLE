@@ -78,7 +78,7 @@ check(estiloBalao().includes('text-align:center'), 'o balao centraliza titulo e 
 const cards = [
     { id: 'zona_a:bulbasaur:1', especie: 'bulbasaur', nome: 'Bulbasaur', zonaNome: 'Zona A',
         dex: '0001', nivelPMDO: 15, andarInicio: 1, andarFim: 3 },
-    { id: 'zona_b:charmander:2', especie: 'charmander', nome: 'Charmander', zonaNome: 'Zona B',
+    { id: 'zona_b:charmander:2', especie: 'charmander', nome: 'Charmander', zonaNome: 'Labyrinth of the Lost',
         dex: '0004', nivelPMDO: 28, andarInicio: 2, andarFim: 4 },
     { id: 'zona_c:squirtle:3', especie: 'squirtle', nome: 'Squirtle', zonaNome: 'Zona C',
         dex: '0007', nivelPMDO: 43, andarInicio: 3, andarFim: 5 },
@@ -136,6 +136,16 @@ check([0, 1, 2, 3].every(i => {
         && css.includes('display:flex') && css.includes('flex-direction:column')
         && css.includes('box-sizing:border-box') && css.includes('overflow-wrap:anywhere');
 }), 'os quatro cards tem a mesma largura, altura e quebra de texto');
+const segundo = elementos['quadro-missoes-cards'].children[1];
+const destinoLongo = segundo.children.find(c => textoRecursivo(c).includes('LABYRINTH'));
+check(!!destinoLongo
+    && (destinoLongo.style.cssText || '').includes('white-space:nowrap')
+    && (destinoLongo.style.cssText || '').includes('text-overflow:ellipsis'),
+    'o nome longo da dungeon fica em uma linha com reticencias');
+check((primeiro.style.cssText || '').includes('overflow:hidden')
+    && (primeiro.children.find(c => c.tagName === 'IMG').style.cssText || '')
+        .includes('flex:0 0 96px'),
+    'o card e o retrato impedem que o conteudo vaze');
 const cssBotao = primeiro.children.find(c => c.tagName === 'BUTTON').style.cssText || '';
 check(cssBotao.includes('margin-top:auto') && cssBotao.includes('width:100%')
     && cssBotao.includes('height:24px'),
