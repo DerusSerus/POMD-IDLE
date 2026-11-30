@@ -1,0 +1,124 @@
+// =========================================================================
+// QUADRO DE MISSOES DO LOBBY
+// Quatro cards verticais com retrato, destino, faixa de andares e recompensa.
+// Abre somente pelo mural Mission_Board.png da sala da equipe.
+// =========================================================================
+(function () {
+    'use strict';
+
+    class QuadroMissoes {
+        constructor() {
+            this.iniciado = false;
+        }
+
+        inicializar() {
+            const botao = document.getElementById('quadro-missoes-fechar');
+            if (botao && !this.iniciado) {
+                botao.addEventListener('click', () => this.fechar());
+                this.iniciado = true;
+            }
+            return this;
+        }
+
+        abrir() {
+            this.inicializar();
+            this._renderizar();
+            const quadro = document.getElementById('quadro-missoes');
+            if (quadro) quadro.style.display = 'block';
+        }
+
+        fechar() {
+            const quadro = document.getElementById('quadro-missoes');
+            if (quadro) quadro.style.display = 'none';
+        }
+
+        _limpar(container) {
+            if (typeof container.replaceChildren === 'function') {
+                container.replaceChildren();
+            } else if (typeof container.firstChild !== 'undefined') {
+                while (container.firstChild) container.removeChild(container.firstChild);
+            } else if (Array.isArray(container.children)) {
+                container.children.length = 0;
+            }
+        }
+
+        _retrato(card) {
+            let caminho = '';
+            try {
+                if (window.animDataLoader && typeof window.animDataLoader.obterCaminho === 'function') {
+                    caminho = window.animDataLoader.obterCaminho(card.especie) || '';
+                }
+            } catch (_) { /* loader ausente usa o dex do card */ }
+            const encontrado = String(caminho).match(/(\d{4})\s*$/);
+            const dex = encontrado ? encontrado[1]
+                : String(card.dex || '0000').padStart(4, '0');
+            return 'SpriteCollab/portrait/' + dex + '/Normal.png';
+        }
+
+        _renderizar() {
+            const container = document.getElementById('quadro-missoes-cards');
+            if (!container) return;
+            this._limpar(container);
+            const estado = (window.missoes && typeof window.missoes.estado === 'function')
+                ? window.missoes.estado() : null;
+            const cards = (estado && Array.isArray(estado.cards)) ? estado.cards : [];
+            const ativaId = estado ? estado.ativaId : null;
+
+            cards.forEach((card, indice) => {
+                const ativo = card.id === ativaId;
+                const cartao = document.createElement('div');
+                cartao.className = 'card-missao' + (ativo ? ' ativo' : '');
+                cartao.style.cssText = 'width:88px;padding:4px;border:2px solid '
+                    + (ativo ? '#ffe6a8' : '#3c6f9c') + ';background:#16293c;color:#e7ffe9;'
+                    + 'font:8px "Press Start 2P",monospace;text-align:center;';
+
+                const retrato = document.createElement('img');
+                retrato.src = this._retrato(card);
+                retrato.width = 72;
+                retrato.height = 72;
+                retrato.alt = card.nome;
+                retrato.style.cssText = 'display:block;width:72px;height:72px;margin:0 auto 4px;';
+                retrato.onerror = () => { retrato.style.display = 'none'; };
+                cartao.appendChild(retrato);
+
+                const nome = document.createElement('div');
+                nome.textContent = String(card.nome || card.especie).toUpperCase();
+                cartao.appendChild(nome);
+
+                const destino = document.createElement('div');
+                destino.textContent = String(card.zonaNome || 'Jornada').toUpperCase()
+                    + ' B' + Number(card.andarInicio) + 'F-B' + Number(card.andarFim) + 'F';
+                cartao.appendChild(destino);
+
+                const recompensa = (window.missoes && typeof window.missoes.recompensa === 'function')
+                    ? window.missoes.recompensa(card) : { poke: 0, fama: 0 };
+                const pagamento = document.createElement('div');
+                pagamento.textContent = '+' + Number(recompensa.poke) + ' POKE | 1 ORAN | 1 LEPA | +'
+                    + Number(recompensa.fama) + ' FAMA';
+                cartao.appendChild(pagamento);
+
+                const botao = document.createElement('button');
+                botao.className = 'btn-poke';
+                botao.textContent = ativo ? 'ATIVA' : 'ACEITAR';
+                botao.addEventListener('click', () => this.aceitar(indice));
+                cartao.appendChild(botao);
+
+                container.appendChild(cartao);
+            });
+        }
+
+        aceitar(indice) {
+            const estado = (window.missoes && typeof window.missoes.estado === 'function')
+                ? window.missoes.estado() : null;
+            const card = estado && Array.isArray(estado.cards) ? estado.cards[indice] : null;
+            if (!card || !window.missoes || typeof window.missoes.aceitar !== 'function') return false;
+            const aceito = !!window.missoes.aceitar(card.id);
+            if (aceito) this.fechar();
+            else this._renderizar();
+            return aceito;
+        }
+    }
+
+    window.QuadroMissoes = QuadroMissoes;
+    window.quadroMissoes = new QuadroMissoes();
+})();

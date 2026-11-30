@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- Quadro de missoes no lobby
+
+- O mural Mission_Board.png da sala da equipe abre um quadro com quatro cards verticais: retrato, destino, faixa de andares e recompensa, com um botao ACEITAR por card.
+- O card ativo fica marcado e nao pode ser trocado; o quadro fecha ao aceitar ou pelo botao FECHAR.
+- `tools/test_quadro_missoes_headless.cjs` e o teste de modo do lobby cobrem renderizacao e clique; cache-busting `?v=20261130_quadro_v1` em lobby e `?v=20261130_missoes_v1` no quadro.
+
 ### Adicionado (2026-11-30) -- Estado das missoes de resgate
 
 - `src/core/missoes.js` gerencia quatro cards sorteados do pool da zona, uma missao ativa por corrida, o contador de oito dungeons e a recompensa por tier do `nivelPMDO`.

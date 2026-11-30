@@ -157,7 +157,7 @@ if (window.LobbyCena) {
         'src/world/cidadeEstado.js?v=20261129_iq_f2',
         'src/ui/cidadeModo.js?v=20261129_sem_placeholder_npc',
         'src/world/kecleonCidade.js?v=20261129_iq_f3_itens',
-        'src/ui/lobby.js?v=20261130_liberar_remocao'
+        'src/ui/lobby.js?v=20261130_quadro_v1'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }

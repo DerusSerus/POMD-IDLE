@@ -118,6 +118,15 @@ class LobbyCena {
             const ponto = this._pontoCanvas(evento);
             if (!ponto) return;
 
+            if (this.modo === "equipe" && ponto.x >= 520 && ponto.x <= 592
+                && ponto.y >= 14 && ponto.y <= 86) {
+                evento.preventDefault();
+                if (window.quadroMissoes && typeof window.quadroMissoes.abrir === "function") {
+                    window.quadroMissoes.abrir();
+                }
+                return;
+            }
+
             if (this.modo !== "equipe") {
                 if (this.cidade) {
                     this.cidade.clicar(ponto.x, ponto.y);
@@ -141,7 +150,10 @@ class LobbyCena {
             const ponto = this._pontoCanvas(evento);
             const aberto = !!(window.menuBau && window.menuBau.aberto);
             this.bauSobCursor = (ponto && !aberto) ? this._bauEm(ponto.x, ponto.y) : null;
-            this.canvas.style.cursor = aberto ? "default" : (this.bauSobCursor ? "pointer" : "default");
+            const sobreQuadro = !aberto && ponto && ponto.x >= 520 && ponto.x <= 592
+                && ponto.y >= 14 && ponto.y <= 86;
+            this.canvas.style.cursor = aberto ? "default"
+                : ((this.bauSobCursor || sobreQuadro) ? "pointer" : "default");
         });
         this.canvas.addEventListener("pointerleave", () => {
             this.bauSobCursor = null;

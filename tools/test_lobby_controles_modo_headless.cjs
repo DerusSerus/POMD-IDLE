@@ -83,6 +83,8 @@ window.player = {
 };
 window.listaAliados = [];
 window.menuBau = { aberto: false, desenhar() {}, tratarCliqueCanvas() {} };
+let quadroAberto = 0;
+window.quadroMissoes = { abrir() { quadroAberto++; } };
 
 load('src/world/cidadeRegras.js');
 load('data/skills_battle_data_data.js');
@@ -128,6 +130,10 @@ if (window.LobbyCena) {
     check(lobby.modo === 'equipe' && gerenciar() && botaoCidade() && botaoMapas() && rodapeCasa(),
         'os tres botoes e a frase voltam a ficar visiveis no lobby');
 
+    clicarCanvas(556, 50);
+    check(quadroAberto === 1 && lobby.modo === 'equipe',
+        'o clique no mural abre o quadro de missoes');
+
     elementos['btn-entrar-cidade'].onclick = () => lobby.entrarCidade();
     elementos['btn-entrar-cidade'].onclick();
     check(lobby.modo === 'cidade', 'o clique no botao DOM abre a cidade');
@@ -154,7 +160,7 @@ if (window.LobbyCena) {
         !codigoLobby.includes('fillText("ENTRAR NA CIDADE"') &&
         !codigoLobby.includes('ponto.x >= 208'),
         'o desenho e o clique antigos do canvas foram removidos');
-    check(html.includes('src/ui/lobby.js?v=20261130_liberar_remocao'),
+    check(html.includes('src/ui/lobby.js?v=20261130_quadro_v1'),
         'jogo.html usa o cache-busting atualizado de lobby.js');
     check(html.includes('window.sincronizarCasaComEstado = async function()'),
         'jogo.html expoe a reconstrucao da casa para o gerenciador');
