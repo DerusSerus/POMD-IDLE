@@ -5,10 +5,14 @@
 (function () {
     'use strict';
 
-    const COR_FUNDO = '#0c1724';
     const COR_MOLDURA = '#3c6f9c';
     const COR_TEXTO = '#e7ffe9';
     const COR_DESTAQUE = '#ffe6a8';
+    // Mesmos assets e cores do menu da bolsa (MenuBase.Draw).
+    const COR_JANELA_FUNDO = 'rgba(32, 32, 32, 0.78)';
+    const COR_BORDA_VERDE = '#2fa84f';
+    const SRC_MENU_BG = 'assets/ui/pmdo/MenuBG.png';
+    const SRC_MENU_BORDER = 'assets/ui/pmdo/MenuBorder.png';
     const ABA_FAMA = { x: 32, y: 70, w: 120, h: 26 };
     const ABA_EQUIPE = { x: 160, y: 70, w: 120, h: 26 };
     const BOTAO_CONTINUAR = { x: 520, y: 420, w: 100, h: 32 };
@@ -78,6 +82,44 @@
             this.pagina = 0;
             this._aoTeclado = null;
             this._aoPonteiro = null;
+            this._imgJanela = {
+                bg: typeof Image === 'function' ? new Image() : null,
+                borda: typeof Image === 'function' ? new Image() : null
+            };
+            if (this._imgJanela.bg) this._imgJanela.bg.src = SRC_MENU_BG;
+            if (this._imgJanela.borda) this._imgJanela.borda.src = SRC_MENU_BORDER;
+        }
+
+        _imagensProntas() {
+            const imagens = this._imgJanela || {};
+            return !!(imagens.bg && imagens.borda && imagens.bg.complete &&
+                imagens.borda.complete && imagens.bg.naturalWidth > 0 &&
+                imagens.borda.naturalWidth > 0);
+        }
+
+        // Copia de MenuBase.DrawMenuPiece da bolsa: 4 cantos 8x8,
+        // 4 arestas esticadas e centro (tile de 8 px na tela).
+        desenhar9Patch(ctx, img, x, y, w, h, origemX, origemY) {
+            const t = 8;
+            const d = 8;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(img, origemX, origemY, t, t, x, y, d, d);
+            ctx.drawImage(img, origemX + 16, origemY, t, t, x + w - d, y, d, d);
+            ctx.drawImage(img, origemX + 16, origemY + 16, t, t, x + w - d, y + h - d, d, d);
+            ctx.drawImage(img, origemX, origemY + 16, t, t, x, y + h - d, d, d);
+            ctx.drawImage(img, origemX + 8, origemY, t, t, x + d, y, w - 2 * d, d);
+            ctx.drawImage(img, origemX + 8, origemY + 16, t, t, x + d, y + h - d, w - 2 * d, d);
+            ctx.drawImage(img, origemX, origemY + 8, t, t, x, y + d, d, h - 2 * d);
+            ctx.drawImage(img, origemX + 16, origemY + 8, t, t, x + w - d, y + d, d, h - 2 * d);
+            ctx.drawImage(img, origemX + 8, origemY + 8, t, t, x + d, y + d, w - 2 * d, h - 2 * d);
+        }
+
+        desenharJanelaFallback(ctx, x, y, largura, altura) {
+            ctx.fillStyle = COR_JANELA_FUNDO;
+            ctx.fillRect(x, y, largura, altura);
+            ctx.strokeStyle = COR_BORDA_VERDE;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 1, y + 1, largura - 2, altura - 2);
         }
 
         abrir(relatorio, aoFechar) {
@@ -257,11 +299,18 @@
             const motivo = String(dados.motivo || '');
             const titulo = TITULOS[motivo] || 'RESULTADO DA DUNGEON';
 
+            const janela = { x: 16, y: 16, w: largura - 32, h: altura - 32 };
+            const prontas = this._imagensProntas();
             ctx.save();
-            retangulo(ctx, 0, 0, largura, altura, COR_FUNDO);
-            ctx.strokeStyle = COR_MOLDURA;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(8, 8, largura - 16, altura - 16);
+            if (prontas) {
+                const alpha = ctx.globalAlpha;
+                ctx.globalAlpha = 0.78;
+                this.desenhar9Patch(ctx, this._imgJanela.bg,
+                    janela.x, janela.y, janela.w, janela.h, 0, 0);
+                ctx.globalAlpha = alpha;
+            } else {
+                this.desenharJanelaFallback(ctx, janela.x, janela.y, janela.w, janela.h);
+            }
             texto(ctx, titulo, 32, 48, 22, COR_DESTAQUE);
 
             const famaAtiva = this.pagina === 0;
@@ -289,6 +338,11 @@
             ctx.strokeRect(BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
                 BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h);
             texto(ctx, 'CONTINUAR', BOTAO_CONTINUAR.x + 12, BOTAO_CONTINUAR.y + 21, 14, COR_TEXTO);
+            // MenuBase.Draw desenha a borda por cima de todo o conteudo.
+            if (prontas) {
+                this.desenhar9Patch(ctx, this._imgJanela.borda,
+                    janela.x, janela.y, janela.w, janela.h, 0, 0);
+            }
             ctx.restore();
         }
     }

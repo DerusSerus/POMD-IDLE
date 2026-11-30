@@ -5,11 +5,22 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 global.window = globalThis;
+const imagensCriadas = [];
+let imagensProntas = true;
 global.Image = class {
-    constructor() { this.complete = true; this.naturalWidth = 16; this.naturalHeight = 16; }
+    constructor() {
+        this.complete = imagensProntas;
+        this.naturalWidth = 16;
+        this.naturalHeight = 16;
+        imagensCriadas.push(this);
+    }
     set src(v) { this._src = v; }
     get src() { return this._src; }
 };
+function definirImagensProntas(prontas) {
+    imagensProntas = prontas;
+    imagensCriadas.forEach(img => { img.complete = prontas; });
+}
 global.document = {
     addEventListener() {}, getElementById() { return null; },
     createElement() { return { style: {}, getContext() { return ctx; } }; },
@@ -18,14 +29,27 @@ global.document = {
 global.navigator = {};
 
 const textos = [];
+const eventos = [];
 const ctx = {
-    fillStyle: '', strokeStyle: '', font: '', lineWidth: 1, textAlign: '',
+    fillStyle: '', font: '', lineWidth: 1, textAlign: '',
     imageSmoothingEnabled: true, globalAlpha: 1,
+    _strokeStyle: '',
+    get strokeStyle() { return this._strokeStyle; },
+    set strokeStyle(v) {
+        this._strokeStyle = String(v);
+        eventos.push({ tipo: 'borda', cor: String(v) });
+    },
     fillRect() {}, strokeRect() {}, clearRect() {}, save() {}, restore() {},
     beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, closePath() {},
-    arc() {}, drawImage() {},
+    arc() {},
+    drawImage(img) {
+        eventos.push({ tipo: 'imagem', src: String((img && img.src) || '') });
+    },
     measureText(t) { return { width: String(t).length * 8 }; },
-    fillText(t, x, y) { textos.push({ texto: String(t), x: Number(x), y: Number(y) }); }
+    fillText(t, x, y) {
+        textos.push({ texto: String(t), x: Number(x), y: Number(y) });
+        eventos.push({ tipo: 'texto', texto: String(t) });
+    }
 };
 const canvas = {
     width: 640, height: 480,
@@ -109,6 +133,31 @@ assert(cliques === 1, 'clique em CONTINUAR chama o callback uma vez');
 teclado.fn({ key: 'ArrowRight', preventDefault() {} });
 assert(cliques === 1, 'seta apos fechar nao chama o callback');
 tela.fechar();
+
+console.log('--- janela verde da bolsa ---');
+textos.length = 0;
+eventos.length = 0;
+const telaJanela = new window.TelaResultadoDungeon(canvas);
+telaJanela.abrir(relatorio(), () => {});
+const desenhoFundo = eventos.some(e => e.tipo === 'imagem' && e.src.includes('MenuBG.png'));
+const desenhoBorda = eventos.some(e => e.tipo === 'imagem' && e.src.includes('MenuBorder.png'));
+assert(desenhoFundo && desenhoBorda, 'janela usa MenuBG e MenuBorder da bolsa');
+let ultimoTextoFama = -1;
+eventos.forEach((e, indice) => {
+    if (e.tipo === 'texto' && /FALTAM|PROMOCOES/.test(e.texto)) ultimoTextoFama = indice;
+});
+const indiceBorda = eventos.findIndex(e => e.tipo === 'imagem' && e.src.includes('MenuBorder.png'));
+assert(ultimoTextoFama >= 0 && indiceBorda > ultimoTextoFama,
+    'borda desenhada depois do conteudo da aba FAMA');
+definirImagensProntas(false);
+eventos.length = 0;
+telaJanela.desenhar();
+assert(eventos.some(e => e.tipo === 'borda' && e.cor === '#2fa84f'),
+    'fallback usa a borda verde #2fa84f da bolsa');
+assert(!eventos.some(e => e.tipo === 'imagem' && /Menu(BG|Border)\.png/.test(e.src)),
+    'sem sprites de janela quando as imagens nao estao prontas');
+definirImagensProntas(true);
+telaJanela.fechar();
 
 console.log('--- rank maximo ---');
 textos.length = 0;
