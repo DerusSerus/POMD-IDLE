@@ -1,5 +1,11 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Adicionado (2026-11-30) -- Recompensa de resgate na tela de resultado
+
+- `concluirMissaoNaSaida()` credita Poké, Fruta Oran, Fruta Lepa e fama quando o resgate aconteceu; `concluida`, `fugir`, `escapou` e `derrota` pagam o valor cheio, sem reducao pela penalidade de fuga.
+- A saida normal e a saida por recarga passam pelo mesmo caminho; a creditacao acontece antes do checkpoint e do snapshot, entao ouro e itens entram no save e no relatorio.
+- A tela de resultado desenha o aviso e a recompensa; `tools/test_missao_conclusao_headless.cjs` cobre o contrato e o cache-busting de `telaResultadoDungeon.js` passa a `?v=20261130_missoes_v1`.
+
 ### Adicionado (2026-11-30) -- Alvo de resgate neutro
 
 - `src/world/missaoSpawn.js` cria o alvo da missao ativa no andar da faixa contratada, com 25% de chance, em tile livre fora da visao, com tatica `slow_wander` e sem guarda de dano.

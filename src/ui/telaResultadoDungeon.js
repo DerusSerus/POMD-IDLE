@@ -320,6 +320,19 @@
             if (promocoes.length > 0) {
                 texto(ctx, 'PROMOCOES: ' + promocoes.join(', '), 32, 296, 12, COR_TEXTO);
             }
+
+            const missao = dados.missao;
+            if (missao && missao.concluida) {
+                const pago = missao.recompensa || {};
+                const larguraAviso = Math.max(1, Math.min(largura - 64, 560));
+                retangulo(ctx, 32, 312, larguraAviso, 44, '#16263d');
+                ctx.strokeStyle = COR_MOLDURA;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(32, 312, larguraAviso, 44);
+                texto(ctx, 'MISSAO DE RESGATE CONCLUIDA', 40, 328, 13, COR_DESTAQUE);
+                texto(ctx, '+' + inteiro(pago.poke) + ' POKE | 1 ORAN | 1 LEPA | +'
+                    + inteiro(pago.fama) + ' FAMA', 40, 346, 12, COR_TEXTO);
+            }
         }
 
         _desenharEquipe(ctx, dados, largura) {

@@ -90,7 +90,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 10 | Recrutamento de monstros | L | ✅ Concluído |
 | 11 | Evolução | L | ⬜ Pendente |
 | 12 | Dinheiro + loja no mapa | L | 🟡 Parcial |
-| 13 | Missões de resgate | L | ⬜ Pendente |
+| 13 | Missões de resgate | L | Parcial — quadro, alvo neutro e recompensa entregues; `tile_rescue` e correio fora de escopo |
 | 14 | Boss floors | L | ⬜ Pendente |
 | 15 | ️ Modo Ground (história) | XL | ⬜ Pendente |
 | 16 | Multijogador | XL | ⬜ Pendente |
