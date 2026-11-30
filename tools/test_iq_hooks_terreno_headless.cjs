@@ -249,7 +249,7 @@ if (hooks) {
         'pokemonai.js consulta terrenoPassagem nas decisoes de passo');
 
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_practice_swinger_review'),
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_backlog'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
     assert(html.includes('src/world/dungeon.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de dungeon.js');

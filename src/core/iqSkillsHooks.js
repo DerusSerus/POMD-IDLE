@@ -12,6 +12,17 @@
     return Object.freeze(skills.filter(skill => skill.hookPendente === true).map(skill => skill.id));
   }
 
+  function pendencias() {
+    const dados = (typeof window !== 'undefined' && window.IQ_EXPLORERS) || null;
+    const skills = (dados && Array.isArray(dados.skills)) ? dados.skills : [];
+    return Object.freeze(skills.filter(skill => skill && skill.hookPendente === true)
+      .map(skill => Object.freeze({
+        id: String(skill.id || ''),
+        nome: String(skill.nome || ''),
+        preRequisito: String(skill.preRequisito || '')
+      })));
+  }
+
   function registrar(idSkill, evento, fn) {
     const id = String(idSkill || '');
     if (!id || typeof fn !== 'function' || registradas[id]) return;
@@ -340,7 +351,7 @@
     ctx.deltas.push({ stat: 'spd', delta: 1 });
   });
 
-  const api = { registrar, aplicar, registradas };
+  const api = { registrar, aplicar, registradas, pendencias };
   Object.defineProperty(api, 'pendentes', { enumerable: true, get: pendentes });
   window.iqSkillsHooks = api;
 })();

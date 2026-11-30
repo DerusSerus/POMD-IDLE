@@ -83,10 +83,48 @@ if (hooks) {
     assert(marcadas.length === 8, 'oito skills marcadas com hookPendente nos dados');
     assert(esperados.every(id => marcadas.some(skill => skill.id === id)), 'marcacao cobre as oito skills pendentes');
 
+    assert(typeof hooks.pendencias === 'function', 'pendencias e uma funcao');
+    const preRequisitos = {
+        escapist: 'missao de resgate e fuga do alvo',
+        item_catcher: 'slot de item segurado',
+        hit_and_runner: 'contra-ataque do inimigo',
+        collector: 'baú de tesouro ao abater',
+        extra_striker: 'evento pos-ataque',
+        quick_striker: 'evento pos-ataque',
+        intimidator: 'status Cringe',
+        house_avoider: 'Monster House na geracao de andares'
+    };
+    const pendencias = typeof hooks.pendencias === 'function' ? hooks.pendencias() : [];
+    assert(Array.isArray(pendencias) && pendencias.length === 8, 'pendencias devolve oito itens');
+    assert(Object.keys(preRequisitos).every(id => pendencias.some(p =>
+        p.id === id && p.preRequisito === preRequisitos[id])),
+        'pendencias traz o pre-requisito exato de cada skill');
+    assert(esperados.every(id => marcadas.some(skill =>
+        skill.id === id && skill.preRequisito === preRequisitos[id])),
+        'oito skills trazem preRequisito nos dados');
+
+    window.IQ_EXPLORERS.skills.push({
+        id: '__teste_sem_requisito', nome: 'Teste Sem Requisito', iq: 1,
+        grupos: ['all'], descricao: 'pendente sintetica', hookPendente: true
+    });
+    const comSintetica = typeof hooks.pendencias === 'function' ? hooks.pendencias() : [];
+    const sintetica = comSintetica.find(p => p.id === '__teste_sem_requisito');
+    assert(!!sintetica && sintetica.preRequisito === '', 'preRequisito ausente vira string vazia');
+    window.IQ_EXPLORERS.skills.pop();
+    assert(hooks.pendentes.length === 8, 'skill sintetica removida mantem pendentes com oito ids');
+
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_practice_swinger_review'),
-        'jogo.html carrega o registrador com cache-busting');
+    assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_backlog'),
+        'jogo.html carrega o registrador com cache-busting da fatia');
+    assert(html.includes('data/iqExplorers.js?v=20261129_iq_f3_backlog'),
+        'jogo.html carrega os dados de IQ com cache-busting da fatia');
 
     const roadmap = fs.readFileSync(path.join(ROOT, 'ROADMAP.md'), 'utf8');
     assert(esperados.every(id => roadmap.includes(id)), 'ROADMAP lista as oito skills pendentes');
 }
+
+const dadosOriginais = window.IQ_EXPLORERS;
+window.IQ_EXPLORERS = null;
+assert(hooks && typeof hooks.pendencias === 'function' && Array.isArray(hooks.pendencias()) && hooks.pendencias().length === 0,
+    'pendencias sem dados devolve array vazio');
+window.IQ_EXPLORERS = dadosOriginais;

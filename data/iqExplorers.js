@@ -517,7 +517,8 @@ window.IQ_EXPLORERS = {
         "all"
       ],
       "descricao": "The Pokémon has the power to let rescue targets escape a dungeon. This is an essential IQ Skill for exploration teams. Team members must always be ready to use this skill, so it can't be turned off.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "missao de resgate e fuga do alvo",
     },
     {
       "id": "course_checker",
@@ -547,7 +548,8 @@ window.IQ_EXPLORERS = {
         "all"
       ],
       "descricao": "The Pokémon can catch and hold a thrown item, unless it is already holding an item. It can't catch seeds or health drinks.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "slot de item segurado",
     },
     {
       "id": "item_master",
@@ -874,7 +876,8 @@ window.IQ_EXPLORERS = {
         "J"
       ],
       "descricao": "The Pokémon may avoid a counterstrike that the enemy uses in response to being struck with an attack or move.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "contra-ataque do inimigo",
     },
     {
       "id": "counter_basher",
@@ -975,7 +978,8 @@ window.IQ_EXPLORERS = {
         "A"
       ],
       "descricao": "When an enemy is defeated, the chances that it will leave a treasure box behind are slightly better.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "baú de tesouro ao abater",
     },
     {
       "id": "all_terrain_hiker",
@@ -1045,7 +1049,8 @@ window.IQ_EXPLORERS = {
         "I"
       ],
       "descricao": "The Pokémon attacks at a faster rate, so it may lash out with an extra attack right after its first one.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "evento pos-ataque",
     },
     {
       "id": "quick_dodger",
@@ -1080,7 +1085,8 @@ window.IQ_EXPLORERS = {
         "J"
       ],
       "descricao": "Under certain conditions the Pokémon can intimidate an enemy that attacks, which gives it a Cringe status condition.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "status Cringe",
     },
     {
       "id": "no_charger",
@@ -1123,7 +1129,8 @@ window.IQ_EXPLORERS = {
         "G"
       ],
       "descricao": "The Pokémon attacks at a very fast rate, so it will always lash out with an extra attack right after the first one.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "evento pos-ataque",
     },
     {
       "id": "house_avoider",
@@ -1139,7 +1146,8 @@ window.IQ_EXPLORERS = {
         "J"
       ],
       "descricao": "The Pokémon senses nearby Monster Houses. It will stop 1 tile before the entrance of a Monster House.",
-      "hookPendente": true
+      "hookPendente": true,
+      "preRequisito": "Monster House na geracao de andares",
     },
     {
       "id": "pierce_hurler",
