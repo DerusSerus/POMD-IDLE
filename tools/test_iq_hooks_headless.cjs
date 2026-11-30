@@ -121,6 +121,14 @@ if (hooks) {
 
     const roadmap = fs.readFileSync(path.join(ROOT, 'ROADMAP.md'), 'utf8');
     assert(esperados.every(id => roadmap.includes(id)), 'ROADMAP lista as oito skills pendentes');
+
+    const linhaIq = roadmap.split('\n').find(l => l.trim().startsWith('| 8 |')) || '';
+    assert(linhaIq.includes('Parcial'), 'roadmap marca IQ como parcial');
+    const pendenciasRoadmap = pendencias.map(p => p.preRequisito).filter(p => p);
+    assert(pendenciasRoadmap.every(p => roadmap.includes(p)),
+        'roadmap lista o pre-requisito das oito skills');
+    const changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+    assert(changelog.includes('R2 IQ F4'), 'CHANGELOG registra o fechamento do backlog');
 }
 
 const dadosOriginais = window.IQ_EXPLORERS;

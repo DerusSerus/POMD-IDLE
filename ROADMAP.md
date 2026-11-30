@@ -85,7 +85,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ✅ Concluído |
 | 6 | Save / Load (localStorage) | M | ✅ Concluído |
 | 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
-| 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | ⬜ Pendente |
+| 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | Parcial — F1-F3 entregues; 8 skills aguardam sistema do motor |
 | 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | 🟡 Em andamento |
 | 10 | Recrutamento de monstros | L | ⬜ Pendente |
 | 11 | Evolução | L | ⬜ Pendente |
@@ -212,7 +212,7 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 **Arquivos prováveis:** `src/entities/player.js`, `src/entities/entidades.js`, `src/world/itensChao.js`, `src/entities/pokemonai.js`, `src/combat/*`, novo `src/data/iqData.js` ou equivalente, UI de menu.
 **Dependências:** inventário/consumíveis; útil ter aliados/IA e fome/itens maduros. Pode ser implementado em fases (primeiro Gummis + IQ + poucas skills).
 
-**F3 - hooks pendentes (2026-11-29):** as oito skills classicas sem evento equivalente no motor ficam marcadas com `hookPendente: true` em `data/iqExplorers.js` e nao recebem comportamento inventado: `escapist`, `item_catcher`, `hit_and_runner`, `collector`, `extra_striker`, `intimidator`, `quick_striker`, `house_avoider`. As demais 54 sao ligadas apenas a eventos que o motor ja possui, via `src/core/iqSkillsHooks.js`.
+**F4 - backlog fechado (2026-11-29):** as oito skills classicas sem evento equivalente no motor continuam sem comportamento e agora declaram `preRequisito` em `data/iqExplorers.js`, tambem disponivel em `window.iqSkillsHooks.pendencias()`: `escapist` (missao de resgate e fuga do alvo), `item_catcher` (slot de item segurado), `hit_and_runner` (contra-ataque do inimigo), `collector` (baú de tesouro ao abater), `extra_striker` (evento pos-ataque), `quick_striker` (evento pos-ataque), `intimidator` (status Cringe) e `house_avoider` (Monster House na geracao de andares). Nenhuma regra de gameplay foi inventada; cada implementacao real volta ao brainstorming para extrair a regra canonica antes de escrever codigo. As demais 54 sao ligadas apenas a eventos que o motor ja possui, via `src/core/iqSkillsHooks.js`.
 
 #### 9. Refinamento TOTAL das Skills no canônico PMDO — L — 🟡 Em andamento
 

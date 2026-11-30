@@ -1,5 +1,12 @@
 ## [Nao Lancado] - 2026-11-27
 
+### Documentado (2026-11-29) -- R2 IQ F4: backlog de hooks fechado
+
+- As oito skills de IQ sem evento equivalente passaram a declarar `preRequisito` em `data/iqExplorers.js`.
+- `src/core/iqSkillsHooks.js` expoe `pendencias()` com o sistema ausente de cada uma, sem alterar `pendentes()` nem os 53 hooks ativos.
+- `ROADMAP.md` registra IQ como parcial (F1-F3 entregues) e lista o pre-requisito das oito skills; nenhuma regra de gameplay foi inventada.
+- Cache-busting `?v=20261129_iq_f3_backlog` nos dois scripts; teste headless e suite completa atualizados.
+
 ### Corrigido (2026-11-29) -- R2 3.8: Nivel sempre visivel na aba EQUIPE
 
 - A linha de nivel voltou a aparecer em todos os cards da aba EQUIPE, mesmo quando o Pokemon nao subiu de nivel.
