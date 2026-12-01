@@ -125,6 +125,67 @@ eq(visao.podeVer(lider, inimigoNoRaio2, 'char'), true, 'DARK raio 2: inimigo a 2
 eq(visao.podeVer(lider, inimigoForaRaio, 'char'), false, 'DARK raio 2: inimigo a 3 tiles nao e visivel');
 
 // ---------------------------------------------------------------------------
+// 6. Render: inimigo fora do CharSight nao deve ser desenhado.
+// ---------------------------------------------------------------------------
+(function testeRenderOcultaForaCharSight() {
+  const desenhos = [];
+  const ctxStub = {
+    save() {},
+    restore() {},
+    fillRect(x, y, w, h) { desenhos.push({ tipo: 'fillRect', x, y, w, h }); },
+    drawImage() { desenhos.push({ tipo: 'drawImage' }); },
+    beginPath() {},
+    ellipse() {},
+    fill() {},
+    stroke() {},
+    get globalAlpha() { return this._ga; },
+    set globalAlpha(v) { this._ga = v; },
+    imageSmoothingEnabled: false,
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1
+  };
+  const canvasStub = { getContext: () => ctxStub, width: 640, height: 480 };
+  global.Renderer = undefined;
+  const _rendererCode = require('fs').readFileSync(require('path').join(ROOT, 'src/world/renderer.js'), 'utf8');
+  (0, eval)(_rendererCode + '\n;globalThis.Renderer = Renderer;\n//# sourceURL=src/world/renderer.js');
+  check(typeof global.Renderer === 'function', 'Renderer carregado para teste de render');
+
+  const renderer = new global.Renderer(canvasStub);
+  renderer._ocultoPorCharge = () => false;
+  renderer._obterGeometria = (p) => ({
+    srcX: 0, srcY: 0, largura: 24, altura: 24,
+    destX: p.pixelX || 0, destY: p.pixelY || 0
+  });
+
+  const imgOk = { complete: true, naturalWidth: 24, naturalHeight: 24 };
+  const oculto = { pixelX: 120, pixelY: 48, opacidadeVisual: 1, sheetAtual: imgOk, ehInimigo: true, gridX: 5, gridY: 2 };
+  const visivel = { pixelX: 72, pixelY: 48, opacidadeVisual: 1, sheetAtual: imgOk, ehInimigo: true, gridX: 3, gridY: 2 };
+  const aliadoFora = { pixelX: 432, pixelY: 336, opacidadeVisual: 1, sheetAtual: imgOk, ehAliado: true, gridX: 18, gridY: 14 };
+
+  visao.definirVisao({ tileSight: 1, charSight: 1 });
+  window.player = lider;
+  window.listaAliados = [aliadoLonge];
+  window.listaInimigos = [oculto, visivel];
+
+  desenhos.length = 0;
+  renderer.desenharPersonagem(oculto);
+  eq(desenhos.length, 0, 'RENDER DARK: inimigo fora do CharSight nao desenha');
+
+  desenhos.length = 0;
+  renderer.desenharPersonagem(visivel);
+  check(desenhos.length > 0, 'RENDER DARK: inimigo visivel desenha');
+
+  desenhos.length = 0;
+  renderer.desenharPersonagem(aliadoFora);
+  check(desenhos.length > 0, 'RENDER DARK: aliado fora do CharSight continua desenhando');
+
+  desenhos.length = 0;
+  renderer.desenharPersonagem(lider);
+  check(desenhos.length > 0, 'RENDER DARK: lider continua desenhando');
+})();
+
+// ---------------------------------------------------------------------------
 // Resultado
 // ---------------------------------------------------------------------------
 console.log('');

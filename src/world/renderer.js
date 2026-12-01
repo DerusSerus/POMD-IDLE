@@ -175,8 +175,13 @@ class Renderer {
             || entidade.ehLider
             || entidade.ehAliado
             || entidade.ehEquipe
+            || entidade.alvoMissao
+            || entidade.ehAlvoMissao
+            || entidade._shopkeeper
+            || entidade._shopGuard
+            || entidade.ehNpc
             || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
-            || (entidade.ehInimigo === false && !entidade._shopkeeper && !entidade._shopGuard)
+            || (entidade.ehInimigo === false)
         );
         const chave = `${entidade.acaoAtual}:${largura}:${altura}:${coluna}:${linha}:${tamanhoSombra}:${ehSombraDourada ? 1 : 0}`;
         if (cache.has(chave)) return cache.get(chave);
@@ -401,8 +406,13 @@ class Renderer {
             || entidade.ehLider
             || entidade.ehAliado
             || entidade.ehEquipe
+            || entidade.alvoMissao
+            || entidade.ehAlvoMissao
+            || entidade._shopkeeper
+            || entidade._shopGuard
+            || entidade.ehNpc
             || (Array.isArray(window.listaAliados) && window.listaAliados.includes(entidade))
-            || (entidade.ehInimigo === false && !entidade._shopkeeper && !entidade._shopGuard)
+            || (entidade.ehInimigo === false)
         );
 
         this.ctx.save();
@@ -474,6 +484,17 @@ class Renderer {
  desenharPersonagem(p) {
         if (!p || p.opacidadeVisual <= 0) return;
         if (this._ocultoPorCharge(p)) return;
+        const vis = (typeof window !== 'undefined') ? window.visao : null;
+        if (vis && typeof vis.alvoVisivelParaEquipe === 'function') {
+            const ehLider = (typeof window !== 'undefined' && p === window.player);
+            const ehAliado = p.ehAliado === true
+                || p.ehEquipe === true
+                || p.ehTeamMember === true
+                || p.ehParceiro === true
+                || p.team === 'ally'
+                || (Array.isArray(window.listaAliados) && window.listaAliados.includes(p));
+            if (!ehLider && !ehAliado && !vis.alvoVisivelParaEquipe(p, 'char')) return;
+        }
         const imagem = p.sheetAtual;
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) {
             this.ctx.fillStyle = "rgba(255, 204, 0, 0.4)";
