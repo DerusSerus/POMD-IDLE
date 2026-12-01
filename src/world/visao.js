@@ -240,6 +240,18 @@ window.visao = (() => {
     return uniao;
   }
 
+  // Filtro de render/IA: um ator so aparece se algum membro vivo da equipe o
+  // enxerga. O lider e os aliados do proprio time continuam sempre visiveis
+  // (CanSeeCharacter: mesmo time nao depende de CharSight).
+  function alvoVisivelParaEquipe(alvo, modo) {
+    const tipo = modo === 'tile' ? 'tile' : 'char';
+    if (!alvo) return false;
+    if (alvo === window.player) return true;
+    if (alvo.ehAliado === true) return true;
+    if (Array.isArray(window.listaAliados) && window.listaAliados.includes(alvo)) return true;
+    return membrosEquipe().some((membro) => podeVer(membro, alvo, tipo));
+  }
+
   function desenharEscuridao(ctx) {
     if (!ctx || !ehEscuro('tile')) return;
     const dungeon = window.dungeon;
@@ -261,6 +273,6 @@ window.visao = (() => {
   return {
     SIGHT, definirVisao, reiniciar, obterConfig, ehEscuro,
     sightDe, raioDe, calcFOV: calcularFOV, calcularFOV, podeVer,
-    membrosEquipe, visiveisDaEquipe, desenharEscuridao
+    membrosEquipe, visiveisDaEquipe, alvoVisivelParaEquipe, desenharEscuridao
   };
 })();
