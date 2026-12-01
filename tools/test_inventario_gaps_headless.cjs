@@ -1,0 +1,126 @@
+// Teste headless do MAXSTACK canonico no inventario (Task 3 do roadmap 4/7).
+// Uso: node tools/test_inventario_gaps_headless.cjs
+// Regra canonica confirmada em RogueEssence/Data/ItemData.cs:107-111:
+//   "The maximum amount a single slot of this item can be stacked.
+//    0 is unstackable. -1 is infinite use."
+// O gerador local normaliza MaxStack <= 0 para 0 em src/data/maxStackItensPmdo.js.
+// Por isso, nenhum limite artificial (1 ou 99) e inventado: ate 0/negativo
+// resulta em uma unidade por slot, sem empilhamento.
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.join(__dirname, '..');
+
+const mensagens = [];
+global.window = globalThis;
+global.Image = class {
+    constructor() { this.complete = true; this.naturalWidth = 16; this.naturalHeight = 16; }
+    set src(v) { this._src = v; }
+    get src() { return this._src; }
+};
+global.document = {
+    getElementById: () => null,
+    createElement: () => ({ style: {}, classList: { toggle() {} }, appendChild() {}, set innerText(v) {}, get innerText() { return ''; } }),
+    addEventListener: () => {}
+};
+global.hud = {
+    enviarMensagemLog: (m) => mensagens.push(String(m).replace(/<[^>]+>/g, '')),
+    atualizarHPDisplay: () => {}
+};
+
+function load(rel) {
+    const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    (0, eval)(code + '\n//# sourceURL=' + rel);
+}
+
+// Fonte canonica local, sem duplicar a tabela no teste.
+load('src/data/maxStackItensPmdo.js');
+load('src/world/itensChao.js');
+const manager = window.itensChaoManager;
+const total = (id) => window.inventarioJogador
+    .filter(it => it.id === id)
+    .reduce((soma, it) => soma + (Number(it.qtd) || 0), 0);
+
+let casos = 0;
+function caso(nome, fn) {
+    fn();
+    casos++;
+    console.log('OK: ' + nome);
+}
+
+// ---------- 0. Tabela canonica carregada ----------
+caso('tabela MAXSTACK canonica disponivel', () => {
+    assert.strictEqual(window.MAXSTACK_ITENS_PMDO.ammo_stick, 9);
+    assert.strictEqual(window.MAXSTACK_ITENS_PMDO.berry_oran, 0);
+});
+
+// ---------- 1. Pilha cheia cria novo slot (caso do brief) ----------
+caso('pilha no MAXSTACK nao recebe mais unidades no mesmo slot', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = [{ id: 'ammo_stick', sprite: '', qtd: 9 }];
+    assert.strictEqual(manager.adicionarAoInventario('ammo_stick', 1), true);
+    assert.strictEqual(window.inventarioJogador.length, 2, 'deve criar segundo slot');
+    assert.strictEqual(total('ammo_stick'), 10, 'quantidade total preservada');
+});
+
+// ---------- 2. Preenche pilha parcial antes de abrir novo slot ----------
+caso('preenche pilha parcial ate o limite e abre slot para o excedente', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = [
+        { id: 'ammo_stick', sprite: '', qtd: 8 },
+        { id: 'ammo_stick', sprite: '', qtd: 4 }
+    ];
+    assert.strictEqual(manager.adicionarAoInventario('ammo_stick', 3), true);
+    assert.deepStrictEqual(window.inventarioJogador.map(it => it.qtd), [9, 6]);
+    assert.strictEqual(total('ammo_stick'), 15);
+});
+
+// ---------- 3. Bolsa cheia com todas as pilhas no limite recusa ----------
+caso('bolsa cheia com pilhas cheias recusa e nao altera inventario', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = Array.from({ length: 20 }, () => ({ id: 'ammo_stick', sprite: '', qtd: 9 }));
+    const antes = JSON.stringify(window.inventarioJogador);
+    assert.strictEqual(manager.adicionarAoInventario('ammo_stick', 1), false);
+    assert.strictEqual(JSON.stringify(window.inventarioJogador), antes, 'inventario inalterado');
+});
+
+// ---------- 4. maxStack <= 0 e nao empilhavel (evidencia canonica) ----------
+caso('item com MAXSTACK 0 ocupa um slot por unidade', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    assert.strictEqual(manager.adicionarAoInventario('berry_oran', 1), true);
+    assert.strictEqual(window.inventarioJogador.length, 2, 'nao soma na pilha existente');
+    assert(window.inventarioJogador.every(it => it.qtd === 1), 'cada slot com uma unidade');
+});
+
+// ---------- 5. Pickup falho permanece no chao ----------
+caso('pickup recusado por MAXSTACK mantem item no chao', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = Array.from({ length: 20 }, () => ({ id: 'ammo_stick', sprite: '', qtd: 9 }));
+    manager.itens = [{ id: 'ammo_stick', sprite: '', x: 3, y: 4, gridX: 3, gridY: 4 }];
+    mensagens.length = 0;
+    assert.strictEqual(manager.tentarColetarNo(3, 4), false);
+    assert.strictEqual(manager.itens.length, 1, 'item continua no chao');
+    assert(mensagens.some(m => /nao foi possivel guardar/i.test(m)), 'mensagem clara de falha');
+});
+
+caso('pickup bem-sucedido cria novo slot e remove item do chao', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = Array.from({ length: 19 }, () => ({ id: 'ammo_stick', sprite: '', qtd: 9 }));
+    manager.itens = [{ id: 'ammo_stick', sprite: '', x: 3, y: 4, gridX: 3, gridY: 4 }];
+    assert.strictEqual(manager.tentarColetarNo(3, 4), true);
+    assert.strictEqual(manager.itens.length, 0, 'item saiu do chao');
+    assert.strictEqual(window.inventarioJogador.length, 20);
+    assert.strictEqual(total('ammo_stick'), 172);
+});
+
+// ---------- 6. Save antigo: pilha maior que o limite e preservada ----------
+caso('save antigo com pilha acima do MAXSTACK nao e corrompido', () => {
+    window.capacidadeBolsa = 20;
+    window.inventarioJogador = [{ id: 'ammo_stick', sprite: '', qtd: 12 }];
+    assert.strictEqual(manager.adicionarAoInventario('ammo_stick', 1), true);
+    assert.strictEqual(window.inventarioJogador[0].qtd, 12, 'slot antigo intacto');
+    assert.strictEqual(total('ammo_stick'), 13);
+});
+
+console.log('Todos os ' + casos + ' casos de MAXSTACK passaram.');

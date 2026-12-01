@@ -331,21 +331,64 @@ constructor() {
  // Retorna false se a bolsa estiver cheia e o item for um novo slot.
   adicionarAoInventario(id, qtd = 1, opts = {}) {
   if (!id) return false;
+  id = String(id);
   if (!Array.isArray(window.inventarioJogador)) window.inventarioJogador = [];
   const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
   const sprite = db ? (db.sprite || "") : "";
   const shopUnpaid = !!(opts && opts.shopUnpaid);
   const shopPrice = Math.max(0, Math.floor(Number(opts && opts.shopPrice) || 0));
-  const existente = !shopUnpaid ? window.inventarioJogador.find(it => it && it.id === id && !it.shopUnpaid) : null;
-  if (existente) {
-  existente.qtd = (existente.qtd || 0) + qtd;
-  } else {
-  if (window.inventarioJogador.length >= this.obterCapacidadeBolsa()) {
-  return false; // bolsa cheia: nao cria novo slot
+  let restante = Math.max(1, Math.trunc(Number(qtd) || 1));
+
+  const tabela = window.MAXSTACK_ITENS_PMDO;
+  const temMaxStack = !!(tabela && Object.prototype.hasOwnProperty.call(tabela, id));
+  const bruto = temMaxStack ? Number(tabela[id]) : NaN;
+  // ItemData.cs: MaxStack > 1 limita a pilha; 0 e unstackable, -1 e infinite use.
+  // O gerador local normaliza valores <= 0 para 0. Sem tabela, mantem o empilhamento antigo.
+  const maxStack = !temMaxStack ? Infinity
+   : (Number.isFinite(bruto) && bruto > 1 ? Math.floor(bruto) : 1);
+  // Item de loja nao pago nunca e mesclado com slot ja pago.
+  const permitePilha = !shopUnpaid && maxStack > 1;
+  const capacidade = this.obterCapacidadeBolsa();
+  const slotsLivres = Math.max(0, capacidade - window.inventarioJogador.length);
+  const porSlotNovo = shopUnpaid ? 1 : (Number.isFinite(maxStack) ? maxStack : restante);
+  const existenteAntigo = !shopUnpaid
+   ? window.inventarioJogador.find(it => it && it.id === id) : null;
+
+  // Calcula o espaco antes de mutar: com qtd > 1 a operacao e atomica.
+  let espaco = slotsLivres * porSlotNovo;
+  if (permitePilha) {
+   for (const it of window.inventarioJogador) {
+    if (!it || it.id !== id || it.shopUnpaid) continue;
+    const atual = Math.max(0, Math.trunc(Number(it.qtd) || 0));
+    espaco += Math.max(0, maxStack - atual);
+   }
+  } else if (!temMaxStack && existenteAntigo) {
+   espaco += restante;
   }
-  const slot = { id, sprite, qtd };
-  if (shopUnpaid && shopPrice > 0) { slot.shopUnpaid = true; slot.shopPrice = shopPrice; }
-  window.inventarioJogador.push(slot);
+  if (restante > espaco) return false;
+
+  if (permitePilha) {
+   for (const it of window.inventarioJogador) {
+    if (restante <= 0) break;
+    if (!it || it.id !== id || it.shopUnpaid) continue;
+    const atual = Math.max(0, Math.trunc(Number(it.qtd) || 0));
+    const cabem = maxStack - atual;
+    if (cabem <= 0) continue;
+    const acrescentar = Math.min(restante, cabem);
+    it.qtd = atual + acrescentar;
+    restante -= acrescentar;
+   }
+  } else if (!temMaxStack && existenteAntigo) {
+   existenteAntigo.qtd = (existenteAntigo.qtd || 0) + restante;
+   restante = 0;
+  }
+  while (restante > 0) {
+   if (window.inventarioJogador.length >= capacidade) return false;
+   const quantidade = Number.isFinite(porSlotNovo) ? Math.min(restante, porSlotNovo) : restante;
+   const slot = { id, sprite, qtd: quantidade };
+   if (shopUnpaid && shopPrice > 0) { slot.shopUnpaid = true; slot.shopPrice = shopPrice; }
+   window.inventarioJogador.push(slot);
+   restante -= quantidade;
   }
   // Garante que a bolsa tenha o icone em cache
   if (window.menuBolsa && typeof window.menuBolsa._obterImgItem === "function") {
@@ -429,7 +472,7 @@ constructor() {
   }
   const adicionado = this.adicionarAoInventario(item.id, 1, (precoLoja > 0) ? { shopUnpaid: true, shopPrice: precoLoja } : undefined);
   if (!adicionado) {
-    window.hud?.enviarMensagemLog?.(` A bolsa esta cheia! Nao foi possivel coletar <b>${nome}</b>. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
+    window.hud?.enviarMensagemLog?.(` Nao foi possivel guardar <b>${nome}</b>: bolsa cheia ou pilhas no limite. ${opts.naoAbrirMenu ? '' : 'Pressione F/ENTER para tentar pegar pelo menu GROUND.'}`);
     if (!opts.naoAbrirMenu && window.menuGround?.abrir) window.menuGround.abrir(emLoja ? 'item_loja' : 'item_cheio', { id: item.id, x, y, nome, price: item.price || item.shopPrice || 0 });
     return false;
   }
