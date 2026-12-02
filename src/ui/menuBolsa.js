@@ -574,16 +574,21 @@ class MenuBolsa {
 
                 // Badge de atalho 1-4 (se houver neste item)
                 const slotAtalho = this.obterSlotAtalhoParaItem(item.id);
+                let nomeX = colX + 46;
+                let nomeMax = colW - 46 - 42;
                 if (slotAtalho !== null) {
+                    const textoBadge = `[${slotAtalho}]`;
                     ctx.textAlign = "left";
                     ctx.font = "bold 10px 'Press Start 2P', monospace";
                     ctx.fillStyle = "#ffff00";
-                    ctx.fillText(`[${slotAtalho}]`, colX + 38, ry + (rowH - 2) / 2 + 1);
+                    ctx.fillText(textoBadge, colX + 38, ry + (rowH - 2) / 2 + 1);
+                    const larguraBadge = ctx.measureText(textoBadge).width;
+                    nomeX = Math.max(nomeX, colX + 38 + larguraBadge + 4);
+                    nomeMax = colW - (nomeX - colX) - 42;
                 }
+                if (nomeMax < 8) nomeMax = 8;
 
                 // Nome do item (idioma atual, truncado com reticências se não couber na coluna)
-                const nomeX = colX + 46;
-                const nomeMax = colW - 46 - 42;
                 ctx.textAlign = "left";
                 ctx.font = "12px 'Press Start 2P', monospace";
                 ctx.fillStyle = selecionado ? "#FFFFFF" : "#cfcfcf";
