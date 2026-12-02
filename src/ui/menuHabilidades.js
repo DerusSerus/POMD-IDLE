@@ -28,6 +28,8 @@ class MenuHabilidades {
  this.painelFoco = "aprendidas"; // "aprendidas" | "equipadas"
  this.cursorEquip = 0; // 0..3 (slot destacado no painel EQUIPADAS; MAX_SKILL_SLOTS=4)
  this.cursorApreendida = 0; // índice na lista de aprendidas
+ this.membroIndex = 0; // 0=líder, 1..n=aliados (paginado como SkillMenu do PMDO)
+ this.skillMarcada = null; // { painel:'equipadas'|'aprendidas', indice:number, id:number|null }
  this.tamanhoTileUI = 8;
  this.bordaEstilo = 0;
  this.bordaFlash = 0;
@@ -47,13 +49,38 @@ class MenuHabilidades {
  // Ícones de tipagem elementais, pré-carregados para evitar piscada ao abrir o menu.
  this.imgTipos = {};
  for (const chave of Object.keys(ICONES_TIPO_SKILL)) this._obterImgTipo(chave);
+ // Glifo canônico PMDO (U+E10A): marca skill habilitada para IA (Switch/Enabled).
+ this.imgCheckIA = new Image();
+ this.imgCheckIA.src = "assets/ui/font_glyphs/U_E10A.png";
  window.menuHabilidadesAberto = false;
  }
 
  // -------------------------------------------------------------------------
  // Estado / dados
  // -------------------------------------------------------------------------
- _player() { return (typeof window !== "undefined") ? (window.player || window.player) : null; }
+ _obterMembrosEquipe() {
+ const membros = [];
+ const lider = (typeof window !== "undefined" && window.player) ? window.player : null;
+ if (lider) membros.push({ ator: lider, lider: true, nome: lider.nome || 'Líder' });
+ const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+ for (const a of aliados) {
+ if (!a || a.estaMorrendo || Number(a.hpAtual) <= 0) continue;
+ membros.push({ ator: a, lider: false, nome: a.nome || 'Aliado' });
+ }
+ return membros.length ? membros : (lider ? [{ ator: lider, lider: true, nome: lider.nome || 'Líder' }] : []);
+ }
+
+ _membroAtual() {
+ const membros = this._obterMembrosEquipe();
+ if (!membros.length) return null;
+ this.membroIndex = Math.max(0, Math.min(this.membroIndex, membros.length - 1));
+ return membros[this.membroIndex];
+ }
+
+ _player() {
+ const m = this._membroAtual();
+ return m ? m.ator : ((typeof window !== "undefined" && window.player) ? window.player : null);
+ }
 
  _idioma() { return (typeof window !== "undefined" && window.idiomaItens) === "en" ? "en" : "pt"; }
 
@@ -119,11 +146,12 @@ class MenuHabilidades {
  return "?";
  }
 
- // Lista viva (ordem de aprendizado); o objeto {id} vem do learnset
+ // Lista viva (ordem de aprendizado). Skills já equipadas no moveset não aparecem no banco (direita).
  obterAprendidas() {
  const player = this._player();
  if (!player || !Array.isArray(player.learnedSkillIds)) return [];
- return player.learnedSkillIds.slice();
+ const equipadas = new Set((Array.isArray(player.equipadas) ? player.equipadas : []).filter(id => id != null).map(Number));
+ return player.learnedSkillIds.filter(id => !equipadas.has(Number(id)));
  }
 
  obterEquipadas() {
@@ -150,8 +178,9 @@ class MenuHabilidades {
  alternar() {
  this.aberto = !this.aberto;
  if (this.aberto) {
- this.painelFoco = "aprendidas";
+ this.painelFoco = "equipadas";
  this.cursorEquip = 0;
+ this.cursorApreendida = 0;
  }
  window.menuHabilidadesAberto = this.aberto;
  if (this.aberto && window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
@@ -159,13 +188,60 @@ class MenuHabilidades {
 
  fechar() {
  this.aberto = false;
+ this.skillMarcada = null;
  window.menuHabilidadesAberto = false;
  }
 
+ trocarMembro(delta) {
+ const membros = this._obterMembrosEquipe();
+ if (membros.length <= 1) return;
+ const dir = delta >= 0 ? 1 : -1;
+ this.membroIndex = ((this.membroIndex + dir) % membros.length + membros.length) % membros.length;
+ this.cursorApreendida = 0;
+ this.cursorEquip = 0;
+ this.painelFoco = "aprendidas";
+ this.skillMarcada = null;
+ }
+
+ _skillHabilitadaParaIA(ator, id) {
+ if (!ator || id == null) return true;
+ const inst = ator.skillInstances && ator.skillInstances[Number(id)];
+ if (inst && inst.aiEnabled === false) return false;
+ return true;
+ }
+
+ alternarHabilitadaSkill() {
+ const ator = this._player();
+ if (!ator) return;
+ let id = null;
+ if (this.painelFoco === 'equipadas') {
+ const eq = this.obterEquipadas();
+ id = eq[this.cursorEquip];
+ } else {
+ const lista = this.obterAprendidas();
+ id = lista[this.cursorApreendida];
+ }
+ if (id == null) return;
+ if (!ator.skillInstances || typeof ator.skillInstances !== 'object') ator.skillInstances = {};
+ const k = Number(id);
+ const atual = ator.skillInstances[k] && typeof ator.skillInstances[k] === 'object' ? ator.skillInstances[k] : {};
+ const habilitadaAgora = !(atual.aiEnabled === false);
+ ator.skillInstances[k] = { ...atual, aiEnabled: !habilitadaAgora };
+ const habilitada = ator.skillInstances[k].aiEnabled !== false;
+ const nome = this._nomeDe(id);
+ const alvo = ator.nome || 'Aliado';
+ if (window.hud && typeof window.hud.enviarMensagemLog === 'function') {
+ window.hud.enviarMensagemLog(' ' + (habilitada ? 'IA pode usar' : 'IA nao vai usar') + ' <b>' + nome + '</b> em <b>' + alvo + '</b>.');
+ }
+ }
+
  moverCursor(dx, dy) {
+ if (this.painelFoco === 'aprendidas' && this.obterAprendidas().length === 0) this.painelFoco = 'equipadas';
  // ←/→ troca o painel focado
  if (dx !== 0) {
- this.painelFoco = (this.painelFoco === "equipadas") ? "aprendidas" : "equipadas";
+ const destino = (this.painelFoco === "equipadas") ? "aprendidas" : "equipadas";
+ if (destino === "aprendidas" && this.obterAprendidas().length === 0) return;
+ this.painelFoco = destino;
  return;
  }
  if (dy !== 0) {
@@ -182,16 +258,71 @@ class MenuHabilidades {
 
  // ENTER: equipar (apenas no painel APRENDIDAS). O painel EQUIPADAS não tem confirmação —
  // o PMDO não possui "skill ativa": ALT + WASD dispara a skill do slot diretamente.
+ _selecaoSkillAtual() {
+ if (this.painelFoco === 'equipadas') {
+ const eq = this.obterEquipadas();
+ const idx = this.cursorEquip;
+ return { painel: 'equipadas', indice: idx, id: eq[idx] != null ? Number(eq[idx]) : null };
+ }
+ const lista = this.obterAprendidas();
+ const idx = this.cursorApreendida;
+ const id = lista[idx];
+ return { painel: 'aprendidas', indice: idx, id: id != null ? Number(id) : null };
+ }
+
  confirmar() {
  const player = this._player();
- const lista = this.obterAprendidas();
- if (this.painelFoco === "equipadas") {
+ if (!player) return;
+ const sel = this._selecaoSkillAtual();
+ if (!this.skillMarcada) {
+ // Marca a skill atual (mesmo se slot vazio em equipadas, não marca vazio)
+ if (sel.id == null) return;
+ this.skillMarcada = sel;
  return;
  }
- const id = lista[this.cursorApreendida];
- if (id === undefined || id === null) return;
- if (player && typeof player.equiparSkill === "function") {
- player.equiparSkill(id, this.cursorEquip);
+ // Mesma seleção -> desmarca
+ if (this.skillMarcada.painel === sel.painel && this.skillMarcada.indice === sel.indice) {
+ this.skillMarcada = null;
+ return;
+ }
+ // Troca/swap
+ this._trocarSkillsMarcadas(this.skillMarcada, sel);
+ this.skillMarcada = null;
+ }
+
+ _trocarSkillsMarcadas(a, b) {
+ const player = this._player();
+ if (!player) return;
+ // equipadas <-> equipadas: swap slots
+ if (a.painel === 'equipadas' && b.painel === 'equipadas') {
+ if (!Array.isArray(player.equipadas)) player.equipadas = [null, null, null, null];
+ const tmp = player.equipadas[a.indice];
+ player.equipadas[a.indice] = player.equipadas[b.indice];
+ player.equipadas[b.indice] = tmp;
+ return;
+ }
+ // aprendidas <-> aprendidas: swap ordem no array original (learnedSkillIds)
+ if (a.painel === 'aprendidas' && b.painel === 'aprendidas') {
+ if (!Array.isArray(player.learnedSkillIds)) return;
+ const ida = Number(a.id), idb = Number(b.id);
+ const ia = player.learnedSkillIds.findIndex(x => Number(x) === ida);
+ const ib = player.learnedSkillIds.findIndex(x => Number(x) === idb);
+ if (ia < 0 || ib < 0) return;
+ const tmp = player.learnedSkillIds[ia];
+ player.learnedSkillIds[ia] = player.learnedSkillIds[ib];
+ player.learnedSkillIds[ib] = tmp;
+ return;
+ }
+ // cross-panel: colocar a skill aprendida marcada no slot equipado alvo
+ const aprendida = a.painel === 'aprendidas' ? a : b;
+ const equipada = a.painel === 'equipadas' ? a : b;
+ if (aprendida.painel !== 'aprendidas' || equipada.painel !== 'equipadas') return;
+ if (aprendida.id == null) return;
+ if (player && typeof player.equiparSkill === 'function') {
+ player.equiparSkill(aprendida.id, equipada.indice);
+ } else {
+ if (!Array.isArray(player.equipadas)) player.equipadas = [null, null, null, null];
+ player.equipadas[equipada.indice] = aprendida.id;
  }
  }
 
@@ -334,12 +465,16 @@ class MenuHabilidades {
 
  const player = this._player();
 
- // --- Título "SKILLS" (TextPale) — sem "slot ativo" (canônico PMDO) ---
+ // --- Título: SKILLS + membro (paginado como PMDO) ---
+ const membrosEquipe = this._obterMembrosEquipe();
+ const membroAtual = this._membroAtual();
+ const nomeMembro = membroAtual ? String(membroAtual.nome || '???').toUpperCase() : '???';
+ const pagMembro = membrosEquipe.length > 1 ? ('  ' + (this.membroIndex + 1) + '/' + membrosEquipe.length) : '';
  ctx.textBaseline = "middle";
  ctx.textAlign = "left";
  ctx.font = "bold 13px 'Press Start 2P', monospace";
  ctx.fillStyle = "#FFCEFF";
- ctx.fillText("SKILLS", x + 44, y + 26);
+ ctx.fillText("SKILLS - " + nomeMembro + pagMembro, x + 44, y + 26);
 
  // Divisor sob o título
  if (pronto) {
@@ -391,8 +526,12 @@ class MenuHabilidades {
  for (let i = 0; i < 4; i++) {
  const ry = painelY + i * rowH;
  const selecionado = this.painelFoco === "equipadas" && this.cursorEquip === i;
+ const marcada = !!(this.skillMarcada && this.skillMarcada.painel === 'equipadas' && this.skillMarcada.indice === i);
 
- if (selecionado) {
+ if (marcada) {
+ ctx.fillStyle = selecionado ? "rgba(255, 200, 80, 0.28)" : "rgba(255, 200, 80, 0.18)";
+ ctx.fillRect(equipX + 4, ry, painelLargura - 8, rowH - 2);
+ } else if (selecionado) {
  ctx.fillStyle = "rgba(0, 255, 255, 0.14)"; // MenuChoice: Cyan * 0.5f
  ctx.fillRect(equipX + 4, ry, painelLargura - 8, rowH - 2);
  } else if (i % 2 === 0) {
@@ -414,10 +553,15 @@ class MenuHabilidades {
  const uso = this._usabilidade(id);
  const cargaTexto = carga.max === 0 ? "∞" : `${carga.left}/${carga.max}`;
  const unusable = !(uso && uso.pode !== false && uso.ok !== false);
- ctx.fillStyle = selecionado ? "#FFFFFF" : (unusable ? "#ff9999" : "#cfcfcf");
+ const iaOn = this._skillHabilitadaParaIA(this._player(), id);
+ ctx.fillStyle = selecionado ? "#FFFFFF" : (unusable ? "#ff9999" : (iaOn ? "#cfcfcf" : "#9a8a8a"));
  const fichaEquip = this._ficha(id) || {};
- this._desenharIconeTipo(ctx, fichaEquip.element, equipX + 22, ry + rowH / 2 + 1, 14);
- ctx.fillText(this._truncar(ctx, nome, 104), equipX + 42, ry + rowH / 2 + 1);
+ if (iaOn && this.imgCheckIA && this.imgCheckIA.complete && this.imgCheckIA.naturalWidth > 0) {
+ ctx.imageSmoothingEnabled = false;
+ ctx.drawImage(this.imgCheckIA, 0, 0, this.imgCheckIA.naturalWidth, this.imgCheckIA.naturalHeight, equipX + 20, ry + (rowH - 10) / 2, 10, 10);
+ }
+ this._desenharIconeTipo(ctx, fichaEquip.element, equipX + 32, ry + rowH / 2 + 1, 14);
+ ctx.fillText(this._truncar(ctx, nome, Math.max(92, painelLargura - 118)), equipX + 52, ry + rowH / 2 + 1);
  // PP/estado à direita
  ctx.textAlign = "right";
  let rotuloDir = cargaTexto;
@@ -429,8 +573,8 @@ class MenuHabilidades {
  ctx.fillText(rotuloDir, equipX + painelLargura - 10, ry + rowH / 2 + 1);
  ctx.textAlign = "left";
  } else {
- ctx.fillStyle = "#5f5f5f";
- ctx.fillText("— vazio —", equipX + 36, ry + rowH / 2 + 1);
+ ctx.fillStyle = "#8b96b8";
+ ctx.fillText("- vazio -", equipX + 36, ry + rowH / 2 + 1);
  }
  }
 
@@ -451,11 +595,15 @@ class MenuHabilidades {
  const ry = painelY + (i - inicio) * rowH;
  const id = aprendidas[i];
  const selecionado = this.painelFoco === "aprendidas" && this.cursorApreendida === i;
+ const marcada = !!(this.skillMarcada && this.skillMarcada.painel === 'aprendidas' && this.skillMarcada.indice === i);
  const ficha = this._ficha(id) || {};
  const equipadaNum = this.obterEquipadas().findIndex(s => Number(s) === Number(id));
  const estaEquipada = equipadaNum !== -1;
 
- if (selecionado) {
+ if (marcada) {
+ ctx.fillStyle = selecionado ? "rgba(255, 200, 80, 0.28)" : "rgba(255, 200, 80, 0.18)";
+ ctx.fillRect(aprendidasX + 4, ry, painelLargura - 8, rowH - 2);
+ } else if (selecionado) {
  ctx.fillStyle = "rgba(0, 255, 255, 0.14)";
  ctx.fillRect(aprendidasX + 4, ry, painelLargura - 8, rowH - 2);
  } else if ((i - inicio) % 2 === 0) {
@@ -463,18 +611,21 @@ class MenuHabilidades {
  ctx.fillRect(aprendidasX + 4, ry, painelLargura - 8, rowH - 2);
  }
 
- // Check de equipada
+ // Ícone da tipagem à frente do nome
  ctx.font = "9px 'Press Start 2P', monospace";
  ctx.textAlign = "left";
- ctx.fillStyle = estaEquipada ? "#8affa0" : "#3f3f3f";
- ctx.fillText(estaEquipada ? "" : "·", aprendidasX + 8, ry + rowH / 2 + 1);
+ this._desenharIconeTipo(ctx, ficha.element, aprendidasX + 30, ry + rowH / 2 + 1, 14);
 
- // Ícone da tipagem à frente do nome (SkillData.GetIconName)
- this._desenharIconeTipo(ctx, ficha.element, aprendidasX + 18, ry + rowH / 2 + 1, 14);
-
- // Nome da skill
- ctx.fillStyle = selecionado ? "#FFFFFF" : "#cfcfcf";
- ctx.fillText(this._truncar(ctx, this._nomeDe(id), painelLargura - 54), aprendidasX + 38, ry + rowH / 2 + 1);
+ // Check IA (canônico PMDO U+E10A): mostra quando a IA pode usar a skill
+ const iaOn = this._skillHabilitadaParaIA(this._player(), id);
+ if (iaOn && this.imgCheckIA && this.imgCheckIA.complete && this.imgCheckIA.naturalWidth > 0) {
+ ctx.imageSmoothingEnabled = false;
+ ctx.drawImage(this.imgCheckIA, 0, 0, this.imgCheckIA.naturalWidth, this.imgCheckIA.naturalHeight, aprendidasX + 18, ry + (rowH - 10) / 2, 10, 10);
+ }
+ // Nome da skill (equipadas no moveset ficam cinzas no banco)
+ const corNome = estaEquipada ? "#777777" : (iaOn ? "#cfcfcf" : "#9a8a8a");
+ ctx.fillStyle = selecionado ? "#FFFFFF" : corNome;
+ ctx.fillText(this._truncar(ctx, this._nomeDe(id), painelLargura - 68), aprendidasX + 50, ry + rowH / 2 + 1);
  }
  }
 
@@ -489,18 +640,18 @@ class MenuHabilidades {
  // Cursor do PMDO (sprite piscante, igual ao menuBolsa)
  if (this.cursorTick % 30 < 15) {
  const isEquip = this.painelFoco === "equipadas";
- const cursorPainelX = isEquip ? equipX : aprendidasX;
+ const cursorPainelX = isEquip ? (equipX - 4) : (aprendidasX + 2);
  const cursorRow = isEquip ? this.cursorEquip : (this.cursorApreendida - inicio);
  const cursorY = painelY + cursorRow * rowH + rowH / 2 + 1;
  if (pronto && this.img.cursor && this.img.cursor.complete && this.img.cursor.naturalWidth > 0) {
  ctx.imageSmoothingEnabled = false;
- ctx.drawImage(this.img.cursor, 0, 0, 11, 11, cursorPainelX - 6, cursorY - 8, 16, 16);
+ ctx.drawImage(this.img.cursor, 0, 0, 11, 11, cursorPainelX, cursorY - 8, 16, 16);
  } else {
  ctx.fillStyle = "#00ffff";
  ctx.beginPath();
- ctx.moveTo(cursorPainelX - 4, cursorY - 5);
- ctx.lineTo(cursorPainelX + 4, cursorY);
- ctx.lineTo(cursorPainelX - 4, cursorY + 5);
+ ctx.moveTo(cursorPainelX + 2, cursorY - 5);
+ ctx.lineTo(cursorPainelX + 10, cursorY);
+ ctx.lineTo(cursorPainelX + 2, cursorY + 5);
  ctx.closePath();
  ctx.fill();
  }
@@ -538,14 +689,15 @@ class MenuHabilidades {
  const el = this._nomeCurtoElemento(ficha.element);
  const cat = this._categoriaTexto(ficha.category);
  const poder = Number(ficha.basePower) || 0;
- const precisao = Number(ficha.hitRate) ?? 100;
+ const hitRateRaw = Number(ficha.hitRate);
+ const precisao = (hitRateRaw <= 0 || !Number.isFinite(hitRateRaw)) ? '--' : `${hitRateRaw}%`;
  const alcance = Number(ficha.range) || 1;
  const charges = Number(ficha.charges) || 0;
 
  // Linha 1: icone da tipagem + NOME [elemento | categoria]
  this._desenharIconeTipo(ctx, ficha.element, x + 35, descY + 14, 14);
  ctx.fillStyle = "#FFCEFF";
- ctx.fillText(this._truncar(ctx, `${nome.toUpperCase()} [${el} · ${cat}]`, largura - 78), x + 50, descY + 8);
+ ctx.fillText(this._truncar(ctx, `${nome.toUpperCase()} [${el} | ${cat}]`, largura - 86), x + 56, descY + 8);
 
  // Linha 2: stats
  ctx.fillStyle = "#8af4ff";
@@ -564,12 +716,17 @@ class MenuHabilidades {
  // --- Rodapé com as teclas ---
  ctx.textAlign = "center";
  ctx.textBaseline = "middle";
- ctx.font = "8px 'Press Start 2P', monospace";
+ ctx.font = "7px 'Press Start 2P', monospace";
  ctx.fillStyle = "#5f6b93";
  const idiomaLabel = this._idioma().toUpperCase();
- ctx.fillText(this.painelFoco === "equipadas"
- ? `←→ PAINEL ↑↓ CURSOR ALT+WASD: USAR A SKILL R REMOVER ${idiomaLabel}: IDIOMA Q/ESC: FECHAR`
- : `←→ PAINEL ↑↓ CURSOR ENTER: EQUIPAR R REMOVER ${idiomaLabel}: IDIOMA Q/ESC: FECHAR`, x + largura / 2, y + altura - 12);
+ const marcada = !!this.skillMarcada;
+ let rodape;
+ if (marcada) {
+ rodape = 'F/ENTER: TROCAR  ESC: CANCELAR  SETAS: NAVEGAR';
+ } else {
+ rodape = 'SETAS: PAINEL/CURSOR  F: TROCAR  TAB: MEMBRO  X: IA  R: REMOVER  Q/ESC: FECHAR';
+ }
+ ctx.fillText(rodape, x + largura / 2, y + altura - 12);
 
  // --- BORDA por cima de tudo (MenuBase.Draw: MenuBorder DEPOIS dos elementos) ---
  const refBorda = (typeof window !== "undefined" && window.menuBolsa) ? window.menuBolsa : this;

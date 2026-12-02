@@ -1,5 +1,19 @@
 ## [Nao Lancado] - 2026-12-02
 
+### Corrigido (2026-12-02) -- Cortes de texto, alinhamento e layout dos menus
+
+- `src/ui/menuPausa.js`, `src/ui/hud.js`: aumentada a largura do menu principal (`OUTROS`, `EQUIPE`), corrigido o truncamento prematuro em `EQUIPE` (`18` -> `200` px), ajustado o padding esquerdo do cursor `>`, ampliada a altura da caixa `INFO` para nao cortar `ENTER/F: OK ESC: VOLTAR`, padronizados `IDIOMA: PT` e `TATICAS`, e ajustada a barra de status no topo do canvas.
+- `src/ui/menuBolsa.js`: alterada a grade de 3 para 2 colunas para exibir nomes completos dos itens em portugues e ajustado o posicionamento/padding do submenu de acoes.
+- `src/ui/menuHabilidades.js`: ajustado o rodape (`Q/ESC: FECHAR` sem corte), ampliado o limite de largura na coluna `EQUIPADAS`, afastada a coluna `APRENDIDAS` do divisor central, adicionado espacamento apos o icone no painel de detalhes e formatada precisao `-1` como `--`.
+- `src/ui/seletorMapas.js`, `src/ui/cidadeModo.js`: centralizados verticalmente os textos de botoes e titulo `SELECAO DE JORNADA`, corrigido o corte e o contraste nos cards da Cidade (`TROCA DE TESOURO DO SABLEYE`, `TUTOR DO BLAZIKEN`), centralizado `VOLTAR AO LOBBY` e estendida a grade de fundo ate a base do canvas.
+- `jogo.html`, `src/ui/PortraitRend.js`, `src/world/itensChao.js`: contido o `#dev-toolkit-panel` na moldura com rolagem vertical, movido `#btn-gerenciador-mesa` para a barra `#lobby-acoes`, corrigido o contraste de `+100 GOLD`, agrupados os atalhos de `#faixa-comandos`, zerada a barra de HP inicial quando `0/0`, corrigido o encoding em `"no chão deste andar!"` e atualizado o cache-busting (`?v=20261202_menus_fix1`).
+- `tools/test_cidade_lobby_headless.cjs`, `tools/test_integracao_resultado_dungeon_headless.cjs`: atualizado o cache-busting esperado nos testes headless.
+
+### Documentado / Prototipado (2026-12-02) -- Arvore de menus do PMDO
+
+- `docs/ARVORE-MENUS-PMDO.md`: documentada a arvore completa e canonica de menus do PMDO (`MainMenu`, `TopMenu`, servicos de Vila/Base e menus contextuais), extraida de `third_party/PMDC/RogueEssence/RogueEssence/Menu/` e `Strings/strings.pt.resx`.
+- `prototipo-arvore-menus-pmdo.html`: criado prototipo HTML unico e descartavel simulando a ordem de abertura e empilhamento dos menus (incluindo alternancia Dungeon vs Vila, navegacao por teclado/clique e as 4 abas do Sumario de Pokemon).
+
 ### Padronizado (2026-12-02) -- Layout unico PMDO para todas as janelas internas
 
 - `src/ui/janelaBase.js`: criado modulo compartilhado `window.JanelaPMDO` com fundo `MenuBG.png` (`alpha 0.78`), borda 9-patch `MenuBorder.png` sincronizada com a variante ativa (`OPCOES -> BORDA`), `Divider.png`, `Cursor.png`, backdrop `rgba(3, 6, 16, 0.52)`, botoes padrao, aplicacao em overlays DOM (`aplicarEmDOM`) e tipografia unica `'Press Start 2P', monospace`.

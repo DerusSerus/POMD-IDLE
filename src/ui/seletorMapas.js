@@ -89,11 +89,11 @@
     ctx.restore();
   }
 
-  function texto(valor, x, y, tamanho, cor, alinhamento) {
+  function texto(valor, x, y, tamanho, cor, alinhamento, baseline) {
     ctx.save();
     ctx.font = (tamanho || 7) + "px 'Press Start 2P', monospace";
     ctx.textAlign = alinhamento || 'left';
-    ctx.textBaseline = 'top';
+    ctx.textBaseline = baseline || 'top';
     ctx.fillStyle = cor || CORES.verdeTexto;
     ctx.fillText(String(valor), x, y);
     ctx.restore();
@@ -371,7 +371,7 @@
   function desenhar() {
     ctx.fillStyle = CORES.fundo;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    texto('SELECAO DE JORNADA', 320, 12, 9, CORES.dourado, 'center');
+    texto('SELECAO DE JORNADA', 248, 19, 9, CORES.dourado, 'center', 'middle');
     texto('A BASE DA CASA', 8, 464, 6, CORES.cinza);
 
     painel(12, 32, 292, 382);
@@ -423,15 +423,15 @@
     areas.jornada = { x: 486, y: 8, w: 68, h: 22 };
     areas.voltar = { x: 560, y: 8, w: 68, h: 22 };
     painel(areas.anterior.x, areas.anterior.y, areas.anterior.w, areas.anterior.h);
-    texto('ANTERIOR', 85, 432, 7, pagina === 0 ? CORES.cinza : CORES.verdeTexto, 'center');
+    texto('ANTERIOR', 85, 440, 7, pagina === 0 ? CORES.cinza : CORES.verdeTexto, 'center', 'middle');
     painel(areas.proxima.x, areas.proxima.y, areas.proxima.w, areas.proxima.h);
-    texto('PROXIMA', 227, 432, 7, pagina >= totalPaginas - 1 ? CORES.cinza : CORES.verdeTexto, 'center');
+    texto('PROXIMA', 227, 440, 7, pagina >= totalPaginas - 1 ? CORES.cinza : CORES.verdeTexto, 'center', 'middle');
     painel(areas.entrar.x, areas.entrar.y, areas.entrar.w, areas.entrar.h, !!atual);
-    texto('ENTRAR', 520, 432, 7, atual ? CORES.dourado : CORES.cinza, 'center');
+    texto('ENTRAR', 520, 440, 7, atual ? CORES.dourado : CORES.cinza, 'center', 'middle');
     painel(areas.jornada.x, areas.jornada.y, areas.jornada.w, areas.jornada.h);
-    texto('JORNADA', 520, 14, 6, CORES.verdeTexto, 'center');
+    texto('JORNADA', 520, 19, 6, CORES.verdeTexto, 'center', 'middle');
     painel(areas.voltar.x, areas.voltar.y, areas.voltar.w, areas.voltar.h);
-    texto('VOLTAR', 594, 14, 6, CORES.verdeTexto, 'center');
+    texto('VOLTAR', 594, 19, 6, CORES.verdeTexto, 'center', 'middle');
     texto('PAGINA ' + (pagina + 1) + '/' + totalPaginas, 320, 464, 6, CORES.cinza, 'center');
   }
 

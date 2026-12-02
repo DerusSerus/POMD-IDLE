@@ -79,6 +79,39 @@
       ctx.fillText(String(conteudo), x, y);
     }
 
+    function textoFixo(conteudo, x, y, px, cor) {
+      ctx.fillStyle = cor;
+      ctx.font = px + "px 'Press Start 2P', monospace";
+      ctx.fillText(String(conteudo), x, y);
+    }
+
+    function textoQuebrado(conteudo, x, y, px, cor, maxLargura, passoLinha) {
+      const s = String(conteudo || '');
+      ctx.fillStyle = cor;
+      ctx.font = px + "px 'Press Start 2P', monospace";
+      const palavras = s.split(/\s+/).filter(Boolean);
+      if (!palavras.length) return 0;
+      const linhas = [];
+      let atual = '';
+      const medir = (txt) => (typeof ctx.measureText === 'function'
+        ? ctx.measureText(txt).width
+        : txt.length * px);
+      for (const p of palavras) {
+        const tent = atual ? (atual + ' ' + p) : p;
+        if (atual && medir(tent) > maxLargura) {
+          linhas.push(atual);
+          atual = p;
+        } else {
+          atual = tent;
+        }
+      }
+      if (atual) linhas.push(atual);
+      for (let i = 0; i < linhas.length; i++) {
+        ctx.fillText(linhas[i], x, y + i * (passoLinha || (px + 6)));
+      }
+      return linhas.length;
+    }
+
     function area(x, y, w, h, acao) { regioes.push({ x, y, w, h, acao }); }
 
     // Mesma moldura da bolsa e dos moves: 9-patch do MenuBorder com a variante
@@ -310,8 +343,8 @@
         const y = 144 + i * 52;
         const selecionado = i === indiceSelecionado;
         retangulo(136, y, 168, 44, selecionado ? '#24507a' : '#16263d');
-        texto((selecionado ? '> ' : '') + aliado.nome, 144, y + 10, 11, '#e7ffe9');
-        texto(aliado.golpes.join(', '), 144, y + 28, 9, '#9fc8d8');
+        textoFixo((selecionado ? '> ' : '') + aliado.nome, 144, y + 10, 7, '#e7ffe9');
+        textoFixo(aliado.golpes.join(', ').slice(0, 25), 144, y + 28, 6, '#9fc8d8');
         area(136, y, 168, 44, () => { indiceSelecionado = i; });
       }
       const nomeSelecionado = estado.time[indiceSelecionado].nome;
@@ -336,8 +369,8 @@
     function desenharJanelaTroca() {
       molduraJanela();
       texto('TROCA DE TESOURO DO SABLEYE', 136, 108, 14, '#ffe6a8');
-      texto('Tributos na bolsa ou equipados; preco conforme a raridade',
-        136, 130, 11, '#9fc8d8');
+      textoQuebrado('Tributos na bolsa ou equipados; preco conforme a raridade',
+        136, 126, 6, '#9fc8d8', 368, 10);
       const ids = Object.keys(regras.TROCAS);
       for (let i = 0; i < ids.length; i++) {
         const id = ids[i];
@@ -377,7 +410,7 @@
     function desenharCidade() {
       texto('CIDADE', 24, 40, 20, '#ffe6a8');
       for (let x = 0; x < 640; x += 24) {
-        for (let y = 64; y < 408; y += 24) {
+        for (let y = 64; y < 480; y += 24) {
           retangulo(x, y, 23, 23, ((x + y) / 24) % 2 === 0 ? '#14253d' : '#172b46');
         }
       }
@@ -388,7 +421,8 @@
         if (retrato && typeof ctx.drawImage === 'function') {
           ctx.drawImage(retrato, npc.x + 12, npc.y + 16, 40, 40);
         }
-        texto(npc.balcao, npc.x + 64, npc.y + 34, 11, '#0d1728');
+        textoQuebrado(npc.balcao, npc.x + 61, npc.y + 29, 7, '#0d1728', 210, 12);
+        textoQuebrado(npc.balcao, npc.x + 60, npc.y + 28, 7, '#ffffff', 210, 12);
         aplicarBorda(npc.x, npc.y, 280, 72);
         area(npc.x, npc.y, 280, 72, npc.acao);
       }
@@ -398,7 +432,13 @@
       area(BOTAO_AREA.x, BOTAO_AREA.y, BOTAO_AREA.w, BOTAO_AREA.h, () => { modo = 'area'; });
       retangulo(24, 424, 128, 32, '#2f5f3a');
       aplicarBorda(24, 424, 128, 32);
-      texto('VOLTAR AO LOBBY', 36, 446, 12, '#e7ffe9');
+      ctx.save();
+      ctx.fillStyle = '#e7ffe9';
+      ctx.font = "6px 'Press Start 2P', monospace";
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('VOLTAR AO LOBBY', 88, 440);
+      ctx.restore();
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
     }
 
@@ -434,11 +474,12 @@
         const tamRetrato = 28;
         desenharRetratoCard(aliado.nome, 28,
           y + Math.max(0, Math.floor((alturaLinha - tamRetrato) / 2)), tamRetrato);
-        texto((selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel,
-          62, compacta ? y + 17 : y + 20, compacta ? 9 : 10, '#e7ffe9');
+        const rotuloAliado = (selecionado ? '> ' : '') + aliado.nome + '  N' + aliado.nivel;
+        const pxAliado = rotuloAliado.length > 13 ? 5 : 6;
+        textoFixo(rotuloAliado, 59, compacta ? y + 17 : y + 20, pxAliado, '#e7ffe9');
         const liberado = podeEvoluir(estado, aliado);
         retangulo(148, yBotao, 60, alturaBotao, liberado ? '#187b18' : '#6b6b6b');
-        texto('EVOLUIR', 154, compacta ? y + 18 : y + 34, compacta ? 9 : 10,
+        textoFixo('EVOLUIR', 155, compacta ? y + 17 : y + 32, 6,
           liberado ? '#e7ffe9' : '#c9c9c9');
         area(24, y, 192, alturaLinha, () => { indiceSelecionado = i; });
         area(148, yBotao, 60, alturaBotao, () => regras.regraEvoluir(estado, i));
@@ -453,21 +494,26 @@
         retangulo(424, 108, 192, 268, 'rgba(32, 32, 32, 0.78)');
       }
       aplicarBorda(424, 108, 192, 268);
-      texto('REQUISITO: ' + (atual ? atual.nome.toUpperCase() : ''),
-        436, 134, 11, '#ffe6a8');
+      const maxLargReq = 166;
+      const nTitulo = textoQuebrado('REQUISITO: ' + (atual ? atual.nome.toUpperCase() : ''),
+        436, 134, 7, '#ffe6a8', maxLargReq, 12);
+      let cursorReqY = 134 + Math.max(1, nTitulo) * 12 + 12;
       const detalhe = req
         ? (req.tipo === 'nivel'
           ? ('Nivel ' + req.valor + ' -> ' + req.destino)
           : (nomeItem(req.item) + ' -> ' + req.destino))
         : 'Sem evolucao disponivel';
-      texto(detalhe, 436, 166, 11, '#e7ffe9');
+      const nDetalhe = textoQuebrado(detalhe, 436, cursorReqY, 7, '#e7ffe9', maxLargReq, 12);
+      cursorReqY += Math.max(1, nDetalhe) * 12 + 12;
       if (req) {
-        texto(req.tipo === 'nivel'
+        const nInfo = textoQuebrado(req.tipo === 'nivel'
           ? ('Nivel atual: ' + atual.nivel)
           : ('Na bolsa: ' + Math.max(0, Number(estado.bolsa[req.item]) || 0)),
-          436, 194, 10, '#9fc8d8');
+          436, cursorReqY, 6, '#9fc8d8', maxLargReq, 11);
+        cursorReqY += Math.max(1, nInfo) * 11 + 10;
       }
-      texto('Excecao: ' + nomeItem('evo_harmony_scarf'), 436, 222, 10, '#9fc8d8');
+      textoQuebrado('Excecao: ' + nomeItem('evo_harmony_scarf'),
+        436, cursorReqY, 6, '#9fc8d8', maxLargReq, 11);
 
       retangulo(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
         BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, '#187b18');

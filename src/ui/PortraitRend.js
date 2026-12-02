@@ -2,6 +2,7 @@
 class PortraitRenderer {
     constructor() {
         this.maxAliados = 3;
+        this._cacheCaixaSprite = new WeakMap();
         this.criarCardsEquipeNoDOM();
     }
 
@@ -122,7 +123,7 @@ class PortraitRenderer {
                 box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
             }
             .hud-barra-fina { height: 6px; }
-            .hud-barra-fill { display: block; height: 100%; width: 100%; transition: width 0.25s ease; }
+            .hud-barra-fill { display: block; height: 100%; width: 0%; transition: width 0.25s ease; }
             .hud-barra-hp         { background: linear-gradient(180deg, #8aff9a 0%, #2fce52 45%, #17a03a 100%); }
             .hud-barra-hp.media   { background: linear-gradient(180deg, #ffe97c 0%, #f5c531 45%, #d69b18 100%); }
             .hud-barra-hp.baixa   { background: linear-gradient(180deg, #ff9c7c 0%, #f5433f 45%, #c0271f 100%); }
@@ -205,17 +206,52 @@ class PortraitRenderer {
         }
     }
 
-    _obterAliadosSlots(listaFonte) {
-        // Durante o lobby sem sessao ativa, a cena da casa fornece a equipe do
-        // checkpoint; em jogo, continua usando as entidades reais.
+    _obterAliadosSlots(listaFonte, listaFallback) {
+        // Durante o lobby sem sessao ativa, a cena da casa fornece as folhas de
+        // sprite; se window.listaAliados tiver DTOs sem folha, mescla com os
+        // atores da casa para manter os portraits sempre visiveis.
         const lista = Array.isArray(listaFonte)
             ? listaFonte
             : (Array.isArray(window.listaAliados) ? window.listaAliados : []);
+        const fallback = Array.isArray(listaFallback) ? listaFallback.filter(a => a && !a.naBase) : [];
+        const usadosFallback = new Set();
+
+        const resolverComFolha = (entidade, pos) => {
+            if (!entidade || this._folhaPronta(entidade) || !fallback.length) return entidade;
+            const chave = String(entidade.nome || '').toLowerCase();
+            let ator = fallback[pos];
+            if (!ator || usadosFallback.has(ator) || String(ator.nome || '').toLowerCase() !== chave) {
+                ator = fallback.find(f => !usadosFallback.has(f) && String(f.nome || '').toLowerCase() === chave);
+            }
+            if (!ator) return entidade;
+            usadosFallback.add(ator);
+            return Object.assign({}, ator, entidade, {
+                animationSheets: ator.animationSheets,
+                config: entidade.config || ator.config,
+                sheetAtual: ator.sheetAtual || entidade.sheetAtual,
+                fw: ator.fw || entidade.fw,
+                fh: ator.fh || entidade.fh,
+                acaoAtual: ator.acaoAtual || entidade.acaoAtual,
+                linha: Number.isFinite(entidade.linha) ? entidade.linha : ator.linha,
+                coluna: Number.isFinite(entidade.coluna) ? entidade.coluna : ator.coluna
+            });
+        };
+
         const vivos = [];
         const agora = Date.now();
         for (let i = 0; i < lista.length; i++) {
             const a = lista[i];
-            if (a && !a.estaMorrendo && !(Number(a._ocultarHudAte) > agora)) vivos.push(a);
+            if (a && !a.estaMorrendo && !a.dead && !a.caidoNaDungeon && !(Number(a._ocultarHudAte) > agora)) {
+                vivos.push(resolverComFolha(a, vivos.length));
+            }
+        }
+        if (!vivos.length && !Array.isArray(listaFonte) && fallback.length) {
+            for (let i = 0; i < fallback.length; i++) {
+                const a = fallback[i];
+                if (a && !a.estaMorrendo && !a.dead && !a.caidoNaDungeon && !(Number(a._ocultarHudAte) > agora)) {
+                    vivos.push(a);
+                }
+            }
         }
         const slots = [null, null, null];
         for (let i = 0; i < this.maxAliados; i++) slots[i] = vivos[i] || null;
@@ -305,26 +341,90 @@ class PortraitRenderer {
 
         const sx = colunaFrame * fwReal;
         const sy = linha * fhReal;
-        const posX = (44 - fwReal) / 2;
-        const posY = (52 - fhReal) / 2;
+        const margem = 2;
+        const areaW = 44 - margem * 2;
+        const areaH = 52 - margem * 2;
 
-        try {
-            miniCtx.drawImage(
-                sheet,
-                sx, sy, fwReal, fhReal,
-                Math.floor(posX), Math.floor(posY), fwReal, fhReal
-            );
-        } catch (_) {
-            this._limparRetrato(miniCanvas);
-            miniCtx.strokeStyle = "#f8e0a0";
-            miniCtx.lineWidth = 2;
-            miniCtx.strokeRect(1, 1, 42, 50);
-            return;
+        if (fwReal <= 44 && fhReal <= 52) {
+            const posX = Math.floor((44 - fwReal) / 2);
+            const posY = Math.floor((52 - fhReal) / 2);
+            try {
+                miniCtx.drawImage(
+                    sheet,
+                    sx, sy, fwReal, fhReal,
+                    posX, posY, fwReal, fhReal
+                );
+            } catch (_) {
+                this._limparRetrato(miniCanvas);
+                return;
+            }
+        } else {
+            // Quando o frame e maior que o quadrado amarelo (44x52), mede o
+            // conteudo opaco para centralizar em 1:1 sem encolher a pixel art
+            // e garante dy >= margem para nao cortar o topo da sprite.
+            const caixa = this._medirCaixaOpaca(sheet, sx, sy, fwReal, fhReal);
+            const recorteX = caixa ? sx + caixa.x : sx;
+            const recorteY = caixa ? sy + caixa.y : sy;
+            const recorteW = caixa ? caixa.w : fwReal;
+            const recorteH = caixa ? caixa.h : fhReal;
+            const posX = Math.floor((44 - recorteW) / 2);
+            const posY = Math.max(margem, Math.floor((52 - recorteH) / 2));
+            try {
+                miniCtx.drawImage(
+                    sheet,
+                    recorteX, recorteY, recorteW, recorteH,
+                    posX, posY, recorteW, recorteH
+                );
+            } catch (_) {
+                this._limparRetrato(miniCanvas);
+                return;
+            }
         }
 
         miniCtx.strokeStyle = "#f8e0a0";
         miniCtx.lineWidth = 2;
         miniCtx.strokeRect(1, 1, 42, 50);
+    }
+
+    _medirCaixaOpaca(sheet, sx, sy, fw, fh) {
+        if (!sheet || typeof document === "undefined" || typeof document.createElement !== "function") return null;
+        let porFrame = this._cacheCaixaSprite.get(sheet);
+        if (!porFrame) {
+            porFrame = new Map();
+            this._cacheCaixaSprite.set(sheet, porFrame);
+        }
+        const chave = `${sx},${sy},${fw},${fh}`;
+        if (porFrame.has(chave)) return porFrame.get(chave);
+
+        let resultado = null;
+        try {
+            const temp = document.createElement("canvas");
+            temp.width = fw;
+            temp.height = fh;
+            const tctx = temp.getContext && temp.getContext("2d");
+            if (tctx && typeof tctx.getImageData === "function") {
+                tctx.drawImage(sheet, sx, sy, fw, fh, 0, 0, fw, fh);
+                const dados = tctx.getImageData(0, 0, fw, fh).data;
+                let minX = fw, minY = fh, maxX = -1, maxY = -1;
+                for (let y = 0; y < fh; y++) {
+                    for (let x = 0; x < fw; x++) {
+                        if (dados[(y * fw + x) * 4 + 3] > 0) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                if (maxX >= minX && maxY >= minY) {
+                    resultado = { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+                }
+            }
+        } catch (_) {
+            resultado = null;
+        }
+        porFrame.set(chave, resultado);
+        return resultado;
     }
 
     // Quadradinho do item segurado sobre o retrato (lider e aliados).
@@ -437,10 +537,17 @@ class PortraitRenderer {
         const painelLider = document.getElementById("painel-lider-pmd");
         if (painelLider) painelLider.style.display = "flex";
 
-        // Apos refresh com checkpoint, window.player/listaAliados ainda nao foram
-        // reconstruidos; o fallback sao as entidades jacriadas pela cena do lobby.
-        const liderMemoria = window.player || (fallback && fallback.lider) || null;
-        const liderFallback = fallback && fallback.lider;
+        const atoresLobby = (!window.jogoIniciado && window.lobbyCena && Array.isArray(window.lobbyCena.atores))
+            ? window.lobbyCena.atores
+            : null;
+        const fallbackEfetivo = fallback || (atoresLobby && atoresLobby.length
+            ? { lider: atoresLobby[0], aliados: atoresLobby.slice(1) }
+            : null);
+
+        // Apos refresh ou saida da dungeon, window.player/listaAliados podem
+        // estar com DTOs sem folha; o fallback usa os atores da casa com folha.
+        const liderMemoria = window.player || (fallbackEfetivo && fallbackEfetivo.lider) || null;
+        const liderFallback = fallbackEfetivo && fallbackEfetivo.lider;
         const lider = this._folhaPronta(liderMemoria) ? liderMemoria
             : (this._folhaPronta(liderFallback) ? liderFallback : liderMemoria);
         if (lider) {
@@ -455,10 +562,10 @@ class PortraitRenderer {
             this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', null);
         }
 
-        const slotsFallback = !this._folhaPronta(window.player) && fallback && Array.isArray(fallback.aliados)
-            ? fallback.aliados
+        const slotsFallback = fallbackEfetivo && Array.isArray(fallbackEfetivo.aliados)
+            ? fallbackEfetivo.aliados
             : null;
-        const slots = this._obterAliadosSlots(slotsFallback);
+        const slots = this._obterAliadosSlots(null, slotsFallback);
         for (let i = 0; i < this.maxAliados; i++) {
             this._atualizarCardAliadoSlot(i + 1, slots[i]);
         }

@@ -146,6 +146,11 @@ class HUDManager {
  }
  if (txtExpAtual) txtExpAtual.innerText = expAtual;
  if (txtExpProximo) txtExpProximo.innerText = expMax;
+ } else {
+ const barraHp = document.getElementById("hud-barra-hp-fill");
+ if (barraHp) barraHp.style.width = "0%";
+ const barraExp = document.getElementById("hud-barra-exp-fill");
+ if (barraExp) barraExp.style.width = "0%";
  }
  if (txtOuro) txtOuro.innerText = window.ouro;
  // Badge de status (fatia mÃ­nima do item 6)
@@ -370,7 +375,7 @@ class HUDManager {
 
  renderizarBarraStatus(ctx) {
  ctx.save();
- ctx.fillStyle = "rgba(0, 0, 0, 0.65)"; ctx.fillRect(0, 0, ctx.canvas.width, 24);
+ ctx.fillStyle = "rgba(0, 0, 0, 0.65)"; ctx.fillRect(0, 0, ctx.canvas.width, 26);
  // Nome da dungeon/zona ativa: o jogador precisa saber qual mapa esta aberto.
  const zonaFixaHud = window.zoneLoader && typeof window.zoneLoader.obterDungeonSelecionada === 'function'
   ? window.zoneLoader.obterDungeonSelecionada() : null;
@@ -378,11 +383,11 @@ class HUDManager {
   ? window.zoneLoader.zonaDoAndar(Math.max(1, Number(window.andarAtual) || 1)) : null);
  if (zonaAtivaHud && zonaAtivaHud.nome) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  ctx.fillRect(ctx.canvas.width / 2 - 130, 24, 260, 13);
+  ctx.fillRect(ctx.canvas.width / 2 - 130, 26, 260, 14);
   ctx.font = "7px 'Press Start 2P', monospace";
   ctx.textAlign = 'center';
   ctx.fillStyle = '#b9d8ff';
-  ctx.fillText(String(zonaAtivaHud.nome).toUpperCase().slice(0, 30), ctx.canvas.width / 2, 32);
+  ctx.fillText(String(zonaAtivaHud.nome).toUpperCase().slice(0, 30), ctx.canvas.width / 2, 34);
  }
  let moedasOuro = window.ouro; let textoTurno = "ESPERA"; let corTurno = "#ffffff";
  if (window.turnos) {
@@ -402,21 +407,21 @@ class HUDManager {
  ctx.textBaseline = "middle";
  ctx.textAlign = "left";
  ctx.fillStyle = "#ffffff";
- ctx.fillText(stringStatus, 15, 12);
+ ctx.fillText(stringStatus, 15, 14);
  // Contador canÃ´nico de andar no centro da barra (B1F, B2F, B3F...)
  const andarAtual = Math.max(1, Number(window.andarAtual) || 1);
  ctx.textAlign = "center";
  ctx.fillStyle = "#3fd8e8";
  const rotuloAndar = window.rotuloAndarPMD ? window.rotuloAndarPMD(andarAtual) : `B${andarAtual}F`;
- ctx.fillText(`ANDAR ${rotuloAndar}`, textoClima ? ctx.canvas.width / 2 - 70 : ctx.canvas.width / 2, 12);
+ ctx.fillText(`ANDAR ${rotuloAndar}`, textoClima ? ctx.canvas.width / 2 - 70 : ctx.canvas.width / 2, 14);
  if (textoClima) {
  ctx.textAlign = "center";
  ctx.fillStyle = corClima;
- ctx.fillText(textoClima, ctx.canvas.width / 2 + 45, 12);
+ ctx.fillText(textoClima, ctx.canvas.width / 2 + 45, 14);
  }
  ctx.textAlign = "right";
  ctx.fillStyle = corTurno;
- ctx.fillText(textoTurno, ctx.canvas.width - 15, 12);
+ ctx.fillText(textoTurno, ctx.canvas.width - 15, 14);
  ctx.restore();
  }
 

@@ -470,13 +470,11 @@ class MenuBolsa {
         ctx.fillStyle = "rgba(3, 6, 16, 0.52)";
         ctx.fillRect(0, 0, larguraCanvas, alturaCanvas);
 
-        // --- Geometria da janela: SEMPRE até 3 colunas visíveis; o resto vem por "página" ---
+        // --- Geometria da janela: SEMPRE até 2 colunas visíveis para caber nomes completos; o resto vem por "página" ---
         const linhasEst = this.linhasVisiveis();
         const colunasTotais = Math.max(1, Math.ceil(this.itens.length / linhasEst));
-        // Sempre 3 colunas VISÍVEIS (mesmo se a 3ª estiver vazia) — largura estável
-        // para a área de descrição não ficar estreita/cortada com poucos itens.
-        const colunasEst = 3;
-        const larguraDesejada = 36 + colunasEst * 188 + (colunasEst - 1) * 8; // colunas mais largas para a fonte maior
+        const colunasEst = 2;
+        const larguraDesejada = 36 + colunasEst * 276 + (colunasEst - 1) * 10;
         const largura = Math.min(Math.max(384, larguraDesejada), larguraCanvas - 32);
         const altura = this.obterAlturaJanela();
         const x = Math.floor((larguraCanvas - largura) / 2);
@@ -687,12 +685,13 @@ class MenuBolsa {
 
         // SUBMENU DE ACOES DO ITEM (ao confirmar item na bolsa)
         if (this.modoAcaoItem && Array.isArray(this.acoesItem) && this.acoesItem.length) {
-            const subW = 190;
+            const subW = 200;
             const rowH = 30;
             const subH = 24 + this.acoesItem.length * rowH;
-            let subX = x + largura - 8;
+            const colSelecionada = Math.floor(this.cursor / linhasEst) - primeira;
+            let subX = colSelecionada === 0 ? (x + Math.floor(largura / 2) + 8) : (x + 18);
             let subY = y + 54;
-            if (subX + subW > larguraCanvas - 8) subX = Math.max(8, x - subW + 8);
+            if (subX + subW > larguraCanvas - 8) subX = Math.max(8, larguraCanvas - subW - 12);
             if (subY + subH > alturaCanvas - 8) subY = Math.max(8, alturaCanvas - subH - 8);
             if (pronto) {
                 ctx.globalAlpha = 0.92;
@@ -717,7 +716,7 @@ class MenuBolsa {
                 if (desativado) ctx.fillStyle = selecionado ? "#8f8f8f" : "#666666";
                 else ctx.fillStyle = selecionado ? "#ffe67a" : "#FFFFFF";
                 const seta = selecionado ? "> " : "  ";
-                ctx.fillText(seta + opt.rotulo, subX + 16, ry + rowH / 2);
+                ctx.fillText(seta + opt.rotulo, subX + 20, ry + rowH / 2);
                 if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
                     if (pronto) {
                         ctx.drawImage(this.img.cursor, 0, 0, 11, 11, subX + 2, ry + (rowH - 16) / 2, 16, 16);

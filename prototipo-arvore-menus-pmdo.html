@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipo - Arvore de Menus PMDO</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Consolas, "Courier New", monospace;
+    background: #101622;
+    color: #eef3ff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #172033;
+    border-bottom: 2px solid #3c5480;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .controles-topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    background: #22314d;
+    color: #eef3ff;
+    border: 1px solid #5677b3;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  button:hover { background: #2d4166; }
+  button.ativo {
+    background: #3d5d94;
+    border-color: #9dc0ff;
+  }
+  .pilha-barra {
+    background: #0c111b;
+    border-bottom: 1px solid #2a3b5c;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #9ec0ff;
+  }
+  main {
+    flex: 1;
+    position: relative;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cena-area {
+    position: relative;
+    min-height: 440px;
+    border: 2px solid #3a527d;
+    background: #141c2b;
+    padding: 16px;
+    overflow: auto;
+  }
+  .cena-fundo-info {
+    color: #7c93bd;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .janelas-camada {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .janela-pmdo {
+    background: #162447;
+    border: 3px solid #c9d8ff;
+    box-shadow: inset 0 0 0 2px #29437d;
+    min-width: 220px;
+    max-width: 380px;
+    padding: 8px 10px;
+  }
+  .janela-pmdo.larga {
+    min-width: 340px;
+    max-width: 480px;
+  }
+  .janela-titulo {
+    font-weight: bold;
+    color: #ffd866;
+    border-bottom: 1px solid #4966a3;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .lista-opcoes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .opcao-item {
+    padding: 4px 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .opcao-item:hover {
+    background: #203466;
+  }
+  .opcao-item.selecionada {
+    background: #274280;
+    border-color: #ffd866;
+  }
+  .opcao-item.desabilitada {
+    color: #e06c75;
+  }
+  .cursor-seta {
+    color: #ffd866;
+    margin-right: 4px;
+  }
+  .painel-resumo {
+    margin-top: 8px;
+    border-top: 1px solid #4966a3;
+    padding-top: 6px;
+    font-size: 12px;
+    color: #cfdcf7;
+    line-height: 1.45;
+  }
+  .abas-sumario {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .aba-btn {
+    font-size: 11px;
+    padding: 3px 6px;
+    background: #1b2c54;
+    border: 1px solid #4d6ca8;
+  }
+  .aba-btn.ativa {
+    background: #355496;
+    border-color: #ffd866;
+    color: #ffd866;
+  }
+  .bloco-info {
+    font-size: 12px;
+    line-height: 1.5;
+    background: #101b36;
+    border: 1px solid #354e82;
+    padding: 8px;
+  }
+  .linha-stat {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dotted #2c416e;
+    padding: 2px 0;
+  }
+  footer {
+    background: #0c111b;
+    border-top: 1px solid #2a3b5c;
+    padding: 8px 16px;
+    font-size: 12px;
+  }
+  .log-lista {
+    max-height: 92px;
+    overflow-y: auto;
+    color: #b8c9eb;
+    line-height: 1.4;
+  }
+  .dica {
+    color: #8da6d4;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <strong>Prototipo - Ordem de Abertura dos Menus PMDO</strong>
+  </div>
+  <div class="controles-topo">
+    <button id="btnAbrirEsc">Abrir Menu (Esc)</button>
+    <button id="btnVoltar">Voltar (Backspace)</button>
+    <button id="btnFecharTudo">Fechar Tudo</button>
+    <span>| Cena:</span>
+    <button id="btnCenaDungeon" class="ativo">Dungeon</button>
+    <button id="btnCenaVila">Vila (Ground)</button>
+    <span>|</span>
+    <button id="btnMenuInicial">Simular Tela de Titulo (TopMenu)</button>
+  </div>
+</header>
+
+<div class="pilha-barra" id="barraPilha">Pilha de Menus: (nenhum menu aberto - pressione Esc)</div>
+
+<main>
+  <div class="cena-area">
+    <div class="cena-fundo-info" id="infoCena"></div>
+    <div class="janelas-camada" id="camadaJanelas"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="dica">Controles: [Esc] Abre Menu / Fecha ou Volta | [Setas / W A S D] Navega (Esquerda/Direita muda pagina no Sumario) | [Enter] Confirma | [Backspace] Volta 1 nivel | Ou clique diretamente nas opcoes.</div>
+  <div class="log-lista" id="logLista"></div>
+</footer>
+
+<script>
+(function () {
+  // --- ESTADO DO PROTOTIPO ---
+  const ESTADO = {
+    cena: 'dungeon', // 'dungeon' | 'vila'
+    pilha: [],       // cada item: { tipo, titulo, classeCanonica, cursor, extra }
+    equipe: [
+      {
+        nome: 'Pikachu',
+        especie: 'Pikachu',
+        tipo: 'Electric',
+        nivel: 14,
+        pv: '42/42',
+        barriga: '85/100',
+        exp: '1240/1600',
+        habilidade: 'Static - Pode paralisar quem atacar de perto.',
+        item: 'Oran Berry',
+        tatica: 'Follow Me',
+        status: ['Focused'],
+        stats: { PV: 42, Vel: 28, Atq: 22, Def: 16, AtqEsp: 24, DefEsp: 18 },
+        evolucao: 'Raichu (Thunder Stone)',
+        golpes: [
+          { nome: 'Thunder Shock', pp: '28/30', ativoIA: true, tipo: 'Electric', cat: 'Special', poder: 40, prec: '100%', alcance: 'Frente' },
+          { nome: 'Quick Attack', pp: '25/30', ativoIA: true, tipo: 'Normal', cat: 'Physical', poder: 40, prec: '100%', alcance: '2 tiles' },
+          { nome: 'Thunder Wave', pp: '20/20', ativoIA: true, tipo: 'Electric', cat: 'Status', poder: '--', prec: '90%', alcance: 'Frente' },
+          { nome: 'Growl', pp: '35/40', ativoIA: false, tipo: 'Normal', cat: 'Status', poder: '--', prec: '100%', alcance: 'Sala' }
+        ],
+        learnset: ['Nv.1: Thunder Shock', 'Nv.1: Growl', 'Nv.5: Tail Whip', 'Nv.10: Quick Attack', 'Nv.13: Thunder Wave', 'Nv.18: Electro Ball']
+      },
+      {
+        nome: 'Bulbasaur',
+        especie: 'Bulbasaur',
+        tipo: 'Grass / Poison',
+        nivel: 13,
+        pv: '46/46',
+        barriga: '90/100',
+        exp: '980/1400',
+        habilidade: 'Overgrow - Fortalece golpes Grass com PV baixo.',
+        item: 'Pecha Scarf',
+        tatica: 'Go After Foes',
+        status: [],
+        stats: { PV: 46, Vel: 17, Atq: 20, Def: 21, AtqEsp: 25, DefEsp: 24 },
+        evolucao: 'Ivysaur (Nivel 16)',
+        golpes: [
+          { nome: 'Vine Whip', pp: '22/25', ativoIA: true, tipo: 'Grass', cat: 'Physical', poder: 45, prec: '100%', alcance: '2 tiles' },
+          { nome: 'Leech Seed', pp: '10/10', ativoIA: true, tipo: 'Grass', cat: 'Status', poder: '--', prec: '90%', alcance: 'Frente' },
+          { nome: 'Tackle', pp: '35/35', ativoIA: true, tipo: 'Normal', cat: 'Physical', poder: 40, prec: '100%', alcance: 'Frente' }
+        ],
+        learnset: ['Nv.1: Tackle', 'Nv.3: Growl', 'Nv.7: Leech Seed', 'Nv.9: Vine Whip', 'Nv.15: Sleep Powder']
+      }
+    ],
+    mochila: [
+      { nome: 'Apple', uso: 'Comer', desc: 'Restaura 50 de Barriga.', raridade: 'Comum', valor: 50 },
+      { nome: 'Oran Berry', uso: 'Comer', desc: 'Restaura 100 de PV.', raridade: 'Comum', valor: 80 },
+      { nome: 'Gravelerock', uso: 'Lancar', desc: 'Causa 20 de dano fixo ao atingir um alvo.', raridade: 'Comum', valor: 30 },
+      { nome: 'TM Thunderbolt', uso: 'Ensinar', desc: 'Ensina o golpe Thunderbolt.', raridade: 'Raro', valor: 1500 }
+    ],
+    chaoDungeon: { tipo: 'item', nome: 'Max Elixir', desc: 'Restaura PP de todos os golpes.' },
+    taticasDisponiveis: ['Follow Me', 'Go After Foes', 'Avoid Trouble', 'Get Away', 'Wait There'],
+    config: {
+      musica: 8,
+      sons: 9,
+      velocidadeBatalha: 'Normal',
+      minimapa: '70%'
+    },
+    logs: []
+  };
+
+  // --- REGISTRO ---
+  function registrarLog(msg) {
+    const agora = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+    ESTADO.logs.unshift(`[${agora}] ${msg}`);
+    if (ESTADO.logs.length > 30) ESTADO.logs.pop();
+  }
+
+  // --- REGRAS CANONICAS DE MONTAGEM DOS MENUS ---
+  function obterOpcoesMenu(janela) {
+    const emDungeon = ESTADO.cena === 'dungeon';
+
+    switch (janela.tipo) {
+      case 'TopMenu':
+        return [
+          { rotulo: 'Continuar (Continue)', acao: () => fecharTudo('Entrou no jogo via Continuar.') },
+          { rotulo: 'Roguelocke (RogueMenu)', acao: () => empilharMenu('RogueMenu', 'Roguelocke', 'RogueMenu') },
+          { rotulo: 'Recordes (RecordsMenu)', acao: () => empilharMenu('RecordsMenu', 'Recordes', 'RecordsMenu') },
+          { rotulo: 'Opcoes (OptionsMenu)', acao: () => empilharMenu('OptionsMenu', 'Opcoes', 'OptionsMenu') },
+          { rotulo: 'Mods (ModsMenu)', acao: () => empilharMenu('SubSimples', 'Mods', 'ModsMenu', { linhas: ['Enable_Mission_Board [x]', 'Gender_Unlock [ ]'] }) },
+          { rotulo: 'Sair do Jogo', acao: () => fecharTudo('Saiu da simulacao de Tela de Titulo.') }
+        ];
+
+      case 'RogueMenu':
+        return [
+          { rotulo: 'Novo Jogo (RogueDestMenu)', acao: () => empilharMenu('SubSimples', 'Destino Roguelocke', 'RogueDestMenu', { linhas: ['Escolha a dungeon -> CharaChoiceMenu -> SeedInputMenu'] }) },
+          { rotulo: 'Carregar Jogo (QuicksaveMenu)', acao: () => empilharMenu('SubSimples', 'Quicksaves', 'QuicksaveMenu', { linhas: ['Nenhum quicksave salvo neste prototipo.'] }) },
+          { rotulo: 'Detalhes (RogueInfoMenu)', acao: () => empilharMenu('SubSimples', 'Sobre Roguelocke', 'RogueInfoMenu', { linhas: ['Modo permadeath com geracao por semente.'] }) },
+          { rotulo: 'Voltar', acao: () => voltarMenu() }
+        ];
+
+      case 'RecordsMenu':
+        return [
+          { rotulo: 'Replays (ReplaysMenu)', acao: () => empilharMenu('SubSimples', 'Replays', 'ReplaysMenu -> ReplayChosenMenu', { linhas: ['Replay_01.rsrec'] }) },
+          { rotulo: 'Pontuacoes (ScoreMenu)', acao: () => empilharMenu('SubSimples', 'Pontuacoes', 'ScoreMenu -> FinalResultsMenu', { linhas: ['Tiny Woods - Nv. 14 - 1200 pts'] }) },
+          { rotulo: 'Pokedex (DexMenu)', acao: () => empilharMenu('SubSimples', 'Pokedex', 'DexMenu', { linhas: ['Vistos: 12 | Capturados: 2'] }) },
+          { rotulo: 'Voltar', acao: () => voltarMenu() }
+        ];
+
+      case 'OptionsMenu':
+        return [
+          { rotulo: 'Configuracoes (SettingsTitleMenu)', acao: () => empilharMenu('SettingsMenu', 'Configuracoes', 'SettingsTitleMenu -> SettingsPageMenu') },
+          { rotulo: 'Teclado (KeyControlsMenu)', acao: () => empilharMenu('SubSimples', 'Teclado', 'KeyControlsMenu -> GetKeyMenu', { linhas: ['Confirmar: Z / Enter', 'Cancelar: X / Esc', 'Menu: Esc'] }) },
+          { rotulo: 'Gamepad (GamepadControlsMenu)', acao: () => empilharMenu('SubSimples', 'Gamepad', 'GamepadControlsMenu -> GetButtonMenu', { linhas: ['Configuracao de controle'] }) },
+          { rotulo: 'Voltar', acao: () => voltarMenu() }
+        ];
+
+      case 'MainMenu': {
+        const lista = [
+          {
+            rotulo: 'Golpes (Moves)',
+            acao: () => empilharMenu('SkillMenu', `Golpes de ${ESTADO.equipe[0].nome}`, 'SkillMenu', { membroIdx: 0 })
+          },
+          {
+            rotulo: 'Itens (Items)',
+            acao: () => empilharMenu('ItemMenu', 'Mochila de Itens', 'ItemMenu')
+          },
+          {
+            rotulo: 'Taticas (Tactics)',
+            habilitado: ESTADO.equipe.length > 1,
+            acao: () => empilharMenu('TacticsMenu', 'Taticas', 'TacticsMenu')
+          },
+          {
+            rotulo: 'Equipe (Team)',
+            acao: () => empilharMenu('TeamMenu', 'Equipe', 'TeamMenu')
+          }
+        ];
+        if (emDungeon) {
+          lista.push({
+            rotulo: 'Chao (Ground)',
+            habilitado: Boolean(ESTADO.chaoDungeon),
+            acao: () => empilharMenu('ItemUnderfootMenu', `Chao: ${ESTADO.chaoDungeon.nome}`, 'ItemUnderfootMenu')
+          });
+        }
+        lista.push({
+          rotulo: 'Outros (Others)',
+          acao: () => empilharMenu('OthersMenu', 'Outros', 'OthersMenu')
+        });
+        if (emDungeon) {
+          lista.push({
+            rotulo: 'Descansar (Rest)',
+            acao: () => empilharMenu('RestMenu', 'Descansar', 'RestMenu')
+          });
+        } else {
+          lista.push({
+            rotulo: 'Salvar (Save)',
+            acao: () => empilharMenu('SaveMenu', 'Salvar Jogo', 'MainMenu.SaveAction')
+          });
+        }
+        lista.push({
+          rotulo: 'Sair (Exit)',
+          acao: () => fecharTudo('Fechou MainMenu pela opcao Sair.')
+        });
+        return lista;
+      }
+
+      case 'SkillMenu': {
+        const mIdx = janela.extra.membroIdx || 0;
+        const membro = ESTADO.equipe[mIdx];
+        return membro.golpes.map((g, idx) => ({
+          rotulo: `${g.ativoIA ? '[x]' : '[ ]'} ${g.nome}`,
+          direita: g.pp,
+          acao: () => empilharMenu('SkillChosenMenu', g.nome, 'SkillChosenMenu', { membroIdx: mIdx, golpeIdx: idx })
+        }));
+      }
+
+      case 'SkillChosenMenu': {
+        const { membroIdx, golpeIdx } = janela.extra;
+        const golpe = ESTADO.equipe[membroIdx].golpes[golpeIdx];
+        const opcoes = [];
+        if (emDungeon && membroIdx === 0) {
+          opcoes.push({
+            rotulo: 'Usar (Use)',
+            acao: () => fecharTudo(`${ESTADO.equipe[membroIdx].nome} usou ${golpe.nome}!`)
+          });
+        }
+        opcoes.push({
+          rotulo: 'Alterar (Switch IA)',
+          acao: () => {
+            golpe.ativoIA = !golpe.ativoIA;
+            registrarLog(`Golpe ${golpe.nome} ${golpe.ativoIA ? 'ativado' : 'desativado'} para IA.`);
+            voltarMenu();
+          }
+        });
+        opcoes.push({
+          rotulo: 'Mover para cima (Shift Up)',
+          habilitado: golpeIdx > 0,
+          acao: () => {
+            const arr = ESTADO.equipe[membroIdx].golpes;
+            const tmp = arr[golpeIdx - 1];
+            arr[golpeIdx - 1] = arr[golpeIdx];
+            arr[golpeIdx] = tmp;
+            registrarLog(`Moveu ${golpe.nome} para cima.`);
+            voltarMenu();
+          }
+        });
+        opcoes.push({
+          rotulo: 'Mover para baixo (Shift Down)',
+          habilitado: golpeIdx < ESTADO.equipe[membroIdx].golpes.length - 1,
+          acao: () => {
+            const arr = ESTADO.equipe[membroIdx].golpes;
+            const tmp = arr[golpeIdx + 1];
+            arr[golpeIdx + 1] = arr[golpeIdx];
+            arr[golpeIdx] = tmp;
+            registrarLog(`Moveu ${golpe.nome} para baixo.`);
+            voltarMenu();
+          }
+        });
+        opcoes.push({ rotulo: 'Sair (Exit)', acao: () => voltarMenu() });
+        return opcoes;
+      }
+
+      case 'ItemMenu': {
+        const lista = [];
+        ESTADO.equipe.forEach((m, idx) => {
+          if (m.item) {
+            lista.push({
+              rotulo: `${idx + 1}: ${m.item}`,
+              direita: 'Equipado',
+              acao: () => empilharMenu('ItemChosenMenu', m.item, 'ItemChosenMenu', { equipado: true, membroIdx: idx, itemNome: m.item })
+            });
+          }
+        });
+        ESTADO.mochila.forEach((it, idx) => {
+          lista.push({
+            rotulo: it.nome,
+            direita: `${it.valor}G`,
+            acao: () => empilharMenu('ItemChosenMenu', it.nome, 'ItemChosenMenu', { equipado: false, bolsaIdx: idx, itemNome: it.nome, item: it })
+          });
+        });
+        return lista;
+      }
+
+      case 'ItemChosenMenu': {
+        const { equipado, itemNome, item } = janela.extra;
+        const opcoes = [];
+        if (!equipado && item) {
+          opcoes.push({
+            rotulo: `${item.uso} (${item.uso === 'Ensinar' ? 'Teach' : 'Use'})`,
+            acao: () => {
+              if (item.uso === 'Ensinar') {
+                empilharMenu('SubSimples', 'Para quem? (TeachWhomMenu)', 'TeachWhomMenu -> TeachMenu', { linhas: ESTADO.equipe.map((m) => `${m.nome} - Compativel`) });
+              } else {
+                empilharMenu('ItemTargetMenu', 'Quem? (ItemTargetMenu)', 'ItemTargetMenu', { itemNome });
+              }
+            }
+          });
+          opcoes.push({
+            rotulo: 'Dar (Give)',
+            acao: () => empilharMenu('ItemTargetMenu', 'Dar para quem?', 'ItemTargetMenu', { itemNome })
+          });
+        } else {
+          opcoes.push({
+            rotulo: 'Retirar (Take)',
+            acao: () => {
+              registrarLog(`Retirou ${itemNome} para a mochila.`);
+              voltarMenu();
+            }
+          });
+          opcoes.push({
+            rotulo: 'Trocar (Swap)',
+            acao: () => empilharMenu('SubSimples', 'Trocar por? (ItemMenu)', 'ItemMenu (Swap)', { linhas: ESTADO.mochila.map((it) => it.nome) })
+          });
+        }
+        if (emDungeon) {
+          opcoes.push({ rotulo: 'Colocar no chao (Place)', acao: () => fecharTudo(`Colocou ${itemNome} no chao.`) });
+          opcoes.push({ rotulo: 'Lancar (Throw)', acao: () => fecharTudo(`Lancou ${itemNome}.`) });
+        } else {
+          opcoes.push({ rotulo: 'Lixo (Trash)', acao: () => { registrarLog(`Descartou ${itemNome}.`); voltarMenu(); } });
+        }
+        if (item && item.uso === 'Ensinar') {
+          opcoes.push({ rotulo: 'Detalhes (Info)', acao: () => empilharMenu('SubSimples', 'Detalhes da TM', 'TeachInfoMenu', { linhas: ['Ensina Thunderbolt (Electric / Special).'] }) });
+        }
+        opcoes.push({ rotulo: 'Sair (Exit)', acao: () => voltarMenu() });
+        return opcoes;
+      }
+
+      case 'ItemTargetMenu':
+        return ESTADO.equipe.map((m) => ({
+          rotulo: `${m.nome} (Nv.${m.nivel})`,
+          direita: m.pv,
+          acao: () => fecharTudo(`Aplicou ${janela.extra.itemNome} em ${m.nome}.`)
+        }));
+
+      case 'TacticsMenu': {
+        const opcoes = [
+          {
+            rotulo: 'Todos (Everyone)',
+            direita: ESTADO.equipe[0].tatica,
+            acao: () => {
+              const prox = proximaTatica(ESTADO.equipe[0].tatica);
+              ESTADO.equipe.forEach((m) => { m.tatica = prox; });
+              registrarLog(`Tatica de Todos alterada para: ${prox}.`);
+            }
+          }
+        ];
+        ESTADO.equipe.forEach((m) => {
+          opcoes.push({
+            rotulo: m.nome,
+            direita: m.tatica,
+            acao: () => {
+              m.tatica = proximaTatica(m.tatica);
+              registrarLog(`Tatica de ${m.nome} alterada para: ${m.tatica}.`);
+            }
+          });
+        });
+        return opcoes;
+      }
+
+      case 'TeamMenu':
+        return ESTADO.equipe.map((m, idx) => ({
+          rotulo: m.nome,
+          direita: `Nv.${m.nivel}`,
+          acao: () => empilharMenu('TeamChosenMenu', m.nome, 'TeamChosenMenu', { membroIdx: idx })
+        }));
+
+      case 'TeamChosenMenu': {
+        const mIdx = janela.extra.membroIdx;
+        const membro = ESTADO.equipe[mIdx];
+        const temStatus = emDungeon && (membro.status.length > 0 || true);
+        const opcoes = [
+          {
+            rotulo: 'Sumario (Summary)',
+            acao: () => empilharMenu('MemberSummary', `Sumario - ${membro.nome}`, 'MemberFeaturesMenu (1/4)', { membroIdx: mIdx, pagina: 0 })
+          },
+          {
+            rotulo: 'Estado (Statuses)',
+            habilitado: temStatus,
+            acao: () => empilharMenu('SubSimples', `Estado - ${membro.nome}`, 'StatusMenu', {
+              linhas: [
+                'Clima do Mapa: Clear',
+                ...(membro.status.length ? membro.status.map((s) => `Status: ${s}`) : ['Nenhum status negativo no Pokemon.'])
+              ]
+            })
+          }
+        ];
+        if (mIdx > 0) {
+          opcoes.push({
+            rotulo: 'Mover para cima (Shift Up)',
+            acao: () => { registrarLog(`Moveu ${membro.nome} para cima na equipe.`); voltarMenu(); }
+          });
+        }
+        if (mIdx < ESTADO.equipe.length - 1) {
+          opcoes.push({
+            rotulo: 'Mover para baixo (Shift Down)',
+            acao: () => { registrarLog(`Moveu ${membro.nome} para baixo na equipe.`); voltarMenu(); }
+          });
+        }
+        if (mIdx === 0 && emDungeon) {
+          opcoes.push({
+            rotulo: 'Modo de Equipe (Team Mode)',
+            acao: () => fecharTudo('Alternou Modo de Equipe.')
+          });
+        } else if (mIdx !== 0) {
+          opcoes.push({
+            rotulo: 'Tornar Lider (Make Leader)',
+            acao: () => fecharTudo(`${membro.nome} agora e o lider da equipe.`)
+          });
+        }
+        if (emDungeon && mIdx !== 0) {
+          opcoes.push({
+            rotulo: 'Enviar para Casa (Send Home)',
+            acao: () => fecharTudo(`${membro.nome} foi enviado para casa.`)
+          });
+        }
+        opcoes.push({ rotulo: 'Sair (Exit)', acao: () => voltarMenu() });
+        return opcoes;
+      }
+
+      case 'ItemUnderfootMenu':
+        return [
+          { rotulo: 'Coletar (Pick Up)', acao: () => fecharTudo(`Coletou ${ESTADO.chaoDungeon.nome}.`) },
+          { rotulo: 'Substituir (Replace)', acao: () => empilharMenu('SubSimples', 'Substituir qual item?', 'ItemMenu (Replace)', { linhas: ESTADO.mochila.map((it) => it.nome) }) },
+          { rotulo: 'Usar (Use)', acao: () => fecharTudo(`Usou ${ESTADO.chaoDungeon.nome} direto do chao.`) },
+          { rotulo: 'Segurar (Hold)', acao: () => fecharTudo(`Equipou ${ESTADO.chaoDungeon.nome}.`) },
+          { rotulo: 'Lancar (Throw)', acao: () => fecharTudo(`Lancou ${ESTADO.chaoDungeon.nome}.`) }
+        ];
+
+      case 'OthersMenu':
+        return [
+          { rotulo: 'Historico de Mensagens (Message Log)', acao: () => empilharMenu('SubSimples', 'Historico de Mensagens', 'MsgLogMenu', { linhas: ESTADO.logs.slice(0, 6) }) },
+          { rotulo: 'Configuracoes (Settings)', acao: () => empilharMenu('SettingsMenu', 'Configuracoes', 'SettingsTitleMenu -> SettingsPageMenu') },
+          { rotulo: 'Teclado (Keyboard)', acao: () => empilharMenu('SubSimples', 'Teclado', 'KeyControlsMenu -> GetKeyMenu', { linhas: ['Confirmar: Enter', 'Cancelar: Esc', 'Menu: Esc'] }) },
+          { rotulo: 'Gamepad (GamePad)', acao: () => empilharMenu('SubSimples', 'Gamepad', 'GamepadControlsMenu -> GetButtonMenu', { linhas: ['Botao A: Confirmar', 'Botao B: Cancelar'] }) }
+        ];
+
+      case 'SettingsMenu':
+        return [
+          { rotulo: 'Musica', direita: String(ESTADO.config.musica), acao: () => { ESTADO.config.musica = (ESTADO.config.musica + 1) % 11; } },
+          { rotulo: 'Sons', direita: String(ESTADO.config.sons), acao: () => { ESTADO.config.sons = (ESTADO.config.sons + 1) % 11; } },
+          { rotulo: 'Velocidade de Batalha', direita: ESTADO.config.velocidadeBatalha, acao: () => { ESTADO.config.velocidadeBatalha = ESTADO.config.velocidadeBatalha === 'Normal' ? 'Rapida' : 'Normal'; } },
+          { rotulo: 'Minimapa', direita: ESTADO.config.minimapa, acao: () => { ESTADO.config.minimapa = ESTADO.config.minimapa === '70%' ? '100%' : '70%'; } },
+          { rotulo: 'Voltar', acao: () => voltarMenu() }
+        ];
+
+      case 'RestMenu':
+        return [
+          { rotulo: 'Suspender / Quicksave (Suspend)', acao: () => fecharTudo('Jogo suspenso (Quicksave criado).') },
+          { rotulo: 'Desistir (Give Up)', acao: () => fecharTudo('Desistiu da dungeon (GiveUp).') }
+        ];
+
+      case 'SaveMenu':
+        return [
+          { rotulo: 'Salvar e Continuar', acao: () => fecharTudo('Jogo salvo na Vila!') },
+          { rotulo: 'Salvar e Sair para o Titulo', acao: () => { ESTADO.pilha = []; empilharMenu('TopMenu', 'Tela de Titulo', 'TopMenu'); } },
+          { rotulo: 'Cancelar', acao: () => voltarMenu() }
+        ];
+
+      case 'SubSimples':
+        return [{ rotulo: 'Voltar', acao: () => voltarMenu() }];
+
+      default:
+        return [];
+    }
+  }
+
+  function proximaTatica(atual) {
+    const idx = ESTADO.taticasDisponiveis.indexOf(atual);
+    return ESTADO.taticasDisponiveis[(idx + 1) % ESTADO.taticasDisponiveis.length];
+  }
+
+  // --- ACOES DE PILHA ---
+  function empilharMenu(tipo, titulo, classeCanonica, extra = {}) {
+    ESTADO.pilha.push({ tipo, titulo, classeCanonica, cursor: 0, extra });
+    registrarLog(`Abriu ${classeCanonica} (${titulo}).`);
+    renderizar();
+  }
+
+  function voltarMenu() {
+    if (ESTADO.pilha.length === 0) return;
+    const removido = ESTADO.pilha.pop();
+    registrarLog(`Fechou ${removido.classeCanonica}.`);
+    renderizar();
+  }
+
+  function fecharTudo(mensagem) {
+    ESTADO.pilha = [];
+    if (mensagem) registrarLog(mensagem);
+    renderizar();
+  }
+
+  function abrirMenuPrincipal() {
+    if (ESTADO.pilha.length === 0) {
+      empilharMenu('MainMenu', 'Menu Principal', 'MainMenu');
+    } else {
+      voltarMenu();
+    }
+  }
+
+  function confirmarOpcao() {
+    const topo = ESTADO.pilha[ESTADO.pilha.length - 1];
+    if (!topo) return;
+    if (topo.tipo === 'MemberSummary') return;
+    const opcoes = obterOpcoesMenu(topo);
+    const escolha = opcoes[topo.cursor];
+    if (!escolha) return;
+    if (escolha.habilitado === false) {
+      registrarLog(`Opcao desabilitada pela regra canonica: ${escolha.rotulo}`);
+      renderizar();
+      return;
+    }
+    escolha.acao();
+    renderizar();
+  }
+
+  function moverCursor(delta) {
+    const topo = ESTADO.pilha[ESTADO.pilha.length - 1];
+    if (!topo) return;
+    if (topo.tipo === 'MemberSummary') {
+      topo.extra.membroIdx = (topo.extra.membroIdx + delta + ESTADO.equipe.length) % ESTADO.equipe.length;
+      const m = ESTADO.equipe[topo.extra.membroIdx];
+      topo.titulo = `Sumario - ${m.nome}`;
+      registrarLog(`Sumario alternou membro para ${m.nome}.`);
+      renderizar();
+      return;
+    }
+    const opcoes = obterOpcoesMenu(topo);
+    if (opcoes.length === 0) return;
+    topo.cursor = (topo.cursor + delta + opcoes.length) % opcoes.length;
+    renderizar();
+  }
+
+  function moverPaginaHorizontal(delta) {
+    const topo = ESTADO.pilha[ESTADO.pilha.length - 1];
+    if (!topo) return;
+    if (topo.tipo === 'MemberSummary') {
+      const classesAbas = [
+        'MemberFeaturesMenu (1/4)',
+        'MemberStatsMenu (2/4)',
+        'MemberInfoMenu (3/4)',
+        'MemberLearnsetMenu (4/4)'
+      ];
+      topo.extra.pagina = (topo.extra.pagina + delta + 4) % 4;
+      topo.classeCanonica = classesAbas[topo.extra.pagina];
+      registrarLog(`Sumario mudou para aba ${topo.classeCanonica}.`);
+      renderizar();
+    } else if (topo.tipo === 'SkillMenu') {
+      topo.extra.membroIdx = (topo.extra.membroIdx + delta + ESTADO.equipe.length) % ESTADO.equipe.length;
+      topo.titulo = `Golpes de ${ESTADO.equipe[topo.extra.membroIdx].nome}`;
+      topo.cursor = 0;
+      registrarLog(`SkillMenu alternou para ${ESTADO.equipe[topo.extra.membroIdx].nome}.`);
+      renderizar();
+    }
+  }
+
+  // --- RENDERIZACAO ---
+  function renderizarSumarioMembro(janela) {
+    const box = document.createElement('div');
+    box.className = 'janela-pmdo larga';
+
+    const mIdx = janela.extra.membroIdx || 0;
+    const pag = janela.extra.pagina || 0;
+    const m = ESTADO.equipe[mIdx];
+
+    const titulo = document.createElement('div');
+    titulo.className = 'janela-titulo';
+    titulo.innerHTML = `<span>${janela.titulo}</span><span>(${pag + 1}/4)</span>`;
+    box.appendChild(titulo);
+
+    const abas = document.createElement('div');
+    abas.className = 'abas-sumario';
+    const nomesAbas = ['1. Caracteristicas', '2. Estatisticas', '3. Informacao', '4. Golpes por Nivel'];
+    const classesAbas = [
+      'MemberFeaturesMenu (1/4)',
+      'MemberStatsMenu (2/4)',
+      'MemberInfoMenu (3/4)',
+      'MemberLearnsetMenu (4/4)'
+    ];
+    nomesAbas.forEach((nome, i) => {
+      const b = document.createElement('button');
+      b.className = 'aba-btn' + (i === pag ? ' ativa' : '');
+      b.textContent = nome;
+      b.onclick = () => {
+        janela.extra.pagina = i;
+        janela.classeCanonica = classesAbas[i];
+        registrarLog(`Sumario mudou para aba ${janela.classeCanonica}.`);
+        renderizar();
+      };
+      abas.appendChild(b);
+    });
+    box.appendChild(abas);
+
+    const conteudo = document.createElement('div');
+    conteudo.className = 'bloco-info';
+    if (pag === 0) {
+      conteudo.innerHTML =
+        `<div><strong>${m.nome}</strong> / ${m.especie} | Nv. ${m.nivel} | Tipo: ${m.tipo}</div>` +
+        `<div>PV: ${m.pv} | Barriga: ${m.barriga}</div>` +
+        `<hr style="border-color:#2c416e">` +
+        `<div><strong>Golpes:</strong></div>` +
+        m.golpes.map((g) => `<div>- ${g.nome} (${g.pp})</div>`).join('') +
+        `<hr style="border-color:#2c416e">` +
+        `<div><strong>Habilidade:</strong> ${m.habilidade}</div>`;
+    } else if (pag === 1) {
+      conteudo.innerHTML =
+        `<div><strong>${m.nome}</strong> | Nv. ${m.nivel} | Exp: ${m.exp}</div>` +
+        `<div style="margin:6px 0"><strong>Estatisticas:</strong></div>` +
+        Object.entries(m.stats).map(([k, v]) => `<div class="linha-stat"><span>${k}</span><span>${v}</span></div>`).join('') +
+        `<div style="margin-top:6px"><strong>Item Equipado:</strong> ${m.item || 'Sem item'}</div>`;
+    } else if (pag === 2) {
+      conteudo.innerHTML =
+        `<div><strong>Especie:</strong> ${m.especie}</div>` +
+        `<div><strong>Tipo:</strong> ${m.tipo}</div>` +
+        `<div><strong>Encontrado em:</strong> Tiny Woods 1F</div>` +
+        `<hr style="border-color:#2c416e">` +
+        `<div><strong>Evolucao / Promocao:</strong> ${m.evolucao}</div>`;
+    } else {
+      conteudo.innerHTML =
+        `<div><strong>Golpes aprendiveis por nivel (${m.nome}):</strong></div>` +
+        m.learnset.map((l) => `<div>- ${l}</div>`).join('');
+    }
+    box.appendChild(conteudo);
+
+    const rodape = document.createElement('div');
+    rodape.className = 'painel-resumo';
+    rodape.textContent = 'Setas Esq/Dir: mudar pagina | Cima/Baixo: mudar Pokemon | Esc/Backspace: voltar';
+    box.appendChild(rodape);
+
+    return box;
+  }
+
+  function renderizar() {
+    // Barra de pilha
+    const barra = document.getElementById('barraPilha');
+    if (ESTADO.pilha.length === 0) {
+      barra.textContent = 'Pilha de Menus: (nenhum menu aberto - pressione Esc ou clique em Abrir Menu)';
+    } else {
+      barra.textContent = 'Pilha de Menus: ' + ESTADO.pilha.map((j) => j.classeCanonica).join(' > ');
+    }
+
+    // Cena
+    const infoCena = document.getElementById('infoCena');
+    infoCena.textContent = ESTADO.cena === 'dungeon'
+      ? 'Cena atual: DUNGEON (Tiny Woods - B2F) | Itens sob os pes: Max Elixir | Clima: Clear'
+      : 'Cena atual: VILA / GROUND (Base Camp) | Modo seguro com opcao Salvar';
+
+    document.getElementById('btnCenaDungeon').className = ESTADO.cena === 'dungeon' ? 'ativo' : '';
+    document.getElementById('btnCenaVila').className = ESTADO.cena === 'vila' ? 'ativo' : '';
+
+    // Janelas empilhadas
+    const camada = document.getElementById('camadaJanelas');
+    camada.innerHTML = '';
+
+    ESTADO.pilha.forEach((janela, profundidade) => {
+      const ehTopo = profundidade === ESTADO.pilha.length - 1;
+      if (janela.tipo === 'MemberSummary') {
+        camada.appendChild(renderizarSumarioMembro(janela));
+        return;
+      }
+
+      const box = document.createElement('div');
+      box.className = 'janela-pmdo';
+
+      const titulo = document.createElement('div');
+      titulo.className = 'janela-titulo';
+      titulo.innerHTML = `<span>${janela.titulo}</span><span>[${janela.classeCanonica}]</span>`;
+      box.appendChild(titulo);
+
+      const ul = document.createElement('ul');
+      ul.className = 'lista-opcoes';
+      const opcoes = obterOpcoesMenu(janela);
+
+      opcoes.forEach((op, idx) => {
+        const li = document.createElement('li');
+        const selecionada = ehTopo && idx === janela.cursor;
+        li.className = 'opcao-item' + (selecionada ? ' selecionada' : '') + (op.habilitado === false ? ' desabilitada' : '');
+
+        const esq = document.createElement('span');
+        esq.innerHTML = (selecionada ? '<span class="cursor-seta">&gt;</span>' : '<span style="margin-right:12px"></span>') + op.rotulo;
+        li.appendChild(esq);
+
+        if (op.direita) {
+          const dir = document.createElement('span');
+          dir.textContent = op.direita;
+          li.appendChild(dir);
+        }
+
+        li.onclick = () => {
+          if (!ehTopo) return;
+          janela.cursor = idx;
+          confirmarOpcao();
+        };
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+
+      // Painel de resumo contextual (como no PMDO)
+      if (janela.tipo === 'MainMenu') {
+        const res = document.createElement('div');
+        res.className = 'painel-resumo';
+        res.innerHTML =
+          `<div><strong>Dinheiro:</strong> 450 G</div>` +
+          ESTADO.equipe.map((m) => `<div>${m.nome} | Nv.${m.nivel} | PV ${m.pv} | Barriga ${m.barriga}</div>`).join('');
+        box.appendChild(res);
+      } else if (janela.tipo === 'TeamMenu') {
+        const m = ESTADO.equipe[janela.cursor] || ESTADO.equipe[0];
+        const res = document.createElement('div');
+        res.className = 'painel-resumo';
+        res.innerHTML = `<div><strong>${m.nome}</strong> (${m.tipo})</div><div>Item: ${m.item || 'Sem item'} | Exp: ${m.exp}</div>`;
+        box.appendChild(res);
+      } else if (janela.tipo === 'SkillMenu') {
+        const m = ESTADO.equipe[janela.extra.membroIdx || 0];
+        const g = m.golpes[janela.cursor] || m.golpes[0];
+        const res = document.createElement('div');
+        res.className = 'painel-resumo';
+        res.innerHTML = `<div>Tipo: ${g.tipo} | Cat: ${g.cat} | Forca: ${g.poder} | Prec: ${g.prec}</div><div>Esquerda/Direita alterna membro da equipe.</div>`;
+        box.appendChild(res);
+      } else if (janela.tipo === 'SubSimples' && janela.extra.linhas) {
+        const res = document.createElement('div');
+        res.className = 'painel-resumo';
+        res.innerHTML = janela.extra.linhas.map((l) => `<div>${l}</div>`).join('');
+        box.appendChild(res);
+      }
+
+      camada.appendChild(box);
+    });
+
+    // Log
+    const logEl = document.getElementById('logLista');
+    logEl.innerHTML = ESTADO.logs.map((l) => `<div>${l}</div>`).join('');
+  }
+
+  // --- ENTRADAS (TECLADO E BOTOES) ---
+  document.getElementById('btnAbrirEsc').onclick = () => abrirMenuPrincipal();
+  document.getElementById('btnVoltar').onclick = () => voltarMenu();
+  document.getElementById('btnFecharTudo').onclick = () => fecharTudo('Fechou todos os menus.');
+  document.getElementById('btnCenaDungeon').onclick = () => {
+    ESTADO.cena = 'dungeon';
+    ESTADO.pilha = [];
+    registrarLog('Cena alterada para Dungeon.');
+    renderizar();
+  };
+  document.getElementById('btnCenaVila').onclick = () => {
+    ESTADO.cena = 'vila';
+    ESTADO.pilha = [];
+    registrarLog('Cena alterada para Vila (Ground).');
+    renderizar();
+  };
+  document.getElementById('btnMenuInicial').onclick = () => {
+    ESTADO.pilha = [];
+    empilharMenu('TopMenu', 'Tela de Titulo', 'TopMenu');
+  };
+
+  document.onkeydown = function (e) {
+    if (e.repeat) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      abrirMenuPrincipal();
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      voltarMenu();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (ESTADO.pilha.length > 0) {
+        e.preventDefault();
+        confirmarOpcao();
+      }
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (ESTADO.pilha.length > 0) {
+        e.preventDefault();
+        moverCursor(-1);
+      }
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      if (ESTADO.pilha.length > 0) {
+        e.preventDefault();
+        moverCursor(1);
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      if (ESTADO.pilha.length > 0) {
+        e.preventDefault();
+        moverPaginaHorizontal(-1);
+      }
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      if (ESTADO.pilha.length > 0) {
+        e.preventDefault();
+        moverPaginaHorizontal(1);
+      }
+    }
+  };
+
+  registrarLog('Prototipo iniciado. Pressione Esc para abrir o MainMenu.');
+  renderizar();
+})();
+</script>
+</body>
+</html>

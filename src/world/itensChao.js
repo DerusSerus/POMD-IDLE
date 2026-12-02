@@ -293,7 +293,7 @@ constructor() {
  }
 
  if (window.hud && colocados > 0) {
-  window.hud.enviarMensagemLog(` <b>${colocados} ${colocados === 1 ? 'item' : 'itens'}</b> no ch?o deste andar!`);
+  window.hud.enviarMensagemLog(` <b>${colocados} ${colocados === 1 ? 'item' : 'itens'}</b> no chão deste andar!`);
  }
  return colocados;
  }

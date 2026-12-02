@@ -25,15 +25,23 @@ class MenuPausa extends window.MenuBolsa {
     }
 
     get opcoes() {
-        return [
-            { rotulo: 'BOLSA', acao: 'bolsa', desc: 'Abre a bolsa da equipe.' },
-            { rotulo: 'TIME', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
-            { rotulo: 'MOVES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
+        // Ordem alinhada ao canônico PMDO (MainMenu): Golpes, Itens, Táticas, Equipe, Chão, Outros, Sair/Descansar.
+        const itens = [
+            { rotulo: 'GOLPES', acao: 'moves', desc: 'Abre os golpes e os slots do lider.' },
+            { rotulo: 'ITENS', acao: 'bolsa', desc: 'Abre a bolsa da equipe.' },
             { rotulo: 'TATICAS', acao: 'taticas', desc: 'Altera a tatica de cada aliado da equipe.' },
-            { rotulo: 'OPCOES', acao: 'opcoes', desc: 'Modo automatico, controlar equipe, idioma dos itens e borda do menu.' },
+            { rotulo: 'EQUIPE', acao: 'time', desc: 'Mostra o lider e os aliados vivos.' },
+        ];
+        // Canônico PMDO (MainMenu): Ground aparece quando há item/tile interativo sob os pés.
+        if (this._temInteracaoChao()) {
+            itens.push({ rotulo: 'CHAO', acao: 'chao', desc: 'Interage com o item ou tile sob os pes do lider.' });
+        }
+        itens.push(
+            { rotulo: 'OUTROS', acao: 'opcoes', desc: 'Configuracoes e opcoes do jogo.' },
             { rotulo: 'FUGIR', acao: 'fugir', desc: 'Sai da dungeon e perde metade dos itens e do ouro.' },
             { rotulo: 'SAIR', acao: 'sair', desc: 'Fecha este menu e continua no andar atual.' }
-        ];
+        );
+        return itens;
     }
 
     get opcoesSub() {
@@ -69,11 +77,24 @@ class MenuPausa extends window.MenuBolsa {
             itens.push({ rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.', nomeLabel: 'Voltar', taticaLabel: '' });
             return itens;
         }
+        if (this.subtela === 'moves') {
+            const membros = this.obterMembrosEquipe();
+            const itens = membros.map((m, idx) => ({
+                rotulo: String(m.nome || (m.lider ? 'LIDER' : 'ALIADO')).toUpperCase(),
+                desc: m.lider ? 'Abrir golpes do lider.' : 'Abrir golpes e configurar IA deste aliado.',
+                lider: !!m.lider,
+                ator: m.ator,
+                membroIndex: idx,
+                acao: 'abrir_golpes_membro'
+            }));
+            itens.push({ rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' });
+            return itens;
+        }
         if (this.subtela === 'opcoes') {
             return [
                 { rotulo: 'MODO AUTOMATICO', acao: 'modo', desc: 'Liga ou desliga o loop de exploracao automatica.' },
                 { rotulo: 'CONTROLAR EQUIPE', acao: 'equipe', desc: 'Liga ou desliga o turno manual dos quatro membros.' },
-                { rotulo: `Idioma: ${(window.idiomaItens === 'en') ? 'EN' : 'PT'}`, acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
+                { rotulo: `IDIOMA: ${(window.idiomaItens === 'en') ? 'EN' : 'PT'}`, acao: 'idioma', desc: 'Alterna os nomes dos itens entre PT e EN.' },
                 { rotulo: `BORDA: ${this._nomeBordaAtual()}`, acao: 'borda', desc: 'Alterna a moldura do menu entre as 15 variantes do MenuBorder.png.' },
                 { rotulo: 'VOLTAR', acao: 'voltar', desc: 'Volta ao menu de pausa.' }
             ];
@@ -244,6 +265,43 @@ class MenuPausa extends window.MenuBolsa {
         this.cursorTick = 0;
     }
 
+    _temInteracaoChao() {
+        const ator = window.obterAtorControlado?.() || window.player;
+        if (!ator) return false;
+        const gx = ator.gridX, gy = ator.gridY;
+        if (window.dungeon && typeof window.dungeon.ehEscada === 'function' && window.dungeon.ehEscada(gx, gy)) return true;
+        if (window.itensChaoManager && typeof window.itensChaoManager.obterItemEm === 'function' && window.itensChaoManager.obterItemEm(gx, gy)) return true;
+        return false;
+    }
+
+    _abrirMenuChao() {
+        const ator = window.obterAtorControlado?.() || window.player;
+        if (!ator || !window.menuGround || typeof window.menuGround.abrir !== 'function') return;
+        const gx = ator.gridX, gy = ator.gridY;
+        this.fechar();
+        if (window.dungeon && typeof window.dungeon.ehEscada === 'function' && window.dungeon.ehEscada(gx, gy)) {
+            window.menuGround.abrir('escada');
+            return;
+        }
+        const itemChao = window.itensChaoManager?.obterItemEm?.(gx, gy);
+        if (!itemChao) return;
+        const shop = window.shopSystem;
+        const precoLoja = (shop && !shop.thief) ? Math.max(0, Number(itemChao.price || itemChao.shopPrice) || 0) : 0;
+        if (precoLoja > 0) {
+            window.menuGround.abrir('item_loja', itemChao);
+            return;
+        }
+        const cheio = typeof window.itensChaoManager.inventarioCheio === 'function'
+            ? window.itensChaoManager.inventarioCheio()
+            : (Array.isArray(window.inventarioJogador) && window.menuBolsa && window.inventarioJogador.length >= (Number(window.menuBolsa.capacidade) || 20));
+        if (cheio) {
+            window.menuGround.abrir('item_cheio', itemChao);
+            return;
+        }
+        // Bolsa não cheia: canônico tem Pick Up; no POMD, item_chao permite pegar.
+        window.menuGround.abrir('item_chao', itemChao);
+    }
+
     obterMembrosEquipe() {
         const membros = [];
         if (window.player) membros.push({ nome: window.player.nome, lider: true, ator: window.player });
@@ -287,6 +345,27 @@ class MenuPausa extends window.MenuBolsa {
             return this._alternarTaticaDe(opt.ator, 1);
         }
 
+        if (this.subtela === 'moves') {
+            const opt = this.opcoesSub[this.cursorSub];
+            if (!opt) return false;
+            if (opt.acao === 'voltar') {
+                this.subtela = null;
+                this.cursorSub = 0;
+                return true;
+            }
+            if (opt.acao === 'abrir_golpes_membro') {
+                this.fechar();
+                if (window.menuHabilidades) {
+                    window.menuHabilidades.membroIndex = Number(opt.membroIndex) || 0;
+                    window.menuHabilidades.aberto = false;
+                    window.menuHabilidades.alternar();
+                    // alternar() toggles; ensure open
+                    if (!window.menuHabilidades.aberto) window.menuHabilidades.alternar();
+                }
+                return true;
+            }
+            return false;
+        }
         if (this.subtela === 'opcoes') {
             const opt = this.opcoesSub[this.cursorSub];
             if (!opt) return false;
@@ -337,8 +416,8 @@ class MenuPausa extends window.MenuBolsa {
             return true;
         }
         if (opt.acao === 'moves') {
-            this.fechar();
-            if (window.menuHabilidades && !window.menuHabilidadesAberto) window.menuHabilidades.alternar();
+            this.subtela = 'moves';
+            this.cursorSub = 0;
             return true;
         }
         if (opt.acao === 'time') {
@@ -350,6 +429,10 @@ class MenuPausa extends window.MenuBolsa {
             this.subtela = 'taticas';
             this.cursorSub = 0;
             this._sincronizarAliadoTatica();
+            return true;
+        }
+        if (opt.acao === 'chao') {
+            this._abrirMenuChao();
             return true;
         }
         if (opt.acao === 'opcoes') {
@@ -391,7 +474,7 @@ class MenuPausa extends window.MenuBolsa {
         const info = this.obterInfoDungeon();
         const itensDesenho = this.subtela === 'time'
             ? this.obterMembrosEquipe().map(m => ({
-                rotulo: `${m.lider ? 'LIDER ' : 'ALIADO '}${this.truncarTexto(ctx, String(m.nome || '?').toUpperCase(), 18)}`,
+                rotulo: `${m.lider ? 'LIDER ' : 'ALIADO '}${this.truncarTexto(ctx, String(m.nome || '?').toUpperCase(), 200)}`,
                 desc: ''
             }))
             : (this.subtela ? this.opcoesSub : this.opcoes);
@@ -404,11 +487,11 @@ class MenuPausa extends window.MenuBolsa {
         }
 
         const menuX = 12, menuY = 12;
-        const menuW = 230;
-        const menuH = 34 + itensDesenho.length * 28 + 10;
-        const infoW = 300, infoH = 96;
+        const infoW = 290, infoH = 96;
+        const menuW = Math.min(304, Math.max(250, larguraCanvas - infoW - 36));
+        const menuH = 34 + itensDesenho.length * 28 + 12;
         const infoX = larguraCanvas - infoW - 12, infoY = 12;
-        const bottomH = 132;
+        const bottomH = 142;
         const bottomY = alturaCanvas - bottomH - 12;
         const descW = Math.min(280, larguraCanvas - 24), descH = bottomH;
         const descX = larguraCanvas - descW - 12, descY = bottomY;
@@ -444,9 +527,10 @@ class MenuPausa extends window.MenuBolsa {
         }
 
         // Menu
-        const tituloLista = this.subtela === 'time' ? 'TIME'
+        const tituloLista = this.subtela === 'time' ? 'EQUIPE'
             : this.subtela === 'taticas' ? 'TATICAS'
-            : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
+            : this.subtela === 'moves' ? 'GOLPES'
+            : this.subtela === 'opcoes' ? 'OUTROS' : 'MENU';
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = '#FFCEFF';
         ctx.fillText(tituloLista, menuX + 14, menuY + 16);
@@ -470,10 +554,12 @@ class MenuPausa extends window.MenuBolsa {
             ctx.font = "10px 'Press Start 2P', monospace";
             ctx.fillStyle = (this.subtela === 'taticas' && item.lider)
                 ? '#5aa9ff' : (selecionado ? '#ffe67a' : '#ffffff');
-            ctx.fillText(`${selecionado ? '>' : ' '} ${item.rotulo}`, menuX + 18, ry + rowH / 2);
+            ctx.fillText(this.truncarTexto(ctx, item.rotulo, menuW - 40), menuX + 28, ry + rowH / 2);
             if (selecionado && (Math.floor(this.cursorTick / 15) % 2 === 0)) {
                 if (pronto && this.img.cursor) {
-                    ctx.drawImage(this.img.cursor, 0, 0, 11, 11, menuX + 2, ry + (rowH - 16) / 2, 16, 16);
+                    ctx.drawImage(this.img.cursor, 0, 0, 11, 11, menuX + 10, ry + (rowH - 16) / 2, 16, 16);
+                } else {
+                    ctx.fillText('>', menuX + 12, ry + rowH / 2);
                 }
             }
         }
@@ -483,25 +569,25 @@ class MenuPausa extends window.MenuBolsa {
         ctx.textBaseline = 'top';
         const itemAtual = itensDesenho[cursorAtivo] || null;
         const descricao = this.subtela === 'time'
-            ? 'TIME mostra o lider e os aliados vivos deste andar.'
+            ? 'EQUIPE mostra o lider e os aliados vivos deste andar.'
             : (itemAtual && itemAtual.desc ? itemAtual.desc : '');
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = '#FFCEFF';
-        ctx.fillText('INFO', descX + 12, descY + 8);
+        ctx.fillText('INFO', descX + 12, descY + 10);
         if (pronto && this.img.divisor) {
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(this.img.divisor, 0, 0, 1, 2, descX + 12, descY + 22, descW - 24, 2);
+            ctx.drawImage(this.img.divisor, 0, 0, 1, 2, descX + 12, descY + 24, descW - 24, 2);
         }
         ctx.fillStyle = '#d7d7d7';
         const linhas = this._quebrarTexto(descricao, 28, 4);
-        for (let i = 0; i < linhas.length; i++) ctx.fillText(linhas[i], descX + 12, descY + 30 + i * 16);
+        for (let i = 0; i < linhas.length; i++) ctx.fillText(linhas[i], descX + 12, descY + 32 + i * 16);
         if (this.aviso && Date.now() < this.avisoAte) {
             ctx.fillStyle = '#ff9d5c';
-            ctx.fillText(this.truncarTexto(ctx, this.aviso, descW - 24), descX + 12, descY + descH - 34);
+            ctx.fillText(this.truncarTexto(ctx, this.aviso, descW - 24), descX + 12, descY + descH - 42);
         }
         ctx.fillStyle = '#5f6b93';
-        ctx.fillText('W/S: NAVEGAR', descX + 12, descY + descH - 18);
-        ctx.fillText('ENTER/F: OK ESC: VOLTAR', descX + 12, descY + descH - 8);
+        ctx.fillText('W/S: NAVEGAR', descX + 12, descY + descH - 28);
+        ctx.fillText('ENTER/F: OK ESC: VOLTAR', descX + 12, descY + descH - 16);
 
         // Borda 9-patch do MenuBorder.png por cima de todos os elementos (MenuBase.Draw).
         // Forca alpha 1 para a moldura nao herdar a transparencia do fundo 9-patch.
@@ -543,9 +629,9 @@ class MenuPausa extends window.MenuBolsa {
         ctx.textBaseline = 'middle';
         ctx.font = "10px 'Press Start 2P', monospace";
         ctx.fillStyle = '#ffffff';
-        ctx.fillText('Táticas', x + 14, y + 16);
+        ctx.fillText('TATICAS', x + 16, y + 16);
 
-        const nomeX = x + 34;
+        const nomeX = x + 36;
         const setaX = x + Math.floor(w * 0.52);
         const taticaX = setaX + 28;
         const taticaMaxW = w - (taticaX - x) - 14;
