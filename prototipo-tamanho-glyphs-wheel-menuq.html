@@ -35,7 +35,7 @@
     <h1>Protótipo - Tamanho de glifos e botões</h1>
     <p>Comparação visual descartável para <code>skillWheel.js</code> e <code>menuHabilidades.js</code> (Menu Q). Sem alteração no motor.</p>
     <div class="note">
-      <strong>O que está sendo comparado:</strong> ícones de tipagem <span style="color:#f5a742">12x12 / 14x14 / 16x16</span> e botões de atalho da wheel <span style="color:#f5a742">14x14 (hoje) / 16x15 (novo)</span>. No Menu Q, apenas os glifos de tipagem mudam.
+      <strong>O que está sendo comparado:</strong> ícones de tipagem <span style="color:#f5a742">12x12 / 14x14 / 16x16</span> e botões de atalho da wheel <span style="color:#f5a742">14x14 (hoje) / 16x14 (novo)</span>. No Menu Q, apenas os glifos de tipagem mudam.
     </div>
 
     <h2 class="section-title">Faixa de referência de tamanhos</h2>
@@ -63,8 +63,8 @@
         </div>
         <div class="ref-item">
           <div class="label">Botão wheel - Novo</div>
-          <canvas id="refBtn1615" class="ref-canvas" width="72" height="72"></canvas>
-          <div class="size">16x15 px</div>
+          <canvas id="refBtn1614" class="ref-canvas" width="72" height="72"></canvas>
+          <div class="size">16x14 px</div>
         </div>
       </div>
     </div>
@@ -79,9 +79,9 @@
       </div>
       <div class="card">
         <h2>Novo</h2>
-        <div class="sub">Botão de atalho 16x15, ícone de tipo 16x16</div>
+        <div class="sub">Botão de atalho 16x14, ícone de tipo 16x16</div>
         <canvas id="wheelNovo" width="360" height="320"></canvas>
-        <div class="legend"><span class="chip">Tecla: <b>16x15</b></span><span class="chip">Tipo: <b>16x16</b></span></div>
+        <div class="legend"><span class="chip">Tecla: <b>16x14</b></span><span class="chip">Tipo: <b>16x16</b></span></div>
       </div>
     </div>
 
@@ -320,7 +320,7 @@ function renderAll() {
   drawRefType('refType14', 14);
   drawRefType('refType16', 16);
   drawRefBtn('refBtn14', 14, 14);
-  drawRefBtn('refBtn1615', 16, 15);
+  drawRefBtn('refBtn1614', 16, 15);
   drawWheel('wheelHoje', 14, 14, 12);
   drawWheel('wheelNovo', 16, 15, 16);
   drawMenu('menuHoje', 14);
