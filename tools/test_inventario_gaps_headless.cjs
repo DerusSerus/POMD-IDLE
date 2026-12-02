@@ -27,6 +27,13 @@ global.hud = {
     enviarMensagemLog: (m) => mensagens.push(String(m).replace(/<[^>]+>/g, '')),
     atualizarHPDisplay: () => {}
 };
+const _storageMap = new Map();
+global.localStorage = {
+    getItem(k) { return _storageMap.has(String(k)) ? _storageMap.get(String(k)) : null; },
+    setItem(k, v) { _storageMap.set(String(k), String(v)); },
+    removeItem(k) { _storageMap.delete(String(k)); },
+    clear() { _storageMap.clear(); }
+};
 
 function load(rel) {
     const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -36,7 +43,9 @@ function load(rel) {
 // Fonte canonica local, sem duplicar a tabela no teste.
 load('src/data/maxStackItensPmdo.js');
 load('src/world/itensChao.js');
+load('src/core/saveSystem.js');
 const manager = window.itensChaoManager;
+const SaveSystem = window.SaveSystem;
 const total = (id) => window.inventarioJogador
     .filter(it => it.id === id)
     .reduce((soma, it) => soma + (Number(it.qtd) || 0), 0);
@@ -155,6 +164,66 @@ caso('usar atalho usa item do inventario e respeita ausencia', () => {
     window.inventarioJogador = [];
     assert.strictEqual(manager.usarAtalhoItem(1), false);
     assert.strictEqual(window.atalhosItens[1], null);
+});
+
+caso('atalho rejeita slot invalido', () => {
+    window.atalhosItens = {1: null, 2: null, 3: null, 4: null};
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    for (const slot of [0, 5, NaN]) {
+        assert.strictEqual(manager.definirAtalhoItem(slot, 'berry_oran'), false, 'definir slot ' + slot);
+        assert.strictEqual(manager.obterAtalhoItem(slot), null, 'obter slot ' + slot);
+        assert.strictEqual(manager.usarAtalhoItem(slot), false, 'usar slot ' + slot);
+    }
+    assert.deepStrictEqual(window.atalhosItens, {1: null, 2: null, 3: null, 4: null});
+});
+
+caso('definir atalho com id vazio ou nulo limpa slot', () => {
+    window.atalhosItens = {1: null, 2: null, 3: null, 4: null};
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    assert.strictEqual(manager.definirAtalhoItem(1, 'berry_oran'), true);
+    assert.strictEqual(manager.definirAtalhoItem(1, ''), true);
+    assert.strictEqual(window.atalhosItens[1], null);
+    manager.definirAtalhoItem(1, 'berry_oran');
+    assert.strictEqual(manager.definirAtalhoItem(1, null), true);
+    assert.strictEqual(window.atalhosItens[1], null);
+});
+
+caso('definir atalho rejeita item ausente do inventario', () => {
+    window.atalhosItens = {1: 'berry_oran', 2: null, 3: null, 4: null};
+    window.inventarioJogador = [];
+    assert.strictEqual(manager.definirAtalhoItem(2, 'berry_oran'), false);
+    assert.strictEqual(window.atalhosItens[2], null);
+    assert.strictEqual(window.atalhosItens[1], 'berry_oran', 'slot existente preservado');
+});
+
+caso('definir atalho faz toggle do mesmo id', () => {
+    window.atalhosItens = {1: null, 2: null, 3: null, 4: null};
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    assert.strictEqual(manager.definirAtalhoItem(1, 'berry_oran'), true);
+    assert.strictEqual(window.atalhosItens[1], 'berry_oran');
+    assert.strictEqual(manager.definirAtalhoItem(1, 'berry_oran'), true);
+    assert.strictEqual(window.atalhosItens[1], null);
+});
+
+caso('normalizacao de atalhos preserva shape 1-4', () => {
+    window.atalhosItens = {1: 'berry_oran', 2: '', 3: 123, foo: 'x'};
+    const normalizado = manager._atalhos();
+    assert.deepStrictEqual(normalizado, {1: 'berry_oran', 2: null, 3: null, 4: null});
+    assert.deepStrictEqual(window.atalhosItens, {1: 'berry_oran', 2: null, 3: null, 4: null});
+
+    const ss = new SaveSystem(global.localStorage);
+    assert.deepStrictEqual(ss._normalizarAtalhos(undefined), {1: null, 2: null, 3: null, 4: null});
+    assert.deepStrictEqual(ss._normalizarAtalhos({2: 'apple', 4: 'seed_blast', x: 'y'}), {1: null, 2: 'apple', 3: null, 4: 'seed_blast'});
+
+    const envelope = {
+        saveVersion: 1,
+        gameVersion: 'test',
+        savedAt: '',
+        motivo: 'manual',
+        data: { player: { nome: 'Pikachu' }, aliados: [], baseAliados: [], global: { andarAtual: 1, inventario: [], atalhosItens: {1: 'apple', 3: '', nope: 1} } }
+    };
+    const migrado = ss._migrar(envelope);
+    assert.deepStrictEqual(migrado.data.global.atalhosItens, {1: 'apple', 2: null, 3: null, 4: null});
 });
 
 console.log('Todos os ' + casos + ' casos passaram.');

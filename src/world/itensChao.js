@@ -911,49 +911,9 @@ constructor() {
     return this._usarBox(ator, id, nome);
   }
   if (id.startsWith('machine_')) {
-    // Verificar machine_ability_capsule
-    if (id === 'machine_ability_capsule') {
-      const ator = this._atorItem();
-      if (!ator) {
-        window.hud?.enviarMensagemLog(`Nenhum Pokémon para trocar a ability!`);
-        return false;
-      }
-      // Listar abilities disponíveis (simplificado)
-      const abilities = ator.abilities || ['Normal'];
-      if (abilities.length <= 1) {
-        window.hud?.enviarMensagemLog(` <b>${nome}</b>: este Pokémon só tem a ability ${abilities[0]}, não dá para trocar.`);
-        return false;
-      }
-      window.hud?.enviarMensagemLog(` <b>${nome}</b>: abilities disponíveis:\n  ${abilities.map((a, i) => `${i + 1}. ${a}`).join('\n  ')}`);
-      window.hud?.enviarMensagemLog(`Use o item novamente ou outro mecanismo para selecionar a nova ability.`);
-      return true; // Não consome o item
-    }
-
     // Items machine_* genéricos: bloquear sem consumir
     window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de máquina ainda não implementado.`);
     return false;
-  }
-
-  // NOVO: recall_box - Trazer Pokémon da storage e escolher Egg Move
-  if (id === 'recall_box') {
-    const ator = this._atorItem();
-    if (!ator) {
-      window.hud?.enviarMensagemLog('Nenhum Pokémon selecionado!');
-      return false;
-    }
-    // Verificar se o Pokémon tem egg moves
-    const eggMoves = ator.eggMoves || [];
-    if (eggMoves.length === 0) {
-      window.hud?.enviarMensagemLog(' <b>' + nome + '</b>: este Pokémon não tem egg moves disponíveis.');
-      return false;
-    }
-    // Listar egg moves disponíveis
-    window.hud?.enviarMensagemLog(' <b>' + nome + '</b>: egg moves disponíveis:');
-    eggMoves.forEach((move, i) => {
-      window.hud?.enviarMensagemLog(' ' + (i + 1) + '. ' + move);
-    });
-    window.hud?.enviarMensagemLog('Digite o número para escolher o egg move ou "cancelar".');
-    return true; // Não consumimos, esperamos confirmação
   }
 
   if (id.startsWith('apricorn_')) {
