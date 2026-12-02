@@ -372,13 +372,19 @@ class GerenciadorControles {
  const slotAtalhoTecla = ({ Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4 })[e.code]
   || ({ '1': 1, '2': 2, '3': 3, '4': 4 })[e.key] || 0;
  if (slotAtalhoTecla >= 1 && slotAtalhoTecla <= 4) {
-  if (!window.promptEscadaAtivo && !window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto) {
+  const contextoGameplayAtalho = !window.promptEscadaAtivo && !window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto;
+  if (contextoGameplayAtalho) {
    e.preventDefault();
-   if (window.itensChaoManager && typeof window.itensChaoManager.usarAtalhoItem === 'function') {
-    window.itensChaoManager.usarAtalhoItem(slotAtalhoTecla);
+   if (window.itensChaoManager && typeof window.itensChaoManager.obterAtalhoItem === 'function' && typeof window.itensChaoManager.usarAtalhoItem === 'function') {
+    const idItemAtalho = window.itensChaoManager.obterAtalhoItem(slotAtalhoTecla);
+    const usouAtalho = window.itensChaoManager.usarAtalhoItem(slotAtalhoTecla);
+    if (usouAtalho && idItemAtalho !== 'orb_escape' && window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+     window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+    }
    }
+   return;
   }
-  return;
+  // Guarda de contexto falhou: nao engolir a tecla 1-4.
  }
 
  // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)

@@ -10,9 +10,9 @@
 
 ### Adicionado/Corrigido (2026-12-02) -- Fechamento dos gaps do item 7 (Inventario)
 
-- `src/world/itensChao.js`: API de atalhos 1-4 do inventario (`definirAtalho`, `obterAtalho`, `usarAtalho`, normalizacao), persistencia em shape fixo 1-4; berries element canonicas aplicadas ao usar (`berry_aspear`/`berry_rawst`/`berry_cheri`/`berry_chesto`/`berry_pecha`/`berry_yache` etc.), com consumo apenas quando curam o estado correspondente; guards sem consumo para `assembly_box`, `wand_totter`, `machine_ability_capsule` e `recall_box` (placeholders canonicos onde nao ha UI de selecao).
+- `src/world/itensChao.js`: API de atalhos 1-4 do inventario (`definirAtalho`, `obterAtalho`, `usarAtalho`, normalizacao), persistencia em shape fixo 1-4; berries element canonicas de mudanca de tipo aplicadas ao usar (`ChangeToElementEvent.TargetElement`; ex.: `berry_occa`->fogo, `berry_passho`->agua, `berry_wacan`->eletrico, `berry_yache`->gelo, `berry_chople`->lutador etc.), com regra: muda para tipo unico; nao consome se o alvo ja e desse tipo; nao consome sem mapeamento canonico; guards sem consumo para `assembly_box`, `wand_totter`, `machine_ability_capsule` e `recall_box` (placeholders canonicos onde nao ha UI de selecao).
 - `src/ui/menuBolsa.js`: badge de atalho por slot/item correto e getter do item selecionado para atribuicao de atalho.
-- `src/input/controles.js`: teclas 1-4 definem atalho na bolsa aberta e usam o atalho no gameplay; selecao de item preservada ao definir atalho.
+- `src/input/controles.js`: teclas 1-4 definem atalho na bolsa aberta e usam o atalho no gameplay (uso bem-sucedido registra turno como acao, exceto `orb_escape` canonico); selecao de item preservada ao definir atalho; tecla 1-4 nao e engolida quando a guarda de contexto falha.
 - `src/core/saveSystem.js`: round-trip de `atalhosItens` no save/load.
 - `tools/test_inventario_gaps_headless.cjs`: expandido para 23 casos cobrindo atalhos, berries element, guards de machine/wand/recall e ausencia de consumo indevido.
 - Pendencias honestas: `machine_ability_capsule` e `recall_box` permanecem como placeholders canonicos sem UI de selecao de habilidade; inventario completo (menu usar/jogar/definir atalho completo, orbes/sementes/elixires variados) ainda parcial no roadmap.

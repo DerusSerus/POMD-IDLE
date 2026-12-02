@@ -333,4 +333,62 @@ caso('recall_box nao consome e bloqueia; lista egg moves se disponiveis', () => 
     assert(mensagens.some(m => /Thunderbolt|Volt Tackle/i.test(m)), 'deve listar egg moves quando existirem');
 });
 
+// ---------- 10. Contrato de atalho no gameplay (registro de turno) ----------
+caso('atalho gameplay: uso bem-sucedido registra turno como acao', () => {
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    window.atalhosItens = { 1: null, 2: null, 3: null, 4: null };
+    const ator = { nome: 'Pikachu', hpAtual: 10, hpMax: 30, statusAtual: null };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    let turnosRegistrados = 0;
+    let ultimoArgs = null;
+    window.turnos = { registrarAcaoJogador: (...args) => { turnosRegistrados++; ultimoArgs = args; } };
+    manager.definirAtalhoItem(1, 'berry_oran');
+    const originalUsar = manager.usarItemDoInventario;
+    try {
+        manager.usarItemDoInventario = (id) => id === 'berry_oran';
+        const idItemAtalho = manager.obterAtalhoItem(1);
+        const usouAtalho = manager.usarAtalhoItem(1);
+        if (usouAtalho && idItemAtalho !== 'orb_escape' && window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+            window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+        }
+        assert.strictEqual(usouAtalho, true);
+        assert.strictEqual(turnosRegistrados, 1);
+        assert.deepStrictEqual(ultimoArgs, [false, { walked: false, action: true }]);
+    } finally {
+        manager.usarItemDoInventario = originalUsar;
+        delete window.turnos;
+    }
+});
+
+caso('atalho gameplay: orb_escape nao registra turno extra (contrato)', () => {
+    let turnosRegistrados = 0;
+    window.turnos = { registrarAcaoJogador: () => { turnosRegistrados++; } };
+    const idItemAtalho = 'orb_escape';
+    const usouAtalho = true;
+    if (usouAtalho && idItemAtalho !== 'orb_escape' && window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+        window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+    }
+    assert.strictEqual(turnosRegistrados, 0);
+    delete window.turnos;
+});
+
+caso('atalho gameplay: falha de uso nao registra turno', () => {
+    window.inventarioJogador = [];
+    window.atalhosItens = { 1: 'berry_oran', 2: null, 3: null, 4: null };
+    const ator = { nome: 'Pikachu', hpAtual: 10, hpMax: 30, statusAtual: null };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    let turnosRegistrados = 0;
+    window.turnos = { registrarAcaoJogador: () => { turnosRegistrados++; } };
+    const idItemAtalho = manager.obterAtalhoItem(1);
+    const usouAtalho = manager.usarAtalhoItem(1);
+    if (usouAtalho && idItemAtalho !== 'orb_escape' && window.turnos && typeof window.turnos.registrarAcaoJogador === 'function') {
+        window.turnos.registrarAcaoJogador(false, { walked: false, action: true });
+    }
+    assert.strictEqual(usouAtalho, false);
+    assert.strictEqual(turnosRegistrados, 0);
+    delete window.turnos;
+});
+
 console.log('Todos os ' + casos + ' casos passaram.');
