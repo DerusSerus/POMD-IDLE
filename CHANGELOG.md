@@ -14,6 +14,10 @@
 - `docs/ARVORE-MENUS-PMDO.md`: documentada a arvore completa e canonica de menus do PMDO (`MainMenu`, `TopMenu`, servicos de Vila/Base e menus contextuais), extraida de `third_party/PMDC/RogueEssence/RogueEssence/Menu/` e `Strings/strings.pt.resx`.
 - `prototipo-arvore-menus-pmdo.html`: criado prototipo HTML unico e descartavel simulando a ordem de abertura e empilhamento dos menus (incluindo alternancia Dungeon vs Vila, navegacao por teclado/clique e as 4 abas do Sumario de Pokemon).
 
+### Prototipado (2026-12-02) -- Comparacao de tamanho de glifos e botoes (Wheel / Menu Q)
+
+- `prototipo-tamanho-glyphs-wheel-menuq.html`: prototipo HTML unico e descartavel comparando "hoje vs novo" na Skill Wheel e no Menu de Moves (Q). Faixa de referencia: tipagem <span style="color:#f5a742">12x12</span> (wheel hoje), <span style="color:#f5a742">14x14</span> (menu Q hoje), <span style="color:#f5a742">16x16</span> (novo); botoes de atalho da wheel <span style="color:#f5a742">14x14</span> (hoje) e <span style="color:#f5a742">16x15</span> (novo). No Menu Q, apenas glifos de tipagem mudam (sem botoes de atalho). Usa assets reais de `assets/ui/type_icons/` e `assets/ui/key_glyphs/` quando disponiveis.
+
 ### Padronizado (2026-12-02) -- Layout unico PMDO para todas as janelas internas
 
 - `src/ui/janelaBase.js`: criado modulo compartilhado `window.JanelaPMDO` com fundo `MenuBG.png` (`alpha 0.78`), borda 9-patch `MenuBorder.png` sincronizada com a variante ativa (`OPCOES -> BORDA`), `Divider.png`, `Cursor.png`, backdrop `rgba(3, 6, 16, 0.52)`, botoes padrao, aplicacao em overlays DOM (`aplicarEmDOM`) e tipografia unica `'Press Start 2P', monospace`.
