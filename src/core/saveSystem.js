@@ -148,7 +148,8 @@ class SaveSystem {
                     modoAutomatico: false,
                     _aliadoInicialCriado: false,
                     mapaDebugSemCriaturas: false,
-                    totalTurns: 0
+                    totalTurns: 0,
+                    atalhosItens: {1:null,2:null,3:null,4:null}
                 }
             }
         };
@@ -174,6 +175,16 @@ class SaveSystem {
 
     _clonarDTO(dto) {
         return dto && typeof dto === "object" ? JSON.parse(JSON.stringify(dto)) : null;
+    }
+
+    _normalizarAtalhos(src) {
+        const base = (src && typeof src === "object" && !Array.isArray(src)) ? src : {};
+        const out = { 1: null, 2: null, 3: null, 4: null };
+        for (let i = 1; i <= 4; i++) {
+            const v = base[i] ?? base[String(i)];
+            out[i] = (typeof v === "string" && v) ? v : null;
+        }
+        return out;
     }
 
     resumo() {
@@ -266,7 +277,8 @@ class SaveSystem {
                     ? Number(globais.rankExtra) : 0,
                 // Quadro de missoes de resgate (estado da corrida + cards sorteados).
                 missoes: (globais.missoes && typeof globais.missoes.estado === 'function')
-                    ? globais.missoes.estado() : null
+                    ? globais.missoes.estado() : null,
+                atalhosItens: this._normalizarAtalhos(globais.atalhosItens)
             }
         };
     }
@@ -327,6 +339,7 @@ class SaveSystem {
         // Missoes: saves anteriores ao quadro nao tem o campo; o modulo gera cards.
         if (!data.global.missoes || typeof data.global.missoes !== 'object'
             || Array.isArray(data.global.missoes)) data.global.missoes = null;
+        data.global.atalhosItens = this._normalizarAtalhos(data.global.atalhosItens);
         if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
         if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
         if (typeof envelope.motivo !== "string") envelope.motivo = "manual";

@@ -123,4 +123,38 @@ caso('save antigo com pilha acima do MAXSTACK nao e corrompido', () => {
     assert.strictEqual(total('ammo_stick'), 13);
 });
 
-console.log('Todos os ' + casos + ' casos de MAXSTACK passaram.');
+// ---------- 7. Atalhos 1-4: modelo e API ----------
+caso('definir atalho 1-4 mapeia slot para item', () => {
+    window.atalhosItens = {1: null, 2: null, 3: null, 4: null};
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+    assert.strictEqual(manager.definirAtalhoItem(1, 'berry_oran'), true);
+    assert.strictEqual(window.atalhosItens[1], 'berry_oran');
+});
+
+caso('usar atalho usa item do inventario e respeita ausencia', () => {
+    window.atalhosItens = {1: null, 2: null, 3: null, 4: null};
+    window.inventarioJogador = [{ id: 'berry_oran', sprite: '', qtd: 1 }];
+
+    // Slot vazio retorna false.
+    assert.strictEqual(manager.usarAtalhoItem(1), false);
+
+    // Slot com item chama fluxo de uso.
+    manager.definirAtalhoItem(1, 'berry_oran');
+    const original = manager.usarItemDoInventario;
+    const chamadas = [];
+    manager.usarItemDoInventario = (id) => { chamadas.push(id); return true; };
+    try {
+        assert.strictEqual(manager.usarAtalhoItem(1), true);
+        assert.deepStrictEqual(chamadas, ['berry_oran']);
+    } finally {
+        manager.usarItemDoInventario = original;
+    }
+
+    // Item ausente do inventario: limpa slot e retorna false.
+    window.atalhosItens = {1: 'berry_oran', 2: null, 3: null, 4: null};
+    window.inventarioJogador = [];
+    assert.strictEqual(manager.usarAtalhoItem(1), false);
+    assert.strictEqual(window.atalhosItens[1], null);
+});
+
+console.log('Todos os ' + casos + ' casos passaram.');

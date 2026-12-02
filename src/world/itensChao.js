@@ -815,6 +815,61 @@ constructor() {
     return false;
   }
 
+ _atalhos() {
+  const base = (typeof window !== 'undefined' && window.atalhosItens && typeof window.atalhosItens === 'object')
+   ? window.atalhosItens
+   : {};
+  const normalizado = { 1: null, 2: null, 3: null, 4: null };
+  for (let i = 1; i <= 4; i++) {
+   const v = base[i] ?? base[String(i)];
+   normalizado[i] = (typeof v === 'string' && v) ? v : null;
+  }
+  if (typeof window !== 'undefined') window.atalhosItens = normalizado;
+  return normalizado;
+ }
+
+ definirAtalhoItem(slot, itemId) {
+  const s = Number(slot);
+  if (!Number.isInteger(s) || s < 1 || s > 4) return false;
+  const atalhos = this._atalhos();
+  const id = (itemId == null) ? '' : String(itemId);
+  if (!id) {
+   atalhos[s] = null;
+   return true;
+  }
+  const inv = (typeof window !== 'undefined' && Array.isArray(window.inventarioJogador))
+   ? window.inventarioJogador
+   : [];
+  const existe = inv.some(it => it && String(it.id) === id);
+  if (!existe) return false;
+  atalhos[s] = (atalhos[s] === id) ? null : id;
+  return true;
+ }
+
+ obterAtalhoItem(slot) {
+  const s = Number(slot);
+  if (!Number.isInteger(s) || s < 1 || s > 4) return null;
+  const atalhos = this._atalhos();
+  return atalhos[s] || null;
+ }
+
+ usarAtalhoItem(slot) {
+  const s = Number(slot);
+  if (!Number.isInteger(s) || s < 1 || s > 4) return false;
+  const atalhos = this._atalhos();
+  const id = atalhos[s];
+  if (!id) return false;
+  const inv = (typeof window !== 'undefined' && Array.isArray(window.inventarioJogador))
+   ? window.inventarioJogador
+   : [];
+  const existe = inv.some(it => it && String(it.id) === id);
+  if (!existe) {
+   atalhos[s] = null;
+   return false;
+  }
+  return this.usarItemDoInventario(id) === true;
+ }
+
  usarItemDoInventario(id) {
  const ator = this._atorItem();
  const nome = this._nomeItemUso(id);
@@ -856,9 +911,51 @@ constructor() {
     return this._usarBox(ator, id, nome);
   }
   if (id.startsWith('machine_')) {
+    // Verificar machine_ability_capsule
+    if (id === 'machine_ability_capsule') {
+      const ator = this._atorItem();
+      if (!ator) {
+        window.hud?.enviarMensagemLog(`Nenhum Pokémon para trocar a ability!`);
+        return false;
+      }
+      // Listar abilities disponíveis (simplificado)
+      const abilities = ator.abilities || ['Normal'];
+      if (abilities.length <= 1) {
+        window.hud?.enviarMensagemLog(` <b>${nome}</b>: este Pokémon só tem a ability ${abilities[0]}, não dá para trocar.`);
+        return false;
+      }
+      window.hud?.enviarMensagemLog(` <b>${nome}</b>: abilities disponíveis:\n  ${abilities.map((a, i) => `${i + 1}. ${a}`).join('\n  ')}`);
+      window.hud?.enviarMensagemLog(`Use o item novamente ou outro mecanismo para selecionar a nova ability.`);
+      return true; // Não consome o item
+    }
+
+    // Items machine_* genéricos: bloquear sem consumir
     window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de máquina ainda não implementado.`);
     return false;
   }
+
+  // NOVO: recall_box - Trazer Pokémon da storage e escolher Egg Move
+  if (id === 'recall_box') {
+    const ator = this._atorItem();
+    if (!ator) {
+      window.hud?.enviarMensagemLog('Nenhum Pokémon selecionado!');
+      return false;
+    }
+    // Verificar se o Pokémon tem egg moves
+    const eggMoves = ator.eggMoves || [];
+    if (eggMoves.length === 0) {
+      window.hud?.enviarMensagemLog(' <b>' + nome + '</b>: este Pokémon não tem egg moves disponíveis.');
+      return false;
+    }
+    // Listar egg moves disponíveis
+    window.hud?.enviarMensagemLog(' <b>' + nome + '</b>: egg moves disponíveis:');
+    eggMoves.forEach((move, i) => {
+      window.hud?.enviarMensagemLog(' ' + (i + 1) + '. ' + move);
+    });
+    window.hud?.enviarMensagemLog('Digite o número para escolher o egg move ou "cancelar".');
+    return true; // Não consumimos, esperamos confirmação
+  }
+
   if (id.startsWith('apricorn_')) {
     return this.usarItemArremessado(ator, id);
   }
