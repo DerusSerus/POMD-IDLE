@@ -44,6 +44,7 @@ function load(rel) {
 load('src/data/maxStackItensPmdo.js');
 load('src/world/itensChao.js');
 load('src/core/saveSystem.js');
+load('src/ui/menuBolsa.js');
 const manager = window.itensChaoManager;
 const SaveSystem = window.SaveSystem;
 const total = (id) => window.inventarioJogador
@@ -224,6 +225,13 @@ caso('normalizacao de atalhos preserva shape 1-4', () => {
     };
     const migrado = ss._migrar(envelope);
     assert.deepStrictEqual(migrado.data.global.atalhosItens, {1: 'apple', 2: null, 3: null, 4: null});
+});
+
+caso('lookup de badge por slot para itemId resolve slot correto', () => {
+    window.atalhosItens = {1: 'berry_oran', 2: null, 3: 'apple', 4: null};
+    assert.strictEqual(window.menuBolsa.obterSlotAtalhoParaItem('berry_oran'), 1);
+    assert.strictEqual(window.menuBolsa.obterSlotAtalhoParaItem('apple'), 3);
+    assert.strictEqual(window.menuBolsa.obterSlotAtalhoParaItem('seed_blast'), null);
 });
 
 console.log('Todos os ' + casos + ' casos passaram.');

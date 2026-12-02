@@ -278,6 +278,18 @@ class GerenciadorControles {
  window.menuBolsa.moverCursor(movimento[0], movimento[1]);
  return;
  }
+ const slotAtalhoTecla = ({ Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4 })[e.code]
+  || ({ '1': 1, '2': 2, '3': 3, '4': 4 })[e.key] || 0;
+ if (slotAtalhoTecla >= 1 && slotAtalhoTecla <= 4) {
+  e.preventDefault();
+  const itemSel = (typeof window.menuBolsa.obterItemSelecionado === 'function')
+   ? window.menuBolsa.obterItemSelecionado()
+   : null;
+  if (itemSel && itemSel.id && window.itensChaoManager && typeof window.itensChaoManager.definirAtalhoItem === 'function') {
+   window.itensChaoManager.definirAtalhoItem(slotAtalhoTecla, String(itemSel.id));
+  }
+  return;
+ }
  // Bloqueia qualquer outra ação (ataque, espera, escada...) enquanto o menu estiver aberto
  e.preventDefault();
  return;
@@ -356,6 +368,18 @@ class GerenciadorControles {
  this.teclasPressionadas[chave] = true;
 
  if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER" || !this.validarProntoParaAgir()) return;
+
+ const slotAtalhoTecla = ({ Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4 })[e.code]
+  || ({ '1': 1, '2': 2, '3': 3, '4': 4 })[e.key] || 0;
+ if (slotAtalhoTecla >= 1 && slotAtalhoTecla <= 4) {
+  if (!window.promptEscadaAtivo && !window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto) {
+   e.preventDefault();
+   if (window.itensChaoManager && typeof window.itensChaoManager.usarAtalhoItem === 'function') {
+    window.itensChaoManager.usarAtalhoItem(slotAtalhoTecla);
+   }
+  }
+  return;
+ }
 
  // F = ataque direcional; menu no chão do item só quando a bolsa está cheia (canônico)
   if (chave === "f" || e.code === "KeyF") {
@@ -659,9 +683,14 @@ class GerenciadorControles {
  // Alvo de resgate olhado diretamente: F conversa e resgata sem atacar.
  const alvoMissao = (window.missaoSpawn && typeof window.missaoSpawn.alvoVivo === "function")
  ? window.missaoSpawn.alvoVivo() : null;
- if (alvoMissao && alvoMissao.gridX === alvoX && alvoMissao.gridY === alvoY
- && window.missaoSpawn && typeof window.missaoSpawn.resgatar === "function") {
+ const ehAlvoMissaoOlhado = !!(alvoMissao && inimigoAlvo === alvoMissao);
+ const ehAlvoMissaoAdjacente = !!(alvoMissao && alvoMissao.gridX === alvoX && alvoMissao.gridY === alvoY);
+ if (ehAlvoMissaoAdjacente && window.missaoSpawn && typeof window.missaoSpawn.resgatar === "function") {
  window.missaoSpawn.resgatar(alvoMissao);
+ return;
+ }
+ if (ehAlvoMissaoOlhado && !ehAlvoMissaoAdjacente) {
+ window.hud?.enviarMensagemLog?.('Chegue mais perto para resgatar o alvo da missao.');
  return;
  }
 

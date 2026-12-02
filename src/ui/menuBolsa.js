@@ -80,6 +80,22 @@ class MenuBolsa {
         return Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
     }
 
+    obterItemSelecionado() {
+        const item = this.itens[this.cursor];
+        return item || null;
+    }
+
+    obterSlotAtalhoParaItem(itemId) {
+        if (itemId === null || itemId === undefined || itemId === '') return null;
+        const id = String(itemId);
+        const atalhos = (window.atalhosItens && typeof window.atalhosItens === 'object') ? window.atalhosItens : null;
+        if (!atalhos) return null;
+        for (let slot = 1; slot <= 4; slot++) {
+            if (atalhos[slot] === id) return slot;
+        }
+        return null;
+    }
+
     _obterImgItem(sprite) {
         if (!sprite) return null;
         if (!this.imgItens[sprite]) {
@@ -555,6 +571,15 @@ class MenuBolsa {
                 ctx.font = "12px 'Press Start 2P', monospace";
                 ctx.fillStyle = selecionado ? "#FFCEFF" : "#8f8f8f";
                 ctx.fillText("x" + item.qtd, colX + colW - 4, ry + (rowH - 2) / 2 + 1);
+
+                // Badge de atalho 1-4 (se houver neste item)
+                const slotAtalho = this.obterSlotAtalhoParaItem(item.id);
+                if (slotAtalho !== null) {
+                    ctx.textAlign = "left";
+                    ctx.font = "bold 10px 'Press Start 2P', monospace";
+                    ctx.fillStyle = "#ffff00";
+                    ctx.fillText(`[${slotAtalho}]`, colX + 38, ry + (rowH - 2) / 2 + 1);
+                }
 
                 // Nome do item (idioma atual, truncado com reticências se não couber na coluna)
                 const nomeX = colX + 46;
