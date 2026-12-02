@@ -134,10 +134,10 @@ bloco('integracao com a cidade', () => {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     ok(/src\/ui\/resumoEquipe\.js\?v=/.test(html), 'jogo.html inclui resumoEquipe.js com cache-busting');
     const versoes = {
-        'src/entities/entidades.js': '20261129_iq_f3_terreno',
-        'src/core/saveSystem.js': '20261130_missoes_v1',
-        'src/world/itensChao.js': '20261129_r2_3_2_paginas',
-        'src/ui/resumoEquipe.js': '20261129_iq_f2',
+        'src/entities/entidades.js': '20261130_aliado_caido_v2',
+        'src/core/saveSystem.js': '20261130_aliado_caido_v2',
+        'src/world/itensChao.js': '20261130_aliado_caido_v2',
+        'src/ui/resumoEquipe.js': '20261202_padrao_ui',
         'src/world/cidadeEstado.js': '20261129_iq_f2'
     };
     for (const [arquivo, versao] of Object.entries(versoes)) {

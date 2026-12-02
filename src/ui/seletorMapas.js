@@ -21,7 +21,7 @@
     verde: '#21A521',
     verdeEscuro: '#187B18',
     verdeTexto: '#e7ffe9',
-    selecao: '#2f5f3a',
+    selecao: 'rgba(0, 255, 255, 0.14)',
     fundo: '#0d1728',
     palido: '#FFCEFF',
     azul: '#8484FF',
@@ -77,7 +77,10 @@
       ctx.fillRect(x + 8, y + 8, w - 16, h - 16);
     }
     if (imagens.borda) {
-      novePatch(imagens.borda, x, y, w, h, 0, 0, 24, 24);
+      const refBorda = (typeof window !== 'undefined' && window.menuBolsa) ? window.menuBolsa : null;
+      const ox = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda && refBorda.bordaEstilo) || 0)))) * 24;
+      const oy = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda && refBorda.bordaFlash) || 0)))) * 24;
+      novePatch(imagens.borda, x, y, w, h, ox, oy, 24, 24);
     } else {
       ctx.strokeStyle = '#2fa84f';
       ctx.lineWidth = 3;

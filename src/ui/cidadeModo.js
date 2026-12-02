@@ -72,8 +72,10 @@
     }
 
     function texto(conteudo, x, y, tamanho, cor) {
+      const px = tamanho >= 18 ? Math.round(tamanho * 0.6)
+        : (tamanho >= 12 ? Math.round(tamanho * 0.65) : Math.max(5, Math.round(tamanho * 0.7)));
       ctx.fillStyle = cor;
-      ctx.font = tamanho + 'px Consolas, monospace';
+      ctx.font = px + "px 'Press Start 2P', monospace";
       ctx.fillText(String(conteudo), x, y);
     }
 
@@ -198,14 +200,39 @@
     }
 
     function molduraJanela() {
-      retangulo(112, 72, 416, 336, '#10203a');
-      retangulo(120, 80, 400, 320, '#0d1728');
+      const base = typeof window !== 'undefined' ? window.JanelaPMDO : null;
+      if (base) {
+        base.desenharBackdrop(ctx, 0.52);
+        base.desenharFundo(ctx, 112, 72, 416, 336, 0.78);
+        base.desenharDivisor(ctx, 136, 116, 368);
+        aplicarBorda(112, 72, 416, 336);
+        return;
+      }
+      const fonte = typeof window !== 'undefined'
+        ? (window.menuBolsa || window.menuHabilidades || window.menuBau) : null;
+      const bg = fonte && fonte.img && fonte.img.bg;
+      const bgPronta = bg && bg.complete !== false
+        && (typeof bg.naturalWidth !== 'number' || bg.naturalWidth >= 24);
+      if (bgPronta && typeof fonte.desenhar9Patch === 'function') {
+        const alphaAntes = ctx.globalAlpha;
+        ctx.globalAlpha = 0.78;
+        fonte.desenhar9Patch(ctx, bg, 112, 72, 416, 336, 0, 0);
+        ctx.globalAlpha = alphaAntes;
+      } else {
+        retangulo(112, 72, 416, 336, 'rgba(32, 32, 32, 0.78)');
+      }
       aplicarBorda(112, 72, 416, 336);
     }
 
     function botaoSairJanela() {
-      retangulo(280, 348, 80, 30, '#187b18');
-      texto('SAIR', 306, 369, 12, '#e7ffe9');
+      const base = typeof window !== 'undefined' ? window.JanelaPMDO : null;
+      if (base) {
+        base.desenharBotao(ctx, 280, 348, 80, 30, 'SAIR', { tamanhoFonte: 8 });
+      } else {
+        retangulo(280, 348, 80, 30, 'rgba(32, 32, 32, 0.85)');
+        aplicarBorda(280, 348, 80, 30);
+        texto('SAIR', 306, 368, 12, '#e7ffe9');
+      }
       area(280, 348, 80, 30, () => { janela = null; });
     }
 
@@ -419,8 +446,12 @@
 
       const atual = estado.time[indiceSelecionado];
       const req = atual && atual.req;
-      texto('REQUISITO', 424, 96, 12, '#ffe6a8');
-      retangulo(424, 108, 192, 268, '#10203a');
+      texto('REQUISITO', 424, 96, 12, '#FFCEFF');
+      if (typeof window !== 'undefined' && window.JanelaPMDO) {
+        window.JanelaPMDO.desenharFundo(ctx, 424, 108, 192, 268, 0.78);
+      } else {
+        retangulo(424, 108, 192, 268, 'rgba(32, 32, 32, 0.78)');
+      }
       aplicarBorda(424, 108, 192, 268);
       texto('REQUISITO: ' + (atual ? atual.nome.toUpperCase() : ''),
         436, 134, 11, '#ffe6a8');

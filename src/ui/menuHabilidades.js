@@ -273,7 +273,9 @@ class MenuHabilidades {
  ctx.save();
  if (img && img.complete && img.naturalWidth > 0) {
  ctx.imageSmoothingEnabled = false;
- ctx.drawImage(img, 0, 0, 54, 54, x, cy - tam / 2, tam, tam);
+ const sw = img.naturalWidth || 54;
+ const sh = img.naturalHeight || 54;
+ ctx.drawImage(img, 0, 0, sw, sh, x, cy - tam / 2, tam, tam);
  } else {
  const cor = this._corElemento(el);
  const inicial = String(this._nomeCurtoElemento(el) || "N").charAt(0);
@@ -484,12 +486,16 @@ class MenuHabilidades {
  ctx.fillText(`${this.cursorApreendida + 1}/${aprendidas.length}`, aprendidasX + painelLargura - 4, painelY - 1);
  }
 
- // Cursor do PMDO (seta piscante)
+ // Cursor do PMDO (sprite piscante, igual ao menuBolsa)
  if (this.cursorTick % 30 < 15) {
  const isEquip = this.painelFoco === "equipadas";
  const cursorPainelX = isEquip ? equipX : aprendidasX;
  const cursorRow = isEquip ? this.cursorEquip : (this.cursorApreendida - inicio);
  const cursorY = painelY + cursorRow * rowH + rowH / 2 + 1;
+ if (pronto && this.img.cursor && this.img.cursor.complete && this.img.cursor.naturalWidth > 0) {
+ ctx.imageSmoothingEnabled = false;
+ ctx.drawImage(this.img.cursor, 0, 0, 11, 11, cursorPainelX - 6, cursorY - 8, 16, 16);
+ } else {
  ctx.fillStyle = "#00ffff";
  ctx.beginPath();
  ctx.moveTo(cursorPainelX - 4, cursorY - 5);
@@ -497,6 +503,7 @@ class MenuHabilidades {
  ctx.lineTo(cursorPainelX - 4, cursorY + 5);
  ctx.closePath();
  ctx.fill();
+ }
  }
 
  // --- Divisor da descrição ---
@@ -565,10 +572,17 @@ class MenuHabilidades {
  : `←→ PAINEL ↑↓ CURSOR ENTER: EQUIPAR R REMOVER ${idiomaLabel}: IDIOMA Q/ESC: FECHAR`, x + largura / 2, y + altura - 12);
 
  // --- BORDA por cima de tudo (MenuBase.Draw: MenuBorder DEPOIS dos elementos) ---
+ const refBorda = (typeof window !== "undefined" && window.menuBolsa) ? window.menuBolsa : this;
+ const estiloAtivo = Math.max(0, Math.min(4, Math.trunc(Number(refBorda.bordaEstilo ?? this.bordaEstilo) || 0)));
+ const flashAtivo = Math.max(0, Math.min(2, Math.trunc(Number(refBorda.bordaFlash ?? this.bordaFlash) || 0)));
  if (pronto) {
- const origemX = this.bordaEstilo * 24;
- const origemY = this.bordaFlash * 24;
+ const origemX = estiloAtivo * 24;
+ const origemY = flashAtivo * 24;
  this.desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, origemX, origemY);
+ } else {
+ ctx.strokeStyle = "#2fa84f";
+ ctx.lineWidth = 2;
+ ctx.strokeRect(x + 1, y + 1, largura - 2, altura - 2);
  }
 
  ctx.restore();

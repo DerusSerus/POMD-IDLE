@@ -407,8 +407,8 @@ class MenuGround extends window.MenuBolsa {
         const alturaCanvas = ctx.canvas.height;
         ctx.save();
 
-        // Escurece levemente o mundo por trás (como stencil do menuBolsa)
-        ctx.fillStyle = "rgba(3, 6, 16, 0.42)";
+        // Escurece o mundo por trás (padrao MenuBase.Draw)
+        ctx.fillStyle = "rgba(3, 6, 16, 0.52)";
         ctx.fillRect(0, 0, larguraCanvas, alturaCanvas);
 
         // Layout:  painéis 3 colunas
@@ -440,7 +440,7 @@ class MenuGround extends window.MenuBolsa {
 
         // === Painel principal (Chão) ===
         if (pronto) {
-            ctx.globalAlpha = 0.84;
+            ctx.globalAlpha = 0.78;
             this.desenhar9Patch(ctx, this.img.bg, painelX, painelY, painelW, painelH, 0, 0);
             ctx.globalAlpha = 1;
         } else {
@@ -450,7 +450,7 @@ class MenuGround extends window.MenuBolsa {
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
         ctx.font = "10px 'Press Start 2P', monospace";
-        ctx.fillStyle = "#8fd3ff"; // azul-claro (título compacto)
+        ctx.fillStyle = "#FFCEFF";
         ctx.fillText(this._tileInfo ? this._tileInfo.titulo.toUpperCase() : "GROUND", painelX + 14, painelY + 16);
 
         // Item sob o líder (Tile atual)
@@ -470,7 +470,7 @@ class MenuGround extends window.MenuBolsa {
 
         // === Submenu (opções) ===
         if (pronto) {
-            ctx.globalAlpha = 0.84;
+            ctx.globalAlpha = 0.78;
             this.desenhar9Patch(ctx, this.img.bg, subX, subY, subW, subH, 0, 0);
             ctx.globalAlpha = 1;
         } else {
@@ -518,7 +518,7 @@ class MenuGround extends window.MenuBolsa {
 
         // === Rodapé (descrição do Tile) ===
         if (pronto) {
-            ctx.globalAlpha = 0.84;
+            ctx.globalAlpha = 0.78;
             this.desenhar9Patch(ctx, this.img.bg, rodX, rodY, rodW, rodH, 0, 0);
             ctx.globalAlpha = 1;
         } else {
@@ -545,8 +545,9 @@ class MenuGround extends window.MenuBolsa {
 
         // === Bordas 9-patch por cima (MenuBase.Draw: MenuBorder DEPOIS dos elementos) ===
         if (pronto) {
-            const origemX = this.bordaEstilo * 24;
-            const origemY = this.bordaFlash * 24;
+            const refBorda = (typeof window !== "undefined" && window.menuBolsa) ? window.menuBolsa : this;
+            const origemX = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda.bordaEstilo ?? this.bordaEstilo) || 0)))) * 24;
+            const origemY = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda.bordaFlash ?? this.bordaFlash) || 0)))) * 24;
             this.desenhar9Patch(ctx, this.img.borda, painelX, painelY, painelW, painelH, origemX, origemY);
             this.desenhar9Patch(ctx, this.img.borda, subX, subY, subW, subH, origemX, origemY);
             this.desenhar9Patch(ctx, this.img.borda, rodX, rodY, rodW, rodH, origemX, origemY);

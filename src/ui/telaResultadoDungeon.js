@@ -50,8 +50,10 @@
     }
 
     function texto(ctx, conteudo, x, y, tamanho, cor) {
+        const px = tamanho >= 18 ? Math.round(tamanho * 0.58)
+            : (tamanho >= 12 ? Math.round(tamanho * 0.65) : Math.max(6, Math.round(tamanho * 0.7)));
         ctx.fillStyle = cor || COR_TEXTO;
-        ctx.font = tamanho + 'px Consolas, monospace';
+        ctx.font = px + "px 'Press Start 2P', monospace";
         ctx.fillText(String(conteudo), x, y);
     }
 
@@ -391,37 +393,54 @@
             } else {
                 this.desenharJanelaFallback(ctx, janela.x, janela.y, janela.w, janela.h);
             }
-            texto(ctx, titulo, 32, 48, 22, COR_DESTAQUE);
+            texto(ctx, titulo, 32, 48, 22, '#FFCEFF');
+            if (typeof window !== 'undefined' && window.JanelaPMDO) {
+                window.JanelaPMDO.desenharDivisor(ctx, 32, 60, largura - 64);
+            }
 
             const famaAtiva = this.pagina === 0;
-            retangulo(ctx, ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h,
-                famaAtiva ? '#244363' : '#16263d');
-            ctx.strokeStyle = famaAtiva ? COR_DESTAQUE : COR_MOLDURA;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h);
-            texto(ctx, 'FAMA', ABA_FAMA.x + 38, ABA_FAMA.y + 18, 14,
-                famaAtiva ? COR_DESTAQUE : COR_TEXTO);
+            const base = typeof window !== 'undefined' ? window.JanelaPMDO : null;
+            if (base) {
+                base.desenharBotao(ctx, ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h, 'FAMA', { selecionado: famaAtiva, tamanhoFonte: 8 });
+                base.desenharBotao(ctx, ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h, 'EQUIPE', { selecionado: !famaAtiva, tamanhoFonte: 8 });
+            } else {
+                retangulo(ctx, ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h,
+                    famaAtiva ? '#244363' : '#16263d');
+                ctx.strokeStyle = famaAtiva ? COR_DESTAQUE : COR_MOLDURA;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(ABA_FAMA.x, ABA_FAMA.y, ABA_FAMA.w, ABA_FAMA.h);
+                texto(ctx, 'FAMA', ABA_FAMA.x + 38, ABA_FAMA.y + 18, 14,
+                    famaAtiva ? COR_DESTAQUE : COR_TEXTO);
 
-            retangulo(ctx, ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h,
-                famaAtiva ? '#16263d' : '#244363');
-            ctx.strokeStyle = famaAtiva ? COR_MOLDURA : COR_DESTAQUE;
-            ctx.strokeRect(ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h);
-            texto(ctx, 'EQUIPE', ABA_EQUIPE.x + 26, ABA_EQUIPE.y + 18, 14,
-                famaAtiva ? COR_TEXTO : COR_DESTAQUE);
+                retangulo(ctx, ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h,
+                    famaAtiva ? '#16263d' : '#244363');
+                ctx.strokeStyle = famaAtiva ? COR_MOLDURA : COR_DESTAQUE;
+                ctx.strokeRect(ABA_EQUIPE.x, ABA_EQUIPE.y, ABA_EQUIPE.w, ABA_EQUIPE.h);
+                texto(ctx, 'EQUIPE', ABA_EQUIPE.x + 26, ABA_EQUIPE.y + 18, 14,
+                    famaAtiva ? COR_TEXTO : COR_DESTAQUE);
+            }
 
             if (famaAtiva) this._desenharFama(ctx, dados, largura);
             else this._desenharEquipe(ctx, dados, largura);
 
-            retangulo(ctx, BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
-                BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h, '#244363');
-            ctx.strokeStyle = COR_DESTAQUE;
-            ctx.strokeRect(BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
-                BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h);
-            texto(ctx, 'CONTINUAR', BOTAO_CONTINUAR.x + 12, BOTAO_CONTINUAR.y + 21, 14, COR_TEXTO);
+            if (base) {
+                base.desenharBotao(ctx, BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
+                    BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h, 'CONTINUAR', { selecionado: true, tamanhoFonte: 8 });
+            } else {
+                retangulo(ctx, BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
+                    BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h, '#244363');
+                ctx.strokeStyle = COR_DESTAQUE;
+                ctx.strokeRect(BOTAO_CONTINUAR.x, BOTAO_CONTINUAR.y,
+                    BOTAO_CONTINUAR.w, BOTAO_CONTINUAR.h);
+                texto(ctx, 'CONTINUAR', BOTAO_CONTINUAR.x + 12, BOTAO_CONTINUAR.y + 21, 14, COR_TEXTO);
+            }
             // MenuBase.Draw desenha a borda por cima de todo o conteudo.
             if (prontas) {
+                const refBorda = (typeof window !== 'undefined' && window.menuBolsa) ? window.menuBolsa : null;
+                const ox = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda && refBorda.bordaEstilo) || 0)))) * 24;
+                const oy = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda && refBorda.bordaFlash) || 0)))) * 24;
                 this.desenhar9Patch(ctx, this._imgJanela.borda,
-                    janela.x, janela.y, janela.w, janela.h, 0, 0);
+                    janela.x, janela.y, janela.w, janela.h, ox, oy);
             }
             ctx.restore();
         }

@@ -7,7 +7,7 @@
     fundo: '#0a1220',
     painel: '#10203a',
     borda: '#187b18',
-    selecao: '#2f5f3a',
+    selecao: 'rgba(0, 255, 255, 0.14)',
     verde: '#21a521',
     verdeClaro: '#5ace5a',
     verdeTexto: '#e7ffe9',
@@ -696,9 +696,13 @@
       this.regioes = [];
       ctx.fillStyle = COR.fundo;
       ctx.fillRect(0, 0, 640, 480);
-      texto(ctx, 'GERENCIAMENTO DA EQUIPE', 14, 10, 8, COR.dourado);
-      ctx.fillStyle = COR.borda;
-      ctx.fillRect(12, 34, 616, 1);
+      texto(ctx, 'GERENCIAMENTO DA EQUIPE', 14, 10, 8, '#FFCEFF');
+      if (window.JanelaPMDO && typeof window.JanelaPMDO.desenharDivisor === 'function') {
+        window.JanelaPMDO.desenharDivisor(ctx, 12, 34, 616);
+      } else {
+        ctx.fillStyle = 'rgba(140, 160, 220, 0.8)';
+        ctx.fillRect(12, 34, 616, 2);
+      }
       painel(ctx, 12, 44, 608, 392, false);
       this._desenharCartoes(ctx);
       this._desenharPainel(ctx);

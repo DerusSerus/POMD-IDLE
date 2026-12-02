@@ -320,26 +320,26 @@ class MenuBau {
             && this.img.divisor && this.img.divisor.complete && this.img.divisor.naturalWidth > 0);
     }
 
-    _desenhar9Patch(ctx, imagem, x, y, largura, altura) {
+    _desenhar9Patch(ctx, imagem, x, y, largura, altura, origemX = 0, origemY = 0) {
         const base = window.menuBolsa;
         if (base && typeof base.desenhar9Patch === "function") {
-            base.desenhar9Patch(ctx, imagem, x, y, largura, altura, 0, 0);
+            base.desenhar9Patch(ctx, imagem, x, y, largura, altura, origemX, origemY);
             return;
         }
         const tile = 8;
-        ctx.drawImage(imagem, 0, 0, 8, 8, x, y, tile, tile);
-        ctx.drawImage(imagem, 16, 0, 8, 8, x + largura - tile, y, tile, tile);
-        ctx.drawImage(imagem, 0, 16, 8, 8, x, y + altura - tile, tile, tile);
-        ctx.drawImage(imagem, 16, 16, 8, 8, x + largura - tile, y + altura - tile, tile, tile);
-        ctx.drawImage(imagem, 8, 0, 8, 8, x + tile, y, largura - 2 * tile, tile);
-        ctx.drawImage(imagem, 8, 16, 8, 8, x + tile, y + altura - tile, largura - 2 * tile, tile);
-        ctx.drawImage(imagem, 0, 8, 8, 8, x, y + tile, tile, altura - 2 * tile);
-        ctx.drawImage(imagem, 16, 8, 8, 8, x + largura - tile, y + tile, tile, altura - 2 * tile);
-        ctx.drawImage(imagem, 8, 8, 8, 8, x + tile, y + tile, largura - 2 * tile, altura - 2 * tile);
+        ctx.drawImage(imagem, origemX, origemY, 8, 8, x, y, tile, tile);
+        ctx.drawImage(imagem, origemX + 16, origemY, 8, 8, x + largura - tile, y, tile, tile);
+        ctx.drawImage(imagem, origemX, origemY + 16, 8, 8, x, y + altura - tile, tile, tile);
+        ctx.drawImage(imagem, origemX + 16, origemY + 16, 8, 8, x + largura - tile, y + altura - tile, tile, tile);
+        ctx.drawImage(imagem, origemX + 8, origemY, 8, 8, x + tile, y, largura - 2 * tile, tile);
+        ctx.drawImage(imagem, origemX + 8, origemY + 16, 8, 8, x + tile, y + altura - tile, largura - 2 * tile, tile);
+        ctx.drawImage(imagem, origemX, origemY + 8, 8, 8, x, y + tile, tile, altura - 2 * tile);
+        ctx.drawImage(imagem, origemX + 16, origemY + 8, 8, 8, x + largura - tile, y + tile, tile, altura - 2 * tile);
+        ctx.drawImage(imagem, origemX + 8, origemY + 8, 8, 8, x + tile, y + tile, largura - 2 * tile, altura - 2 * tile);
     }
 
     _desenharFallback(ctx, x, y, largura, altura) {
-        ctx.fillStyle = "rgba(28, 32, 28, 0.94)";
+        ctx.fillStyle = "rgba(32, 32, 32, 0.78)";
         ctx.fillRect(x, y, largura, altura);
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#2fa84f";
@@ -347,16 +347,34 @@ class MenuBau {
     }
 
     _botao(ctx, id, x, y, largura, altura, texto, acao, ativo = true) {
-        ctx.fillStyle = ativo ? "#234e2b" : "#3a3a3a";
-        ctx.fillRect(x, y, largura, altura);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = ativo ? "#7ecc86" : "#666666";
-        ctx.strokeRect(x + 0.5, y + 0.5, largura - 1, altura - 1);
+        const pronto = this._imagensProntas();
+        const refBorda = window.menuBolsa || null;
+        const ox = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda && refBorda.bordaEstilo) || 0)))) * 24;
+        const oy = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda && refBorda.bordaFlash) || 0)))) * 24;
+        ctx.save();
+        if (!ativo) ctx.globalAlpha = 0.45;
+        if (pronto) {
+            ctx.globalAlpha = ativo ? 0.85 : 0.4;
+            this._desenhar9Patch(ctx, this.img.bg, x, y, largura, altura, 0, 0);
+            ctx.globalAlpha = ativo ? 1 : 0.45;
+            if (ativo) {
+                ctx.fillStyle = "rgba(0, 255, 255, 0.08)";
+                ctx.fillRect(x + 4, y + 4, largura - 8, altura - 8);
+            }
+        } else {
+            ctx.fillStyle = ativo ? "rgba(32, 32, 32, 0.88)" : "#3a3a3a";
+            ctx.fillRect(x, y, largura, altura);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = ativo ? "#2fa84f" : "#666666";
+            ctx.strokeRect(x + 0.5, y + 0.5, largura - 1, altura - 1);
+        }
         ctx.font = "8px 'Press Start 2P', monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = ativo ? "#e7ffe9" : "#999999";
+        ctx.fillStyle = ativo ? "#ffffff" : "#999999";
         ctx.fillText(texto, x + largura / 2, y + altura / 2 + 1);
+        if (pronto) this._desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, ox, oy);
+        ctx.restore();
         this.botoes.push({ id, x, y, largura, altura, acao, ativo });
     }
 
@@ -429,7 +447,7 @@ class MenuBau {
             const item = entry ? entry.item : null;
             const linhaY = y + linha * alturaLinha;
             if (indice === cursor) {
-                ctx.fillStyle = "rgba(90, 169, 255, 0.22)";
+                ctx.fillStyle = "rgba(0, 255, 255, 0.14)";
                 ctx.fillRect(x + 4, linhaY, largura - 8, alturaLinha);
             }
             const imagem = this._obterImgItem(item && item.sprite);
@@ -553,7 +571,10 @@ class MenuBau {
         ctx.fillText("CLIQUE NOS ITENS PARA SELECIONAR - ESC FECHA", janela.x + janela.largura / 2, janela.y + 380);
 
         if (pronto) {
-            this._desenhar9Patch(ctx, this.img.borda, janela.x, janela.y, janela.largura, janela.altura);
+            const refBorda = window.menuBolsa || null;
+            const ox = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda && refBorda.bordaEstilo) || 0)))) * 24;
+            const oy = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda && refBorda.bordaFlash) || 0)))) * 24;
+            this._desenhar9Patch(ctx, this.img.borda, janela.x, janela.y, janela.largura, janela.altura, ox, oy);
         }
         ctx.restore();
     }

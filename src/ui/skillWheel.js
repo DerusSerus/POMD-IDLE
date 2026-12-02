@@ -97,7 +97,7 @@ class SkillWheelUI extends window.MenuBolsa {
 
         // Moldura 9-patch do menuBolsa (a MESMA moldura do HUD da Bolsa): translúcida
         if (pronto) {
-            ctx.globalAlpha = 0.84;
+            ctx.globalAlpha = 0.78;
             this.desenhar9Patch(ctx, this.img.bg, x, y, w, h, 0, 0);
             ctx.globalAlpha = 1;
         } else {
@@ -172,9 +172,10 @@ class SkillWheelUI extends window.MenuBolsa {
 
         // Borda 9-patch do menuBolsa por cima (a MESMA moldura do HUD da Bolsa)
         if (pronto) {
-            const origemX = this.bordaEstilo * 24;
-            const origemY = this.bordaFlash * 24;
-            this.desenhar9Patch(ctx, this.img.borda, x, y, w, h, origemX, origemY);
+            const refBorda = (typeof window !== "undefined" && window.menuBolsa) ? window.menuBolsa : this;
+            const estilo = Math.max(0, Math.min(4, Math.trunc(Number(refBorda.bordaEstilo ?? this.bordaEstilo) || 0)));
+            const flash = Math.max(0, Math.min(2, Math.trunc(Number(refBorda.bordaFlash ?? this.bordaFlash) || 0)));
+            this.desenhar9Patch(ctx, this.img.borda, x, y, w, h, estilo * 24, flash * 24);
         }
     }
 

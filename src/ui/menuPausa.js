@@ -383,6 +383,10 @@ class MenuPausa extends window.MenuBolsa {
         const alturaCanvas = ctx.canvas.height;
         ctx.save();
 
+        // Escurece o mundo por tras (igual a Bolsa/Skills)
+        ctx.fillStyle = 'rgba(3, 6, 16, 0.52)';
+        ctx.fillRect(0, 0, larguraCanvas, alturaCanvas);
+
         const pronto = this.imagensProntas();
         const info = this.obterInfoDungeon();
         const itensDesenho = this.subtela === 'time'
@@ -444,8 +448,12 @@ class MenuPausa extends window.MenuBolsa {
             : this.subtela === 'taticas' ? 'TATICAS'
             : this.subtela === 'opcoes' ? 'OPCOES' : 'MENU';
         ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
+        ctx.fillStyle = '#FFCEFF';
         ctx.fillText(tituloLista, menuX + 14, menuY + 16);
+        if (pronto && this.img.divisor) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(this.img.divisor, 0, 0, 1, 2, menuX + 14, menuY + 27, menuW - 28, 2);
+        }
         const maxLinhas = Math.max(1, Math.floor((Math.min(menuH, bottomY - 24) - 44) / 28));
         const inicio = Math.max(0, Math.min(cursorAtivo - maxLinhas + 1, Math.max(0, itensDesenho.length - maxLinhas)));
         const fim = Math.min(inicio + maxLinhas, itensDesenho.length);
@@ -478,8 +486,12 @@ class MenuPausa extends window.MenuBolsa {
             ? 'TIME mostra o lider e os aliados vivos deste andar.'
             : (itemAtual && itemAtual.desc ? itemAtual.desc : '');
         ctx.font = "9px 'Press Start 2P', monospace";
-        ctx.fillStyle = '#8fd3ff';
+        ctx.fillStyle = '#FFCEFF';
         ctx.fillText('INFO', descX + 12, descY + 8);
+        if (pronto && this.img.divisor) {
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(this.img.divisor, 0, 0, 1, 2, descX + 12, descY + 22, descW - 24, 2);
+        }
         ctx.fillStyle = '#d7d7d7';
         const linhas = this._quebrarTexto(descricao, 28, 4);
         for (let i = 0; i < linhas.length; i++) ctx.fillText(linhas[i], descX + 12, descY + 30 + i * 16);

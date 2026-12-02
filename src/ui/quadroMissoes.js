@@ -36,7 +36,12 @@
             this.inicializar();
             this._renderizar();
             const quadro = document.getElementById('quadro-missoes');
-            if (quadro) quadro.style.display = 'block';
+            if (quadro) {
+                quadro.style.display = 'block';
+                if (window.JanelaPMDO && typeof window.JanelaPMDO.aplicarEmDOM === 'function') {
+                    window.JanelaPMDO.aplicarEmDOM(quadro, { alphaFundo: 0.88 });
+                }
+            }
         }
 
         fechar() {
@@ -86,8 +91,8 @@
                 cartao.style.cssText = 'display:flex;flex-direction:column;flex:1 1 0;'
                     + 'height:260px;box-sizing:border-box;overflow-wrap:anywhere;overflow:hidden;'
                     + 'padding:4px;border:2px solid '
-                    + (concluido ? '#555555' : (ativo ? '#ffe6a8' : '#3c6f9c'))
-                    + ';background:' + (concluido ? '#222222' : '#16293c')
+                    + (concluido ? '#555555' : (ativo ? '#ffe6a8' : 'var(--cor-borda, #2fa84f)'))
+                    + ';background:' + (concluido ? 'rgba(34,34,34,0.75)' : (ativo ? 'rgba(0,255,255,0.10)' : 'rgba(18,28,38,0.72)'))
                     + ';color:' + (concluido ? '#999999' : '#e7ffe9')
                     + ';opacity:' + (concluido ? '0.55' : '1')
                     + ';font:8px "Press Start 2P",monospace;text-align:center;';

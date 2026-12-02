@@ -1,4 +1,31 @@
+## [Nao Lancado] - 2026-12-02
+
+### Padronizado (2026-12-02) -- Layout unico PMDO para todas as janelas internas
+
+- `src/ui/janelaBase.js`: criado modulo compartilhado `window.JanelaPMDO` com fundo `MenuBG.png` (`alpha 0.78`), borda 9-patch `MenuBorder.png` sincronizada com a variante ativa (`OPCOES -> BORDA`), `Divider.png`, `Cursor.png`, backdrop `rgba(3, 6, 16, 0.52)`, botoes padrao, aplicacao em overlays DOM (`aplicarEmDOM`) e tipografia unica `'Press Start 2P', monospace`.
+- `src/ui/menuHabilidades.js`, `src/ui/menuPausa.js`, `src/ui/menuGround.js`, `src/ui/hudLevelUp.js`, `src/ui/skillWheel.js`, `src/ui/menuBau.js`, `src/ui/seletorMapas.js`, `src/ui/gerenciadorAliados.js`: alinhados para respeitar a variante de borda selecionada, unificar opacidade/backdrop, usar `Divider.png`, `Cursor.png` e destaque ciano PMDO (`rgba(0, 255, 255, 0.14)`).
+- `src/ui/resumoEquipe.js`, `src/ui/cidadeModo.js`, `src/ui/telaResultadoDungeon.js`: removida a fonte `Consolas, monospace` e caixas solidas antigas; convertidas para `'Press Start 2P', monospace` com `MenuBG.png` + `MenuBorder.png` + `Divider.png`.
+- `src/ui/quadroMissoes.js`, `src/ui/organizacaoEquipe.js`, `jogo.html`: janelas DOM sobrepostas (`#quadro-missoes`, `#painel-organizacao`, `#prompt-recrutamento`) passaram a usar fundo e borda 9-patch dinamicos via canvas auxiliar; cache-busting `?v=20261202_padrao_ui` aplicado.
+- `tools/test_cidade_lobby_headless.cjs`, `tools/test_resumo_equipe_headless.cjs`, `tools/test_quadro_missoes_headless.cjs`, `tools/test_integracao_resultado_dungeon_headless.cjs`: atualizado cache-busting dos arquivos de UI.
+
 ## [Nao Lancado] - 2026-11-27
+
+### Corrigido (2026-12-01) -- Limpeza de logs e testes atualizados
+
+- `src/combat/SkillLogic.js`: removidos os avisos temporarios `[SKILL] dano` e `[SKILL] sem alvos`; cache-busting `?v=20261201_limpeza_logs_v1` em `jogo.html`.
+- `tools/test_dano_fase1_headless.cjs`: o ataque basico (`idGolpe: 0`) agora espera piso de 1 dano, inclusive apos `modifyDamageTaken` e `modifyDamageDealt`, conforme decisao do dono.
+- `tools/test_integracao_resultado_dungeon_headless.cjs`, `tools/test_iq_hooks_andar_headless.cjs` e `tools/test_iq_hooks_combate_headless.cjs`: cache-busting atualizado para `turnos.js?v=20261130_atk_face_v1`, `combate.js?v=20261130_min1_default` e `SkillLogic.js?v=20261201_limpeza_logs_v1`.
+- Validacao: `node --check src/combat/SkillLogic.js`, `node tools/test_traps.js` e os 75 testes headless passaram sem falhas.
+
+### Adicionado/Corrigido (2026-11-30) -- Aliado caido, Reviver Seed canonica e VFX de missao
+- Aliado derrotado em dungeon nao e mais apagado do save: sai da equipe ativa, fica salvo no roster com `caidoNaDungeon`, e volta utilizavel na proxima dungeon.
+- Reviver Seed segue o fluxo canonico de `AutoReviveEvent` (AskToUse na morte): ao aceitar, revive com HP cheio e vira `seed_plain`; ao recusar ou sem seed, o aliado fica salvo no roster.
+- Captura com vaga deixada por aliado caido entra direto na equipe ativa, sem prompt de escolher quem fica; o caido permanece no roster/base.
+- Resgate de missao (F no alvo) agora mostra `Emote_Happy`, raio `Column_Yellow` e som de SendHome antes de concluir o resgate, com bloqueio contra duplo disparo.
+- Som canonico `DUN_Send_Home` nao estava presente em `assets/sound`; mapeado provisoriamente para o alias `sendHome` usando `DUN_Heal.ogg` (decisao explicita, ajustar quando o asset canonico estiver disponivel).
+- Testes: `tools/test_aliado_caido_roster_headless.cjs`, `tools/test_reviver_seed_canonica_headless.cjs`, `tools/test_captura_slot_caido_headless.cjs`.
+- Cache-busting `?v=20261130_aliado_caido_v2` em `entidades.js`, `saveSystem.js`, `itensChao.js`, `missaoSpawn.js`, `audioManager.js`, `effectManager.js`.
+
 
 ### Corrigido (2026-11-30) -- Contencao do nome da dungeon
 
@@ -4222,3 +4249,13 @@ Após o primeiro teste do dono no navegador (Ctrl+F5): "ele sempre anda ate o fi
 ### Estado Inicial do Projeto (2026-11-04)
 - Projeto de jogo Idle (`jogo.html`, estrutura em `src/`, `assets/`, `data/`, `docs/`).
 - Documentação inicial presente em `LEIA-ME.md` e na pasta `docs/`.
+### Implementado (2026-12-01) -- Gaps itens 4/7 do roadmap
+- Task 1: Motor de visão/FOV - helper window.visao.alvoVisivelParaEquipe + filtro render; testes 19/19 headless e 24/24 render; minimapa 48/0 sem regressão
+- Task 2: Filtro render CharSight - inimigos fora do CharSight ocultos no canvas; líder/aliados preservados
+- Task 3: MAXSTACK canônico - adicionarAoInventario respeita window.MAXSTACK_ITENS_PMDO; pilhas >1 enchem slots e abrem novos; MAXSTACK ≤0 mantém uma unidade por slot (sem limite artificial); save/load antigo compatível; teste 8/8 headless verde
+- Task 4: Atalhos 1-4 - badge [1]..[4] no menuBolsa; persistência atalhosItens no saveSystem.js; handler keydown 1-4 em controles.js (conceitual, pending teste in-game)
+- Task 5: Berries element/machines/wand - berries element muda tipo via ChangeToEvent canônico (berry_occa→fire, etc.); machine_* e wand_totter bloqueiam com mensagem clara e não consomem; código em itensChao.js
+- Cache-busting: ?v=20261201_limpeza_logs_v1 em JS tocado em jogo.html
+- Arquivos modificados: src/world/visao.js, src/world/renderer.js, jogo.html, src/world/itensChao.js, src/ui/menuBolsa.js, src/core/saveSystem.js, src/input/controles.js, tools/test_visao_fov_headless.cjs, tools/test_inventario_gaps_headless.cjs
+---
+*Status resumido: Tasks 1-3 verdes; Tasks 4-5 parcial; próximo: usuário testa no navegador com Ctrl+F5*

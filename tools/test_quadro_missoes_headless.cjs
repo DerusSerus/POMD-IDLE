@@ -239,7 +239,7 @@ check(cssConcluido.includes('height:260px')
     'o card concluido mantem a altura sem botao');
 q.fechar();
 check(fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8')
-    .includes('src/ui/quadroMissoes.js?v=20261130_board_v4'),
+    .includes('src/ui/quadroMissoes.js?v=20261202_padrao_ui'),
     'o cache-busting do quadro foi atualizado');
 
 q.abrir();

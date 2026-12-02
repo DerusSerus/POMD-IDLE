@@ -85,10 +85,18 @@
 
   function desenharBordas() {
     if (typeof document === 'undefined') return;
+    const base = typeof window !== 'undefined' ? window.JanelaPMDO : null;
+    if (base && typeof base.aplicarEmDOM === 'function') {
+      for (const node of [el('painel-organizacao'), el('prompt-recrutamento')]) {
+        if (node) base.aplicarEmDOM(node, { classeCanvas: 'org-borda-canvas', alphaFundo: 0.88 });
+      }
+      return;
+    }
     const origem = fonteBorda();
     const estilo = Math.max(0, Math.min(4, Number(origem?.bordaEstilo) || 0));
     const flash = Math.max(0, Math.min(2, Number(origem?.bordaFlash) || 0));
     const imagem = origem?.img?.borda;
+    const imgFundo = origem?.img?.bg;
     for (const node of [el('painel-organizacao'), el('prompt-recrutamento')]) {
       if (!node) continue;
       const largura = node.offsetWidth || node.clientWidth;
@@ -107,6 +115,13 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) continue;
       ctx.clearRect(0, 0, largura, altura);
+      if (imgFundo && imgFundo.complete && imgFundo.naturalWidth > 0 &&
+          typeof origem.desenhar9Patch === 'function') {
+        ctx.save();
+        ctx.globalAlpha = 0.88;
+        origem.desenhar9Patch(ctx, imgFundo, 0, 0, largura, altura, 0, 0);
+        ctx.restore();
+      }
       if (imagem && imagem.complete && imagem.naturalWidth > 0 &&
           typeof origem.desenhar9Patch === 'function') {
         origem.desenhar9Patch(ctx, imagem, 0, 0, largura, altura, estilo * 24, flash * 24);
@@ -197,7 +212,23 @@
       || (window.saveSystem && typeof window.saveSystem.carregarLiderSelecionado === 'function'
         ? window.saveSystem.carregarLiderSelecionado()
         : null);
-    if (lider && lider.nome) time.push({ nome: lider.nome, nivel: 5 });
+    const nomeLider = lider && lider.nome ? String(lider.nome) : '';
+    if (nomeLider) time.push({ nome: nomeLider, nivel: 5 });
+    // Sem checkpoint (ex.: jornada sem save), usa a memoria viva para nao
+    // mandar aliados/base ao limbo ao confirmar a organizacao da equipe.
+    const vivo = a => a && a.nome && !a.estaMorrendo && !a.dead
+      && (a.hpAtual === undefined || Number(a.hpAtual) > 0);
+    for (const aliado of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) {
+      if (!vivo(aliado)) continue;
+      if (chaveNome(aliado.nome) === chaveNome(nomeLider)) continue;
+      if (typeof aliado.toSaveDTO === 'function') time.push(regras.clonar(aliado.toSaveDTO()));
+      else time.push(regras.clonar(aliado));
+    }
+    for (const b of (Array.isArray(window.baseAliados) ? window.baseAliados : [])) {
+      if (!vivo(b)) continue;
+      if (typeof b.toSaveDTO === 'function') base.push(regras.clonar(b.toSaveDTO()));
+      else base.push(regras.clonar(b));
+    }
     return { time, base, semCheckpoint };
   }
 
@@ -427,17 +458,17 @@
     // Mesmo na primeira partida (sem checkpoint) a composicao escolhida precisa
     // virar checkpoint; salvar apenas o lider descartaria a organização feita aqui.
     window.saveSystem?.salvarOrganizacao?.(liderAtual, estado.time.slice(1), estado.base);
-    if (estado.semCheckpoint) {
-      const liderAnterior = window._liderSelecionado && window._liderSelecionado.nome;
-      if (liderAnterior && liderAnterior !== liderAtual.nome) {
-        let xmlConfig = null;
-        try { xmlConfig = await window.animDataLoader?.carregar?.(liderAtual.nome) || null; }
-        catch (_) { xmlConfig = null; }
-        if (xmlConfig) {
-          window._liderSelecionado = { nome: liderAtual.nome, xmlConfig };
-          window.saveSystem?.salvarLiderSelecionado?.(liderAtual.nome);
-        }
+    const liderAnterior = window._liderSelecionado && window._liderSelecionado.nome;
+    if (!liderAnterior || liderAnterior !== liderAtual.nome) {
+      let xmlConfig = null;
+      try { xmlConfig = await window.animDataLoader?.carregar?.(liderAtual.nome) || null; }
+      catch (_) { xmlConfig = null; }
+      if (xmlConfig) {
+        window._liderSelecionado = { nome: liderAtual.nome, xmlConfig };
+      } else if (!window._liderSelecionado || window._liderSelecionado.nome !== liderAtual.nome) {
+        window._liderSelecionado = { nome: liderAtual.nome, xmlConfig: null };
       }
+      window.saveSystem?.salvarLiderSelecionado?.(liderAtual.nome);
     }
 
     fechar();

@@ -252,7 +252,10 @@ class HudLevelUp {
 
  // 2. BORDA por cima (MenuBase.Draw)
  if (pronto) {
- this.desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, 0, 0);
+ const refBorda = (typeof window !== "undefined" && window.menuBolsa) ? window.menuBolsa : null;
+ const origemX = (Math.max(0, Math.min(4, Math.trunc(Number(refBorda && refBorda.bordaEstilo) || 0)))) * 24;
+ const origemY = (Math.max(0, Math.min(2, Math.trunc(Number(refBorda && refBorda.bordaFlash) || 0)))) * 24;
+ this.desenhar9Patch(ctx, this.img.borda, x, y, largura, altura, origemX, origemY);
  }
 
  ctx.restore();
