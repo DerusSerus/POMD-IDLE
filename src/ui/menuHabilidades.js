@@ -399,7 +399,7 @@ class MenuHabilidades {
  // Usa os PNGs 54x54 de assets/ui/type_icons; se ainda não carregou, desenha um quadrado
  // colorido com a inicial do elemento para não deixar espaço vazio.
  _desenharIconeTipo(ctx, el, x, cy, tamanho) {
- const tam = Number(tamanho) || 14;
+ const tam = Number(tamanho) || 16;
  const img = this._obterImgTipo(el);
  ctx.save();
  if (img && img.complete && img.naturalWidth > 0) {
@@ -560,7 +560,7 @@ class MenuHabilidades {
  ctx.imageSmoothingEnabled = false;
  ctx.drawImage(this.imgCheckIA, 0, 0, this.imgCheckIA.naturalWidth, this.imgCheckIA.naturalHeight, equipX + 20, ry + (rowH - 10) / 2, 10, 10);
  }
- this._desenharIconeTipo(ctx, fichaEquip.element, equipX + 32, ry + rowH / 2 + 1, 14);
+ this._desenharIconeTipo(ctx, fichaEquip.element, equipX + 32, ry + rowH / 2 + 1, 16);
  ctx.fillText(this._truncar(ctx, nome, Math.max(92, painelLargura - 118)), equipX + 52, ry + rowH / 2 + 1);
  // PP/estado à direita
  ctx.textAlign = "right";
@@ -614,7 +614,7 @@ class MenuHabilidades {
  // Ícone da tipagem à frente do nome
  ctx.font = "9px 'Press Start 2P', monospace";
  ctx.textAlign = "left";
- this._desenharIconeTipo(ctx, ficha.element, aprendidasX + 30, ry + rowH / 2 + 1, 14);
+ this._desenharIconeTipo(ctx, ficha.element, aprendidasX + 30, ry + rowH / 2 + 1, 16);
 
  // Check IA (canônico PMDO U+E10A): mostra quando a IA pode usar a skill
  const iaOn = this._skillHabilitadaParaIA(this._player(), id);
@@ -695,7 +695,7 @@ class MenuHabilidades {
  const charges = Number(ficha.charges) || 0;
 
  // Linha 1: icone da tipagem + NOME [elemento | categoria]
- this._desenharIconeTipo(ctx, ficha.element, x + 35, descY + 14, 14);
+ this._desenharIconeTipo(ctx, ficha.element, x + 35, descY + 14, 16);
  ctx.fillStyle = "#FFCEFF";
  ctx.fillText(this._truncar(ctx, `${nome.toUpperCase()} [${el} | ${cat}]`, largura - 86), x + 56, descY + 8);
 

@@ -115,17 +115,18 @@ class SkillWheelUI extends window.MenuBolsa {
         // Linha 1: glifo da tecla (W/A/S/D) no estilo do font glyph do PMDO
         ctx.textAlign = "left";
         const imgTecla = this._obterImgTecla(tecla);
-        const tamTecla = 14;
+        const tamTeclaW = 16;
+        const tamTeclaH = 14;
         const tx = x + 12;
         const ty = y + 14;
         if (imgTecla && imgTecla.complete && imgTecla.naturalWidth > 0) {
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(imgTecla, 0, 0, imgTecla.naturalWidth, imgTecla.naturalHeight, tx, ty, tamTecla, tamTecla);
+            ctx.drawImage(imgTecla, 0, 0, imgTecla.naturalWidth, imgTecla.naturalHeight, tx, ty, tamTeclaW, tamTeclaH);
             ctx.font = "bold 15px 'Press Start 2P', monospace";
             ctx.fillStyle = "#3e5a78";
-            ctx.fillText(":", tx + tamTecla + 2, y + 22);
+            ctx.fillText(":", tx + tamTeclaW + 2, y + 22);
             ctx.fillStyle = vazio ? "#5f6b93" : "#FFFFFF";
-            ctx.fillText(":", tx + tamTecla + 2, y + 21);
+            ctx.fillText(":", tx + tamTeclaW + 2, y + 21);
         } else {
             ctx.font = "bold 15px 'Press Start 2P', monospace";
             ctx.fillStyle = "#3e5a78";
@@ -158,17 +159,17 @@ class SkillWheelUI extends window.MenuBolsa {
         const imgTipo = this._obterImgTipo(elemento);
         if (!vazio && imgTipo && imgTipo.complete && imgTipo.naturalWidth > 0) {
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(imgTipo, 0, 0, imgTipo.naturalWidth, imgTipo.naturalHeight, cxTraco, y + 37, 12, 12);
+            ctx.drawImage(imgTipo, 0, 0, imgTipo.naturalWidth, imgTipo.naturalHeight, cxTraco, y + 35, 16, 16);
         } else {
             ctx.fillStyle = vazio ? "#3e4657" : corTipo;
             ctx.beginPath();
-            ctx.arc(cxTraco + 6, y + 43, 5, 0, Math.PI * 2);
+            ctx.arc(cxTraco + 8, y + 43, 6, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.textAlign = "left";
         ctx.font = "9px 'Press Start 2P', monospace";
         ctx.fillStyle = vazio ? "#5f6b93" : "#cfcfcf";
-        ctx.fillText(tipoPt, cxTraco + 16, y + 43);
+        ctx.fillText(tipoPt, cxTraco + 20, y + 43);
 
         // Borda 9-patch do menuBolsa por cima (a MESMA moldura do HUD da Bolsa)
         if (pronto) {

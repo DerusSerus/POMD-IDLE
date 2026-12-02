@@ -18,6 +18,12 @@
 
 - `prototipo-tamanho-glyphs-wheel-menuq.html`: prototipo HTML unico e descartavel comparando "hoje vs novo" na Skill Wheel e no Menu de Moves (Q). Faixa de referencia: tipagem <span style="color:#f5a742">12x12</span> (wheel hoje), <span style="color:#f5a742">14x14</span> (menu Q hoje), <span style="color:#f5a742">16x16</span> (novo); botoes de atalho da wheel <span style="color:#f5a742">14x14</span> (hoje) e <span style="color:#f5a742">16x14</span> (novo). No Menu Q, apenas glifos de tipagem mudam (sem botoes de atalho). Usa assets reais de `assets/ui/type_icons/` e `assets/ui/key_glyphs/` quando disponiveis.
 
+### Alterado (2026-12-02) -- Tamanho dos glifos de tipagem e botoes de atalho (Wheel / Menu Q)
+
+- `src/ui/skillWheel.js`: botao de atalho da tecla aumentado para <span style="color:#f5a742">16x14</span> (antes 14x14) e glifo de tipagem aumentado para <span style="color:#f5a742">16x16</span> (antes 12x12), com ajuste de posicionamento do texto do tipo.
+- `src/ui/menuHabilidades.js`: glifo de tipagem aumentado para <span style="color:#f5a742">16x16</span> (antes 14x14, padrao de `_desenharIconeTipo`) nas listas Equipadas/Aprendidas e no cabecalho da descricao.
+- `jogo.html`: cache-busting atualizado para <span style="color:#9ee77a">menuHabilidades.js?v=20261202_glyphs_16x16</span> e <span style="color:#9ee77a">skillWheel.js?v=20261202_glyphs_16x16_btn_16x14</span>.
+
 ### Padronizado (2026-12-02) -- Layout unico PMDO para todas as janelas internas
 
 - `src/ui/janelaBase.js`: criado modulo compartilhado `window.JanelaPMDO` com fundo `MenuBG.png` (`alpha 0.78`), borda 9-patch `MenuBorder.png` sincronizada com a variante ativa (`OPCOES -> BORDA`), `Divider.png`, `Cursor.png`, backdrop `rgba(3, 6, 16, 0.52)`, botoes padrao, aplicacao em overlays DOM (`aplicarEmDOM`) e tipografia unica `'Press Start 2P', monospace`.
