@@ -81,10 +81,10 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 | 1 | Emotes de IA ("!" ao notar) | S | ⬜ Pendente |
 | 2 | Fome / barriga | S | ⬜ Pendente |
 | 3 | Armadilhas boas e ruins | M | ✅ Concluído |
-| 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ⬜ Pendente |
+| 4 | ️ FOV canônico p/ esconder inimigos fora da visão | M | ✅ Concluído (tasks 1-2: helper alvoVisivelParaEquipe + filtro render; teste 24/24 headless) |
 | 5 | ‍‍ Aliado seguidor (1º membro da equipe) | M | ✅ Concluído |
 | 6 | Save / Load (localStorage) | M | ✅ Concluído |
-| 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial |
+| 7 | Inventário completo + consumíveis variados | M-L | 🟡 Parcial (gaps fechados: MAXSTACK, atalhos 1-4, berries element, guards machine/wand; recall/capsula sem UI) |
 | 8 | **Implementação de IQ / IQ Skills** (progressão por Gummis, skills passivas) | L | Parcial — F1-F3 entregues; 8 skills aguardam sistema do motor |
 | 9 | **Refinamento TOTAL das skills no canônico PMDO** (zero erro, zero sprite quebrada) | L | 🟡 Em andamento |
 | 10 | Recrutamento de monstros | L | ✅ Concluído |
@@ -157,11 +157,12 @@ O que o PMDO tem e o POMD IDLE **ainda não tem** (as lacunas que viram roadmap 
 ** Dependências:** quanto mais tarde, mais coisas para salvar — implementar cedo e estender.
 **** Limitação aceita:** checkpoint, não suspensão — mapa, fog, inimigos, itens no chão, armadilhas, loja, turnos e aliados mortos não voltam; o mapa do andar salvo é regenerado na carga.
 
-#### 7. Inventário Completo + Consumíveis Variados — M-L — 🟡 Parcial
+#### 7. Inventário Completo + Consumíveis Variados — M-L — 🟡 Parcial (gaps do item 7 fechados nesta fatia; menu completo ainda pendente)
 ** Objetivo:** expandir o pickup existente para inventário de 20 itens com menu (usar/jogar/definir atalho), cobrindo orbes, sementes, elixires de PP.
 ** Canônico:** `RogueEssence/Dungeon/Characters/InvSlot.cs`, `InvItem.cs` + `Menu/` (menus de item) (GitHub) · categorias do `Data/Item/` (local).
 **️ Arquivos:** `src/entities/itens.js`, novo `src/ui/menuItens.js`, `src/input/controles.js`.
 ** Dependências:** o spawn/pickup e o menu de habilidades já estão prontos — esta fase só estende.
+** Estado (2026-12-02):** MAXSTACK canônico aplicado; API de atalhos 1-4 (bolsa/gameplay) com persistência em save; berries element canônicas aplicadas no uso; guards sem consumo para `assembly_box`, `wand_totter`, `machine_ability_capsule` e `recall_box`. Placeholders canônicos mantidos onde falta UI de seleção (`machine_ability_capsule`, `recall_box`).
 
 ---
 
@@ -275,6 +276,8 @@ A pasta `Network/` do RogueEssence implementa coop online (o PMDO é multijogado
 ---
 
 ## 4. Recomendação de Execução
+
+*Status atual (2026-12-02): Tasks 1-3 concluídas (FOV/MAXSTACK). Tasks 4-5 concluídas nesta fatia: atalhos 1-4 (bolsa/gameplay/save), berries element canônicas, guards sem consumo para assembly_box/wand_totter/machine_ability_capsule/recall_box. Pendências honestas: machine_ability_capsule e recall_box sem UI de seleção; inventário completo ainda parcial.*
 
 ```
 Sprint 0 (combate sólido): 8. Refinamento TOTAL das skills (PMDO, zero erro, zero sprite quebrada)

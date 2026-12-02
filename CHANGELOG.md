@@ -8,6 +8,15 @@
 - `src/ui/quadroMissoes.js`, `src/ui/organizacaoEquipe.js`, `jogo.html`: janelas DOM sobrepostas (`#quadro-missoes`, `#painel-organizacao`, `#prompt-recrutamento`) passaram a usar fundo e borda 9-patch dinamicos via canvas auxiliar; cache-busting `?v=20261202_padrao_ui` aplicado.
 - `tools/test_cidade_lobby_headless.cjs`, `tools/test_resumo_equipe_headless.cjs`, `tools/test_quadro_missoes_headless.cjs`, `tools/test_integracao_resultado_dungeon_headless.cjs`: atualizado cache-busting dos arquivos de UI.
 
+### Adicionado/Corrigido (2026-12-02) -- Fechamento dos gaps do item 7 (Inventario)
+
+- `src/world/itensChao.js`: API de atalhos 1-4 do inventario (`definirAtalho`, `obterAtalho`, `usarAtalho`, normalizacao), persistencia em shape fixo 1-4; berries element canonicas aplicadas ao usar (`berry_aspear`/`berry_rawst`/`berry_cheri`/`berry_chesto`/`berry_pecha`/`berry_yache` etc.), com consumo apenas quando curam o estado correspondente; guards sem consumo para `assembly_box`, `wand_totter`, `machine_ability_capsule` e `recall_box` (placeholders canonicos onde nao ha UI de selecao).
+- `src/ui/menuBolsa.js`: badge de atalho por slot/item correto e getter do item selecionado para atribuicao de atalho.
+- `src/input/controles.js`: teclas 1-4 definem atalho na bolsa aberta e usam o atalho no gameplay; selecao de item preservada ao definir atalho.
+- `src/core/saveSystem.js`: round-trip de `atalhosItens` no save/load.
+- `tools/test_inventario_gaps_headless.cjs`: expandido para 23 casos cobrindo atalhos, berries element, guards de machine/wand/recall e ausencia de consumo indevido.
+- Pendencias honestas: `machine_ability_capsule` e `recall_box` permanecem como placeholders canonicos sem UI de selecao de habilidade; inventario completo (menu usar/jogar/definir atalho completo, orbes/sementes/elixires variados) ainda parcial no roadmap.
+
 ## [Nao Lancado] - 2026-11-27
 
 ### Corrigido (2026-12-01) -- Limpeza de logs e testes atualizados
