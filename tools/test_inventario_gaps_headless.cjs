@@ -283,4 +283,54 @@ caso('berry element sem mapeamento nao consome', () => {
     }
 });
 
+// ---------- 9. Machines, assembly_box e wand_totter (Task 4) ----------
+caso('assembly_box nao consome e bloqueia', () => {
+    window.inventarioJogador = [{ id: 'machine_assembly_box', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Pikachu', hpAtual: 30, statusAtual: null };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    const r = manager.usarItemDoInventario('machine_assembly_box');
+    assert.strictEqual(r, false, 'deve retornar false e nao consumir');
+    assert.strictEqual(total('machine_assembly_box'), 1, 'quantidade deve permanecer 1');
+    assert(mensagens.some(m => /montagem|assembly|caixa|não implementad|nao implementad|bloquead/i.test(m)), 'deve logar mensagem clara em PT-BR');
+});
+
+caso('wand_totter nao consome e bloqueia', () => {
+    window.inventarioJogador = [{ id: 'wand_totter', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Pikachu', hpAtual: 30, statusAtual: null };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    const r = manager.usarItemDoInventario('wand_totter');
+    assert.strictEqual(r, false, 'deve retornar false e nao consumir');
+    assert.strictEqual(total('wand_totter'), 1, 'quantidade deve permanecer 1');
+    assert(mensagens.some(m => /totter|varinha|wand|indispon[ií]vel|não implementad|nao implementad|bloquead/i.test(m)), 'deve logar mensagem clara em PT-BR');
+});
+
+caso('machine_ability_capsule nao consome e bloqueia', () => {
+    window.inventarioJogador = [{ id: 'machine_ability_capsule', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Pikachu', hpAtual: 30, statusAtual: null };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    const r = manager.usarItemDoInventario('machine_ability_capsule');
+    assert.strictEqual(r, false, 'deve retornar false e nao consumir');
+    assert.strictEqual(total('machine_ability_capsule'), 1, 'quantidade deve permanecer 1');
+    assert(mensagens.some(m => /c[aá]psula|habilidade|ability|não implementad|nao implementad|bloquead|indispon[ií]vel/i.test(m)), 'deve logar mensagem clara em PT-BR');
+});
+
+caso('recall_box nao consome e bloqueia; lista egg moves se disponiveis', () => {
+    window.inventarioJogador = [{ id: 'recall_box', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Pikachu', hpAtual: 30, statusAtual: null, eggMoves: ['Thunderbolt', 'Volt Tackle'] };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    const r = manager.usarItemDoInventario('recall_box');
+    assert.strictEqual(r, false, 'deve retornar false e nao consumir');
+    assert.strictEqual(total('recall_box'), 1, 'quantidade deve permanecer 1');
+    assert(mensagens.some(m => /recall|lembr|egg|não implementad|nao implementad|bloquead|indispon[ií]vel/i.test(m)), 'deve logar mensagem clara em PT-BR');
+    assert(mensagens.some(m => /Thunderbolt|Volt Tackle/i.test(m)), 'deve listar egg moves quando existirem');
+});
+
 console.log('Todos os ' + casos + ' casos passaram.');

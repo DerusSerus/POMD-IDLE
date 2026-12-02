@@ -924,6 +924,10 @@ constructor() {
   if (String(id||'').startsWith('orb_')) {
     return this.usarOrb(String(id||''), ator);
   }
+  if (String(id||'') === 'wand_totter') {
+    window.hud?.enviarMensagemLog(` <b>${nome}</b> não pode ser usada: efeito indisponível no momento.`);
+    return false;
+  }
   if (String(id||'').startsWith('wand_')) {
     return this.usarWand(String(id||''), ator);
   }
@@ -932,6 +936,23 @@ constructor() {
   }
   if (id.startsWith('box_')) {
     return this._usarBox(ator, id, nome);
+  }
+  if (id === 'recall_box') {
+    const eggMoves = Array.isArray(ator?.eggMoves) ? ator.eggMoves.filter((m) => m != null && String(m).trim() !== '') : [];
+    if (eggMoves.length > 0) {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito ainda não implementado. Movimentos de ovo: ${eggMoves.map((m) => String(m)).join(', ')}.`);
+    } else {
+      window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito ainda não implementado.`);
+    }
+    return false;
+  }
+  if (id === 'assembly_box' || id === 'machine_assembly_box') {
+    window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito de montagem ainda não implementado.`);
+    return false;
+  }
+  if (id === 'machine_ability_capsule') {
+    window.hud?.enviarMensagemLog(` <b>${nome}</b>: efeito ainda não implementado.`);
+    return false;
   }
   if (id.startsWith('machine_')) {
     // Items machine_* genéricos: bloquear sem consumir
