@@ -234,4 +234,53 @@ caso('lookup de badge por slot para itemId resolve slot correto', () => {
     assert.strictEqual(window.menuBolsa.obterSlotAtalhoParaItem('seed_blast'), null);
 });
 
+// ---------- 8. Berries element canonicas (Task 3) ----------
+caso('berry element muda tipo e consome', () => {
+    window.inventarioJogador = [{ id: 'berry_occa', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Pikachu', hpAtual: 30, statusAtual: null, tiposElementais: ['AGUA'] };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    const r = manager.usarItemDoInventario('berry_occa');
+    assert.strictEqual(r, true, 'deve retornar true quando muda tipo');
+    assert.deepStrictEqual(ator.tiposElementais, ['FOGO'], 'tipo deve virar FOGO (single type canonico)');
+    assert.strictEqual(total('berry_occa'), 0, 'deve consumir 1');
+    assert(mensagens.some(m => /fogo|tipo/i.test(m)), 'deve logar mensagem clara em PT-BR');
+});
+
+caso('berry element ja tem tipo nao consome', () => {
+    window.inventarioJogador = [{ id: 'berry_occa', sprite: '', qtd: 1 }];
+    const ator = { nome: 'Charmander', hpAtual: 30, statusAtual: null, tiposElementais: ['FOGO'] };
+    window.player = ator;
+    window.obterAtorControlado = () => ator;
+    mensagens.length = 0;
+    // Escolha consistente: retorna false (nao consumiu/sem efeito), igual ao padrao "nao foi usado".
+    const r = manager.usarItemDoInventario('berry_occa');
+    assert.strictEqual(r, false, 'nao consome quando ja tem o tipo alvo');
+    assert.deepStrictEqual(ator.tiposElementais, ['FOGO'], 'tipo inalterado');
+    assert.strictEqual(total('berry_occa'), 1, 'quantidade inalterada');
+    assert(mensagens.some(m => /tipo|fogo|já|ja/i.test(m)), 'deve logar mensagem clara em PT-BR');
+});
+
+caso('berry element sem mapeamento nao consome', () => {
+    // Berry com tipo element no EFEITOS_GENERICOS mas fora do mapa canonico confirmado.
+    const original = GerenciadorItensChao.EFEITOS_GENERICOS.berry_teste_elemento;
+    GerenciadorItensChao.EFEITOS_GENERICOS.berry_teste_elemento = [{ tipo: 'element' }];
+    try {
+        window.inventarioJogador = [{ id: 'berry_teste_elemento', sprite: '', qtd: 1 }];
+        const ator = { nome: 'Eevee', hpAtual: 30, statusAtual: null, tiposElementais: ['NORMAL'] };
+        window.player = ator;
+        window.obterAtorControlado = () => ator;
+        mensagens.length = 0;
+        const r = manager.usarItemDoInventario('berry_teste_elemento');
+        assert.strictEqual(r, false, 'nao consome sem mapeamento canonico');
+        assert.deepStrictEqual(ator.tiposElementais, ['NORMAL'], 'tipo inalterado');
+        assert.strictEqual(total('berry_teste_elemento'), 1, 'quantidade inalterada');
+        assert(mensagens.some(m => /mapeamento|can[oô]nic|não|nao|tipo/i.test(m)), 'deve logar mensagem clara em PT-BR');
+    } finally {
+        if (original === undefined) delete GerenciadorItensChao.EFEITOS_GENERICOS.berry_teste_elemento;
+        else GerenciadorItensChao.EFEITOS_GENERICOS.berry_teste_elemento = original;
+    }
+});
+
 console.log('Todos os ' + casos + ' casos passaram.');

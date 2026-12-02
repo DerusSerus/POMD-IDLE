@@ -34,6 +34,29 @@ class GerenciadorItensChao {
     FADA: 'fairy', METAL: 'steel'
   };
 
+  // Berries de mudanca de tipo (canonico PMDO 0.8.12: PMDC.Dungeon.ChangeToElementEvent.TargetElement).
+  // Descricao canonica: "changes the Pokemon to the X-type" (tipo unico).
+  static BERRIES_ELEMENTO_CANONICAS = {
+    berry_babiri: 'steel',
+    berry_charti: 'rock',
+    berry_chilan: 'normal',
+    berry_chople: 'fighting',
+    berry_coba: 'flying',
+    berry_colbur: 'dark',
+    berry_haban: 'dragon',
+    berry_kasib: 'ghost',
+    berry_kebia: 'poison',
+    berry_occa: 'fire',
+    berry_passho: 'water',
+    berry_payapa: 'psychic',
+    berry_rindo: 'grass',
+    berry_roseli: 'fairy',
+    berry_shuca: 'ground',
+    berry_tanga: 'bug',
+    berry_wacan: 'electric',
+    berry_yache: 'ice'
+  };
+
   // Sementes canônicas (PMDO 0.8.12: EdibleState/SeedState, UsageType 4).
   // Valores lidos diretamente de third_party/PMDOSetup/PMDO/Data/Item/seed_*.json.
   // RestoreBellyEvent: todas curam +3, exceto Hunger Seed (-35).
@@ -931,6 +954,38 @@ constructor() {
    return true;
   }
   return false;
+ }
+
+ // Berries element canonicas (PMDO 0.8.12: ChangeToElementEvent.TargetElement).
+ // Descricao canonica: "changes the Pokemon to the X-type" (tipo unico).
+ const mapaBerryElemento = GerenciadorItensChao.BERRIES_ELEMENTO_CANONICAS || {};
+ const alvoElementoEn = mapaBerryElemento[id];
+ const fxGenerico = (GerenciadorItensChao.EFEITOS_GENERICOS || {})[id];
+ const ehBerryElementoGenerica = Array.isArray(fxGenerico) && fxGenerico.some((e) => e && e.tipo === 'element');
+ if (alvoElementoEn || ehBerryElementoGenerica) {
+  if (!alvoElementoEn) {
+   window.hud?.enviarMensagemLog(` <b>${nome}</b> nao pode ser usado: mapeamento canonico de tipo ausente.`);
+   return false;
+  }
+  const enParaPt = {};
+  for (const [pt, en] of Object.entries(GerenciadorItensChao.ELEMENTO_PT_PARA_EN || {})) {
+   enParaPt[String(en).toLowerCase()] = pt;
+  }
+  const ptAlvo = enParaPt[String(alvoElementoEn).toLowerCase()];
+  if (!ptAlvo) {
+   window.hud?.enviarMensagemLog(` <b>${nome}</b> nao pode ser usado: mapeamento canonico de tipo ausente.`);
+   return false;
+  }
+  const tiposAtuais = Array.isArray(ator.tiposElementais) ? ator.tiposElementais : [];
+  const jaTemTipo = tiposAtuais.length === 1 && String(tiposAtuais[0]).toUpperCase() === ptAlvo;
+  if (jaTemTipo) {
+   window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> ja e do tipo ${ptAlvo} - <b>${nome}</b> nao foi usado.`);
+   return false;
+  }
+  ator.tiposElementais = [ptAlvo];
+  this.removerDoInventario(id, 1);
+  window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e mudou para o tipo ${ptAlvo}!`);
+  return true;
  }
 
  const efeitos = GerenciadorItensChao.EFEITOS_CONSUMIVEIS[id];
