@@ -190,11 +190,11 @@ class MapGeneratorPMDO {
 
         // Pontos de spawn para monstros: SQMs de chão ALEATÓRIOS em qualquer
         // sala que não seja a do líder e FORA do campo de visão dele.
-        // O campo de visão do líder (mesma janela ±9 x / ±7 y que o HUD pinta
-        // em amarelo em torno do jogador) continua intocado: nenhum monstro
-        // nasce onde o personagem enxerga. A escada também fica reservada.
+        // O campo de visão do líder usa a mesma janela base do HUD (±9 x / ±7 y)
+        // mais 2 SQMs de margem de segurança: nenhum monstro nasce a menos de
+        // 2 SQMs fora da visão do líder, na tela ou no minimapa. Escada reservada.
         const dentroDoCampoVisao = (x, y) =>
-            Math.abs(x - spawnLider.x) <= 9 && Math.abs(y - spawnLider.y) <= 7;
+            Math.abs(x - spawnLider.x) <= 11 && Math.abs(y - spawnLider.y) <= 9;
 
         const candidatos = [];
         for (let i = 0; i < salas.length; i++) {

@@ -16,16 +16,18 @@
 // - pool de espécies respeita a GERAÇÃO ATIVA e é filtrado pelo Range do
 // piso (alcanceMin/alcanceMax), com fallback para o pool da zona;
 // - âncora de spawn: tile de chão livre (caminhável, sem ator), fora da
-// janela ±9x/±7y do líder (a mesma do mapGenerator e do HUD) e nunca na
-// escada — por isso o monstro "surge das sombras" fora dos olhos do
-// jogador, igual ao PMDO.
+// janela de visão do líder mais 2 SQMs de margem (±11x/±9y, a mesma do
+// mapGenerator e do HUD) e nunca na escada — por isso o monstro "surge das
+// sombras" fora dos olhos do jogador, igual ao PMDO.
 // - spec: 1 mob por checagem (o jogo não tem times multi-membro; o PMDO
 // repõe 1 time por checagem).
 // =================================================================================
 class RespawnInimigos {
- // Limite da janela de visão do líder (SQMs) — idêntico ao mapGenerator/HUD
- static VISAO_X = 9;
- static VISAO_Y = 7;
+ // Limite da janela de visão do líder (SQMs) + 2 SQMs de margem de segurança.
+ // Mantém os monstros escondidos até estarem 2 SQMs fora do campo de visão
+ // do líder, tanto na tela quanto no minimapa. Idêntico ao mapGenerator/HUD.
+ static VISAO_X = 11;
+ static VISAO_Y = 9;
 
  constructor() {
  this.emCurso = false;

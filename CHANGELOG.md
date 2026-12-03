@@ -1,3 +1,11 @@
+## [Nao Lancado] - 2026-12-03
+
+### Corrigido (2026-12-03) -- Margem de esconderijo de Pokemon fora da visao do lider
+
+- `src/world/respawn.js`: aumentada a margem da janela de reposicao do lider de `+/-9 x / +/-7 y` para `+/-11 x / +/-9 y` (`VISAO_X=11`, `VISAO_Y=9`), adicionando 2 SQMs de buffer fora do campo de visao do lider para que Pokemon reposicionados nao surjam tao proximos.
+- `src/world/mapGenerator.js`: aplicada a mesma margem de 2 SQMs no spawn inicial de monstros (`dentroDoCampoVisao` passou de `<= 9/7` para `<= 11/9`), mantendo a mecanica consistente na tela e no minimapa.
+- `jogo.html`: cache-busting atualizado para <span style="color:#9ee77a">mapGenerator.js?v=20261203_hide_margin_v1</span> e <span style="color:#9ee77a">respawn.js?v=20261203_hide_margin_v1</span>.
+
 ## [Nao Lancado] - 2026-12-02
 
 ### Corrigido (2026-12-02) -- Cortes de texto, alinhamento e layout dos menus
