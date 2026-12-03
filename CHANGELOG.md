@@ -4,7 +4,9 @@
 
 - `src/world/respawn.js`: aumentada a margem da janela de reposicao do lider de `+/-9 x / +/-7 y` para `+/-11 x / +/-9 y` (`VISAO_X=11`, `VISAO_Y=9`), adicionando 2 SQMs de buffer fora do campo de visao do lider para que Pokemon reposicionados nao surjam tao proximos.
 - `src/world/mapGenerator.js`: aplicada a mesma margem de 2 SQMs no spawn inicial de monstros (`dentroDoCampoVisao` passou de `<= 9/7` para `<= 11/9`), mantendo a mecanica consistente na tela e no minimapa.
-- `jogo.html`: cache-busting atualizado para <span style="color:#9ee77a">mapGenerator.js?v=20261203_hide_margin_v1</span> e <span style="color:#9ee77a">respawn.js?v=20261203_hide_margin_v1</span>.
+- `src/world/visao.js`: <span style="color:#9d7cd8">raioEfetivo</span> agora usa o tamanho real do canvas (<span style="color:#f5a742">640x480</span>, tile <span style="color:#f5a742">24</span>) em vez de travar em <span style="color:#f5a742">7</span>, evitando que Pokémon na tela sumam ao se afastar para cantos/bordas.
+- `src/world/dungeon.js`: <span style="color:#9d7cd8">gerarMapaDebugSalaUnica</span> agora reseta a visibilidade para <span style="color:#f5a742">CLEAR</span> (sem herdar escuridão do andar anterior).
+- `jogo.html`: cache-busting atualizado para <span style="color:#9ee77a">mapGenerator.js?v=20261203_hide_margin_v1</span>, <span style="color:#9ee77a">respawn.js?v=20261203_hide_margin_v1</span>, <span style="color:#9ee77a">visao.js?v=20261203_fov_screen_radius</span> e <span style="color:#9ee77a">dungeon.js?v=20261203_debug_visao_clear</span>.
 
 ## [Nao Lancado] - 2026-12-02
 

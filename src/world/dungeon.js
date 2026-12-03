@@ -507,6 +507,10 @@ class DungeonManager {
   if (window.itensChaoManager && typeof window.itensChaoManager.limpar === "function") window.itensChaoManager.limpar();
   this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
   this._aplicarClimaDoAndar();
+  // Debug 30x30: visibilidade limpa (sem escuridao herdada do andar anterior).
+  const visaoDebug = { tileSight: 0, charSight: 0, tileSightRadius: -1, charSightRadius: -1 };
+  if (window.visao && typeof window.visao.definirVisao === 'function') window.visao.definirVisao(visaoDebug);
+  this.visaoDoAndar = visaoDebug;
   window.mapaDebugSemCriaturas = true;
   return this.mapaAtual;
  }

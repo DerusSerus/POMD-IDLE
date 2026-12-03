@@ -75,14 +75,18 @@ window.visao = (() => {
     return Number.isFinite(valor) ? valor | 0 : padrao;
   }
 
-  // -1 = ilimitado, mas o PMDO ainda limita a janela de tela: 7x5 a partir do
-  // tamanho de tile 24 e resolução 320x240 (Character.GetGlobalSightDims).
+  // -1 = ilimitado, mas o PMDO limita à janela de tela (GetGlobalSightDims).
+  // Usa o tamanho real do canvas do jogo (640x480, tile 24 => ~13x10 de raio),
+  // não um valor fixo 7x7, para não esconder Pokémon ainda visíveis na tela.
   function raioEfetivo(raio) {
     if (raio >= 0) return raio;
-    const dungeon = window.dungeon;
-    const colunas = dungeon ? Number(dungeon.colunasGrid) || 42 : 42;
-    const linhas = dungeon ? Number(dungeon.linhasGrid) || 32 : 32;
-    return Math.max(7, Math.min(Math.max(colunas, linhas), 7));
+    const canvas = typeof document !== 'undefined' ? document.getElementById('gameCanvas') : null;
+    const tb = (window.dungeon && Number(window.dungeon.tamanhoBloco)) || 24;
+    const larguraPx = (canvas && Number(canvas.width)) || 640;
+    const alturaPx = (canvas && Number(canvas.height)) || 480;
+    const raioX = Math.ceil((larguraPx / tb) / 2);
+    const raioY = Math.ceil((alturaPx / tb) / 2);
+    return Math.max(7, raioX, raioY);
   }
 
   function ehEscuro(tipo) {
