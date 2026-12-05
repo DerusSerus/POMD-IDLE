@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: Fase A concluída (A1 a A6); Fase B (Dungeon) pendente
+Status: Fase A concluída (A1 a A6); B1 concluída; B2-B7 pendentes
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -62,8 +62,9 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 
 ## B. Dungeon/Geração/Spawn — backlog para 100%
 
-### B1. Matriz GenSteps por zona (pendente)
+### B1. Matriz GenSteps por zona (concluída em 2026-12-05)
 - Mapear GenSteps de <span style="color:#4daafc">Data/Zone/*.json</span> e suporte JS.
+- Feito 2026-12-05: `tools/gerar_matriz_gensteps_pmdo.js` lê as 50 zonas canônicas e gera `docs/matriz-gensteps-zonas.json`; `docs/MATRIZ-GENSTEPS-ZONAS.md` resume tipos de GenStep, ocorrências e suporte JS atual (spawns/itens/traps/temas/terrenos por JSON pré-gerado; layout ainda fixo no `MapGeneratorPMDO`).
 
 ### B2. Executor de GenSteps (pendente)
 - Trocar gerador fixo por pipeline orientado por dados de zona/segmento.
@@ -97,4 +98,5 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 2026-12-05: A3 concluída. `SeeChars` derivado de item/MapStatus, `respectPeers`/`GetPathsPermissive` no caminho da IA e `targetLoc`; coberto por `tools/test_ai_percepcao_headless.cjs`.
 - 2026-12-05: A4 concluída. `AvoidPlan`/`DumbAvoid`, `RetreaterPlan`, `ThiefPlan`, `PreparePlan`, `PreBuffPlan`, `LeadSkillPlan`, `CultDancePlan` e `StalkerPlan` alinhados aos fontes PMDC; coberto por `tools/test_ai_planos_especiais_headless.cjs`. Pendência de luz do `StalkerPlan` registrada para B3/B7.
 - 2026-12-05: A5 concluída. Uso canônico de item/held pela IA (classificação gerada dos `Data/Item/*.json`), arremesso/wand com a direção do alvo, consumo do slot Held, auditagem de thief/shopkeeper e confirmação das ordens de equipe e do resgate; coberto por `tools/test_ai_itens_headless.cjs` e `tools/test_ai_especiais_headless.cjs`.
-- 2026-12-05: A6 concluída. Cenários de ponta a ponta da tática (skill choice, fuga, seguir líder, pegar item, evitar armadilha) cobertos por `tools/test_ai_cenarios_headless.cjs`; `FindItemPlan` alinhado ao canônico para dinheiro e itens com preço. Fase A encerrada; próximo bloco é B1 (matriz de GenSteps por zona).
+- 2026-12-05: A6 concluída. Cenários de ponta a ponta da tática (skill choice, fuga, seguir líder, pegar item, evitar armadilha) cobertos por `tools/test_ai_cenarios_headless.cjs`; `FindItemPlan` alinhado ao canônico para dinheiro e itens com preço. Fase A encerrada.
+- 2026-12-05: B1 concluída. Matriz das 50 zonas canônicas com tipos de GenStep e suporte JS atual em `docs/MATRIZ-GENSTEPS-ZONAS.md` / `docs/matriz-gensteps-zonas.json` (gerada por `tools/gerar_matriz_gensteps_pmdo.js`). Próximo bloco: B2 (executor de GenSteps).

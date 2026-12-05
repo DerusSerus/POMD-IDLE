@@ -1,0 +1,2507 @@
+{
+  "geradoEm": "2026-12-05T15:47:27.215Z",
+  "totalZonas": 50,
+  "rows": [
+    {
+      "id": "ambush_forest",
+      "name": "Ambush Forest",
+      "released": true,
+      "segments": 4,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 20,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadHouseZoneStep": 4
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 1,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3,
+        "SpreadStepZoneStep": 4,
+        "TileSpawnZoneStep": 1,
+        "RangeStepZoneStep": 1,
+        "SpreadHouseZoneStep": 4
+      }
+    },
+    {
+      "id": "barren_tundra",
+      "name": "Barren Tundra",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 30,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "bramble_woods",
+      "name": "Bramble Woods",
+      "released": true,
+      "segments": 4,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 8,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 11
+        },
+        {
+          "index": 1,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 4,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 2
+      }
+    },
+    {
+      "id": "bravery_road",
+      "name": "Bravery Road",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 12,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "castaway_cave",
+      "name": "Castaway Cave",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 12,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 6,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1,
+            "SpreadHouseZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 16
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 6,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1,
+        "SpreadHouseZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "cave_of_solace",
+      "name": "Cave of Solace",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 25,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "cave_of_whispers",
+      "name": "Cave of Whispers",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 16,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "champions_road",
+      "name": "Champion's Road",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 24,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "SpreadHouseZoneStep": 3,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 5,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 2,
+        "TileSpawnZoneStep": 2,
+        "RangeStepZoneStep": 2,
+        "SpreadStepZoneStep": 5,
+        "SpreadHouseZoneStep": 3,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "copper_quarry",
+      "name": "Copper Quarry",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 12,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadHouseZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "SpreadCombinedZoneStep": 1,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 17
+        },
+        {
+          "index": 1,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadRoomZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 9
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 5,
+        "TileSpawnZoneStep": 2,
+        "RangeStepZoneStep": 1,
+        "SpreadHouseZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3,
+        "SpreadCombinedZoneStep": 1,
+        "SpreadRoomZoneStep": 2,
+        "SpreadVaultZoneStep": 1
+      }
+    },
+    {
+      "id": "debug_zone",
+      "name": "Debug Zone",
+      "released": false,
+      "segments": 6,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 14,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 5,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 3,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {
+            "FloorNameDropZoneStep": 1,
+            "SpreadStepZoneStep": 3,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 9
+        },
+        {
+          "index": 5,
+          "floors": 1,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "FloorNameDropZoneStep": 1,
+        "SpreadStepZoneStep": 3,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "depleted_basin",
+      "name": "Depleted Basin",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "SpreadStepZoneStep": 4,
+            "SpreadHouseZoneStep": 1,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 15
+        },
+        {
+          "index": 1,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadHouseZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 3,
+        "SpreadStepZoneStep": 4,
+        "SpreadHouseZoneStep": 2,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "deserted_fortress",
+      "name": "Deserted Fortress",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 18,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "energy_garden",
+      "name": "Energy Garden",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 12,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "eon_island",
+      "name": "Eon Island",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "faded_trail",
+      "name": "Faded Trail",
+      "released": true,
+      "segments": 4,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 7,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 11
+        },
+        {
+          "index": 1,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 4,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 2
+      }
+    },
+    {
+      "id": "faultline_ridge",
+      "name": "Faultline Ridge",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "SpreadHouseZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2
+          },
+          "total": 13
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 4,
+        "TileSpawnZoneStep": 1,
+        "SpreadHouseZoneStep": 1,
+        "SpreadStepRangeZoneStep": 2
+      }
+    },
+    {
+      "id": "fertile_valley",
+      "name": "Fertile Valley",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 8,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadStepZoneStep": 3,
+            "SpreadStepRangeZoneStep": 2
+          },
+          "total": 12
+        },
+        {
+          "index": 1,
+          "floors": 5,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 8
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "TileSpawnZoneStep": 2,
+        "SpreadVaultZoneStep": 1,
+        "SpreadStepZoneStep": 4,
+        "SpreadStepRangeZoneStep": 3
+      }
+    },
+    {
+      "id": "flyaway_cliffs",
+      "name": "Flyaway Cliffs",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2
+          },
+          "total": 13
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 4,
+        "TileSpawnZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "SpreadStepRangeZoneStep": 2
+      }
+    },
+    {
+      "id": "forsaken_desert",
+      "name": "Forsaken Desert",
+      "released": true,
+      "segments": 2,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 5,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        },
+        {
+          "index": 1,
+          "floors": 1,
+          "steps": {
+            "FloorNameDropZoneStep": 1
+          },
+          "total": 1
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "geode_crevice",
+      "name": "Geode Crevice",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 14,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadHouseZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "SpreadRoomZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 15
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "RangeStepZoneStep": 1,
+        "SpreadHouseZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "SpreadStepZoneStep": 4,
+        "SpreadRoomZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1
+      }
+    },
+    {
+      "id": "guildmaster_island",
+      "name": "Guildmaster Island",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 13,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {}
+    },
+    {
+      "id": "guildmaster_trail",
+      "name": "Guildmaster Trail",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 30,
+          "steps": {
+            "ScriptZoneStep": 3,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 8,
+            "SpreadRoomZoneStep": 1,
+            "SpreadHouseZoneStep": 4,
+            "SpreadVaultZoneStep": 1,
+            "SpreadBossZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 24
+        }
+      ],
+      "allTypes": {
+        "ScriptZoneStep": 3,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 8,
+        "SpreadRoomZoneStep": 1,
+        "SpreadHouseZoneStep": 4,
+        "SpreadVaultZoneStep": 1,
+        "SpreadBossZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1
+      }
+    },
+    {
+      "id": "hope_road",
+      "name": "Hope Road",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 14,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "inscribed_cave",
+      "name": "Inscribed Cave",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "labyrinth_of_the_lost",
+      "name": "Labyrinth of the Lost",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "lava_floe_island",
+      "name": "Lava Floe Island",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 16,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "SpreadHouseZoneStep": 1,
+            "SpreadRoomZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "ScriptZoneStep": 1
+          },
+          "total": 15
+        },
+        {
+          "index": 1,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 4,
+        "SpreadHouseZoneStep": 1,
+        "SpreadRoomZoneStep": 1,
+        "SpreadStepRangeZoneStep": 2,
+        "ScriptZoneStep": 1
+      }
+    },
+    {
+      "id": "moonlit_courtyard",
+      "name": "Moonlit Courtyard",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 15,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "SpreadCombinedZoneStep": 1,
+            "SpreadRoomZoneStep": 2
+          },
+          "total": 17
+        },
+        {
+          "index": 1,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "SpreadVaultZoneStep": 1
+          },
+          "total": 10
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 5,
+        "TeamSpawnZoneStep": 2,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 6,
+        "SpreadCombinedZoneStep": 1,
+        "SpreadRoomZoneStep": 2,
+        "SpreadVaultZoneStep": 1
+      }
+    },
+    {
+      "id": "overgrown_wilds",
+      "name": "Overgrown Wilds",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 13,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "SpreadVaultZoneStep": 1
+          },
+          "total": 15
+        },
+        {
+          "index": 1,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "SpreadHouseZoneStep": 1
+          },
+          "total": 10
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 6,
+        "TileSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 5,
+        "SpreadVaultZoneStep": 1,
+        "SpreadHouseZoneStep": 1
+      }
+    },
+    {
+      "id": "prism_isles",
+      "name": "Prism Isles",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "relic_tower",
+      "name": "Relic Tower",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 14,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadHouseZoneStep": 2,
+            "SpreadStepZoneStep": 5,
+            "SpreadCombinedZoneStep": 1,
+            "SpreadBossZoneStep": 1
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadHouseZoneStep": 2,
+        "SpreadStepZoneStep": 5,
+        "SpreadCombinedZoneStep": 1,
+        "SpreadBossZoneStep": 1
+      }
+    },
+    {
+      "id": "royal_halls",
+      "name": "Royal Halls",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 25,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "sacred_tower",
+      "name": "Sacred Tower",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 70,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "secret_garden",
+      "name": "Secret Garden",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 40,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 11,
+            "SpreadRoomZoneStep": 1,
+            "SpreadHouseZoneStep": 4,
+            "SpreadVaultZoneStep": 1,
+            "SpreadBossZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1,
+            "ScriptZoneStep": 1
+          },
+          "total": 26
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 11,
+        "SpreadRoomZoneStep": 1,
+        "SpreadHouseZoneStep": 4,
+        "SpreadVaultZoneStep": 1,
+        "SpreadBossZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1,
+        "ScriptZoneStep": 1
+      }
+    },
+    {
+      "id": "sickly_hollow",
+      "name": "Sickly Hollow",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 17,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "SpreadHouseZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 17
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 5,
+        "SpreadHouseZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "sleeping_caldera",
+      "name": "Sleeping Caldera",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 18,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 6,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1,
+            "SpreadVaultZoneStep": 3,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 17
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 6,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1,
+        "SpreadVaultZoneStep": 3,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "snowbound_path",
+      "name": "Snowbound Path",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 18,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 2,
+            "SpreadStepZoneStep": 5,
+            "SpreadHouseZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadRoomZoneStep": 1,
+            "ScriptZoneStep": 1
+          },
+          "total": 21
+        },
+        {
+          "index": 1,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 2,
+            "SpreadHouseZoneStep": 1
+          },
+          "total": 12
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepRangeZoneStep": 7,
+        "TileSpawnZoneStep": 2,
+        "RangeStepZoneStep": 2,
+        "SpreadStepZoneStep": 7,
+        "SpreadHouseZoneStep": 2,
+        "SpreadVaultZoneStep": 1,
+        "SpreadRoomZoneStep": 1,
+        "ScriptZoneStep": 1
+      }
+    },
+    {
+      "id": "starfall_heights",
+      "name": "Starfall Heights",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "the_abyss",
+      "name": "The Abyss",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 90,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadHouseZoneStep": 3
+          },
+          "total": 9
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadHouseZoneStep": 3
+      }
+    },
+    {
+      "id": "the_neverending_tale",
+      "name": "The NeverEnding Tale",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "the_sky",
+      "name": "The Sky",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 30,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    },
+    {
+      "id": "thunderstruck_pass",
+      "name": "Thunderstruck Pass",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 14,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 5,
+            "SpreadStepRangeZoneStep": 4,
+            "SpreadHouseZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "ScriptZoneStep": 1
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 5,
+        "SpreadStepRangeZoneStep": 4,
+        "SpreadHouseZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "ScriptZoneStep": 1
+      }
+    },
+    {
+      "id": "tiny_tunnel",
+      "name": "Tiny Tunnel",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 9,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadCombinedZoneStep": 1,
+            "SpreadVaultZoneStep": 1,
+            "SpreadRoomZoneStep": 1
+          },
+          "total": 13
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 4,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadCombinedZoneStep": 1,
+        "SpreadVaultZoneStep": 1,
+        "SpreadRoomZoneStep": 1
+      }
+    },
+    {
+      "id": "training_maze",
+      "name": "Training Maze",
+      "released": true,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 0,
+          "steps": {
+            "FloorNameDropZoneStep": 1
+          },
+          "total": 1
+        }
+      ],
+      "allTypes": {
+        "FloorNameDropZoneStep": 1
+      }
+    },
+    {
+      "id": "treacherous_mountain",
+      "name": "Treacherous Mountain",
+      "released": true,
+      "segments": 4,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 20,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 3,
+            "SpreadStepZoneStep": 5,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadHouseZoneStep": 2,
+            "SpreadVaultZoneStep": 1
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 1,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3,
+        "SpreadStepZoneStep": 5,
+        "TileSpawnZoneStep": 1,
+        "RangeStepZoneStep": 1,
+        "SpreadHouseZoneStep": 2,
+        "SpreadVaultZoneStep": 1
+      }
+    },
+    {
+      "id": "trickster_woods",
+      "name": "Trickster Woods",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 4,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 2,
+            "SpreadVaultZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2
+          },
+          "total": 15
+        },
+        {
+          "index": 1,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 9
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 5,
+        "TileSpawnZoneStep": 2,
+        "RangeStepZoneStep": 3,
+        "SpreadVaultZoneStep": 1,
+        "SpreadStepRangeZoneStep": 3
+      }
+    },
+    {
+      "id": "tropical_path",
+      "name": "Tropical Path",
+      "released": true,
+      "segments": 3,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 8
+        },
+        {
+          "index": 1,
+          "floors": 1,
+          "steps": {
+            "FloorNameDropZoneStep": 1
+          },
+          "total": 1
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 1,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 1
+      }
+    },
+    {
+      "id": "uncharted_waters",
+      "name": "Uncharted Waters",
+      "released": false,
+      "segments": 32,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 9,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 1,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 2,
+          "floors": 3,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 3,
+          "floors": 10,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 4,
+          "floors": 8,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 5,
+          "floors": 7,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 6,
+          "floors": 9,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 7,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 8,
+          "floors": 4,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 9,
+          "floors": 8,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 10,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 11,
+          "floors": 7,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 12,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 13,
+          "floors": 7,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 14,
+          "floors": 5,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 15,
+          "floors": 5,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 7
+        },
+        {
+          "index": 16,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 17,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 18,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 19,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 20,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 21,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 22,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 23,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 24,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 25,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 26,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 27,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 28,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 29,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 30,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 31,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 16,
+        "FloorNameDropZoneStep": 16,
+        "MoneySpawnZoneStep": 16,
+        "ItemSpawnZoneStep": 16,
+        "TeamSpawnZoneStep": 16,
+        "TileSpawnZoneStep": 16,
+        "SpreadStepRangeZoneStep": 16
+      }
+    },
+    {
+      "id": "veiled_ridge",
+      "name": "Veiled Ridge",
+      "released": true,
+      "segments": 5,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 17,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 6,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadHouseZoneStep": 2,
+            "SpreadStepRangeZoneStep": 2
+          },
+          "total": 17
+        },
+        {
+          "index": 1,
+          "floors": 6,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 3,
+            "TileSpawnZoneStep": 1,
+            "RangeStepZoneStep": 1,
+            "SpreadStepRangeZoneStep": 1
+          },
+          "total": 11
+        },
+        {
+          "index": 2,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 3,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        },
+        {
+          "index": 4,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 2,
+        "FloorNameDropZoneStep": 2,
+        "MoneySpawnZoneStep": 2,
+        "ItemSpawnZoneStep": 2,
+        "TeamSpawnZoneStep": 2,
+        "SpreadStepZoneStep": 9,
+        "TileSpawnZoneStep": 2,
+        "RangeStepZoneStep": 2,
+        "SpreadHouseZoneStep": 2,
+        "SpreadStepRangeZoneStep": 3
+      }
+    },
+    {
+      "id": "wayward_wetlands",
+      "name": "Wayward Wetlands",
+      "released": true,
+      "segments": 2,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 17,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "SpreadStepRangeZoneStep": 2,
+            "TileSpawnZoneStep": 1,
+            "SpreadStepZoneStep": 8,
+            "SpreadRoomZoneStep": 1,
+            "SpreadHouseZoneStep": 1
+          },
+          "total": 18
+        },
+        {
+          "index": 1,
+          "floors": 0,
+          "steps": {},
+          "total": 0
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "SpreadStepRangeZoneStep": 2,
+        "TileSpawnZoneStep": 1,
+        "SpreadStepZoneStep": 8,
+        "SpreadRoomZoneStep": 1,
+        "SpreadHouseZoneStep": 1
+      }
+    },
+    {
+      "id": "wisdom_road",
+      "name": "Wisdom Road",
+      "released": false,
+      "segments": 1,
+      "segSumm": [
+        {
+          "index": 0,
+          "floors": 12,
+          "steps": {
+            "SaveVarsZoneStep": 1,
+            "FloorNameDropZoneStep": 1,
+            "MoneySpawnZoneStep": 1,
+            "ItemSpawnZoneStep": 1,
+            "TeamSpawnZoneStep": 1,
+            "TileSpawnZoneStep": 1
+          },
+          "total": 6
+        }
+      ],
+      "allTypes": {
+        "SaveVarsZoneStep": 1,
+        "FloorNameDropZoneStep": 1,
+        "MoneySpawnZoneStep": 1,
+        "ItemSpawnZoneStep": 1,
+        "TeamSpawnZoneStep": 1,
+        "TileSpawnZoneStep": 1
+      }
+    }
+  ]
+}

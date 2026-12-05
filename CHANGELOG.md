@@ -9,6 +9,12 @@
 - `docs/PLANO-CANONICO-IA-DUNGEON-100.md` e `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: A6 marcada como concluida; Fase A encerrada e backlog B (B1-B7) registrado.
 - `jogo.html`: cache-busting de `pokemonai.js` para `20261205_cenarios_a6`.
 
+### Adicionado (2026-12-05) -- Matriz GenSteps por zona (B1)
+
+- `tools/gerar_matriz_gensteps_pmdo.js`: gera `docs/matriz-gensteps-zonas.json` lendo as 50 zonas de `third_party/PMDOSetup/PMDO/Data/Zone/*.json` (tipos de GenStep por zona/segmento, incluindo aninhados).
+- `docs/MATRIZ-GENSTEPS-ZONAS.md`: matriz resumida por zona + tabela de suporte JS por tipo de GenStep (spawns/itens/traps/temas/terrenos já exportados por JSON; layout ainda fixo no `MapGeneratorPMDO`; passos de layout/salas especiais/script sem executor).
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B1 marcada como concluída; próximo bloco B2.
+
 ### Adicionado (2026-12-05) -- Itens/equipe/especiais da IA (A5)
 
 - `tools/gerarClassificacaoItensPmdo.js` e `src/data/itensClassificacaoPmdo.js`: classificacao canonica gerada dos `Data/Item/*.json` (82 itens com `BerryState`/`SeedState`/`WandState`/`AmmoState` ou `SortCategory 10`), incluindo `ArcThrow`, `UseAction`, efeitos do `UseEvent.OnHits` e status negativos lidos de `Data/Status/*.json`.
