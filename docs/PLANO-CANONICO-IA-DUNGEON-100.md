@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: em execução (A1 e A2 concluídas; A3/A4 parciais)
+Status: em execução (A1, A2 e A3 concluídas; A4 em andamento)
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -31,10 +31,13 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - PP, enablement/sealed, friendly-fire e status worth já estavam transcritos nas fases anteriores e seguem cobertos por <span style="color:#4daafc">tools/test_ai_nucleo_decisao_headless.cjs</span>.
 - Observação canônica: não existe `AttackChoice.ThiefAttack` no PMDC atual; `ThiefPlan.cs` deriva de `AvoidPlan` (tratado em A4).
 
-### A3. AIFlags/IQ/percepção (em andamento)
+### A3. AIFlags/IQ/percepção (concluída em 2026-12-05)
 - Aplicar AIFlags/IQ com precedência canônica em todos os planos.
 - Feito 2026-12-05: campo `IQ` do JSON transcrito como flags por plano (`FLAGS_PLANOS_CANONICOS`), aplicado no construtor de `AITactic`; fallback para a flag da tática.
-- Pendente: TileSight/CharSight/SeeChars, LoS, blocked-by-char/respect-peers, targetLoc.
+- Feito 2026-12-05: `SeeChars` derivado do item equipado (X-Ray Specs) e do MapStatus (`scanner` só para Player, `monster_mansion` para todos) em `src/world/visao.js`; TileSight/CharSight/raio e LoS já cobertos por `podeVer`/`_temLinhaDeVisao`.
+- Feito 2026-12-05: `respectPeers` canônico em `buscarCaminhoBFS`/`calcularProximoPasso`/`podePisarTileIA`; `AttackFoesPlan` usa `!preThink` e `dungeon.verificarChaoCaminhavel` aceita `ignorarPersonagens` (`GetPathsPermissive`).
+- `targetLoc` do `AttackFoesPlan` (memória do último local visto) já estava implementado e agora é coberto pelo teste.
+- Saída: `tools/test_ai_percepcao_headless.cjs` (28 verificações).
 
 ### A4. Fidelidade por plano (em andamento)
 - Revisar planos: AttackFoes, FollowLeader, Explore, Wait, Flee/Retreater, Thief, ItemFinder, Boss/Staged/LeadBoss, Shopkeeper, Stalker, Patrol, WaitUntil*.

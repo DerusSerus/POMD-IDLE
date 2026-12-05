@@ -75,9 +75,14 @@ Fonte: `AIPlan.cs` (`TryAttackChoice`, `TryDefaultAttackChoice`, `TryDumbAttackC
 - `FillRangeTargets`: peso de linha corrigido para Dist8 (era manhattan x alcance) e ThrowAction passou a usar o quadrado da área, como no canônico.
 - Cobertura: `tools/test_ai_nucleo_decisao_headless.cjs` (12 verificações).
 
+### A3. Percepção canônica (concluída em 2026-12-05)
+- `CharSight`/`TileSight`, raio e LoS já eram aplicados por `visao.podeVer`/`calcularFOV`; `AttackFoesPlan` já mantinha `targetLoc`.
+- `SeeChars` (`SeeAllChars` do PMDO) passou a ser derivado do item equipado e do MapStatus ativo em `src/world/visao.js`: `held_x_ray_specs` (`OnRefresh` com `SetSightEvent` + `SeeCharsEvent`), `scanner` (FactionRefresh Player) e `monster_mansion` (todos).
+- `respectPeers` canônico: `buscarCaminhoBFS`/`calcularProximoPasso`/`podePisarTileIA` aceitam a opção; `AttackFoesPlan` usa `!preThink`; `dungeon.verificarChaoCaminhavel` aceita `ignorarPersonagens` (`GetPathsPermissive`).
+- Cobertura: `tools/test_ai_percepcao_headless.cjs` (28 verificações).
+
 ## Pendencias canonicas (proximas fases)
 
-- A3: percepcao (TileSight/CharSight/SeeChars, LoS, blocked-by-char, targetLoc) e uso das flags do plano ativo em todos os caminhos.
 - A4: fidelidade interna dos planos especiais (Shopkeeper/Thief/CultDance/Stalker/Retreater) e campos que o motor ainda nao modela (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
 - A4: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
 - A5: itens/equipe/especiais (held item, loja, resgate).

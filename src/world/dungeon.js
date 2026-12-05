@@ -736,7 +736,7 @@ class DungeonManager {
  return ocupantes.find(actor => actor && !actor.estaMorrendo && actor !== ignorarAtor && actor.gridX === x && actor.gridY === y) || null;
  }
 
- verificarChaoCaminhavel(x, y, ignorarAtor = null) {
+ verificarChaoCaminhavel(x, y, ignorarAtor = null, ignorarPersonagens = false) {
  const ctxTerreno = {
    tipo: (typeof this.terrenoTipo === 'function') ? this.terrenoTipo(x, y) : null,
    podePassar: this.isChao(x, y)
@@ -748,6 +748,8 @@ class DungeonManager {
   window.iqSkillsHooks.aplicar('terrenoPassagem', ator, ctxTerreno);
  }
  if (!ctxTerreno.podePassar) return false;
+ // GetPathsPermissive (AIPlan.cs): ignora personagens, so o terreno bloqueia.
+ if (ignorarPersonagens) return true;
  return !this.obterAtorEm(x, y, ignorarAtor);
  }
 

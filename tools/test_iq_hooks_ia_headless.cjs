@@ -104,6 +104,6 @@ if (hooks) {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     assert(html.includes('src/entities/aiChoices.js?v=20261205_nucleo_a2'),
         'jogo.html atualiza cache-busting de aiChoices.js');
-    assert(html.includes('src/entities/pokemonai.js?v=20261205_nucleo_a2'),
+    assert(html.includes('src/entities/pokemonai.js?v=20261205_percepcao_a3'),
         'jogo.html atualiza cache-busting de pokemonai.js');
 }

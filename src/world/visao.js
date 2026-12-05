@@ -197,13 +197,88 @@ window.visao = (() => {
     return origem === destino || ehFoe(origem) === ehFoe(destino);
   }
 
+  // MapStatus canonicos que aplicam SeeCharsEvent no OnRefresh.
+  // scanner.json: FactionRefreshEvent Faction=0 (Player) -> SetSight+SeeChars+SeeItems.
+  // monster_mansion.json: SetSight+SeeChars sem filtro de faccao (todos).
+  const MAP_STATUS_SEE_CHARS = Object.freeze({
+    scanner: 'player',
+    monster_mansion: 'all'
+  });
+
+  function idDoHeld(ator) {
+    const raw = ator && ator.equipadoItem;
+    if (!raw) return null;
+    if (typeof raw === 'string') return String(raw).trim() || null;
+    if (typeof raw === 'object') {
+      const id = String(raw.id || raw.ID || '').trim();
+      return id || null;
+    }
+    return null;
+  }
+
+  // OnRefresh do item equipado, conforme serializado em Data/Item/held_*.json.
+  function eventosRefreshDoHeld(ator) {
+    const id = idDoHeld(ator);
+    if (!id) return [];
+    let dados = null;
+    if (typeof window.HeldSystem !== 'undefined' && window.HeldSystem
+        && typeof window.HeldSystem.getHeldData === 'function') {
+      dados = window.HeldSystem.getHeldData(id);
+    } else if (window.HELD_ITEMS_PMDO) {
+      dados = window.HELD_ITEMS_PMDO[id] || null;
+    }
+    const lista = dados && dados.eventsByHook && dados.eventsByHook.OnRefresh;
+    return Array.isArray(lista) ? lista : [];
+  }
+
+  // FactionRefreshEvent do PMDO: 0 = Player, 1 = Enemy. O evento so vale para
+  // os personagens daquela faccao (scanner.json usa Faction=0).
+  function eventoConcedeSeeChars(ev, ator) {
+    if (!ev || typeof ev !== 'object') return false;
+    const tipo = String(ev.$type || '');
+    if (tipo.indexOf('SeeCharsEvent') >= 0) return true;
+    if (tipo.indexOf('FamilyRefreshEvent') >= 0) {
+      return eventoConcedeSeeChars(ev.BaseEvent, ator);
+    }
+    if (tipo.indexOf('FactionRefreshEvent') >= 0) {
+      const faccao = Number(ev.Faction);
+      if (faccao === 0) return !ehFoe(ator);
+      if (faccao === 1) return ehFoe(ator);
+      return false;
+    }
+    return false;
+  }
+
+  function mapStatusConcedeSeeChars(ator) {
+    const status = window.mapStatus;
+    const id = status && String(status.id || '');
+    if (!id) return false;
+    const regra = MAP_STATUS_SEE_CHARS[id];
+    if (!regra) return false;
+    if (regra === 'all') return true;
+    if (regra === 'player') return !ehFoe(ator);
+    return false;
+  }
+
+  // Character.SeeAllChars do PMDO (SeeCharsEvent). O motor nao roda um ciclo
+  // de refresh por turno; o efeito e derivado do item equipado e do MapStatus
+  // ativo a cada consulta, sem criar estado persistente no ator.
+  function temSeeChars(ator) {
+    if (!ator) return false;
+    if (ator.seeAllChars || ator.onisciente || ator.omniscient) return true;
+    for (const ev of eventosRefreshDoHeld(ator)) {
+      if (eventoConcedeSeeChars(ev, ator)) return true;
+    }
+    return mapStatusConcedeSeeChars(ator);
+  }
+
   function podeVer(origem, destino, tipo) {
     const alvoTipo = tipo === 'tile' ? 'tile' : 'char';
     if (!origem || !destino) return true;
     if (!Number.isFinite(Number(origem.gridX)) || !Number.isFinite(Number(origem.gridY)) ||
         !Number.isFinite(Number(destino.gridX)) || !Number.isFinite(Number(destino.gridY))) return true;
     if (alvoTipo === 'char') {
-      if (origem.seeAllChars || origem.onisciente || origem.omniscient) return true;
+      if (temSeeChars(origem)) return true;
       // CanSeeCharacter: membros da equipe são sempre vistos; Unlocatable nunca.
       if (mesmoTime(origem, destino)) return true;
       if (destino.unlocatable) return false;

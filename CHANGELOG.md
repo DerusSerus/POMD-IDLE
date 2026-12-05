@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-12-05
 
+### Corrigido (2026-12-05) -- Percepcao canonica da IA (A3)
+
+- `src/world/visao.js`: `SeeAllChars` do PMDO agora e derivado do item equipado (`eventsByHook.OnRefresh` de `Data/Item/held_*.json`, incluindo `FamilyRefreshEvent`) e do MapStatus ativo (`scanner` = FactionRefresh Player; `monster_mansion` = todos), sem criar estado persistente no ator. `podeVer` usa `temSeeChars` antes do FOV.
+- `src/world/dungeon.js`: `verificarChaoCaminhavel` ganhou `ignorarPersonagens`, equivalente ao `GetPathsPermissive` de `AIPlan.cs` (so o terreno bloqueia).
+- `src/entities/pokemonai.js`: `podePisarTileIA`, `buscarCaminhoBFS` e `calcularProximoPasso` aceitam `{ respectPeers }`; `AttackFoesPlan` usa `respectPeers = !preThink` (fase de acao respeita pares, preThink ignora) como no `AttackFoesPlan.cs`.
+- `tools/test_ai_percepcao_headless.cjs`: novo teste headless (28 verificacoes) de CharSight/FOV, LoS, X-Ray Specs, Scanner/Monster Mansion, targetLoc e respectPeers.
+- `tools/test_iq_hooks_ia_headless.cjs` e `tools/test_iq_hooks_terreno_headless.cjs`: cache-busting esperado atualizado.
+- `jogo.html`: cache-busting de `visao.js`, `dungeon.js` e `pokemonai.js` para `20261205_percepcao_a3`.
+
 ### Corrigido (2026-12-05) -- Paridade canonica das taticas de IA (A1/A3/A4)
 
 - `src/entities/pokemonai.js`: as 37 taticas de `third_party/PMDOSetup/PMDO/Data/AI/*.json` agora existem com o ID canonico; `wander_dumb_itemless`, `wander_normal_itemless`, `retreater_itemless` e `wait_attack` deixaram de ser apelidos e viraram instancias proprias. Sequencia de planos corrigida em `wander_dumb`, `wander_normal`, `wander_smart`, `item_finder`, `wait_and_see`, `retreater` e `super_flee_stairs`.
