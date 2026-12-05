@@ -21,8 +21,8 @@
 - `src/world/zoneFloorPlan.js`: acessor `obterPassos/temPasso/tiposPassos/obterNomeAndar` para consulta por zona/andar/segmento.
 - `src/data/ZoneLoader.js`: carrega o plano (`_lerFloorPlan`/`obterFloorPlan`) junto dos demais dados de zona.
 - `tools/test_zone_floor_plan_headless.cjs`: valida sequencia de tipos/nome contra tiny_tunnel canonico e ranges/house de ambush_forest.
-- `jogo.html`: inclui `zoneFloorPlan.js` antes do pipeline de zona.
-- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B2 marcado como em andamento (fundacao pronta; falta consumo no gerador/runtime).
+- `jogo.html`: inclui `zoneFloorPlan.js`; no inicio do andar resolve `__floorPlanAtual` via `ZoneLoader/zoneFloorPlan`, registra tipos no log dev e usa `FloorNameDropZoneStep` canonico para o rotulo do andar (fallback para `rotuloAndarPMD`).
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B2 marcado como em andamento (fundacao + consumo inicial no fluxo de andar; falta despacho de layout/salas especiais no gerador).
 
 ### Adicionado (2026-12-05) -- Itens/equipe/especiais da IA (A5)
 

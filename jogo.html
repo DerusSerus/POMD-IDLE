@@ -923,7 +923,16 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
   window.turnos.numeroRodada = 1;
   window.turnos.mudarEstado("AGUARDANDO_PLAYER", (checkpoint && checkpoint.motivo === 'novo_mapa') ? "Novo mapa - equipe preservada" : (checkpoint ? "Checkpoint restaurado" : "Andar B1F gerado"));
  }
- window.hud?.mostrarTituloAndar?.(zona?.nome || nomeZona || 'DUNGEON', window.rotuloAndarPMD?.(window.andarAtual) || `B${Math.max(1, Number(window.andarAtual) || 1)}F`);
+ const nomeAndarCanonico = (zona && window.zoneFloorPlan && typeof window.zoneFloorPlan.obterNomeAndar === 'function')
+  ? window.zoneFloorPlan.obterNomeAndar(zona.id, window.andarAtual, 0) : null;
+ let rotuloAndar = window.rotuloAndarPMD?.(window.andarAtual) || `B${Math.max(1, Number(window.andarAtual) || 1)}F`;
+ if (nomeAndarCanonico) {
+  const fmt = String(nomeAndarCanonico).replace(/\{0\}/g, String(Math.max(1, Number(window.andarAtual) || 1)));
+  const partes = fmt.split(/\\n|\n/).map(s => s.trim()).filter(Boolean);
+  // FloorNameDropZoneStep canonico: "Tiny Tunnel\nB{0}F" -> usa a parte do andar.
+  rotuloAndar = partes.length > 1 ? partes[partes.length - 1] : (partes[0] || rotuloAndar);
+ }
+ window.hud?.mostrarTituloAndar?.(zona?.nome || nomeZona || 'DUNGEON', rotuloAndar);
  await new Promise(r => setTimeout(r, 120));
  window.hud?.finalizarTransicaoAndar?.(350);
  window.jogoIniciado = true;
@@ -950,6 +959,21 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
  // Garante o data/zone carregado antes de sortear os monstros
  const dadosZona = window.zoneLoader ? await window.zoneLoader.carregar() : null;
  const zona = dadosZona ? window.zoneLoader.zonaDoAndar(window.andarAtual) : null;
+ // Plano canonico de GenSteps do andar (B2): tipos/ranges por zona/segmento.
+ let floorPlan = [];
+ try {
+  if (zona && window.zoneLoader && typeof window.zoneLoader.obterFloorPlan === 'function') {
+   floorPlan = window.zoneLoader.obterFloorPlan(zona.id, window.andarAtual, 0) || [];
+  } else if (zona && window.zoneFloorPlan && typeof window.zoneFloorPlan.obterPassos === 'function') {
+   if (!window.zoneFloorPlan.dados) await window.zoneFloorPlan.carregar();
+   floorPlan = window.zoneFloorPlan.obterPassos(zona.id, window.andarAtual, 0) || [];
+  }
+ } catch (e) { floorPlan = []; console.warn('[FloorPlan] falha ao resolver plano do andar', e); }
+ window.__floorPlanAtual = { zoneId: zona?.id || null, floor: window.andarAtual, steps: floorPlan };
+ if (zona && floorPlan.length > 0) {
+  const tipos = [...new Set(floorPlan.map(s => s && s.type).filter(Boolean))];
+  window.DevSandbox?.enviarMensagemDevLog?.(` FLOORPLAN B${window.andarAtual}F (${zona.id}): ${tipos.join(', ')}`);
+ }
  // Visibilidade real do andar (MapDataStep.TileSight/CharSight), distinta do
  // MapStatus "fog" cosmético. Aplica depois do carregamento do zone_spawns.
  if (zona && window.visao && typeof window.visao.definirVisao === 'function') {
