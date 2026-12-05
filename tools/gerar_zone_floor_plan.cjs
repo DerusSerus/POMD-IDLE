@@ -73,6 +73,39 @@ function collectSteps(node, out, ctxRange) {
       entry.items = Array.isArray(node.Items) ? node.Items.length : 0;
       entry.mobs = Array.isArray(node.Mobs) ? node.Mobs.length : 0;
       entry.houseSpawns = Array.isArray(node.HouseStepSpawns) ? node.HouseStepSpawns.length : 0;
+      // Pools canonicas (para executor de monster house B3/B5).
+      entry.itemPool = (Array.isArray(node.Items) ? node.Items : []).map((it) => {
+        const sp = it && it.Spawn ? it.Spawn : {};
+        return {
+          value: sp.Value || null,
+          amount: num(sp.Amount, 0),
+          price: num(sp.Price, 0),
+          rate: num(it.Rate, 1),
+          range: rangeObj(it.Range)
+        };
+      }).filter(x => x.value);
+      entry.mobPool = (Array.isArray(node.Mobs) ? node.Mobs : []).map((m) => {
+        const sp = m && m.Spawn ? m.Spawn : {};
+        const form = sp.BaseForm || {};
+        const features = Array.isArray(sp.SpawnFeatures) ? sp.SpawnFeatures : [];
+        const movesOff = features.find(f => String(f.$type || '').includes('MobSpawnMovesOff'));
+        const unrecruitable = features.some(f => String(f.$type || '').includes('MobSpawnUnrecruitable'));
+        const weak = features.some(f => String(f.$type || '').includes('MobSpawnWeak'));
+        return {
+          species: form.Species || null,
+          levelMin: num(sp.Level && sp.Level.Min, 1),
+          levelMax: num(sp.Level && sp.Level.Max, num(sp.Level && sp.Level.Min, 1)),
+          rate: num(m.Rate, 1),
+          range: rangeObj(m.Range),
+          tactic: sp.Tactic || null,
+          skills: Array.isArray(sp.SpecifiedSkills) ? sp.SpecifiedSkills.filter(Boolean) : [],
+          intrinsic: sp.Intrinsic || null,
+          movesOffStartAt: num(movesOff && movesOff.StartAt, null),
+          movesOffRemove: movesOff ? !!movesOff.Remove : null,
+          unrecruitable,
+          weak
+        };
+      }).filter(x => x.species);
     }
     if (t === 'SpreadVaultZoneStep') {
       entry.vaultSteps = Array.isArray(node.VaultSteps) ? node.VaultSteps.length : 0;

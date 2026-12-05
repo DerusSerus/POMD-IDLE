@@ -677,6 +677,13 @@ class Personagem {
                     window.statusEngine.aoMover(this);
                 }
             } catch (_) {}
+            // Monster House (B3/B5): dispara quando explorador entra na sala armada.
+            try {
+                const ehJogador = (typeof window !== 'undefined') && (this === window.player || (Array.isArray(window.listaAliados) && window.listaAliados.includes(this)));
+                if (ehJogador && window.MonsterHouse && typeof window.MonsterHouse.checarEntrada === 'function') {
+                    void window.MonsterHouse.checarEntrada(this.gridX, this.gridY);
+                }
+            } catch (_) {}
         }
         return true;
     }
@@ -1732,11 +1739,34 @@ class Personagem {
                     } catch (_) {}
                 }
                 if (eraAliado && typeof window !== 'undefined') {
-                    // Aliado caído não revivido: sai da equipe ativa da dungeon, mas fica
-                    // salvo no roster para a próxima dungeon (não apagar do save).
-                    this.caidoNaDungeon = true;
-                    this.dead = true;
-                    this.estaMorrendo = false;
+                    // Hook Reviver Seed canônica (AutoReviveEvent AskToUse na morte).
+                    if (!this._reviverTentado) {
+                        this._reviverTentado = true;
+                        let rRev = null;
+                        try {
+                            const mgr = window.itensChaoManager;
+                            if (mgr && typeof mgr.tentarAutoReviverAliado === 'function') {
+                                rRev = mgr.tentarAutoReviverAliado(this, {});
+                            }
+                        } catch (_) {}
+                        if (rRev && typeof rRev.then === 'function') {
+                            this._aguardandoReviverPrompt = true;
+                            rRev.then(res => {
+                                this._aguardandoReviverPrompt = false;
+                                if (!res || !res.revived) {
+                                    // tentarAutoReviverAliado já marcou caído quando recusou/sem seed.
+                                }
+                            }).catch(() => { this._aguardandoReviverPrompt = false; this.caidoNaDungeon = true; });
+                            return;
+                        }
+                        if (rRev && rRev.revived) return;
+                        // se não reviveu, tentarAutoReviverAliado já marcou caído; garantir estado mínimo
+                        if (!this.caidoNaDungeon) {
+                            this.caidoNaDungeon = true;
+                            this.dead = true;
+                            this.estaMorrendo = false;
+                        }
+                    }
                     this._deathShakeX = 0;
                     this._deathShakeY = 0;
                     this.opacidadeVisual = 0;

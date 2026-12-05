@@ -71,8 +71,10 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - Feito 2026-12-05 (corte fundacional): `tools/gerar_zone_floor_plan.cjs` extrai `data/zone_floor_plan.json` (50 zonas, 74 KB) com os ZoneSteps por segmento e ranges canônicos; `src/world/zoneFloorPlan.js` expõe `obterPassos/temPasso/tiposPassos/obterNomeAndar`; `ZoneLoader` carrega o plano (`_lerFloorPlan`/`obterFloorPlan`). Validação: `tools/test_zone_floor_plan_headless.cjs`.
 - Falta: consumir o plano no gerador/runtime para decisões de layout/salas especiais/spawn (substituir o fixo por despacho orientado por passo).
 
-### B3. Layouts/conectividade (pendente)
+### B3. Layouts/conectividade (em andamento - 2026-12-05)
 - Grid/blob/cave/perlin/variantes conforme zona; conectividade/escadas.
+- Feito 2026-12-05 (corte monster house): `src/world/monsterHouse.js` consome `SpreadHouseZoneStep` canonico (range/chance/pools de itens e mobs) do `zoneFloorPlan`; planeja sala elegivel (sem spawn do lider), coloca itens da pool no chao e arma trigger por entrada; ao entrar, spawna mobs da pool e toca musica de Monster House. Integracao em `jogo.html` (planejar) e `src/entities/entidades.js` (checarEntrada ao mover). Teste: `tools/test_monster_house_headless.cjs`.
+- Falta: warning tiles/MapStatus intrusion_check, selecao por ItemTheme/MobTheme, e layout GridPlan completo.
 
 ### B4. Spawns canônicos (pendente)
 - Mobs/itens/dinheiro/armadilhas/terreno/mapstatus por tabelas/passos do andar.

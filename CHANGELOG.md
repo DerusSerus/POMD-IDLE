@@ -15,6 +15,15 @@
 - `docs/MATRIZ-GENSTEPS-ZONAS.md`: matriz resumida por zona + tabela de suporte JS por tipo de GenStep (spawns/itens/traps/temas/terrenos já exportados por JSON; layout ainda fixo no `MapGeneratorPMDO`; passos de layout/salas especiais/script sem executor).
 - `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B1 marcada como concluída; próximo bloco B2.
 
+### Adicionado (2026-12-05) -- Monster House canônica por SpreadHouseZoneStep (B3/B5 corte)
+
+- `src/world/monsterHouse.js`: consome `SpreadHouseZoneStep` do `zoneFloorPlan` (range 0-based, chance, pools de itens/mobs com level/skills/tactic/features). Planeja sala elegivel (sem spawn do lider), coloca itens da pool no chao e arma trigger por entrada; ao entrar, spawna mobs e toca musica Monster House.
+- `src/entities/entidades.js`: hook no movimento do jogador/aliado para disparar `MonsterHouse.checarEntrada`.
+- `jogo.html`: carrega `monsterHouse.js` e planeja no inicio do andar.
+- `tools/gerar_zone_floor_plan.cjs`/`data/zone_floor_plan.json`: exporta pools de house (itens/mobs) para uso runtime.
+- `tools/test_monster_house_headless.cjs`: cobre range/chance/itens/trigger/nao-redisparo.
+- Adaptacao declarada: sem MapStatus intrusion_check/warning tiles/ItemTheme+MobTheme engine; selecao por rate da pool.
+
 ### Adicionado (2026-12-05) -- Pipeline de GenSteps por andar (B2, fundacao)
 
 - `tools/gerar_zone_floor_plan.cjs` e `data/zone_floor_plan.json`: plano canonico por zona/segmento com ZoneSteps e ranges (floor 1-based no acessor; range 0-based canonico), extraido de `third_party/PMDOSetup/PMDO/Data/Zone/*.json`.
