@@ -195,6 +195,19 @@ function _cantInteractIA(ator) {
  return !!(vol.thrash || vol.outrage || vol.petal_dance);
 }
 
+// AttackFoesPlan.cs 83-85: GetRemainingTurns(controlledChar) - 1. O TurnManager
+// local expoe os slots da rodada e quantos ja foram gastos; o resto e o que
+// falta para este ator agir de novo nesta rodada.
+function _turnosExtrasIA(ator) {
+ try {
+  const tm = (typeof window !== 'undefined') ? window.turnos : null;
+  if (!tm || typeof tm.getTotalTurnSlots !== 'function') return 0;
+  const slots = Number(tm.getTotalTurnSlots(ator)) || 0;
+  const gastos = Number(ator && ator._turnsActedThisRound) || 0;
+  return Math.max(0, slots - gastos - 1);
+ } catch (_) { return 0; }
+}
+
 // GetSeenCharacters(Alignment.Foe) para um ator do motor: o ator inimigo ve o
 // lider e os aliados; o aliado/lider ve os inimigos. A visao de A3 (CharSight)
 // decide cada candidato.
@@ -333,6 +346,13 @@ class AttackFoesPlan {
   // Nao ve o alvo agora (ou chegou e esqueceu): retorna para o fallback (ExplorePlan)
   if (!veAlvo) return null;
 
+ // AttackFoesPlan.cs 83-106: com mais de um turno sobrando na rodada o ator
+ // usa este turno para reposicionar (PositionChoice.Avoid) e nao ataca.
+ // DumbAttack ignora a regra e sempre tenta atacar.
+ let extraTurns = _turnosExtrasIA(ator);
+ if (Number(this.attackPattern) === 1) extraTurns = 0;
+ const pularAtaqueAgora = extraTurns > 0;
+
  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
 
  // AIFlags canonicas: KnowsMatchups usa SmartAttack, WontDisturb/PlayerSense
@@ -346,6 +366,13 @@ class AttackFoesPlan {
   return { tipo: 'WAIT' };
  }
  const pattern = iaTemFlag(flags, F.KnowsMatchups) ? 4 : this.attackPattern;
+ // AttackFoesPlan.cs 104-119: extraTurns forca Avoid; CantInteract e flinch
+ // sem PlayerSense forcam Approach. O posicionamento vale para todo o
+ // deslocamento deste turno, nao so para o bloco final de escolha de tile.
+ let position = Number(this.positionPattern) || 1;
+ if (extraTurns > 0) position = 2;
+ if (_cantInteractIA(ator)) position = 0;
+ if (!iaTemFlag(flags, F.PlayerSense) && _temStatusIA(ator, 'flinch')) position = 0;
  const vidaMax = Number(ator.obterVidaMaxima ? ator.obterVidaMaxima() : (ator.hpMaximo || ator.hpAtual));
  if (iaTemFlag(flags, F.AttackToEscape) && Number(ator.hpAtual) < vidaMax
      && Array.isArray(ator.equipadas) && ator.equipadas.map(Number).includes(100)) {
@@ -378,6 +405,7 @@ class AttackFoesPlan {
 
   // CantWalk (canônico: usa move no lugar de andar) - tenta qualquer move utilizavel agora
   if (cantWalk) {
+   if (pularAtaqueAgora) return null;
    const choice = (typeof window !== 'undefined' && window.AIChoiceEngine)
     ? window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon) : null;
    if (choice) return {
@@ -393,7 +421,7 @@ class AttackFoesPlan {
     ? window.AIChoiceEngine.hasOffensivePotential(ator, alvo)
     : window.AIChoiceEngine && window.AIChoiceEngine.canAttackTarget(ator, alvo));
   // Tenta usar move utilizavel agora (ofensiva ou status util) antes de se mover.
-  const choiceAgora = (typeof window !== 'undefined' && window.AIChoiceEngine)
+  const choiceAgora = (!pularAtaqueAgora && typeof window !== 'undefined' && window.AIChoiceEngine)
    ? window.AIChoiceEngine.escolher(pattern, ator, alvo, ranges, abandon) : null;
   const soStatusSemDano = !!(window.AIChoiceEngine && typeof window.AIChoiceEngine.choiceEhStatusSemDano === 'function'
    ? window.AIChoiceEngine.choiceEhStatusSemDano(choiceAgora) : false);
@@ -409,7 +437,7 @@ class AttackFoesPlan {
      skillId: choiceAgora.skillId
     };
    }
-   const passoAp = ai.calcularProximoPasso(ator, alvo, this.positionPattern, this, optsCaminho);
+   const passoAp = ai.calcularProximoPasso(ator, alvo, position, this, optsCaminho);
    if (passoAp) {
     return { tipo: "MOVE", x: passoAp.x, y: passoAp.y, dx: passoAp.dx, dy: passoAp.dy, posicaoDesejada: { x: passoAp.x, y: passoAp.y } };
    }
@@ -423,7 +451,6 @@ class AttackFoesPlan {
    }
    return null;
   }
-  const position = Number(this.positionPattern) || 1;
   // Ha ataque ofensivo disponivel: prefere dano a status sem dano (ex.: Leer no Spearow).
   if (soStatusSemDano) {
    const soAtaque = (typeof window !== 'undefined' && window.AIChoiceEngine)
@@ -454,7 +481,7 @@ class AttackFoesPlan {
     // PositionChoice (AttackFoesPlan.comparePathValues): Avoid pega o tile mais
     // distante do alvo, Close o mais proximo; Approach nao desvia.
     const melhorTile = typeof window.AIRangeCalculator.escolherTileParaPosicao === 'function'
-     ? window.AIRangeCalculator.escolherTileParaPosicao(hash, ator, alvo, this.positionPattern)
+     ? window.AIRangeCalculator.escolherTileParaPosicao(hash, ator, alvo, position)
      : window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
     if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
      const caminhar = ai ? ai.podePisarTileIA(melhorTile.x, melhorTile.y, ator, this, optsCaminho) : true;
@@ -1378,6 +1405,14 @@ class FindItemPlan {
   let alvoItem = null, melhor = Infinity;
   for (const it of itens) {
    if (!it) continue;
+   // FindItemPlan.GetDestinations (FindItemPlan.cs 66-83): dinheiro so entra
+   // com IncludeMoney; item de loja (Price > 0) nunca e destino da IA.
+   if (it.isMoney) {
+    if (!this.includeMoney) continue;
+   } else {
+    const preco = Number(it.price ?? it.preco ?? it.shopPrice ?? 0) || 0;
+    if (preco > 0) continue;
+   }
    const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, it.x, it.y);
    if (d < melhor) { melhor = d; alvoItem = it; }
   }

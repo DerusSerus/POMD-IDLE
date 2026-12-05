@@ -102,10 +102,24 @@ Fonte: `AIPlan.cs` (`TryAttackChoice`, `TryDefaultAttackChoice`, `TryDumbAttackC
 - Ordens de equipe: exatamente as 6 táticas `Assignable` do canônico (`stick_together`, `go_after_foes`, `avoid_trouble`, `get_away`, `split_up`, `wait_there`). Resgate: alvo neutro com `slow_wander`; `mission_target` canônico.
 - Cobertura: `tools/test_ai_itens_headless.cjs` (38 verificações) e `tools/test_ai_especiais_headless.cjs` (34 verificações).
 
-## Pendencias canonicas (proximas fases)
+### A6. Cenários de ponta a ponta (concluída em 2026-12-05)
+- `tools/test_ai_cenarios_headless.cjs` (16 verificações) chama `AITactic.processarTurno`, ou seja, valida o pipeline real (planos em sequência, flags da tática e motor de escolha), não só as classes isoladas.
+- Skill choice: `GO_AFTER_FOES` com `KnowsMatchups` força `SmartAttack (4)` e escolhe a melhor ofensiva em alcance.
+- Fuga: `RETREATER` recua com `HP * Factor < MaxHP`, escolhe direção que não aproxima do inimigo e não recua com HP cheio.
+- Seguir líder: `STICK_TOGETHER`/`PrepareWithLeaderPlan` anda em direção ao líder e devolve `WAIT` ao alcançar o tile, sem pisar nele.
+- Pegar item: `ITEM_FINDER`/`FindItemPlan` caminha, coleta e equipa; respeita `DontWantItem` (NPC com Held ocupado), `includeMoney` (dinheiro só com a flag) e `Price > 0`.
+- Evitar armadilha: `TrapAvoider` bloqueia a única saída com armadilha não revelada (`WAIT`); sem a flag a IA pisa na armadilha, como no canônico.
+- Correção canônica: `FindItemPlan` passou a pular dinheiro quando `includeMoney=false` e itens com preço (`FindItemPlan.cs` 66-83).
 
-- A4 residual: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
-- A6: cenarios headless de comportamento (fuga, seguir lider, pegar item, evitar armadilha).
+## Pendências canônicas (Fase B)
+
+- B1: matriz de GenSteps por zona (`Data/Zone/*.json`) e suporte JS.
+- B2: executor de GenSteps orientado por dados.
+- B3: layouts/conectividade e luz (a pendência do `StalkerPlan` com escuridão canônica fica aqui).
+- B4: spawns canônicos por tabela/passo do andar.
+- B5: salas especiais (boss, monster house, shop, treasure, rescue/mystery).
+- B6: respawn/visão/determinismo (seed).
+- B7: validação por zona/andar.
 
 ## Diferenca de adaptacao IDLE
 

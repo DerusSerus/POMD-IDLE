@@ -21,7 +21,7 @@ Organização dos documentos de <span style="color:#4daafc">docs/</span> por ár
 ## IA / Combate / Inimigos
 - <span style="color:#4daafc">docs/PLANO-INIMIGOS-SKILLS-STATUS-IA.md</span> — plano de inimigos, skills, status e IA.
 - <span style="color:#4daafc">docs/PLANO-CANONICO-IA-DUNGEON-100.md</span> — plano de canonização IA + Dungeon/geração/spawn.
-- <span style="color:#4daafc">docs/RELATORIO-PARIDADE-IA-2026-12-05.md</span> — matriz de paridade das 37 IAs canônicas e seções A2/A3/A4/A5 (núcleo de decisão, percepção, planos especiais e itens/equipe/especiais).
+- <span style="color:#4daafc">docs/RELATORIO-PARIDADE-IA-2026-12-05.md</span> — matriz de paridade das 37 IAs canônicas e seções A2/A3/A4/A5/A6 (núcleo de decisão, percepção, planos especiais, itens/equipe/especiais e cenários de ponta a ponta).
 - <span style="color:#4daafc">MELHORIA-MODO-AUTOMATICO-Plano.md</span> (raiz) — melhoria do modo automático (Fase 1 concluída 03/12/2026).
 
 ## UI / Menus / HUD / Fluxo de tela

@@ -1,5 +1,14 @@
 ## [Nao Lancado] - 2026-12-05
 
+### Adicionado (2026-12-05) -- Cenarios de ponta a ponta da IA (A6)
+
+- `tools/test_ai_cenarios_headless.cjs`: novo teste headless (20 verificacoes) que chama `AITactic.processarTurno`, ou seja, o pipeline real da tatica (planos em sequencia, flags e motor de escolha), cobrindo skill choice, fuga, seguir lider, pegar item, evitar armadilha e turnos extras.
+- `src/entities/pokemonai.js`: `FindItemPlan` alinhado ao `FindItemPlan.cs` (66-83) — ignora dinheiro quando `includeMoney=false` e itens com `Price > 0`; mantem `DontWantItem`.
+- `src/entities/pokemonai.js`: `AttackFoesPlan` implementa `extraTurns = GetRemainingTurns - 1` (`AttackFoesPlan.cs` 83-106) via `window.turnos.getTotalTurnSlots`/`_turnsActedThisRound`; com turno sobrando reposiciona em `PositionChoice.Avoid` (2) e nao ataca, `CantInteract`/flinch sem `PlayerSense` forcam `Approach` (0) e `DumbAttack` ignora a regra. Fecha a pendencia residual de A4.
+- `tools/test_iq_hooks_ia_headless.cjs` e `tools/test_iq_hooks_terreno_headless.cjs`: cache-busting esperado de `pokemonai.js` atualizado.
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md` e `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: A6 marcada como concluida; Fase A encerrada e backlog B (B1-B7) registrado.
+- `jogo.html`: cache-busting de `pokemonai.js` para `20261205_cenarios_a6`.
+
 ### Adicionado (2026-12-05) -- Itens/equipe/especiais da IA (A5)
 
 - `tools/gerarClassificacaoItensPmdo.js` e `src/data/itensClassificacaoPmdo.js`: classificacao canonica gerada dos `Data/Item/*.json` (82 itens com `BerryState`/`SeedState`/`WandState`/`AmmoState` ou `SortCategory 10`), incluindo `ArcThrow`, `UseAction`, efeitos do `UseEvent.OnHits` e status negativos lidos de `Data/Status/*.json`.

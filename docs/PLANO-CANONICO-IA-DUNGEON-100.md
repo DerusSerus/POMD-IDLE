@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: em execução (A1, A2, A3, A4 e A5 concluídas; A6 pendente)
+Status: Fase A concluída (A1 a A6); Fase B (Dungeon) pendente
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -55,8 +55,10 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - `ThiefPlan`/`WaitUntilMapStatusPlan("thief")`, `shopkeeper` e o fluxo `thief`/`shopping`/`shop_security` do `shopSystem` auditados; 6 ordens de equipe `Assignable` e o resgate (`slow_wander`/`mission_target`) confirmados.
 - Cobertura: `tools/test_ai_itens_headless.cjs` (38 verificacoes) e `tools/test_ai_especiais_headless.cjs` (34 verificacoes).
 
-### A6. Validação (pendente)
+### A6. Validação (concluída em 2026-12-05)
 - Testes headless por cenário canônico (skill choice, fuga, seguir líder, pegar item, evitar armadilha).
+- Feito 2026-12-05: `tools/test_ai_cenarios_headless.cjs` exercita o pipeline real da tática (`AITactic.processarTurno`) em 16 verificações: GO_AFTER_FOES escolhe a melhor ofensiva (SmartAttack), RETREATER recua com HP baixo e não recua com HP cheio, STICK_TOGETHER segue o líder e espera ao alcançar o tile, ITEM_FINDER caminha/coleta/equipa e respeita `DontWantItem`, `includeMoney` e `Price > 0`, e o TrapAvoider bloqueia armadilha não revelada.
+- Divergência canônica corrigida: `FindItemPlan` passou a ignorar dinheiro quando `includeMoney=false` e itens com `Price > 0` (`FindItemPlan.cs` 66-83).
 
 ## B. Dungeon/Geração/Spawn — backlog para 100%
 
@@ -95,3 +97,4 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 2026-12-05: A3 concluída. `SeeChars` derivado de item/MapStatus, `respectPeers`/`GetPathsPermissive` no caminho da IA e `targetLoc`; coberto por `tools/test_ai_percepcao_headless.cjs`.
 - 2026-12-05: A4 concluída. `AvoidPlan`/`DumbAvoid`, `RetreaterPlan`, `ThiefPlan`, `PreparePlan`, `PreBuffPlan`, `LeadSkillPlan`, `CultDancePlan` e `StalkerPlan` alinhados aos fontes PMDC; coberto por `tools/test_ai_planos_especiais_headless.cjs`. Pendência de luz do `StalkerPlan` registrada para B3/B7.
 - 2026-12-05: A5 concluída. Uso canônico de item/held pela IA (classificação gerada dos `Data/Item/*.json`), arremesso/wand com a direção do alvo, consumo do slot Held, auditagem de thief/shopkeeper e confirmação das ordens de equipe e do resgate; coberto por `tools/test_ai_itens_headless.cjs` e `tools/test_ai_especiais_headless.cjs`.
+- 2026-12-05: A6 concluída. Cenários de ponta a ponta da tática (skill choice, fuga, seguir líder, pegar item, evitar armadilha) cobertos por `tools/test_ai_cenarios_headless.cjs`; `FindItemPlan` alinhado ao canônico para dinheiro e itens com preço. Fase A encerrada; próximo bloco é B1 (matriz de GenSteps por zona).
