@@ -1,0 +1,74 @@
+# Relatorio de Paridade Canonica de IA
+
+Data: 2026-12-05
+Fonte canonica: `third_party/PMDOSetup/PMDO/Data/AI/*.json` (37 arquivos) e `third_party/PMDC/PMDC/Dungeon/AI/AIPlan.cs`.
+Teste executavel: `tools/test_paridade_ia_canonica_headless.cjs` (`node tools/test_paridade_ia_canonica_headless.cjs`).
+
+## Como ler a tabela
+
+`Plano(flags)` lista a sequencia canonica de planos e o campo `IQ` de cada plano. No PMDO/PMDC o campo `IQ` NAO e um nivel de inteligencia: e a mascara de bits `AIFlags` do plano (`AIPlan.cs`, `public AIFlags IQ`). Cada plano tem a sua mascara; durante a execucao valem as flags daquele plano, nao as da tatica inteira.
+
+Bits (`src/entities/aiFlags.js`): TeamPartner 1, Cannibal 2, ItemGrabber 4, ItemMaster 8, KnowsMatchups 16, AttackToEscape 32, WontDisturb 64, TrapAvoider 128, PlayerSense 256.
+
+## Matriz canonica (37 AIs)
+
+| AI | Sequencia de planos (flags do plano) |
+| --- | --- |
+| avoid_trouble | AvoidFoes(413) > FollowLeader(413) > FindItem(413) > Explore(413) > Wait(413) |
+| boss | AttackFoes(253) > FollowLeader(253) > Explore(253) > Wait(253) |
+| fleeing | AvoidFoesCorner(192) > AttackFoes(64) > Explore(192) > Wait(192) |
+| fleeing_legendary | FleeStairs(192) > AttackFoes(64) > Explore(192) > Wait(192) |
+| get_away | AvoidAll(413) > Explore(413) > Wait(413) |
+| go_after_foes | AttackFoes(413) > FollowLeader(413) > FindItem(413) > Explore(413) > Wait(413) |
+| item_finder | AttackFoes(44) > FindItem(172) > FollowLeader(172) > Explore(172) > Wait(172) |
+| lead_boss | LeadSkill(253) > Boss(253) > Wait(253) |
+| loot_guard | AttackFoes(96) > FollowLeader(224) > Explore(224) > Wait(224) |
+| lurker | AttackFoes(96) > Stalker(224) > Explore(224) > Wait(224) |
+| mission_target | WaitPeriod(128) > Explore(128) > Wait(128) |
+| moon_dance | CultDance(228) > AttackFoes(100) > FollowLeader(228) > Explore(228) > Wait(228) |
+| patrol | AttackFoes(0) > StayInRange(128) > Explore(128) > Wait(128) |
+| retreater | Retreater(160) > AttackFoes(68) > FollowLeader(196) > Explore(196) > Wait(196) |
+| retreater_itemless | Retreater(160) > AttackFoes(64) > FollowLeader(192) > Explore(192) > Wait(192) |
+| shopkeeper | WaitUntilMapStatus(157) > PreBuff(157) > AttackFoes(157) > AvoidAllies(157) > Explore(157) > Wait(157) |
+| shuckle | WaitUntilMapStatus(157) > LeadSkill(157) > AttackFoes(157) > AvoidAllies(157) > Explore(157) > Wait(157) |
+| slow_patrol | WaitPeriod(128) > StayInRange(128) > Explore(128) > Wait(128) |
+| slow_wander | WaitPeriod(128) > FollowLeader(128) > Explore(128) > Wait(128) |
+| split_up | AttackFoes(413) > FindItem(413) > Explore(413) > Wait(413) |
+| staged_boss | Boss(253) > Wait(253) |
+| stalker | AttackFoes(96) > Stalker(224) > Explore(224) > Wait(224) |
+| stick_together | PrepareWithLeader(413) > AttackFoes(413) > FindItem(413) > Explore(413) > Wait(413) |
+| super_flee_stairs | FleeStairs(128) > Explore(128) |
+| thief | Thief(32) > AttackFoes(32) > Explore(160) > Wait(160) |
+| tit_for_tat | WaitUntilAttacked(224) > AttackFoes(96) > Wait(224) |
+| turret | Prepare(128) > Wait(128) |
+| wait_and_see | AttackFoes(32) > FollowLeader(160) > ExploreIfSeen(160) > Wait(160) |
+| wait_attack | Prepare(128) > Wait(128) |
+| wait_only | Wait(400) |
+| wait_there | Prepare(413) > Wait(413) |
+| wander_dumb | AttackFoes(36) > FollowLeader(164) > Explore(164) > Wait(164) |
+| wander_dumb_itemless | AttackFoes(32) > FollowLeader(160) > Explore(160) > Wait(160) |
+| wander_normal | AttackFoes(100) > FollowLeader(228) > Explore(228) > Wait(228) |
+| wander_normal_itemless | AttackFoes(96) > FollowLeader(224) > Explore(224) > Wait(224) |
+| wander_smart | PreBuff(108) > AttackFoes(108) > FollowLeader(236) > Explore(236) > Wait(236) |
+| weird_tree | ExploreIfSeen(128) > WaitUntilAttacked(128) > AttackFoes(0) > Wait(128) |
+
+## Fechado nesta rodada (2026-12-05)
+
+- As 37 taticas canonicas agora existem com o ID canonico; as variantes `wander_dumb_itemless`, `wander_normal_itemless`, `retreater_itemless` e `wait_attack` deixaram de ser apelidos e viraram instancias proprias.
+- Sequencia de planos corrigida em 7 taticas (`wander_dumb`, `wander_normal`, `wander_smart`, `item_finder`, `wait_and_see`, `retreater`, `super_flee_stairs`).
+- Flags por plano (campo `IQ`) transcritas para `FLAGS_PLANOS_CANONICOS` em `src/entities/pokemonai.js`; o construtor de `AITactic` aplica a flag do plano e usa a flag da tatica apenas como fallback.
+- Corrigidos campos divergentes: `SelfStatusRange` de `go_after_foes`, `split_up`, `stick_together` (0), `thief` e `weird_tree` (4); `RestrictedMobilityTypes` 14 em `mission_target` e no `Explore` de `super_flee_stairs`; `StairIds` em `fleeing_legendary` e `super_flee_stairs`.
+- `FollowLeaderPlan` nao usa mais o alvo de combate como lider: sem `extra.lider` ou lista de time, o plano e no-op (evita monstro selvagem seguir o jogador).
+- `ExplorePlan` passou a guardar `RestrictedMobilityTypes`/`RestrictMobilityPassable`; removido `return` morto em `WaitPlan`.
+
+## Pendencias canonicas (proximas fases)
+
+- A2: nucleo de decisao (`src/entities/aiChoices.js`) contra `AIPlan.cs`/`AttackFoesPlan.cs` (AttackChoice 0-4/ThiefAttack, PositionChoice, PP, friendly-fire, status worth).
+- A3: percepcao (TileSight/CharSight/SeeChars, LoS, blocked-by-char, targetLoc) e uso das flags do plano ativo em todos os caminhos.
+- A4: fidelidade interna dos planos especiais (Shopkeeper/Thief/CultDance/Stalker/Retreater) e campos que o motor ainda nao modela (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
+- A5: itens/equipe/especiais (held item, loja, resgate).
+- A6: cenarios headless de comportamento (fuga, seguir lider, pegar item, evitar armadilha).
+
+## Diferenca de adaptacao IDLE
+
+- `spam_attack` existe no motor mas nao em `Data/AI/*.json`; fica como tatica exclusiva do IDLE e nao entra na matriz canonica.

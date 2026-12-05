@@ -1,3 +1,15 @@
+## [Nao Lancado] - 2026-12-05
+
+### Corrigido (2026-12-05) -- Paridade canonica das taticas de IA (A1/A3/A4)
+
+- `src/entities/pokemonai.js`: as 37 taticas de `third_party/PMDOSetup/PMDO/Data/AI/*.json` agora existem com o ID canonico; `wander_dumb_itemless`, `wander_normal_itemless`, `retreater_itemless` e `wait_attack` deixaram de ser apelidos e viraram instancias proprias. Sequencia de planos corrigida em `wander_dumb`, `wander_normal`, `wander_smart`, `item_finder`, `wait_and_see`, `retreater` e `super_flee_stairs`.
+- `src/entities/pokemonai.js`: adicionada `FLAGS_PLANOS_CANONICOS` com o campo `IQ` de cada plano (mascara `AIFlags` em `AIPlan.cs`), aplicada pelo construtor de `AITactic`; a flag da tatica fica apenas como fallback. Corrigidos `SelfStatusRange`, `RestrictedMobilityTypes`, `StairIds` e removido `return` morto de `WaitPlan`.
+- `src/entities/pokemonai.js`: `FollowLeaderPlan` nao usa mais o alvo de combate como lider; sem lider explicito ou lista de time o plano e no-op, evitando que monstro selvagem siga o jogador. `ExplorePlan` passou a guardar restricoes de mobilidade.
+- `tools/test_paridade_ia_canonica_headless.cjs`: novo teste headless que compara IDs, sequencia de planos, flags por plano e campos de config contra os 37 JSONs canonicos.
+- `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: relatorio da matriz de paridade e pendencias (A2/A3/A4/A5/A6).
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: A1 marcada como concluida; A3/A4 em andamento com o que ja foi fechado.
+- `jogo.html`: cache-busting de `pokemonai.js` para `20261205_paridade_ia_v1`.
+
 ## [Nao Lancado] - 2026-12-03
 
 ### Corrigido (2026-12-03) -- Margem de esconderijo de Pokemon fora da visao do lider
@@ -7,6 +19,11 @@
 - `src/world/visao.js`: <span style="color:#9d7cd8">raioEfetivo</span> agora usa o tamanho real do canvas (<span style="color:#f5a742">640x480</span>, tile <span style="color:#f5a742">24</span>) em vez de travar em <span style="color:#f5a742">7</span>, evitando que Pokémon na tela sumam ao se afastar para cantos/bordas.
 - `src/world/dungeon.js`: <span style="color:#9d7cd8">gerarMapaDebugSalaUnica</span> agora reseta a visibilidade para <span style="color:#f5a742">CLEAR</span> (sem herdar escuridão do andar anterior).
 - `jogo.html`: cache-busting atualizado para <span style="color:#9ee77a">mapGenerator.js?v=20261203_hide_margin_v1</span>, <span style="color:#9ee77a">respawn.js?v=20261203_hide_margin_v1</span>, <span style="color:#9ee77a">visao.js?v=20261203_fov_screen_radius</span> e <span style="color:#9ee77a">dungeon.js?v=20261203_debug_visao_clear</span>.
+
+### Alterado (2026-12-03) -- Inicio da canonizacao IA/Dungeon (paridade)
+
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: criado plano de execucao para levar IA e Dungeon/geracao/spawn a 100% canonico (matriz de paridade, nucleo de decisao, GenSteps por zona, validacao).
+- `src/entities/pokemonai.js`: registrado `wait_only` no mapa `AITACTICS` (fonte canonica: `third_party/PMDOSetup/PMDO/Data/AI/wait_only.json`, plano `WaitPlan` IQ 400); `node --check` OK.
 
 ## [Nao Lancado] - 2026-12-02
 

@@ -1,0 +1,79 @@
+# Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
+
+Data: 2026-12-03 (atualizado em 2026-12-05)  
+Status: em execução (A1 concluída; A3/A4 parciais)
+
+## Objetivo
+Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
+
+## Fontes canônicas obrigatórias (consultar antes de cada bloco)
+- IA: <span style="color:#4daafc">third_party/PMDOSetup/PMDO/Data/AI/*.json</span>, <span style="color:#4daafc">third_party/PMDODump/DataGenerator/Data/AI/AIInfo.cs</span> (e PMDC quando necessário).
+- Dungeon/Zonas: <span style="color:#4daafc">third_party/PMDOSetup/PMDO/Data/Zone/*.json</span>, <span style="color:#4daafc">third_party/PMDODump/DataGenerator/Data/ZoneInfo.cs</span> / passos de geração.
+- Referências locais: <span style="color:#4daafc">docs/REFERENCIAL-ROGUEELEMENTS-ROGUEESSENCE-PMDODUMP.md</span>, <span style="color:#4daafc">docs/REFERENCIAS-PMDO.md</span>.
+
+## Definição de 100%
+- Regra/campo implementado com fonte canônica identificada.
+- Sem fallback silencioso onde o dado canônico existe.
+- Teste/fixture cobrindo o comportamento.
+- Diferenças de adaptação IDLE documentadas.
+
+## A. IA — backlog para 100%
+
+### A1. Matriz de paridade (concluida em 2026-12-05)
+- 37 AIs canonicos mapeados e verificados por teste executavel.
+- Saida: `docs/RELATORIO-PARIDADE-IA-2026-12-05.md` e `tools/test_paridade_ia_canonica_headless.cjs`.
+
+### A2. Núcleo de decisão (pendente)
+- Alinhar <span style="color:#4daafc">src/entities/aiChoices.js</span> com `AIPlan.cs/AttackFoesPlan.cs`.
+- AttackChoice 0-4/ThiefAttack, PositionChoice Close/Avoid/Chase.
+- PP, enablement, friendly-fire, status worth, confined/alpha/beta.
+
+### A3. AIFlags/IQ/percepção (em andamento)
+- Aplicar AIFlags/IQ com precedência canônica em todos os planos.
+- Feito 2026-12-05: campo `IQ` do JSON transcrito como flags por plano (`FLAGS_PLANOS_CANONICOS`), aplicado no construtor de `AITactic`; fallback para a flag da tática.
+- Pendente: TileSight/CharSight/SeeChars, LoS, blocked-by-char/respect-peers, targetLoc.
+
+### A4. Fidelidade por plano (em andamento)
+- Revisar planos: AttackFoes, FollowLeader, Explore, Wait, Flee/Retreater, Thief, ItemFinder, Boss/Staged/LeadBoss, Shopkeeper, Stalker, Patrol, WaitUntil*.
+- Feito 2026-12-05: sequências e campos de config alinhados ao JSON (ver relatório de paridade); `FollowLeaderPlan` sem alvo de combate como líder.
+- Pendente: comportamento interno de Shopkeeper/Thief/CultDance/Stalker e campos ainda não modelados (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
+
+### A5. Itens/equipe/especiais (pendente)
+- Uso canônico de item/held, thief/shopkeeper, missão/resgate, ordens de equipe.
+
+### A6. Validação (pendente)
+- Testes headless por cenário canônico (skill choice, fuga, seguir líder, pegar item, evitar armadilha).
+
+## B. Dungeon/Geração/Spawn — backlog para 100%
+
+### B1. Matriz GenSteps por zona (pendente)
+- Mapear GenSteps de <span style="color:#4daafc">Data/Zone/*.json</span> e suporte JS.
+
+### B2. Executor de GenSteps (pendente)
+- Trocar gerador fixo por pipeline orientado por dados de zona/segmento.
+
+### B3. Layouts/conectividade (pendente)
+- Grid/blob/cave/perlin/variantes conforme zona; conectividade/escadas.
+
+### B4. Spawns canônicos (pendente)
+- Mobs/itens/dinheiro/armadilhas/terreno/mapstatus por tabelas/passos do andar.
+- Remover spawn básico onde houver tabela.
+
+### B5. Salas especiais (pendente)
+- Boss, monster house, shop, treasure, rescue/mystery.
+
+### B6. Respawn/visão/determinismo (pendente)
+- Respawn por turno/floor/visibilidade; seed determinística.
+
+### B7. Validação (pendente)
+- Testes por zona/andar: conectividade, escadas, spawns, distribuição.
+
+## Primeiro corte (concluido)
+1. **IA:** registrar `wait_only` no mapa de táticas (`AITACTICS`) para paridade com <span style="color:#4daafc">Data/AI/wait_only.json</span>. (feito em 2026-12-03)
+2. **IA:** gerar matriz inicial de cobertura AI (arquivos canônicos x mapeamento JS). (feito em 2026-12-05)
+3. **Dungeon:** gerar matriz inicial de GenSteps/spawns das zonas ativas. (próximo)
+4. **Validação:** smoke test headless dos módulos tocados. (feito para IA em 2026-12-05)
+
+## Registro de execução
+- 2026-12-03: criado plano; ajuste pequeno de paridade IA (`wait_only` registrado no mapa de táticas).
+- 2026-12-05: A1 concluída. Paridade estrutural das 37 IAs canônicas (IDs, sequência de planos, flags por plano e campos de config) verificada por `tools/test_paridade_ia_canonica_headless.cjs`; relatório em `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`.

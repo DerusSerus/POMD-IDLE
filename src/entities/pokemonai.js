@@ -44,6 +44,49 @@ function iaTemFlag(flags, bit) {
     return !!(F && bit && typeof F.tem === 'function' && F.tem(flags, bit));
 }
 
+// IQ de cada plano por tatica (Data/AI/*.json, campo "IQ" = bitmask AIFlags do
+// plano em AIPlan.cs). O IQ e por plano, nao por tatica: durante a execucao de
+// um plano valem apenas as flags daquele plano. Ordem = ordem canonica dos planos.
+const FLAGS_PLANOS_CANONICOS = {
+ avoid_trouble: [413, 413, 413, 413, 413],
+ boss: [253, 253, 253, 253],
+ fleeing: [192, 64, 192, 192],
+ fleeing_legendary: [192, 64, 192, 192],
+ get_away: [413, 413, 413],
+ go_after_foes: [413, 413, 413, 413, 413],
+ item_finder: [44, 172, 172, 172, 172],
+ lead_boss: [253, 253, 253],
+ loot_guard: [96, 224, 224, 224],
+ lurker: [96, 224, 224, 224],
+ mission_target: [128, 128, 128],
+ moon_dance: [228, 100, 228, 228, 228],
+ patrol: [0, 128, 128, 128],
+ retreater: [160, 68, 196, 196, 196],
+ retreater_itemless: [160, 64, 192, 192, 192],
+ shopkeeper: [157, 157, 157, 157, 157, 157],
+ shuckle: [157, 157, 157, 157, 157, 157],
+ slow_patrol: [128, 128, 128, 128],
+ slow_wander: [128, 128, 128, 128],
+ split_up: [413, 413, 413, 413],
+ staged_boss: [253, 253],
+ stalker: [96, 224, 224, 224],
+ stick_together: [413, 413, 413, 413, 413],
+ super_flee_stairs: [128, 128],
+ thief: [32, 32, 160, 160],
+ tit_for_tat: [224, 96, 224],
+ turret: [128, 128],
+ wait_and_see: [32, 160, 160, 160],
+ wait_attack: [128, 128],
+ wait_only: [400],
+ wait_there: [413, 413],
+ wander_dumb: [36, 164, 164, 164],
+ wander_dumb_itemless: [32, 160, 160, 160],
+ wander_normal: [100, 228, 228, 228],
+ wander_normal_itemless: [96, 224, 224, 224],
+ wander_smart: [108, 108, 236, 236, 236],
+ weird_tree: [128, 128, 0, 128]
+};
+
 const DIRECOES_PMD = [
  { x: 0, y: 1, linha: 0, nome: "Sul" },
  { x: 1, y: 1, linha: 1, nome: "Sudeste" },
@@ -345,8 +388,10 @@ class FollowLeaderPlan {
   // os pares bloqueiam e companheiros de rank inferior tambem podem ser alvo.
   executar(ator, alvo, ai, extra) {
    const preThink = !!(extra && extra.preThink);
-   const lider = (extra && extra.lider) || alvo || (typeof window !== 'undefined' ? window.player : null);
-   if (!ator || !lider || !window.dungeon) return null;
+   // Canonico: segue o lider do PROPRIO time. O alvo de combate nunca e lider;
+   // sem lider explicito (@extra.lider) a lista de aliados/inimigos decide.
+   const lider = (extra && extra.lider) || null;
+   if (!ator || !window.dungeon) return null;
    if (ator.estaAndando || ator.movendo) return null;
    if (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
     && window.statusEngine.naoPodeAndar(ator)) return null;
@@ -396,7 +441,7 @@ class FollowLeaderPlan {
    } else if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) {
     time = window.listaInimigos.slice();
    } else {
-    time = [lider];
+    time = lider ? [lider] : [];
    }
 
    const visivel = (m) => m && m !== ator && !m.estaMorrendo
@@ -617,7 +662,10 @@ class FollowLeaderPlan {
 }
 
 class ExplorePlan {
- constructor() {}
+ constructor(config = {}) {
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
+ }
 
  executar(ator, alvo, ai) {
  const passo = ai.obterPassoVadiagem(ator);
@@ -642,7 +690,6 @@ class WaitPlan {
 
  executar(ator, alvo, ai) {
   return { tipo: "WAIT" };
- return { tipo: "WAIT" };
  }
 }
 
@@ -801,7 +848,7 @@ class PreBuffPlan {
    if (!ficha) continue;
    if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
    if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
-    if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+    if (!window.skillSchema.skillUsavelPorAtacante(ator, id, { paraIA: true }).ok) continue;
    } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
    const align = Number(ficha.targetAlignments) || 4;
    const cat = window.AIChoiceEngine._catCode(ficha);
@@ -815,7 +862,7 @@ class PreBuffPlan {
    if (!ficha) continue;
    if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
    if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
-    if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+    if (!window.skillSchema.skillUsavelPorAtacante(ator, id, { paraIA: true }).ok) continue;
    } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
    if ((Number(ficha.targetAlignments) || 4) & 3) return id;
   }
@@ -1059,7 +1106,7 @@ class SpamAttackPlan extends WaitPlan {
     if (!ficha) continue;
     if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
     if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
-     if (!window.skillSchema.skillUsavelPorAtacante(ator, id).ok) continue;
+     if (!window.skillSchema.skillUsavelPorAtacante(ator, id, { paraIA: true }).ok) continue;
     } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator&&ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
     if (window.AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) { skillId = id; break; }
    }
@@ -1407,8 +1454,16 @@ class AITactic {
  this.nome = nome;
  this.planos = planos;
  this.flags = Number(flags) || 0;
- for (const plano of planos) {
-  if (plano && plano.flags == null) plano.flags = this.flags;
+ const flagsDoPlano = FLAGS_PLANOS_CANONICOS[id] || null;
+ for (let i = 0; i < planos.length; i++) {
+  const plano = planos[i];
+  if (!plano) continue;
+  // Ordem de precedencia: flags explicitas no plano, tabela canonica do JSON,
+  // flags da tatica. Planos reais nascem com flags 0, entao o 0 e "sem flags".
+  if (!Number(plano.flags)) {
+   const canonica = flagsDoPlano && flagsDoPlano[i] != null ? Number(flagsDoPlano[i]) : NaN;
+   plano.flags = Number.isFinite(canonica) ? canonica : this.flags;
+  }
  }
  }
 
@@ -1437,6 +1492,7 @@ class AITactic {
 // TÃ¡ticas predefinidas conforme PMDO (Data/AI/*.json)
 AITactic.WANDER_DUMB = new AITactic("wander_dumb", "Dumb Wander", [
  new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, statusRange: 4, selfStatusRange: 3, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -1445,6 +1501,7 @@ AITactic.WANDER_DUMB = new AITactic("wander_dumb", "Dumb Wander", [
 // só são considerados quando há oponente próximo (<= 4) ou após ser alvejado (AbandonRangeOnHit).
 AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
  new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -1453,14 +1510,14 @@ AITactic.WANDER_NORMAL = new AITactic("wander_normal", "Normal Wander", [
 // Taticas atribuidas a aliados/equipe (Data/AI/*.json, PMDO 0.8.12).
 AITactic.STICK_TOGETHER = new AITactic("stick_together", "Stick Together", [
   new PrepareWithLeaderPlan({ attackPattern: 4 }),
-  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true }),
   new FindItemPlan({ includeMoney: true }),
   new ExplorePlan(),
   new WaitPlan()
 ]);
 
 AITactic.GO_AFTER_FOES = new AITactic("go_after_foes", "Go After Foes", [
-  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true }),
   new FollowLeaderPlan(),
   new FindItemPlan({ includeMoney: true }),
   new ExplorePlan(),
@@ -1482,7 +1539,7 @@ AITactic.GET_AWAY = new AITactic("get_away", "Get Away", [
 ]);
 
 AITactic.SPLIT_UP = new AITactic("split_up", "Split Up", [
-  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 0, abandonRangeOnHit: true }),
   new FindItemPlan({ includeMoney: true }),
   new ExplorePlan(),
   new WaitPlan()
@@ -1497,18 +1554,28 @@ AITactic.WAIT_ONLY = new AITactic("wait_only", "Wait Only", [
  new WaitPlan()
 ]);
 
-// TÃ¡ticas canÃ´nicas adicionais (PMDO / PMDC - Data/AI/*.json), usadas pelos
-// spawns de geraÃ§Ã£o 1. A ordem dos planos segue o JSON canÃ´nico.
-// FollowLeaderPlan nÃ£o Ã© incluÃ­do: no canÃ´nico ele segue o lÃ­der do PRÃ“PRIO
-// grupo do ator; para monstros selvagens (grupo de 1) Ã© um no-op, entÃ£o omiti-lo
-// preserva o comportamento sem seguir o jogador por engano.
-AITactic.WANDER_NORMAL_ITEMLESS = AITactic.WANDER_NORMAL;
-AITactic.WANDER_DUMB_ITEMLESS = AITactic.WANDER_DUMB;
+// Taticas canonicas adicionais (PMDO / PMDC - Data/AI/*.json), usadas pelos
+// spawns de geracao 1. A ordem dos planos segue o JSON canonico.
+// Variantes "itemless" repetem a sequencia da tatica base; o que muda e o IQ
+// por plano (tabela FLAGS_PLANOS_CANONICOS), por isso sao instancias proprias.
+AITactic.WANDER_NORMAL_ITEMLESS = new AITactic("wander_normal_itemless", "Itemless Normal Wander", [
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
+AITactic.WANDER_DUMB_ITEMLESS = new AITactic("wander_dumb_itemless", "Itemless Dumb Wander", [
+ new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, statusRange: 4, selfStatusRange: 3, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
 
 // wait_and_see.json: ataca de perto (Approach, alcance 4) quando vÃª; vagueia
 // apenas se vÃª o alvo; senÃ£o espera parado.
 AITactic.WAIT_AND_SEE = new AITactic("wait_and_see", "Wait and See", [
  new AttackFoesPlan({ attackPattern: 1, positionPattern: 0, attackRange: 4, statusRange: 4, selfStatusRange: 3, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
  new ExploreIfSeenPlan({ negate: false }),
  new WaitPlan()
 ]);
@@ -1518,39 +1585,50 @@ AITactic.TURRET = new AITactic("turret", "Turret", [
  new PreparePlan({ attackPattern: 2 }),
  new WaitPlan()
 ]);
-AITactic.WAIT_ATTACK = AITactic.TURRET;
+AITactic.WAIT_ATTACK = new AITactic("wait_attack", "Wait Attack", [
+ new PreparePlan({ attackPattern: 2 }),
+ new WaitPlan()
+]);
 
 // retreater.json / retreater_itemless.json: recua quando o alvo chega perto.
 AITactic.RETREATER = new AITactic("retreater", "Retreater", [
  new RetreaterPlan({ factor: 3 }),
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
  new ExplorePlan(),
  new WaitPlan()
 ]);
-AITactic.RETREATER_ITEMLESS = AITactic.RETREATER;
+AITactic.RETREATER_ITEMLESS = new AITactic("retreater_itemless", "Itemless Retreater", [
+ new RetreaterPlan({ factor: 3 }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
+ new ExplorePlan(),
+ new WaitPlan()
+]);
 
 // weird_tree.json: vagueia quando NÃƒO vÃª o alvo; parado ao vÃª-lo;
 // sÃ³ revida depois de ser alvejado por um ataque.
 AITactic.WEIRD_TREE = new AITactic("weird_tree", "Weird Tree", [
  new ExploreIfSeenPlan({ negate: true }),
  new WaitUntilAttackedPlan({ statusIndex: 'last_targeted_by' }),
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
  new WaitPlan()
 ]);
 
 // item_finder.json: ataca (Approach/Random) e, fora de combate, vai pegar o
-// item mais prÃ³ximo do chÃ£o.
+// item mais proximo do chao.
 AITactic.ITEM_FINDER = new AITactic("item_finder", "Item Finder", [
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
  new FindItemPlan({ includeMoney: false }),
+ new FollowLeaderPlan(),
  new ExplorePlan(),
  new WaitPlan()
 ]);
 
-// thief.json: rouba o item mais prÃ³ximo do chÃ£o; fora de combate ataca.
+// thief.json: rouba o item mais proximo do chao; fora de combate ataca.
 AITactic.THIEF = new AITactic("thief", "Thief", [
  new ThiefPlan(),
- new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, abandonRangeOnHit: true }),
+ new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -1581,6 +1659,7 @@ AITactic.BOSS = new AITactic("boss", "Boss", [
 AITactic.WANDER_SMART = new AITactic("wander_smart", "Smart Wander", [
  new PreBuffPlan({ attackPattern: 4, firstMoveStatus: 'last_used_move_slot' }),
  new AttackFoesPlan({ attackPattern: 4, positionPattern: 2, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
+ new FollowLeaderPlan(),
  new ExplorePlan(),
  new WaitPlan()
 ]);
@@ -1614,16 +1693,15 @@ AITactic.FLEEING = new AITactic("fleeing", "Fleeing", [
 ]);
 
 AITactic.FLEEING_LEGENDARY = new AITactic("fleeing_legendary", "Fleeing Legendary", [
- new FleeStairsPlan({ factor: 2, omniscient: true }),
+ new FleeStairsPlan({ factor: 2, omniscient: true, stairIds: ['stairs_back_down', 'stairs_back_up', 'stairs_exit_down', 'stairs_exit_up', 'stairs_go_up', 'stairs_go_down'] }),
  new AttackFoesPlan({ attackPattern: 2, positionPattern: 1, attackRange: 0, statusRange: 0, selfStatusRange: 4, abandonRangeOnHit: true }),
  new ExplorePlan(),
  new WaitPlan()
 ]);
 
 AITactic.SUPER_FLEE_STAIRS = new AITactic("super_flee_stairs", "Super Flee Stairs", [
- new FleeStairsPlan({ factor: 1, omniscient: false }),
- new ExplorePlan(),
- new WaitPlan()
+ new FleeStairsPlan({ factor: 1, omniscient: false, stairIds: ['stairs_back_down', 'stairs_back_up', 'stairs_exit_down', 'stairs_exit_up', 'stairs_go_up', 'stairs_go_down'] }),
+ new ExplorePlan({ restrictedMobilityTypes: 14 })
 ]);
 
 AITactic.LURKER = new AITactic("lurker", "Lurker", [
@@ -1648,12 +1726,12 @@ AITactic.LOOT_GUARD = new AITactic("loot_guard", "Loot Guard", [
  new WaitPlan()
 ]);
 
-// mission_target.json (canônico): espera em períodos e vagueia; restrição de mobilidade
-// secundária não modelada totalmente — aproximação fiel de comportamento.
+// mission_target.json (canonico): espera em periodos e vagueia; restricao de
+// mobilidade 14 (paredes/agua profunda etc.) vale nos tres planos.
 AITactic.MISSION_TARGET = new AITactic("mission_target", "Mission Target", [
- new WaitPeriodPlan({ turns: 2 }),
- new ExplorePlan(),
- new WaitPlan()
+ new WaitPeriodPlan({ turns: 2, restrictedMobilityTypes: 14 }),
+ new ExplorePlan({ restrictedMobilityTypes: 14 }),
+ new WaitPlan({ restrictedMobilityTypes: 14 })
 ]);
 
 // lead_boss.json: LeadSkillPlan + BossPlan + WaitPlan.
@@ -1719,9 +1797,9 @@ AITactic.MOON_DANCE = new AITactic("moon_dance", "Moon Dance", [
 
 AITactic.POR_ID = {
  wander_normal: AITactic.WANDER_NORMAL,
- wander_normal_itemless: AITactic.WANDER_NORMAL,
+ wander_normal_itemless: AITactic.WANDER_NORMAL_ITEMLESS,
  wander_dumb: AITactic.WANDER_DUMB,
- wander_dumb_itemless: AITactic.WANDER_DUMB,
+ wander_dumb_itemless: AITactic.WANDER_DUMB_ITEMLESS,
  wander_smart: AITactic.WANDER_SMART,
  slow_wander: AITactic.SLOW_WANDER,
  patrol: AITactic.PATROL,
@@ -1742,8 +1820,9 @@ AITactic.POR_ID = {
  wait_and_see: AITactic.WAIT_AND_SEE,
  turret: AITactic.TURRET,
  wait_attack: AITactic.WAIT_ATTACK,
+ wait_only: AITactic.WAIT_ONLY,
  retreater: AITactic.RETREATER,
- retreater_itemless: AITactic.RETREATER,
+ retreater_itemless: AITactic.RETREATER_ITEMLESS,
  weird_tree: AITactic.WEIRD_TREE,
  item_finder: AITactic.ITEM_FINDER,
  thief: AITactic.THIEF,
@@ -2191,8 +2270,24 @@ class PokemonAI {
  const dirAtual = DIRECOES_PMD[ator.linha] || DIRECOES_PMD[0];
  const frenteX = ator.gridX + dirAtual.x;
  const frenteY = ator.gridY + dirAtual.y;
-
- if (Math.random() < 0.65 && this.podePisarTileIA(frenteX, frenteY, ator, plan)) {
+  // Priorizar andar para a escada se ela estiver perto
+  const escadaPos = window.escadaGrid;
+  if (escadaPos) {
+    const dxEscada = escadaPos.x - ator.gridX;
+    const dyEscada = escadaPos.y - ator.gridY;
+    const distEscada = Math.max(Math.abs(dxEscada), Math.abs(dyEscada));
+    // Se a escada estiver a 2 ou 3 tiles de distancia, tentar caminhar nessa direcao
+    if (distEscada > 0 && distEscada <= 3) {
+      // Verificar se tem livre na direcao da escada
+      const dirEscada = DIRECOES_PMD.find(d => d.x === Math.sign(dxEscada) || d.x === 0) || DIRECOES_PMD[0];
+      const testeX = ator.gridX + dirEscada.x;
+      const testeY = ator.gridY + dirEscada.y;
+      if (this.podePisarTileIA(testeX, testeY, ator, plan)) {
+        return { x: testeX, y: testeY, dx: dirEscada.x, dy: dirEscada.y };
+      }
+    }
+  }
+if (Math.random() < 0.65 && this.podePisarTileIA(frenteX, frenteY, ator, plan)) {
  return { x: frenteX, y: frenteY, dx: dirAtual.x, dy: dirAtual.y };
  }
 
@@ -2422,9 +2517,10 @@ class PokemonAI {
   const alvo = this.escolherAlvoFoe(inimigo);
   inimigo.ultimoAlvoIA = alvo || null;
 
-  // Resolve a tatica do monstro: WANDER_NORMAL (padrao) ou WANDER_DUMB.
-  // Sem alvo visivel, a tatica ainda roda para permitir Explore/Wait.
-  const tatica = inimigo.tatica || AITactic.WANDER_NORMAL;
+  // Resolve a tatica do monstro: WANDER_SMART usa SmartAttack (pattern 4)
+  // para escolher a melhor skill por valor em vez de ataque basico.
+  // WANDER_NORMAL usa ataque aleatorio, WANDER_DUMB usa ataque basico com peso x2.
+  const tatica = inimigo.tatica || AITactic.WANDER_SMART;
   const acao = tatica.processarTurno(inimigo, alvo, this);
   this._aplicarAcaoIA(inimigo, acao);
  }
