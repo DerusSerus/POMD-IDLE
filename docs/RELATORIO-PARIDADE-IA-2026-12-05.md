@@ -61,11 +61,25 @@ Bits (`src/entities/aiFlags.js`): TeamPartner 1, Cannibal 2, ItemGrabber 4, Item
 - `FollowLeaderPlan` nao usa mais o alvo de combate como lider: sem `extra.lider` ou lista de time, o plano e no-op (evita monstro selvagem seguir o jogador).
 - `ExplorePlan` passou a guardar `RestrictedMobilityTypes`/`RestrictMobilityPassable`; removido `return` morto em `WaitPlan`.
 
+## Nucleo de decisao (A2, 2026-12-05)
+
+Fonte: `AIPlan.cs` (`TryAttackChoice`, `TryDefaultAttackChoice`, `TryDumbAttackChoice`, `TryRandomMoveChoice`, `TryStatusMoveChoice`, `TryBestAttackChoice`, `GetActionValues`) e `AttackFoesPlan.cs` (`FillRangeTargets`, `comparePathValues`).
+
+- `src/entities/aiChoices.js` agora monta os pools canônicos: total (skills + ataque básico, com acerto imaginado), ofensivos que acertam agora, status total e status/não-status que acertam agora.
+- StandardAttack (pattern 0): somente o ataque básico.
+- DumbAttack (pattern 1): sorteio ponderado entre skills e ataque básico (x2); acerto imaginado devolve null (movimento).
+- RandomAttack (pattern 2): sorteia entre todos; se cair em imaginado, garante uma ofensiva que acerta agora; sem ela devolve null.
+- StatusAttack (pattern 3): somente status; sem status útil (ou sorteado imaginado) devolve null, sem cair para ofensiva.
+- SmartAttack (pattern 4): melhor de cada grupo (não-status e status) e sorteio uniforme entre a união, como `UpdateHighestIndices` + `rand.Next`.
+- `PositionChoice` implementado em `AIRangeCalculator.escolherTileParaPosicao`: Approach não desvia; Close pega o tile de menor peso (mais próximo do alvo); Avoid o de maior peso (mais distante), com desempate pelo tile mais próximo do ator.
+- `FillRangeTargets`: peso de linha corrigido para Dist8 (era manhattan x alcance) e ThrowAction passou a usar o quadrado da área, como no canônico.
+- Cobertura: `tools/test_ai_nucleo_decisao_headless.cjs` (12 verificações).
+
 ## Pendencias canonicas (proximas fases)
 
-- A2: nucleo de decisao (`src/entities/aiChoices.js`) contra `AIPlan.cs`/`AttackFoesPlan.cs` (AttackChoice 0-4/ThiefAttack, PositionChoice, PP, friendly-fire, status worth).
 - A3: percepcao (TileSight/CharSight/SeeChars, LoS, blocked-by-char, targetLoc) e uso das flags do plano ativo em todos os caminhos.
 - A4: fidelidade interna dos planos especiais (Shopkeeper/Thief/CultDance/Stalker/Retreater) e campos que o motor ainda nao modela (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
+- A4: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
 - A5: itens/equipe/especiais (held item, loja, resgate).
 - A6: cenarios headless de comportamento (fuga, seguir lider, pegar item, evitar armadilha).
 

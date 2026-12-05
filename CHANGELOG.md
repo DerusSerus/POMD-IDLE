@@ -10,6 +10,15 @@
 - `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: A1 marcada como concluida; A3/A4 em andamento com o que ja foi fechado.
 - `jogo.html`: cache-busting de `pokemonai.js` para `20261205_paridade_ia_v1`.
 
+### Corrigido (2026-12-05) -- Nucleo de decisao canonico da IA (A2)
+
+- `src/entities/aiChoices.js`: `escolher` agora monta os pools canonicos de `AIPlan.cs` e implementa fielmente os AttackChoice 0-4. StandardAttack usa so o ataque basico; DumbAttack pondera skills + basico (x2) e devolve Wait quando sorteia acerto imaginado; RandomAttack cai para a ofensiva que acerta agora; StatusAttack nao cai mais para ofensiva quando nao ha status util; SmartAttack separa os maximos de status e nao-status e sorteia entre eles.
+- `src/entities/aiChoices.js`: `AIRangeCalculator.escolherTileParaPosicao` implementa PositionChoice (Approach sem desvio, Close no tile mais proximo do alvo, Avoid no mais distante). `FillRangeTargets` corrigiu o peso de linha para Dist8 e passou ThrowAction para o quadrado da area.
+- `src/entities/pokemonai.js`: `AttackFoesPlan` usa `escolherTileParaPosicao` com o `positionPattern` do plano ao posicionar.
+- `tools/test_ai_nucleo_decisao_headless.cjs`: novo teste headless do nucleo (AttackChoice 0-4, acerto imaginado, peso x2 do basico e PositionChoice).
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md` e `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: A2 marcada como concluida e pendencias atualizadas.
+- `jogo.html`: cache-busting de `aiChoices.js` e `pokemonai.js` para `20261205_nucleo_a2`.
+
 ## [Nao Lancado] - 2026-12-03
 
 ### Corrigido (2026-12-03) -- Margem de esconderijo de Pokemon fora da visao do lider

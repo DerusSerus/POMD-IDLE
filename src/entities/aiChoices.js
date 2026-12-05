@@ -5,11 +5,16 @@
 // Transpila as seguintes partes canônicas:
 // - TryAttackChoice: CantWalk/status => ataque direto; caso contrário, roda o
 //   AttackPattern (Standard/Dumb/Random/Status/Smart) com pesos de acerto.
-// - DumbAttack (pattern 1): sorteia com peso; Attack básico com peso x2.
-// - RandomAttack (pattern 2): sorteia com peso; cai para moves ofensivas
-//   garantidas se a sorteada não alcançar (ataque pode ser 'imagined').
-// - StatusAttack (pattern 3): prioriza moves de Status (category 3).
-// - SmartAttack (pattern 4): sempre a move de maior valor, ataca sempre.
+// - StandardAttack (pattern 0): somente o Attack básico (DefaultSkill).
+// - DumbAttack (pattern 1): sorteia com peso entre skills + Attack (x2).
+//   Acerto imaginado (fora de alcance) vira Wait/movimento.
+// - RandomAttack (pattern 2): sorteia entre todas; se cair em imaginado,
+//   garante uma ofensiva que acerta agora; sem ela, Wait.
+// - StatusAttack (pattern 3): somente skills de Status; sem status útil (ou
+//   sorteado imaginado) vira Wait — não cai para ofensiva.
+// - SmartAttack (pattern 4): melhor de cada grupo (não-status e status) e
+//   sorteio uniforme entre a união (UpdateHighestIndices + rand.Next).
+// - PositionChoice: Approach/Close/Avoid no FillRangeTargets (AttackFoesPlan).
 // - AttackRange/StatusRange/SelfStatusRange: limitam o alcance MÁXIMO para
 //   atacar/debuffar/selfar (dist neutra até o foe mais próximo).
 // - AbandonRangeOnHit: se o ator já foi alvo de um ataque (last_targeted_by),
@@ -87,32 +92,29 @@ class AIRangeCalculator {
                 { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: -1, y: 1 }
             ];
 
-            if (isLinear || isThrow) {
-                // linha em todas as 8 dire��es
+            if (isLinear) {
+                // linha em todas as 8 direcoes; peso = Dist8 do tile ao alvo (canonico)
                 for (const d of DIRS) {
                     for (let ii = 1; ii <= range; ii++) {
                         const x = alvo.gridX + d.x * ii;
                         const y = alvo.gridY + d.y * ii;
                         if (x < 0 || y < 0) continue;
-                        // parede tracejada verifica via isChao (n�o checa diagonal)
+                        // parede tracejada verifica via isChao (nao checa diagonal)
                         if (window.dungeon && typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(x, y)) break;
-                        const weight = Math.max(Math.abs(d.x) + Math.abs(d.y), 1) * ii;
-                        AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, linea: ii }, weight);
+                        AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, linea: ii }, ii);
                         // wide coverage: so se encaixa no caso de !dols de single line
                     }
                 }
-            } else if (isArea) {
-                // �rea em raio range*2
-                const r = Math.max(1, Math.floor(range * 2));
+            } else if (isArea || isThrow) {
+                // AreaAction/ThrowAction (FillRangeTargets): quadrado [-range, range]
+                const r = Math.max(1, Math.floor(range));
                 for (let dy = -r; dy <= r; dy++) {
                     for (let dx = -r; dx <= r; dx++) {
                         const weight = Math.max(Math.abs(dx), Math.abs(dy));
-                        if (weight <= range) {
-                            const x = alvo.gridX + dx;
-                            const y = alvo.gridY + dy;
-                            if (x < 0 || y < 0) continue;
-                            AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, area: true }, weight);
-                        }
+                        const x = alvo.gridX + dx;
+                        const y = alvo.gridY + dy;
+                        if (x < 0 || y < 0) continue;
+                        AIRangeCalculator.updateTargetHash(hash, x + ',' + y, { id, area: true }, weight);
                     }
                 }
             } else if (isOffset) {
@@ -130,8 +132,6 @@ class AIRangeCalculator {
                 }
             }
         }
-        // Inclui o tile atual (ataque do ator sem movime
-        hash.set(alvo.gridX + ',' + alvo.gridY, { id: -1, sameSpot: true });
         return hash;
     }
 
@@ -139,19 +139,42 @@ class AIRangeCalculator {
     static bestAttackTile(hash, currentX, currentY) {
         if (!hash || hash.size === 0) return null;
         let bestTile = null;
-        let bestKey = null;
         let bestWeight = Infinity;
         for (const [key, val] of hash) {
             const [x, y] = key.split(',').map(Number);
             const dist = Math.max(Math.abs(x - currentX), Math.abs(y - currentY));
-            const peso = dist + (val.sameSpot ? 0 : 0);
-            if (peso < bestWeight) {
-                bestWeight = peso;
+            if (dist < bestWeight) {
+                bestWeight = dist;
                 bestTile = { x, y };
-                bestKey = key;
             }
         }
         return bestTile;
+    }
+
+    // PositionChoice canonico (AttackFoesPlan.comparePathValues):
+    // - Approach (0): sem desvio, o pathfinding segue direto ao alvo;
+    // - Close (1): tile de menor distancia ao alvo (peso do RangeTarget);
+    // - Avoid (2): tile de maior distancia ao alvo.
+    // Empate: o tile mais proximo do ator (menor caminhada).
+    static escolherTileParaPosicao(hash, ator, alvo, posicionamento) {
+        if (!hash || hash.size === 0) return null;
+        const p = Number(posicionamento);
+        if (p === 0) return null;
+        let melhor = null;
+        for (const [key, val] of hash) {
+            const [x, y] = key.split(',').map(Number);
+            const peso = Number(val && val.weight);
+            const distAtor = Math.max(Math.abs(x - ator.gridX), Math.abs(y - ator.gridY));
+            const candidato = { x, y, peso: Number.isFinite(peso) ? peso : 0, distAtor };
+            if (!melhor) { melhor = candidato; continue; }
+            const compararPeso = p === 2
+                ? candidato.peso > melhor.peso
+                : candidato.peso < melhor.peso;
+            if (compararPeso || (candidato.peso === melhor.peso && candidato.distAtor < melhor.distAtor)) {
+                melhor = candidato;
+            }
+        }
+        return melhor ? { x: melhor.x, y: melhor.y } : null;
     }
 }
 
@@ -574,20 +597,37 @@ class AIChoiceEngine {
         return dist <= range;
     }
 
-    static escolher(pattern, ator, alvo, ranges, abandon, apenasOfensivos = false) {
-        ranges = ranges || { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
+    static RANGES_HIPOTETICOS = Object.freeze({ attackRange: 0, statusRange: 0, selfStatusRange: 0 });
+
+    // Monta os pools de candidatos como as listas do PMDC (AIPlan.cs):
+    // - total: skills usaveis + ataque basico, aceitando acerto imaginado
+    //   (fora de alcance) com o valor hipotetico;
+    // - ofensivosAgora: skills nao-status que acertam agora (fallback do RandomAttack);
+    // - statusTotal: skills de status (agora ou imaginadas);
+    // - statusAgora/naoStatusAgora: apenas o que acerta agora (SmartAttack).
+    static _montarCandidatos(ator, alvo, ranges, abandon, apenasOfensivos) {
+        ranges = ranges || AIChoiceEngine.RANGES_HIPOTETICOS;
+        const pools = { total: [], ofensivosAgora: [], statusTotal: [], statusAgora: [], naoStatusAgora: [] };
         const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
             .filter(e => e !== null && e !== undefined).map(Number);
-        const candidatos = [];
-        for (const id of equipadas) {
-            const ficha = AIChoiceEngine._ficha(id);
-            if (!ficha) continue;
-            if (apenasOfensivos && AIChoiceEngine._ehStatusSemDano(ficha)) continue;
-            // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
-            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
-            if (!AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) continue;
-            let valor = AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id);
-            if (valor > 0) {
+
+        const registrar = (id, ficha, basico, forcarAgora) => {
+            if (!ficha) return;
+            const cat = AIChoiceEngine._catCode(ficha);
+            const status = cat === AIChoiceEngine.CATEGORIA_STATUS || (Number(ficha.basePower) || 0) === 0;
+            if (apenasOfensivos && status) return;
+            const atingeAgora = !!forcarAgora || AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id);
+            let valor = atingeAgora
+                ? AIChoiceEngine.valorMove(ator, alvo, ficha, ranges, abandon, id) : 0;
+            let imaginado = false;
+            if (valor <= 0) {
+                // GetActionValues(includeImagined=true): valor hipotetico se
+                // estivesse em alcance; se sorteado, a acao vira Wait.
+                valor = AIChoiceEngine.valorMove(ator, alvo, ficha, AIChoiceEngine.RANGES_HIPOTETICOS, true, id);
+                imaginado = valor > 0;
+            }
+            if (valor <= 0) return;
+            if (!basico) {
                 // Fase 7: heuristica leve de conservacao de PP.
                 let ppRatio = 1;
                 try {
@@ -597,62 +637,107 @@ class AIChoiceEngine {
                     if (Number.isFinite(sc) && maxPP > 0) ppRatio = Math.max(0.1, Math.min(1, sc / maxPP));
                 } catch (_) {}
                 valor = AIChoiceEngine.aplicarIqAoValor(ator, valor * (0.85 + 0.15 * ppRatio));
-                candidatos.push({ id, ficha, valor, cat: AIChoiceEngine._catCode(ficha) });
             }
+            if (valor <= 0) return;
+            const candidato = { id, ficha, valor, cat, basico: !!basico, imaginado };
+            pools.total.push(candidato);
+            if (status) pools.statusTotal.push(candidato);
+            if (!imaginado) {
+                if (status) pools.statusAgora.push(candidato);
+                else pools.naoStatusAgora.push(candidato);
+            }
+            if (!status && !imaginado) pools.ofensivosAgora.push(candidato);
+        };
+
+        for (const id of equipadas) {
+            // Fase 1/3: usabilidade canonica unica (status/volateis + enabled/sealed/released + PP)
+            if (AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
+            const instIA = ator.skillInstances && ator.skillInstances[Number(id)];
+            if (instIA && instIA.aiEnabled === false) continue;
+            registrar(id, AIChoiceEngine._ficha(id), false, false);
         }
 
-        // Ataque básico (id 0) sempre disponível com alcance/alinhamento: linha base de fallback
-        const dist = AIChoiceEngine.distancia(ator, alvo);
+        // Ataque basico (id 0): sempre disponivel. Entra em total (Dumb/Random)
+        // e no StandardAttack quando acerta agora; o fallback dist<=1 preserva
+        // o ataque adjacente quando a geometria da hitbox nao esta disponivel.
         const fichaAtk = AIChoiceEngine._ficha(0);
-        if (fichaAtk && AIChoiceEngine.podeAtingirAgora(ator, alvo, fichaAtk, 0)) {
-            const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon, 0);
-            candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
-        } else if (dist <= 1) {
-            // fallback extremo: adjacente mas geometria estranha; permite ataque basico
-            const valorAtk = AIChoiceEngine.valorMove(ator, alvo, fichaAtk, ranges, abandon, 0);
-            candidatos.push({ id: 0, ficha: fichaAtk, valor: Math.max(1, valorAtk), cat: AIChoiceEngine.CATEGORIA_PHYSICAL, basico: true });
-        }
+        const dist = AIChoiceEngine.distancia(ator, alvo);
+        const basicoAgora = AIChoiceEngine.podeAtingirAgora(ator, alvo, fichaAtk, 0) || dist <= 1;
+        registrar(0, fichaAtk, true, basicoAgora);
 
         // exclusive_move_user remove o ataque basico e golpes sem PP da lista.
         if (typeof window !== 'undefined' && window.iqSkillsHooks
             && typeof window.iqSkillsHooks.aplicar === 'function') {
-            const ctxCandidatos = { candidatos };
+            const ctxCandidatos = { candidatos: pools.total };
             window.iqSkillsHooks.aplicar('candidatosAtaque', ator, ctxCandidatos);
-            const filtrados = ctxCandidatos.candidatos.slice();
-            candidatos.length = 0;
-            candidatos.push(...filtrados);
+            const filtrados = Array.isArray(ctxCandidatos.candidatos) ? ctxCandidatos.candidatos.slice() : [];
+            const remover = cues => {
+                for (let i = cues.length - 1; i >= 0; i--) {
+                    if (filtrados.indexOf(cues[i]) < 0) cues.splice(i, 1);
+                }
+            };
+            remover(pools.total);
+            remover(pools.ofensivosAgora);
+            remover(pools.statusTotal);
+            remover(pools.statusAgora);
+            remover(pools.naoStatusAgora);
         }
+        return pools;
+    }
 
-        if (candidatos.length === 0) return null; // nada ao alcance -> posicionamento
+    static _maiores(candidatos) {
+        let maior = -Infinity;
+        for (const c of candidatos) if (c.valor > maior) maior = c.valor;
+        if (maior === -Infinity) return [];
+        return candidatos.filter(c => c.valor === maior);
+    }
 
-        let pool = candidatos;
-        if (pattern === 1) {
-            // DumbAttack: todas com peso; ataque básico pesa x2
-            const pesos = pool.map(c => c.basico ? c.valor * 2 : c.valor);
-            const escolhido = AIChoiceEngine._sorteioPonderado(pesos, pool);
-            return { skillId: escolhido.id, valor: escolhido.valor };
+    static _paraEscolha(c) {
+        return { skillId: c.id, valor: c.valor };
+    }
+
+    static escolher(pattern, ator, alvo, ranges, abandon, apenasOfensivos = false) {
+        const p = Number(pattern);
+        const pools = AIChoiceEngine._montarCandidatos(ator, alvo, ranges, abandon, apenasOfensivos);
+
+        // StandardAttack: somente o ataque basico.
+        if (p === 0) {
+            const basico = pools.total.find(c => c.basico && !c.imaginado);
+            return basico ? AIChoiceEngine._paraEscolha(basico) : null;
         }
-        if (pattern === 3) {
-            // StatusAttack: prioriza status; se nada de status, cai para ofensivos (mais valiosos)
-            const status = pool.filter(c => c.cat === AIChoiceEngine.CATEGORIA_STATUS);
-            if (status.length > 0) {
-                const pesos = status.map(c => c.valor);
-                const escolhido = AIChoiceEngine._sorteioPonderado(pesos, status);
-                return { skillId: escolhido.id, valor: escolhido.valor };
-            }
-            const pesos = pool.map(c => c.valor);
-            return { skillId: AIChoiceEngine._sorteioPonderado(pesos, pool).id, valor: 0 };
+        // DumbAttack: peso de todas as acoes (skill + basico), basico x2.
+        // Se a sorteada e um acerto imaginado, o turno vira movimento (null).
+        if (p === 1) {
+            if (pools.total.length === 0) return null;
+            const pesos = pools.total.map(c => c.basico ? c.valor * 2 : c.valor);
+            const escolhido = AIChoiceEngine._sorteioPonderado(pesos, pools.total);
+            return escolhido.imaginado ? null : AIChoiceEngine._paraEscolha(escolhido);
         }
-        if (pattern === 4) {
-            // SmartAttack: sempre o melhor
-            let melhor = pool[0];
-            for (const c of pool) if (c.valor > melhor.valor) melhor = c;
-            return { skillId: melhor.id, valor: melhor.valor };
+        // RandomAttack: sorteia entre todas; se cair em imaginado, garante uma
+        // ofensiva que acerta agora. Sem ela, o turno vira movimento.
+        if (p === 2) {
+            if (pools.total.length === 0) return null;
+            const pesos = pools.total.map(c => c.valor);
+            const escolhido = AIChoiceEngine._sorteioPonderado(pesos, pools.total);
+            if (!escolhido.imaginado) return AIChoiceEngine._paraEscolha(escolhido);
+            if (pools.ofensivosAgora.length === 0) return null;
+            const pesosGarantidos = pools.ofensivosAgora.map(c => c.valor);
+            return AIChoiceEngine._paraEscolha(
+                AIChoiceEngine._sorteioPonderado(pesosGarantidos, pools.ofensivosAgora));
         }
-        // RandomAttack (pattern 2, wander_normal): sorteia entre todos; cai para as ofensivas se houver
-        const pesos = pool.map(c => c.valor);
-        const escolhido = AIChoiceEngine._sorteioPonderado(pesos, pool);
-        return { skillId: escolhido.id, valor: escolhido.valor };
+        // StatusAttack: somente status. Se nao houver status util, Wait.
+        if (p === 3) {
+            if (pools.statusTotal.length === 0) return null;
+            const pesos = pools.statusTotal.map(c => c.valor);
+            const escolhido = AIChoiceEngine._sorteioPonderado(pesos, pools.statusTotal);
+            return escolhido.imaginado ? null : AIChoiceEngine._paraEscolha(escolhido);
+        }
+        // SmartAttack: melhor de cada grupo (nao-status e status) e sorteio
+        // uniforme entre a uniao, como UpdateHighestIndices + rand.Next.
+        const uniao = AIChoiceEngine._maiores(pools.naoStatusAgora)
+            .concat(AIChoiceEngine._maiores(pools.statusAgora));
+        if (uniao.length === 0) return null;
+        return AIChoiceEngine._paraEscolha(uniao[Math.floor(Math.random() * uniao.length)]);
     }
 
     static _sorteioPonderado(pesos, itens) {

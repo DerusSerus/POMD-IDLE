@@ -347,7 +347,11 @@ class AttackFoesPlan {
   if (typeof window !== 'undefined' && window.AIRangeCalculator) {
    try {
     const hash = window.AIRangeCalculator.fillRangeTargets(ator, alvo);
-    const melhorTile = window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
+    // PositionChoice (AttackFoesPlan.comparePathValues): Avoid pega o tile mais
+    // distante do alvo, Close o mais proximo; Approach nao desvia.
+    const melhorTile = typeof window.AIRangeCalculator.escolherTileParaPosicao === 'function'
+     ? window.AIRangeCalculator.escolherTileParaPosicao(hash, ator, alvo, this.positionPattern)
+     : window.AIRangeCalculator.bestAttackTile(hash, ator.gridX, ator.gridY);
     if (melhorTile && (melhorTile.x !== ator.gridX || melhorTile.y !== ator.gridY)) {
      const caminhar = ai ? ai.podePisarTileIA(melhorTile.x, melhorTile.y, ator, this) : true;
      if (caminhar) {

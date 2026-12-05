@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: em execução (A1 concluída; A3/A4 parciais)
+Status: em execução (A1 e A2 concluídas; A3/A4 parciais)
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -23,10 +23,13 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 37 AIs canonicos mapeados e verificados por teste executavel.
 - Saida: `docs/RELATORIO-PARIDADE-IA-2026-12-05.md` e `tools/test_paridade_ia_canonica_headless.cjs`.
 
-### A2. Núcleo de decisão (pendente)
-- Alinhar <span style="color:#4daafc">src/entities/aiChoices.js</span> com `AIPlan.cs/AttackFoesPlan.cs`.
-- AttackChoice 0-4/ThiefAttack, PositionChoice Close/Avoid/Chase.
-- PP, enablement, friendly-fire, status worth, confined/alpha/beta.
+### A2. Núcleo de decisão (concluida em 2026-12-05)
+- Alinhado <span style="color:#4daafc">src/entities/aiChoices.js</span> com `AIPlan.cs`/`AttackFoesPlan.cs`.
+- AttackChoice 0-4 fiel ao canônico: StandardAttack só o ataque básico; DumbAttack com pesos e acerto imaginado (Wait); RandomAttack com fallback para ofensiva que acerta agora; StatusAttack só status (sem cair para ofensiva); SmartAttack separando os máximos de status e não-status e sorteando entre eles.
+- PositionChoice 0-2: Approach, Close (tile mais próximo do alvo) e Avoid (tile mais distante) via `escolherTileParaPosicao`.
+- Ajustados os pesos de `FillRangeTargets` (linha = Dist8; Throw = quadrado da área) e removido tile artificial do alvo.
+- PP, enablement/sealed, friendly-fire e status worth já estavam transcritos nas fases anteriores e seguem cobertos por <span style="color:#4daafc">tools/test_ai_nucleo_decisao_headless.cjs</span>.
+- Observação canônica: não existe `AttackChoice.ThiefAttack` no PMDC atual; `ThiefPlan.cs` deriva de `AvoidPlan` (tratado em A4).
 
 ### A3. AIFlags/IQ/percepção (em andamento)
 - Aplicar AIFlags/IQ com precedência canônica em todos os planos.
@@ -77,3 +80,4 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 ## Registro de execução
 - 2026-12-03: criado plano; ajuste pequeno de paridade IA (`wait_only` registrado no mapa de táticas).
 - 2026-12-05: A1 concluída. Paridade estrutural das 37 IAs canônicas (IDs, sequência de planos, flags por plano e campos de config) verificada por `tools/test_paridade_ia_canonica_headless.cjs`; relatório em `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`.
+- 2026-12-05: A2 concluída. Núcleo de decisão (AttackChoice 0-4, acerto imaginado, SmartAttack por grupo, PositionChoice) alinhado a `AIPlan.cs/AttackFoesPlan.cs` e coberto por `tools/test_ai_nucleo_decisao_headless.cjs`.
