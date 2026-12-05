@@ -60,7 +60,26 @@ function collectSteps(node, out, ctxRange) {
   }
   if (t === 'SpreadStepZoneStep' || t === 'SpreadHouseZoneStep' || t === 'SpreadVaultZoneStep'
       || t === 'SpreadBossZoneStep' || t === 'SpreadRoomZoneStep' || t === 'SpreadCombinedZoneStep') {
-    out.push({ type: t, range: ownRange, priority: node.StepPriority || node.Priority || null, inner: innerTypes(node, 12) });
+    const sp = node.SpreadPlan || {};
+    const planRange = rangeObj(sp.FloorRange) || ownRange;
+    const chance = num(sp.Chance);
+    const entry = {
+      type: t,
+      range: planRange,
+      priority: node.StepPriority || node.Priority || null
+    };
+    if (chance != null) entry.chance = chance;
+    if (t === 'SpreadHouseZoneStep') {
+      entry.items = Array.isArray(node.Items) ? node.Items.length : 0;
+      entry.mobs = Array.isArray(node.Mobs) ? node.Mobs.length : 0;
+      entry.houseSpawns = Array.isArray(node.HouseStepSpawns) ? node.HouseStepSpawns.length : 0;
+    }
+    if (t === 'SpreadVaultZoneStep') {
+      entry.vaultSteps = Array.isArray(node.VaultSteps) ? node.VaultSteps.length : 0;
+      entry.items = Array.isArray(node.Items) ? node.Items.length : 0;
+      entry.mobs = Array.isArray(node.Mobs) ? node.Mobs.length : 0;
+    }
+    out.push(entry);
     return;
   }
   if (t === 'FloorNameDropZoneStep') {

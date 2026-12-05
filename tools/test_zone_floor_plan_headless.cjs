@@ -42,6 +42,8 @@ const ambushSeg = ambush.segments[0];
 ok(ambushSeg.floorCount === 20, 'ambush_forest seg0 floorCount=20');
 const houses = ambushSeg.steps.filter(s => s.type === 'SpreadHouseZoneStep');
 ok(houses.length >= 4, 'ambush_forest tem >=4 SpreadHouseZoneStep');
+ok(houses.some(h => h.range && h.range.min === 1 && h.range.max === 10 && h.chance === 20), 'ambush_forest house tem range/chance canonicos (1-10, chance 20)');
+ok(houses.some(h => Number(h.items) > 0 && Number(h.mobs) > 0), 'ambush_forest house expoe contagens de items/mobs');
 const ranged = ambushSeg.steps.filter(s => s.type === 'SpreadStepRangeZoneStep' && s.range);
 ok(ranged.length >= 1, 'ambush_forest tem SpreadStepRangeZoneStep com range');
 ok(ranged.some(s => s.range.min === 2 && s.range.max === 20), 'ambush_forest tem range 2-20');
@@ -63,14 +65,18 @@ const passos1 = loader.obterPassos('ambush_forest', 1);
 const range220 = (s) => s.type === 'SpreadStepRangeZoneStep' && s.range && s.range.min === 2 && s.range.max === 20;
 ok(!passos1.some(range220), 'obterPassos exclui range 2-20 no andar 1 (idx 0)');
 ok(passos3.some(range220), 'obterPassos inclui range 2-20 no andar 3 (idx 2)');
-ok(loader.temPasso('ambush_forest', 1, 'SpreadHouseZoneStep') === true, 'temPasso encontra passo sem range');
+// SpreadHouseZoneStep em ambush_forest tem FloorRange 1-10 (idx 0-based) => andares 2..11.
+ok(loader.temPasso('ambush_forest', 1, 'SpreadHouseZoneStep') === false, 'temPasso respeita range da house (andar 1 fora de 1-10)');
+ok(loader.temPasso('ambush_forest', 2, 'SpreadHouseZoneStep') === true, 'temPasso encontra house no andar 2 (idx 1 dentro de 1-10)');
 
 const resumoTiny = loader.resumirAndar('tiny_tunnel', 1, 0);
 ok(resumoTiny.temVault === true, 'resumirAndar marca vault em tiny_tunnel');
 ok(resumoTiny.temHouse === false, 'resumirAndar nao marca house em tiny_tunnel');
 ok(resumoTiny.temMoneySpawn === true && resumoTiny.temItemSpawn === true && resumoTiny.temTeamSpawn === true, 'resumirAndar marca spawns basicos');
-const resumoAmbush = loader.resumirAndar('ambush_forest', 1, 0);
-ok(resumoAmbush.temHouse === true, 'resumirAndar marca house em ambush_forest');
+const resumoAmbushF1 = loader.resumirAndar('ambush_forest', 1, 0);
+ok(resumoAmbushF1.temHouse === false, 'resumirAndar respeita range: sem house no andar 1 de ambush_forest');
+const resumoAmbushF2 = loader.resumirAndar('ambush_forest', 2, 0);
+ok(resumoAmbushF2.temHouse === true, 'resumirAndar marca house no andar 2 de ambush_forest (range 1-10)');
 
 // ZoneLoader integration surface
 const zlSrc = fs.readFileSync(path.join(ROOT, 'src/data/ZoneLoader.js'), 'utf8');
