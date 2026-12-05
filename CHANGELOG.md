@@ -1,5 +1,15 @@
 ## [Nao Lancado] - 2026-12-05
 
+### Corrigido (2026-12-05) -- Planos especiais da IA (A4)
+
+- `src/entities/pokemonai.js`: `AvoidPlan` reescrito como `DumbAvoid` fiel ao `AvoidPlan.cs` — `GetSeenCharacters(Alignment)`, fila estavel de `Dir8.None` a `Dir8.DownLeft`, soma de distancias euclidianas, `Grid.IsDirBlocked` (diagonais so por terreno), `TrapAvoider`, `respectPeers = !preThink`, pre-filtro de rank quando `RunFromAllies && !RunFromFoes` e `AbortIfCornered` decidindo `null`/`WAIT`.
+- `src/entities/pokemonai.js`: `RetreaterPlan` e `ThiefPlan` agora derivam de `AvoidPlan`. Retreater usa `HP*Factor >= MaxHP` como corte, exige inimigo visto e dispara Teleport (slot com `SkillNum == "teleport"`, id 100) quando `!CantInteract`. Thief captura `origItem` na inicializacao e so foge com item equipado diferente e nao vazio.
+- `src/entities/pokemonai.js`: `PreparePlan` cai para `AttackChoice.StandardAttack (0)`; `PreBuffPlan` usa `FirstMoveStatus` como marcador unico e so tenta `StatusAttack (3)`; `LeadSkillPlan` usa o slot 0 exato e respeita `CantInteract`; `CultDancePlan` exige item na visao de tile, consulta o proprio time e danca em 8 direcoes sem pisar no item; `StalkerPlan` usa `DarkRange + 1` (80 quando suspeito), alvo por menor Dist8 e direcoes canonicas de fallback.
+- `src/entities/pokemonai.js`: exportadas no `window` as classes `PreBuffPlan`, `LeadSkillPlan`, `StalkerPlan`, `CultDancePlan`, `AvoidFoesCornerPlan`, `AvoidAlliesPlan`, `WaitPeriodPlan`, `StayInRangePlan`, `FleeStairsPlan` e `WaitUntilMapStatusPlan`.
+- `tools/test_ai_planos_especiais_headless.cjs`: novo teste headless (28 verificacoes) de Retreater/Thief/PreBuff/LeadSkill/CultDance/AvoidPlan/PreparePlan/Stalker.
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md` e `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: A4 marcada como concluida; pendencia de luz do Stalker registrada para B3/B7.
+- `jogo.html`: cache-busting de `pokemonai.js` para `20261205_planos_a4`.
+
 ### Corrigido (2026-12-05) -- Percepcao canonica da IA (A3)
 
 - `src/world/visao.js`: `SeeAllChars` do PMDO agora e derivado do item equipado (`eventsByHook.OnRefresh` de `Data/Item/held_*.json`, incluindo `FamilyRefreshEvent`) e do MapStatus ativo (`scanner` = FactionRefresh Player; `monster_mansion` = todos), sem criar estado persistente no ator. `podeVer` usa `temSeeChars` antes do FOV.

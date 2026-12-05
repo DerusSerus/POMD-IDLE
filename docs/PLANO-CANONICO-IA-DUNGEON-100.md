@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: em execução (A1, A2 e A3 concluídas; A4 em andamento)
+Status: em execução (A1, A2, A3 e A4 concluídas; A5 pendente)
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -39,10 +39,13 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - `targetLoc` do `AttackFoesPlan` (memória do último local visto) já estava implementado e agora é coberto pelo teste.
 - Saída: `tools/test_ai_percepcao_headless.cjs` (28 verificações).
 
-### A4. Fidelidade por plano (em andamento)
+### A4. Fidelidade por plano (concluída em 2026-12-05)
 - Revisar planos: AttackFoes, FollowLeader, Explore, Wait, Flee/Retreater, Thief, ItemFinder, Boss/Staged/LeadBoss, Shopkeeper, Stalker, Patrol, WaitUntil*.
 - Feito 2026-12-05: sequências e campos de config alinhados ao JSON (ver relatório de paridade); `FollowLeaderPlan` sem alvo de combate como líder.
-- Pendente: comportamento interno de Shopkeeper/Thief/CultDance/Stalker e campos ainda não modelados (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
+- Feito 2026-12-05: `AvoidPlan`/`DumbAvoid` reescrito (fila de direções, `Grid.IsDirBlocked`, `respectPeers`, filtro de rank, `AbortIfCornered`); `RetreaterPlan` e `ThiefPlan` passaram a derivar de `AvoidPlan` (teleport e item original).
+- Feito 2026-12-05: `PreparePlan` com fallback `StandardAttack`, `PreBuffPlan` por `FirstMoveStatus` + `StatusAttack (3)`, `LeadSkillPlan` no slot 0 com `CantInteract`, `CultDancePlan` com visão de tile e dança de 8 direções, `StalkerPlan` com `DarkRange` e direções canônicas.
+- Pendente: luz canônica do `StalkerPlan` (`Tile.BlockLight`) depende de dados de terreno/`MapStatus` que o motor ainda não modela — registrado para B3/B7.
+- Cobertura: `tools/test_ai_planos_especiais_headless.cjs` (28 verificações).
 
 ### A5. Itens/equipe/especiais (pendente)
 - Uso canônico de item/held, thief/shopkeeper, missão/resgate, ordens de equipe.
@@ -84,3 +87,5 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 2026-12-03: criado plano; ajuste pequeno de paridade IA (`wait_only` registrado no mapa de táticas).
 - 2026-12-05: A1 concluída. Paridade estrutural das 37 IAs canônicas (IDs, sequência de planos, flags por plano e campos de config) verificada por `tools/test_paridade_ia_canonica_headless.cjs`; relatório em `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`.
 - 2026-12-05: A2 concluída. Núcleo de decisão (AttackChoice 0-4, acerto imaginado, SmartAttack por grupo, PositionChoice) alinhado a `AIPlan.cs/AttackFoesPlan.cs` e coberto por `tools/test_ai_nucleo_decisao_headless.cjs`.
+- 2026-12-05: A3 concluída. `SeeChars` derivado de item/MapStatus, `respectPeers`/`GetPathsPermissive` no caminho da IA e `targetLoc`; coberto por `tools/test_ai_percepcao_headless.cjs`.
+- 2026-12-05: A4 concluída. `AvoidPlan`/`DumbAvoid`, `RetreaterPlan`, `ThiefPlan`, `PreparePlan`, `PreBuffPlan`, `LeadSkillPlan`, `CultDancePlan` e `StalkerPlan` alinhados aos fontes PMDC; coberto por `tools/test_ai_planos_especiais_headless.cjs`. Pendência de luz do `StalkerPlan` registrada para B3/B7.

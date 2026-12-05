@@ -81,10 +81,21 @@ Fonte: `AIPlan.cs` (`TryAttackChoice`, `TryDefaultAttackChoice`, `TryDumbAttackC
 - `respectPeers` canônico: `buscarCaminhoBFS`/`calcularProximoPasso`/`podePisarTileIA` aceitam a opção; `AttackFoesPlan` usa `!preThink`; `dungeon.verificarChaoCaminhavel` aceita `ignorarPersonagens` (`GetPathsPermissive`).
 - Cobertura: `tools/test_ai_percepcao_headless.cjs` (28 verificações).
 
+### A4. Fidelidade interna dos planos especiais (concluída em 2026-12-05)
+- `AvoidPlan` reescrito como `DumbAvoid` fiel: `GetSeenCharacters(Alignment)`, fila de direções de `-1` (None) a `7` por soma de distâncias euclidianas, `Grid.IsDirBlocked` (diagonais bloqueadas só por terreno), `TrapAvoider` em `podePisarTileIA`, `respectPeers=!preThink`, pré-filtro de rank quando `RunFromAllies && !RunFromFoes` e `AbortIfCornered` decidindo `null`/`WAIT`.
+- `RetreaterPlan` passou a derivar de `AvoidPlan`: `HP*Factor >= MaxHP` retorna `null`, exige inimigo visto e usa o slot com `SkillNum == "teleport"` (id 100 no motor) quando `!CantInteract`; sem teleporte delega ao `DumbAvoid`.
+- `ThiefPlan` passou a derivar de `AvoidPlan`: `Initialize` captura o item original por ator e a fuga só ocorre com item equipado diferente e não vazio.
+- `PreparePlan` cai para `AttackChoice.StandardAttack (0)` quando o `AttackPattern` não produz ação e retorna `null` sem alvo visível.
+- `PreBuffPlan` usa o status `FirstMoveStatus` (statusAtual/voláteis/`_ultimoSlotUsado`) como marcador único e tenta apenas `AttackChoice.StatusAttack (3)`, sempre com alvo visível.
+- `LeadSkillPlan` usa o slot 0 exato (sem trocar de slot), respeita `CantInteract` e o `FirstMoveStatus`.
+- `CultDancePlan` consulta `MemberTeam.Players` do próprio time, exige o item dentro da visão de tile e dança na direção aproximada girando 45 graus (8 tentativas), sem pisar no item e com `Grid.IsDirBlocked`.
+- `StalkerPlan` usa `DarkRange + 1` como alcance (80 quando suspeito), persegue o membro do time ativo mais próximo e tenta a direção aproximada, componentes na ordem da maior diferença e `DownLeft`/`DownRight` nos cardeais, com `respectPeers=!preThink`.
+- Cobertura: `tools/test_ai_planos_especiais_headless.cjs` (28 verificações).
+- Pendência assumida: `Tile.BlockLight`/terreno `BlockLight` ainda não existe no motor, então a checagem de escuridão do `StalkerPlan` fica para B3/B7; o motor mantém o fallback de perseguição nas 8 direções.
+
 ## Pendencias canonicas (proximas fases)
 
-- A4: fidelidade interna dos planos especiais (Shopkeeper/Thief/CultDance/Stalker/Retreater) e campos que o motor ainda nao modela (`Omniscient`, `DarkRange`, `FirstMoveStatus`).
-- A4: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
+- A4 residual: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
 - A5: itens/equipe/especiais (held item, loja, resgate).
 - A6: cenarios headless de comportamento (fuga, seguir lider, pegar item, evitar armadilha).
 

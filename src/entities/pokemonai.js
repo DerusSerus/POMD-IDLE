@@ -155,6 +155,104 @@ function _dir8Aproximada(dx, dy) {
  return DIRECOES_PMD.find(d => d.x === sx && d.y === sy) || null;
 }
 
+// DirExt.AddAngles: avanca passos de 45 graus na ordem canonica Dir8
+// (Down=0, DownRight=1, Right=2, UpRight=3, Up=4, UpLeft=5, Left=6, DownLeft=7).
+function _girarDir8IA(dir, passos) {
+ if (!dir) return null;
+ const idx = DIRECOES_PMD.findIndex(d => d.x === dir.x && d.y === dir.y);
+ if (idx < 0) return null;
+ const n = DIRECOES_PMD.length;
+ const ni = ((idx + passos) % n + n) % n;
+ return DIRECOES_PMD[ni];
+}
+
+// GetStatusEffect canonico (PMDC): no motor um status pode estar no statusAtual,
+// nos volateis ou no espelho de last_used_move_slot aplicado pelo PreActionEvent
+// (o motor nao registra slots como StatusEffect; _ultimoSlotUsado e a aproximacao).
+function _temStatusIA(ator, id) {
+ if (!ator || !id) return false;
+ const chave = String(id);
+ if (String(ator.statusAtual || '') === chave) return true;
+ if (ator.volateis && ator.volateis[chave]) return true;
+ if (chave === 'last_used_move_slot') {
+  if (ator._ultimoSlotUsado !== undefined && ator._ultimoSlotUsado !== null) return true;
+  if (ator.last_used_move_slot !== undefined && ator.last_used_move_slot !== null) return true;
+ }
+ return false;
+}
+
+// CantInteract canonico (RetreaterPlan/LeadSkillPlan): o motor nao tem o campo.
+// Usa o hook explicito, a flag do ator e os volateis que aplicam AttackOnlyEvent
+// (thrash/outrage/petal_dance em statusEngine). Aproximacao conservadora.
+function _cantInteractIA(ator) {
+ if (!ator) return false;
+ if (ator.cantInteract || ator._cantInteract) return true;
+ if (typeof window !== 'undefined' && window.statusEngine
+  && typeof window.statusEngine.cantInteract === 'function') {
+  try { if (window.statusEngine.cantInteract(ator)) return true; } catch (_) {}
+ }
+ const vol = ator.volateis || {};
+ return !!(vol.thrash || vol.outrage || vol.petal_dance);
+}
+
+// GetSeenCharacters(Alignment.Foe) para um ator do motor: o ator inimigo ve o
+// lider e os aliados; o aliado/lider ve os inimigos. A visao de A3 (CharSight)
+// decide cada candidato.
+function _inimigosVistosIA(ator) {
+ if (!ator || typeof window === 'undefined') return [];
+ const ehAliado = ator === window.player
+  || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
+ const candidatos = [];
+ if (ehAliado) {
+  if (Array.isArray(window.listaInimigos)) candidatos.push(...window.listaInimigos);
+ } else {
+  if (window.player) candidatos.push(window.player);
+  if (Array.isArray(window.listaAliados)) candidatos.push(...window.listaAliados);
+ }
+ return candidatos.filter(c => c && c !== ator && !c.estaMorrendo && _mesmaSala(ator, c));
+}
+
+// MemberTeam.Players do ator (inclui ele mesmo), na ordem de rank do motor.
+function _timeDoAtorIA(ator) {
+ if (!ator || typeof window === 'undefined') return [ator].filter(Boolean);
+ const ehAliado = ator === window.player
+  || (Array.isArray(window.listaAliados) && window.listaAliados.includes(ator));
+ let time;
+ if (ehAliado) time = [window.player, ...(Array.isArray(window.listaAliados) ? window.listaAliados : [])];
+ else if (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator)) time = window.listaInimigos.slice();
+ else time = [ator];
+ return time.filter((m, i) => m && time.indexOf(m) === i);
+}
+
+// IsSkillUsable do PMDC para um slot: consulta a usabilidade canonica do
+// skillSchema (status/volateis + enabled/sealed/released + PP) e, sem ele,
+// cai para cargas/volateis.
+function _skillUsavelIA(ator, id) {
+ if (!ator || id === null || id === undefined) return false;
+ const num = Number(id);
+ if (!Number.isFinite(num) || num < 0) return false;
+ if (typeof window !== 'undefined' && window.skillSchema
+  && typeof window.skillSchema.skillUsavelPorAtacante === 'function') {
+  try {
+   const r = window.skillSchema.skillUsavelPorAtacante(ator, num, { paraIA: true });
+   return !!(r && r.ok);
+  } catch (_) { }
+ }
+ if (typeof window !== 'undefined' && window.AIChoiceEngine
+  && typeof window.AIChoiceEngine._bloqueadoPorVolatil === 'function'
+  && window.AIChoiceEngine._bloqueadoPorVolatil(ator, num)) return false;
+ const slot = (typeof window !== 'undefined' && window.skillSchema
+  && typeof window.skillSchema.obterSlotSkill === 'function')
+  ? window.skillSchema.obterSlotSkill(ator, num) : null;
+ const charges = slot ? Number(slot.charges)
+  : (ator.skillCharges ? Number(ator.skillCharges[num]) : NaN);
+ const ficha = (typeof window !== 'undefined' && window.AIChoiceEngine
+  && typeof window.AIChoiceEngine._ficha === 'function') ? window.AIChoiceEngine._ficha(num) : null;
+ const max = ficha ? Number(ficha.charges) || 0 : 0;
+ if (Number.isFinite(charges) && charges <= 0 && max > 0) return false;
+ return true;
+}
+
 // =========================================================================
 // PLANOS DE IA CANÃ”NICOS (PMDO / ROGUEESSENCE)
 // =========================================================================
@@ -715,20 +813,22 @@ class PreparePlan {
  }
 
  executar(ator, alvo, ai) {
- if (!alvo) return null;
- if (!_mesmaSala(ator, alvo)) return { tipo: "WAIT" };
- const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
- const choice = (typeof window !== 'undefined' && window.AIChoiceEngine)
-  ? window.AIChoiceEngine.escolher(this.attackPattern, ator, alvo, ranges, !!ator.foiAlvejado) : null;
- if (choice) {
+  if (!alvo || !_mesmaSala(ator, alvo)) return null;
+  const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
+  const engine = (typeof window !== 'undefined') ? window.AIChoiceEngine : null;
+  const tentar = (pattern) => (engine && typeof engine.escolher === 'function')
+   ? engine.escolher(pattern, ator, alvo, ranges, !!ator.foiAlvejado) : null;
+  // PreparePlan.Think: tenta o AttackPattern e, se ele nao produzir acao,
+  // cai para AttackChoice.StandardAttack antes de devolver null.
+  let choice = tentar(this.attackPattern);
+  if (!choice) choice = tentar(0);
+  if (!choice) return null;
   return {
    tipo: "ATTACK",
    alvo: alvo,
    direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY },
    skillId: choice.skillId
   };
- }
- return { tipo: "WAIT" };
  }
 }
 
@@ -835,57 +935,58 @@ class StayInRangePlan {
  }
 }
 
-// PreBuffPlan (aproximacao canonica): prepara buff/status antes de engajar.
+// PreBuffPlan (PMDC/Dungeon/AI/PreparePlan.cs, PreBuffPlan):
+// usa status de "primeira acao" (FirstMoveStatus) como marcador unico; enquanto
+// ele nao existe, tenta AttackChoice.StatusAttack contra o primeiro alvo visto.
 class PreBuffPlan {
  constructor(config = {}) {
   this.attackPattern = config.attackPattern ?? 4;
   this.firstMoveStatus = config.firstMoveStatus || "last_used_move_slot";
- }
-
- _escolherSlotBuff(ator, alvo) {
-  if (!ator || typeof window === "undefined" || !window.AIChoiceEngine) return null;
-  const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
-   .map((id, idx) => ({ id, idx })).filter(e => e.id !== null && e.id !== undefined);
-  if (equipadas.length === 0) return null;
-  const preferIdx = (ator._ultimoSlotUsado != null && Number.isFinite(Number(ator._ultimoSlotUsado))) ? Number(ator._ultimoSlotUsado) : 0;
-  const ordem = [];
-  const pushIdx = (i) => { const e = equipadas.find(x => x.idx === i); if (e) ordem.push(e); };
-  pushIdx(preferIdx);
-  for (const e of equipadas) if (!ordem.includes(e)) ordem.push(e);
-  for (const e of ordem) {
-   const id = Number(e.id);
-   const ficha = window.AIChoiceEngine._ficha(id);
-   if (!ficha) continue;
-   if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
-   if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
-    if (!window.skillSchema.skillUsavelPorAtacante(ator, id, { paraIA: true }).ok) continue;
-   } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
-   const align = Number(ficha.targetAlignments) || 4;
-   const cat = window.AIChoiceEngine._catCode(ficha);
-   if (cat === window.AIChoiceEngine.CATEGORIA_STATUS && (align & 3) !== 0) {
-    if (!alvo || window.AIChoiceEngine.podeAtingirAgora(ator, alvo, ficha, id)) return id;
-   }
-  }
-  for (const e of ordem) {
-   const id = Number(e.id);
-   const ficha = window.AIChoiceEngine._ficha(id);
-   if (!ficha) continue;
-   if (window.AIChoiceEngine._bloqueadoPorVolatil(ator, id)) continue;
-   if (window.skillSchema && typeof window.skillSchema.skillUsavelPorAtacante === "function") {
-    if (!window.skillSchema.skillUsavelPorAtacante(ator, id, { paraIA: true }).ok) continue;
-   } else { const _ss=window.skillSchema&&window.skillSchema.obterSlotSkill?window.skillSchema.obterSlotSkill(ator,id):null; const _c=_ss?_ss.charges:(ator.skillCharges?Number(ator.skillCharges[id]):NaN); if (Number.isFinite(_c) && _c<=0 && (Number(ficha.charges)||0)>0) continue; }
-   if ((Number(ficha.targetAlignments) || 4) & 3) return id;
-  }
-  return null;
+  this.attackRange = Number(config.attackRange ?? 0) || 0;
+  this.statusRange = Number(config.statusRange ?? 0) || 0;
+  this.selfStatusRange = Number(config.selfStatusRange ?? 0) || 0;
+  this.restrictedMobilityTypes = Number(config.restrictedMobilityTypes ?? config.RestrictedMobilityTypes ?? 0) || 0;
+  this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
  executar(ator, alvo, ai) {
   if (!ator) return null;
-  if (alvo && !_mesmaSala(ator, alvo)) return null;
-  if (ator._preBuffFeito) return null;
-  const skillId = this._escolherSlotBuff(ator, alvo);
-  if (skillId === null || skillId === undefined) return null;
-  ator._preBuffFeito = true;
+  // Canonico: o one-shot e o StatusEffect FirstMoveStatus, nao uma flag propria.
+  if (_temStatusIA(ator, this.firstMoveStatus)) return null;
+  if (!alvo || !_mesmaSala(ator, alvo)) return null;
+  const engine = (typeof window !== 'undefined') ? window.AIChoiceEngine : null;
+  if (!engine || typeof engine.escolher !== 'function') return null;
+  const ranges = {
+   attackRange: this.attackRange,
+   statusRange: this.statusRange,
+   selfStatusRange: this.selfStatusRange,
+   abandonRangeOnHit: true
+  };
+  const choice = engine.escolher(3, ator, alvo, ranges, !!ator.foiAlvejado);
+  if (!choice || choice.skillId === null || choice.skillId === undefined) return null;
+  return {
+   tipo: "ATTACK",
+   alvo: alvo,
+   skillId: choice.skillId,
+   direcao: { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY }
+  };
+ }
+}
+
+// LeadSkillPlan (PMDC/PreparePlan.cs): usa o slot 0 (primeira skill) quando o
+// FirstMoveStatus ainda nao foi aplicado e o ator pode interagir.
+class LeadSkillPlan extends PreBuffPlan {
+ constructor(config = {}) { super(config); }
+
+ executar(ator, alvo, ai) {
+  if (!ator) return null;
+  if (_temStatusIA(ator, this.firstMoveStatus)) return null;
+  if (_cantInteractIA(ator)) return null;
+  const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+   .filter(e => e !== null && e !== undefined).map(Number);
+  if (equipadas.length === 0) return null;
+  const skillId = equipadas[0];
+  if (!_skillUsavelIA(ator, skillId)) return null;
   return {
    tipo: "ATTACK",
    alvo: alvo || ator,
@@ -895,28 +996,18 @@ class PreBuffPlan {
  }
 }
 
-// LeadSkillPlan (aproximacao canonica): lidera com skill prioritaria (last_used_move_slot/slot inicial).
-class LeadSkillPlan extends PreBuffPlan {
- constructor(config = {}) { super(config); }
- executar(ator, alvo, ai) {
-  if (!ator) return null;
-  if (ator._leadSkillFeito) return null;
-  const skillId = this._escolherSlotBuff(ator, alvo);
-  if (skillId === null || skillId === undefined) return null;
-  const ficha = (typeof window !== "undefined" && window.AIChoiceEngine) ? window.AIChoiceEngine._ficha(skillId) : null;
-  const align = ficha ? (Number(ficha.targetAlignments) || 4) : 4;
-  if ((align & 4) !== 0 && (!alvo || !_mesmaSala(ator, alvo))) return null;
-  ator._leadSkillFeito = true;
-  return {
-   tipo: "ATTACK",
-   alvo: ((align & 4) !== 0 ? (alvo || ator) : ator),
-   skillId,
-   direcao: (alvo && (align & 4) !== 0) ? { dx: alvo.gridX - ator.gridX, dy: alvo.gridY - ator.gridY } : { dx: 0, dy: 1 }
-  };
- }
-}
-
-// StalkerPlan (aproximacao PMDC sem mapa de luz): persegue quando suspeito ou dentro de DarkRange.
+// StalkerPlan (PMDC/Dungeon/AI/StalkerPlan.cs):
+// - suspeita: status StatusIndex com CountDownState.Counter < 10; no motor o
+//   last_targeted_by e aproximado por foiAlvejado/ferido no turno.
+// - sem suspeita, o canonico so age em escuridao (as 9 casas ao redor e o
+//   destino precisam de Tile.BlockLight). O motor ainda nao tem
+//   TerrainData.BlockLight; a checagem fica pendente (ruling A4) e o plano
+//   segue perseguindo como antes.
+// - alvo: membro do time ativo (player + aliados) de menor Dist8, exigindo
+//   Dist8 < DarkRange + 1 (ou < 80 quando suspeito). IterateByRank.
+// - tenta a direcao aproximada; se diagonal falhar, componentes na ordem da
+//   maior diferenca; se cardinal falhar, DownLeft e depois DownRight.
+//   respectPeers = !preThink (canonico).
 class StalkerPlan {
  constructor(config = {}) {
   this.statusIndex = String(config.statusIndex || "last_targeted_by");
@@ -932,32 +1023,96 @@ class StalkerPlan {
   return !!ator.foiAlvejado || !!ator._foiFeridoUltimoTurno || !!ator._foiFeridoNesteTurno;
  }
 
- _alvoProximo(ator, ai, alcanceMax) {
-  let melhor = null, melhorD = Infinity;
-  const candidatos = [];
-  if (typeof window !== "undefined") {
-   if (window.player && !window.player.estaMorrendo) candidatos.push(window.player);
-   if (Array.isArray(window.listaAliados)) for (const a of window.listaAliados) if (a && !a.estaMorrendo) candidatos.push(a);
-  }
-  for (const c of candidatos) {
+ _alvosAtivos() {
+  const lista = [];
+  if (typeof window === "undefined") return lista;
+  if (window.player) lista.push(window.player);
+  if (Array.isArray(window.listaAliados)) lista.push(...window.listaAliados);
+  return lista.filter((m, i) => m && !m.estaMorrendo && lista.indexOf(m) === i);
+ }
+
+ _alvoStalker(ator, ai, minRange) {
+  let melhor = null;
+  let melhorD = minRange;
+  for (const c of this._alvosAtivos()) {
    const d = ai.distanciaChebyshev(ator.gridX, ator.gridY, c.gridX, c.gridY);
    if (d < melhorD) { melhorD = d; melhor = c; }
   }
-  if (!melhor) return null;
-  if (alcanceMax >= 0 && melhorD > alcanceMax) return null;
   return melhor;
  }
 
- executar(ator, alvo, ai) {
+ _terrenoBloqueado(ator, x, y) {
+  const mapa = window.dungeon;
+  if (!mapa) return true;
+  if (typeof mapa.verificarChaoCaminhavel === 'function') {
+   return !mapa.verificarChaoCaminhavel(x, y, ator, true);
+  }
+  if (typeof mapa.isChao === 'function') return !mapa.isChao(x, y);
+  return false;
+ }
+
+ _tentarDir(ator, alvo, dir, respectPeers, ai) {
+  if (!dir) return null;
+  const dx = Math.sign(dir.x || 0);
+  const dy = Math.sign(dir.y || 0);
+  if (dx === 0 && dy === 0) return null;
+  const nx = ator.gridX + dx;
+  const ny = ator.gridY + dy;
+  // Grid.IsDirBlocked: diagonal testa os dois ortogonais com checkDiagBlock
+  // (so terreno) antes do destino.
+  if (dx !== 0 && dy !== 0) {
+   if (this._terrenoBloqueado(ator, ator.gridX + dx, ator.gridY)) return null;
+   if (this._terrenoBloqueado(ator, ator.gridX, ator.gridY + dy)) return null;
+  }
+  if (nx === alvo.gridX && ny === alvo.gridY) {
+   // CanPassChar e ignorado no tile do alvo; o terreno ainda precisa passar.
+   const ok = (ai && typeof ai.podePisarTileIA === 'function')
+    ? ai.podePisarTileIA(nx, ny, ator, this, { respectPeers: false }) : !this._terrenoBloqueado(ator, nx, ny);
+   return ok ? { tipo: "WAIT" } : null;
+  }
+  if (ai && typeof ai.podePisarTileIA === 'function') {
+   if (!ai.podePisarTileIA(nx, ny, ator, this, { respectPeers })) return null;
+  } else if (this._terrenoBloqueado(ator, nx, ny)) {
+   return null;
+  }
+  return { tipo: "MOVE", x: nx, y: ny, dx, dy };
+ }
+
+ executar(ator, alvo, ai, extra) {
   if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
   if (ator.estaAndando || ator.movendo) return null;
+  if (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
+   && window.statusEngine.naoPodeAndar(ator)) return null;
   const suspeito = this._suspeito(ator);
-  const alcance = suspeito ? 80 : this.darkRange;
-  const alvoStalk = this._alvoProximo(ator, ai, alcance);
+  const minRange = suspeito ? 80 : this.darkRange + 1;
+  const alvoStalk = this._alvoStalker(ator, ai, minRange);
   if (!alvoStalk) return { tipo: "WAIT" };
-  if (ai.distanciaChebyshev(ator.gridX, ator.gridY, alvoStalk.gridX, alvoStalk.gridY) <= 1) return { tipo: "WAIT" };
-  const passo = ai.calcularProximoPasso(ator, alvoStalk, 1, this);
-  if (passo) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+  const preThink = !!(extra && extra.preThink);
+  const respectPeers = !preThink;
+  const dir = _dir8Aproximada(alvoStalk.gridX - ator.gridX, alvoStalk.gridY - ator.gridY);
+  if (!dir) return { tipo: "WAIT" };
+
+  let acao = this._tentarDir(ator, alvoStalk, dir, respectPeers, ai);
+  if (acao) return acao;
+
+  if (dir.x !== 0 && dir.y !== 0) {
+   const diffX = ator.gridX - alvoStalk.gridX;
+   const diffY = ator.gridY - alvoStalk.gridY;
+   const horiz = { x: dir.x, y: 0 };
+   const vert = { x: 0, y: dir.y };
+   const ordem = Math.abs(diffX) < Math.abs(diffY) ? [vert, horiz] : [horiz, vert];
+   for (const d of ordem) {
+    acao = this._tentarDir(ator, alvoStalk, d, respectPeers, ai);
+    if (acao) return acao;
+   }
+  } else {
+   // Canonico: DownLeft (-1) e depois DownRight (+1).
+   for (const passo of [-1, 1]) {
+    const d = _girarDir8IA(dir, passo);
+    acao = this._tentarDir(ator, alvoStalk, d, respectPeers, ai);
+    if (acao) return acao;
+   }
+  }
   return { tipo: "WAIT" };
  }
 }
@@ -1050,8 +1205,10 @@ class WaitUntilMapStatusPlan {
  }
 }
 
-// CultDancePlan (PMDC): danca ao redor de item-ancora (evo_moon_stone) ate
-// aliado ser alvejado ou item sumir. Aproximacao: sem item/infra, libera planos seguintes.
+// CultDancePlan (PMDC/Dungeon/AI/CultDancePlan.cs):
+// danca em volta do item-ancora (evo_moon_stone) ate o item sumir ou algum
+// membro do PROPRIO time receber o StatusIndex (last_targeted_by). O item so
+// conta se estiver dentro do alcance de visao de tile (GetTileSightDims).
 class CultDancePlan {
  constructor(config = {}) {
   this.itemIndex = String((config && config.itemIndex) || "");
@@ -1060,42 +1217,95 @@ class CultDancePlan {
   this.restrictMobilityPassable = !!(config.restrictMobilityPassable ?? config.RestrictMobilityPassable);
  }
 
- _itemAlvo() {
+ _alguemAlvejado(ator) {
+  // MemberTeam.Players: inclui o proprio controlado.
+  for (const c of _timeDoAtorIA(ator)) {
+   if (!c || c.estaMorrendo) continue;
+   if (this.statusIndex === "was_hurt_last_turn") {
+    if (c._foiFeridoUltimoTurno || c._foiFeridoNesteTurno) return true;
+   } else if (_temStatusIA(c, this.statusIndex)) {
+    return true;
+   } else if (this.statusIndex === "last_targeted_by" && c.foiAlvejado) {
+    // Aproximacao do motor para o StatusEffect last_targeted_by.
+    return true;
+   }
+  }
+  return false;
+ }
+
+ _itemVisivel(ator, it) {
+  if (typeof window !== 'undefined' && window.visao && typeof window.visao.podeVer === 'function') {
+   return window.visao.podeVer(ator, { gridX: it.x, gridY: it.y }, 'tile');
+  }
+  // Sem modulo de visao: janela global do PMDO (GetGlobalSightDims 7x5).
+  return Math.abs(it.x - ator.gridX) <= 7 && Math.abs(it.y - ator.gridY) <= 5;
+ }
+
+ _itemAlvo(ator) {
   if (!this.itemIndex || typeof window === "undefined") return null;
   const itens = Array.isArray(window.itensNoChao) ? window.itensNoChao : [];
   for (const it of itens) {
    if (!it) continue;
-   if (String(it.id) === this.itemIndex) return it;
+   if (String(it.id) !== this.itemIndex) continue;
+   if (this._itemVisivel(ator, it)) return it;
   }
   return null;
  }
 
- _aliadoAlvejado(ator) {
-  const checar = (c) => {
-   if (!c || c === ator) return false;
-   if (this.statusIndex === "was_hurt_last_turn") return !!c._foiFeridoUltimoTurno || !!c._foiFeridoNesteTurno;
-   return !!c.foiAlvejado || !!c._foiFeridoUltimoTurno || !!c._foiFeridoNesteTurno;
-  };
-  if (typeof window !== "undefined" && Array.isArray(window.listaInimigos)) for (const e of window.listaInimigos) if (checar(e)) return true;
+ _terrenoBloqueado(ator, x, y) {
+  const mapa = window.dungeon;
+  if (!mapa) return true;
+  if (typeof mapa.verificarChaoCaminhavel === 'function') {
+   return !mapa.verificarChaoCaminhavel(x, y, ator, true);
+  }
+  if (typeof mapa.isChao === 'function') return !mapa.isChao(x, y);
   return false;
  }
 
- executar(ator, alvo, ai) {
-  if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
-  const item = this._itemAlvo();
-  if (!item || this._aliadoAlvejado(ator)) return null;
-  const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, item.x, item.y);
-  const dirs = embaralharDirecoes(DIRECOES_PMD);
-  if (dist > 2) {
-   const passo = ai.calcularProximoPasso(ator, { gridX: item.x, gridY: item.y, estaMorrendo: false }, 1, this);
-   if (passo && !(passo.x === item.x && passo.y === item.y)) return { tipo: "MOVE", x: passo.x, y: passo.y, dx: passo.dx, dy: passo.dy };
+ _canWalk(ator, respectPeers, item, dir, ai) {
+  if (!dir) return false;
+  const nx = ator.gridX + dir.x;
+  const ny = ator.gridY + dir.y;
+  // Grid.IsDirBlocked: diagonal testa os dois ortogonais com checkDiagBlock
+  // (so terreno) antes do destino.
+  if (dir.x !== 0 && dir.y !== 0) {
+   if (this._terrenoBloqueado(ator, ator.gridX + dir.x, ator.gridY)) return false;
+   if (this._terrenoBloqueado(ator, ator.gridX, ator.gridY + dir.y)) return false;
   }
-  for (const dir of dirs) {
-   const nx = ator.gridX + dir.x, ny = ator.gridY + dir.y;
-   if (nx === item.x && ny === item.y) continue;
-   if (ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
-   const nd = ai.distanciaChebyshev(nx, ny, item.x, item.y);
-   if (nd >= 1 && nd <= 2) return { tipo: "MOVE", x: nx, y: ny, dx: dir.x, dy: dir.y };
+  // CanWalk nunca pisa no tile do item.
+  if (nx === item.x && ny === item.y) return false;
+  if (ai && typeof ai.podePisarTileIA === 'function') {
+   return ai.podePisarTileIA(nx, ny, ator, this, { respectPeers });
+  }
+  if (this._terrenoBloqueado(ator, nx, ny)) return false;
+  if (respectPeers && window.dungeon && typeof window.dungeon.obterAtorEm === 'function') {
+   const ocupante = window.dungeon.obterAtorEm(nx, ny, ator);
+   if (ocupante && !ocupante.estaMorrendo) return false;
+  }
+  return true;
+ }
+
+ executar(ator, alvo, ai, extra) {
+  if (!ator || !ai || ator.estaMorrendo || !window.dungeon) return null;
+  if (this._alguemAlvejado(ator)) return null;
+  const item = this._itemAlvo(ator);
+  if (!item) return null;
+  const preThink = !!(extra && extra.preThink);
+  const respectPeers = !preThink;
+  let moveDir = _dir8Aproximada(item.x - ator.gridX, item.y - ator.gridY);
+  if (!moveDir) return { tipo: "WAIT" };
+  // dance(): direcao aproximada e, a cada falha, AddAngles(DownRight) (+45).
+  for (let i = 0; i < 8; i++) {
+   if (this._canWalk(ator, respectPeers, item, moveDir, ai)) {
+    return {
+     tipo: "MOVE",
+     x: ator.gridX + moveDir.x,
+     y: ator.gridY + moveDir.y,
+     dx: moveDir.x,
+     dy: moveDir.y
+    };
+   }
+   moveDir = _girarDir8IA(moveDir, 1);
   }
   return { tipo: "WAIT" };
  }
@@ -1143,33 +1353,6 @@ class BossPlan extends AttackFoesPlan {
    if (ator.hpAtual * 2 < ator.obterVidaMaxima()) ator._bossUnlockAllMoves = true;
   }
   return super.executar(ator, alvo, ai);
- }
-}
-
-// RetreaterPlan (retreater.json / retreater_itemless.json, Factor):
-// monstro que mantÃ©m distÃ¢ncia: recua quando o alvo chega perto (dist <= factor).
-class RetreaterPlan {
- constructor(config = {}) {
- this.factor = config.factor ?? 3;
- }
-
- executar(ator, alvo, ai) {
- if (!alvo || !window.dungeon) return null;
- const dist = ai.distanciaChebyshev(ator.gridX, ator.gridY, alvo.gridX, alvo.gridY);
- if (dist > this.factor) return null; // longe o suficiente: deixa o prÃ³ximo plano agir
- let melhores = [];
- let melhorDist = dist;
- for (const dir of DIRECOES_PMD) {
- const nx = ator.gridX + dir.x;
- const ny = ator.gridY + dir.y;
-  if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
- const nd = ai.distanciaChebyshev(nx, ny, alvo.gridX, alvo.gridY);
- if (nd > melhorDist) { melhorDist = nd; melhores = [{ x: nx, y: ny, dx: dir.x, dy: dir.y }]; }
- else if (nd === melhorDist && melhorDist > dist) { melhores.push({ x: nx, y: ny, dx: dir.x, dy: dir.y }); }
- }
- if (melhores.length === 0) return null;
- const escolhido = melhores[Math.floor(Math.random() * melhores.length)];
- return { tipo: "MOVE", x: escolhido.x, y: escolhido.y, dx: escolhido.dx, dy: escolhido.dy };
  }
 }
 
@@ -1225,69 +1408,55 @@ class FindItemPlan {
  }
 }
 
-// ThiefPlan (thief.json - transcri�ao fiel de ThiefPlan.cs/AvoidPlan.cs/DumbAvoid):
-// o ladrao segura um item e FOGE somando a distancia^2 a todos os inimigos vistos;
-// escolhe a direcao que maximiza o total; encurralado, fica parado (AbortIfCornered).
-// Visibilidade canonica: GetSeenCharacters -> LoS Bresenham (substituicao equivalente do nosso motor).
-class ThiefPlan {
-  constructor(config = {}) {
-    this.factor = config && config.factor != null ? Number(config.factor) : 0;
-  }
-
-  _origItem(ator) {
-    if (!ator) return "";
-    if (ator._thiefOrigItem === undefined) {
-      const eq = (ator.equipadoItem != null && ator.equipadoItem !== "") ? String(ator.equipadoItem) : "";
-      ator._thiefOrigItem = eq;
-    }
-    return String(ator._thiefOrigItem || "");
-  }
-
-  _temItemRoubado(ator) {
-    const atual = (ator && ator.equipadoItem != null && ator.equipadoItem !== "") ? String(ator.equipadoItem) : "";
-    if (!atual) return false;
-    return atual !== this._origItem(ator);
-  }
-
-  executar(ator, alvo, ai) {
-    if (!ator || ator.estaMorrendo || !window.dungeon) return null;
-    // Canonico (PMDC ThiefPlan): foge usando Avoid se carrega item diferente do original.
-    if (!this._temItemRoubado(ator)) return null;
-    const foes = [];
-    const linhaDeVisao = (x1, y1, x2, y2) => {
-     if (window.visao && typeof window.visao.podeVer === 'function') {
-      return window.visao.podeVer({ gridX: x1, gridY: y1, ehInimigo: true }, { gridX: x2, gridY: y2, ehInimigo: false }, 'char');
-     }
-     return (typeof _temLinhaDeVisao === 'function' ? _temLinhaDeVisao(window.dungeon, x1, y1, x2, y2) : true);
-    };
-    const considera = (ent) => { if (ent && !ent.estaMorrendo && linhaDeVisao(ator.gridX, ator.gridY, ent.gridX, ent.gridY)) foes.push(ent); };
-    if (window.player && !window.player.estaMorrendo) considera(window.player);
-    for (const al of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) considera(al);
-    if (foes.length === 0) return null;
-    let melhorDist = -1;
-    let alternativas = [];
-    for (const dir of DIRECOES_PMD) {
-      const nx = ator.gridX + dir.x;
-      const ny = ator.gridY + dir.y;
-      if (ai && ai.podePisarTileIA && !ai.podePisarTileIA(nx, ny, ator, this)) continue;
-      let d = 0;
-      for (const f of foes) { const dx = nx - f.gridX; const dy = ny - f.gridY; d += dx * dx + dy * dy; }
-      if (d > melhorDist) { melhorDist = d; alternativas = [dir]; }
-      else if (d === melhorDist) { alternativas.push(dir); }
-    }
-    if (alternativas.length === 0) return null;
-    const escolhido = alternativas[Math.floor(Math.random() * alternativas.length)];
-    return { tipo: "MOVE", x: ator.gridX + escolhido.x, y: ator.gridY + escolhido.y, dx: escolhido.x, dy: escolhido.y };
-  }
-}
-
 // =========================================================================
 // TÃTICA DE IA (AITACTIC - ROGUEESSENCE COMPATIBLE)
 // =========================================================================
 
+// Lado do ator no motor (Alignment): NPC inimigo quando a flag esta ligada ou
+// quando o ator pertence a window.listaInimigos.
+function _atorEhInimigoIA(ator) {
+ if (!ator) return false;
+ if (ator.ehInimigo) return true;
+ return typeof window !== 'undefined' && Array.isArray(window.listaInimigos)
+  && window.listaInimigos.includes(ator);
+}
+
+// GetSeenCharacters(alignment) do PMDC: Friend = membros do proprio time,
+// Foe = time adversario. A visao de A3 (visao.podeVer char) decide cada um.
+function _personagensVistosIA(ator, incluirAmigos, incluirInimigos) {
+ const vistos = [];
+ const push = (c) => {
+  if (!c || c === ator || c.estaMorrendo) return;
+  if (vistos.includes(c)) return;
+  if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, c)) return;
+  vistos.push(c);
+ };
+ if (typeof window === 'undefined') return vistos;
+ const ehInimigo = _atorEhInimigoIA(ator);
+ if (incluirAmigos) {
+  if (ehInimigo) {
+   for (const c of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) push(c);
+  } else {
+   if (window.player) push(window.player);
+   for (const c of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) push(c);
+  }
+ }
+ if (incluirInimigos) {
+  if (ehInimigo) {
+   if (window.player) push(window.player);
+   for (const c of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) push(c);
+  } else {
+   for (const c of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) push(c);
+  }
+ }
+ return vistos;
+}
+
 // AvoidPlan (PMDC/Dungeon/AI/AvoidPlan.cs - DumbAvoid):
-// Escolhe a direcao que maximiza a soma de distancias aos personagens a evitar.
-// AbortIfCornered=false (AvoidFoes/AvoidAll canônicos) => WAIT quando encurralado.
+// Escolhe a direcao que maximiza a soma das distancias euclidianas aos
+// personagens a evitar. Diferente do legado, NAO descarta direcoes bloqueadas
+// antes de ordenar: a fila canonica e percorrida da mais atrativa a menos
+// atrativa, parando ao chegar em Dir8.None (AbortIfCornered decide null/Wait).
 class AvoidPlan {
  constructor(config = {}) {
   this.runFromAllies = !!config.runFromAllies;
@@ -1295,77 +1464,100 @@ class AvoidPlan {
   this.abortIfCornered = !!config.abortIfCornered;
  }
 
+ // TileBlocked(loc, mobility, diagonal): terreno (parede) e mobilidade.
+ // Sem personagens: "enemy/ally blockings don't matter for diagonals".
+ _tileTerrenoBloqueadoIA(ator, x, y) {
+  const mapa = window.dungeon;
+  if (!mapa) return true;
+  if (typeof mapa.verificarChaoCaminhavel === 'function') {
+   return !mapa.verificarChaoCaminhavel(x, y, ator, true);
+  }
+  if (typeof mapa.isChao === 'function') return !mapa.isChao(x, y);
+  return false;
+ }
+
+ // checkBlock canonico: terreno + TrapAvoider (dentro de podePisarTileIA) +
+ // BlockedByChar quando respectPeers.
+ _tileBloqueadoIA(ator, x, y, respectPeers, ai) {
+  if (ai && typeof ai.podePisarTileIA === 'function') {
+   return !ai.podePisarTileIA(x, y, ator, this, { respectPeers: !!respectPeers });
+  }
+  return this._tileTerrenoBloqueadoIA(ator, x, y);
+ }
+
+ // Grid.IsDirBlocked: diagonal testa os dois ortogonais com checkDiagBlock
+ // (so terreno) e depois o destino com checkBlock.
+ _dirBloqueadaIA(ator, dir, respectPeers, ai) {
+  if (!dir) return false;
+  if (dir.x !== 0 && dir.y !== 0) {
+   if (this._tileTerrenoBloqueadoIA(ator, ator.gridX + dir.x, ator.gridY)) return true;
+   if (this._tileTerrenoBloqueadoIA(ator, ator.gridX, ator.gridY + dir.y)) return true;
+  }
+  return this._tileBloqueadoIA(ator, ator.gridX + dir.x, ator.gridY + dir.y, respectPeers, ai);
+ }
+
  executar(ator, alvo, ai, extra) {
   if (!ator || ator.estaMorrendo || !window.dungeon) return null;
   if (ator.estaAndando || ator.movendo) return null;
+  if (window.statusEngine && typeof window.statusEngine.naoPodeAndar === 'function'
+   && window.statusEngine.naoPodeAndar(ator)) return null;
 
-  const lider = (extra && extra.lider) || (typeof window !== 'undefined' ? window.player : null);
-  const atorEhInimigo = !!(ator.ehInimigo || (Array.isArray(window.listaInimigos) && window.listaInimigos.includes(ator))) && !(ator._shopkeeper && !window.shopSystem?.thief);
+  // Think: Alignment = Friend (RunFromAllies) | Foe (RunFromFoes).
+  const vistos = _personagensVistosIA(ator, this.runFromAllies, this.runFromFoes);
+  if (vistos.length === 0) return null;
 
-  const aliadosDoAtor = [];
-  const inimigosDoAtor = [];
-  if (atorEhInimigo) {
-   if (Array.isArray(window.listaInimigos)) aliadosDoAtor.push(...window.listaInimigos);
-   if (lider) inimigosDoAtor.push(lider);
-   if (Array.isArray(window.listaAliados)) inimigosDoAtor.push(...window.listaAliados);
-  } else {
-   if (lider) aliadosDoAtor.push(lider);
-   if (Array.isArray(window.listaAliados)) aliadosDoAtor.push(...window.listaAliados);
-   if (Array.isArray(window.listaInimigos)) inimigosDoAtor.push(...window.listaInimigos);
+  // DumbAvoid pre-filter: quando so foge de aliados, ignora ranks inferiores
+  // (CharIndex maior) e membros de mesmo rank com indice maior; o lider do
+  // time nunca e removido. Ordem do time = ordem canonica do motor.
+  if (this.runFromAllies && !this.runFromFoes) {
+   const time = _timeDoAtorIA(ator);
+   const ownIndex = time.indexOf(ator);
+   for (let i = vistos.length - 1; i >= 0; i--) {
+    const idx = time.indexOf(vistos[i]);
+    if (idx < 0 || ownIndex < 0) continue;
+    if (idx > ownIndex) vistos.splice(i, 1);
+   }
   }
 
-  const evitar = [];
-  const considerarLista = (lista, deveEvitar) => {
-   if (!deveEvitar) return;
-   for (const c of lista) {
-    if (!c || c === ator || c.estaMorrendo) continue;
-    if (typeof _mesmaSala === 'function' && !_mesmaSala(ator, c)) continue;
-    evitar.push(c);
-   }
-  };
-  considerarLista(aliadosDoAtor, this.runFromAllies);
-  considerarLista(inimigosDoAtor, this.runFromFoes);
+  const preThink = !!(extra && extra.preThink);
+  const respectPeers = !preThink;
 
-  if (evitar.length === 0) return null;
-
+  // StablePriorityQueue<double, Dir8>: None (-1) primeiro na insercao e,
+  // em empate de distancia, tem prioridade sobre as demais direcoes.
   const candidatos = [];
-  const posicoes = [{ x: ator.gridX, y: ator.gridY, dir: null }];
-  for (const dir of DIRECOES_PMD) posicoes.push({ x: ator.gridX + dir.x, y: ator.gridY + dir.y, dir });
-
+  const posicoes = [{ dir: null }];
+  for (const dir of DIRECOES_PMD) posicoes.push({ dir });
   for (const pos of posicoes) {
-   if (pos.dir) {
-    if (ai && ai.podePisarTileIA) {
-     if (!ai.podePisarTileIA(pos.x, pos.y, ator, this)) continue;
-    } else if (typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(pos.x, pos.y)) {
-     continue;
-    }
-    if (pos.dir.x !== 0 && pos.dir.y !== 0 && typeof window.dungeon.isChao === 'function') {
-     const parede1 = !window.dungeon.isChao(ator.gridX + pos.dir.x, ator.gridY);
-     const parede2 = !window.dungeon.isChao(ator.gridX, ator.gridY + pos.dir.y);
-     if (parede1 && parede2) continue;
-    }
-   }
+   const px = ator.gridX + (pos.dir ? pos.dir.x : 0);
+   const py = ator.gridY + (pos.dir ? pos.dir.y : 0);
    let soma = 0;
-   for (const c of evitar) {
-    const dx = pos.x - c.gridX;
-    const dy = pos.y - c.gridY;
+   for (const c of vistos) {
+    const dx = px - c.gridX;
+    const dy = py - c.gridY;
     soma += Math.sqrt(dx * dx + dy * dy);
    }
-   candidatos.push({ dir: pos.dir, soma });
+   if (soma > 0) candidatos.push({ dir: pos.dir, soma });
+  }
+  if (candidatos.length === 0) return null;
+  // Prioridade -soma: menor prioridade sai primeiro (soma maior primeiro).
+  candidatos.sort((a, b) => (b.soma - a.soma));
+
+  for (const cand of candidatos) {
+   if (!cand.dir) {
+    return this.abortIfCornered ? null : { tipo: "WAIT" };
+   }
+   if (!this._dirBloqueadaIA(ator, cand.dir, respectPeers, ai)) {
+    return {
+     tipo: "MOVE",
+     x: ator.gridX + cand.dir.x,
+     y: ator.gridY + cand.dir.y,
+     dx: cand.dir.x,
+     dy: cand.dir.y
+    };
+   }
   }
 
-  if (candidatos.length === 0) {
-   return this.abortIfCornered ? null : { tipo: "WAIT" };
-  }
-
-  let melhorSoma = -Infinity;
-  for (const c of candidatos) if (c.soma > melhorSoma) melhorSoma = c.soma;
-  const melhores = candidatos.filter(c => c.soma === melhorSoma);
-  const escolhido = melhores[Math.floor(Math.random() * melhores.length)];
-  if (!escolhido || !escolhido.dir) {
-   return this.abortIfCornered ? null : { tipo: "WAIT" };
-  }
-  return { tipo: "MOVE", x: ator.gridX + escolhido.dir.x, y: ator.gridY + escolhido.dir.y, dx: escolhido.dir.x, dy: escolhido.dir.y };
+  return this.abortIfCornered ? null : { tipo: "WAIT" };
  }
 }
 
@@ -1393,6 +1585,77 @@ class AvoidFoesCornerPlan extends AvoidPlan {
 class AvoidAlliesPlan extends AvoidPlan {
  constructor(config = {}) {
   super({ ...config, runFromAllies: true, runFromFoes: false, abortIfCornered: false });
+ }
+}
+
+// RetreaterPlan (PMDC/RetreaterPlan.cs): quando HP * Factor < MaxHP e ha
+// inimigo visto, usa Teleport (slot cujo SkillNum == "teleport") se puder
+// interagir; senao delega ao DumbAvoid canonico (foge de foes, aborta
+// encurralado). Note que o limiar canonico e HP*Factor >= MaxHP -> null.
+class RetreaterPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: false, runFromFoes: true, abortIfCornered: true });
+  this.factor = config.factor ?? 3;
+ }
+
+ _ehTeleporte(id) {
+  if (Number(id) === 100) return true;
+  const dados = (typeof window !== 'undefined' && window.SKILLS_BATTLE_DATA)
+   ? window.SKILLS_BATTLE_DATA[Number(id)] : null;
+  if (!dados) return false;
+  const interno = String((dados.data && dados.data.internalName) || dados.internalName || '');
+  return interno.toLowerCase() === 'teleport';
+ }
+
+ executar(ator, alvo, ai, extra) {
+  if (!ator) return null;
+  const hp = Number(ator.hpAtual);
+  const max = (typeof ator.obterVidaMaxima === 'function') ? Number(ator.obterVidaMaxima()) : Number(ator.vidaMaxima);
+  if (Number.isFinite(hp) && Number.isFinite(max) && hp * this.factor >= max) return null;
+  // GetSeenCharacters(Alignment.Foe): sem inimigo visto o plano nao age.
+  const vistos = _personagensVistosIA(ator, false, true);
+  if (vistos.length === 0) return null;
+  // Teleport especializado: Skills[ii] com Charges>0, Enabled e !Sealed.
+  if (!_cantInteractIA(ator)) {
+   const equipadas = (Array.isArray(ator.equipadas) ? ator.equipadas : [])
+    .filter(id => id !== null && id !== undefined);
+   for (const id of equipadas) {
+    if (!this._ehTeleporte(id)) continue;
+    if (!_skillUsavelIA(ator, id)) continue;
+    return { tipo: "ATTACK", alvo: ator, skillId: Number(id), direcao: { dx: 0, dy: 0 } };
+   }
+  }
+  return super.executar(ator, alvo, ai, extra);
+ }
+}
+
+// ThiefPlan (PMDC/ThiefPlan.cs): captura o item original em Initialize e so
+// foge quando o item equipado mudou para outro nao vazio; a fuga e o DumbAvoid
+// canonico (foge de foes, aborta encurralado).
+class ThiefPlan extends AvoidPlan {
+ constructor(config = {}) {
+  super({ ...config, runFromAllies: false, runFromFoes: true, abortIfCornered: true });
+ }
+
+ _origItem(ator) {
+  if (!ator) return "";
+  if (ator._thiefOrigItem === undefined) this.initialize(ator);
+  return String(ator._thiefOrigItem || "");
+ }
+
+ initialize(ator) {
+  if (!ator) return;
+  ator._thiefOrigItem = (ator.equipadoItem != null && ator.equipadoItem !== "")
+   ? String(ator.equipadoItem) : "";
+ }
+
+ executar(ator, alvo, ai, extra) {
+  if (!ator) return null;
+  const atual = (ator.equipadoItem != null && ator.equipadoItem !== "")
+   ? String(ator.equipadoItem) : "";
+  // EquippedItem.ID != origItem && !empty.
+  if (!atual || atual === this._origItem(ator)) return null;
+  return super.executar(ator, alvo, ai, extra);
  }
 }
 
@@ -2684,9 +2947,19 @@ window.FollowLeaderPlan = FollowLeaderPlan;
 window.AvoidPlan = AvoidPlan;
 window.AvoidFoesPlan = AvoidFoesPlan;
 window.AvoidAllPlan = AvoidAllPlan;
+window.AvoidFoesCornerPlan = AvoidFoesCornerPlan;
+window.AvoidAlliesPlan = AvoidAlliesPlan;
 window.ExplorePlan = ExplorePlan;
 window.WaitPlan = WaitPlan;
+window.WaitPeriodPlan = WaitPeriodPlan;
+window.StayInRangePlan = StayInRangePlan;
 window.PreparePlan = PreparePlan;
+window.PreBuffPlan = PreBuffPlan;
+window.LeadSkillPlan = LeadSkillPlan;
+window.StalkerPlan = StalkerPlan;
+window.FleeStairsPlan = FleeStairsPlan;
+window.WaitUntilMapStatusPlan = WaitUntilMapStatusPlan;
+window.CultDancePlan = CultDancePlan;
 window.ExploreIfSeenPlan = ExploreIfSeenPlan;
 window.WaitUntilAttackedPlan = WaitUntilAttackedPlan;
 window.SpamAttackPlan = SpamAttackPlan;
