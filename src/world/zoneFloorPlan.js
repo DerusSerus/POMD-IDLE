@@ -81,6 +81,32 @@ class ZoneFloorPlan {
     const tpl = String(nome.name);
     return tpl.replace(/\{0\}/g, String(Math.max(1, Number(floor) || 1)));
   }
+
+  // Resumo util para o gerador/runtime (B2/B3/B5).
+  resumirAndar(zoneId, floor = 1, segmentIndex = 0) {
+    const passos = this.obterPassos(zoneId, floor, segmentIndex);
+    const tipos = this.tiposPassos(zoneId, floor, segmentIndex);
+    const tem = (t) => tipos.includes(t);
+    return {
+      zoneId: String(zoneId || ''),
+      floor: Math.max(1, Number(floor) || 1),
+      segmentIndex: Number(segmentIndex) || 0,
+      tipos,
+      nome: this.obterNomeAndar(zoneId, floor, segmentIndex),
+      temHouse: tem('SpreadHouseZoneStep'),
+      temVault: tem('SpreadVaultZoneStep'),
+      temBoss: tem('SpreadBossZoneStep'),
+      temSealedRoom: tem('SpreadRoomZoneStep'),
+      temMonsterHouse: passos.some((s) => s && s.type === 'SpreadHouseZoneStep'),
+      temSaveVars: tem('SaveVarsZoneStep'),
+      temScript: tem('ScriptZoneStep'),
+      temMoneySpawn: tem('MoneySpawnZoneStep'),
+      temItemSpawn: tem('ItemSpawnZoneStep'),
+      temTeamSpawn: tem('TeamSpawnZoneStep'),
+      temTileSpawn: tem('TileSpawnZoneStep'),
+      passos
+    };
+  }
 }
 
 window.ZoneFloorPlan = ZoneFloorPlan;

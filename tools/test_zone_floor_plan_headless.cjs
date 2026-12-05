@@ -65,6 +65,13 @@ ok(!passos1.some(range220), 'obterPassos exclui range 2-20 no andar 1 (idx 0)');
 ok(passos3.some(range220), 'obterPassos inclui range 2-20 no andar 3 (idx 2)');
 ok(loader.temPasso('ambush_forest', 1, 'SpreadHouseZoneStep') === true, 'temPasso encontra passo sem range');
 
+const resumoTiny = loader.resumirAndar('tiny_tunnel', 1, 0);
+ok(resumoTiny.temVault === true, 'resumirAndar marca vault em tiny_tunnel');
+ok(resumoTiny.temHouse === false, 'resumirAndar nao marca house em tiny_tunnel');
+ok(resumoTiny.temMoneySpawn === true && resumoTiny.temItemSpawn === true && resumoTiny.temTeamSpawn === true, 'resumirAndar marca spawns basicos');
+const resumoAmbush = loader.resumirAndar('ambush_forest', 1, 0);
+ok(resumoAmbush.temHouse === true, 'resumirAndar marca house em ambush_forest');
+
 // ZoneLoader integration surface
 const zlSrc = fs.readFileSync(path.join(ROOT, 'src/data/ZoneLoader.js'), 'utf8');
 ok(zlSrc.includes('_lerFloorPlan') && zlSrc.includes('obterFloorPlan'), 'ZoneLoader expoe _lerFloorPlan/obterFloorPlan');

@@ -969,10 +969,11 @@ h1{color:var(--hud-accent) !important;text-shadow:2px 2px var(--hud-bg2),0 0 8px
    floorPlan = window.zoneFloorPlan.obterPassos(zona.id, window.andarAtual, 0) || [];
   }
  } catch (e) { floorPlan = []; console.warn('[FloorPlan] falha ao resolver plano do andar', e); }
- window.__floorPlanAtual = { zoneId: zona?.id || null, floor: window.andarAtual, steps: floorPlan };
- if (zona && floorPlan.length > 0) {
-  const tipos = [...new Set(floorPlan.map(s => s && s.type).filter(Boolean))];
-  window.DevSandbox?.enviarMensagemDevLog?.(` FLOORPLAN B${window.andarAtual}F (${zona.id}): ${tipos.join(', ')}`);
+ window.__floorPlanAtual = (zona && window.zoneFloorPlan && typeof window.zoneFloorPlan.resumirAndar === 'function')
+  ? window.zoneFloorPlan.resumirAndar(zona.id, window.andarAtual, 0)
+  : { zoneId: zona?.id || null, floor: window.andarAtual, steps: floorPlan, tipos: [] };
+ if (zona && window.__floorPlanAtual && Array.isArray(window.__floorPlanAtual.tipos) && window.__floorPlanAtual.tipos.length > 0) {
+  window.DevSandbox?.enviarMensagemDevLog?.(` FLOORPLAN B${window.andarAtual}F (${zona.id}): ${window.__floorPlanAtual.tipos.join(', ')}`);
  }
  // Visibilidade real do andar (MapDataStep.TileSight/CharSight), distinta do
  // MapStatus "fog" cosmético. Aplica depois do carregamento do zone_spawns.
