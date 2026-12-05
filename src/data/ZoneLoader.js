@@ -47,6 +47,8 @@ class ZoneLoader {
         try { await this._lerItemSpawns(); } catch (_) {}
         try { await this._lerTemasPorAndar(); } catch (_) {}
         try { await this._lerTerrenosPorAndar(); } catch (_) {}
+        // Plano canonico de GenSteps por zona/andar (B2).
+        try { await this._lerFloorPlan(); } catch (_) {}
         return this.dados;
     }
 
@@ -114,6 +116,50 @@ class ZoneLoader {
                 });
         }
         return this.carregandoTerrenosPorAndar;
+    }
+
+    // Plano canonico de GenSteps por zona/andar (B2): tipos/ranges por segmento.
+    async _lerFloorPlan() {
+        if (this.floorPlan) return this.floorPlan;
+        if (!this.carregandoFloorPlan) {
+            const loader = (typeof window !== 'undefined' && window.zoneFloorPlan)
+                ? window.zoneFloorPlan
+                : null;
+            if (loader && typeof loader.carregar === 'function') {
+                this.carregandoFloorPlan = loader.carregar().then(() => {
+                    this.floorPlan = loader;
+                    return this.floorPlan;
+                });
+            } else {
+                this.carregandoFloorPlan = fetch('data/zone_floor_plan.json?v=20261205_b2')
+                    .then(r => (r.ok ? r.json() : null))
+                    .catch(() => null)
+                    .then(j => {
+                        const porZona = {};
+                        for (const z of (j && j.zonas) || []) porZona[z.id] = z;
+                        this.floorPlan = { bruto: j || null, porZona, obterZona: (id) => porZona[String(id)] || null };
+                        return this.floorPlan;
+                    });
+            }
+        }
+        return this.carregandoFloorPlan;
+    }
+
+    obterFloorPlan(zoneId, floor = 1, segmentIndex = 0) {
+        const fp = this.floorPlan;
+        if (!fp) return [];
+        if (typeof fp.obterPassos === 'function') return fp.obterPassos(zoneId, floor, segmentIndex);
+        const z = (typeof fp.obterZona === 'function') ? fp.obterZona(zoneId) : (fp.porZona || {})[String(zoneId)];
+        const seg = z && Array.isArray(z.segments) ? (z.segments[Number(segmentIndex) || 0] || z.segments[0]) : null;
+        if (!seg || !Array.isArray(seg.steps)) return [];
+        const idx = Math.max(1, Number(floor) || 1) - 1;
+        return seg.steps.filter((st) => {
+            const r = st && st.range;
+            if (!r) return true;
+            const min = Number.isFinite(Number(r.min)) ? Number(r.min) : 0;
+            const max = Number.isFinite(Number(r.max)) ? Number(r.max) : min;
+            return idx >= min && idx <= max;
+        });
     }
 
     // Terrenos gerados no andar (andar 1 = piso 0). Entradas com piso -1 vem

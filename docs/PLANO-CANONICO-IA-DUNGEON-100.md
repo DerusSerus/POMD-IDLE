@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: Fase A concluída (A1 a A6); B1 concluída; B2-B7 pendentes
+Status: Fase A concluída (A1 a A6); B1 concluída; B2 em andamento (fundação de pipeline); B3-B7 pendentes
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -66,8 +66,10 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - Mapear GenSteps de <span style="color:#4daafc">Data/Zone/*.json</span> e suporte JS.
 - Feito 2026-12-05: `tools/gerar_matriz_gensteps_pmdo.js` lê as 50 zonas canônicas e gera `docs/matriz-gensteps-zonas.json`; `docs/MATRIZ-GENSTEPS-ZONAS.md` resume tipos de GenStep, ocorrências e suporte JS atual (spawns/itens/traps/temas/terrenos por JSON pré-gerado; layout ainda fixo no `MapGeneratorPMDO`).
 
-### B2. Executor de GenSteps (pendente)
+### B2. Executor de GenSteps (em andamento - 2026-12-05)
 - Trocar gerador fixo por pipeline orientado por dados de zona/segmento.
+- Feito 2026-12-05 (corte fundacional): `tools/gerar_zone_floor_plan.cjs` extrai `data/zone_floor_plan.json` (50 zonas, 74 KB) com os ZoneSteps por segmento e ranges canônicos; `src/world/zoneFloorPlan.js` expõe `obterPassos/temPasso/tiposPassos/obterNomeAndar`; `ZoneLoader` carrega o plano (`_lerFloorPlan`/`obterFloorPlan`). Validação: `tools/test_zone_floor_plan_headless.cjs`.
+- Falta: consumir o plano no gerador/runtime para decisões de layout/salas especiais/spawn (substituir o fixo por despacho orientado por passo).
 
 ### B3. Layouts/conectividade (pendente)
 - Grid/blob/cave/perlin/variantes conforme zona; conectividade/escadas.
@@ -99,4 +101,5 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 2026-12-05: A4 concluída. `AvoidPlan`/`DumbAvoid`, `RetreaterPlan`, `ThiefPlan`, `PreparePlan`, `PreBuffPlan`, `LeadSkillPlan`, `CultDancePlan` e `StalkerPlan` alinhados aos fontes PMDC; coberto por `tools/test_ai_planos_especiais_headless.cjs`. Pendência de luz do `StalkerPlan` registrada para B3/B7.
 - 2026-12-05: A5 concluída. Uso canônico de item/held pela IA (classificação gerada dos `Data/Item/*.json`), arremesso/wand com a direção do alvo, consumo do slot Held, auditagem de thief/shopkeeper e confirmação das ordens de equipe e do resgate; coberto por `tools/test_ai_itens_headless.cjs` e `tools/test_ai_especiais_headless.cjs`.
 - 2026-12-05: A6 concluída. Cenários de ponta a ponta da tática (skill choice, fuga, seguir líder, pegar item, evitar armadilha) cobertos por `tools/test_ai_cenarios_headless.cjs`; `FindItemPlan` alinhado ao canônico para dinheiro e itens com preço. Fase A encerrada.
-- 2026-12-05: B1 concluída. Matriz das 50 zonas canônicas com tipos de GenStep e suporte JS atual em `docs/MATRIZ-GENSTEPS-ZONAS.md` / `docs/matriz-gensteps-zonas.json` (gerada por `tools/gerar_matriz_gensteps_pmdo.js`). Próximo bloco: B2 (executor de GenSteps).
+- 2026-12-05: B1 concluída. Matriz das 50 zonas canônicas com tipos de GenStep e suporte JS atual em `docs/MATRIZ-GENSTEPS-ZONAS.md` / `docs/matriz-gensteps-zonas.json` (gerada por `tools/gerar_matriz_gensteps_pmdo.js`).
+- 2026-12-05: B2 em andamento (fundação). Plano canônico por zona/segmento/andar extraído para `data/zone_floor_plan.json` (`tools/gerar_zone_floor_plan.cjs`), acessor `src/world/zoneFloorPlan.js` e integração em `ZoneLoader` (`_lerFloorPlan`/`obterFloorPlan`); teste `tools/test_zone_floor_plan_headless.cjs`. Falta consumir o plano no gerador/runtime.

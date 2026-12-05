@@ -15,6 +15,15 @@
 - `docs/MATRIZ-GENSTEPS-ZONAS.md`: matriz resumida por zona + tabela de suporte JS por tipo de GenStep (spawns/itens/traps/temas/terrenos já exportados por JSON; layout ainda fixo no `MapGeneratorPMDO`; passos de layout/salas especiais/script sem executor).
 - `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B1 marcada como concluída; próximo bloco B2.
 
+### Adicionado (2026-12-05) -- Pipeline de GenSteps por andar (B2, fundacao)
+
+- `tools/gerar_zone_floor_plan.cjs` e `data/zone_floor_plan.json`: plano canonico por zona/segmento com ZoneSteps e ranges (floor 1-based no acessor; range 0-based canonico), extraido de `third_party/PMDOSetup/PMDO/Data/Zone/*.json`.
+- `src/world/zoneFloorPlan.js`: acessor `obterPassos/temPasso/tiposPassos/obterNomeAndar` para consulta por zona/andar/segmento.
+- `src/data/ZoneLoader.js`: carrega o plano (`_lerFloorPlan`/`obterFloorPlan`) junto dos demais dados de zona.
+- `tools/test_zone_floor_plan_headless.cjs`: valida sequencia de tipos/nome contra tiny_tunnel canonico e ranges/house de ambush_forest.
+- `jogo.html`: inclui `zoneFloorPlan.js` antes do pipeline de zona.
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md`: B2 marcado como em andamento (fundacao pronta; falta consumo no gerador/runtime).
+
 ### Adicionado (2026-12-05) -- Itens/equipe/especiais da IA (A5)
 
 - `tools/gerarClassificacaoItensPmdo.js` e `src/data/itensClassificacaoPmdo.js`: classificacao canonica gerada dos `Data/Item/*.json` (82 itens com `BerryState`/`SeedState`/`WandState`/`AmmoState` ou `SortCategory 10`), incluindo `ArcThrow`, `UseAction`, efeitos do `UseEvent.OnHits` e status negativos lidos de `Data/Status/*.json`.
