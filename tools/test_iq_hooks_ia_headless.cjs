@@ -34,6 +34,8 @@ const assert = (condicao, mensagem) => {
     'src/core/iqSkillsHooks.js',
     'src/entities/aiFlags.js',
     'src/entities/aiChoices.js',
+    'src/data/itensClassificacaoPmdo.js',
+    'src/entities/aiItens.js',
     'src/entities/pokemonai.js'
 ].forEach(load);
 
@@ -90,7 +92,7 @@ if (hooks) {
     // item_master liga a flag canonica ItemMaster ja existente no motor.
     let usou = 0;
     window.itensChaoManager = { usarItemEquipado: () => { usou++; return true; } };
-    ai._temAlvoNaLinhaArremesso = () => true;
+    ai._inimigoNaLinha = () => ({ alvo: window.player, dx: 1, dy: 0 });
     ator = atorIA('Pikachu', 0);
     ator.equipadoItem = 'ammo_stick';
     assert(ai._tentarUsarItemTatico(ator, window.player, null) === null,
@@ -104,6 +106,6 @@ if (hooks) {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     assert(html.includes('src/entities/aiChoices.js?v=20261205_nucleo_a2'),
         'jogo.html atualiza cache-busting de aiChoices.js');
-    assert(html.includes('src/entities/pokemonai.js?v=20261205_percepcao_a3'),
+    assert(html.includes('src/entities/pokemonai.js?v=20261205_itens_a5'),
         'jogo.html atualiza cache-busting de pokemonai.js');
 }

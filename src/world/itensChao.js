@@ -1,4 +1,4 @@
-﻿// --- ITENS NO CHÃƒO DO ANDAR ATUAL (spawn, render e coleta para a bolsa) ---
+// --- ITENS NO CHÃƒO DO ANDAR ATUAL (spawn, render e coleta para a bolsa) ---
 // Itens ficam em window.itensNoChao = [{ id, sprite, x, y }] (coordenadas de grid).
 // Ao pisar no tile, o lÃ­der coleta e o item vai para window.inventarioJogador.
 
@@ -825,17 +825,49 @@ constructor() {
  // Efeitos de consumo (item 4 do ROADMAP): apenas as entradas Released suportadas.
  // Retorna true se o item foi consumido (a pilha encolheu).
   // PMDO: aliados usam apenas o item equipado/segurado (held item), nao a bolsa da equipe.
-  usarItemEquipado(ator, idForcado) {
+  usarItemEquipado(ator, idForcado, opcoes = {}) {
     if (!ator || ator.estaMorrendo) return false;
     const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
     const id = String(idForcado || (hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(ator) : ator.equipadoItem) || "");
     if (!id) return false;
     const atual = hs && typeof hs.getHeldId === 'function' ? hs.getHeldId(ator) : String(ator.equipadoItem || "");
     if (atual !== id) return false;
-    if (ator.statusAtual === "paralyze") return false;
+    // PreventItemParalysisEvent (BeforeTryActions, dump paralyze.json): paralisado
+    // nao usa itens, exceto os que curam status maior (CurerState).
+    if (ator.statusAtual === "paralyze") {
+      const curaStatusMaior = new Set(['berry_pecha', 'berry_lum', 'medicine_full_heal']);
+      if (!curaStatusMaior.has(id)) return false;
+    }
+    const modo = String((opcoes && opcoes.modo) || 'auto');
     if (id === "orb_rebound") return this.usarOrbRebound(ator, { consumirEquipado: true });
-    if (this.podeLancarInventario(id)) return this.usarItemArremessado(ator, id, { consumirEquipado: true });
+    if (String(id).startsWith('orb_')) return this.usarOrb(String(id), ator);
+    if (String(id).startsWith('wand_')) return this.usarWand(String(id), ator, { consumirEquipado: true });
+    if (id.startsWith('ammo_') || id.startsWith('apricorn_')) {
+      return this.usarItemArremessado(ator, id, { consumirEquipado: true });
+    }
+    if (this.podeUsarInventario(id)) {
+      if (modo === 'arremessar' && this.podeLancarInventario(id)) {
+        return this.usarItemArremessado(ator, id, { consumirEquipado: true });
+      }
+      return this.usarItemDoInventario(id, ator, { consumirEquipado: true }) === true;
+    }
     return false;
+  }
+
+  // Consome o item usado: da bolsa normal ou do slot equipado (IA/held).
+  _consumirItemUsado(id, ator, opcoes = {}) {
+    if (opcoes && opcoes.consumirEquipado) {
+      const hs = (typeof window !== 'undefined') ? window.HeldSystem : null;
+      const atual = hs && typeof hs.getHeldId === 'function'
+        ? hs.getHeldId(ator) : String((ator && ator.equipadoItem) || '');
+      if (String(atual || '') === String(id || '')) {
+        if (hs && typeof hs.setHeld === 'function') hs.setHeld(ator, null);
+        else if (ator) ator.equipadoItem = null;
+        return true;
+      }
+      return false;
+    }
+    return this.removerDoInventario(id, 1);
   }
 
  _atalhos() {
@@ -893,8 +925,8 @@ constructor() {
   return this.usarItemDoInventario(id) === true;
  }
 
- usarItemDoInventario(id) {
- const ator = this._atorItem();
+ usarItemDoInventario(id, atorForcado, opcoes = {}) {
+ const ator = atorForcado || this._atorItem();
  const nome = this._nomeItemUso(id);
  if (!ator) return false;
  const hpAtor = (typeof ator._hpAtualDe === 'function') ? Number(ator._hpAtualDe(ator)) : Number(ator.hpAtual);
@@ -971,7 +1003,7 @@ constructor() {
  if (this._ehSemente(id)) {
   const r = this._aplicarEfeitoSemente(id, ator, {});
   if (r && r.ok) {
-   this.removerDoInventario(id, 1);
+   this._consumirItemUsado(id, ator, opcoes);
    return true;
   }
   return false;
@@ -1004,7 +1036,7 @@ constructor() {
    return false;
   }
   ator.tiposElementais = [ptAlvo];
-  this.removerDoInventario(id, 1);
+  this._consumirItemUsado(id, ator, opcoes);
   window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e mudou para o tipo ${ptAlvo}!`);
   return true;
  }
@@ -1026,7 +1058,7 @@ constructor() {
  return false; // HP cheio: nÃ£o desperdiÃ§a
  }
  const curados = this._curarAtorComQuantia(efeitos.valor === Infinity ? Infinity : efeitos.valor, ator);
- this.removerDoInventario(id, 1);
+ this._consumirItemUsado(id, ator, opcoes);
  window.hud?.enviarMensagemLog(`ï¸ <b>${ator.nome}</b> usou <b>${nome}</b> e recuperou <span style="color:#8affa0">${curados} HP</span>!`);
  return true;
  }
@@ -1036,7 +1068,7 @@ constructor() {
  window.hud?.enviarMensagemLog(` As skills equipadas de <b>${ator.nome}</b> estÃ£o com PP no mÃ¡ximo â€” <b>${nome}</b> nÃ£o foi usado.`);
  return false;
  }
- this.removerDoInventario(id, 1);
+ this._consumirItemUsado(id, ator, opcoes);
  window.hud?.enviarMensagemLog(`ï¸ <b>${ator.nome}</b> usou <b>${nome}</b> e <b>${resultado.habilidade.toUpperCase()}</b> recuperou <span style="color:#8af4ff">${resultado.restaurado} PP</span>!`);
  return true;
  }
@@ -1054,7 +1086,7 @@ constructor() {
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
  if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
- this.removerDoInventario(id, 1);
+ this._consumirItemUsado(id, ator, opcoes);
  window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e foi completamente curado!`);
  return true;
  }
@@ -1073,7 +1105,7 @@ constructor() {
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
  if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
- this.removerDoInventario(id, 1);
+ this._consumirItemUsado(id, ator, opcoes);
  window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e curou <b>${nomeStatus.toUpperCase()}</b>!`);
  return true;
  }
@@ -1088,7 +1120,7 @@ constructor() {
  }
  if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
  if (typeof ator._atualizarBadgeStatus === "function") ator._atualizarBadgeStatus();
- this.removerDoInventario(id, 1);
+ this._consumirItemUsado(id, ator, opcoes);
  window.hud?.enviarMensagemLog(` <b>${ator.nome}</b> usou <b>${nome}</b> e curou o ${nomeStatus === "poison" ? "envenenamento" : "envenenamento grave"}!`);
  return true;
  }
@@ -2274,7 +2306,7 @@ constructor() {
     return false;
   }
 
-  usarWand(id, usuario) {
+  usarWand(id, usuario, opcoes = {}) {
     const k = String(id||'');
     if (!usuario) return false;
     const nome = this._nomeItemUso(k);
@@ -2297,7 +2329,7 @@ constructor() {
           if (window.dungeon.alterarTerreno(gx, gy, 'floor')) n++;
         }
       }
-      if (!this.removerDoInventario(k, 1)) return false;
+      if (!this._consumirItemUsado(k, usuario, opcoes)) return false;
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b> e abriu ${n} tile(s).`);
       return true;
     }
@@ -2326,7 +2358,7 @@ constructor() {
     // IndisponivelEvent nao e efeito implementado: nao consome item nem turno.
     const semEfeito = !efeitos || efeitos.some(ef => ef && ef.t === 'IndisponivelEvent');
     const concluirUso = () => {
-      if (!this.removerDoInventario(k, 1)) return false;
+      if (!this._consumirItemUsado(k, usuario, opcoes)) return false;
       window.hud?.enviarMensagemLog(` <b>${usuario.nome}</b> usou <b>${nome}</b>.`);
       return true;
     };

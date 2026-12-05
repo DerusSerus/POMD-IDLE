@@ -45,7 +45,7 @@ console.log('--- cache-busting ---');
 for (const script of [
     'src/core/snapshotDungeon.js?v=20261129_r2_3_3_exp_receiver',
     'src/ui/telaResultadoDungeon.js?v=20261202_padrao_ui',
-    'src/world/itensChao.js?v=20261202_menus_fix1',
+    'src/world/itensChao.js?v=20261205_itens_a5',
     'src/turns/turnos.js?v=20261130_atk_face_v1'
 ]) {
     assert(html.includes(script), 'script carregado: ' + script);

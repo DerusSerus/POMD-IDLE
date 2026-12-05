@@ -1,7 +1,7 @@
 # Plano de Canonização 100% — IA e Dungeon/Geração/Spawn
 
 Data: 2026-12-03 (atualizado em 2026-12-05)  
-Status: em execução (A1, A2, A3 e A4 concluídas; A5 pendente)
+Status: em execução (A1, A2, A3, A4 e A5 concluídas; A6 pendente)
 
 ## Objetivo
 Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para paridade canônica máxima com PMDO/PMDC/RogueEssence, sem inventar regra.
@@ -47,8 +47,13 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - Pendente: luz canônica do `StalkerPlan` (`Tile.BlockLight`) depende de dados de terreno/`MapStatus` que o motor ainda não modela — registrado para B3/B7.
 - Cobertura: `tools/test_ai_planos_especiais_headless.cjs` (28 verificações).
 
-### A5. Itens/equipe/especiais (pendente)
+### A5. Itens/equipe/especiais (concluida em 2026-12-05)
 - Uso canônico de item/held, thief/shopkeeper, missão/resgate, ordens de equipe.
+- Feito 2026-12-05: classificacao canonica gerada dos `Data/Item/*.json` (82 itens) em `src/data/itensClassificacaoPmdo.js` (`tools/gerarClassificacaoItensPmdo.js`), consultada por `src/entities/aiItens.js` (`AIItensCanonicos`).
+- `GetItemUseValues` (Berry/Seed/Wand/SortCategory 10) e `GetItemThrowValues` (Berry/Seed/Ammo) aplicados em `_tentarUsarItemTatico`; a IA vira o aliado para o alvo antes do uso/arremesso; orbs seguem fora do canonico com `orb_rebound` preservado como adaptacao declarada.
+- `usarItemEquipado` passou a usar `usarItemDoInventario`/`usarWand`/`usarItemArremessado` com `consumirEquipado` e `_consumirItemUsado`, permitindo consumir berry/seed/wand/medicine do slot Held.
+- `ThiefPlan`/`WaitUntilMapStatusPlan("thief")`, `shopkeeper` e o fluxo `thief`/`shopping`/`shop_security` do `shopSystem` auditados; 6 ordens de equipe `Assignable` e o resgate (`slow_wander`/`mission_target`) confirmados.
+- Cobertura: `tools/test_ai_itens_headless.cjs` (38 verificacoes) e `tools/test_ai_especiais_headless.cjs` (34 verificacoes).
 
 ### A6. Validação (pendente)
 - Testes headless por cenário canônico (skill choice, fuga, seguir líder, pegar item, evitar armadilha).
@@ -89,3 +94,4 @@ Levar **IA (planos/táticas/decisão)** e **Dungeon/geração/spawn** para parid
 - 2026-12-05: A2 concluída. Núcleo de decisão (AttackChoice 0-4, acerto imaginado, SmartAttack por grupo, PositionChoice) alinhado a `AIPlan.cs/AttackFoesPlan.cs` e coberto por `tools/test_ai_nucleo_decisao_headless.cjs`.
 - 2026-12-05: A3 concluída. `SeeChars` derivado de item/MapStatus, `respectPeers`/`GetPathsPermissive` no caminho da IA e `targetLoc`; coberto por `tools/test_ai_percepcao_headless.cjs`.
 - 2026-12-05: A4 concluída. `AvoidPlan`/`DumbAvoid`, `RetreaterPlan`, `ThiefPlan`, `PreparePlan`, `PreBuffPlan`, `LeadSkillPlan`, `CultDancePlan` e `StalkerPlan` alinhados aos fontes PMDC; coberto por `tools/test_ai_planos_especiais_headless.cjs`. Pendência de luz do `StalkerPlan` registrada para B3/B7.
+- 2026-12-05: A5 concluída. Uso canônico de item/held pela IA (classificação gerada dos `Data/Item/*.json`), arremesso/wand com a direção do alvo, consumo do slot Held, auditagem de thief/shopkeeper e confirmação das ordens de equipe e do resgate; coberto por `tools/test_ai_itens_headless.cjs` e `tools/test_ai_especiais_headless.cjs`.

@@ -1,5 +1,16 @@
 ## [Nao Lancado] - 2026-12-05
 
+### Adicionado (2026-12-05) -- Itens/equipe/especiais da IA (A5)
+
+- `tools/gerarClassificacaoItensPmdo.js` e `src/data/itensClassificacaoPmdo.js`: classificacao canonica gerada dos `Data/Item/*.json` (82 itens com `BerryState`/`SeedState`/`WandState`/`AmmoState` ou `SortCategory 10`), incluindo `ArcThrow`, `UseAction`, efeitos do `UseEvent.OnHits` e status negativos lidos de `Data/Status/*.json`.
+- `src/entities/aiItens.js`: `AIItensCanonicos` implementa `GetItemUseValues` (Berry/Seed/Wand/cat10) e `GetItemThrowValues` (Berry/Seed/Ammo) de `AIPlan.cs`.
+- `src/entities/pokemonai.js`: `_tentarUsarItemTatico` usa a classificacao canonica (cura/status/PP/comida/buff no proprio ator; wand/debuff e arremesso no inimigo em linha com o aliado virado para o alvo). Orbs seguem fora do canonico; `orb_rebound` mantem o uso tatico como adaptacao declarada.
+- `src/world/itensChao.js`: `usarItemEquipado` consome berry/seed/wand/medicine do slot Held via `_consumirItemUsado`; `usarItemDoInventario`, `usarWand` e `usarItemArremessado` aceitam `consumirEquipado`.
+- `tools/test_ai_itens_headless.cjs` (38 verificacoes) e `tools/test_ai_especiais_headless.cjs` (34 verificacoes): itens da IA; ordens de equipe (6 `Assignable`), `thief`/`shopkeeper`, `WaitUntilMapStatusPlan("thief")`, `shopSystem.marcarThief` e resgate (`slow_wander`/`mission_target`).
+- `tools/test_iq_hooks_ia_headless.cjs`, `tools/test_iq_hooks_terreno_headless.cjs` e `tools/test_integracao_resultado_dungeon_headless.cjs`: cache-busting esperado atualizado.
+- `docs/PLANO-CANONICO-IA-DUNGEON-100.md` e `docs/RELATORIO-PARIDADE-IA-2026-12-05.md`: A5 marcada como concluida.
+- `jogo.html`: `itensClassificacaoPmdo.js` e `aiItens.js` adicionados antes de `pokemonai.js`; cache-busting de `pokemonai.js` e `itensChao.js` para `20261205_itens_a5`.
+
 ### Corrigido (2026-12-05) -- Planos especiais da IA (A4)
 
 - `src/entities/pokemonai.js`: `AvoidPlan` reescrito como `DumbAvoid` fiel ao `AvoidPlan.cs` — `GetSeenCharacters(Alignment)`, fila estavel de `Dir8.None` a `Dir8.DownLeft`, soma de distancias euclidianas, `Grid.IsDirBlocked` (diagonais so por terreno), `TrapAvoider`, `respectPeers = !preThink`, pre-filtro de rank quando `RunFromAllies && !RunFromFoes` e `AbortIfCornered` decidindo `null`/`WAIT`.

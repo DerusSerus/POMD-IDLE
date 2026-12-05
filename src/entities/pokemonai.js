@@ -2870,13 +2870,13 @@ if (Math.random() < 0.65 && this.podePisarTileIA(frenteX, frenteY, ator, plan)) 
   const itemId = String(aliado.equipadoItem || '');
   if (!itemId) return null;
 
-  const taticaId = String(aliado.taticaId || (aliado.tatica && aliado.tatica.id) || 'stick_together').toLowerCase();
-  const cauteloso = taticaId === 'avoid_trouble' || taticaId === 'get_away' || taticaId === 'wait_there';
-  const hpAliado = this._hpFracao(aliado);
-  const inimigos = Array.isArray(window.listaInimigos)
-   ? window.listaInimigos.filter(e => e && !e.estaMorrendo && this._ehAlvoHostil(e)) : [];
-
+  // Orbs nao entram na classificacao canonica de uso/arremesso (AIPlan.cs).
+  // O comportamento tatico de orb_rebound aprovado no motor e preservado.
   if (itemId === 'orb_rebound') {
+   const taticaId = String(aliado.taticaId || (aliado.tatica && aliado.tatica.id) || 'stick_together').toLowerCase();
+   const cauteloso = taticaId === 'avoid_trouble' || taticaId === 'get_away' || taticaId === 'wait_there';
+   const hpAliado = this._hpFracao(aliado);
+   const inimigos = this._inimigosVivos();
    let inimigosProximos = 0;
    for (const e of inimigos) {
     const dA = this.distanciaChebyshev(aliado.gridX, aliado.gridY, e.gridX, e.gridY);
@@ -2895,16 +2895,114 @@ if (Math.random() < 0.65 && this.podePisarTileIA(frenteX, frenteY, ator, plan)) 
    return null;
   }
 
-  if (itemId === 'ammo_stick') {
-   // Anti-desperdicio: arremessa o item equipado apenas se houver inimigo na linha e no alcance.
-   if (this._temAlvoNaLinhaArremesso(aliado)) {
-    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId);
+  const C = window.AIItensCanonicos;
+  if (!C || typeof C.classificar !== 'function' || !C.classificar(itemId)) return null;
+
+  // Uso em si: somente itens sem efeito negativo/ofensivo (o valor do canone
+  // descartaria um efeito que prejudica o proprio usuario).
+  const negativo = C.ehDebuff(itemId) || C.ehOfensivo(itemId);
+  if (!negativo && C.podeUsar(itemId)) {
+   for (const efeito of C.efeitosDeUso(itemId)) {
+    if (!this._itemUsoVale(aliado, efeito)) continue;
+    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId, { modo: 'usar' });
     if (ok) return { tipo: 'ITEM', itemId: itemId };
+    break;
+   }
+  }
+
+  // Wands uteis: UseAction ProjectileAction, usadas na direcao do inimigo.
+  if (C.ehWandUtil(itemId)) {
+   const alvoLinha = this._inimigoNaLinha(aliado, 8);
+   if (alvoLinha) {
+    this._virarPara(aliado, alvoLinha.dx, alvoLinha.dy);
+    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId, { modo: 'usar' });
+    if (ok) return { tipo: 'ITEM', itemId: itemId, alvo: alvoLinha.alvo };
    }
    return null;
   }
 
+  // Arremesso canonico (Berry/Seed/Ammo) em inimigo na linha.
+  if (C.ehArremessoUtil(itemId)) {
+   const alvoLinha = this._inimigoNaLinha(aliado, 8);
+   if (alvoLinha) {
+    this._virarPara(aliado, alvoLinha.dx, alvoLinha.dy);
+    const ok = window.itensChaoManager.usarItemEquipado(aliado, itemId, { modo: 'arremessar' });
+    if (ok) return { tipo: 'ITEM', itemId: itemId, alvo: alvoLinha.alvo };
+   }
+  }
   return null;
+ }
+
+ // Valor de uso do item em si, aproximando GetActionDirValue do AIPlan.cs.
+ _itemUsoVale(aliado, efeito) {
+  if (!aliado) return false;
+  if (efeito === 'cura_status') return !!aliado.statusAtual;
+  if (efeito === 'cura_hp') return this._hpFracao(aliado) <= 0.7;
+  if (efeito === 'cura_pp') return this._ppFracao(aliado) <= 0.25;
+  if (efeito === 'comida') return this._fomeDe(aliado) <= 30;
+  if (efeito === 'buff') return this._inimigosVivos().length > 0;
+  return false;
+ }
+
+ _ppFracao(ator) {
+  const slots = Array.isArray(ator && ator.skillsEquipadas) ? ator.skillsEquipadas
+   : (Array.isArray(ator && ator.moves) ? ator.moves : []);
+  let atual = 0, maximo = 0;
+  for (const s of slots) {
+   if (!s) continue;
+   atual += Number(s.ppAtual != null ? s.ppAtual : s.charges) || 0;
+   maximo += Number(s.ppMax != null ? s.ppMax : s.baseCharges) || 0;
+  }
+  if (maximo <= 0) return 1;
+  return atual / maximo;
+ }
+
+ _fomeDe(ator) {
+  const v = Number(ator && ator.belly != null ? ator.belly : ator && ator.barriga);
+  return Number.isFinite(v) ? v : 100;
+ }
+
+ _inimigosVivos() {
+  return Array.isArray(window.listaInimigos)
+   ? window.listaInimigos.filter(e => e && !e.estaMorrendo && this._ehAlvoHostil(e)) : [];
+ }
+
+ _virarPara(ator, dx, dy) {
+  if (!ator) return;
+  const sx = Math.sign(Number(dx) || 0), sy = Math.sign(Number(dy) || 0);
+  if ((sx || sy) && typeof ator.atualizarDirecaoOlhar === 'function') ator.atualizarDirecaoOlhar(sx, sy);
+ }
+
+ // Inimigo mais proximo em linha reta (8 direcoes); a linha para em parede/ator.
+ _inimigoNaLinha(aliado, alcanceMax) {
+  if (!aliado) return null;
+  const alcance = Math.max(1, Number(alcanceMax) || 8);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  let melhor = null;
+  for (const [dx, dy] of dirs) {
+   for (let i = 1; i <= alcance; i++) {
+    const x = (aliado.gridX || 0) + dx * i;
+    const y = (aliado.gridY || 0) + dy * i;
+    if (window.dungeon && typeof window.dungeon.isChao === 'function' && !window.dungeon.isChao(x, y)) break;
+    let ator = null;
+    if (window.dungeon && typeof window.dungeon.obterAtorEm === 'function') {
+     try { ator = window.dungeon.obterAtorEm(x, y); } catch (_) { ator = null; }
+    }
+    if (!ator) ator = this._inimigosVivos().find(e => e.gridX === x && e.gridY === y) || null;
+    if (!ator) {
+     const aliados = Array.isArray(window.listaAliados) ? window.listaAliados : [];
+     ator = aliados.find(e => e && e !== aliado && !e.estaMorrendo && e.gridX === x && e.gridY === y) || null;
+    }
+    if (!ator && window.player && window.player !== aliado && !window.player.estaMorrendo
+     && window.player.gridX === x && window.player.gridY === y) ator = window.player;
+    if (!ator || ator === aliado) continue;
+    if (this._ehAlvoHostil(ator)) {
+     if (!melhor || i < melhor.d) melhor = { alvo: ator, dx, dy, d: i };
+    }
+    break;
+   }
+  }
+  return melhor;
  }
 
 

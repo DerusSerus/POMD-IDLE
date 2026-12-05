@@ -93,10 +93,18 @@ Fonte: `AIPlan.cs` (`TryAttackChoice`, `TryDefaultAttackChoice`, `TryDumbAttackC
 - Cobertura: `tools/test_ai_planos_especiais_headless.cjs` (28 verificações).
 - Pendência assumida: `Tile.BlockLight`/terreno `BlockLight` ainda não existe no motor, então a checagem de escuridão do `StalkerPlan` fica para B3/B7; o motor mantém o fallback de perseguição nas 8 direções.
 
+### A5. Itens/equipe/especiais (concluída em 2026-12-05)
+- Classificação canônica de itens gerada dos `Data/Item/*.json` (82 itens com `BerryState`/`SeedState`/`WandState`/`AmmoState` ou `SortCategory 10`) em `src/data/itensClassificacaoPmdo.js`, por `tools/gerarClassificacaoItensPmdo.js`; os status referenciados são lidos de `Data/Status/*.json` (`MajorStatusState`/`BadStatusState` = debuff).
+- `src/entities/aiItens.js` (`AIItensCanonicos`) implementa `GetItemUseValues` (Berry/Seed/Wand/cat10) e `GetItemThrowValues` (Berry/Seed/Ammo) de `AIPlan.cs`.
+- `_tentarUsarItemTatico` usa a classificação: cura/status/PP/comida/buff no próprio ator, wand/debuff e arremesso em inimigo na linha (8 direções) com o aliado virado para o alvo. Orbs ficam fora do canônico; `orb_rebound` mantém o comportamento tático aprovado como adaptação declarada.
+- `usarItemEquipado` consome o slot Held via `_consumirItemUsado`; `usarItemDoInventario`, `usarWand` e `usarItemArremessado` aceitam `consumirEquipado`.
+- `ThiefPlan`/`WaitUntilMapStatusPlan("thief")` e as táticas `thief`/`shopkeeper` já estavam alinhados; `shopSystem.marcarThief` aplica `thief`, hostiliza o lojista e aciona guardas (`shopping`/`shop_security` auditados).
+- Ordens de equipe: exatamente as 6 táticas `Assignable` do canônico (`stick_together`, `go_after_foes`, `avoid_trouble`, `get_away`, `split_up`, `wait_there`). Resgate: alvo neutro com `slow_wander`; `mission_target` canônico.
+- Cobertura: `tools/test_ai_itens_headless.cjs` (38 verificações) e `tools/test_ai_especiais_headless.cjs` (34 verificações).
+
 ## Pendencias canonicas (proximas fases)
 
 - A4 residual: `AttackFoesPlan` ainda nao aplica os turnos extras por rank (`extraTurns > 0` forca `PositionChoice.Avoid` no canonico).
-- A5: itens/equipe/especiais (held item, loja, resgate).
 - A6: cenarios headless de comportamento (fuga, seguir lider, pegar item, evitar armadilha).
 
 ## Diferenca de adaptacao IDLE
