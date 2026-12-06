@@ -48,9 +48,62 @@ class RegenManager {
  return Math.floor(quantidade);
  }
 
- // Tick para UM ator (líder ou inimigo) no fim da rodada — silencioso total
+ // Dano de fome canonico (Universal.json -> NaturalPercentRegenEvent.StarvePercent = -60 -> -6% MaxHP/turno).
+ _calcularDanoFome(alvo) {
+ let maxHP;
+ if (alvo && typeof alvo.obterVidaMaxima === "function") maxHP = alvo.obterVidaMaxima();
+ else if (alvo) maxHP = alvo.vidaMaximaBase || alvo.hpMaximo || 45;
+ else maxHP = 45;
+ return Math.max(1, Math.floor((maxHP * 60) / 1000));
+ }
+
+ _estaFaminto(alvo) {
+ if (!alvo || typeof alvo !== "object") return false;
+ if (typeof window !== "undefined" && window.fome && typeof window.fome.estaFaminto === "function") {
+ return window.fome.estaFaminto(alvo);
+ }
+ const temValor = Number.isFinite(Number(alvo.belly)) || Number.isFinite(Number(alvo.barriga));
+ if (!temValor) return false;
+ const v = Number.isFinite(Number(alvo.belly)) ? Number(alvo.belly) : Number(alvo.barriga);
+ return v <= 0;
+ }
+
+ aplicarDanoFome(alvo) {
+ if (!alvo || alvo.estaMorrendo || alvo.dead) return 0;
+ if (!this._estaFaminto(alvo)) return 0;
+ const dano = this._calcularDanoFome(alvo);
+ if (alvo === window.player && typeof window.heroiHP === "number") {
+ const atual = Math.max(0, Number(window.heroiHP) || 0);
+ if (atual <= 0) return 0;
+ const novo = Math.max(0, atual - dano);
+ window.heroiHP = novo;
+ alvo.hpAtual = novo;
+ alvo.hp = novo;
+ window.hud?.enviarMensagemLog?.(`${alvo.nome || 'Lider'} perdeu ${dano} HP de fome!`);
+ if (window.hud && typeof window.hud.atualizarHPDisplay === "function") window.hud.atualizarHPDisplay();
+ return dano;
+ }
+ const atualEnt = (typeof alvo._hpAtualDe === "function")
+ ? alvo._hpAtualDe(alvo)
+ : Math.max(0, Number(alvo.hpAtual ?? alvo.hp) || 0);
+ if (atualEnt <= 0) return 0;
+ const novo = Math.max(0, atualEnt - dano);
+ if (typeof alvo._setHP === "function") alvo._setHP(alvo, novo);
+ else {
+ alvo.hp = novo;
+ if (typeof alvo.hpAtual === "number") alvo.hpAtual = novo;
+ }
+ return dano;
+ }
+
+ // Tick para UM ator (lider ou inimigo) no fim da rodada
  aplicarRegeneracao(alvo, opcoes = {}) {
  if (!alvo || alvo.estaMorrendo) return 0;
+ // Canonico (NaturalPercentRegenEvent): com barriga em 0 nao regenera HP e sofre StarvePercent (-6%).
+ if (this._estaFaminto(alvo)) {
+ if (opcoes.aplicarFome !== false) this.aplicarDanoFome(alvo);
+ return 0;
+ }
  if (this.estaEmCombate()) return 0;
  const contextoIq = { quantidade: this._calcularRegeneracao(alvo) };
  if (window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
@@ -87,20 +140,26 @@ class RegenManager {
  return efetivo;
  }
 
- // Aplica o tick de regeneração em todos os atores vivos (líder + inimigos)
+ // Aplica o tick de regeneracao (e starvation com barriga 0, mesmo em combate) em todos os atores vivos
  aplicarRegeneracaoRodada(opcoes = {}) {
- if (this.estaEmCombate()) return 0;
+ const emCombate = this.estaEmCombate();
  let total = 0;
  const alvos = [
  window.player,
  ...(Array.isArray(window.listaAliados) ? window.listaAliados : []),
  ...(Array.isArray(window.listaInimigos) ? window.listaInimigos : [])
- ].filter(a => a && !a.estaMorrendo);
+ ].filter(a => a && !a.estaMorrendo && !a.dead);
  const vistos = new Set();
  for (const alvo of alvos) {
  if (vistos.has(alvo)) continue;
  vistos.add(alvo);
+ if (this._estaFaminto(alvo)) {
+ this.aplicarDanoFome(alvo);
+ continue;
+ }
+ if (!emCombate) {
  total += this.aplicarRegeneracao(alvo, opcoes);
+ }
  }
  return total;
  }

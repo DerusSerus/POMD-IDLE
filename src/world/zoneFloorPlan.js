@@ -82,18 +82,92 @@ class ZoneFloorPlan {
     return tpl.replace(/\{0\}/g, String(Math.max(1, Number(floor) || 1)));
   }
 
+  obterFloorDef(zoneId, floor = 1, segmentIndex = 0, rng = null) {
+    const seg = this.obterSegmento(zoneId, segmentIndex);
+    if (!seg) return null;
+    const idx = Math.max(0, (Number(floor) || 1) - 1);
+    let def = null;
+    if (Array.isArray(seg.floorMap) && Array.isArray(seg.floorDefs) && seg.floorMap.length > 0) {
+      const clamped = Math.min(idx, seg.floorMap.length - 1);
+      const ref = seg.floorMap[clamped];
+      def = seg.floorDefs[ref] || null;
+    } else if (Array.isArray(seg.floors) && seg.floors.length > 0) {
+      def = seg.floors[Math.min(idx, seg.floors.length - 1)] || null;
+    }
+    if (!def) return null;
+    if (def.floorType === 'ChanceFloorGen' && Array.isArray(def.variants) && def.variants.length > 0) {
+      const randFn = (typeof rng === 'function') ? rng : Math.random;
+      let total = 0;
+      for (const v of def.variants) total += Math.max(0, Number(v && v.rate) || 0);
+      if (total > 0) {
+        let r = randFn() * total;
+        for (const v of def.variants) {
+          r -= Math.max(0, Number(v && v.rate) || 0);
+          if (r <= 0) return v.floor || def;
+        }
+      }
+      return def.variants[0].floor || def;
+    }
+    return def;
+  }
+
+  obterPassosEspeciais(zoneId, floor = 1, segmentIndex = 0) {
+    const passos = this.obterPassos(zoneId, floor, segmentIndex);
+    const idx = Math.max(0, (Number(floor) || 1) - 1);
+    const dentro = (r) => {
+      if (!r) return true;
+      const min = Number.isFinite(Number(r.min)) ? Number(r.min) : 0;
+      const max = Number.isFinite(Number(r.max)) ? Number(r.max) : min;
+      return idx >= min && idx <= max;
+    };
+    const houses = [];
+    const shops = [];
+    const vaults = [];
+    const bosses = [];
+    const specialRooms = [];
+    const extraItems = [];
+    const visitar = (p) => {
+      if (!p) return;
+      if (p.type === 'SpreadHouseZoneStep') houses.push(p);
+      if (p.type === 'SpreadVaultZoneStep') vaults.push(p);
+      if (p.type === 'SpreadBossZoneStep') bosses.push(p);
+      if (p.type === 'SpreadRoomZoneStep') specialRooms.push(p);
+      if (Array.isArray(p.combinedSteps)) {
+        for (const sub of p.combinedSteps) {
+          if (sub && dentro(sub.range)) visitar(sub);
+        }
+      }
+      if (Array.isArray(p.shops)) {
+        for (const sh of p.shops) {
+          if (sh && dentro(sh.range)) shops.push(Object.assign({ chance: p.chance, spreadPlan: p.spreadPlan, quotaMin: p.quotaMin, quotaMax: p.quotaMax }, sh));
+        }
+      }
+      if (Array.isArray(p.extraItems)) {
+        for (const it of p.extraItems) {
+          if (it && dentro(it.range)) extraItems.push(Object.assign({ chance: p.chance, spreadPlan: p.spreadPlan }, it));
+        }
+      }
+    };
+    for (const p of passos) visitar(p);
+    return { houses, shops, vaults, bosses, specialRooms, extraItems };
+  }
+
   // Resumo util para o gerador/runtime (B2/B3/B5).
   resumirAndar(zoneId, floor = 1, segmentIndex = 0) {
     const passos = this.obterPassos(zoneId, floor, segmentIndex);
     const tipos = this.tiposPassos(zoneId, floor, segmentIndex);
     const tem = (t) => tipos.includes(t);
+    const especiais = this.obterPassosEspeciais(zoneId, floor, segmentIndex);
+    const floorDef = this.obterFloorDef(zoneId, floor, segmentIndex);
     return {
       zoneId: String(zoneId || ''),
       floor: Math.max(1, Number(floor) || 1),
       segmentIndex: Number(segmentIndex) || 0,
       tipos,
       nome: this.obterNomeAndar(zoneId, floor, segmentIndex),
+      floorDef,
       temHouse: tem('SpreadHouseZoneStep'),
+      temShop: especiais.shops.length > 0,
       temVault: tem('SpreadVaultZoneStep'),
       temBoss: tem('SpreadBossZoneStep'),
       temSealedRoom: tem('SpreadRoomZoneStep'),
@@ -104,6 +178,7 @@ class ZoneFloorPlan {
       temItemSpawn: tem('ItemSpawnZoneStep'),
       temTeamSpawn: tem('TeamSpawnZoneStep'),
       temTileSpawn: tem('TileSpawnZoneStep'),
+      especiais,
       passos
     };
   }

@@ -105,7 +105,9 @@ window.visao = (() => {
     const dungeon = window.dungeon;
     if (!dungeon || typeof dungeon.isChao !== 'function') return false;
     if (x < 0 || y < 0 || x >= dungeon.colunasGrid || y >= dungeon.linhasGrid) return true;
-    return !dungeon.isChao(x, y);
+    if (!dungeon.isChao(x, y)) return true;
+    if (typeof dungeon.tileBloqueiaLuz === 'function') return !!dungeon.tileBloqueiaLuz(x, y);
+    return false;
   }
 
   function castLight(ox, oy, row, start, end, raio, xx, xy, yx, yy, visiveis) {

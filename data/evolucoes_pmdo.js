@@ -411,4 +411,75 @@
     "zubat": { tipo: 'nivel', valor: 22, destino: "Golbat" },
     "zweilous": { tipo: 'nivel', valor: 64, destino: "Hydreigon" },
   };
+
+  // Ramos multiplos e evolucoes complementares canonicas (Data/Monster/*.json -> Promotions).
+  window.EVOLUCOES_RAMOS_PMDO = {
+    "aipom": [{"tipo":"nivel","destino":"Ambipom","valor":20,"extras":["golpe:double_hit"]}],
+    "applin": [{"tipo":"item","destino":"Flapple","item":"food_apple_big"},{"tipo":"item","destino":"Appletun","item":"food_apple_huge"}],
+    "azurill": [{"tipo":"nivel","destino":"Marill","valor":20,"extras":["amizade"]}],
+    "bisharp": [{"tipo":"nivel","destino":"Kingambit","valor":20,"extras":["parceiro:bisharp"]}],
+    "bonsly": [{"tipo":"nivel","destino":"Sudowoodo","valor":20,"extras":["golpe:mimic"]}],
+    "budew": [{"tipo":"nivel","destino":"Roselia","valor":20,"extras":["amizade"]}],
+    "buneary": [{"tipo":"nivel","destino":"Lopunny","valor":20,"extras":["amizade"]}],
+    "burmy": [{"tipo":"nivel","destino":"Wormadam","valor":20,"extras":["genero:2"]},{"tipo":"nivel","destino":"Mothim","valor":20,"extras":["genero:1"]}],
+    "chansey": [{"tipo":"nivel","destino":"Blissey","valor":20,"extras":["amizade"]}],
+    "charjabug": [{"tipo":"nivel","destino":"Vikavolt","valor":20,"extras":["local:steel"]}],
+    "chingling": [{"tipo":"nivel","destino":"Chimecho","valor":20,"extras":["amizade"]}],
+    "cleffa": [{"tipo":"nivel","destino":"Clefairy","valor":20,"extras":["amizade"]}],
+    "clobbopus": [{"tipo":"nivel","destino":"Grapploct","valor":20,"extras":["golpe:taunt"]}],
+    "cosmoem": [{"tipo":"nivel","destino":"Solgaleo","valor":53},{"tipo":"nivel","destino":"Lunala","valor":53}],
+    "dunsparce": [{"tipo":"nivel","destino":"Dudunsparce","valor":20,"extras":["golpe:hyper_drill"]}],
+    "eevee": [{"tipo":"item","destino":"Vaporeon","item":"evo_water_stone"},{"tipo":"item","destino":"Jolteon","item":"evo_thunder_stone"},{"tipo":"item","destino":"Flareon","item":"evo_fire_stone"},{"tipo":"item","destino":"Espeon","item":"evo_sun_ribbon","extras":["amizade"]},{"tipo":"item","destino":"Umbreon","item":"evo_lunar_ribbon","extras":["amizade"]},{"tipo":"item","destino":"Leafeon","item":"evo_leaf_stone"},{"tipo":"item","destino":"Glaceon","item":"evo_ice_stone"},{"tipo":"nivel","destino":"Sylveon","valor":20,"extras":["golpe_tipo:fairy"]}],
+    "girafarig": [{"tipo":"nivel","destino":"Farigiraf","valor":20,"extras":["golpe:twin_beam"]}],
+    "gloom": [{"tipo":"item","destino":"Vileplume","item":"evo_leaf_stone"},{"tipo":"item","destino":"Bellossom","item":"evo_sun_stone"}],
+    "golbat": [{"tipo":"nivel","destino":"Crobat","valor":20,"extras":["amizade"]}],
+    "igglybuff": [{"tipo":"nivel","destino":"Jigglypuff","valor":20,"extras":["amizade"]}],
+    "inkay": [{"tipo":"nivel","destino":"Malamar","valor":20,"extras":["clima:"]}],
+    "karrablast": [{"tipo":"nivel","destino":"Escavalier","valor":20,"extras":["parceiro:shelmet"]}],
+    "kirlia": [{"tipo":"nivel","destino":"Gardevoir","valor":30},{"tipo":"item","destino":"Gallade","item":"evo_dawn_stone","extras":["genero:1"]}],
+    "lickitung": [{"tipo":"nivel","destino":"Lickilicky","valor":20,"extras":["golpe:rollout"]}],
+    "magneton": [{"tipo":"nivel","destino":"Magnezone","valor":20,"extras":["local:steel"]}],
+    "mantyke": [{"tipo":"nivel","destino":"Mantine","valor":20,"extras":["parceiro:remoraid"]}],
+    "meowth": [{"tipo":"nivel","destino":"Persian","valor":28},{"tipo":"nivel","destino":"Perrserker","valor":28}],
+    "mime_jr": [{"tipo":"nivel","destino":"Mr. Mime","valor":20,"extras":["golpe:mimic"]}],
+    "munchlax": [{"tipo":"nivel","destino":"Snorlax","valor":20,"extras":["amizade"]}],
+    "nosepass": [{"tipo":"nivel","destino":"Probopass","valor":20,"extras":["local:steel"]}],
+    "pancham": [{"tipo":"nivel","destino":"Pangoro","valor":20,"extras":["parceiro:dark"]}],
+    "pichu": [{"tipo":"nivel","destino":"Pikachu","valor":20,"extras":["amizade"]}],
+    "piloswine": [{"tipo":"nivel","destino":"Mamoswine","valor":20,"extras":["golpe:ancient_power"]}],
+    "poipole": [{"tipo":"nivel","destino":"Naganadel","valor":20,"extras":["golpe:dragon_pulse"]}],
+    "poliwhirl": [{"tipo":"item","destino":"Poliwrath","item":"evo_water_stone"},{"tipo":"item","destino":"Politoed","item":"evo_kings_rock"}],
+    "primeape": [{"tipo":"nivel","destino":"Annihilape","valor":20,"extras":["golpe:rage_fist"]}],
+    "qwilfish": [{"tipo":"nivel","destino":"Overqwil","valor":20,"extras":["golpe:barb_barrage"]}],
+    "scyther": [{"tipo":"item","destino":"Scizor","item":"held_metal_coat"},{"tipo":"item","destino":"Kleavor","item":"held_hard_stone"}],
+    "shelmet": [{"tipo":"nivel","destino":"Accelgor","valor":20,"extras":["parceiro:karrablast"]}],
+    "sliggoo": [{"tipo":"nivel","destino":"Goodra","valor":20,"extras":["clima:"]}],
+    "slowpoke": [{"tipo":"nivel","destino":"Slowbro","valor":37},{"tipo":"item","destino":"Slowking","item":"evo_kings_rock"}],
+    "sneasel": [{"tipo":"item","destino":"Weavile","item":"evo_lunar_ribbon"},{"tipo":"item","destino":"Sneasler","item":"evo_sun_ribbon"}],
+    "snorunt": [{"tipo":"nivel","destino":"Glalie","valor":42},{"tipo":"item","destino":"Froslass","item":"evo_dawn_stone","extras":["genero:2"]}],
+    "stantler": [{"tipo":"nivel","destino":"Wyrdeer","valor":20,"extras":["golpe:psyshield_bash"]}],
+    "steenee": [{"tipo":"nivel","destino":"Tsareena","valor":20,"extras":["golpe:stomp"]}],
+    "swadloon": [{"tipo":"nivel","destino":"Leavanny","valor":20,"extras":["amizade"]}],
+    "tangela": [{"tipo":"nivel","destino":"Tangrowth","valor":20,"extras":["golpe:ancient_power"]}],
+    "togepi": [{"tipo":"nivel","destino":"Togetic","valor":20,"extras":["amizade"]}],
+    "type_null": [{"tipo":"nivel","destino":"Silvally","valor":20,"extras":["amizade"]}],
+    "tyrogue": [{"tipo":"nivel","destino":"Hitmonlee","valor":20,"extras":["stats"]},{"tipo":"nivel","destino":"Hitmonchan","valor":20,"extras":["stats"]},{"tipo":"nivel","destino":"Hitmontop","valor":20,"extras":["stats"]}],
+    "woobat": [{"tipo":"nivel","destino":"Swoobat","valor":20,"extras":["amizade"]}],
+    "wooper": [{"tipo":"nivel","destino":"Quagsire","valor":20},{"tipo":"nivel","destino":"Clodsire","valor":20}],
+    "wurmple": [{"tipo":"nivel","destino":"Silcoon","valor":7},{"tipo":"nivel","destino":"Cascoon","valor":7}],
+    "yamask": [{"tipo":"nivel","destino":"Cofagrigus","valor":34},{"tipo":"nivel","destino":"Runerigus","valor":20,"extras":["clima:"]}],
+    "yanma": [{"tipo":"nivel","destino":"Yanmega","valor":20,"extras":["golpe:ancient_power"]}]
+  };
+
+  window.obterRamosEvolucaoPMDO = function (nome) {
+    const chave = String(nome || '').toLowerCase().trim();
+    if (!chave) return [];
+    if (Object.prototype.hasOwnProperty.call(window.EVOLUCOES_RAMOS_PMDO, chave)) {
+      return window.EVOLUCOES_RAMOS_PMDO[chave].map(r => Object.assign({}, r));
+    }
+    if (Object.prototype.hasOwnProperty.call(window.EVOLUCOES_PMDO, chave)) {
+      return [Object.assign({}, window.EVOLUCOES_PMDO[chave])];
+    }
+    return [];
+  };
 })();

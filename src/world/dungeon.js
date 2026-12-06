@@ -515,7 +515,7 @@ class DungeonManager {
   return this.mapaAtual;
  }
 
- gerarNovoMapa(largura = 42, altura = 32) {
+ gerarNovoMapa(largura = 42, altura = 32, opcoes = {}) {
  if (typeof window !== "undefined") window.mapaDebugSemCriaturas = false;
  if (!this.gerador && typeof MapGeneratorPMDO !== "undefined") {
  this.gerador = new MapGeneratorPMDO();
@@ -526,22 +526,43 @@ class DungeonManager {
  this.armadilhas = new Map();
 
  if (this.gerador) {
- // Terrenos declarados pela zona/piso entram como camada informativa; a
- // matriz binaria do mapa nao e alterada (R2 2.2 F2).
+ // Terrenos declarados pela zona/piso e FloorDef canonico (B2/B3).
  let tiposTerreno = null;
+ let floorDef = opcoes.floorDef || null;
+ let zona = null;
+ const andar = (typeof window !== "undefined" && Number(window.andarAtual) > 0) ? Number(window.andarAtual) : 1;
  try {
-  const andar = (typeof window !== "undefined" && Number(window.andarAtual) > 0) ? Number(window.andarAtual) : 1;
-  const zona = (typeof window !== "undefined" && window.zoneLoader?.zonaDoAndar)
+  zona = (typeof window !== "undefined" && window.zoneLoader?.zonaDoAndar)
    ? window.zoneLoader.zonaDoAndar(andar) : null;
   if (zona && typeof window.zoneLoader.terrenosDoAndar === "function") {
    tiposTerreno = window.zoneLoader.terrenosDoAndar(zona, andar);
   }
+  if (!floorDef && zona && typeof window !== "undefined" && window.zoneFloorPlan && typeof window.zoneFloorPlan.obterFloorDef === "function") {
+   floorDef = window.zoneFloorPlan.obterFloorDef(zona.id, andar, 0);
+  }
  } catch (_) { tiposTerreno = null; }
- this.mapaAtual = this.gerador.gerar({
-  largura: this.colunasGrid, altura: this.linhasGrid,
-  colsGrade: 3, linsGrade: 3, terrenos: tiposTerreno
- });
+
+ let seed = (opcoes && opcoes.seed !== undefined) ? opcoes.seed : undefined;
+ if (seed === undefined && typeof window !== "undefined" && window.__seedRun !== undefined && window.__seedRun !== null) {
+  seed = `${window.__seedRun}:${zona ? zona.id : 'legacy'}:${andar}`;
+ }
+
+ const genOpts = {
+  terrenos: tiposTerreno,
+  floorDef,
+  seed
+ };
+ if (opcoes.larguraExplicita || !floorDef) {
+  genOpts.largura = this.colunasGrid;
+  genOpts.altura = this.linhasGrid;
+  genOpts.colsGrade = 3;
+  genOpts.linsGrade = 3;
+ }
+ this.mapaAtual = this.gerador.gerar(genOpts);
  this.matrizTiles = this.mapaAtual.matriz;
+ this.colunasGrid = this.mapaAtual.largura || this.colunasGrid;
+ this.linhasGrid = this.mapaAtual.altura || this.linhasGrid;
+ this.seedLayout = this.mapaAtual.seed;
  } else {
  // Fallback de segurança se MapGeneratorPMDO ainda não estiver carregado
  this.matrizTiles = Array.from({ length: altura }, (_, y) =>
@@ -679,6 +700,17 @@ class DungeonManager {
  return [];
  }
 
+ // TerrainData.BlockLight canonico (grass, wall, unbreakable = true; floor, water, lava, pit = false).
+ tileBloqueiaLuz(x, y) {
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
+  if (x < 0 || y < 0 || x >= this.colunasGrid || y >= this.linhasGrid) return true;
+  if (!this.isChao(x, y)) return true;
+  if (typeof window !== "undefined" && window.terreno && typeof window.terreno.blockLightEm === "function") {
+   return window.terreno.blockLightEm(x, y);
+  }
+  return false;
+ }
+
  // Converte o tile para outro terreno (ChangeTerrainEvent/RemoveTerrainEvent/
  // ShatterTerrainEvent). Somente "floor" e "wall" existem neste motor;
  // "unbreakable" nunca pode ser alterado (equivale ao GenUnbreakable do PMDO).
@@ -741,6 +773,9 @@ class DungeonManager {
    tipo: (typeof this.terrenoTipo === 'function') ? this.terrenoTipo(x, y) : null,
    podePassar: this.isChao(x, y)
  };
+ if (typeof window !== 'undefined' && window.salasEspeciais && typeof window.salasEspeciais.ehTileBloqueado === 'function') {
+  if (window.salasEspeciais.ehTileBloqueado(x, y)) return false;
+ }
  if (typeof window !== 'undefined' && window.iqSkillsHooks
      && typeof window.iqSkillsHooks.aplicar === 'function') {
   const ator = (typeof window.obterAtorControlado === 'function')
@@ -911,6 +946,10 @@ class DungeonManager {
  // 3. ESCADA DE DESCIDA: sprite canônica Stairs_Down.png do PMDO sobre o
  // piso (objeto de chão — personagens caminham por cima dela)
  this._desenharEscada(ctx);
+ this._desenharLoja(ctx);
+ if (typeof window !== 'undefined' && window.salasEspeciais && typeof window.salasEspeciais.desenhar === 'function') {
+  window.salasEspeciais.desenhar(ctx, tb);
+ }
 
  ctx.restore();
  }

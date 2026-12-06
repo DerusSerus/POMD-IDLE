@@ -3,6 +3,10 @@ class PortraitRenderer {
     constructor() {
         this.maxAliados = 3;
         this._cacheCaixaSprite = new WeakMap();
+        this._slotOcupado = {};
+        this._timersLimpezaSlot = {};
+        this._slotsAnteriores = null;
+        this._animsVertical = {};
         this.criarCardsEquipeNoDOM();
     }
 
@@ -45,7 +49,8 @@ class PortraitRenderer {
         if (document.getElementById(ids.panel)) return;
         const painelAliado = document.createElement("div");
         painelAliado.id = ids.panel;
-        painelAliado.className = "painel-membro-pmd painel-aliado-slot";
+        painelAliado.className = "painel-membro-pmd painel-aliado-slot vazio";
+        this._slotOcupado[i] = false;
         painelAliado.innerHTML = `
             <div class="caixa-mini-avatar">
                 <canvas id="${ids.canvas}" class="miniCanvasAvatar" width="44" height="52"></canvas>
@@ -88,8 +93,16 @@ class PortraitRenderer {
                 flex-direction: column;
                 gap: 8px;
                 align-items: stretch;
+                width: 212px;
+                flex-shrink: 0;
+                padding-left: 14px;
+                margin-left: -14px;
+                padding-bottom: 18px;
+                overflow: hidden;
             }
             .painel-membro-pmd {
+                position: relative;
+                z-index: 1;
                 width: 212px; min-height: 112px;
                 background: linear-gradient(145deg, rgba(22, 46, 68, 0.97), rgba(10, 24, 40, 0.97));
                 border: 3px solid #397b9d;
@@ -102,8 +115,22 @@ class PortraitRenderer {
                 color: #fff; box-shadow: inset 0 0 0 2px rgba(5, 16, 28, .8), -5px 5px 15px rgba(0,0,0,0.6);
                 text-shadow: 1.5px 1.5px #000;
             }
+            /* Cards de aliados retrateis: deslizam em linha reta puramente horizontal
+               para a direita quando a vaga esta livre, sem alterar altura nem subir.
+               O card do lider (#painel-lider-pmd) nao usa esta classe e fica sempre visivel. */
+            .painel-aliado-slot {
+                transform: translateX(0);
+                opacity: 1;
+                pointer-events: auto;
+                will-change: transform, opacity;
+                transition:
+                    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.22s ease;
+            }
             .painel-aliado-slot.vazio {
-                opacity: 0.55;
+                transform: translateX(108%);
+                opacity: 0;
+                pointer-events: none;
             }
             .hud-bloco-textos { display: flex; flex-direction: column; gap: 4px; text-align: left; justify-content: center; flex: 1; min-width: 0; }
             .hud-nome-poke { font-size: 8.5px; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -458,32 +485,69 @@ class PortraitRenderer {
         quadro.hidden = false;
     }
 
-    _atualizarCardAliadoSlot(i, aliado) {
+    _limparConteudoAliadoSlot(i) {
+        const ids = this._slotIds(i);
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt(ids.name, "---");
+        setTxt(ids.lv, "-");
+        setTxt(ids.hpA, "0");
+        setTxt(ids.hpM, "0");
+        setTxt(ids.expA, "0");
+        setTxt(ids.expM, "0");
+        const barraHp = document.getElementById(ids.barHp);
+        if (barraHp) {
+            barraHp.style.width = "0%";
+            barraHp.classList.remove("media", "baixa");
+        }
+        const barraExp = document.getElementById(ids.barExp);
+        if (barraExp) barraExp.style.width = "0%";
+        this._limparRetrato(ids.canvas);
+        this._atualizarQuadroItem('held-quadro-aliado-' + i, 'held-img-aliado-' + i, null);
+    }
+
+    _atualizarCardAliadoSlot(i, aliado, ocultacaoImediata) {
         const ids = this._slotIds(i);
         const painel = document.getElementById(ids.panel);
         if (!painel) return;
 
         if (!aliado) {
-            painel.classList.add("vazio");
-            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
-            setTxt(ids.name, "---");
-            setTxt(ids.lv, "-");
-            setTxt(ids.hpA, "0");
-            setTxt(ids.hpM, "0");
-            setTxt(ids.expA, "0");
-            setTxt(ids.expM, "0");
-            const barraHp = document.getElementById(ids.barHp);
-            if (barraHp) {
-                barraHp.style.width = "0%";
-                barraHp.classList.remove("media", "baixa");
+            const estavaOcupado = !!this._slotOcupado[i];
+            this._slotOcupado[i] = false;
+            if (this._timersLimpezaSlot[i]) {
+                clearTimeout(this._timersLimpezaSlot[i]);
+                this._timersLimpezaSlot[i] = null;
             }
-            const barraExp = document.getElementById(ids.barExp);
-            if (barraExp) barraExp.style.width = "0%";
-            this._limparRetrato(ids.canvas);
-            this._atualizarQuadroItem('held-quadro-aliado-' + i, 'held-img-aliado-' + i, null);
+            if (ocultacaoImediata) {
+                // O ocupante deste slot subiu para outro card: esconde sem duplicar o sprite deslizando.
+                const prevTrans = painel.style ? painel.style.transition : "";
+                if (painel.style) painel.style.transition = "none";
+                painel.classList.add("vazio");
+                this._limparConteudoAliadoSlot(i);
+                if (painel.style && typeof requestAnimationFrame === "function") {
+                    requestAnimationFrame(() => { painel.style.transition = prevTrans; });
+                } else if (painel.style) {
+                    painel.style.transition = prevTrans;
+                }
+                return;
+            }
+            painel.classList.add("vazio");
+            if (estavaOcupado && typeof setTimeout === "function") {
+                // Mantem o retrato/dados do Pokemon visiveis enquanto o card desliza para a direita.
+                this._timersLimpezaSlot[i] = setTimeout(() => {
+                    this._timersLimpezaSlot[i] = null;
+                    if (!this._slotOcupado[i]) this._limparConteudoAliadoSlot(i);
+                }, 340);
+            } else {
+                this._limparConteudoAliadoSlot(i);
+            }
             return;
         }
 
+        if (this._timersLimpezaSlot[i]) {
+            clearTimeout(this._timersLimpezaSlot[i]);
+            this._timersLimpezaSlot[i] = null;
+        }
+        this._slotOcupado[i] = true;
         painel.classList.remove("vazio");
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
         const nome = String(aliado.nome || "ALIADO").toUpperCase();
@@ -529,6 +593,102 @@ class PortraitRenderer {
         return !!(folha && folha.complete !== false && folha.naturalWidth !== 0);
     }
 
+    _chaveIdentidadeSlot(entidade) {
+        if (!entidade || !entidade.nome) return null;
+        const nome = String(entidade.nome).trim().toLowerCase();
+        const nivel = Math.max(0, Math.trunc(Number(entidade.nivel) || 0));
+        return {
+            nome,
+            exata: nome + "|" + nivel + "|" + Math.max(0, Math.trunc(Number(entidade.expAtual) || 0))
+        };
+    }
+
+    _painelDoSlot(indice) {
+        return document.getElementById(indice === 0 ? "painel-lider-pmd" : this._slotIds(indice).panel);
+    }
+
+    _animarDeslocamentoVertical(destIdx, origIdx) {
+        const painelDest = this._painelDoSlot(destIdx);
+        if (!painelDest || typeof painelDest.animate !== "function") return;
+        const painelOrig = this._painelDoSlot(origIdx);
+        let deltaY = (origIdx - destIdx) * 120;
+        if (painelOrig && typeof painelOrig.getBoundingClientRect === "function"
+            && typeof painelDest.getBoundingClientRect === "function") {
+            const rOrig = painelOrig.getBoundingClientRect();
+            const rDest = painelDest.getBoundingClientRect();
+            if (rOrig && rDest && rOrig.height > 0 && rDest.height > 0) {
+                deltaY = Math.round(rOrig.top - rDest.top);
+            }
+        }
+        if (!deltaY) return;
+        if (this._animsVertical[destIdx]) {
+            try { this._animsVertical[destIdx].cancel(); } catch (_) {}
+        }
+        const subindo = deltaY > 0;
+        if (painelDest.style) painelDest.style.zIndex = subindo ? "3" : "2";
+        try {
+            const anim = painelDest.animate(
+                [
+                    { transform: `translateY(${deltaY}px)` },
+                    { transform: "translateY(0px)" }
+                ],
+                { duration: 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+            this._animsVertical[destIdx] = anim;
+            const limpar = () => {
+                if (this._animsVertical[destIdx] === anim) {
+                    this._animsVertical[destIdx] = null;
+                    if (painelDest.style) painelDest.style.zIndex = "";
+                }
+            };
+            anim.onfinish = limpar;
+            anim.oncancel = limpar;
+        } catch (_) {
+            if (painelDest.style) painelDest.style.zIndex = "";
+        }
+    }
+
+    // Detecta quais Pokemon trocaram de slot (ex.: aliado de baixo subindo quando
+    // o de cima sai, ou reordenacao SUBIR/DESCER/LIDER) para animar no eixo Y.
+    _calcularMovimentosVerticais(novosIds) {
+        const movs = [];
+        const origensMigradas = new Set();
+        const antigos = this._slotsAnteriores;
+        if (!Array.isArray(antigos)) return { movs, origensMigradas };
+
+        const usadosOrigem = new Set();
+        // Primeiro marca quem permaneceu no mesmo slot (nao precisa mover).
+        for (let i = 0; i < novosIds.length; i++) {
+            const novo = novosIds[i];
+            const ant = antigos[i];
+            if (novo && ant && (novo.exata === ant.exata || novo.nome === ant.nome)) {
+                usadosOrigem.add(i);
+            }
+        }
+        // Para slots cujo ocupante mudou, procura de qual slot anterior ele veio.
+        for (let dest = 0; dest < novosIds.length; dest++) {
+            const novo = novosIds[dest];
+            if (!novo || usadosOrigem.has(dest)) continue;
+            let orig = -1;
+            for (let j = 0; j < antigos.length; j++) {
+                if (usadosOrigem.has(j) || !antigos[j]) continue;
+                if (antigos[j].exata === novo.exata) { orig = j; break; }
+            }
+            if (orig < 0) {
+                for (let j = 0; j < antigos.length; j++) {
+                    if (usadosOrigem.has(j) || !antigos[j]) continue;
+                    if (antigos[j].nome === novo.nome) { orig = j; break; }
+                }
+            }
+            if (orig >= 0 && orig !== dest) {
+                usadosOrigem.add(orig);
+                origensMigradas.add(orig);
+                movs.push({ dest, orig });
+            }
+        }
+        return { movs, origensMigradas };
+    }
+
     atualizarMiniaturaLider(forcar, fallback) {
         if (!window.jogoIniciado && !forcar) return;
 
@@ -537,6 +697,7 @@ class PortraitRenderer {
         const painelLider = document.getElementById("painel-lider-pmd");
         if (painelLider) painelLider.style.display = "flex";
 
+        const usarPreview = !!(fallback && fallback.substituir === true);
         const atoresLobby = (!window.jogoIniciado && window.lobbyCena && Array.isArray(window.lobbyCena.atores))
             ? window.lobbyCena.atores
             : null;
@@ -546,10 +707,13 @@ class PortraitRenderer {
 
         // Apos refresh ou saida da dungeon, window.player/listaAliados podem
         // estar com DTOs sem folha; o fallback usa os atores da casa com folha.
+        // No modo preview (organizacao de equipe), fallback substitui a memoria.
         const liderMemoria = window.player || (fallbackEfetivo && fallbackEfetivo.lider) || null;
         const liderFallback = fallbackEfetivo && fallbackEfetivo.lider;
-        const lider = this._folhaPronta(liderMemoria) ? liderMemoria
-            : (this._folhaPronta(liderFallback) ? liderFallback : liderMemoria);
+        const lider = usarPreview
+            ? (liderFallback || null)
+            : (this._folhaPronta(liderMemoria) ? liderMemoria
+                : (this._folhaPronta(liderFallback) ? liderFallback : liderMemoria));
         if (lider) {
             this._desenharRetrato("miniCanvasAvatar", lider);
             this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', lider);
@@ -557,6 +721,28 @@ class PortraitRenderer {
             const lvEl = document.getElementById("hud-txt-lv");
             if (nomeEl && lider.nome) nomeEl.innerText = String(lider.nome).toUpperCase();
             if (lvEl && Number.isFinite(lider.nivel)) lvEl.innerText = String(lider.nivel);
+            // HP/EXP: no lobby (sem window.player) o HUD nao atualiza; preenche do ator.
+            const hpAtualL = Math.max(0, Number(typeof lider._hpAtualDe === 'function' ? lider._hpAtualDe(lider) : lider.hpAtual) || 0);
+            const hpMaxL = Math.max(1, Number(typeof lider.obterVidaMaxima === 'function' ? lider.obterVidaMaxima() : lider.vidaMaximaBase) || 1);
+            const hpTxtA = document.getElementById('hud-txt-hp-atual');
+            const hpTxtM = document.getElementById('hud-txt-hp-max');
+            if (hpTxtA) hpTxtA.innerText = String(hpAtualL);
+            if (hpTxtM) hpTxtM.innerText = String(hpMaxL);
+            const barraHp = document.getElementById('hud-barra-hp-fill');
+            if (barraHp) {
+                const pct = hpMaxL > 0 ? Math.max(0, Math.min(100, (hpAtualL / hpMaxL) * 100)) : 0;
+                barraHp.style.width = pct + '%';
+                barraHp.classList.toggle('media', pct <= 50 && pct > 20);
+                barraHp.classList.toggle('baixa', pct <= 20);
+            }
+            const expAtual = Math.max(0, Number(lider.expAtual) || 0);
+            const expMax = Math.max(1, Number(lider.expProximoNivel) || 1);
+            const barraExp = document.getElementById('hud-barra-exp-fill');
+            const expTxtA = document.getElementById('hud-txt-exp-atual');
+            const expTxtM = document.getElementById('hud-txt-exp-proximo');
+            if (barraExp) barraExp.style.width = (expMax > 0 ? Math.max(0, Math.min(100, (expAtual / expMax) * 100)) : 0) + '%';
+            if (expTxtA) expTxtA.innerText = String(expAtual);
+            if (expTxtM) expTxtM.innerText = String(expMax);
         } else {
             this._limparRetrato("miniCanvasAvatar");
             this._atualizarQuadroItem('held-quadro-lider', 'held-img-lider', null);
@@ -565,10 +751,26 @@ class PortraitRenderer {
         const slotsFallback = fallbackEfetivo && Array.isArray(fallbackEfetivo.aliados)
             ? fallbackEfetivo.aliados
             : null;
-        const slots = this._obterAliadosSlots(null, slotsFallback);
+        const slots = usarPreview
+            ? this._obterAliadosSlots(slotsFallback || [], null)
+            : this._obterAliadosSlots(null, slotsFallback);
+
+        const novosIds = [
+            this._chaveIdentidadeSlot(lider),
+            ...slots.map(s => this._chaveIdentidadeSlot(s))
+        ];
+        const { movs, origensMigradas } = this._calcularMovimentosVerticais(novosIds);
+
         for (let i = 0; i < this.maxAliados; i++) {
-            this._atualizarCardAliadoSlot(i + 1, slots[i]);
+            const slotIdx = i + 1;
+            const ocultacaoImediata = !slots[i] && origensMigradas.has(slotIdx);
+            this._atualizarCardAliadoSlot(slotIdx, slots[i], ocultacaoImediata);
         }
+
+        for (const m of movs) {
+            this._animarDeslocamentoVertical(m.dest, m.orig);
+        }
+        this._slotsAnteriores = novosIds;
     }
 }
 

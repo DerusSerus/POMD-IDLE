@@ -447,6 +447,12 @@
     const slot = obterSlotSkill(atacante, id);
     const atuais = ignoraPP ? null : slot.charges;
     const res = skillUsavelPorFicha(ficha, atuais, slot.instance || { enabled: slot.enabled, sealed: slot.sealed, charges: slot.charges });
+    // Canônico PMDO: Enabled controla se a IA pode escolher a skill (Switch).
+    // Não bloqueia uso manual do jogador. Em POMD, usamos aiEnabled separado.
+    if (res.ok && opts.paraIA) {
+      const inst = slot.instance || (atacante && atacante.skillInstances && atacante.skillInstances[id]);
+      if (inst && inst.aiEnabled === false) return { ...res, ok: false, pode: false, motivo: 'ia_desabilitada', ficha, id, cargasAtuais: atuais, slot };
+    }
     return { ...res, pode: !!res.ok, ficha, id, cargasAtuais: atuais, slot };
   }
 

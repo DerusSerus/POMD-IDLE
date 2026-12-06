@@ -1,4 +1,4 @@
-﻿// --- SISTEMA DE CONTROLES MANUAL E AUTOMÁTICO (AUTO-MIRA INSTANTÂNEA AO SHIFT) ---
+// --- SISTEMA DE CONTROLES MANUAL E AUTOMÁTICO (AUTO-MIRA INSTANTÂNEA AO SHIFT) ---
 class GerenciadorControles {
  constructor() {
  this.teclasPressionadas = {};
@@ -161,6 +161,10 @@ class GerenciadorControles {
  if (window.menuHabilidadesAberto && window.menuHabilidades) {
  if (chave === "q" || e.code === "KeyQ" || e.key === "Escape") {
  e.preventDefault();
+ if (window.menuHabilidades.skillMarcada) {
+ window.menuHabilidades.skillMarcada = null;
+ return;
+ }
  window.menuHabilidades.alternar();
  return;
  }
@@ -186,13 +190,27 @@ class GerenciadorControles {
  window.menuHabilidades.remover();
  return;
  }
+ if (e.key === "Tab" || e.code === "Tab") {
+ e.preventDefault();
+ if (typeof window.menuHabilidades.trocarMembro === 'function') window.menuHabilidades.trocarMembro(e.shiftKey ? -1 : 1);
+ return;
+ }
+ if (chave === "x" || e.code === "KeyX") {
+ e.preventDefault();
+ if (typeof window.menuHabilidades.alternarHabilitadaSkill === 'function') window.menuHabilidades.alternarHabilitadaSkill();
+ return;
+ }
  // Bloqueia qualquer outra ação enquanto o menu de skills está aberto
  e.preventDefault();
  return;
  }
  if (chave === "q" || e.code === "KeyQ") {
  e.preventDefault();
- if (window.menuHabilidades) window.menuHabilidades.alternar();
+ if (window.menuHabilidades) {
+ const abrir = !window.menuHabilidades.aberto;
+ if (abrir) window.menuHabilidades.membroIndex = 0; // Q vai direto no líder
+ window.menuHabilidades.alternar();
+ }
  return;
  }
 
@@ -967,34 +985,81 @@ class GerenciadorControles {
  return;
  }
 
- const inimigoAlvo = window.listaInimigos
- .filter(enemy => !enemy.estaMorrendo)
- .sort((a, b) => Math.max(Math.abs(ator.gridX-a.gridX), Math.abs(ator.gridY-a.gridY)) - Math.max(Math.abs(ator.gridX-b.gridX), Math.abs(ator.gridY-b.gridY)))[0];
+ const escada = window.escadaGrid;
+ const escadaVista = !!(escada
+  && window.minimap
+  && window.minimap.tilesRevelados
+  && window.minimap.tilesRevelados.has(escada.x + "," + escada.y));
 
- if (inimigoAlvo) {
- const dx = Math.sign(inimigoAlvo.gridX-ator.gridX);
- const dy = Math.sign(inimigoAlvo.gridY-ator.gridY);
- const distancia = Math.max(Math.abs(inimigoAlvo.gridX-ator.gridX), Math.abs(inimigoAlvo.gridY-ator.gridY));
- if (distancia === 1) {
- ator.atualizarDirecaoOlhar(dx, dy);
- this.executarAtaqueBasicoDirecional();
- } else if (distancia > 1) {
- let passo = null;
- if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dx, ator.gridY + dy)) {
- passo = { dx: dx, dy: dy };
- } else if (window.aiLider && typeof window.aiLider.calcularProximoPasso === "function") {
- passo = window.aiLider.calcularProximoPasso(ator, inimigoAlvo);
- }
- if (passo) {
- this.executarRodadaJogo(passo.dx, passo.dy);
+ const inimigosVivos = window.listaInimigos.filter(enemy => !enemy.estaMorrendo);
+ const inimigoAdjacente = inimigosVivos
+  .filter(enemy => Math.max(Math.abs(ator.gridX - enemy.gridX), Math.abs(ator.gridY - enemy.gridY)) === 1)
+  .sort((a, b) => (a.hpAtual ?? 9999) - (b.hpAtual ?? 9999))[0] || null;
+ const inimigoAlvo = inimigosVivos
+  .sort((a, b) => Math.max(Math.abs(ator.gridX-a.gridX), Math.abs(ator.gridY-a.gridY)) - Math.max(Math.abs(ator.gridX-b.gridX), Math.abs(ator.gridY-b.gridY)))[0] || null;
+
+ const escolherSkillAuto = (alvo) => {
+  if (!alvo || typeof window === "undefined" || !window.AIChoiceEngine) return 0;
+  try {
+   const ranges = { attackRange: 0, statusRange: 0, selfStatusRange: 0 };
+   const choice = window.AIChoiceEngine.escolher(4, ator, alvo, ranges, !!ator.foiAlvejado);
+   if (choice && Number.isFinite(Number(choice.skillId))) return Number(choice.skillId);
+  } catch (_) {}
+  return 0;
+ };
+
+ if (escadaVista) {
+  // Escada ja vista: prioriza descer. So ataca se inimigo estiver adjacente.
+  if (inimigoAdjacente) {
+   const dx = Math.sign(inimigoAdjacente.gridX - ator.gridX);
+   const dy = Math.sign(inimigoAdjacente.gridY - ator.gridY);
+   ator.atualizarDirecaoOlhar(dx, dy);
+   this.executarAtaqueBasicoDirecional(escolherSkillAuto(inimigoAdjacente));
+  } else {
+   const distE = Math.max(Math.abs(escada.x - ator.gridX), Math.abs(escada.y - ator.gridY));
+   let foiParaEscada = false;
+   if (distE > 0) {
+    let passoE = null;
+    const dxE = Math.sign(escada.x - ator.gridX);
+    const dyE = Math.sign(escada.y - ator.gridY);
+    if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dxE, ator.gridY + dyE)) {
+     passoE = { dx: dxE, dy: dyE };
+    } else if (window.aiLider && typeof window.aiLider.calcularProximoPasso === "function") {
+     passoE = window.aiLider.calcularProximoPasso(ator, { gridX: escada.x, gridY: escada.y });
+    }
+    if (passoE) {
+     this.executarRodadaJogo(passoE.dx, passoE.dy);
+     foiParaEscada = true;
+    }
+   }
+   if (!foiParaEscada && distE !== 0) {
+    window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+   }
+  }
+ } else if (inimigoAlvo) {
+  const dx = Math.sign(inimigoAlvo.gridX-ator.gridX);
+  const dy = Math.sign(inimigoAlvo.gridY-ator.gridY);
+  const distancia = Math.max(Math.abs(inimigoAlvo.gridX-ator.gridX), Math.abs(inimigoAlvo.gridY-ator.gridY));
+  if (distancia === 1) {
+   ator.atualizarDirecaoOlhar(dx, dy);
+   this.executarAtaqueBasicoDirecional(escolherSkillAuto(inimigoAlvo));
+  } else if (distancia > 1) {
+   let passo = null;
+   if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dx, ator.gridY + dy)) {
+    passo = { dx: dx, dy: dy };
+   } else if (window.aiLider && typeof window.aiLider.calcularProximoPasso === "function") {
+    passo = window.aiLider.calcularProximoPasso(ator, inimigoAlvo);
+   }
+   if (passo) {
+    this.executarRodadaJogo(passo.dx, passo.dy);
+   } else {
+    window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+   }
+  } else {
+   window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+  }
  } else {
- window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
- }
- } else {
- window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
- }
- } else {
- window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
+  window.turnos.registrarAcaoJogador(false, { walked: false, action: true, wait: true });
  }
  const delayAuto = (window.turnos && typeof window.turnos.estaEmCombate === "function" && window.turnos.estaEmCombate()) ? 100 : 35;
  if (window.modoAutomatico) setTimeout(() => this.processarLoopAutomatico(), delayAuto);
@@ -1086,6 +1151,12 @@ class GerenciadorControles {
  ator.definirDestinoGrid(proximoX, proximoY);
  window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
  } else {
+ // Se esbarrou numa porta trancada com chave, tenta destrancar ao ter Chave na bolsa
+ if (window.salasEspeciais && typeof window.salasEspeciais.ehTileBloqueado === 'function'
+     && window.salasEspeciais.ehTileBloqueado(proximoX, proximoY)
+     && typeof window.salasEspeciais.aoPisarTile === 'function') {
+  window.salasEspeciais.aoPisarTile(ator.gridX, ator.gridY, ator);
+ }
  // Chao bloqueado apenas por um aliado: troca de lugar (canonico ProcessWalk)
  const aliadoNoBloco = this.obterAliadoParaTroca(proximoX, proximoY);
  if (aliadoNoBloco) this.executarTrocaComAliado(aliadoNoBloco, proximoX, proximoY);

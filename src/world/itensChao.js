@@ -182,7 +182,12 @@ constructor() {
   if(!escolhido) return null;
   return { id:String(escolhido.id), amount:Math.max(0, Number(escolhido.amount)||0), cat:catEscolhida.cat };
  }
- _calcularQtdItensCanonica(piso, cats) {
+ _calcularQtdItensCanonica(piso, cats, dueItems) {
+  if (dueItems && Number.isFinite(Number(dueItems.min))) {
+    const min = Math.max(0, Number(dueItems.min) || 0);
+    const max = Math.max(min, Number(dueItems.max) || min);
+    return this._randInt(min, max);
+  }
   const nCats = Object.keys(cats||{}).length;
   const base = 4 + Math.floor(piso / 3);
   const bonus = Math.min(3, Math.floor(nCats / 4));
@@ -267,7 +272,8 @@ constructor() {
  if (canon && canon.sp && canon.sp.itemStep) {
   const piso = canon.piso;
   const cats = canon.sp.itemStep.cats || {};
-  const qtd = this._calcularQtdItensCanonica(piso, cats);
+  const temCategorias = Object.keys(cats).length > 0;
+  const qtd = temCategorias ? this._calcularQtdItensCanonica(piso, cats, canon.sp.dueItems) : 0;
   while (colocados < qtd && tentativas < 400) {
     tentativas++;
     const entrada = this._sortearItemCanonico(cats, piso);
@@ -275,12 +281,26 @@ constructor() {
     const db = window.ITENS_PMDO[entrada.id] || {};
     colocar({ id: entrada.id, sprite: db.sprite || '', amount: entrada.amount || 0, catSpawn: entrada.cat });
   }
-  // Dinheiro (PMDO MoneySpawnZoneStep + TerminalSpawnStep MoneyDivSpawner) - aproxima??o em pilhas no ch?o.
+  // Dinheiro (PMDO MoneySpawnZoneStep + TerminalSpawnStep MoneyDivSpawner)
   const piles = this._spawnMoneyCanonico(canon.sp.moneyStep, piso);
   for (const p of piles) {
     if (tentativas++ > 500) break;
     colocar(p);
   }
+  // Itens extras declarados por SpreadStepZoneStep / SpreadStepRangeZoneStep do andar (B4)
+  try {
+    const zfp = window.zoneFloorPlan;
+    if (canon.zona && zfp && typeof zfp.obterPassosEspeciais === 'function') {
+      const esp = zfp.obterPassosEspeciais(canon.zona.id, andar, 0);
+      for (const ex of (esp.extraItems || [])) {
+        if (!ex || ex.isMoney || !this._itemValidoParaSpawn(ex.value)) continue;
+        const chance = Number.isFinite(Number(ex.chance)) ? Number(ex.chance) : 100;
+        if (Math.random() * 100 >= chance) continue;
+        const db = window.ITENS_PMDO[ex.value] || {};
+        colocar({ id: ex.value, sprite: db.sprite || '', amount: ex.amount || 0, catSpawn: 'zone_extra' });
+      }
+    }
+  } catch (_) {}
  } else {
   const qtd = 4 + Math.min(3, Math.floor((andar - 1) / 2));
   while (colocados < qtd && tentativas < 200) {
@@ -2602,10 +2622,29 @@ constructor() {
       } else if (tipo === 'gummi') {
         // Pontos de IQ aplicados antes do loop; o motor nao tem ganharExperiencia.
       } else if (tipo === 'level') {
-        const delta=Number(e.delta||1);
-        if (delta>0 && typeof lider.ganharExperiencia==='function' && typeof lider.obterExpParaProximoNivel==='function') {
-          const falta=Math.max(1,(lider.obterExpParaProximoNivel()||1)-(lider.experiencia||0)); lider.ganharExperiencia(falta); teveEfeito=true;
-        } else if (delta<0 && Number.isFinite(lider.nivel) && lider.nivel>1) { lider.nivel=Math.max(1,lider.nivel-1); teveEfeito=true; }
+        const delta = Math.trunc(Number(e.delta || 1));
+        if (delta > 0) {
+          for (let passoLv = 0; passoLv < delta; passoLv++) {
+            if (typeof lider.ganharExp === 'function' && Number.isFinite(Number(lider.expProximoNivel))) {
+              const falta = Math.max(1, (Number(lider.expProximoNivel) || 1) - (Number(lider.expAtual) || 0));
+              lider.ganharExp(falta);
+              teveEfeito = true;
+            } else if (typeof lider.subirNivel === 'function') {
+              lider.subirNivel();
+              teveEfeito = true;
+            } else if (typeof lider.subirNivelAliado === 'function') {
+              lider.subirNivelAliado();
+              teveEfeito = true;
+            } else if (typeof lider.ganharExperiencia === 'function' && typeof lider.obterExpParaProximoNivel === 'function') {
+              const falta = Math.max(1, (lider.obterExpParaProximoNivel() || 1) - (lider.experiencia || 0));
+              lider.ganharExperiencia(falta);
+              teveEfeito = true;
+            }
+          }
+        } else if (delta < 0 && Number.isFinite(lider.nivel) && lider.nivel > 1) {
+          lider.nivel = Math.max(1, lider.nivel + delta);
+          teveEfeito = true;
+        }
       } else if (tipo === 'element') {
         window.hud?.enviarMensagemLog(` <b>${nome}</b>: mudança de tipo ainda não implementada.`); teveEfeito=true;
       } else if (tipo === 'mensagem') {
@@ -3093,6 +3132,132 @@ constructor() {
     alvo.filaCaminho = Array.isArray(alvo.filaCaminho) ? alvo.filaCaminho : [];
     if (!window.listaAliados.includes(alvo)) window.listaAliados.push(alvo);
     try { window.DevSandbox?.enviarMensagemDevLog?.(` RECRUTADO: ${String(alvo.nome||'Pokemon').toUpperCase()} entrou na equipe.`); } catch (_) {}
+  }
+
+  // AutoReviveEvent canonico do PMDO (SingleCharEvent.cs:1933-2145 + Data/Item/seed_reviver.json).
+  // Procura primeiro item equipado nao-amaldicoado, depois inventario da equipe;
+  // ao reviver: restaura HP completo (HPFraction=1), limpa morte/status e converte seed_reviver -> seed_plain.
+  _encontrarSeedReviver(ator) {
+    if (ator && String(ator.equipadoItem || '').toLowerCase() === 'seed_reviver' && !ator.equipadoItemCursed) {
+      return { origem: 'equipado', idx: -1 };
+    }
+    const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+    for (let i = 0; i < inv.length; i++) {
+      const it = inv[i];
+      if (!it || String(it.id || '').toLowerCase() !== 'seed_reviver') continue;
+      if (it.cursed || it.amaldicoado) continue;
+      if (Number(it.qtd != null ? it.qtd : 1) <= 0) continue;
+      return { origem: 'bolsa', idx: i };
+    }
+    return null;
+  }
+
+  _consumirSeedReviverParaPlain(ator, fonte) {
+    if (!fonte) return false;
+    if (fonte.origem === 'equipado' && ator) {
+      ator.equipadoItem = 'seed_plain';
+      if (ator.heldItem && typeof ator.heldItem === 'object') ator.heldItem.id = 'seed_plain';
+      return true;
+    }
+    const inv = Array.isArray(window.inventarioJogador) ? window.inventarioJogador : [];
+    const it = inv[fonte.idx];
+    if (!it) return false;
+    const qtdAtual = Number(it.qtd != null ? it.qtd : 1);
+    if (qtdAtual > 1) {
+      it.qtd = qtdAtual - 1;
+      // Adiciona seed_plain sem depender de sprite faltante
+      const spritePlain = (window.ITENS_PMDO && window.ITENS_PMDO.seed_plain && window.ITENS_PMDO.seed_plain.sprite) || 'Seed_Tan';
+      inv.push({ id: 'seed_plain', qtd: 1, sprite: spritePlain });
+    } else {
+      const spritePlain = (window.ITENS_PMDO && window.ITENS_PMDO.seed_plain && window.ITENS_PMDO.seed_plain.sprite) || 'Seed_Tan';
+      inv.splice(fonte.idx, 1, { id: 'seed_plain', qtd: 1, sprite: spritePlain });
+    }
+    return true;
+  }
+
+  _aplicarReviveCanonico(ator, fonte, opcoes = {}) {
+    if (!ator || !fonte) return { revived: false, motivo: 'invalido' };
+    this._consumirSeedReviverParaPlain(ator, fonte);
+    const maxHP = (typeof ator.obterVidaMaxima === 'function')
+      ? Math.max(1, Number(ator.obterVidaMaxima()) || 1)
+      : Math.max(1, Number(ator.hpMaximo || ator.vidaMaximaBase || 20) || 1);
+
+    ator.dead = false;
+    ator.estaMorrendo = false;
+    ator.caidoNaDungeon = false;
+    ator._removidoDoMundo = false;
+    ator._reviverTentado = false;
+    ator._deathTicks = 0;
+    ator._deathShakeX = 0;
+    ator._deathShakeY = 0;
+    ator.opacidadeVisual = 1;
+    if (window.statusEngine && typeof window.statusEngine.removerStatus === 'function') {
+      try { window.statusEngine.removerStatus(ator); } catch (_) {}
+    }
+    if (ator === window.player) {
+      window.heroiHP = maxHP;
+      ator.hpAtual = maxHP;
+      ator.hp = maxHP;
+    } else {
+      if (typeof ator._setHP === 'function') ator._setHP(ator, maxHP);
+      else { ator.hpAtual = maxHP; ator.hp = maxHP; }
+      if (ator.ehAliado || ator.aliado) {
+        if (!Array.isArray(window.listaAliados)) window.listaAliados = [];
+        if (!window.listaAliados.includes(ator)) window.listaAliados.push(ator);
+      }
+    }
+    try {
+      const audio = window.audio || window.audioManager;
+      audio?.tocarSFX?.('DUN_Send_Home');
+      audio?.tocar?.('sendHome');
+    } catch (_) {}
+    try {
+      if (window.effectManager && typeof window.effectManager.playEffect === 'function') {
+        const px = Number.isFinite(ator.pixelX) ? ator.pixelX + 12 : (Number(ator.gridX) || 0) * 24 + 12;
+        const py = Number.isFinite(ator.pixelY) ? ator.pixelY + 12 : (Number(ator.gridY) || 0) * 24 + 12;
+        window.effectManager.playEffect('Column_Yellow', { x: px, y: py, dir: 2, delay: 0 });
+      }
+    } catch (_) {}
+    window.hud?.enviarMensagemLog?.(` <b>${ator.nome || 'Pokemon'}</b> foi revivido pela <b>Reviver Seed</b>!`);
+    window.hud?.atualizarHPDisplay?.();
+    return { revived: true, itemConsumido: 'seed_reviver', itemGerado: 'seed_plain' };
+  }
+
+  tentarAutoReviverLiderSync(lider, opcoes = {}) {
+    const alvo = lider || window.player;
+    if (!alvo) return { revived: false, motivo: 'sem_lider' };
+    const fonte = this._encontrarSeedReviver(alvo);
+    if (!fonte) return { revived: false, motivo: 'sem_seed' };
+    if (typeof opcoes.escolherSync === 'function' && !opcoes.escolherSync(alvo, 'seed_reviver')) {
+      return { revived: false, motivo: 'recusado' };
+    }
+    return this._aplicarReviveCanonico(alvo, fonte, opcoes);
+  }
+
+  async tentarAutoReviverAliado(ator, opcoes = {}) {
+    if (!ator) return { revived: false, motivo: 'sem_ator' };
+    const fonte = this._encontrarSeedReviver(ator);
+    if (!fonte) {
+      ator.caidoNaDungeon = true;
+      ator.dead = true;
+      ator.estaMorrendo = false;
+      return { revived: false, motivo: 'sem_seed' };
+    }
+    let aceitar = true;
+    if (typeof opcoes.escolher === 'function') {
+      aceitar = !!(await opcoes.escolher(ator, 'seed_reviver'));
+    } else if (opcoes.autoAceitar === true || window.modoAutomatico === true) {
+      aceitar = true;
+    } else if (typeof window.confirm === 'function' && typeof document !== 'undefined' && document.body) {
+      aceitar = !!window.confirm(`Usar Reviver Seed para reviver ${ator.nome || 'o aliado'}?`);
+    }
+    if (!aceitar) {
+      ator.caidoNaDungeon = true;
+      ator.dead = true;
+      ator.estaMorrendo = false;
+      return { revived: false, motivo: 'recusado' };
+    }
+    return this._aplicarReviveCanonico(ator, fonte, opcoes);
   }
 
   usarAmmoStick(usuario, opcoes = {}) {

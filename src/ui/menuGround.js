@@ -155,12 +155,14 @@ class MenuGround extends window.MenuBolsa {
                 item: nome,
                 descricao: 'Escolha o que fazer com o item no chão.'
             };
-            this.opcoes = [
-                { rotulo: 'Comer', acao: 'comer', desativado: !comestivel },
-                { rotulo: 'Dar', acao: 'dar', desativado: true },
-                { rotulo: 'Lançar', acao: 'lancar' },
-                { rotulo: 'Largar', acao: 'largar' }
-            ];
+            // Canônico PMDO (ItemUnderfootMenu): Pick Up, Replace, Use/Eat, Hold, Throw, Info.
+            // POMD adapta: Pegar, Comer (se aplicável), Dar, Lançar, Largar.
+            const opcoesChao = [{ rotulo: 'Pegar', acao: 'pegar', destaque: true }];
+            if (comestivel) opcoesChao.push({ rotulo: 'Comer', acao: 'comer' });
+            opcoesChao.push({ rotulo: 'Dar', acao: 'dar', desativado: true });
+            opcoesChao.push({ rotulo: 'Lançar', acao: 'lancar' });
+            opcoesChao.push({ rotulo: 'Largar', acao: 'largar' });
+            this.opcoes = opcoesChao;
                 } else if (contexto === 'item_loja') {
             const db = (item && item.id && window.ITENS_PMDO) ? window.ITENS_PMDO[item.id] : null;
             const nome = (window.obterNomeItemPorIdioma ? window.obterNomeItemPorIdioma(item) : (db ? ((db.nomePt && String(db.nomePt).trim()) || db.nomeEn || item.id) : ((item && (item.nome || item.id)) || 'Item')));
@@ -215,6 +217,22 @@ class MenuGround extends window.MenuBolsa {
         } else {
             this._tileInfo = { titulo: 'Chão', item: 'Nada', descricao: '' };
             this.opcoes = [{ rotulo: 'Sair', acao: 'sair' }];
+        }
+
+        // Canônico PMDO (ItemUnderfootMenu): dinheiro no chão mostra apenas
+        // Coletar/Pegar e Sair; demais opções (Substituir, Comer/Usar, Segurar,
+        // Lançar) só aparecem para itens não-dinheiro.
+        const ehDinheiroChao = !!(this._itemDoContexto && (this._itemDoContexto.isMoney || this._itemDoContexto.id === 'money'));
+        if (ehDinheiroChao && this.contexto !== 'escada') {
+            this._tileInfo = {
+                titulo: 'Chão',
+                item: (Math.max(1, Number(this._itemDoContexto.amount) || 0)) + ' Poke',
+                descricao: 'Dinheiro no chão. Escolha coletar ou sair.'
+            };
+            this.opcoes = [
+                { rotulo: 'Pegar', acao: 'pegar', destaque: true },
+                { rotulo: 'Sair', acao: 'sair' }
+            ];
         }
 
         this._ajustarCursorParaOpcaoValida(1);
@@ -305,7 +323,8 @@ class MenuGround extends window.MenuBolsa {
             return true;
         }
 
-        if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio' || this.contexto === 'item_loja') && opt.acao === 'pegar') {
+        const ehDinheiroChao = !!(this._itemDoContexto && (this._itemDoContexto.isMoney || this._itemDoContexto.id === 'money'));
+        if ((this.contexto === 'item_chao' || this.contexto === 'item_cheio' || this.contexto === 'item_loja' || ehDinheiroChao) && opt.acao === 'pegar') {
             const item = this._itemDoContexto;
             let pegou = false;
             if (window.itensChaoManager && typeof window.itensChaoManager.tentarPegarNoChao === 'function') {

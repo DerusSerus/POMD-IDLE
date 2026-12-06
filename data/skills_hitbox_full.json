@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-11-18",
+  "geradoEm": "2026-11-29",
   "fonte": "PMDO 0.8.12 Data/Skill/*.json",
   "skills": {
     "0": {
@@ -4827,7 +4827,7 @@
       "hitTiles": true,
       "burstTiles": 0,
       "hitArea": 1,
-      "wideAngle": null,
+      "wideAngle": 0,
       "range": 2,
       "speed": 10,
       "charAnimActionType": 7,
@@ -9802,7 +9802,7 @@
     },
     "263": {
       "id": 263,
-      "name": "Façade",
+      "name": "FaÃ§ade",
       "$type": "RogueEssence.Dungeon.AttackAction, RogueEssence",
       "hitTiles": true,
       "burstTiles": 0,

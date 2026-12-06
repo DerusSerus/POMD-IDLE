@@ -1,4 +1,4 @@
-﻿// --- COORDENADOR GRÃFICO DA HUD PURIFICADO E LEVE (HUD.JS) ---
+// --- COORDENADOR GRÃFICO DA HUD PURIFICADO E LEVE (HUD.JS) ---
 class HUDManager {
  constructor() {
  this.aplicarEstiloConsoleMadeira();

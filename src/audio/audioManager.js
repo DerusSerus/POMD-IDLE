@@ -51,6 +51,7 @@ class AudioManager {
             item:            { src: "assets/sound/Fanfare/Item.ogg",                 ativo: false },
             entrarEquipe:    { src: "assets/sound/Fanfare/JoinTeam.ogg",             ativo: false },
             sairEquipe:      { src: "assets/sound/Fanfare/LeaveTeam.ogg",            ativo: false },
+            sendHome:        { src: "assets/sound/Battle/DUN_Heal.ogg",              ativo: true  }, // Canonico PMDO: DUN_Send_Home (arquivo ausente; fallback temporario)
             aprenderSkill:   { src: "assets/sound/Fanfare/LearnSkill.ogg",           ativo: false },
             nota:            { src: "assets/sound/Fanfare/Note.ogg",                 ativo: false },
 

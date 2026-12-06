@@ -263,6 +263,7 @@
       this.entradas = [];
       this.aba = 'INFOR';
       this.sel = 0;
+      this.paginaAliados = 0;
       this.verBoosts = false;
       this.paginaLearnset = 0;
       this.dialogo = null;
@@ -355,8 +356,14 @@
       const tipos = (dto && Array.isArray(dto.tiposElementais) ? dto.tiposElementais : ['normal'])
         .map(t => TIPOS_PT[String(t).toLowerCase()] || String(t).toUpperCase());
       let hab = dto && dto.intrinsic;
-      if (hab && window.abilities && typeof window.abilities.label === 'function') {
-        try { hab = window.abilities.label(hab); } catch (_) { /* mantem o id */ }
+      let descHab = (dto && dto.descHab) || '';
+      if (hab && window.abilities) {
+        if (!descHab && typeof window.abilities.description === 'function') {
+          try { descHab = window.abilities.description(hab) || ''; } catch (_) { /* mantem vazio */ }
+        }
+        if (typeof window.abilities.label === 'function') {
+          try { hab = window.abilities.label(hab); } catch (_) { /* mantem o id */ }
+        }
       }
       const boosts = { hp: 0 };
       const alvoEstagios = { statStages: (dto && dto.statStages) || {} };
@@ -374,7 +381,7 @@
         indice,
         origem,
         lider: origem === 'lider',
-        parceiro: indice === 1 && origem === 'time',
+        parceiro: indice === 0 && origem === 'time',
         time: origem === 'time',
         stats: numeros.map(n => Math.trunc(Number(n) || 0)),
         tipos,
@@ -383,7 +390,7 @@
         boosts,
         favorito: !!(dto && dto.favorito),
         hab: hab ? String(hab) : 'NENHUMA',
-        descHab: (dto && dto.descHab) || '',
+        descHab,
         evolucao: dto && Array.isArray(dto.evolucao) ? dto.evolucao : [],
         expAtual: Number(dto && dto.expAtual) || 0,
         expProximoNivel: Number(dto && dto.expProximoNivel) || 1
@@ -399,6 +406,7 @@
       dtos.base.forEach((dto, i) => lista.push(this._normalizar(dto, i, 'base')));
       this.entradas = lista;
       this.sel = Math.min(this.sel, Math.max(0, lista.length - 1));
+      this.paginaAliados = 0;
       this.aba = 'INFOR';
       this.verBoosts = false;
       this.paginaLearnset = 0;
@@ -461,48 +469,65 @@
     }
 
     _desenharCartoes(ctx) {
-      for (let i = 0; i < this.entradas.length; i++) {
+      const porPagina = 8;
+      const totalPaginas = Math.max(1, Math.ceil(this.entradas.length / porPagina));
+      this.paginaAliados = Math.min(Math.max(this.paginaAliados || 0, 0), totalPaginas - 1);
+      const inicio = this.paginaAliados * porPagina;
+      const fim = Math.min(this.entradas.length, inicio + porPagina);
+      for (let i = inicio; i < fim; i++) {
         const a = this.entradas[i];
-        const x = 16 + (i % 2) * 194;
-        const y = 44 + Math.floor(i / 2) * 81;
-        if (y + 68 > 436) break;
-        painel(ctx, x, y, 182, 68, i === this.sel);
-        this._regiao(x, y, 182, 68, () => { this.sel = i; });
+        const slot = i - inicio;
+        const x = 22 + (slot % 2) * 184;
+        const y = 54 + Math.floor(slot / 2) * 76;
+        painel(ctx, x, y, 176, 68, i === this.sel);
+        this._regiao(x, y, 176, 68, () => { this.sel = i; });
         this._desenharRetrato(ctx, a, x + 6, y + 10, 46);
-        const rotulo = truncar(ctx, a.nome.toUpperCase(), 7, 104);
+        const rotulo = truncar(ctx, a.nome.toUpperCase(), 7, 98);
         texto(ctx, rotulo, x + 58, y + 10, 7, i === this.sel ? COR.dourado : COR.verdeTexto);
         this._estrelaNome(ctx, this, a, i, x + 58, y + 10, 7, 5, rotulo);
         texto(ctx, 'NIV ' + a.nivel, x + 58, y + 24, 6, COR.cinza);
         let cx = x + 58;
         for (const t of a.tipos) cx += chip(ctx, cx, y + 38, t, 5) + 3;
-        texto(ctx, this._etiqueta(a), x + 174, y + 55, 6, a.time || a.lider ? COR.verdeClaro : COR.azul, 'right');
+        texto(ctx, this._etiqueta(a), x + 168, y + 55, 6, a.time || a.lider ? COR.verdeClaro : COR.azul, 'right');
+      }
+      if (totalPaginas > 1) {
+        const podeAnterior = this.paginaAliados > 0;
+        const podeProxima = this.paginaAliados < totalPaginas - 1;
+        botao(ctx, 22, 384, 88, 22, 'ANTERIOR', podeAnterior, 6);
+        texto(ctx, 'PAG ' + (this.paginaAliados + 1) + '/' + totalPaginas, 203, 391, 6, COR.cinza, 'center');
+        botao(ctx, 296, 384, 88, 22, 'PROXIMA', podeProxima, 6);
+        if (podeAnterior) this._regiao(22, 384, 88, 22, () => { this.paginaAliados--; });
+        if (podeProxima) this._regiao(296, 384, 88, 22, () => { this.paginaAliados++; });
       }
     }
 
     _desenharAbas(ctx) {
-      const abas = ['INFOR', 'GOLPES', 'ATRIBUTOS'];
-      for (let i = 0; i < abas.length; i++) {
-        const x = 406 + i * 70;
-        botao(ctx, x, 52, 68, 24, abas[i], this.aba === abas[i], 6);
-        this._regiao(x, 52, 68, 24, () => { this.aba = abas[i]; });
+      const abas = [
+        { nome: 'INFOR', x: 410, w: 60 },
+        { nome: 'GOLPES', x: 473, w: 64 },
+        { nome: 'ATRIBUTOS', x: 540, w: 80 }
+      ];
+      for (const aba of abas) {
+        botao(ctx, aba.x, 52, aba.w, 24, aba.nome, this.aba === aba.nome, 6);
+        this._regiao(aba.x, 52, aba.w, 24, () => { this.aba = aba.nome; });
       }
     }
 
     _desenharInfor(ctx, a) {
-      texto(ctx, 'HABILIDADE', 410, 146, 7, COR.dourado);
-      texto(ctx, a.hab, 410, 162, 8, COR.verdeClaro);
-      const desc = quebrar(ctx, a.descHab || 'SEM DESCRICAO DISPONIVEL.', 200, 7);
-      for (let i = 0; i < Math.min(4, desc.length); i++) texto(ctx, desc[i], 410, 180 + i * 12, 7, COR.verdeTexto);
-      texto(ctx, 'TIPO', 410, 234, 7, COR.dourado);
-      let cx = 410;
-      for (const t of a.tipos) cx += chip(ctx, cx, 248, t, 6) + 5;
-      texto(ctx, 'EVOLUCAO', 410, 270, 7, COR.dourado);
+      texto(ctx, 'HABILIDADE', 412, 144, 7, COR.dourado);
+      texto(ctx, truncar(ctx, a.hab, 7, 206), 412, 158, 7, COR.verdeClaro);
+      const desc = quebrar(ctx, a.descHab || 'SEM DESCRICAO DISPONIVEL.', 204, 6);
+      for (let i = 0; i < Math.min(4, desc.length); i++) texto(ctx, desc[i], 412, 174 + i * 11, 6, COR.verdeTexto);
+      texto(ctx, 'TIPO', 412, 230, 7, COR.dourado);
+      let cx = 412;
+      for (const t of a.tipos) cx += chip(ctx, cx, 244, t, 6) + 5;
+      texto(ctx, 'EVOLUCAO', 412, 270, 7, COR.dourado);
       const evol = (a.evolucao || []).map(e => e.nome || String(e)).join(' > ') || 'SEM DADOS DE EVOLUCAO';
-      const linhas = quebrar(ctx, evol, 200, 6);
-      for (let i = 0; i < Math.min(2, linhas.length); i++) texto(ctx, linhas[i], 410, 282 + i * 11, 6, COR.verdeTexto);
+      const linhas = quebrar(ctx, evol, 204, 6);
+      for (let i = 0; i < Math.min(3, linhas.length); i++) texto(ctx, linhas[i], 412, 284 + i * 11, 6, COR.verdeTexto);
     }
 
-    _linhasGolpes(ctx, ids, x, y, intervalo, limite, deslocamentoPP) {
+    _linhasGolpes(ctx, ids, x, y, intervalo, limite, xFimPP) {
       const total = Math.min(limite, ids.length);
       for (let i = 0; i < total; i++) {
         const id = ids[i];
@@ -511,84 +536,84 @@
         const ficha = fichaSkill(id);
         ctx.fillStyle = COR_TIPO[(ficha && TIPOS_PT[String(ficha.element || '').toLowerCase()]) || 'NORMAL'] || '#666666';
         ctx.fillRect(x, cy + 1, 5, 5);
-        texto(ctx, nomeSkill(id), x + 9, cy, 6, COR.verdeTexto);
+        texto(ctx, truncar(ctx, nomeSkill(id), 6, 144), x + 9, cy, 6, COR.verdeTexto);
         const carga = ficha && Number(ficha.charges) > 0 ? String(ficha.charges) : '--';
-        texto(ctx, carga + '/' + carga, x + (deslocamentoPP || 166), cy, 6, COR.dourado);
+        texto(ctx, carga + '/' + carga, xFimPP || 618, cy, 6, COR.dourado, 'right');
       }
     }
 
     _desenharGolpes(ctx, a) {
-      texto(ctx, 'EQUIPADOS', 410, 146, 7, COR.dourado);
-      this._linhasGolpes(ctx, a.equipadas, 410, 160, 15, 4, 166);
-      texto(ctx, 'APRENDIDAS', 410, 222, 7, COR.dourado);
+      texto(ctx, 'EQUIPADOS', 412, 144, 7, COR.dourado);
+      this._linhasGolpes(ctx, a.equipadas, 412, 158, 15, 4, 618);
+      texto(ctx, 'APRENDIDAS', 412, 224, 7, COR.dourado);
       for (let i = 0; i < Math.min(6, a.aprendidas.length); i++) {
         const id = a.aprendidas[i];
-        const cy = 237 + i * 15;
+        const cy = 238 + i * 15;
         const ficha = fichaSkill(id);
         ctx.fillStyle = COR_TIPO[(ficha && TIPOS_PT[String(ficha.element || '').toLowerCase()]) || 'NORMAL'] || '#666666';
-        ctx.fillRect(410, cy + 1, 5, 5);
-        texto(ctx, nomeSkill(id), 419, cy, 6, COR.verdeTexto);
+        ctx.fillRect(412, cy + 1, 5, 5);
+        texto(ctx, truncar(ctx, nomeSkill(id), 6, 194), 421, cy, 6, COR.verdeTexto);
       }
-      botao(ctx, 408, 326, 206, 18, 'LEARNSET', false, 6);
-      this._regiao(408, 326, 206, 18, () => {
+      botao(ctx, 412, 334, 206, 22, 'LEARNSET', true, 6);
+      this._regiao(412, 334, 206, 22, () => {
         this.paginaLearnset = 0;
         this.dialogo = { tipo: 'learnset' };
       });
     }
 
     _desenharAtributos(ctx, a) {
-      const metade = 102;
-      botao(ctx, 410, 146, metade - 3, 16, 'ATRIBUTOS', !this.verBoosts, 6);
-      botao(ctx, 410 + metade + 3, 146, metade - 3, 16, 'BOOSTS', this.verBoosts, 6);
-      this._regiao(410, 146, metade - 3, 16, () => { this.verBoosts = false; });
-      this._regiao(410 + metade + 3, 146, metade - 3, 16, () => { this.verBoosts = true; });
+      const metade = 101;
+      botao(ctx, 412, 144, metade - 2, 20, 'ATRIBUTOS', !this.verBoosts, 6);
+      botao(ctx, 412 + metade + 2, 144, metade - 2, 20, 'BOOSTS', this.verBoosts, 6);
+      this._regiao(412, 144, metade - 2, 20, () => { this.verBoosts = false; });
+      this._regiao(412 + metade + 2, 144, metade - 2, 20, () => { this.verBoosts = true; });
       for (let i = 0; i < ORDEM_STATS.length; i++) {
-        const cy = 178 + i * 16;
-        texto(ctx, ORDEM_STATS[i], 410, cy, 6, COR.cinza);
+        const cy = 176 + i * 18;
+        texto(ctx, ORDEM_STATS[i], 412, cy, 6, COR.cinza);
         if (this.verBoosts) {
           const chave = ORDEM_BOOSTS[i][0];
           const valor = Number((a.boosts || {})[chave]) || 0;
           const cor = valor > 0 ? COR.verdeClaro : (valor < 0 ? COR.vermelho : COR.cinza);
           texto(ctx, estagioTexto(valor), 566, cy, 6, cor, 'right');
-          texto(ctx, 'x' + numeroCurto(multiplicadorEstagio(valor)), 606, cy, 6, COR.dourado, 'right');
+          texto(ctx, 'x' + numeroCurto(multiplicadorEstagio(valor)), 616, cy, 6, COR.dourado, 'right');
         } else {
-          texto(ctx, String(a.stats[i]), 606, cy, 6, COR.verdeTexto, 'right');
+          texto(ctx, String(a.stats[i]), 616, cy, 6, COR.verdeTexto, 'right');
         }
       }
-      texto(ctx, 'EXP: ' + a.expAtual + '/' + a.expProximoNivel, 410, 294, 7, COR.cinza);
+      texto(ctx, 'EXP: ' + a.expAtual + '/' + a.expProximoNivel, 412, 294, 7, COR.cinza);
     }
 
     _desenharModalLearnset(ctx, a) {
-      painel(ctx, 116, 112, 408, 256, false);
-      texto(ctx, truncar(ctx, 'LEARNSET - ' + a.nome.toUpperCase() + ' NIV ' + a.nivel, 8, 380), 320, 128, 8, COR.dourado, 'center');
+      painel(ctx, 116, 98, 408, 286, false);
+      texto(ctx, truncar(ctx, 'LEARNSET - ' + a.nome.toUpperCase() + ' NIV ' + a.nivel, 8, 380), 320, 112, 8, COR.dourado, 'center');
       const entradas = window.SKILLS_LEARNSET && window.SKILLS_LEARNSET[chaveLearnset(a.nome)] || [];
       const total = Math.max(1, Math.ceil(entradas.length / 9));
       this.paginaLearnset = Math.min(Math.max(this.paginaLearnset || 0, 0), total - 1);
-      texto(ctx, 'PAGINA ' + (this.paginaLearnset + 1) + '/' + total, 320, 150, 6, COR.cinza, 'center');
+      texto(ctx, 'PAGINA ' + (this.paginaLearnset + 1) + '/' + total, 320, 132, 6, COR.cinza, 'center');
       if (!entradas.length) {
-        texto(ctx, 'LEARNSET INDISPONIVEL PARA ESTA ESPECIE.', 320, 230, 6, COR.cinza, 'center');
+        texto(ctx, 'LEARNSET INDISPONIVEL PARA ESTA ESPECIE.', 320, 224, 6, COR.cinza, 'center');
       } else {
         const inicio = this.paginaLearnset * 9;
         const pagina = entradas.slice(inicio, inicio + 9);
         for (let i = 0; i < pagina.length; i++) {
           const entrada = pagina[i];
-          const cy = 170 + i * 20;
+          const cy = 154 + i * 20;
           const aprendido = Number(entrada.level) <= a.nivel;
           ctx.fillStyle = COR_TIPO[elementoSkill(entrada.id, entrada)] || '#666666';
           ctx.fillRect(136, cy + 1, 5, 5);
           texto(ctx, 'NIV ' + String(entrada.level).padStart(2, '0'), 146, cy, 7, aprendido ? COR.verdeTexto : COR.cinza);
-          texto(ctx, nomeSkill(entrada.id, entrada), 206, cy, 7, aprendido ? COR.verdeClaro : COR.cinza);
-          texto(ctx, aprendido ? 'APRENDIDO' : 'FUTURO', 470, cy, 6, aprendido ? COR.verde : COR.cinza, 'right');
+          texto(ctx, truncar(ctx, nomeSkill(entrada.id, entrada), 7, 196), 206, cy, 7, aprendido ? COR.verdeClaro : COR.cinza);
+          texto(ctx, aprendido ? 'APRENDIDO' : 'FUTURO', 494, cy, 6, aprendido ? COR.verde : COR.cinza, 'right');
         }
       }
       const podeAnterior = this.paginaLearnset > 0;
       const podeProxima = this.paginaLearnset < total - 1;
-      botao(ctx, 136, 344, 100, 28, 'ANTERIOR', podeAnterior, 6);
-      botao(ctx, 384, 344, 100, 28, 'PROXIMA', podeProxima, 6);
-      botao(ctx, 246, 344, 148, 28, 'FECHAR', true, 6);
-      if (podeAnterior) this._regiao(136, 344, 100, 28, () => { this.paginaLearnset--; });
-      if (podeProxima) this._regiao(384, 344, 100, 28, () => { this.paginaLearnset++; });
-      this._regiao(246, 344, 148, 28, () => { this.dialogo = null; });
+      botao(ctx, 136, 344, 100, 26, 'ANTERIOR', podeAnterior, 6);
+      botao(ctx, 404, 344, 100, 26, 'PROXIMA', podeProxima, 6);
+      botao(ctx, 246, 344, 148, 26, 'FECHAR', true, 6);
+      if (podeAnterior) this._regiao(136, 344, 100, 26, () => { this.paginaLearnset--; });
+      if (podeProxima) this._regiao(404, 344, 100, 26, () => { this.paginaLearnset++; });
+      this._regiao(246, 344, 148, 26, () => { this.dialogo = null; });
     }
 
     _desenharDialogo(ctx) {
@@ -605,38 +630,42 @@
     }
 
     _desenharModalLiberar(ctx, a) {
-      painel(ctx, 176, 238, 288, 118, false);
-      texto(ctx, 'REMOVER ALIADO', 320, 250, 8, COR.dourado, 'center');
-      texto(ctx, truncar(ctx, 'Remover ' + a.nome.toUpperCase() + ' de vez?', 6, 260), 320, 270, 6, COR.verdeTexto, 'center');
-      texto(ctx, 'O Pokemon nao volta para a equipe nem para a base.', 320, 282, 6, COR.cinza, 'center');
-      botao(ctx, 196, 294, 110, 26, 'CONFIRMAR', true, 6);
-      botao(ctx, 334, 294, 110, 26, 'CANCELAR', true, 6);
-      this._regiao(196, 294, 110, 26, () => this._confirmarLiberar(this.dialogo.indice));
-      this._regiao(334, 294, 110, 26, () => { this.dialogo = null; });
+      painel(ctx, 156, 224, 328, 118, false);
+      texto(ctx, 'REMOVER ALIADO', 320, 236, 8, COR.dourado, 'center');
+      texto(ctx, truncar(ctx, 'Remover ' + a.nome.toUpperCase() + ' de vez?', 6, 300), 320, 254, 6, COR.verdeTexto, 'center');
+      const sub = quebrar(ctx, 'O Pokemon nao volta para a equipe nem para a base.', 296, 6);
+      for (let i = 0; i < Math.min(2, sub.length); i++) {
+        texto(ctx, sub[i], 320, 268 + i * 10, 6, COR.cinza, 'center');
+      }
+      botao(ctx, 196, 298, 110, 26, 'CONFIRMAR', true, 6);
+      botao(ctx, 334, 298, 110, 26, 'CANCELAR', true, 6);
+      this._regiao(196, 298, 110, 26, () => this._confirmarLiberar(this.dialogo.indice));
+      this._regiao(334, 298, 110, 26, () => { this.dialogo = null; });
     }
 
     _desenharPainel(ctx) {
       const a = this.entradas[Math.min(this.sel, this.entradas.length - 1)];
-      painel(ctx, 400, 44, 224, 392, false);
+      painel(ctx, 402, 42, 226, 376, false);
       this._desenharAbas(ctx);
       if (!a) {
-        texto(ctx, 'SEM ALIADOS', 512, 240, 8, COR.cinza, 'center');
+        texto(ctx, 'SEM ALIADOS', 515, 220, 8, COR.cinza, 'center');
       } else {
-        this._desenharRetrato(ctx, a, 410, 86, 44);
-        const rotulo = truncar(ctx, a.nome.toUpperCase(), 7, 132);
-        texto(ctx, rotulo, 462, 88, 7, COR.dourado);
-        this._estrelaNome(ctx, this, a, this.sel, 462, 88, 7, 5, rotulo);
-        texto(ctx, 'NIV ' + a.nivel + ' - ' + this._etiqueta(a), 462, 103, 6, COR.cinza);
+        this._desenharRetrato(ctx, a, 412, 84, 44);
+        const rotulo = truncar(ctx, a.nome.toUpperCase(), 7, 134);
+        texto(ctx, rotulo, 464, 86, 7, COR.dourado);
+        this._estrelaNome(ctx, this, a, this.sel, 464, 86, 7, 5, rotulo);
+        texto(ctx, 'NIV ' + a.nivel + ' - ' + this._etiqueta(a), 464, 102, 6, COR.cinza);
         ctx.fillStyle = COR.borda;
-        ctx.fillRect(410, 138, 204, 1);
+        ctx.fillRect(412, 136, 206, 1);
         if (this.aba === 'INFOR') this._desenharInfor(ctx, a);
         else if (this.aba === 'GOLPES') this._desenharGolpes(ctx, a);
         else if (this.aba === 'ATRIBUTOS') this._desenharAtributos(ctx, a);
       }
-      botao(ctx, 514, 392, 100, 18, 'LIBERAR', false, 6);
-      this._regiao(514, 392, 100, 18, () => this._abrirLiberar());
-      botao(ctx, 246, 424, 148, 28, 'FECHAR', true, 8);
-      this._regiao(246, 424, 148, 28, () => this.fechar());
+      const podeLiberar = !!(a && !a.lider && !a.favorito);
+      botao(ctx, 516, 386, 102, 22, 'LIBERAR', podeLiberar, 6);
+      this._regiao(516, 386, 102, 22, () => this._abrirLiberar());
+      botao(ctx, 246, 424, 148, 26, 'FECHAR', true, 8);
+      this._regiao(246, 424, 148, 26, () => this.fechar());
     }
 
     _abrirLiberar() {
@@ -703,11 +732,11 @@
         ctx.fillStyle = 'rgba(140, 160, 220, 0.8)';
         ctx.fillRect(12, 34, 616, 2);
       }
-      painel(ctx, 12, 44, 608, 392, false);
+      painel(ctx, 12, 42, 382, 376, false);
       this._desenharCartoes(ctx);
       this._desenharPainel(ctx);
-      texto(ctx, 'Clique em um aliado. Estrela marca favorito.', 14, 466, 6, COR.cinza);
-      if (this.aviso) texto(ctx, truncar(ctx, this.aviso, 6, 600), 320, 450, 6, COR.dourado, 'center');
+      texto(ctx, 'Clique em um aliado. Estrela marca favorito.', 14, 468, 6, COR.cinza);
+      if (this.aviso) texto(ctx, truncar(ctx, this.aviso, 6, 600), 320, 455, 6, COR.dourado, 'center');
       this._desenharDialogo(ctx);
     }
 

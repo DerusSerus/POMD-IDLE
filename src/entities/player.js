@@ -327,6 +327,10 @@ class Player extends Personagem {
  }
 
  receberDano(quantidade, opcoes) {
+ this.foiAlvejado = true;
+ this._foiFeridoNesteTurno = true;
+ if (!this.volateis || typeof this.volateis !== 'object') this.volateis = {};
+ this.volateis.last_targeted_by = { contador: 0 };
  const q0 = Math.max(0, Number(quantidade) || 0);
  const atualDano = (typeof this._hpAtualDe === "function") ? this._hpAtualDe(this) : (Number(window.heroiHP) || 0);
  const endure = !!(opcoes && opcoes.endure) || !!(this.volateis && this.volateis.endure);

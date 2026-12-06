@@ -376,7 +376,8 @@ class MiniMapManager {
     for (const inimigo of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) {
       if (!inimigo || inimigo.estaMorring || this._ocultoPorCharge(inimigo)) continue;
       if (!this._algumMembroVe(inimigo)) continue;
-      const cor = (inimigo.shiny || inimigo.ehShiny) ? '#ff00ff' : '#ff0000';
+      const ehMissao = !!(inimigo.alvoMissao || inimigo.ehAlvoMissao);
+      const cor = ehMissao ? '#ffd700' : ((inimigo.shiny || inimigo.ehShiny) ? '#ff00ff' : '#ff0000');
       this._desenharTile(3, 0, inimigo.gridX * this.escala, inimigo.gridY * this.escala, cor);
     }
 

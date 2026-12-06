@@ -1,11 +1,15 @@
-// Fome passiva do PMDO, convertida para a escala 0..100 do POMD IDLE.
-// DataInfo.cs:64-65 usa Fullness=80 sobre MaxFullness=1000 por rodada de mapa,
-// o que corresponde a -8 pontos por rodada nesta escala.
+// Fome passiva canonica do PMDO (Data/Universal.json + SingleCharEvent.cs:NaturalHungerEvent).
+// LeaderHungerRate = 80 sobre Denominator = 1000 por rodada de mapa:
+// consome 0,08 ponto de barriga por rodada (1 ponto inteiro a cada 12,5 rodadas;
+// 100 pontos duram exatos 1250 turnos), acumulando o resto em fullnessRemainder.
+// Party/Guests/Enemy/Ally tem taxa 0 em Universal.json.
 (function () {
   'use strict';
 
   const MAX_FOME = 100;
-  const CUSTO_POR_RODADA = -8;
+  const TAXA_LIDER = 80;
+  const DENOMINADOR_FOME = 1000;
+  const CUSTO_POR_RODADA = -(TAXA_LIDER / DENOMINADOR_FOME);
   const LIMITES_AVISO = [20, 10, 0];
   const avisosEmitidos = new Map();
 
@@ -19,6 +23,13 @@
     if (!Number.isFinite(bruto)) bruto = Number(ator.barriga);
     if (!Number.isFinite(bruto)) bruto = MAX_FOME;
     return clamp(bruto);
+  }
+
+  function estaFaminto(ator) {
+    if (!ator || typeof ator !== 'object') return false;
+    const temValor = Number.isFinite(Number(ator.belly)) || Number.isFinite(Number(ator.barriga));
+    if (!temValor) return false;
+    return lerAtual(ator) <= 0;
   }
 
   function aplicar(ator, delta, opcoes = {}) {
@@ -37,6 +48,16 @@
     ator.belly = final;
     ator.barriga = final;
 
+    // Ao recuperar barriga acima dos limites, libera futuros avisos quando voltar a cair.
+    if (passo > 0) {
+      const registro = avisosEmitidos.get(ator);
+      if (registro) {
+        for (const limite of LIMITES_AVISO) {
+          if (final > limite) registro.delete(limite);
+        }
+      }
+    }
+
     if (passo < 0) {
       let registro = avisosEmitidos.get(ator);
       if (!registro) { registro = new Set(); avisosEmitidos.set(ator, registro); }
@@ -45,23 +66,51 @@
         registro.add(limite);
         const nome = ator.nome || 'Pokemon';
         try {
-          window.hud?.enviarMensagemLog(`${nome} esta com a barriga em ${limite}.`);
+          const msg = limite === 0
+            ? `${nome} esta morrendo de fome! A barriga chegou a 0.`
+            : `${nome} esta com a barriga em ${limite}.`;
+          window.hud?.enviarMensagemLog(msg);
         } catch (_) { /* silencioso em headless */ }
       }
     }
     return final;
   }
 
-  function tickRodada(ator) {
-    let quantidade = CUSTO_POR_RODADA;
-    // IQ Skills: energy_saver reduz a drenagem passiva da barriga.
+  function tickRodada(ator, opcoes = {}) {
+    if (!ator || typeof ator !== 'object') return 0;
+    // Canonico (Universal.json): apenas o lider gasta barriga passivamente por rodada.
+    if (opcoes.apenasLider && typeof window !== 'undefined' && window.player && ator !== window.player) {
+      return lerAtual(ator);
+    }
+    let taxa = -TAXA_LIDER;
+    // IQ Skills: energy_saver reduz a drenagem passiva da barriga (ex.: -80 -> -40).
     if (typeof window !== 'undefined' && window.iqSkillsHooks
       && typeof window.iqSkillsHooks.aplicar === 'function') {
-      const ctx = { quantidade };
+      const ctx = { quantidade: taxa, denominador: DENOMINADOR_FOME };
       window.iqSkillsHooks.aplicar('tickFome', ator, ctx);
-      quantidade = Number.isFinite(Number(ctx.quantidade)) ? Number(ctx.quantidade) : quantidade;
+      taxa = Number.isFinite(Number(ctx.quantidade)) ? Number(ctx.quantidade) : taxa;
     }
-    return aplicar(ator, quantidade, { semHook: true });
+    const residual = Math.max(0, Math.round(-taxa));
+    if (residual <= 0) return lerAtual(ator);
+
+    const anterior = lerAtual(ator);
+    if (anterior <= 0) {
+      ator.belly = 0;
+      ator.barriga = 0;
+      return 0;
+    }
+
+    const restoAnterior = Math.max(0, Math.trunc(Number(ator.fullnessRemainder) || 0));
+    const acumulado = restoAnterior + residual;
+    const pontosGastos = Math.floor(acumulado / DENOMINADOR_FOME);
+    ator.fullnessRemainder = acumulado % DENOMINADOR_FOME;
+
+    if (pontosGastos > 0) {
+      return aplicar(ator, -pontosGastos, { semHook: true });
+    }
+    ator.belly = anterior;
+    ator.barriga = anterior;
+    return anterior;
   }
 
   function listarAvisos(ator) {
@@ -77,5 +126,16 @@
     avisosEmitidos.clear();
   }
 
-  window.fome = { aplicar, tickRodada, listarAvisos, limpar, MAX_FOME, CUSTO_POR_RODADA };
+  window.fome = {
+    aplicar,
+    tickRodada,
+    estaFaminto,
+    lerAtual,
+    listarAvisos,
+    limpar,
+    MAX_FOME,
+    TAXA_LIDER,
+    DENOMINADOR_FOME,
+    CUSTO_POR_RODADA
+  };
 })();

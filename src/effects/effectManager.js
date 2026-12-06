@@ -340,10 +340,10 @@ class EffectManager {
             if (index > 4) { index = 8 - index; flip = true; }
             row = Math.floor(frame / cols) * 5 + index;
         } else if (dirs === 4) { // Dir8
-            // Manifest pode marcar a folha como horizontalmente espelhada (ex.: Growl —
-            // r0/r4 simétricos; Direita<->Esquerda e diagonais SE<->SO / NE<->NO trocadas).
-            // Nesse caso, usa a linha equivalente do par espelhado em vez de espelhar a imagem.
-            const dirEfetivo = g.mirrorDirH ? ((8 - dir) % 8) : dir;
+            // Folha Dir8 no PMDO está em ordem PMDO (Down,DownLeft,Left,UpLeft,Up,UpRight,Right,DownRight).
+            // fx.dir está em PA (0=Down,1=SE,2=Right,3=NE,4=Up,5=NW,6=Left,7=SW).
+            const pmdoDir = this._dirPaPmdo(dir);
+            const dirEfetivo = g.mirrorDirH ? ((8 - pmdoDir) % 8) : pmdoDir;
             row = Math.floor(frame / cols) * 8 + dirEfetivo;
         } else if (dirs === 2) { // Dir2
             row = Math.floor(frame / cols) * 2 + (Math.abs(dir) % 2);
@@ -452,6 +452,12 @@ class EffectManager {
             entry.cfg.locHeight = entry.cfg._baseLocHeight + entry.heightMove.hStart;
         }
 
+        const sf0 = Number.isFinite(Number(entry.cfg.startFrame)) ? Number(entry.cfg.startFrame) : -1;
+        const seq0 = Array.isArray(entry.cfg.frameSeq) ? entry.cfg.frameSeq.filter(n => Number.isFinite(Number(n))).map(n => Math.max(0, Math.floor(Number(n)))) : null;
+        const gFrames = (g && g.frames) ? g.frames : 1;
+        if (seq0 && seq0.length) entry.frame = seq0[0] % Math.max(1, gFrames);
+        else if (sf0 >= 0) entry.frame = Math.max(0, Math.floor(sf0)) % Math.max(1, gFrames);
+
         this._fx.push(entry);
         return entry;
     }
@@ -472,7 +478,9 @@ class EffectManager {
         const dirPa = (Number(dir) || 0) & 7;
         const pmdoDir = this._dirPaPmdo(dirPa);
         const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const areaLimit = (areaFx && areaFx._areaLimitOverride != null)
+            ? (Number(areaFx._areaLimitOverride) || 0)
+            : (Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0);
         const tipo = areaFx.emitterType || '';
         const sprinkle = (tipo === 'CircleSquareSprinkleEmitter');
         const range = Math.max(1, Number((full && full.range != null) ? full.range : (areaFx.range || 1)) || 1);
@@ -591,7 +599,9 @@ class EffectManager {
         const dirPa = (Number(dir) || 0) & 7;
         const pmdoDir = this._dirPaPmdo(dirPa);
         const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null) ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const areaLimit = (areaFx && areaFx._areaLimitOverride != null)
+            ? (Number(areaFx._areaLimitOverride) || 0)
+            : (Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0);
         const range = Math.max(1, Number((full && full.range != null) ? full.range : (areaFx.range || 1)) || 1);
         const rangePx = Math.max(TILE / 2, range * TILE + TILE / 2);
         const rangeDiff = Number(areaFx.rangeDiff) || 0;
@@ -700,10 +710,7 @@ class EffectManager {
         if (!animIndex) return null;
         return {
             animIndex,
-            // Ajuste visual do projeto (2026-11-18): Swift_RSE e 16x16 no sheet
-            // canonico e ficava pequeno nos blocos de 24px. Sem campo Scale no
-            // dump, a escala e aplicada apenas neste sprite (Swift/Stored Power).
-            ...(animIndex === 'Swift_RSE' ? { scale: 3 } : {}),
+            scale: (a && Number.isFinite(Number(a.scale))) ? Number(a.scale) : (Number.isFinite(Number(areaFx.scale)) ? Number(areaFx.scale) : undefined),
             animType: (a && a.estatico) ? 'StaticAnim' : 'ParticleAnim',
             frameTime: (a && a.frameTime) || areaFx.frameTime || 2,
             alpha: (a && a.alpha != null) ? a.alpha : 255,
@@ -718,6 +725,7 @@ class EffectManager {
                 ? ((8 - a.animDir) & 7) : -1,
             animFlip: (a && a.animFlip) || 0,
             frameOffset: (a && a.frameOffset) || 0,
+            frameSeq: Array.isArray(a && a.frameSeq) ? a.frameSeq.slice() : (Array.isArray(areaFx.frameSeq) ? areaFx.frameSeq.slice() : undefined),
             totalTime: (a && Number.isFinite(a.totalTime)) ? a.totalTime : 0,
             // Altura por particula (SingleEmitter.LocHeight do dump) e ColumnAnim.
             // Traps canonicas usam: Poison_Trap_Spike em LocHeight 24 e Column_Pink
@@ -732,8 +740,13 @@ class EffectManager {
     _duracaoAnimArea(cfg) {
         if (!cfg) return 30;
         const g = this._geom(cfg.animIndex);
-        const frames = (g && g.frames) ? g.frames : 10;
-        return Math.max(1, frames * Math.max(1, cfg.frameTime || 2) * Math.max(1, cfg.cycles || 1));
+        const totalFrames = (g && g.frames) ? g.frames : 10;
+        const startFr = Number.isFinite(Number(cfg.startFrame)) ? Number(cfg.startFrame) : -1;
+        const endFr = Number.isFinite(Number(cfg.endFrame)) ? Number(cfg.endFrame) : -1;
+        const frLo = startFr >= 0 ? Math.max(0, Math.floor(startFr)) : 0;
+        const frHi = endFr >= 0 ? Math.floor(endFr) : (totalFrames - 1);
+        const frLen = Math.max(1, Math.min(totalFrames, frHi - frLo + 1));
+        return Math.max(1, frLen * Math.max(1, cfg.frameTime || 2) * Math.max(1, cfg.cycles || 1));
     }
 
     // CircleSquareReleaseEmitter / FiniteReleaseEmitter / AttachReleaseEmitter /
@@ -752,7 +765,9 @@ class EffectManager {
         const pmdoDir = this._dirPaPmdo(dirPa);
         const full = (typeof window !== 'undefined' && window.SKILLS_HITBOX_FULL && skillId != null)
             ? window.SKILLS_HITBOX_FULL[String(skillId)] : null;
-        const areaLimit = Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0;
+        const areaLimit = (areaFx && areaFx._areaLimitOverride != null)
+            ? (Number(areaFx._areaLimitOverride) || 0)
+            : (Number((full && full.hitArea != null) ? full.hitArea : (areaFx.hitArea != null ? areaFx.hitArea : 0)) || 0);
         const rangeSqm = Number((full && full.range != null) ? full.range : (areaFx.range || 2)) || 2;
         // CircleSquareReleaseEmitter NAO tem Speed proprio: o canônico usa o Speed do hitbox
         // (SetupEmit recebe Speed * TileSize, px/s). Finite/AttachRelease* trazem Speed no JSON.
@@ -1135,6 +1150,38 @@ class EffectManager {
         return true;
     }
 
+    playStatFx(entidade, cor = 'Red') {
+        if (!entidade || entidade.estaMorrendo) return false;
+        const corOk = ['Red', 'Blue', 'Green', 'Yellow', 'Pink', 'Purple', 'White'].includes(cor) ? cor : 'Red';
+        const px = (Number.isFinite(entidade.pixelX) ? entidade.pixelX : 0) + 12;
+        const py = (Number.isFinite(entidade.pixelY) ? entidade.pixelY : 0) + 12;
+        // NAO ALTERAR: Status VFX deve subir reto em todas as direções.
+        // Dir fixa evita rotação por sprites dirs===1 (Stat_*_Line) com baseDir.
+        const dir = 2;
+        const ring = `Stat_${corOk}_Ring`;
+        const line = `Stat_${corOk}_Line`;
+
+        // Ring no chao
+        this._dispararEmitter(
+            { animIndex: ring, animType: 'StaticAnim', frameTime: 3, startFrame: -1, endFrame: -1, alpha: 255, layer: 0, cycles: 1, totalTime: 0, locHeight: 0 },
+            { x: px, y: py, dir }
+        );
+        // Linhas subindo (efeito de buff)
+        for (let i = 0; i < 3; i++) {
+            const ox = (i - 1) * 8 + Math.floor(Math.random() * 5) - 2;
+            const sx = px + ox;
+            const sy = py + 4;
+            const ty = sy - (18 + Math.floor(Math.random() * 10));
+            const delay = i * 2;
+            this._dispararEmitter(
+                { animIndex: line, animType: 'ParticleAnim', frameTime: 2, startFrame: -1, endFrame: -1, alpha: 255, layer: 2, cycles: 1, totalTime: 0, locHeight: 0 },
+                { x: sx, y: sy, dir },
+                { move: { sx, sy, tx: sx, ty }, moveTicks: 24, delay }
+            );
+        }
+        return true;
+    }
+
     // Ticks de viagem do projétil: distância em pixels / 4 (velocidade de
     // referência do stream), com piso de 10 ticks. É o mesmo valor usado por
     // `_criarStream` e pela fila de multi-hit, então a chegada visual do
@@ -1148,12 +1195,15 @@ class EffectManager {
         return Math.max(10, Math.floor(distancia / 4));
     }
 
-    _criarStream(srcX, srcY, dstX, dstY, streamData) {
+    _criarStream(srcX, srcY, dstX, dstY, streamData, speedTilesSeg = 0) {
         if (!streamData) return [];
         const shots = Math.max(1, streamData.shots || 1);
         const burstTime = Math.max(1, (streamData.burstTime || 5) | 0);
         const length = Math.sqrt(Math.pow(dstX - srcX, 2) + Math.pow(dstY - srcY, 2));
-        const travelTicks = Math.max(10, Math.floor(length / 4));
+        const TILE = (typeof window !== 'undefined' && window.dungeon && window.dungeon.tamanhoBloco) || 24;
+        const spd = Math.max(0, Number(speedTilesSeg) || Number(streamData.speed) || 0);
+        const pxPerTick = spd > 0 ? (spd * TILE / 60) : 4;
+        const travelTicks = Math.max(10, Math.floor(length / Math.max(0.1, pxPerTick)));
         const list = [];
         for (let i = 0; i < shots; i++) {
             const shot = {
@@ -1270,19 +1320,20 @@ class EffectManager {
                 const v = vetor(d);
                 destino = { x: Math.round(srcPos.x + (Number(v.dx) || 0) * dist), y: Math.round(srcPos.y + (Number(v.dy) || 0) * dist), dir: d };
             }
-            this._dispararStream(skill.stream, { x: srcPos.x, y: srcPos.y, dir: d }, destino);
+            const spd = Number(skill.speed) || 0;
+            this._dispararStream(skill.stream, { x: srcPos.x, y: srcPos.y, dir: d }, destino, spd);
             if (boomerang) {
                 // Volta: mesma linha no sentido oposto, com a direcao do sprite invertida.
                 const dirVolta = (d + 4) & 7;
                 this._agendar(travelTicks, () => this._dispararStream(
                     skill.stream,
                     { x: destino.x, y: destino.y, dir: dirVolta },
-                    { x: srcPos.x, y: srcPos.y, dir: dirVolta }));
+                    { x: srcPos.x, y: srcPos.y, dir: dirVolta }, spd));
             }
         }
     }
 
-    _dispararStream(stream, src, dst) {        const shots = this._criarStream(src.x, src.y, dst.x, dst.y, stream);
+    _dispararStream(stream, src, dst, speedTilesSeg = 0) {        const shots = this._criarStream(src.x, src.y, dst.x, dst.y, stream, speedTilesSeg);
         const dirReuso = (src && src.dir != null) ? src.dir : 2;
         for (const shot of shots) {
             this._agendar(shot.delay, () => {
@@ -1298,7 +1349,15 @@ class EffectManager {
                     startFrame: stream.startFrame != null ? stream.startFrame : -1,
                     endFrame: stream.endFrame != null ? stream.endFrame : -1,
                     alpha: stream.alpha != null ? stream.alpha : 255,
-                    layer: stream.layer || 2
+                    layer: stream.layer || 2,
+                    animDir: stream.animDir != null ? stream.animDir : -1,
+                    animFlip: stream.animFlip ?? 0,
+                    cycles: stream.cycles ?? 0,
+                    totalTime: stream.totalTime ?? 0,
+                    scale: stream.scale,
+                    frameSeq: Array.isArray(stream.frameSeq) ? stream.frameSeq.slice() : undefined,
+                    offsetX: stream.offsetX ?? 0,
+                    offsetY: stream.offsetY ?? 0
                 }, {
                     x: shot.sx, y: shot.sy, dir: dirReuso
                 }, { move: shot, moveTicks: shot.totalTicks, delay: 0 });
@@ -1665,13 +1724,24 @@ class EffectManager {
         return false;
     }
 
-    _dispararListEmitters(emList, positions, baseDelay, coneDirs) {        // positions: { srcPos, dstPos } — em.useDest ditada pelo dump canônico
+    _dispararListEmitters(emList, positions, baseDelay, coneDirs, skillId = null, trajeto = null, areaLimitOverride = null) {        // positions: { srcPos, dstPos } — em.useDest ditada pelo dump canônico
         // Canônico (RogueEssence/Hitbox.cs): SetupEmit(MapLoc, user.MapLoc) — o Origin é o tile do
         // hitbox (onde o golpe toca), o Destination é o caster. UseDest=true → caster; false/omitido → alvo.
         for (const em of (emList || [])) {
             if (!em) continue;
             // Item 4: registro generico por $type/tipo antes do fallback.
             if (this._dispararEmitterGenerico(em, positions, baseDelay, coneDirs)) continue;
+            const tipoEm = this.obterTipoEmitter(em) || em.emitterType || '';
+            const curtoEm = String(tipoEm).split(',')[0].split('.').pop();
+            if (/Release\w*Emitter$/.test(curtoEm) || /AreaEmitter$/.test(curtoEm) || /FountainEmitter$/.test(curtoEm)) {
+                const pos0 = em.useDest ? positions.srcPos : positions.dstPos;
+                const centro = { pixelX: (Number(pos0 && pos0.x) || 0) - 12, pixelY: (Number(pos0 && pos0.y) || 0) - 12 };
+                const dirAtk = (positions.srcPos && Number.isFinite(positions.srcPos.dir)) ? positions.srcPos.dir
+                    : ((positions.dstPos && Number.isFinite(positions.dstPos.dir)) ? positions.dstPos.dir : 2);
+                const emDisp = (areaLimitOverride == null) ? em : Object.assign({}, em, { _areaLimitOverride: areaLimitOverride });
+                this._agendar(baseDelay, () => this._dispararAreaFx(emDisp, centro, dirAtk, skillId, trajeto));
+                continue;
+            }
             if (!em.animIndex) {
                 const tipo = this.obterTipoEmitter(em);
                 if (tipo && !this._emitterTiposAvisados.has(tipo)) {
@@ -2051,12 +2121,10 @@ class EffectManager {
                 : { x: 0, y: 0, dir: 2 };
             for (const em of (skill.hitFx.emitters || [])) {
                 if (!em || !em.animIndex) continue;
-                // Mesma escala visual da areaFX para as estrelas do Swift.
-                const emEfetivo = (em.animIndex === 'Swift_RSE') ? Object.assign({}, em, { scale: 3 }) : em;
                 for (const alvo of alvos) {
                     if (!alvo || alvo.estaMorrendo) continue;
                     const alvoPos = { x: (alvo.pixelX || 0) + 12, y: (alvo.pixelY || 0) + 12, dir: Number.isFinite(alvo.linha) ? alvo.linha : 2 };
-                    this._dispararListEmitters([emEfetivo], { srcPos: atacantePos, dstPos: alvoPos }, lag, coneDirs);
+                    this._dispararListEmitters([em], { srcPos: atacantePos, dstPos: alvoPos }, lag, coneDirs, idSkill, null, 0);
                 }
             }
             // [EXEMPLO] Poeira no chao para golpes que atingem o chao (SKILLS_HITBOX_FULL.hitTiles=true)
@@ -2228,7 +2296,9 @@ class EffectManager {
                 const frameTime = (fx.cfg && fx.cfg.frameTime) || 2;
                 // Canônico PMDO: o número de ciclos (`Cycles: 1` na maioria) determina quantas
                 // voltas a animação executa. Ao fim do último ciclo, a FX é descartada — não fica em loop.
-                const sCycles = (fx.cfg && Number.isFinite(fx.cfg.cycles)) ? Math.max(1, Math.floor(fx.cfg.cycles)) : 1;
+                const cfgCyclesRaw = (fx.cfg && Number.isFinite(Number(fx.cfg.cycles))) ? Math.floor(Number(fx.cfg.cycles)) : null;
+                const sCycles = (cfgCyclesRaw !== null) ? Math.max(1, cfgCyclesRaw) : 1;
+                const loopForever = cfgCyclesRaw === 0;
                 fx.framesAvançados = fx.framesAvançados || 0;
 
                 // MoveToEmitter: interpola altura/offset e mantém vivo durante o trajeto
@@ -2263,19 +2333,38 @@ class EffectManager {
                     const frLo = startFr >= 0 ? Math.max(0, Math.floor(startFr)) : 0;
                     const frLen = Math.max(1, Math.min(g.frames, (endFr >= 0 ? Math.floor(endFr) : g.frames - 1) - frLo + 1));
                     const frOff = Number(fx.cfg && fx.cfg.frameOffset) || 0;
+                    const frameSeq = Array.isArray(fx.cfg && fx.cfg.frameSeq) ? fx.cfg.frameSeq.filter(n => Number.isFinite(Number(n))).map(n => Math.max(0, Math.floor(Number(n)))) : null;
                     fx.frameTick++;
                     if (fx.frameTick >= frameTime) {
                         fx.frameTick = 0;
                         fx.framesAvançados++;
-                        fx.frame = frLo + (((frOff + fx.framesAvançados) % frLen) + frLen) % frLen;
+                        if (frameSeq && frameSeq.length) {
+                            fx.frame = frameSeq[fx.framesAvançados % frameSeq.length] % Math.max(1, g.frames);
+                        } else {
+                            fx.frame = frLo + (((frOff + fx.framesAvançados) % frLen) + frLen) % frLen;
+                        }
                     }
-                    const totalFrames = frLen * sCycles;
+                    const totalFrames = (frameSeq && frameSeq.length ? frameSeq.length : frLen) * sCycles;
                     // minLife: se lifeTicks>0, a particula vive ate lifeTicks (PMDO CreateParticle totalTime),
                     // ciclando os frames; corners restantes usam os passos antigos
-                    const minLife = fx.heightMove ? fx.heightMove.totalTicks : (fx.lifeTicks > 0 ? fx.lifeTicks : 0);
+                    const totalTimeCfg = Number(fx.cfg && fx.cfg.totalTime) || 0;
+                    const moveLife = (fx.move && fx.moveTicks > 0) ? fx.moveTicks : 0;
+                    const minLife = fx.heightMove ? fx.heightMove.totalTicks : Math.max(
+                        fx.lifeTicks > 0 ? fx.lifeTicks : 0,
+                        totalTimeCfg > 0 ? totalTimeCfg : 0,
+                        moveLife
+                    );
                     if (fx.framesAvançados >= totalFrames && fx.lifetime >= minLife) continue;
                     if (fx.framesAvançados >= totalFrames && fx.lifetime < minLife) {
-                        fx.frame = (totalFrames - 1) % Math.max(1, g.frames);
+                        // Cycles==0: loop explícito enquanto vida (totalTime/move/life) durar.
+                        // Cycles>=1: congela no último frame (comportamento canônico), mesmo que
+                        // move/life mantenha a partícula viva (ex.: stat line subindo).
+                        if (!loopForever) {
+                            fx.frame = (frameSeq && frameSeq.length)
+                                ? (frameSeq[(totalFrames - 1) % frameSeq.length] % Math.max(1, g.frames))
+                                : (frLo + (((frOff + totalFrames - 1) % frLen) + frLen) % frLen);
+                        }
+                        // loopForever: 2333-2337 já ciclou por frLen; continua
                     }
                 } else if (g.layout === 'single') {
                     if (fx.heightMove) {
@@ -2418,9 +2507,16 @@ class EffectManager {
             // Ajuste global (2026-11-15): tudo com locHeight > 0 desce 4px (altura 0 fica intacta)
             const rawLocH = Math.max(0, (fx.cfg && fx.cfg.locHeight) || 0);
             const locH = rawLocH > 0 ? Math.max(0, rawLocH - 4) : 0;
-            const dx = Math.floor(fx.x - dw / 2), dy = Math.floor(fx.y - dh / 2 - locH);
-            const rotDir = ((g.dirs || 0) <= 1 && fx.dir != null && (fx.move || fx.moveTicks > 0 || fx.heightMove)) ? ((fx.dir | 0) & 7) : null;
-            const ang = rotDir != null ? ((2 - rotDir) * Math.PI / 4) : 0;
+            const offX = Number(fx.cfg && fx.cfg.offsetX) || 0;
+            const offY = Number(fx.cfg && fx.cfg.offsetY) || 0;
+            const dx = Math.floor(fx.x - dw / 2 + offX), dy = Math.floor(fx.y - dh / 2 - locH + offY);
+            // Rotação de sprite 1-dir em movimento: só quando o manifest declara dirs===1
+            // (folha de 1 direção rotacionável, ex.: Hydro_Pump_RSE). dirs===0 significa
+            // sprite sem direção — não rotacionar (ex.: puffs/spores de powder).
+            const baseDir = Number.isFinite(Number(fx.cfg && fx.cfg.baseDir)) ? Number(fx.cfg.baseDir)
+                : (Number.isFinite(Number(g.baseDir)) ? Number(g.baseDir) : 2);
+            const rotDir = ((g.dirs | 0) === 1 && fx.dir != null && (fx.move || fx.moveTicks > 0 || fx.heightMove)) ? ((fx.dir | 0) & 7) : null;
+            const ang = rotDir != null ? ((baseDir - rotDir) * Math.PI / 4) : 0;
             if (rotDir != null && ang !== 0) {
                 ctx.save();
                 ctx.translate(dx + dw / 2, dy + dh / 2);

@@ -453,6 +453,8 @@ class Personagem {
         if (this._shopkeeper && window.shopSystem && !window.shopSystem.thief) return;
         this.foiAlvejado = true; // WaitUntilAttackedPlan / last_targeted_by (weird_tree)
         this._foiFeridoNesteTurno = true; // was_hurt_last_turn (tit_for_tat)
+        if (!this.volateis || typeof this.volateis !== 'object') this.volateis = {};
+        this.volateis.last_targeted_by = { contador: 0 };
         const danoQueVeio = Number(qtd);
         const infinito = Number.isFinite(danoQueVeio) ? (danoQueVeio < 0) : false;
         const dano = infinito ? this.obterVidaMaxima() : Math.max(0, Math.trunc(danoQueVeio || 0));
@@ -567,18 +569,36 @@ class Personagem {
                 }
             } catch (_) {}
         }
-        // EXP ao abater: quando um INIMIGO cai, lider e aliados vivos ganham a expYield
+        // EXP ao abater: HandoutRelativeExpEvent canonico (Universal.json + SingleCharEvent.cs:1700-1712)
+        // Numerator=1, Denominator=7, LevelBuffer=5, PowerCurve=2:
+        // exp = floor(expYield * defeatedLv * ((2*defeatedLv+5)/(recipientLv+defeatedLv+5))^2 / 7) + 1
         if (this.ehInimigo === true) {
-            const xp = Math.max(0, Number(this.expYield) || 10);
-            if (xp > 0) {
+            const expYieldBase = Math.max(0, Number(this.expYield) || 10);
+            const defeatedLv = Math.max(1, Math.trunc(Number(this.nivel) || 1));
+            const calcularExpRelativa = (recipientLv) => {
+                if (expYieldBase <= 0) return 0;
+                const rLv = Math.max(1, Math.trunc(Number(recipientLv) || 1));
+                const multNum = BigInt(2 * defeatedLv + 5);
+                const multDen = BigInt(rLv + defeatedLv + 5);
+                let exp = BigInt(Math.trunc(expYieldBase)) * BigInt(defeatedLv);
+                exp = exp * multNum * multNum;
+                exp = exp / multDen / multDen;
+                exp = exp / 7n;
+                return Number(exp) + 1;
+            };
+            if (expYieldBase > 0) {
                 const atacante = this._ultimoAtacante || window.player;
-                let xpFinal = xp;
+                const aplicarHookExp = (receptor, bruto) => {
+                    if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
+                        const ctxExp = { quantidade: bruto };
+                        window.iqSkillsHooks.aplicar('expAbate', receptor || atacante, ctxExp);
+                        return Math.max(1, Math.trunc(Number(ctxExp.quantidade) || 0));
+                    }
+                    return bruto;
+                };
                 let buffs = [];
                 if (typeof window !== 'undefined' && window.iqSkillsHooks
                     && typeof window.iqSkillsHooks.aplicar === 'function') {
-                    const ctxExp = { quantidade: xp };
-                    window.iqSkillsHooks.aplicar('expAbate', atacante, ctxExp);
-                    xpFinal = Math.max(0, Math.trunc(Number(ctxExp.quantidade) || 0));
                     const ctxBuff = { atacante, aliados: [], buffs };
                     if (window.player) ctxBuff.aliados.push(window.player);
                     if (Array.isArray(window.listaAliados)) ctxBuff.aliados.push(...window.listaAliados);
@@ -590,14 +610,18 @@ class Personagem {
                 }
                 try {
                     if (typeof window !== 'undefined' && window.player && typeof window.player.ganharExp === 'function') {
-                        window.player.ganharExp(xpFinal);
+                        const xpLider = aplicarHookExp(window.player, calcularExpRelativa(window.player.nivel));
+                        window.player.ganharExp(xpLider);
                     }
                 } catch (_) {}
                 try {
                     const aliados = (typeof window !== 'undefined' && Array.isArray(window.listaAliados)) ? window.listaAliados : [];
                     for (const a of aliados) {
                         if (!a || a === this || a.estaMorrendo) continue;
-                        if (typeof a.ganharExp === 'function') a.ganharExp(xpFinal);
+                        if (typeof a.ganharExp === 'function') {
+                            const xpAliado = aplicarHookExp(a, calcularExpRelativa(a.nivel));
+                            a.ganharExp(xpAliado);
+                        }
                     }
                 } catch (_) {}
                 for (const b of buffs) {
@@ -610,6 +634,11 @@ class Personagem {
             }
         }
         // O motor de turnos/respawn/IA detecta estaMorrendo para remover do mundo
+        try {
+            if (typeof window !== 'undefined' && window.salasEspeciais && typeof window.salasEspeciais.aoDerrotarInimigo === 'function') {
+                window.salasEspeciais.aoDerrotarInimigo(this);
+            }
+        } catch (_) {}
     }
 
     // ------------------------------------------------------------------------
@@ -677,11 +706,14 @@ class Personagem {
                     window.statusEngine.aoMover(this);
                 }
             } catch (_) {}
-            // Monster House (B3/B5): dispara quando explorador entra na sala armada.
+            // Monster House / Salas Especiais (B3/B5): dispara quando explorador entra na sala ou pisa no tile especial.
             try {
                 const ehJogador = (typeof window !== 'undefined') && (this === window.player || (Array.isArray(window.listaAliados) && window.listaAliados.includes(this)));
                 if (ehJogador && window.MonsterHouse && typeof window.MonsterHouse.checarEntrada === 'function') {
                     void window.MonsterHouse.checarEntrada(this.gridX, this.gridY);
+                }
+                if (ehJogador && window.salasEspeciais && typeof window.salasEspeciais.aoPisarTile === 'function') {
+                    window.salasEspeciais.aoPisarTile(this.gridX, this.gridY, this);
                 }
             } catch (_) {}
         }
@@ -1205,6 +1237,16 @@ class Personagem {
                  if (typeof window !== 'undefined' && window.trapEngine && typeof window.trapEngine.pisar === 'function') {
                      try { window.trapEngine.pisar(this, this.gridX, this.gridY); } catch (erro) { console.error('[TRAP] falha ao ativar:', erro); }
                  }
+                 // Monster House e Salas Especiais ao completar o passo no SQM.
+                 try {
+                     const ehJogador = (typeof window !== 'undefined') && (this === window.player || (Array.isArray(window.listaAliados) && window.listaAliados.includes(this)));
+                     if (ehJogador && window.MonsterHouse && typeof window.MonsterHouse.checarEntrada === 'function') {
+                         void window.MonsterHouse.checarEntrada(this.gridX, this.gridY);
+                     }
+                     if (ehJogador && window.salasEspeciais && typeof window.salasEspeciais.aoPisarTile === 'function') {
+                         window.salasEspeciais.aoPisarTile(this.gridX, this.gridY, this);
+                     }
+                 } catch (_) {}
                  // StairsDown: ao pisar na escada, abre o menu PROCEDER / SAIR
                  if (typeof window !== 'undefined' && this === window.player) {
                      try {
@@ -2041,18 +2083,46 @@ class InimigoSelvagem extends Personagem {
     }
 
     _aplicarSpawnFeatures() {
-        // PMDO MobSpawnWeak (MobSpawnExtra.cs): SetSkillCharges(i, DivUp(BaseCharges, 2)) para CADA skill,
-        // e Fullness = 35. POMD IDLE nao tem sistema de fome de NPC: fullness ja foi guardado no construtor.
-        if (!this.spawnFeatures.includes('MobSpawnWeak')) return;
         const ss = window.skillSchema;
-        for (const rawId of Object.keys(this.skillCharges || {})) {
-            const idNum = Number(rawId);
-            const slot = ss && typeof ss.obterSlotSkill === 'function' ? ss.obterSlotSkill(this, idNum) : null;
-            const atual = slot ? Number(slot.charges) : Number(this.skillCharges[rawId]);
-            if (Number.isFinite(atual) && atual >= 0) {
-                const novo = Math.ceil(atual / 2); // DivUp (teto)
-                if (ss && typeof ss.definirSlotSkill === 'function') ss.definirSlotSkill(this, idNum, { charges: novo });
-                else { this.skillCharges[rawId] = novo; if (this.skillInstances && this.skillInstances[rawId]) this.skillInstances[rawId].charges = novo; }
+        const features = Array.isArray(this.spawnFeatures) ? this.spawnFeatures : [];
+
+        // PMDO MobSpawnWeak (MobSpawnExtra.cs): SetSkillCharges(i, DivUp(BaseCharges, 2)) para CADA skill,
+        // e Fullness = 35.
+        if (features.includes('MobSpawnWeak')) {
+            for (const rawId of Object.keys(this.skillCharges || {})) {
+                const idNum = Number(rawId);
+                const slot = ss && typeof ss.obterSlotSkill === 'function' ? ss.obterSlotSkill(this, idNum) : null;
+                const atual = slot ? Number(slot.charges) : Number(this.skillCharges[rawId]);
+                if (Number.isFinite(atual) && atual >= 0) {
+                    const novo = Math.ceil(atual / 2); // DivUp (teto)
+                    if (ss && typeof ss.definirSlotSkill === 'function') ss.definirSlotSkill(this, idNum, { charges: novo });
+                    else { this.skillCharges[rawId] = novo; if (this.skillInstances && this.skillInstances[rawId]) this.skillInstances[rawId].charges = novo; }
+                }
+            }
+        }
+
+        // PMDO MobSpawnMovesOff (Data/Zone/*.json -> StartAt default 2):
+        // desabilita (enabled = false) os golpes a partir do indice StartAt;
+        // BossPlan destrava todos novamente quando HP * 2 < MaxHP.
+        const cfgMovesOff = features.find(f => f === 'MobSpawnMovesOff' || (f && typeof f === 'object' && f.tipo === 'MobSpawnMovesOff'));
+        if (cfgMovesOff) {
+            const startAt = (typeof cfgMovesOff === 'object' && Number.isFinite(Number(cfgMovesOff.startAt ?? cfgMovesOff.StartAt)))
+                ? Math.max(0, Number(cfgMovesOff.startAt ?? cfgMovesOff.StartAt) | 0)
+                : 2;
+            const listaSlots = Array.isArray(this.skillsEquipadas) && this.skillsEquipadas.length
+                ? this.skillsEquipadas
+                : (Array.isArray(this.equipadas) ? this.equipadas.map(id => (id != null ? { id: Number(id) } : null)).filter(Boolean) : []);
+            for (let i = startAt; i < listaSlots.length; i++) {
+                const slotObj = listaSlots[i];
+                const idNum = Number(typeof slotObj === 'object' ? slotObj.id : slotObj);
+                if (!Number.isFinite(idNum) || idNum <= 0) continue;
+                if (slotObj && typeof slotObj === 'object') slotObj.enabled = false;
+                if (ss && typeof ss.definirSlotSkill === 'function') {
+                    ss.definirSlotSkill(this, idNum, { enabled: false });
+                } else {
+                    if (!this.skillInstances) this.skillInstances = {};
+                    this.skillInstances[idNum] = Object.assign({}, this.skillInstances[idNum] || {}, { enabled: false });
+                }
             }
         }
     }

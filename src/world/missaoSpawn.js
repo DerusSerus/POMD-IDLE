@@ -126,20 +126,66 @@
         }
 
         resgatar(alvo) {
-            if (!alvo || alvo !== this.alvoVivo()) return false;
+            const vivo = this.alvoVivo();
+            if (!alvo) return false;
+            if (vivo && alvo !== vivo) return false;
+            if (!vivo && alvo !== window.missaoAlvo) return false;
+            if (this._resgatando) return false;
             const modulo = window.missoes;
             if (!modulo || typeof modulo.registrarResgate !== 'function') return false;
+            this._resgatando = true;
+            const nome = String(alvo.nome || alvo.especie || '');
+
+            // VFX antes de remover o alvo do mapa (posição ainda válida).
+            try {
+                const fx = window.effectManager;
+                if (fx && typeof fx.playEffect === 'function') {
+                    const px = (Number(alvo.pixelX) || 0) + 12;
+                    const py = (Number(alvo.pixelY) || 0) + 12;
+                    fx.playEffect('Emote_Happy', { x: px, y: py - 20, dir: alvo.linha || 2 });
+                    if (typeof fx._dispararColunaBeam === 'function') {
+                        fx._dispararColunaBeam({ animIndex: 'Column_Yellow', frameTime: 3, layer: 3 }, { x: px, y: py });
+                    }
+                }
+            } catch (_) {}
+            try {
+                const am = window.audioManager;
+                if (am && typeof am.tocar === 'function') {
+                    if (am._catalogo && am._catalogo.sendHome) am.tocar('sendHome');
+                    else am.tocar('DUN_Send_Home');
+                }
+            } catch (_) {}
+
             const ok = !!modulo.registrarResgate(alvo);
-            if (!ok) return false;
+            if (!ok) { this._resgatando = false; return false; }
+
+            // Remove da logica de gameplay imediatamente, mas mantem no visual
+            // ate o meio do Column_Yellow (pedido: alvo sai no meio da coluna).
             if (Array.isArray(window.listaInimigos)) {
                 window.listaInimigos = window.listaInimigos.filter(e => e !== alvo);
             }
-            const nome = String(alvo.nome || alvo.especie || '');
+            window.missaoAlvo = null;
+            alvo._resgateEmAndamento = true;
+            if (!Array.isArray(window._atoresResgateVfx)) window._atoresResgateVfx = [];
+            if (!window._atoresResgateVfx.includes(alvo)) window._atoresResgateVfx.push(alvo);
+
             window.hud?.enviarMensagemLog?.(nome
                 ? '<b>' + nome + '</b> foi resgatado.'
                 : 'O alvo foi resgatado.');
-            window.missaoAlvo = null;
             window.turnos?.registrarAcaoJogador?.(false, { walked: false, action: true });
+
+            const concluirVisual = () => {
+                try {
+                    if (Array.isArray(window._atoresResgateVfx)) {
+                        window._atoresResgateVfx = window._atoresResgateVfx.filter(e => e !== alvo);
+                    }
+                } catch (_) {}
+                alvo._resgateEmAndamento = false;
+                alvo.opacidadeVisual = 0;
+                this._resgatando = false;
+            };
+            // Column_Yellow: 14 frames * 3 frameTime = ~42 ticks; meio ~21 ticks.
+            setTimeout(concluirVisual, 350);
             return true;
         }
     }

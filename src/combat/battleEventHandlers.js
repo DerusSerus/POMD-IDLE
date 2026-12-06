@@ -796,6 +796,23 @@
        return { ok: causarDano(user, qtd), qtd, base: usaMax ? 'max' : 'atual', frac };
      });
 
+     // DamageRecoilEvent (PMDC RecoilBattleEvent.cs:27-47):
+     // recoil proporcional ao dano causado: Math.Max(1, damageDone / Fraction).
+     // NoRecoilState (Rock Head) e MagicGuardState bloqueiam o recuo.
+     d.registrarHandler('PMDC.Dungeon.DamageRecoilEvent', function (ctx, ev) {
+       const user = ctx && ctx.atacante;
+       if (!user) return { ok: false, motivo: 'sem_usuario' };
+       const danoFeito = danoTotalDoGolpe(ctx);
+       if (danoFeito <= 0) return { ok: false, motivo: 'sem_dano' };
+       const intr = String(user.intrinsic || (window.abilities?.intrinsicOf?.(user)) || '').toLowerCase();
+       if (intr.indexOf('rock_head') >= 0 || intr.indexOf('magic_guard') >= 0) {
+         return { ok: false, motivo: 'imune_recoil', intrinsic: intr };
+       }
+       const frac = Math.max(1, Number(pick(ev, ['Fraction', 'DamageFraction'], 3)) || 3);
+       const qtd = Math.max(1, Math.floor(danoFeito / frac));
+       return { ok: causarDano(user, qtd), qtd, danoFeito, frac };
+     });
+
      // CutHPDamageEvent (PMDC DirectDamageBattleEvent.cs): dano fixo igual a
      // Max(1, Target.HP * (HPFraction - 1) / HPFraction) - usado por Self-Destruct
      // e Explosion no OnHits. HPFraction inteiro (2 = metade, 3 = dois tercos).

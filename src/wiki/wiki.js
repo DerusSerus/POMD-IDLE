@@ -29,6 +29,7 @@
     selectedItemId: null,
     selectedMapId: null,
     selectedNpcId: null,
+    selectedIqGroup: null,
     npcs: Array.isArray(window.NPCsWiki) ? window.NPCsWiki : [],
     maps: [],
     itemSpawnsZones: [],
@@ -38,22 +39,23 @@
   const I18N = {
     en: {
       title: 'POMD Idle Wiki', sub: 'Project data: stats, moves, IQ group/intrinsics, and spawn locations.',
-      back: 'Back to game', pokemon: 'Pokemon', items: 'Items', maps: 'Maps', searchPokemon: 'Search Pokemon', searchItem: 'Search item', searchMap: 'Search map',
-      npc: 'NPCs', searchNpc: 'Search NPC', phNpc: 'Name, role, dex...', countNpcs: n => n + ' NPCs',
+      back: 'Back to game', pokemon: 'Pokemon', items: 'Items', maps: 'Maps', iqMode: 'IQ', searchPokemon: 'Search Pokemon', searchItem: 'Search item', searchMap: 'Search map', searchIq: 'Search IQ group',
+      npc: 'NPCs', searchNpc: 'Search NPC', phNpc: 'Name, role, dex...', countNpcs: n => n + ' NPCs', countIq: n => n + ' IQ groups',
       npcFunction: 'Role', npcRules: 'Canonical rules', npcSources: 'Sources', npcWhere: 'Where it appears',
       npcWhereNote: 'Source: <code>base_camp_2.rsground</code> and the city scene in the game.',
       selectNpc: 'Select an NPC from the list.', selectNpcWhere: 'Select an NPC to see where it appears.', noFilterNpc: 'No NPC in current filter.',
-      phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', phMap: 'Name, id...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
+      phPokemon: 'Name, dex, type...', phItem: 'Name, id, category...', phMap: 'Name, id...', phIq: 'Group, skill, pokemon...', type: 'Type', category: 'Category', zone: 'Zone/Spawn', all: 'All',
       loading: 'Loading...', loadData: 'Loading data...', loadErr: 'Error loading data.', countPokemon: n => n + ' Pokemon', countItems: n => n + ' items', countMaps: n => n + ' maps',
       data: 'Data', where: 'Where it appears', selectPokemon: 'Select a Pokemon from the list.', selectItem: 'Select an item from the list.', selectMap: 'Select a map from the list.',
-      selectPokemonWhere: 'Select a Pokemon to see spawn locations.', selectItemWhere: 'Select an item to see spawn locations.', selectMapWhere: 'Select a map to see items.',
-      noFilterPokemon: 'No Pokemon in current filter.', noFilterItem: 'No items in current filter.', noFilterMap: 'No maps in current filter.',
+      selectPokemonWhere: 'Select a Pokemon to see spawn locations.', selectItemWhere: 'Select an item to see spawn locations.', selectMapWhere: 'Select a map to see items.', selectIq: 'Select an IQ group from the list.',
+      noFilterPokemon: 'No Pokemon in current filter.', noFilterItem: 'No items in current filter.', noFilterMap: 'No maps in current filter.', noFilterIq: 'No IQ group in current filter.',
+      iqPokemonInGroup: 'Pokemon in this group', iqEffectsByGroup: 'IQ skills by group', iqSeeTab: 'See full group details in the IQ tab.',
       mapPokemon: 'Pokemon', mapItems: 'Items', noPokemonInMap: 'No Pokemon spawns found for this map.', noItemsInMap: 'No item spawns found for this map.',
       mapPokemonNote: 'Source: <code>data/zone_spawns.json</code>. Species that can spawn in this zone.',
       mapItemsNote: 'Source: <code>data/item_spawns.json</code>. Items that can spawn in this zone.',
       previewMap: 'Map preview',
-      baseStats: 'Base stats', iq: 'IQ Group / Intrinsics', iqNote: 'The project does not have an explicit PMDO "IQ Group" record in this dataset. Below are intrinsics available in <code>gen1_species_intrinsics.js</code>.',
-      noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
+      baseStats: 'Base stats', iq: 'IQ Group / Intrinsics', iqGroupLabel: 'IQ Group', iqSkillsLabel: 'IQ Skills', iqNoGroup: 'No IQ group data for this species.', iqSource: 'Source: <code>Bulbapedia - IQ (Explorers of Time/Darkness/Sky)</code>. Groups and skills follow PMD EoS/T/D.',
+      intrinsicsLabel: 'Intrinsics', noIntr: 'No intrinsic data in this set.', movesLevel: 'Moves by level', noMoves: 'No level-up moves in this dataset.', noMoveData: 'Move data not found in skill_stats_auto.json.',
       lv: 'Lv.', move: 'Move', cat: 'Cat.', power: 'Power', acc: 'Acc', pp: 'PP', range: 'Range', desc: 'Description',
       hp: 'HP', atk: 'Attack', def: 'Defense', spatk: 'Sp. Atk', spdef: 'Sp. Def', speed: 'Speed',
       expTable: 'EXP Table', expYield: 'EXP Yield', totalBase: 'Base Total', recruitRate: 'Recruit Rate', recruitRateNote: 'Base species rate (JoinRate). Final rate = (JoinRate + Boost) * (MaxHP*2 - HP) / MaxHP; recruit roll: rand(0-99) < final rate.',
@@ -69,22 +71,23 @@
     },
     pt: {
       title: 'Wiki POMD Idle', sub: 'Dados do projeto: status, golpes, grupo de QI/intrínsecas e locais de aparição.',
-      back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', maps: 'Mapas', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item', searchMap: 'Buscar mapa',
-      npc: 'NPCs', searchNpc: 'Buscar NPC', phNpc: 'Nome, função, dex...', countNpcs: n => n + ' NPCs',
+      back: 'Voltar ao jogo', pokemon: 'Pokémon', items: 'Itens', maps: 'Mapas', iqMode: 'QI', searchPokemon: 'Buscar Pokémon', searchItem: 'Buscar item', searchMap: 'Buscar mapa', searchIq: 'Buscar grupo de QI',
+      npc: 'NPCs', searchNpc: 'Buscar NPC', phNpc: 'Nome, função, dex...', countNpcs: n => n + ' NPCs', countIq: n => n + ' grupos de QI',
       npcFunction: 'Função', npcRules: 'Regras canônicas', npcSources: 'Fontes', npcWhere: 'Onde aparece',
       npcWhereNote: 'Fonte: <code>base_camp_2.rsground</code> e a cena da cidade no jogo.',
       selectNpc: 'Selecione um NPC na lista.', selectNpcWhere: 'Selecione um NPC para ver onde aparece.', noFilterNpc: 'Nenhum NPC no filtro atual.',
-      phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', phMap: 'Nome, id...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
+      phPokemon: 'Nome, dex, tipo...', phItem: 'Nome, id, categoria...', phMap: 'Nome, id...', phIq: 'Grupo, habilidade, pokemon...', type: 'Tipo', category: 'Categoria', zone: 'Zona/Aparição', all: 'Todos',
       loading: 'Carregando...', loadData: 'Carregando dados...', loadErr: 'Erro ao carregar dados.', countPokemon: n => n + ' Pokémon', countItems: n => n + ' itens', countMaps: n => n + ' mapas',
       data: 'Dados', where: 'Onde pode aparecer', selectPokemon: 'Selecione um Pokémon na lista.', selectItem: 'Selecione um item na lista.', selectMap: 'Selecione um mapa na lista.',
-      selectPokemonWhere: 'Selecione um Pokémon para ver locais de aparição.', selectItemWhere: 'Selecione um item para ver locais de aparição.', selectMapWhere: 'Selecione um mapa para ver itens.',
-      noFilterPokemon: 'Nenhum Pokémon no filtro atual.', noFilterItem: 'Nenhum item no filtro atual.', noFilterMap: 'Nenhum mapa no filtro atual.',
+      selectPokemonWhere: 'Selecione um Pokémon para ver locais de aparição.', selectItemWhere: 'Selecione um item para ver locais de aparição.', selectMapWhere: 'Selecione um mapa para ver itens.', selectIq: 'Selecione um grupo de QI na lista.',
+      noFilterPokemon: 'Nenhum Pokémon no filtro atual.', noFilterItem: 'Nenhum item no filtro atual.', noFilterMap: 'Nenhum mapa no filtro atual.', noFilterIq: 'Nenhum grupo de QI no filtro atual.',
+      iqPokemonInGroup: 'Pokémon neste grupo', iqEffectsByGroup: 'Habilidades de QI por grupo', iqSeeTab: 'Veja os detalhes completos do grupo na aba QI.',
       mapPokemon: 'Pokémon', mapItems: 'Itens', noPokemonInMap: 'Nenhum spawn de Pokémon encontrado para este mapa.', noItemsInMap: 'Nenhum spawn de item encontrado para este mapa.',
       mapPokemonNote: 'Fonte: <code>data/zone_spawns.json</code>. Espécies que podem aparecer nesta zona.',
       mapItemsNote: 'Fonte: <code>data/item_spawns.json</code>. Itens que podem aparecer nesta zona.',
       previewMap: 'Pr?via do mapa',
-      baseStats: 'Status base', iq: 'Grupo de QI / Intrínsecas', iqNote: 'O projeto não possui um registro explícito de "Grupo de QI" do PMDO neste dataset. Abaixo estão as intrínsecas disponíveis em <code>gen1_species_intrinsics.js</code>.',
-      noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
+      baseStats: 'Status base', iq: 'Grupo de QI / Intrínsecas', iqGroupLabel: 'Grupo de QI', iqSkillsLabel: 'Habilidades de QI', iqNoGroup: 'Sem dados de grupo de QI para esta espécie.', iqSource: 'Fonte: <code>Bulbapedia - IQ (Explorers of Time/Darkness/Sky)</code>. Grupos e habilidades seguem PMD EoS/T/D.',
+      intrinsicsLabel: 'Intrínsecas', noIntr: 'Sem dados de intrínsecas neste conjunto.', movesLevel: 'Golpes por nível', noMoves: 'Sem golpes de nível neste dataset.', noMoveData: 'Dados do golpe não encontrados no skill_stats_auto.json.',
       lv: 'Nv.', move: 'Golpe', cat: 'Cat.', power: 'Poder', acc: 'Acc', pp: 'PP', range: 'Alc.', desc: 'Descrição',
       hp: 'HP', atk: 'Ataque', def: 'Defesa', spatk: 'At. Esp.', spdef: 'Def. Esp.', speed: 'Velocidade',
       expTable: 'Tabela EXP', expYield: 'EXP Yield', totalBase: 'Total Base', recruitRate: 'Taxa de Recrutamento', recruitRateNote: 'Taxa base da espécie (JoinRate). Taxa final = (JoinRate + Boost) * (MaxHP*2 - HP) / MaxHP; rolagem: rand(0-99) < taxa final.',
@@ -109,6 +112,16 @@
   }
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function cleanWikiMarkup(s) {
+    return String(s ?? '')
+      .replace(/\{\{m\|([^}|]+)(?:\|[^}]*)?\}\}/g, '$1')
+      .replace(/\{\{a\|([^}|]+)(?:\|[^}]*)?\}\}/g, '$1')
+      .replace(/\{\{p\|([^}|]+)(?:\|[^}]*)?\}\}/g, '$1')
+      .replace(/\{\{[^}|]+\|([^}|]+)(?:\|[^}]*)?\}\}/g, '$1')
+      .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+      .replace(/\[\[([^\]]+)\]\]/g, '$1')
+      .replace(/''+/g, '');
   }
   function titleCase(s) {
     return String(s || '').replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
@@ -187,6 +200,21 @@
   function buildMonsters(monsterData) {
     const intrinsics = window.GEN1_SPECIES_INTRINSICS || {};
     const joinRates = window.MONSTER_JOIN_RATES || {};
+    const iqData = window.IQ_EOS_DATA || null;
+    const iqGroupFor = (key, m) => {
+      if (!iqData) return null;
+      const byNdex = iqData.pokemonByNdex || {};
+      const byName = iqData.pokemonByName || {};
+      if (m.id != null && byNdex[String(Number(m.id))]) return byNdex[String(Number(m.id))];
+      const cands = [m.nome, m.name, m.internalName, m.speciesFile, key].filter(Boolean);
+      for (const c of cands) {
+        const k = String(c).toLowerCase().trim();
+        if (byName[k]) return byName[k];
+        const k2 = k.replace(/[^a-z0-9♀♂]+/g, ' ').trim();
+        if (byName[k2]) return byName[k2];
+      }
+      return null;
+    };
     const joinRateFor = (key, m) => {
       const cands = [key, m.speciesFile, m.nome, m.name, m.idName, m.internalName].filter(Boolean).map(v => norm(v));
       cands.push(norm(key).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
@@ -199,6 +227,8 @@
       const nkey = norm(key);
       const intr = intrinsics[nkey] || intrinsics[norm(m.speciesFile)] || null;
       const types = [m.element1, m.element2].filter(t => t && String(t).toLowerCase() !== 'none');
+      const iqGroup = iqGroupFor(key, m);
+      const iqSkills = (iqGroup && iqData && iqData.groups && iqData.groups[iqGroup]) ? iqData.groups[iqGroup] : [];
       return {
         key: nkey, rawKey: key, id: m.id, nome: m.nome || titleCase(key), types,
         stats: { hp: m.baseHP, atk: m.baseAtk, def: m.baseDef, spAtk: m.baseMAtk, spDef: m.baseMDef, speed: m.baseSpeed },
@@ -206,6 +236,7 @@
         joinRate: joinRateFor(key, m),
         levelSkills: Array.isArray(m.levelSkills) ? m.levelSkills : [],
         intrinsics: intr ? [intr.i1, intr.i2, intr.i3].filter(Boolean) : [],
+        iqGroup, iqSkills,
         appearances: state.appearancesBySpecies.get(nkey) || [],
       };
     });
@@ -483,6 +514,100 @@
     renderNpcAppearances(n);
   }
 
+  function getIqGroups() {
+    const data = window.IQ_EOS_DATA;
+    if (!data || !data.groups) return [];
+    return Object.keys(data.groups).sort().map(g => ({ group: g, skills: data.groups[g] || [] }));
+  }
+
+  function getFilteredIqGroups() {
+    const q = norm(els.busca.value);
+    const groups = getIqGroups();
+    if (!q) return groups;
+    const byNdex = (window.IQ_EOS_DATA && window.IQ_EOS_DATA.pokemonByNdex) || {};
+    return groups.filter(g => {
+      if (norm(g.group).includes(q)) return true;
+      if (g.skills.some(s => norm(cleanWikiMarkup(s.skill + ' ' + s.effect)).includes(q))) return true;
+      for (const m of state.monsters) {
+        if (String(byNdex[String(Number(m.id))] || '') === g.group) {
+          if (norm(m.nome + ' ' + m.id).includes(q)) return true;
+        }
+      }
+      return false;
+    });
+  }
+
+  function getPokemonByIqGroup(group) {
+    const byNdex = (window.IQ_EOS_DATA && window.IQ_EOS_DATA.pokemonByNdex) || {};
+    return state.monsters.filter(m => String(byNdex[String(Number(m.id))] || '') === String(group));
+  }
+
+  function selectIqGroup(group) {
+    state.selectedIqGroup = group;
+    document.querySelectorAll('.iq-row').forEach(b => b.classList.toggle('active', b.dataset.key === group));
+    renderIqDetail(group);
+  }
+
+  function renderIqList() {
+    const items = getFilteredIqGroups();
+    els.contagem.textContent = t('countIq', items.length);
+    els.lista.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    for (const g of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'poke-item iq-row' + (g.group === state.selectedIqGroup ? ' active' : '');
+      btn.dataset.key = g.group;
+      const pokeCount = getPokemonByIqGroup(g.group).length;
+      btn.innerHTML = `
+        <span class="poke-id">${esc(g.group)}</span>
+        <span class="poke-name">${esc(t('iqGroupLabel'))} ${esc(g.group)}</span>
+        <span class="poke-types"><span class="chip">${pokeCount} Pokémon</span></span>
+      `;
+      btn.addEventListener('click', () => selectIqGroup(g.group));
+      frag.appendChild(btn);
+    }
+    els.lista.appendChild(frag);
+    if (!items.length) { els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('noFilterIq'))}</div>`; return; }
+    if (!state.selectedIqGroup || !items.some(g => g.group === state.selectedIqGroup)) selectIqGroup(items[0].group);
+  }
+
+  function renderIqDetail(group) {
+    const data = window.IQ_EOS_DATA;
+    const g = data && data.groups ? data.groups[group] : null;
+    if (!g) { els.detalhe.innerHTML = `<div class="detail-empty">${esc(t('selectIq'))}</div>`; return; }
+    const skillsRows = g.map(s => `<tr><td>${esc(cleanWikiMarkup(s.skill || ''))}</td><td class="num">${esc(cleanWikiMarkup(s.when || ''))}</td><td class="desc-cell">${esc(cleanWikiMarkup(s.effect || ''))}</td></tr>`).join('');
+    const pokes = getPokemonByIqGroup(group);
+    const pokeRows = pokes.map(m => `<tr>
+      <td class="num"><canvas class="poke-sprite-icon" width="40" height="40" data-dex="${esc(m.id ?? '')}"></canvas></td>
+      <td class="num">#${String(m.id ?? '?').padStart(3, '0')}</td>
+      <td><div class="move-name">${esc(m.nome)}</div></td>
+      <td>${m.types.map(t => `<span class="type-chip type-${esc(t)}">${esc(titleCase(t))}</span>`).join('') || '-'}</td>
+    </tr>`).join('');
+    els.detalhe.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <div class="detail-id">${esc(t('iqGroupLabel'))}</div>
+          <h2>${esc(t('iqGroupLabel'))} ${esc(group)}</h2>
+        </div>
+        <div class="detail-meta">
+          <div><span class="meta-label">${esc(t('iqSkillsLabel'))}</span><span class="meta-value">${g.length}</span></div>
+          <div><span class="meta-label">Pokémon</span><span class="meta-value">${pokes.length}</span></div>
+        </div>
+      </div>
+      <p class="muted small">${t('iqSource')}</p>
+      <div class="card">
+        <h3>${esc(t('iqSkillsLabel'))}</h3>
+        <div class="table-wrap"><table class="moves-table iq-table"><thead><tr><th>${esc(t('iqSkillsLabel'))}</th><th>${esc(t('lv'))}</th><th>${esc(t('desc'))}</th></tr></thead><tbody>${skillsRows}</tbody></table></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>${esc(t('iqPokemonInGroup'))}</h3>
+        <div class="table-wrap"><table class="moves-table"><thead><tr><th></th><th>#</th><th>Pokémon</th><th>${esc(t('type'))}</th></tr></thead><tbody>${pokeRows || `<tr><td colspan="4" class="muted">-</td></tr>`}</tbody></table></div>
+      </div>
+    `;
+    hydratePokemonIcons();
+  }
+
   function renderNpcList() {
     const items = getFilteredNpcs();
     els.contagem.textContent = t('countNpcs', items.length);
@@ -549,6 +674,7 @@
     if (state.mode === 'pokemon') renderPokemonList();
     else if (state.mode === 'items') renderItemList();
     else if (state.mode === 'npcs') renderNpcList();
+    else if (state.mode === 'iq') renderIqList();
     else renderMapList();
   }
 
@@ -595,7 +721,7 @@
       btn.innerHTML = `
         ${icon}
         <span class="poke-name">${esc(it.nome)}</span>
-        <span class="poke-types"><span class="chip item-cat-chip">${esc(it.category)}</span></span>
+        <span class="chip item-cat-chip">${esc(it.category)}</span>
       `;
       btn.addEventListener('click', () => selectItem(it.id));
       frag.appendChild(btn);
@@ -648,7 +774,8 @@
     const typeShow = type !== '-' && String(type).toLowerCase() !== 'none';
     const cat = s ? catName(s.category) : '-';
     const power = s?.basePower ?? '-';
-    const acc = s?.hitRate ?? '-';
+    const accRaw = s?.hitRate;
+    const acc = accRaw == null ? '-' : (Number(accRaw) === -1 ? '--%' : `${Number(accRaw)}%`);
     const pp = s?.charges ?? '-';
     const range = s?.range ?? '-';
     const desc = s ? (state.lang === 'pt' ? (s.descPt || s.desc || '') : (s.desc || s.descPt || '')) : t('noMoveData');
@@ -674,9 +801,19 @@
   function renderPokemonDetail(m) {
     const stats = m.stats;
     const total = [stats.hp, stats.atk, stats.def, stats.spAtk, stats.spDef, stats.speed].reduce((a, b) => a + (Number(b) || 0), 0);
-    const iq = m.intrinsics.length
+    const intrinsicsHtml = m.intrinsics.length
       ? `<div class="iq-list">${m.intrinsics.map(i => `<span class="chip">${esc(titleCase(i))}</span>`).join('')}</div>`
       : `<div class="muted">${esc(t('noIntr'))}</div>`;
+    const iqGroup = m.iqGroup || null;
+    const iqSkills = Array.isArray(m.iqSkills) ? m.iqSkills : [];
+    const iqSkillsRows = iqSkills.length
+      ? iqSkills.map(s => `<tr><td>${esc(cleanWikiMarkup(s.skill || ''))}</td><td class="num">${esc(cleanWikiMarkup(s.when || ''))}</td><td class="desc-cell">${esc(cleanWikiMarkup(s.effect || ''))}</td></tr>`).join('')
+      : `<tr><td colspan="3" class="muted">${esc(t('iqNoGroup'))}</td></tr>`;
+    const iqHtml = iqGroup
+      ? `<div class="detail-meta" style="margin-bottom:8px"><div><span class="meta-label">${esc(t('iqGroupLabel'))}</span><span class="meta-value">${esc(iqGroup)}</span></div></div>
+         <p class="muted small">${esc(t('iqSeeTab'))}</p>
+         <h4 style="margin-top:10px">${esc(t('intrinsicsLabel'))}</h4>${intrinsicsHtml}`
+      : `<p class="muted small">${esc(t('iqNoGroup'))}</p><h4 style="margin-top:10px">${esc(t('intrinsicsLabel'))}</h4>${intrinsicsHtml}`;
     const skillRows = m.levelSkills.length ? m.levelSkills.map(skillRow).join('') : `<tr><td colspan="9" class="muted">${esc(t('noMoves'))}</td></tr>`;
     els.detalhe.innerHTML = `
       <div class="detail-header">
@@ -702,8 +839,7 @@
         </div>
         <div class="card">
           <h3>${esc(t('iq'))}</h3>
-          <p class="muted small">${t('iqNote')}</p>
-          ${iq}
+          ${iqHtml}
         </div>
       </div>
       <div class="card">
@@ -734,6 +870,9 @@
   }
 
   function renderItemDetail(it) {
+    const maxStack = window.MAXSTACK_ITENS_PMDO && window.MAXSTACK_ITENS_PMDO[String(it.id)];
+    const maxStackDisplay = maxStack !== undefined ? (Number(maxStack) > 1 ? String(maxStack) : '0') : '—';
+    const maxStackChip = `<span class="chip item-maxstack-chip">${maxStackDisplay}</span>`;
     const icon = it.sprite ? `<img class="detail-item-icon" src="assets/itens/${esc(it.sprite)}.png" alt="" onerror="this.style.display='none'">` : '';
     const price = (it.price != null) ? `${esc(it.price)} P` : `<span class="muted">${esc(t('noPrice'))}</span>`;
     els.detalhe.innerHTML = `
@@ -742,7 +881,7 @@
           ${icon}
           <div>
             <div class="detail-id">${esc(it.category)}</div>
-            <h2>${esc(it.nome)}</h2>
+            <h2>${esc(it.nome)} ${maxStackChip}</h2>
             <div class="muted small">${esc(it.id)}${it.nomeEn && it.nomeEn !== it.nome ? ` · ${esc(it.nomeEn)}` : ''}</div>
           </div>
         </div>
@@ -763,6 +902,7 @@
           <tr><th>${esc(state.lang==='pt'?'Nome PT':'PT Name')}</th><td>${esc(it.nomePt || '-')}</td></tr>
           <tr><th>${esc(state.lang==='pt'?'Nome EN':'EN Name')}</th><td>${esc(it.nomeEn || '-')}</td></tr>
           <tr><th>${esc(t('catLabel'))}</th><td>${esc(it.category)}</td></tr>
+          <tr><th>Max Stack</th><td>${maxStackDisplay}</td></tr>
           <tr><th>${esc(t('sprite'))}</th><td>${esc(it.sprite || '-')}</td></tr>
         </tbody></table>
       </div>`;
@@ -989,12 +1129,13 @@
     set('link-jogo', t('back'));
     const inMaps = state.mode === 'maps';
     const inNpcs = state.mode === 'npcs';
-    set('tab-btn-dados', inNpcs ? t('npcFunction') : inMaps ? t('mapPokemon') : t('data'));
-    set('tab-btn-aparicoes', inNpcs ? t('npcWhere') : inMaps ? t('mapItems') : t('where'));
+    const inIq = state.mode === 'iq';
+    set('tab-btn-dados', inNpcs ? t('npcFunction') : inMaps ? t('mapPokemon') : inIq ? t('iqEffectsByGroup') : t('data'));
+    set('tab-btn-aparicoes', inNpcs ? t('npcWhere') : inMaps ? t('mapItems') : inIq ? t('iqPokemonInGroup') : t('where'));
     set('label-filtro-zona', t('zone'));
     document.querySelectorAll('.mode-btn').forEach(btn => {
       const m = btn.dataset.mode;
-      btn.textContent = m === 'pokemon' ? t('pokemon') : m === 'items' ? t('items') : m === 'npcs' ? t('npc') : t('maps');
+      btn.textContent = m === 'pokemon' ? t('pokemon') : m === 'items' ? t('items') : m === 'npcs' ? t('npc') : m === 'iq' ? t('iqMode') : t('maps');
     });
     document.querySelectorAll('.lang-btn').forEach(btn => {
       const active = btn.dataset.lang === state.lang;
@@ -1002,7 +1143,16 @@
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
     const filtersEl = document.querySelector('.filters');
-    if (filtersEl) filtersEl.style.display = (inMaps || inNpcs) ? 'none' : '';
+    if (filtersEl) filtersEl.style.display = (inMaps || inNpcs || inIq) ? 'none' : '';
+    const aparicoesTabBtn = document.getElementById('tab-btn-aparicoes');
+    if (aparicoesTabBtn) aparicoesTabBtn.style.display = inIq ? 'none' : '';
+    if (inIq) {
+      document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('tab-btn-dados')?.classList.add('active');
+      document.getElementById('tab-btn-dados')?.setAttribute('aria-selected', 'true');
+      document.getElementById('tab-dados')?.classList.add('active');
+    }
     if (state.mode === 'pokemon') {
       els.labelBusca.textContent = t('searchPokemon');
       els.busca.placeholder = t('phPokemon');
@@ -1014,6 +1164,9 @@
     } else if (state.mode === 'npcs') {
       els.labelBusca.textContent = t('searchNpc');
       els.busca.placeholder = t('phNpc');
+    } else if (state.mode === 'iq') {
+      els.labelBusca.textContent = t('searchIq');
+      els.busca.placeholder = t('phIq');
     } else {
       els.labelBusca.textContent = t('searchMap');
       els.busca.placeholder = t('phMap');
@@ -1026,6 +1179,7 @@
     if ((state.mode === 'items' || state.mode === 'itens') && state.selectedItemId) { const it=state.itemsById.get(state.selectedItemId); if(it){ renderItemDetail(it); renderItemAppearances(it);} }
     if (state.mode === 'maps' && state.selectedMapId) { const m=state.maps.find(x=>x.id===state.selectedMapId); if(m){ renderMapPokemon(m); renderMapItems(m);} }
     if (state.mode === 'npcs' && state.selectedNpcId) { const n=state.npcs.find(x=>x.id===state.selectedNpcId); if(n){ renderNpcDetail(n); renderNpcAppearances(n);} }
+    if (state.mode === 'iq' && state.selectedIqGroup) { renderIqDetail(state.selectedIqGroup); }
   }
 
   function setLang(lang) {

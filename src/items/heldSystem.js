@@ -231,6 +231,9 @@
     }
 
     function despacharDoHeld(ent, hook, ctxBase) {
+        if (hook !== 'OnEquips' && typeof window !== 'undefined' && window.mapStatus && typeof window.mapStatus.temMagicRoom === 'function' && window.mapStatus.temMagicRoom()) {
+            return [];
+        }
         const d = dispatcher();
         if (!d || typeof d.despacharEvento !== 'function') return [];
         const eventos = eventosDoHeld(ent, hook);
@@ -265,6 +268,9 @@
     function modifyDamage(ctx) {
         const base = ctx || {};
         const soma = { element: 1, effective: 1, category: 1, damage: 1, total: 1, aplicados: [] };
+        if (typeof window !== 'undefined' && window.mapStatus && typeof window.mapStatus.temMagicRoom === 'function' && window.mapStatus.temMagicRoom()) {
+            return soma;
+        }
         const d = dispatcher();
         if (!d || typeof d.despacharEvento !== 'function') return soma;
         const pares = [

@@ -2553,6 +2553,17 @@ window.PARTICLES_MANIFEST = {
     "dirs": 0,
     "dirDiv": 1
   },
+  "Fog": {
+    "w": 128,
+    "h": 128,
+    "frameW": 128,
+    "frameH": 128,
+    "frames": 1,
+    "layout": "grid",
+    "cols": 1,
+    "dirs": 0,
+    "dirDiv": 1
+  },
   "Follow_Me_Hand": {
     "w": 496,
     "h": 16,
@@ -2815,8 +2826,7 @@ window.PARTICLES_MANIFEST = {
     "layout": "grid",
     "cols": 6,
     "dirs": 4,
-    "dirDiv": 8,
-    "mirrorDirH": true
+    "dirDiv": 8
   },
   "Grudge_Back": {
     "w": 1152,
@@ -3267,7 +3277,8 @@ window.PARTICLES_MANIFEST = {
     "layout": "grid",
     "cols": 4,
     "dirs": 1,
-    "dirDiv": 1
+    "dirDiv": 1,
+    "baseDir": 0
   },
   "Ice_Ball": {
     "w": 32,

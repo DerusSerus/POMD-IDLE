@@ -464,8 +464,8 @@ class SkillLogicEngine {
   const fx = window.SKILLS_EMITTER_FX[String(dadosId)];
   if (fx && fx.critBoost) pack.critBoost = fx.critBoost;
   }
-  // Focus Energy (id 116): aplica +2 de critBoost enquanto o status estÃ¡ ativo (canon PMDC).
-  if (atacante && atacante.statusAtual === 'focus_energy') {
+  // Focus Energy (id 116): aplica +2 de critBoost enquanto o status esta ativo (canon PMDC).
+  if (atacante && (atacante.statusAtual === 'focus_energy' || window.statusEngine?.temStatus?.(atacante, 'focus_energy'))) {
   pack.critBoost = (pack.critBoost || 0) + 2;
   }
   // Super Luck (canonico: BoostCriticalEvent AddCrit=1): dobra a chance critica.
@@ -561,6 +561,14 @@ class SkillLogicEngine {
   return Number.isFinite(v) && v > 0 ? v : 1;
  };
  h = Math.trunc(h * velocidade(atacante) / velocidade(alvo));
+ // Gravity (Data/MapStatus/gravity.json): aumenta precisao (5/3).
+ if (typeof window !== 'undefined' && window.mapStatus && typeof window.mapStatus.temGravidade === 'function' && window.mapStatus.temGravidade()) {
+  h = Math.trunc(h * 5 / 3);
+ }
+ // Fog (Data/MapStatus/fog.json): reduz precisao (2/3) quando nao e HitRate -1.
+ if (typeof window !== 'undefined' && window.mapStatus && typeof window.mapStatus.temFog === 'function' && window.mapStatus.temFog()) {
+  h = Math.max(1, Math.trunc(h * 2 / 3));
+ }
  if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyAccuracy === 'function') {
   try { h = window.abilities.modifyAccuracy(atacante, alvo, ficha || {}, h); } catch (_) {}
   // IQ Skills de acerto ajustam a precisao final calculada pelo motor.
@@ -1655,6 +1663,7 @@ class SkillLogicEngine {
  const danosPorAlvo = alvosAoE.map(t => this.calcularDanoDeStrike(atacante, dadosGolpe, t, opcoes));
  const danoFinal = danosPorAlvo[0] != null ? danosPorAlvo[0] : 1;
 
+
  // Registra o pendente no atacante para ser aplicado no hitFrame (mesma
  // mÃ¡quina de estados do `dispararAtaque`).
  atacante.danoPendenteParaAplicar = danoFinal;
@@ -1707,8 +1716,9 @@ class SkillLogicEngine {
  return true;
  }
 
- // Fallback: sem alvos â€” erra o alcance (nÃ£o acontece no destino atual, mas defensivo)
- return false;
+  // Fallback: sem alvos - erra o alcance (nao acontece no destino atual, mas defensivo)
+
+  return false;
  }
 
  // =========================================================================

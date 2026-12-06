@@ -442,17 +442,31 @@
       area(24, 424, 128, 32, () => { api.pediuVoltarAoLobby = true; });
     }
 
-    // Mesmas condicoes de CidadeRegras.regraEvoluir, usadas apenas para pintar
-    // o botao. A regra continua validando de novo no clique.
-    function podeEvoluir(estado, aliado) {
-      if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) return false;
+    // Mesmas condicoes de CidadeRegras.regraEvoluir, suportando multiplos ramos canonicos.
+    function ramosDoAliado(aliado) {
+      if (!aliado) return [];
+      const lista = Array.isArray(aliado.ramos) && aliado.ramos.length
+        ? aliado.ramos.slice()
+        : (typeof window !== 'undefined' && typeof window.obterRamosEvolucaoPMDO === 'function'
+          ? window.obterRamosEvolucaoPMDO(aliado.nome) : []);
+      if (aliado.req && aliado.req.destino && !lista.some(r => r.destino === aliado.req.destino)) {
+        lista.unshift(aliado.req);
+      }
+      return lista;
+    }
+    function ramoLiberado(estado, aliado, req) {
+      if (!req || !aliado || aliado.nome === req.destino) return false;
       if (aliado.item === 'evo_harmony_scarf') return false;
-      if (aliado.req.tipo === 'nivel') return aliado.nivel >= aliado.req.valor;
-      if (aliado.req.tipo === 'item') {
-        return aliado.item === aliado.req.item
-          || Number(estado.bolsa && estado.bolsa[aliado.req.item]) > 0;
+      if (req.tipo === 'nivel') return aliado.nivel >= req.valor;
+      if (req.tipo === 'item') {
+        return aliado.item === req.item
+          || Number(estado.bolsa && estado.bolsa[req.item]) > 0;
       }
       return false;
+    }
+    function podeEvoluir(estado, aliado) {
+      const ramos = ramosDoAliado(aliado);
+      return ramos.some(r => ramoLiberado(estado, aliado, r));
     }
 
     function desenharArea() {
@@ -486,7 +500,8 @@
       }
 
       const atual = estado.time[indiceSelecionado];
-      const req = atual && atual.req;
+      const ramosAtual = ramosDoAliado(atual);
+      const req = ramosAtual.find(r => ramoLiberado(estado, atual, r)) || (atual && atual.req) || ramosAtual[0] || null;
       texto('REQUISITO', 424, 96, 12, '#FFCEFF');
       if (typeof window !== 'undefined' && window.JanelaPMDO) {
         window.JanelaPMDO.desenharFundo(ctx, 424, 108, 192, 268, 0.78);
@@ -512,8 +527,24 @@
           436, cursorReqY, 6, '#9fc8d8', maxLargReq, 11);
         cursorReqY += Math.max(1, nInfo) * 11 + 10;
       }
-      textoQuebrado('Excecao: ' + nomeItem('evo_harmony_scarf'),
-        436, cursorReqY, 6, '#9fc8d8', maxLargReq, 11);
+      if (ramosAtual.length > 1 && atual) {
+        const altLinha = 18;
+        const maxMostrar = Math.min(ramosAtual.length, Math.max(1, Math.floor((368 - cursorReqY) / altLinha)));
+        for (let rIdx = 0; rIdx < maxMostrar; rIdx++) {
+          const ramo = ramosAtual[rIdx];
+          const okRamo = ramoLiberado(estado, atual, ramo);
+          const ry = cursorReqY + rIdx * altLinha;
+          retangulo(432, ry, 176, 15, okRamo ? '#1b6e2c' : '#26364a');
+          textoFixo(ramo.destino + (ramo.tipo === 'item' ? ' (Item)' : ' N' + ramo.valor),
+            436, ry + 10, 5, okRamo ? '#e7ffe9' : '#9fb2c7');
+          if (okRamo) {
+            area(432, ry, 176, 15, () => regras.regraEvoluir(estado, indiceSelecionado, ramo.destino));
+          }
+        }
+      } else {
+        textoQuebrado('Excecao: ' + nomeItem('evo_harmony_scarf'),
+          436, cursorReqY, 6, '#9fc8d8', maxLargReq, 11);
+      }
 
       retangulo(BOTAO_VOLTAR_CIDADE.x, BOTAO_VOLTAR_CIDADE.y,
         BOTAO_VOLTAR_CIDADE.w, BOTAO_VOLTAR_CIDADE.h, '#187b18');

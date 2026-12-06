@@ -208,7 +208,7 @@ class TurnManager {
       }
     } catch (_) { /* noop */ }
     if (speed > 3) speed = 3;
-    if (speed < -6) speed = -6;
+    if (speed < -3) speed = -3;
     return speed;
   }
 
@@ -484,11 +484,16 @@ class TurnManager {
     let steps = 0;
     while (steps++ < maxSteps) {
       if (window.heroiHP <= 0) {
+        // Canonico (AutoReviveEvent): tenta consumir seed_reviver antes de declarar derrota.
+        const revLider = window.itensChaoManager?.tentarAutoReviverLiderSync?.(window.player, { autoAceitar: true });
+        if (revLider && revLider.revived && window.heroiHP > 0) {
+          continue;
+        }
         if (window.jogoIniciado && !window._resultadoDerrotaDisparado) {
           window._resultadoDerrotaDisparado = true;
           window.sairDaDungeon?.('derrota');
         }
-        this.mudarEstado("AGUARDANDO_PLAYER", "Her?i derrotado");
+        this.mudarEstado("AGUARDANDO_PLAYER", "Heroi derrotado");
         return null;
       }
       const order = this.turnState.currentOrder || { faction: TurnManager.Faction.PLAYER, turnTier: TurnManager.TurnTier.TIER_0, turnIndex: 0 };
@@ -756,8 +761,9 @@ class TurnManager {
             else if (aliadosVivos.length) alvo = aliadosVivos[0];
           }
           if (alvo) {
-            const dx = Math.abs(alvo.gridX - ator.gridX), dy = Math.abs(alvo.gridY - ator.gridY);
-            if (iaDecidiuAtaque || (!ehShopkeeperPacifico && dx <= 1 && dy <= 1)) {
+            // Canonico DSceneZone.cs:149: executa estritamente a acao decidida pela IA
+            // (nao forca ataque melee quando a tatica decidiu WAIT/MOVE).
+            if (iaDecidiuAtaque && !ehShopkeeperPacifico) {
               this._performNpcMeleeAttack(ator, alvo);
               this._waitKind = "npc_action";
               this._finishActorTurn(ator, { action: true, walked: false });
@@ -848,6 +854,10 @@ class TurnManager {
           : inimigo._escolherSkillDeCombate(alvo);
       inimigo.ultimaSkillIA = null; // consumida: proximo turno decide de novo
       if (idSkill !== null && idSkill !== undefined) {
+        // Garante que o inimigo olha para o alvo antes do golpe (cobre skill path;
+        // fallback já faz isso em 873-874). Evita AttackAction frontal falhar silenciosamente.
+        let direcaoXAtk = Math.sign(alvo.gridX - inimigo.gridX), direcaoYAtk = Math.sign(alvo.gridY - inimigo.gridY);
+        if (typeof inimigo.atualizarDirecaoOlhar === "function") inimigo.atualizarDirecaoOlhar(direcaoXAtk, direcaoYAtk);
         // Console.log da skill usada pelo inimigo (can"nico: LogMsg s" imprime
         // na HUD quando a ficha esgota a carga; para depura"ao, sempre printamos)
         const fichaIa = (window.skillDataBank && typeof window.skillDataBank.obterFichaTecnica === 'function')
@@ -1169,9 +1179,9 @@ class TurnManager {
         seen.add(ator);
         this.ensureTurnProps(ator);
         window.statusEngine.tickFimDaRodada(ator);
-        // Fullness do mapa: -8 por rodada na escala 0..100 do projeto.
-        if (window.fome && typeof window.fome.tickRodada === 'function') {
-          try { window.fome.tickRodada(ator); } catch (_) { /* silencioso */ }
+        // Canonico (Universal.json -> NaturalHungerEvent): 80/1000 por rodada apenas no lider.
+        if (ator === window.player && window.fome && typeof window.fome.tickRodada === 'function') {
+          try { window.fome.tickRodada(ator, { apenasLider: true }); } catch (_) { /* silencioso */ }
         }
         if (window.mapStatus && typeof window.mapStatus.tickAlvo === "function") window.mapStatus.tickAlvo(ator);
         if (ator === (window.player || window.player) && window.shopSystem && typeof window.shopSystem.tickFimRodada === 'function') {
@@ -1190,6 +1200,9 @@ class TurnManager {
         // last_targeted_by (foiAlvejado) permanece "sticky" até lógica específica consumir/resetar.
         ator._foiFeridoUltimoTurno = !!ator._foiFeridoNesteTurno;
         ator._foiFeridoNesteTurno = false;
+        if (ator.volateis && ator.volateis.last_targeted_by && typeof ator.volateis.last_targeted_by === 'object') {
+          ator.volateis.last_targeted_by.contador = (Number(ator.volateis.last_targeted_by.contador) || 0) + 1;
+        }
       }
     }
 

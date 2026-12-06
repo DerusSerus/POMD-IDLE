@@ -340,9 +340,33 @@ class SaveSystem {
         if (!data.global.missoes || typeof data.global.missoes !== 'object'
             || Array.isArray(data.global.missoes)) data.global.missoes = null;
         data.global.atalhosItens = this._normalizarAtalhos(data.global.atalhosItens);
+        // Repara HP 0/0 em saves quebrados (derrota/recarga/saves antigos). Não há
+        // checkpoint mid-dungeon neste sistema; líder/aliados não caídos devem estar vivos.
+        let reparouHp = false;
+        const curarDtoHp = (dto) => {
+            if (!dto || typeof dto !== 'object' || dto.caidoNaDungeon === true) return;
+            const hp = Number(dto.hpAtual);
+            const morto = !!dto.estaMorrendo || !!dto.dead;
+            if (Number.isFinite(hp) && hp > 0 && !morto) return;
+            const base = Number.isFinite(Number(dto.vidaMaximaBase)) ? Number(dto.vidaMaximaBase) : 0;
+            const extra = Number.isFinite(Number(dto.vidaMaximaExtra)) ? Number(dto.vidaMaximaExtra) : 0;
+            const maximo = Math.max(1, base + extra, Number.isFinite(Number(dto.vidaMaxima)) ? Number(dto.vidaMaxima) : 0, Number.isFinite(Number(dto.hpMax)) ? Number(dto.hpMax) : 0, 20);
+            dto.hpAtual = maximo;
+            dto.hpRemainder = 0;
+            dto.estaMorrendo = false;
+            dto.dead = false;
+            reparouHp = true;
+        };
+        curarDtoHp(data.player);
+        if (Array.isArray(data.aliados)) data.aliados.forEach(curarDtoHp);
+        if (Array.isArray(data.baseAliados)) data.baseAliados.forEach(curarDtoHp);
+
         if (typeof envelope.gameVersion !== "string") envelope.gameVersion = SaveSystem.GAME_VERSION;
         if (typeof envelope.savedAt !== "string") envelope.savedAt = "";
         if (typeof envelope.motivo !== "string") envelope.motivo = "manual";
+        if (reparouHp && this.storage) {
+            try { this.storage.setItem(SaveSystem.KEY, JSON.stringify(envelope)); } catch (_) {}
+        }
         return envelope;
     }
 

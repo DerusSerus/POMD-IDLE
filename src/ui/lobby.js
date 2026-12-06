@@ -85,6 +85,59 @@ class LobbyCena {
         }
     }
 
+    _aguardarImagem(imagem, timeoutMs = 2500) {
+        if (!imagem) return Promise.resolve();
+        if (imagem.complete && imagem.naturalWidth > 0) {
+            return (typeof imagem.decode === "function")
+                ? imagem.decode().catch(() => {})
+                : Promise.resolve();
+        }
+        return new Promise((resolve) => {
+            let finalizado = false;
+            const concluir = () => {
+                if (finalizado) return;
+                finalizado = true;
+                if (timer != null) clearTimeout(timer);
+                if (typeof imagem.removeEventListener === "function") {
+                    imagem.removeEventListener("load", onLoad);
+                    imagem.removeEventListener("error", concluir);
+                }
+                resolve();
+            };
+            const onLoad = () => {
+                if (typeof imagem.decode === "function") {
+                    imagem.decode().catch(() => {}).finally(concluir);
+                } else {
+                    concluir();
+                }
+            };
+            const timer = (typeof setTimeout === "function") ? setTimeout(concluir, timeoutMs) : null;
+            if (typeof imagem.addEventListener === "function") {
+                imagem.addEventListener("load", onLoad, { once: true });
+                imagem.addEventListener("error", concluir, { once: true });
+            } else {
+                concluir();
+            }
+        });
+    }
+
+    aguardarImagensProntas() {
+        const lista = Object.values(this.imagens || {});
+        if (!lista.length) return Promise.resolve();
+        return Promise.all(lista.map(img => this._aguardarImagem(img)));
+    }
+
+    aguardarSpritesProntos(atores) {
+        const lista = Array.isArray(atores) ? atores : (this.atores || []);
+        if (!lista.length) return Promise.resolve();
+        return Promise.all(lista.map(ator => {
+            if (!ator) return Promise.resolve();
+            const folha = (ator.animationSheets && (ator.animationSheets.Idle || ator.animationSheets.Walk || ator.animationSheets.Attack))
+                || ator.sheetAtual || null;
+            return this._aguardarImagem(folha);
+        }));
+    }
+
     _desenharImagem(chave, x, y, largura, altura) {
         const imagem = this.imagens[chave];
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) return false;
@@ -209,15 +262,20 @@ class LobbyCena {
             { x: 14, y: 14 },
             { x: 23, y: 14 }
         ];
+        const configs = await Promise.all(lista.map(async (item) => {
+            if (item.config) return item.config;
+            if (window.animDataLoader && typeof window.animDataLoader.carregar === "function") {
+                try { return await window.animDataLoader.carregar(item.nome); }
+                catch (_) { return null; }
+            }
+            return null;
+        }));
+
         const novos = [];
 
         for (let indice = 0; indice < lista.length; indice++) {
             const item = lista[indice];
-            let config = item.config;
-            if (!config && window.animDataLoader && typeof window.animDataLoader.carregar === "function") {
-                try { config = await window.animDataLoader.carregar(item.nome); }
-                catch (_) { config = null; }
-            }
+            const config = configs[indice];
             const ator = new Personagem(0, 0, item.nome, () => config);
             const posicao = posicoes[Math.min(indice, posicoes.length - 1)];
             ator.ehLider = item.lider;
@@ -238,6 +296,10 @@ class LobbyCena {
         }
 
         this.atores = novos;
+        await Promise.all([
+            this.aguardarImagensProntas(),
+            this.aguardarSpritesProntos(novos)
+        ]);
         this.desenhar();
     }
 

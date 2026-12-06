@@ -46,7 +46,11 @@
       }
       for (const id of Object.keys(atual.storage)) {
         const qtd = Math.trunc(Number(atual.storage[id]) || 0);
-        if (qtd > 0) lista.push({ id, qtd });
+        if (qtd > 0) {
+          const dados = (typeof window !== 'undefined' && window.ITENS_PMDO) ? window.ITENS_PMDO[id] : null;
+          const sprite = dados && dados.sprite ? dados.sprite : undefined;
+          lista.push(sprite ? { id, qtd, sprite } : { id, qtd });
+        }
       }
       return lista;
     }

@@ -105,6 +105,10 @@ class DeveloperSandbox {
  novoInimigo.maxFrames = novoInimigo.config.Idle.frames;
  }
 
+ if (window.turnos && !Number.isFinite(novoInimigo._ordemSpawnTurno)) {
+ if (!Number.isFinite(window.turnos._nextSpawnOrder)) window.turnos._nextSpawnOrder = 1;
+ novoInimigo._ordemSpawnTurno = window.turnos._nextSpawnOrder++;
+ }
  window.listaInimigos.push(novoInimigo);
 
  const rotuloTatica = novoInimigo.taticaId ? ` [${String(novoInimigo.taticaId).toUpperCase()}]` : '';

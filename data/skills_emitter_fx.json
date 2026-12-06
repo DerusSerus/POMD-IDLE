@@ -355,7 +355,7 @@
   "6": {
     "id": 6,
     "nome": "Pay Day",
-    "actionType": 7,
+    "actionType": 5,
     "actionProcess": null,
     "critBoost": 0,
     "sfx": "DUN_Ice_Shard",
@@ -501,22 +501,7 @@
     },
     "preActions": [],
     "stream": null,
-    "tileFx": [
-      {
-        "animIndex": "Print_Fist",
-        "animType": "StaticAnim",
-        "frameTime": 12,
-        "startFrame": -1,
-        "endFrame": -1,
-        "alpha": 255,
-        "layer": 2,
-        "useDest": false,
-        "offset": 0,
-        "locHeight": 0,
-        "cycles": 1,
-        "totalTime": 0
-      }
-    ],
+    "tileFx": [],
     "charge": null,
     "introFx": [],
     "additionalEffect": {
@@ -534,57 +519,68 @@
     "actionAreaFx": null,
     "hitFx": {
       "sound": "DUN_Ice_Beam_2",
+      "delay": 0,
+      "absoluteDelay": false,
       "emitters": [
         {
+          "emitterType": "FiniteReleaseEmitter",
           "animIndex": "Ice_Pieces",
-          "animType": "ParticleAnim",
-          "frameTime": 6,
-          "startFrame": 0,
-          "endFrame": 0,
-          "alpha": 255,
-          "animDir": -1,
-          "layer": 2,
-          "useDest": false,
-          "offset": 0,
-          "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
+          "anims": [
+            "Ice_Pieces",
+            "Ice_Pieces",
+            "Ice_Pieces"
+          ],
+          "animsDetalhe": [
+            {
+              "animIndex": "Ice_Pieces",
+              "frameTime": 6,
+              "startFrame": -1,
+              "endFrame": -1,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            },
+            {
+              "animIndex": "Ice_Pieces",
+              "frameTime": 12,
+              "startFrame": -1,
+              "endFrame": -1,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            },
+            {
+              "animIndex": "Ice_Pieces",
+              "frameTime": 12,
+              "startFrame": -1,
+              "endFrame": -1,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            }
+          ],
+          "speed": 60,
+          "emitterSpeed": 60,
           "bursts": 4,
-          "burstTime": 2
-        },
-        {
-          "animIndex": "Ice_Pieces",
-          "animType": "ParticleAnim",
-          "frameTime": 12,
-          "startFrame": 1,
-          "endFrame": 1,
-          "alpha": 255,
-          "animDir": -1,
+          "particlesPerBurst": 4,
+          "burstTime": 2,
+          "startDistance": 0,
+          "range": 0,
           "layer": 2,
-          "useDest": false,
-          "offset": 0,
           "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
-          "bursts": 4,
-          "burstTime": 2
-        },
-        {
-          "animIndex": "Ice_Pieces",
-          "animType": "ParticleAnim",
-          "frameTime": 12,
-          "startFrame": 1,
-          "endFrame": 1,
-          "alpha": 255,
-          "animDir": -1,
-          "layer": 2,
-          "useDest": false,
-          "offset": 0,
-          "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
-          "bursts": 4,
-          "burstTime": 2
+          "useDest": false
         }
       ]
     },
@@ -979,7 +975,7 @@
       "emitters": [
         {
           "animIndex": "Swords_Dance",
-          "animType": "ParticleAnim",
+          "animType": "StaticAnim",
           "frameTime": 3,
           "startFrame": -1,
           "endFrame": -1,
@@ -992,7 +988,9 @@
           "cycles": 1,
           "totalTime": 0,
           "bursts": null,
-          "burstTime": null
+          "burstTime": null,
+          "animFlip": 0,
+          "frameOffset": 0
         }
       ],
       "screenMovement": {
@@ -3458,7 +3456,8 @@
           "bursts": 4,
           "burstTime": 2
         }
-      ]
+      ],
+      "delay": 0
     },
     "breakoutFx": null,
     "explosion": {
@@ -5490,7 +5489,7 @@
         "alpha": 255,
         "animDir": -1,
         "layer": 2,
-        "useDest": true,
+        "useDest": false,
         "offset": 0,
         "locHeight": 0,
         "cycles": 1,
@@ -6464,7 +6463,7 @@
           "alpha": 255,
           "animDir": -1,
           "layer": 1,
-          "useDest": false,
+          "useDest": true,
           "offset": 0,
           "locHeight": 44,
           "cycles": 1,
@@ -6472,7 +6471,8 @@
           "bursts": null,
           "burstTime": null
         }
-      ]
+      ],
+      "delay": 0
     },
     "breakoutFx": null,
     "explosion": {
@@ -8330,70 +8330,86 @@
     "actionAreaFx": null,
     "hitFx": {
       "sound": null,
+      "delay": 0,
+      "absoluteDelay": false,
       "emitters": [
         {
+          "emitterType": "FiniteReleaseRangeEmitter",
           "animIndex": "Swift_RSE",
-          "animType": "ParticleAnim",
-          "frameTime": 1,
-          "startFrame": 0,
-          "endFrame": 0,
-          "alpha": 255,
-          "animDir": -1,
+          "anims": [
+            "Swift_RSE",
+            "Swift_RSE",
+            "Swift_RSE"
+          ],
+          "animsDetalhe": [
+            {
+              "animIndex": "Swift_RSE",
+              "frameTime": 1,
+              "startFrame": 0,
+              "endFrame": 0,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            },
+            {
+              "animIndex": "Swift_RSE",
+              "frameTime": 1,
+              "startFrame": 1,
+              "endFrame": 1,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            },
+            {
+              "animIndex": "Swift_RSE",
+              "frameTime": 1,
+              "startFrame": 2,
+              "endFrame": 2,
+              "animDir": -1,
+              "alpha": 255,
+              "animFlip": 0,
+              "cycles": 1,
+              "frameOffset": 0,
+              "totalTime": 0,
+              "locHeight": 0
+            }
+          ],
+          "locHeight": 0,
+          "range": 0,
+          "speed": 64,
+          "emitterSpeed": 64,
+          "bursts": 3,
+          "particlesPerBurst": 2,
+          "burstTime": 3,
+          "startDistance": 4,
           "layer": 2,
           "useDest": false,
-          "offset": 0,
-          "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
-          "bursts": 3,
-          "burstTime": 3
-        },
-        {
-          "animIndex": "Swift_RSE",
-          "animType": "ParticleAnim",
-          "frameTime": 1,
-          "startFrame": 1,
-          "endFrame": 1,
-          "alpha": 255,
-          "animDir": -1,
-          "layer": 2,
-          "useDest": false,
-          "offset": 0,
-          "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
-          "bursts": 3,
-          "burstTime": 3
-        },
-        {
-          "animIndex": "Swift_RSE",
-          "animType": "ParticleAnim",
-          "frameTime": 1,
-          "startFrame": 2,
-          "endFrame": 2,
-          "alpha": 255,
-          "animDir": -1,
-          "layer": 2,
-          "useDest": false,
-          "offset": 0,
-          "locHeight": 0,
-          "cycles": 1,
-          "totalTime": 0,
-          "bursts": 3,
-          "burstTime": 3
+          "emitterRange": 36
         }
       ]
     },
     "breakoutFx": null,
     "explosion": {
-      "sound": null,
+      "sound": "",
       "anim": null,
       "emitters": [],
       "emittersDelay": 0,
       "tileEmitters": [],
       "introFx": [],
       "areaFx": null,
-      "screenMovement": null
+      "screenMovement": {
+        "minShake": 0,
+        "maxShake": 0,
+        "maxShakeTime": 0
+      }
     }
   },
   "130": {
@@ -27599,7 +27615,21 @@
       }
     },
     "preActions": [],
-    "stream": null,
+    "stream": {
+      "animIndex": "Aura_Sphere",
+      "animType": "ParticleAnim",
+      "frameTime": 2,
+      "startFrame": -1,
+      "endFrame": -1,
+      "alpha": 255,
+      "layer": 2,
+      "locHeight": 0,
+      "useDest": false,
+      "shots": 1,
+      "burstTime": 0,
+      "startDistance": 0,
+      "endDiff": 0
+    },
     "tileFx": [],
     "charge": null,
     "introFx": [],

@@ -19,7 +19,21 @@
     if (canonico && Object.prototype.hasOwnProperty.call(canonico, chave)) {
       return Object.assign({}, canonico[chave]);
     }
+    if (typeof window !== 'undefined' && typeof window.obterRamosEvolucaoPMDO === 'function') {
+      const ramos = window.obterRamosEvolucaoPMDO(chave);
+      if (ramos.length) return Object.assign({}, ramos[0]);
+    }
     return REQS_EVOLUCAO[nome] ? Object.assign({}, REQS_EVOLUCAO[nome]) : null;
+  }
+
+  function ramosDeEvolucao(nome) {
+    const chave = String(nome || '').toLowerCase();
+    if (typeof window !== 'undefined' && typeof window.obterRamosEvolucaoPMDO === 'function') {
+      const ramos = window.obterRamosEvolucaoPMDO(chave);
+      if (ramos.length) return ramos;
+    }
+    const unico = reqDeEvolucao(nome);
+    return unico ? [unico] : [];
   }
 
   function caixasIniciais() {
@@ -105,11 +119,13 @@
       }
       const itemId = idDoItem(real.equipadoItem);
       const req = reqDeEvolucao(nome);
+      const ramos = ramosDeEvolucao(nome);
       const aliado = {
         nome,
         nivel: Math.max(1, Math.floor(Number(real.nivel) || 1)),
         iq: Math.max(0, Math.trunc(Number(real.iq) || 0)),
         req,
+        ramos,
         item: itemId,
         golpes
       };
@@ -166,15 +182,121 @@
     window.inventarioJogador = novo;
   }
 
+  // Promocao real de entidade/DTO (CharData.Promote canonico):
+  // atualiza nome/especie/dex, recalcula stats reais no nivel atual, atualiza tipos elementais,
+  // habilidade intrinseca, aprende golpes do learnset ate o nivel atual e recarrega sprites/portraits.
+  function _promoverEntidadeReal(real, novaEspecie) {
+    if (!real || !novaEspecie) return;
+    const chaveNova = String(novaEspecie).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const nivel = Math.max(1, Math.floor(Number(real.nivel) || 1));
+
+    real.nome = novaEspecie;
+    if (typeof real.especie === 'string') real.especie = novaEspecie;
+
+    // 1. Dex / catalogo de especies
+    const monStats = (typeof window !== 'undefined' && window.MONSTER_STATS && window.MONSTER_STATS[chaveNova]) || null;
+    const monGen = (typeof window !== 'undefined' && window.MONSTERS_GEN1 && window.MONSTERS_GEN1[chaveNova]) || null;
+    const dexNum = monStats ? Number(monStats.id ?? monStats.dex) : NaN;
+    if (Number.isFinite(dexNum) && dexNum > 0) {
+      real.dex = dexNum;
+      if (real.numDex != null) real.numDex = dexNum;
+    }
+
+    // 2. Recalculo completo de stats reais (speciesData.statsDeEspecie)
+    const novosStats = (typeof window !== 'undefined' && window.speciesData && typeof window.speciesData.statsDeEspecie === 'function')
+      ? window.speciesData.statsDeEspecie(novaEspecie, nivel)
+      : null;
+    if (novosStats) {
+      const hpMaxAnterior = Math.max(1, Number(real.vidaMaximaBase || real.hpMaximo) || 1);
+      real.vidaMaximaBase = novosStats.hp;
+      if (typeof real.hpMaximo === 'number' || !('obterVidaMaxima' in real)) real.hpMaximo = novosStats.hp;
+      const ganhoHp = Math.max(0, novosStats.hp - hpMaxAnterior);
+      if (real === window.player) {
+        const maxAtual = typeof real.obterVidaMaxima === 'function' ? real.obterVidaMaxima() : novosStats.hp;
+        const hpAtual = Number.isFinite(Number(window.heroiHP)) ? Number(window.heroiHP) + ganhoHp : maxAtual;
+        window.heroiHP = Math.min(maxAtual, Math.max(1, hpAtual));
+        real.hpAtual = window.heroiHP;
+        real.hp = window.heroiHP;
+      } else {
+        const hpAtual = Number.isFinite(Number(real.hpAtual)) ? Number(real.hpAtual) + ganhoHp : novosStats.hp;
+        real.hpAtual = Math.min(novosStats.hp, Math.max(1, hpAtual));
+        if (typeof real.hp === 'number') real.hp = real.hpAtual;
+      }
+      real.atkFisicoUsuario = novosStats.atk;
+      real.atkMagicoUsuario = novosStats.matk;
+      real.defFisicaAlvo = novosStats.def;
+      real.defMagicaAlvo = novosStats.mdef;
+      if (novosStats.speed != null) real.velocidade = Number(novosStats.speed);
+    }
+    if (typeof window !== 'undefined' && window.speciesData && typeof window.speciesData.expNecessariaEspecie === 'function') {
+      const expProx = window.speciesData.expNecessariaEspecie(novaEspecie, nivel);
+      if (Number.isFinite(expProx) && expProx > 0) real.expProximoNivel = expProx;
+    }
+
+    // 3. Tipos elementais da nova especie (MONSTER_STATS.element1/2 ou MONSTERS_GEN1.e1/e2)
+    const e1 = (monStats && monStats.element1) || (monGen && monGen.e1) || null;
+    const e2 = (monStats && monStats.element2) || (monGen && monGen.e2) || 'none';
+    if (e1) {
+      const paraPt = (t) => (typeof window.elementoSkillParaPt === 'function' ? window.elementoSkillParaPt(t) : String(t || 'NORMAL').toUpperCase());
+      const t1 = paraPt(e1);
+      const temT2 = e2 && String(e2).toLowerCase() !== 'none';
+      const t2 = temT2 ? paraPt(e2) : 'NENHUM';
+      real.tiposElementais = temT2 ? [t1, t2] : [t1];
+      real.tipoElemental = t1;
+      real.tipoElemental2 = t2;
+    }
+
+    // 4. Intrinsic canonica (quando disponivel)
+    const mapaIntr = (typeof window !== 'undefined' && window.GEN1_SPECIES_INTRINSICS) || null;
+    if (mapaIntr && mapaIntr[chaveNova] && mapaIntr[chaveNova].i1) {
+      real.intrinsic = mapaIntr[chaveNova].i1;
+    }
+
+    // 5. Learnset da nova especie ate o nivel atual (CheckLevelSkills canonico)
+    if (typeof real.aprenderSkillsAteNivel === 'function') {
+      try { real.aprenderSkillsAteNivel(nivel, { silencioso: true }); } catch (_) {}
+    } else if (typeof window !== 'undefined' && window.SKILLS_LEARNSET && Array.isArray(window.SKILLS_LEARNSET[chaveNova])) {
+      const aprendidos = Array.isArray(real.learnedSkillIds) ? real.learnedSkillIds.slice() : [];
+      const slots = Array.isArray(real.equipadas) ? real.equipadas.slice(0, 4) : [null, null, null, null];
+      while (slots.length < 4) slots.push(null);
+      for (const entrada of window.SKILLS_LEARNSET[chaveNova]) {
+        if (Number(entrada.level) > nivel) break;
+        const id = Number(entrada.id);
+        if (!Number.isFinite(id) || aprendidos.includes(id)) continue;
+        aprendidos.push(id);
+        const livre = slots.indexOf(null);
+        if (livre >= 0) slots[livre] = id;
+      }
+      real.learnedSkillIds = aprendidos;
+      real.equipadas = slots;
+    }
+
+    // 6. Recarrega animacoes/sprites e retratos para refletir a evolucao imediatamente
+    if (typeof window !== 'undefined' && window.animDataLoader && typeof window.animDataLoader.carregarEspecie === 'function') {
+      try {
+        Promise.resolve(window.animDataLoader.carregarEspecie(novaEspecie)).then(cfg => {
+          if (cfg && typeof real.aplicarAnimConfig === 'function') real.aplicarAnimConfig(cfg);
+          else if (cfg && real.animacoesConfig) real.animacoesConfig = cfg;
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    try { window.hud?.atualizarHPDisplay?.(); } catch (_) {}
+    try { window.PortraitRend?.atualizar?.(); } catch (_) {}
+  }
+
   function aplicarTime(time) {
     const { porNome } = mapasDeGolpes();
     for (const aliado of time) {
       const real = aliado && aliado._real;
       if (!real) continue;
       const nomeOriginal = String(aliado._nomeOriginal || real.nome || '');
-      if (aliado.nome !== capitalizar(nomeOriginal)) real.nome = aliado.nome;
+      const evoluiu = aliado.nome !== capitalizar(nomeOriginal);
       const nivel = Math.floor(Number(aliado.nivel) || 0);
       if (nivel > 0) real.nivel = nivel;
+      if (evoluiu) {
+        _promoverEntidadeReal(real, aliado.nome);
+        aliado._nomeOriginal = real.nome;
+      }
 
       const itemId = idDoItem(aliado.item);
       if (itemId !== aliado._itemOriginalId) {

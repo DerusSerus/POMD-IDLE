@@ -34,25 +34,34 @@ class RespawnInimigos {
  }
 
  // Tiles livres fora do campo de visão do líder (âncora de reposição)
- tilesLivresForaDaVisao() {
+ tilesLivresForaDaVisao(opcoes = {}) {
  const player = window.player || window.player;
  const dungeon = window.dungeon;
  if (!player || !dungeon || !dungeon.mapaAtual) return [];
  const escada = (dungeon.mapaAtual.escada) || window.escadaGrid || null;
+ const salas = Array.isArray(dungeon.mapaAtual.salas) ? dungeon.mapaAtual.salas : [];
+ const salasReservadas = salas.filter(s => s && (s.ehVault || s.ehBoss || s.ehShop));
+ const emSalaReservada = (x, y) => salasReservadas.some(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
+ const raioMax = (opcoes && Number(opcoes.respawnRadius) > 0) ? Number(opcoes.respawnRadius) : 0;
  const livres = [];
+ const dentroRaio = [];
  const cols = (dungeon.mapaAtual && dungeon.mapaAtual.largura) || dungeon.colunasGrid || 0;
  const linhas = (dungeon.mapaAtual && dungeon.mapaAtual.altura) || dungeon.linhasGrid || 0;
  for (let y = 0; y < linhas; y++) {
  for (let x = 0; x < cols; x++) {
  if (dungeon.ehEscada && dungeon.ehEscada(x, y)) continue;
  if (escada && escada.x === x && escada.y === y) continue;
- if (Math.abs(x - player.gridX) <= RespawnInimigos.VISAO_X
- && Math.abs(y - player.gridY) <= RespawnInimigos.VISAO_Y) continue;
+ if (emSalaReservada(x, y)) continue;
+ const dx = Math.abs(x - player.gridX);
+ const dy = Math.abs(y - player.gridY);
+ if (dx <= RespawnInimigos.VISAO_X && dy <= RespawnInimigos.VISAO_Y) continue;
  if (!dungeon.verificarChaoCaminhavel(x, y)) continue;
- livres.push({ x, y });
+ const pos = { x, y };
+ livres.push(pos);
+ if (raioMax > 0 && Math.max(dx, dy) <= raioMax) dentroRaio.push(pos);
  }
  }
- return livres;
+ return (raioMax > 0 && dentroRaio.length > 0) ? dentroRaio : livres;
  }
 
  inimigosVivos() {
@@ -120,7 +129,11 @@ class RespawnInimigos {
  }
 
  async _spawnReposicao(zona, ocupacaoApos, conf) {
- const livres = this.tilesLivresForaDaVisao();
+ const floorDef = (zona && window.zoneFloorPlan && typeof window.zoneFloorPlan.obterFloorDef === 'function')
+  ? window.zoneFloorPlan.obterFloorDef(zona.id, window.andarAtual || 1, 0) : null;
+ const livrosOpts = (floorDef && floorDef.respawnType === 'RespawnFromRandomEvent' && floorDef.respawnRadius > 0)
+  ? { respawnRadius: floorDef.respawnRadius } : {};
+ const livres = this.tilesLivresForaDaVisao(livrosOpts);
  if (livres.length === 0) {
  window.DevSandbox?.enviarMensagemDevLog?.(" REPOSIÇÃO: nenhum tile livre fora da visão — nada renasceu.");
  return;

@@ -495,7 +495,19 @@ class HitboxEngine {
    const hox = hoO ? Number(hoO.x ?? hoO.X ?? 0) : 0;
    const hoy = hoO ? Number(hoO.y ?? hoO.Y ?? 0) : 0;
    const v = (typeof vetorDoOlhar === 'function') ? vetorDoOlhar(atacante && atacante.linha) : { dx: 1, dy: 0 };
-   const centro = this._offsetLanding(atacante, range, v, hox, hoy);
+   // Auto-battler: se o alvo principal esta na mesma direcao dentro do Range,
+   // mira no tile do alvo (evita errar alvo adjacente quando Range > distancia).
+   let rangeEfetivo = range;
+   if (alvoPrincipal && alvoPrincipal !== atacante) {
+     const adx = (Number(alvoPrincipal.gridX) || 0) - (Number(atacante.gridX) || 0);
+     const ady = (Number(alvoPrincipal.gridY) || 0) - (Number(atacante.gridY) || 0);
+     const vdx = Number(v.dx) || 0;
+     const vdy = Number(v.dy) || 0;
+     for (let i = 1; i <= Math.max(0, Math.trunc(Number(range) || 0)); i++) {
+       if (adx === vdx * i && ady === vdy * i) { rangeEfetivo = i; break; }
+     }
+   }
+   const centro = this._offsetLanding(atacante, rangeEfetivo, v, hox, hoy);
    if (hitAreaO === 0) {
      return candidatos.filter(c => c && c.gridX === centro.x && c.gridY === centro.y);
    }

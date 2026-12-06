@@ -150,7 +150,7 @@
     "basePower": 40,
     "charges": 14,
     "strikes": 1,
-    "animFrameType": 7,
+    "animFrameType": 5,
     "range": 4,
     "sound": "DUN_Ice_Shard",
     "hitTiles": true,

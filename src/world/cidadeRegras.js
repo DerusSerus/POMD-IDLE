@@ -338,9 +338,33 @@
     return true;
   }
 
-  function regraEvoluir(estado, indice) {
+  function _requisitoAtendido(estado, aliado, req) {
+    if (!req || !aliado || aliado.nome === req.destino) return false;
+    if (req.tipo === 'nivel') return aliado.nivel >= req.valor;
+    if (req.tipo === 'item') {
+      return aliado.item === req.item || Number(estado && estado.bolsa && estado.bolsa[req.item]) > 0;
+    }
+    return false;
+  }
+
+  function _ramosDoAliado(aliado) {
+    if (!aliado) return [];
+    const lista = [];
+    if (Array.isArray(aliado.ramos) && aliado.ramos.length) {
+      for (const r of aliado.ramos) if (r && r.destino) lista.push(r);
+    } else if (typeof window !== 'undefined' && typeof window.obterRamosEvolucaoPMDO === 'function') {
+      for (const r of window.obterRamosEvolucaoPMDO(aliado.nome)) lista.push(r);
+    }
+    if (aliado.req && aliado.req.destino && !lista.some(r => r.destino === aliado.req.destino)) {
+      lista.unshift(aliado.req);
+    }
+    return lista;
+  }
+
+  function regraEvoluir(estado, indice, destinoOpcional) {
     const aliado = estado.time[indice];
-    if (!aliado || !aliado.req || aliado.nome === aliado.req.destino) {
+    const ramos = _ramosDoAliado(aliado);
+    if (!aliado || !ramos.length) {
       registrar(estado, 'Aliado sem evolucao disponivel');
       return false;
     }
@@ -348,18 +372,36 @@
       registrar(estado, 'evo_harmony_scarf bloqueia a evolucao no Luminous Site');
       return false;
     }
-    if (aliado.req.tipo === 'nivel') {
-      if (aliado.nivel < aliado.req.valor) {
-        registrar(estado, 'Nivel insuficiente: ' + aliado.nivel + '/' + aliado.req.valor);
+    // Seleciona ramo: destino explicito -> primeiro ramo atendido (priorizando aliado.req) -> aliado.req
+    let reqEscolhido = null;
+    if (destinoOpcional) {
+      const alvoLower = String(destinoOpcional).toLowerCase();
+      reqEscolhido = ramos.find(r => String(r.destino || '').toLowerCase() === alvoLower) || null;
+      if (!reqEscolhido) {
+        registrar(estado, 'Ramo de evolucao desconhecido: ' + destinoOpcional);
         return false;
       }
-    } else if (aliado.req.tipo === 'item') {
-      if (aliado.item === aliado.req.item) {
+    } else if (aliado.req && _requisitoAtendido(estado, aliado, aliado.req)) {
+      reqEscolhido = aliado.req;
+    } else {
+      reqEscolhido = ramos.find(r => _requisitoAtendido(estado, aliado, r)) || aliado.req || ramos[0];
+    }
+    if (!reqEscolhido || aliado.nome === reqEscolhido.destino) {
+      registrar(estado, 'Aliado sem evolucao disponivel');
+      return false;
+    }
+    if (reqEscolhido.tipo === 'nivel') {
+      if (aliado.nivel < reqEscolhido.valor) {
+        registrar(estado, 'Nivel insuficiente: ' + aliado.nivel + '/' + reqEscolhido.valor);
+        return false;
+      }
+    } else if (reqEscolhido.tipo === 'item') {
+      if (aliado.item === reqEscolhido.item) {
         aliado.item = null;
-      } else if (estado.bolsa[aliado.req.item] > 0) {
-        estado.bolsa[aliado.req.item] -= 1;
+      } else if (estado.bolsa[reqEscolhido.item] > 0) {
+        estado.bolsa[reqEscolhido.item] -= 1;
       } else {
-        registrar(estado, 'Sem ' + aliado.req.item + ' para evoluir ' + aliado.nome);
+        registrar(estado, 'Sem ' + reqEscolhido.item + ' para evoluir ' + aliado.nome);
         return false;
       }
     } else {
@@ -367,7 +409,17 @@
       return false;
     }
     const origem = aliado.nome;
-    aliado.nome = aliado.req.destino;
+    aliado.nome = reqEscolhido.destino;
+    // Atualiza requisitos/ramos para a nova especie (permite encadear 2o estagio se elegivel)
+    if (typeof window !== 'undefined' && typeof window.obterRamosEvolucaoPMDO === 'function') {
+      const novosRamos = window.obterRamosEvolucaoPMDO(aliado.nome);
+      aliado.ramos = novosRamos;
+      aliado.req = novosRamos.length ? Object.assign({}, novosRamos[0]) : null;
+    } else {
+      aliado.req = null;
+      aliado.ramos = [];
+    }
+    try { (window.audio || window.audioManager)?.tocar?.('promocao'); } catch (_) {}
     registrar(estado, origem + ' evoluiu para ' + aliado.nome);
     return true;
   }

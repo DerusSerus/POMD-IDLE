@@ -17,6 +17,8 @@ class ZoneLoader {
         this.dados = null;
         this.erro = null;
         this.carregando = null;
+        this._carregandoBasico = null;
+        this._completoPronto = false;
         // Desbloqueio futuro (sprites das demais gens): [1] -> [1, 2] -> ...
         this.GERACOES_ATIVAS = [1, 2, 3];
         // Zonas de teste/placeholder do PMDO — fora da jornada do IDLE
@@ -26,29 +28,53 @@ class ZoneLoader {
         this.dungeonSelecionada = null;
     }
 
-    async carregar() {
+    async _lerZonasBasico() {
         if (this.dados) return this.dados;
+        if (!this._carregandoBasico) {
+            this._carregandoBasico = fetch('data/zone_spawns.json?v=20261129_t1_clima')
+                .then(resposta => {
+                    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+                    return resposta.json();
+                })
+                .then(json => {
+                    this.dados = json;
+                    return this.dados;
+                })
+                .catch(e => {
+                    this.erro = e;
+                    console.error('[ZoneLoader] Nao consegui ler data/zone_spawns.json:', e);
+                    return null;
+                });
+        }
+        return this._carregandoBasico;
+    }
+
+    // Carrega apenas zone_spawns.json (suficiente para lobby e quadro de missoes)
+    // e dispara em paralelo o pre-carregamento dos demais JSONs da dungeon.
+    async carregarBasico() {
+        const dados = await this._lerZonasBasico();
+        if (!this._completoPronto && !this.carregando) {
+            this.carregando = this._lerArquivo().catch(() => dados);
+        }
+        return dados;
+    }
+
+    async carregar() {
+        if (this._completoPronto && this.dados) return this.dados;
         if (!this.carregando) this.carregando = this._lerArquivo();
         return this.carregando;
     }
 
     async _lerArquivo() {
-        try {
-            const resposta = await fetch('data/zone_spawns.json?v=20261129_t1_clima');
-            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-            this.dados = await resposta.json();
-        } catch (e) {
-            this.erro = e;
-            console.error('[ZoneLoader] N?o consegui ler data/zone_spawns.json:', e);
-        }
-        // Tabelas de armadilhas por zona (PMDO Data/Zone: SpacedRoomSpawnStep/RandomRoomSpawnStep).
-        try { await this.carregarTraps(); } catch (_) {}
-        // Carrega spawns de itens/dinheiro (PMDO ItemSpawnZoneStep/MoneySpawnZoneStep) em paralelo best-effort.
-        try { await this._lerItemSpawns(); } catch (_) {}
-        try { await this._lerTemasPorAndar(); } catch (_) {}
-        try { await this._lerTerrenosPorAndar(); } catch (_) {}
-        // Plano canonico de GenSteps por zona/andar (B2).
-        try { await this._lerFloorPlan(); } catch (_) {}
+        await Promise.all([
+            this._lerZonasBasico(),
+            this.carregarTraps().catch(() => null),
+            this._lerItemSpawns().catch(() => null),
+            this._lerTemasPorAndar().catch(() => null),
+            this._lerTerrenosPorAndar().catch(() => null),
+            this._lerFloorPlan().catch(() => null)
+        ]);
+        this._completoPronto = true;
         return this.dados;
     }
 
@@ -569,16 +595,35 @@ class ZoneLoader {
         return { piso: pisoEscolhido, passos: doPiso };
     }
 
-    // Spawns de itens/dinheiro do andar (can?nico PMDO: ItemSpawnZoneStep + MoneySpawnZoneStep).
-    // Retorna null se dados ainda n?o carregados/ausentes para a zona.
-    itemSpawnsDoAndar(zona, andar) {
+    // Spawns de itens/dinheiro do andar (canonico PMDO: ItemSpawnZoneStep + MoneySpawnZoneStep).
+    // Seleciona pelo segmento (default 0) e pelo range do piso quando declarado.
+    // Retorna null se dados ainda nao carregados/ausentes para a zona.
+    itemSpawnsDoAndar(zona, andar, segmentIndex = 0) {
         if (!zona || !this.itemSpawns || !this.itemSpawns.porZona) return null;
         const z = this.itemSpawns.porZona[zona.id];
         if (!z) return null;
         const piso = Math.max(0, (Number(andar) || 1) - 1);
-        const itemStep = Array.isArray(z.itemSteps) && z.itemSteps.length ? z.itemSteps[0] : null;
-        const moneyStep = Array.isArray(z.moneySteps) && z.moneySteps.length ? z.moneySteps[0] : null;
-        return { zonaId: z.id, piso, itemStep, moneyStep };
+        const segIdx = Math.max(0, Number(segmentIndex) || 0);
+        const matchStep = (lista) => {
+            if (!Array.isArray(lista) || !lista.length) return null;
+            const doSeg = lista.filter(st => st && (st.seg === undefined || Number(st.seg) === segIdx));
+            const base = doSeg.length ? doSeg : lista;
+            const noRange = base.find(st => {
+                const r = st && st.range;
+                if (!r) return true;
+                const min = Number.isFinite(Number(r.min)) ? Number(r.min) : 0;
+                const max = Number.isFinite(Number(r.max)) ? Number(r.max) : min;
+                return piso >= min && piso <= max;
+            });
+            return noRange || base[0] || null;
+        };
+        const itemStep = matchStep(z.itemSteps);
+        const moneyStep = matchStep(z.moneySteps);
+        const floorDef = this.floorPlan && typeof this.floorPlan.obterFloorDef === 'function'
+            ? this.floorPlan.obterFloorDef(zona.id, andar, segIdx)
+            : null;
+        const dueItems = (floorDef && floorDef.dueItems) || null;
+        return { zonaId: z.id, piso, itemStep, moneyStep, dueItems };
     }
 }
 

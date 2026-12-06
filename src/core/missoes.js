@@ -33,9 +33,13 @@
 
         async inicializar() {
             const loader = window.zoneLoader;
-            if (loader && typeof loader.carregar === 'function') {
-                try { await loader.carregar(); }
-                catch (erro) { console.warn('[MISSOES] falha ao carregar zonas:', erro); }
+            if (loader) {
+                try {
+                    if (typeof loader.carregarBasico === 'function') await loader.carregarBasico();
+                    else if (typeof loader.carregar === 'function') await loader.carregar();
+                } catch (erro) {
+                    console.warn('[MISSOES] falha ao carregar zonas:', erro);
+                }
             }
             const save = (window.saveSystem && typeof window.saveSystem.carregar === 'function')
                 ? window.saveSystem.carregar() : null;

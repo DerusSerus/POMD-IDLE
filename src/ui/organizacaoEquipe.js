@@ -60,6 +60,7 @@
   };
 
   let estado = { time: [], base: [], dungeonId: null, semCheckpoint: true, origem: 'lider' };
+  let painelAberto = false;
   let resolvedorPrompt = null;
   let timerPromptRecrutamento = null;
   let bordaAplicada = null;
@@ -249,8 +250,57 @@
       .find(a => a && chaveNome(a.nome) === chave && (obterSheet(a) || a.animationSheets));
     const encontrada = vivo([window.player])
       || vivo(window.listaAliados)
-      || vivo(window.baseAliados);
+      || vivo(window.baseAliados)
+      || vivo(window.lobbyCena && window.lobbyCena.atores);
     return encontrada || atoresPorNome.get(chave) || null;
+  }
+
+  function entidadePreviewDe(dto) {
+    if (!dto || !dto.nome) return null;
+    const chave = chaveNome(dto.nome);
+    const ator = entidadePorNome(chave);
+    const maxBase = Math.max(1, Math.trunc(
+      Number(dto.vidaMaximaBase) || Number(dto.vidaMaxima)
+      || Number(ator && (typeof ator.obterVidaMaxima === 'function' ? ator.obterVidaMaxima() : ator.vidaMaximaBase))
+      || 20
+    ));
+    const extra = Math.max(0, Math.trunc(Number(dto.vidaMaximaExtra) || 0));
+    const maxHp = maxBase + extra;
+    const hpBruto = Number(dto.hpAtual);
+    const hpAtual = (Number.isFinite(hpBruto) && hpBruto > 0) ? Math.min(hpBruto, maxHp) : maxHp;
+    const baseObj = ator ? {
+      animationSheets: ator.animationSheets,
+      config: dto.config || ator.config,
+      sheetAtual: ator.sheetAtual || dto.sheetAtual,
+      fw: ator.fw || dto.fw,
+      fh: ator.fh || dto.fh,
+      acaoAtual: ator.acaoAtual || 'Idle',
+      linha: Number.isFinite(ator.linha) ? ator.linha : 0,
+      coluna: Number.isFinite(ator.coluna) ? ator.coluna : 0
+    } : {};
+    return Object.assign({}, dto, baseObj, {
+      vidaMaximaBase: maxBase,
+      vidaMaximaExtra: extra,
+      vidaMaxima: maxHp,
+      hpAtual,
+      expAtual: Math.max(0, Math.trunc(Number(dto.expAtual) || 0)),
+      expProximoNivel: Math.max(1, Math.trunc(Number(dto.expProximoNivel) || 10)),
+      caidoNaDungeon: false,
+      estaMorrendo: false,
+      dead: false
+    });
+  }
+
+  function atualizarPortraitsPreview() {
+    if (!painelAberto || !window.portraitRend || typeof window.portraitRend.atualizarMiniaturaLider !== 'function') return;
+    if (!Array.isArray(estado.time) || !estado.time.length) return;
+    const membros = estado.time.map(entidadePreviewDe).filter(Boolean);
+    if (!membros.length) return;
+    window.portraitRend.atualizarMiniaturaLider(true, {
+      lider: membros[0],
+      aliados: membros.slice(1),
+      substituir: true
+    });
   }
 
   async function prepararAtor(dto) {
@@ -277,6 +327,7 @@
       for (const canvas of document.querySelectorAll('.org-retrato[data-nome]')) {
         if (canvas.dataset.nome === chave) window.portraitRend?.desenharRetrato?.(canvas, ator);
       }
+      if (painelAberto) atualizarPortraitsPreview();
     }, { once: true });
   }
 
@@ -296,9 +347,11 @@
     prepararAtor(dto).then(ator => {
       if (!ator) return;
       atoresPorNome.set(chave, ator);
-      if (!canvas.isConnected) return;
-      window.portraitRend?.desenharRetrato?.(canvas, ator);
+      if (canvas.isConnected) {
+        window.portraitRend?.desenharRetrato?.(canvas, ator);
+      }
       registrarRedesenho(obterSheet(ator), chave);
+      if (painelAberto) atualizarPortraitsPreview();
     }).catch(() => {});
   }
 
@@ -411,6 +464,7 @@
       for (const card of document.querySelectorAll('.org-card')) card.style.setProperty('--cor-borda', cor);
     }
     desenharBordas();
+    atualizarPortraitsPreview();
   }
 
   function alternarVisibilidade(visivel) {
@@ -437,13 +491,19 @@
       semCheckpoint: dados.semCheckpoint,
       origem: origem === 'lobby' ? 'lobby' : 'lider'
     };
+    painelAberto = true;
     renderizar();
     alternarVisibilidade(true);
     desenharBordas();
   }
 
-  function fechar() {
+  function fechar(manterPreview) {
+    const estavaAberto = painelAberto;
+    painelAberto = false;
     alternarVisibilidade(false);
+    if (estavaAberto && !manterPreview && !window.jogoIniciado) {
+      window.portraitRend?.atualizarMiniaturaLider?.(true);
+    }
   }
 
   function atualizarBorda() {
@@ -471,7 +531,7 @@
       window.saveSystem?.salvarLiderSelecionado?.(liderAtual.nome);
     }
 
-    fechar();
+    fechar(true);
     if (estado.dungeonId) window.selecionarDungeon?.(estado.dungeonId);
     else window.selecionarModoJornada?.();
   }

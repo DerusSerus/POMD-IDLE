@@ -36,6 +36,10 @@ window.climaEngine = (() => {
  function aplicar(id, opcoes) {
  if (!CLIMAS[id]) return false;
  atual = { ...CLIMAS[id] };
+ if ((!opcoes || !opcoes.origemMapStatus) && typeof window !== 'undefined' && window.mapStatus
+   && typeof window.mapStatus.aplicar === 'function') {
+  try { window.mapStatus.aplicar(id, 9999, { silencioso: true, origemClimaEngine: true }); } catch (_) {}
+ }
  if (!opcoes || !opcoes.silencioso) {
  _log(`<b>CLIMA:</b> ${atual.nomePt.toUpperCase()}!`);
  }
@@ -45,6 +49,10 @@ window.climaEngine = (() => {
  function limpar(opcoes) {
  const tinha = Boolean(atual);
  atual = null;
+ if ((!opcoes || !opcoes.origemMapStatus) && typeof window !== 'undefined' && window.mapStatus
+   && typeof window.mapStatus.limpar === 'function') {
+  try { window.mapStatus.limpar({ silencioso: true, origemClimaEngine: true }); } catch (_) {}
+ }
  if (tinha && (!opcoes || !opcoes.silencioso)) {
  _log("<b>CLIMA:</b> sem clima.");
  }
@@ -69,11 +77,21 @@ window.climaEngine = (() => {
  // 50 => cinquenta por cento (qualquer um sob sol)
  // null => sem mudança (usa o HitRate de base da ficha)
  function aplicarClimaDoAndar(zona, andar) {
-  if (typeof window === 'undefined' || !window.zoneLoader
-      || typeof window.zoneLoader.climaDoAndar !== 'function') return null;
-  const entrada = window.zoneLoader.climaDoAndar(zona, andar);
-  if (!entrada || !Array.isArray(entrada.ids)) return null;
-  for (const bruto of entrada.ids) {
+  let ids = null;
+  if (typeof window !== 'undefined' && window.zoneLoader
+      && typeof window.zoneLoader.climaDoAndar === 'function') {
+    const entrada = window.zoneLoader.climaDoAndar(zona, andar);
+    if (entrada && Array.isArray(entrada.ids)) ids = entrada.ids;
+  }
+  if (!ids && zona && typeof window !== 'undefined' && window.zoneFloorPlan
+      && typeof window.zoneFloorPlan.obterFloorDef === 'function') {
+    const def = window.zoneFloorPlan.obterFloorDef(zona.id, andar, 0);
+    if (def && def.defaultMapStatus && Array.isArray(def.defaultMapStatus.statuses)) {
+      ids = def.defaultMapStatus.statuses;
+    }
+  }
+  if (!ids) return null;
+  for (const bruto of ids) {
   const id = String(bruto || '');
   if (id === 'clear') { limpar(); return 'clear'; }
   if (CLIMAS[id]) { aplicar(id); return id; }

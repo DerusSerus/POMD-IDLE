@@ -383,24 +383,49 @@
 
     gerarLojaNoAndar(andar, mapa) {
       this.reset();
-      // Loja rara e simples: apenas alguns andares, sala válida.
-      const chance = andar >= 1 ? 0.22 : 0; // permite loja também no andar 1
+      const andarNum = Math.max(1, Number(andar) || 1);
+      const zona = window.zoneLoader?.zonaDoAndar?.(andarNum) || null;
+      const zfp = window.zoneFloorPlan;
+      let stepCanonico = null;
+      let chance = andarNum >= 1 ? 0.22 : 0;
+
+      // Orientado por ShopStep do zoneFloorPlan (B2/B5): quando o plano esta carregado
+      // e a zona existe nele, so gera loja se o andar declarar ShopStep.
+      if (zona && zfp && zfp.dados && typeof zfp.obterPassosEspeciais === 'function') {
+        const esp = zfp.obterPassosEspeciais(zona.id, andarNum, 0);
+        const shops = Array.isArray(esp && esp.shops) ? esp.shops : [];
+        if (shops.length === 0) return false;
+        stepCanonico = shops[Math.floor(Math.random() * shops.length)];
+        if (Number.isFinite(Number(stepCanonico.chance))) {
+          chance = Math.max(0, Math.min(1, Number(stepCanonico.chance) / 100));
+        } else if (Number.isFinite(Number(stepCanonico.quotaMax))) {
+          const r = stepCanonico.range;
+          const span = r ? Math.max(1, (Number(r.max) - Number(r.min)) + 1) : 10;
+          chance = Math.max(0.12, Math.min(0.45, Number(stepCanonico.quotaMax) / span));
+        }
+      }
+
       if (Math.random() > chance) return false;
       if (!mapa || !Array.isArray(mapa.salas) || !mapa.salas.length) return false;
       const esc = mapa.escada || window.dungeon?.mapaAtual?.escada || window.escadaGrid || null;
       const spawnLider = mapa.spawnLider || (window.player ? { x: window.player.gridX, y: window.player.gridY } : null);
       const salaTemPonto = (s, p) => !!(p && s && p.x >= s.x && p.x < s.x + s.w && p.y >= s.y && p.y < s.y + s.h);
-      const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5 && !salaTemPonto(s, esc) && !salaTemPonto(s, spawnLider));
+      const salas = mapa.salas.filter(s => s && s.w >= 5 && s.h >= 5 && !s.ehMonsterHouse && !s.ehVault && !s.ehBoss && !salaTemPonto(s, esc) && !salaTemPonto(s, spawnLider));
       if (!salas.length) return false;
       const sala = salas[Math.floor(Math.random() * salas.length)];
+      sala.ehShop = true;
       const pad = 1;
       const x0 = sala.x + pad, y0 = sala.y + pad;
       const x1 = sala.x + sala.w - pad, y1 = sala.y + sala.h - pad;
       if (x1 - x0 < 3 || y1 - y0 < 3) return false;
       this.ativa = true;
+      this._stepCanonico = stepCanonico;
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) this.tiles.add(this.chave(x, y));
-      // itens de loja
-      const pool = this._poolItensLoja();
+      // itens de loja (canônico ShopStep.Items se disponível)
+      const poolCanonico = (stepCanonico && Array.isArray(stepCanonico.items))
+        ? stepCanonico.items.map(it => it && it.value).filter(id => id && precoItem(id) > 0 && window.ITENS_PMDO?.[id] && window.ITENS_PMDO[id].sprite)
+        : [];
+      const pool = poolCanonico.length ? poolCanonico : this._poolItensLoja();
       const spots = [];
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) spots.push({ x, y });
       this._embaralhar(spots);
@@ -415,10 +440,12 @@
         window.itensChaoManager?.itens?.push(item);
       }
       this.recalcularAmount();
-      // lojista
+      // lojista canonico (Kecleon / Shuckle conforme ShopStep.StartMob)
       const centro = spots[qtd] || { x: Math.floor((x0 + x1) / 2), y: Math.floor((y0 + y1) / 2) };
-      this._spawnLojista(centro.x, centro.y);
-      log(` <b style="color:#ffd700">Uma loja Kecleon</b> apareceu neste andar!`);
+      const especieLojista = (stepCanonico && stepCanonico.startMob && stepCanonico.startMob.species)
+        ? String(stepCanonico.startMob.species) : 'kecleon';
+      this._spawnLojista(centro.x, centro.y, especieLojista);
+      log(` <b style="color:#ffd700">Uma loja ${especieLojista.charAt(0).toUpperCase() + especieLojista.slice(1)}</b> apareceu neste andar!`);
       return true;
     }
 
@@ -427,11 +454,13 @@
       return comuns.filter(id => precoItem(id) > 0 && window.ITENS_PMDO?.[id]);
     }
 
-    async _spawnLojista(x, y) {
+    async _spawnLojista(x, y, especiePref = 'kecleon') {
       try {
-        // Canônico: lojista Kecleon.
-        const candidatos = ['Kecleon', 'Ditto', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil'];
-        let xml = null, especie = 'Kecleon';
+        const pref = String(especiePref || 'kecleon');
+        const prefCap = pref.charAt(0).toUpperCase() + pref.slice(1);
+        const candidatos = [prefCap, 'Kecleon', 'Ditto', 'Pikachu', 'Bulbasaur', 'Charmander', 'Squirtle', 'Cyndaquil']
+          .filter((v, i, a) => v && a.indexOf(v) === i);
+        let xml = null, especie = prefCap;
         for (const c of candidatos) {
           try {
             const cfg = await window.animDataLoader?.carregar(c);
@@ -440,7 +469,7 @@
         }
         if (!xml) return;
         const sk = new InimigoSelvagem(x, y, especie, () => xml, 'shopkeeper', window.andarAtual || 1);
-        sk.nome = 'Kecleon';
+        sk.nome = especie;
         sk._shopkeeper = true;
         sk.ehInimigo = false;
         sk.ehAliado = false;

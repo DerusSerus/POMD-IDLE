@@ -71,45 +71,58 @@ class CalculadoraCombate {
 
         // Hook de intrinsics: imunidades/absorcoes antes do calculo (Levitate, Flash Fire, Water/Volt Absorb, Lightning Rod, Dry Skin agua etc.)
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyDamageTaken === 'function') {
-            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, 1, { efetividade: 1, precheck: true });
-            if (pre && pre.immune) {
+            const gravidadeAtiva = !!(window.mapStatus && typeof window.mapStatus.temGravidade === 'function' && window.mapStatus.temGravidade());
+            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, 1, { efetividade: 1, precheck: true, gravidade: gravidadeAtiva });
+            if (pre && pre.immune && !(gravidadeAtiva && String(tipoAtaque).toUpperCase() === 'TERRA' && window.abilities.intrinsicOf?.(dadosCombate.alvoRef) === 'levitate')) {
                 if (pre.msg && window.hud) window.hud.enviarMensagemLog(pre.msg);
                 return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!pre.absorbed };
             }
         }
-        // Sand Veil / Snow Cloak: evasao por clima (aproximacao)
-        if (typeof window !== 'undefined' && window.abilities) {
-            const defIntr = window.abilities.intrinsicOf ? window.abilities.intrinsicOf(dadosCombate.alvoRef) : null;
-            const weather = (window.climaEngine && window.climaEngine.get) ? window.climaEngine.get() : null;
-            if (defIntr === 'sand_veil' && weather === 'sandstorm' && Number(dadosCombate.attackRange) > 1 && Math.random() < 0.2) {
-                return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
-            }
-            if (defIntr === 'snow_cloak' && (weather === 'hail' || weather === 'snow') && Number(dadosCombate.attackRange) > 1 && Math.random() < 0.2) {
-                return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: false, evaded: true };
-            }
-        }
+        // Sand Veil / Snow Cloak sao aplicados uma unica vez em abilities.modifyAccuracy (SkillLogic.calcularPrecisaoEfetiva).
         // Galvanize: Normal vira Eletrico
-        if (String(dadosCombate.intrinsicAtacante || (window.abilities?.intrinsicOf?.(dadosCombate.atacanteRef)) || '') === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
+        const intrAtacante = String(dadosCombate.intrinsicAtacante || (window.abilities?.intrinsicOf?.(dadosCombate.atacanteRef)) || '').toLowerCase();
+        if (intrAtacante === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
             tipoAtaque = 'ELÉTRICO';
         }
-        const usaFisico = dadosCombate.categoriaAtaque
+        const usaFisicoBase = dadosCombate.categoriaAtaque
             ? Number(dadosCombate.categoriaAtaque) === 1
             : tipoAtaque === "NORMAL";
-        let A = usaFisico ? (dadosCombate.atkFisicoUsuario || 10) : (dadosCombate.atkMagicoUsuario || 10);
+        // CrossCategory (DirectDamageBattleEvent.cs:174-180 - Psyshock/Psystrike/Secret Sword):
+        // usa categoria oposta para a defesa do alvo (ex.: golpe Especial bate na Defesa Fisica).
+        const crossCat = !!(dadosCombate.crossCategory || dadosCombate.dadosGolpe?.crossCategory
+            || [473, 540, 548].includes(Number(dadosCombate.idGolpe)));
+        const usaFisicoAtk = usaFisicoBase;
+        let usaFisicoDef = crossCat ? !usaFisicoBase : usaFisicoBase;
+        // Wonder Room (MapStatus): troca Def fisica e Def especial do defensor.
+        if (typeof window !== "undefined" && window.mapStatus && typeof window.mapStatus.temWonderRoom === "function" && window.mapStatus.temWonderRoom()) {
+            usaFisicoDef = !usaFisicoDef;
+        }
+        let A = usaFisicoAtk ? (dadosCombate.atkFisicoUsuario || 10) : (dadosCombate.atkMagicoUsuario || 10);
         // Hustle (canonico MultiplyCategoryEvent Category=Physical 4/3): fisico com Hustle x(4/3)
-        if (usaFisico && String(dadosCombate.intrinsicAtacante || '') === 'hustle') {
+        if (usaFisicoAtk && intrAtacante === 'hustle') {
             A = Math.max(1, Math.floor(A * 4 / 3));
         }
-        let D = Math.max(1, usaFisico ? (Number.isFinite(dadosCombate.defFisicaAlvo) ? dadosCombate.defFisicaAlvo : 5) : (Number.isFinite(dadosCombate.defMagicaAlvo) ? dadosCombate.defMagicaAlvo : 5));
-        // Estágios canônico PMDO: atacante multiplica seu Atk/SpAtk; defensor multiplica sua Def/SpDef
+        let D = Math.max(1, usaFisicoDef ? (Number.isFinite(dadosCombate.defFisicaAlvo) ? dadosCombate.defFisicaAlvo : 5) : (Number.isFinite(dadosCombate.defMagicaAlvo) ? dadosCombate.defMagicaAlvo : 5));
+
+        // Critico canonico (DirectDamageBattleEvent.cs:195-215):
+        // Rolado ANTES dos estagios para que critico ignore debuffs de Atk e buffs de Def.
+        const bloqueiaCrit = !!(typeof window !== 'undefined' && window.abilities && typeof window.abilities.preventsCrit === 'function' && window.abilities.preventsCrit(dadosCombate.alvoRef));
+        let critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
+        const rolagemCritico = Math.random() * 12;
+        let critico = !bloqueiaCrit && ((dadosCombate.critico === true) || (rolagemCritico < [0, 3, 4, 6, 12][critBoost]));
+
+        // Estagios canonico PMDO: atacante multiplica Atk/SpAtk; defensor multiplica Def/SpDef.
+        // Em critico: atkBoost = max(0, atkBoost) e defBoost = min(0, defBoost).
+        const estAtkBruto = usaFisicoAtk ? (Number(dadosCombate.estagioAtk) || 0) : (Number(dadosCombate.estagioSpAtk) || 0);
+        const estDefBruto = usaFisicoDef ? (Number(dadosCombate.estagioDef) || 0) : (Number(dadosCombate.estagioSpDef) || 0);
         if (typeof window !== "undefined" && window.statStageEngine) {
-            const estAtk = usaFisico ? (Number(dadosCombate.estagioAtk) || 0) : (Number(dadosCombate.estagioSpAtk) || 0);
-            const estDef = usaFisico ? (Number(dadosCombate.estagioDef) || 0) : (Number(dadosCombate.estagioSpDef) || 0);
+            const estAtk = critico ? Math.max(0, estAtkBruto) : estAtkBruto;
+            const estDef = critico ? Math.min(0, estDefBruto) : estDefBruto;
             A = Math.max(1, Math.floor(A * window.statStageEngine.multiplicador(estAtk)));
             D = Math.max(1, Math.floor(D * window.statStageEngine.multiplicador(estDef)));
         }
-        // Queimadura: ataque físico cai para 2/3 (PMDO MultiplyCategoryEvent Category=Physical × 2/3)
-        if (usaFisico && dadosCombate.queimado) A = Math.max(1, Math.floor(A * (2 / 3)));
+        // Queimadura: ataque fisico cai para 2/3 (PMDO MultiplyCategoryEvent Category=Physical x 2/3)
+        if (usaFisicoAtk && dadosCombate.queimado) A = Math.max(1, Math.floor(A * (2 / 3)));
 
         // =========================================================================
         // EFETIVIDADE COMPOSTA (tipo duplo) + elementEffects do dump do PMDO:
@@ -165,16 +178,17 @@ class CalculadoraCombate {
             M = Number(ctxEf.valor);
         }
 
-        // Exposed (NoImmunityEvent + NoResistanceEvent): golpes ignoram imunidade
-        // e resistencia do alvo.
+        // Exposed (NoImmunityEvent + NoResistanceEvent): golpes ignoram imunidade e resistencia do alvo.
         if (dadosCombate.alvoExpuesto && (M === 0.0 || M === 0.5)) M = 1.0;
-        // ingrain TypeVulnerableEvent ground: imune a Terra passa a neutro.
-        if (dadosCombate.alvoEnraizado && String(tipoAtaque).toUpperCase() === 'TERRA' && M === 0.0) M = 1.0;
+        // ingrain / Gravity (TypeVulnerableEvent ground): imune a Terra passa a neutro.
+        const gravidadeAtivaEf = !!(typeof window !== "undefined" && window.mapStatus && typeof window.mapStatus.temGravidade === "function" && window.mapStatus.temGravidade());
+        if ((dadosCombate.alvoEnraizado || gravidadeAtivaEf) && String(tipoAtaque).toUpperCase() === 'TERRA' && M === 0.0) M = 1.0;
 
-        // Inverse Orb / MapStatus inverse (canonico InverseEvent em
-        // third_party/PMDC/.../ElementEffectEvent.cs): N_E e NVE viram S_E,
-        // S_E vira NVE. A imunidade deixa de existir enquanto o status atua.
-        if (typeof window !== "undefined" && window.mapStatus?.obterId?.() === "inverse") {
+        // Inverse Orb / MapStatus inverse (canonico InverseEvent em ElementEffectEvent.cs)
+        const inverseAtivo = !!(typeof window !== "undefined" && window.mapStatus
+            && ((typeof window.mapStatus.isStatusAtivo === "function" && window.mapStatus.isStatusAtivo("inverse"))
+                || window.mapStatus.obterId?.() === "inverse"));
+        if (inverseAtivo) {
             if (M === 0.0 || (M > 0 && M < 1.0)) M = 1.5;
             else if (M > 1.0) M = 0.5;
         }
@@ -192,17 +206,15 @@ class CalculadoraCombate {
         if (tiposAtacante && tiposAtacante.some(t => String(t).toUpperCase() === String(tipoAtaque).toUpperCase())) {
             stab = 4 / 3;
         }
-        // Flash Fire (canonico AbsorbElementEvent -> StatusID type_boosted fire): golpes de Fogo x2 enquanto o buff estiver ativo
-        if (dadosCombate.atacanteRef && dadosCombate.atacanteRef.boostTipoFire && String(tipoAtaque).toUpperCase() === 'FOGO') {
-            stab = Math.max(stab, 2.0);
-        }
+        // Flash Fire e aplicado uma unica vez pelos hooks de habilidade (abilities.js:262).
         // Tinted Lens e aplicado uma unica vez pelos hooks de habilidade (abilities.js).
 
-        // Clima/terreno (PMDO canônico, MapStatusInfo.cs: MultiplyElementEvent 3/2 e 1/2).
-        // Aplicado como multiplicador do dano (x STAB), não como "máximo" — o STAB do
-        // usuário e o bônus do clima se acumulam.
-        if (typeof window !== "undefined" && window.mapStatus && window.mapStatus.id) {
-            const td = String(window.mapStatus.id);
+        // Clima/terreno (PMDO canonico, MapStatusInfo.cs: MultiplyElementEvent 3/2 e 1/2).
+        const climaMapa = (typeof window !== "undefined" && window.mapStatus)
+            ? (typeof window.mapStatus.obterClima === "function" ? window.mapStatus.obterClima() : window.mapStatus.id)
+            : null;
+        if (climaMapa) {
+            const td = String(climaMapa);
             const el = String(tipoAtaque).toUpperCase();
             if (td === "sunny") {
                 if (el === "FOGO") stab *= 3 / 2;
@@ -245,11 +257,8 @@ class CalculadoraCombate {
         parcial = Math.trunc(parcial / 50);
         parcial = Math.trunc(parcial * (90 + Math.floor(Math.random() * 11)) / 100);
 
-        // Modificadores finais (DmgMult no PMDO)
-        // CritRateLevelTableState: CritLevels = { 0, 3, 4, 6, 12 }, rolagem em 12.
-        let critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
-        const rolagemCritico = Math.random() * 12;
-        let critico = (dadosCombate.critico === true) || (rolagemCritico < [0, 3, 4, 6, 12][critBoost]);
+        // IQ Skills de critico podem elevar ou bloquear critico; se mudar critico, recalcula A/D com estagios canonicos.
+        const critAntesIq = critico;
         if (typeof window !== 'undefined' && window.iqSkillsHooks && typeof window.iqSkillsHooks.aplicar === 'function') {
             const ctxCrit = {
                 critBoost,
@@ -261,11 +270,26 @@ class CalculadoraCombate {
             window.iqSkillsHooks.aplicar('calcularCritico', ctxCrit.atacante, ctxCrit);
             window.iqSkillsHooks.aplicar('calcularCritico', ctxCrit.alvo, ctxCrit);
             critBoost = Math.max(0, Math.min(4, Number(ctxCrit.critBoost) || 0));
-            critico = !ctxCrit.bloquear
+            critico = !bloqueiaCrit && !ctxCrit.bloquear
                 && (dadosCombate.critico === true || rolagemCritico < [0, 3, 4, 6, 12][critBoost]);
         }
+        if (critico !== critAntesIq && typeof window !== "undefined" && window.statStageEngine) {
+            let A2 = usaFisicoAtk ? (dadosCombate.atkFisicoUsuario || 10) : (dadosCombate.atkMagicoUsuario || 10);
+            if (usaFisicoAtk && intrAtacante === 'hustle') A2 = Math.max(1, Math.floor(A2 * 4 / 3));
+            let D2 = Math.max(1, usaFisicoDef ? (Number.isFinite(dadosCombate.defFisicaAlvo) ? dadosCombate.defFisicaAlvo : 5) : (Number.isFinite(dadosCombate.defMagicaAlvo) ? dadosCombate.defMagicaAlvo : 5));
+            const estAtk2 = critico ? Math.max(0, estAtkBruto) : estAtkBruto;
+            const estDef2 = critico ? Math.min(0, estDefBruto) : estDefBruto;
+            A2 = Math.max(1, Math.floor(A2 * window.statStageEngine.multiplicador(estAtk2)));
+            D2 = Math.max(1, Math.floor(D2 * window.statStageEngine.multiplicador(estDef2)));
+            if (usaFisicoAtk && dadosCombate.queimado) A2 = Math.max(1, Math.floor(A2 * (2 / 3)));
+            parcial = Math.trunc(nvl3 * A2 * poderMagia / D2);
+            parcial = Math.trunc(parcial / 50);
+            parcial = Math.trunc(parcial * (90 + Math.floor(Math.random() * 11)) / 100);
+        }
+        // SnipeState (Sniper): multiplicador 5/2 = 2.5 em vez de 3/2 = 1.5 (DirectDamageBattleEvent.cs:200).
+        const multCrit = critico ? (intrAtacante === 'sniper' ? 2.5 : 1.5) : 1;
         // Overgrow/Blaze/Torrent e demais multiplicadores entram pelos hooks de abilities.
-        let danoFinalLiquido = Math.floor(parcial * stab * M * (critico ? 1.5 : 1));
+        let danoFinalLiquido = Math.floor(parcial * stab * M * multCrit);
         if (typeof window !== 'undefined' && window.abilities) {
             try {
                 const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
@@ -276,8 +300,9 @@ class CalculadoraCombate {
             } catch (_) {}
         }
         danoFinalLiquido = this._aplicarMultiplicadoresHeld(danoFinalLiquido, dadosCombate, tipoAtaque, M);
-        // DirectDamageBattleEvent.cs:244-245 — o DefaultSkill (id 0) pode causar 0.
-        if (danoFinalLiquido < 1 && Number(dadosCombate.idGolpe) !== 0) danoFinalLiquido = 1;
+        // Desvio intencional do PMDO: DefaultSkill (id 0) também causa mínimo 1 de dano
+        // quando não é imune, para evitar golpes básicos "fantasmas" sem feedback.
+        if (danoFinalLiquido < 1) danoFinalLiquido = 1;
 
         return {
             valorDano: danoFinalLiquido,

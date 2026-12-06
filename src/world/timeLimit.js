@@ -23,6 +23,9 @@ class TimeLimitEngine {
         this.expirado = false;
         this._fadeAtivo = false;
         this._fadeFrame = 0;
+        this._expulsaoPendente = false;
+        this._expulsaoDisparada = false;
+        this._timerExpulsao = null;
     }
 
     iniciar(limite) {
@@ -33,6 +36,12 @@ class TimeLimitEngine {
         this.expirado = false;
         this._fadeAtivo = false;
         this._fadeFrame = 0;
+        this._expulsaoPendente = false;
+        this._expulsaoDisparada = false;
+        if (this._timerExpulsao) {
+            try { clearTimeout(this._timerExpulsao); } catch (_) {}
+            this._timerExpulsao = null;
+        }
         return this.estado();
     }
 
@@ -99,11 +108,34 @@ class TimeLimitEngine {
         audio?.tocar?.('tempoEsgotado');
         this._fadeAtivo = true;
         this._fadeFrame = 0;
+        this._expulsaoPendente = true;
+        this._expulsaoDisparada = false;
         window.resultadoSegmento = 'TimedOut';
+        // Fallback caso o canvas nao esteja em loop de desenho (ex.: aba oculta ou headless com timers).
+        if (typeof setTimeout === 'function') {
+            this._timerExpulsao = setTimeout(() => this.executarExpulsao(), 1100);
+        }
         return 'TimedOut';
     }
 
-    // Fade out canonico (FadeOut(true, 120) apos o SE de timeout).
+    executarExpulsao() {
+        if (!this._expulsaoPendente || this._expulsaoDisparada) return false;
+        this._expulsaoPendente = false;
+        this._expulsaoDisparada = true;
+        this._fadeAtivo = false;
+        if (this._timerExpulsao) {
+            try { clearTimeout(this._timerExpulsao); } catch (_) {}
+            this._timerExpulsao = null;
+        }
+        if (typeof window !== 'undefined' && typeof window.sairDaDungeon === 'function' && window.jogoIniciado !== false) {
+            window._resultadoDerrotaDisparado = true;
+            window.sairDaDungeon('derrota', { motivoDetalhe: 'TimedOut' });
+            return true;
+        }
+        return false;
+    }
+
+    // Fade out canonico (FadeOut(true, 120) apos o SE de timeout) seguido de expulsao da dungeon.
     desenhar(ctx) {
         if (!this._fadeAtivo || !ctx) return;
         this._fadeFrame = Math.min(60, this._fadeFrame + 1);
@@ -112,6 +144,9 @@ class TimeLimitEngine {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
         ctx.restore();
+        if (this._fadeFrame >= 60 && this._expulsaoPendente) {
+            this.executarExpulsao();
+        }
     }
 }
 window.TimeLimitEngine = TimeLimitEngine;

@@ -534,11 +534,52 @@ class StatusEngine {
  console.log(" [STATUS] Motor de status can�nico PMDO inicializado (6 b�sicos).");
  }
 
- // temStatus: indica se a entidade tem o status indicado (charges de dois turnos usam isso).
- temStatus(alvo, id) { return !!(alvo && alvo.statusAtual === id); }
+ // Helper interno: mantem alvo.statusAtual retrocompativel (major tem prioridade; senao ultimo secundario).
+ _syncStatusAtual(alvo) {
+  if (!alvo) return;
+  if (alvo.statusMajor && STATUS_PMDO[alvo.statusMajor]) {
+   alvo.statusAtual = alvo.statusMajor;
+   return;
+  }
+  if (alvo.statusSecundarios && typeof alvo.statusSecundarios === 'object') {
+   const chaves = Object.keys(alvo.statusSecundarios);
+   if (chaves.length > 0) {
+    const ultimo = chaves[chaves.length - 1];
+    alvo.statusAtual = ultimo;
+    alvo.statusCount = Number(alvo.statusSecundarios[ultimo]?.counter) || 0;
+    return;
+   }
+  }
+  alvo.statusAtual = null;
+  alvo.statusCount = 0;
+ }
+
+ // Retorna todos os IDs de status ativos (major + secundarios + volateis).
+ listarStatusAtivos(alvo) {
+  if (!alvo) return [];
+  const set = new Set();
+  if (alvo.statusMajor) set.add(alvo.statusMajor);
+  if (alvo.statusAtual) set.add(alvo.statusAtual);
+  if (alvo.statusSecundarios && typeof alvo.statusSecundarios === 'object') {
+   for (const k of Object.keys(alvo.statusSecundarios)) set.add(k);
+  }
+  if (alvo.volateis && typeof alvo.volateis === 'object') {
+   for (const k of Object.keys(alvo.volateis)) set.add(k);
+  }
+  return Array.from(set);
+ }
+
+ // temStatus: indica se a entidade tem o status indicado (major, secundario ou volatil).
+ temStatus(alvo, id) {
+  if (!alvo || !id) return false;
+  if (alvo.statusAtual === id || alvo.statusMajor === id) return true;
+  if (alvo.statusSecundarios && alvo.statusSecundarios[id]) return true;
+  if (alvo.volateis && alvo.volateis[id]) return true;
+  return false;
+ }
 
  // Confusao (confuse.json): usada pelo MovementScrambleEvent e pelo TraitorEvent.
- temConfuse(alvo) { return !!(alvo && alvo.statusAtual === 'confuse'); }
+ temConfuse(alvo) { return this.temStatus(alvo, 'confuse'); }
 
  // MovementScrambleEvent (Character.MovesScrambled): o personagem anda erraticamente.
  // Canonico em DSceneMap.TryWalk: trialDirs = [direcao atual, +45, -45] e sorteia
@@ -579,9 +620,12 @@ class StatusEngine {
 
  // True se o alvo tem um status de carga (ChargeOrReleaseEvent) ativo
  ehCharge(alvo) {
-  if (!alvo || !alvo.statusAtual) return false;
-  const def = STATUS_PMDO[alvo.statusAtual];
-  return !!(def && def.ehCharge);
+  if (!alvo) return false;
+  for (const id of this.listarStatusAtivos(alvo)) {
+   const def = STATUS_PMDO[id];
+   if (def && def.ehCharge) return true;
+  }
+  return false;
  }
 
  // ---------- helpers de tipo por alvo ----------
@@ -655,7 +699,7 @@ class StatusEngine {
  if (def.volatil) return this._aplicarVolatil(alvo, id, opcoes);
 
  // 0.6 Crafty Shield (EvadeCategoryEvent Category 3 do dump): bloqueia qualquer efeito de status no alvo
- if (alvo.statusAtual === 'crafty_shield') {
+ if (this.temStatus(alvo, 'crafty_shield')) {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> est� protegido da magia de status!');
   return { ok: false, motivo: 'crafty_shield' };
  }
@@ -684,7 +728,7 @@ class StatusEngine {
   return { ok: false, motivo: contextoIq.bloquear };
  }
  // 0.5 Sleepless bloqueia a aplicacao de sleep e yawning (PreventStatusCheck do dump)
- if ((id === "sleep" || id === "yawning") && alvo.statusAtual === "sleepless") {
+ if ((id === "sleep" || id === "yawning") && this.temStatus(alvo, "sleepless")) {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> esta insone - nao consegue adormecer!');
   return { ok: false, motivo: "sleepless" };
  }
@@ -696,22 +740,26 @@ class StatusEngine {
  return { ok: false, motivo: "tipo" };
  }
  // 2. SameStatusCheck � j� tem o mesmo
- if (alvo.statusAtual === id) {
+ if (this.temStatus(alvo, id)) {
  if (!opcoes.silencioso) {
  window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> j� est� ${def.nomePt.toLowerCase()}.`);
  }
  return { ok: false, motivo: "mesmo" };
  }
  // 3. Exclus�o rec�proca poison ? poison_toxic (PMDO PreventStatusCheck)
- if ((id === "poison" || id === "poison_toxic") && (alvo.statusAtual === "poison" || alvo.statusAtual === "poison_toxic")) {
+ if ((id === "poison" || id === "poison_toxic") && (this.temStatus(alvo, "poison") || this.temStatus(alvo, "poison_toxic"))) {
  if (!opcoes.silencioso) {
  window.hud?.enviarMensagemLog(`<b>${alvo.nome}</b> j� est� envenenado.`);
  }
  return { ok: false, motivo: "mesmo" };
  }
- // 4. MajorStatus replace (ReplaceMajorStatusEvent): o novo major SUBstitui o antigo
- if (def.major && alvo.statusAtual) {
- const antigo = alvo.statusAtual;
+ // Normaliza statusMajor se statusAtual foi preenchido externamente com um major
+ if (!alvo.statusMajor && alvo.statusAtual && STATUS_PMDO[alvo.statusAtual] && STATUS_PMDO[alvo.statusAtual].major) {
+  alvo.statusMajor = alvo.statusAtual;
+ }
+ // 4. MajorStatus replace (ReplaceMajorStatusEvent): apenas um major substitui outro major.
+ if (def.major && alvo.statusMajor) {
+ const antigo = alvo.statusMajor;
  if (STATUS_PMDO[antigo]) {
  this.removerStatus(alvo, antigo, { silencioso: true });
  if (!opcoes.silencioso) {
@@ -722,13 +770,21 @@ class StatusEngine {
  // 5. Aplica
  // Sleepless (dump: ThisStatusGivenEvent): ao ser dado, remove sleep e yawning
  if (id === "sleepless") {
-  if (alvo.statusAtual === "sleep") this.removerStatus(alvo, "sleep", { silencioso: true });
+  if (this.temStatus(alvo, "sleep")) this.removerStatus(alvo, "sleep", { silencioso: true });
   if (alvo.volateis && alvo.volateis.yawning) this.removerStatus(alvo, "yawning", { silencioso: true });
  }
- alvo.statusAtual = id;
- alvo.statusCount = (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0)
+ const duracao = (Number.isFinite(Number(opcoes.counter)) && Number(opcoes.counter) > 0)
   ? Number(opcoes.counter)
   : def.counter;
+ if (def.major) {
+  alvo.statusMajor = id;
+  alvo.statusAtual = id;
+  alvo.statusCount = duracao;
+ } else {
+  if (!alvo.statusSecundarios || typeof alvo.statusSecundarios !== 'object') alvo.statusSecundarios = {};
+  alvo.statusSecundarios[id] = { id, counter: duracao };
+  this._syncStatusAtual(alvo);
+ }
  alvo.statusTickCount = def.intensidade; // usado s� por poison/toxic (escala)
  // OnTurnStarts: sleep recem-aplicado nao perde contador no proprio turno.
  if (id === "sleep") alvo.statusRecemAplicado = true;
@@ -756,17 +812,39 @@ class StatusEngine {
  if (id === "leech_seed") return this._removerLeechSeed(alvo, opcoes);
  // Volateis vivem em alvo.volateis (nao no slot unico statusAtual)
  if (id && STATUS_PMDO[id] && STATUS_PMDO[id].volatil) return this.removerVolatil(alvo, id, opcoes);
- if (id && alvo.statusAtual !== id) return false;
- const antigo = alvo.statusAtual;
+ if (!alvo.statusMajor && alvo.statusAtual && STATUS_PMDO[alvo.statusAtual] && STATUS_PMDO[alvo.statusAtual].major) {
+  alvo.statusMajor = alvo.statusAtual;
+ }
+ if (id && alvo.statusSecundarios && alvo.statusSecundarios[id]) {
+  delete alvo.statusSecundarios[id];
+  if (STATUS_PMDO[id] && STATUS_PMDO[id].ehCharge) alvo._chargePoseDefinida = null;
+  this._syncStatusAtual(alvo);
+  alvo._atualizarBadgeStatus?.();
+  if (!opcoes.silencioso) {
+   window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> nao esta mais ${this._nome(id).toLowerCase()}.`);
+  }
+  return true;
+ }
+ const alvoPrincipal = alvo.statusMajor || alvo.statusAtual;
+ if (id && alvoPrincipal !== id) return false;
+ const antigo = alvoPrincipal;
  if (!antigo) return false;
- alvo.statusAtual = null;
- alvo.statusCount = 0;
- alvo.statusTickCount = 0;
- alvo.statusAttackedThisTurn = false;
- alvo.statusWalkedThisTurn = false;
- alvo.paralyzeRecent = false;
+ if (alvo.statusMajor === antigo) {
+  alvo.statusMajor = null;
+  alvo.statusCount = 0;
+  alvo.statusTickCount = 0;
+  alvo.statusAttackedThisTurn = false;
+  alvo.statusWalkedThisTurn = false;
+  alvo.paralyzeRecent = false;
+ } else if (alvo.statusSecundarios && alvo.statusSecundarios[antigo]) {
+  delete alvo.statusSecundarios[antigo];
+ } else {
+  alvo.statusAtual = null;
+  alvo.statusCount = 0;
+ }
  // Charge: libera a pose de charge persistente
- alvo._chargePoseDefinida = null;
+ if (STATUS_PMDO[antigo] && STATUS_PMDO[antigo].ehCharge) alvo._chargePoseDefinida = null;
+ this._syncStatusAtual(alvo);
  // Acordar/degelar: volta para a Idle (PMDO Behavior: o Pok�mon volta ao comportamento normal)
  if ((antigo === "sleep" || antigo === "freeze") && typeof alvo.definirAnimacao === "function") {
  try { alvo.definirAnimacao(alvo.idleAnimName || "Idle", { loop: true, forcar: true }); alvo.animacaoAtual = alvo.idleAnimName || "Idle"; alvo.animacaoConcluida = false; alvo.travadoNoAtaque = false; } catch (e) { /* tolerate missing sprite */ }
@@ -914,12 +992,12 @@ class StatusEngine {
   if (!alvo || !def) return { ok: false, motivo: "invalido" };
   if (alvo.estaMorrendo) return { ok: false, motivo: "morto" };
   // Crafty Shield (EvadeCategoryEvent Category 3): bloqueia qualquer efeito de status.
-  if (alvo.statusAtual === 'crafty_shield') {
+  if (this.temStatus(alvo, 'crafty_shield')) {
    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta protegido da magia de status!`);
    return { ok: false, motivo: 'crafty_shield' };
   }
   // Sleepless (PreventStatusCheck): bloqueia sleep e yawning.
-  if (id === "yawning" && alvo.statusAtual === "sleepless") {
+  if (id === "yawning" && this.temStatus(alvo, "sleepless")) {
    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta insone - nao consegue adormecer!`);
    return { ok: false, motivo: "sleepless" };
   }
@@ -1447,7 +1525,35 @@ class StatusEngine {
   }
   delete vol.flinch;
  }
- if (!alvo.statusAtual) return { pode: true };
+  if (this.temStatus(alvo, "sleep") && !opcoes.ignoraSleep) {
+    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta adormecido...`);
+    return { pode: false, motivo: "sleep" };
+  }
+  if (this.temStatus(alvo, "freeze") && !opcoes.ignoraFreeze) {
+    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta congelado!`);
+    return { pode: false, motivo: "freeze" };
+  }
+  if (this.temStatus(alvo, "paused")) {
+    if (!opcoes.silencioso) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta pausado e nao consegue agir!`);
+    return { pode: false, motivo: "paused" };
+  }
+  if (this.temStatus(alvo, "paralyze")) {
+    if (alvo.paralyzeRecent) {
+      if (!opcoes.silencioso) {
+        window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> esta paralisado e nao consegue agir!`);
+        if (typeof window !== 'undefined') {
+          const cx = Math.round((Number(alvo.pixelX) || 0) + 12);
+          const cy = Math.round((Number(alvo.pixelY) || 0) + 12);
+          try { if (window.effectManager && typeof window.effectManager.playEffect === 'function') window.effectManager.playEffect('Spark', { x: cx, y: cy, dir: alvo.linha || 2, delay: 0 }); } catch (_) {}
+          try { if (window.audio && typeof window.audio.tocarSFX === 'function') window.audio.tocarSFX('DUN_Paralyzed'); } catch (_) {}
+        }
+      }
+      return { pode: false, motivo: "paralyze" };
+    }
+  }
+  return { pode: true };
+ }
+ _podeAgirLegadoInativo() {
  const id = alvo.statusAtual;
   if (id === "sleep" && opcoes.ignoraSleep) return { pode: true };
   if (id === "sleep") {
@@ -1585,7 +1691,7 @@ class StatusEngine {
   for (const portador of this._entidadesCombate()) {
    if (portador === atacante || portador.estaMorrendo) continue;
    if (portador.action && !portador.action.aplicado) continue;
-   const info = FOLLOW_UP_STATUS[portador.statusAtual];
+   const info = this.listarStatusAtivos(portador).map(st => FOLLOW_UP_STATUS[st]).find(Boolean);
    if (!info) continue;
    if (!this._ehInimigoDe(portador, atacante)) continue;
    const dist = Math.max(
@@ -1665,10 +1771,32 @@ class StatusEngine {
    removerStatus: id => this.removerStatus(alvo, id, { silencioso: true })
   });
  }
+ // Secundarios (multi-status coexistentes): rodam antes de _tickVolateis para que
+ // status recem-nascidos da expiracao de volateis (ex.: thrash -> confuse) mantenham o contador cheio.
+ if (alvo.statusSecundarios && typeof alvo.statusSecundarios === 'object') {
+  for (const secId of Object.keys(alvo.statusSecundarios)) {
+   const entrada = alvo.statusSecundarios[secId];
+   const defSec = STATUS_PMDO[secId];
+   if (!entrada || !defSec) { delete alvo.statusSecundarios[secId]; continue; }
+   if (defSec.counter > 0 && typeof entrada.counter === 'number') {
+    entrada.counter--;
+    if (entrada.counter <= 0) {
+     if (secId === 'sleepless') window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> se recuperou da insonia.`);
+     else if (secId === 'confuse') window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> se recuperou da confusao.`);
+     else if (defSec.ehBarrier) window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> perdeu o efeito de ${defSec.nomePt}.`);
+     this.removerStatus(alvo, secId, { silencioso: true });
+    }
+   }
+  }
+  this._syncStatusAtual(alvo);
+ }
  // Volateis (OnTurnEnds dos CountDownRemove/Nightmare/CountDown do yawning)
  const recemAplicado = this._tickVolateis(alvo);
+ if (!alvo.statusMajor && alvo.statusAtual && STATUS_PMDO[alvo.statusAtual] && STATUS_PMDO[alvo.statusAtual].major) {
+  alvo.statusMajor = alvo.statusAtual;
+ }
  const maxHP = this._maxHPDe(alvo);
- const def = STATUS_PMDO[alvo.statusAtual];
+ const def = alvo.statusMajor ? STATUS_PMDO[alvo.statusMajor] : null;
  if (!def) {
  // Sem major status, mas a semente drena mesmo assim (OnTurnEnds do BadStatusState)
  this._leechSeedTick(alvo);
@@ -1736,8 +1864,8 @@ class StatusEngine {
    if (window.hud) window.hud.enviarMensagemLog(' <b>' + alvo.nome + '</b> perdeu a energia acumulada.');
   }
  }
- // Protegido pelo Protect/Detect/Kings Shield (e bloqueia status Category 3 com Crafty Shield)
- if (alvo.statusAtual === "protect" || alvo.statusAtual === "detect" || alvo.statusAtual === "kings_shield" || alvo.statusAtual === "crafty_shield") {
+ // Protegido pelo Protect/Detect/Kings Shield/Crafty Shield ja expira em statusSecundarios (sem decremento duplo).
+ if (false && (alvo.statusAtual === "protect" || alvo.statusAtual === "detect" || alvo.statusAtual === "kings_shield" || alvo.statusAtual === "crafty_shield")) {
   if (typeof alvo.statusCount === "number") {
    alvo.statusCount--;
    if (alvo.statusCount <= 0) {
@@ -1795,18 +1923,27 @@ class StatusEngine {
   if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(' <b>' + alvo.nome + '</b> perdeu a energia acumulada.');
  };
  // Retorna true se o alvo est� protegido (e qual tipo); usado pelo Strike pendente antes de aplicar dano/status
-  StatusEngine.prototype.estandoProtegido = function(alvo) {
-   if (!alvo || alvo.estaMorrendo || !alvo.statusAtual) return null;
-   const def = STATUS_PMDO[alvo.statusAtual];
-   if (!def || !def.ehBarrier) return null;
-   // T3.3: lido das flags da barreira canonica, sem lista hardcoded.
-   if (def.blocksAll) return "blocksAll";
-   if (def.blocksStatus) return "blocksStatus";
-   if (def.blocksPhysical) return "blocksPhysical";
-   if (def.blocksSpecial) return "blocksSpecial";
-   if (def.blocksWide) return "blocksWide";
-   if (def.blocksPriority) return "blocksPriority";
-   if (def.blocksStatDown) return "blocksStatDown";
+  StatusEngine.prototype.temBarreira = function(alvo, flag) {
+   if (!alvo || alvo.estaMorrendo) return false;
+   for (const id of this.listarStatusAtivos(alvo)) {
+    const def = STATUS_PMDO[id];
+    if (def && def.ehBarrier && def[flag]) return true;
+   }
+   return false;
+  };
+  StatusEngine.prototype.estandoProtegido = function(alvo, categoria) {
+   if (!alvo || alvo.estaMorrendo) return null;
+   const ativos = this.listarStatusAtivos(alvo);
+   const ordem = ["blocksAll", "blocksStatus", "blocksPhysical", "blocksSpecial", "blocksWide", "blocksPriority", "blocksStatDown"];
+   if (categoria === 1 && this.temBarreira(alvo, "blocksPhysical")) return "blocksPhysical";
+   if (categoria === 2 && this.temBarreira(alvo, "blocksSpecial")) return "blocksSpecial";
+   if (categoria === 3 && this.temBarreira(alvo, "blocksStatus")) return "blocksStatus";
+   for (const flag of ordem) {
+    for (const id of ativos) {
+     const def = STATUS_PMDO[id];
+     if (def && def.ehBarrier && def[flag]) return flag;
+    }
+   }
    return null;
   };
   // Espelho de Character.OnRemove -> clearStatus(false) (DSceneZone.ExitFloor).
@@ -1821,6 +1958,8 @@ class StatusEngine {
      delete alvo.volateis[id];
     }
    }
+   alvo.statusMajor = null;
+   alvo.statusSecundarios = {};
    alvo.statusAtual = null;
    alvo.statusCount = 0;
    alvo.statusTickCount = 0;
