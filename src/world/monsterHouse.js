@@ -214,13 +214,14 @@
         const nivelMin = Math.max(1, num(mob.levelMin, 1));
         const nivelMax = Math.max(nivelMin, num(mob.levelMax, nivelMin));
         const nivel = nivelMin + randInt((nivelMax - nivelMin) + 1);
-        const skills = Array.isArray(mob.skills) && mob.skills.length ? mob.skills.map((_, idx) => idx) : null;
+        // Skills canonicas estao como nomes na pool; sem mapa nome->id confiavel aqui,
+        // passa null para o spawn usar o conjunto padrao (nao inventa IDs).
         const spawnFeatures = [];
-        if (mob.movesOffStartAt != null) spawnFeatures.push({ type: 'MobSpawnMovesOff', startAt: mob.movesOffStartAt, remove: !!mob.movesOffRemove });
-        if (mob.unrecruitable) spawnFeatures.push({ type: 'MobSpawnUnrecruitable' });
-        if (mob.weak) spawnFeatures.push({ type: 'MobSpawnWeak' });
+        if (mob.movesOffStartAt != null) spawnFeatures.push('MobSpawnMovesOff');
+        if (mob.unrecruitable) spawnFeatures.push('MobSpawnUnrecruitable');
+        if (mob.weak) spawnFeatures.push('MobSpawnWeak');
         try {
-          await window.DevSandbox.adicionar(chave, pos.x, pos.y, mob.tactic || null, nivel, skills, mob.intrinsic || null, spawnFeatures.length ? spawnFeatures : null, null);
+          await window.DevSandbox.adicionar(chave, pos.x, pos.y, mob.tactic || null, nivel, null, mob.intrinsic || null, spawnFeatures.length ? spawnFeatures : null, null);
           spawnados++;
         } catch (_) {}
       }
