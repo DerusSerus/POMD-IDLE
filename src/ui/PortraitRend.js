@@ -333,6 +333,17 @@ class PortraitRenderer {
             || personagem.sheetAtual || null;
         if (!sheet || !sheet.complete || sheet.naturalWidth === 0) {
             this._limparRetrato(miniCanvas);
+            if (sheet && !sheet.complete && typeof sheet.addEventListener === "function") {
+                const chavePend = (typeof canvasId === "string" ? canvasId : (miniCanvas && miniCanvas.id) || "canvas") + "|" + (sheet.src || "");
+                if (!this._retratosPendentes) this._retratosPendentes = new Set();
+                if (!this._retratosPendentes.has(chavePend)) {
+                    this._retratosPendentes.add(chavePend);
+                    sheet.addEventListener("load", () => {
+                        this._retratosPendentes.delete(chavePend);
+                        try { this._desenharRetrato(canvasId, personagem); } catch (_) { }
+                    }, { once: true });
+                }
+            }
             return;
         }
 

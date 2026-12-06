@@ -486,7 +486,7 @@ class Renderer {
         if (this._ocultoPorCharge(p)) return;
         const vis = (typeof window !== 'undefined') ? window.visao : null;
         if (vis && typeof vis.alvoVisivelParaEquipe === 'function') {
-            const ehLider = (typeof window !== 'undefined' && p === window.player);
+            const ehLider = p.ehLider === true || (typeof window !== 'undefined' && p === window.player);
             const ehAliado = p.ehAliado === true
                 || p.ehEquipe === true
                 || p.ehTeamMember === true
@@ -495,11 +495,17 @@ class Renderer {
                 || (Array.isArray(window.listaAliados) && window.listaAliados.includes(p));
             if (!ehLider && !ehAliado && !vis.alvoVisivelParaEquipe(p, 'char')) return;
         }
-        const imagem = p.sheetAtual;
+        let imagem = p.sheetAtual;
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) {
-            this.ctx.fillStyle = "rgba(255, 204, 0, 0.4)";
-            this.ctx.fillRect(p.pixelX, p.pixelY, 24, 24);
-            return;
+            const sheets = p.animationSheets || {};
+            const reserva = [sheets.Idle, sheets.Walk].find(img => img && img.complete && img.naturalWidth > 0);
+            if (reserva) {
+                imagem = reserva;
+            } else {
+                this.ctx.fillStyle = "rgba(255, 204, 0, 0.4)";
+                this.ctx.fillRect(p.pixelX, p.pixelY, 24, 24);
+                return;
+            }
         }
 
         const geometria = this._obterGeometria(p);

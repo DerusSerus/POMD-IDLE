@@ -332,8 +332,10 @@
           base: Array.isArray(save.data.baseAliados) ? save.data.baseAliados : []
         };
       }
+      const liderFallback = window.player
+        || (window.lobbyCena && Array.isArray(window.lobbyCena.atores) ? window.lobbyCena.atores[0] : null);
       return {
-        lider: this._dtoDe(window.player),
+        lider: this._dtoDe(liderFallback),
         time: (window.listaAliados || []).map(a => this._dtoDe(a)).filter(Boolean),
         base: (window.baseAliados || []).map(a => this._dtoDe(a)).filter(Boolean)
       };

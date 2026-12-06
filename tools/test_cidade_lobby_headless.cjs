@@ -152,12 +152,12 @@ if (window.LobbyCena) {
     check(html.includes('id="btn-entrar-cidade"') && html.includes('>ENTRAR NA CIDADE</button>'),
         'o botao de entrada e um botao DOM no lobby');
     for (const script of [
-        'src/world/cidadeRegras.js?v=20261129_r2_2_3_storage',
-        'data/evolucoes_pmdo.js?v=20261128_evolucoes_base',
-        'src/world/cidadeEstado.js?v=20261129_iq_f2',
-        'src/ui/cidadeModo.js?v=20261202_menus_fix1',
+        'src/world/cidadeRegras.js?v=20261206_p0_paridade',
+        'data/evolucoes_pmdo.js?v=20261206_p0_paridade',
+        'src/world/cidadeEstado.js?v=20261206_p0_paridade',
+        'src/ui/cidadeModo.js?v=20261206_p0_paridade',
         'src/world/kecleonCidade.js?v=20261129_iq_f3_itens',
-        'src/ui/lobby.js?v=20261130_quadro_v1'
+        'src/ui/lobby.js?v=20261206_lobby_sprite_lv5'
     ]) {
         check(html.includes(script), 'jogo.html inclui ' + script);
     }

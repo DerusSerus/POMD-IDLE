@@ -160,7 +160,7 @@ if (window.LobbyCena) {
         !codigoLobby.includes('fillText("ENTRAR NA CIDADE"') &&
         !codigoLobby.includes('ponto.x >= 208'),
         'o desenho e o clique antigos do canvas foram removidos');
-    check(html.includes('src/ui/lobby.js?v=20261130_quadro_v1'),
+    check(html.includes('src/ui/lobby.js?v=20261206_lobby_sprite_lv5'),
         'jogo.html usa o cache-busting atualizado de lobby.js');
     check(html.includes('window.sincronizarCasaComEstado = async function()'),
         'jogo.html expoe a reconstrucao da casa para o gerenciador');

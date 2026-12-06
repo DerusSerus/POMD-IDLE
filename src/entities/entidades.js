@@ -339,7 +339,12 @@ class Personagem {
             if (meta.copyOf) return { srcFile: meta.copyOf, meta };
             return { srcFile: acao, meta };
         };
-        const chaves = Object.keys(cfg).filter(k => !k.startsWith('ShadowSize'));
+        const chavesRaw = Object.keys(cfg).filter(k => !k.startsWith('ShadowSize'));
+        const prioridade = ['Idle', 'Walk'];
+        const chaves = [
+            ...prioridade.filter(k => chavesRaw.includes(k)),
+            ...chavesRaw.filter(k => !prioridade.includes(k))
+        ];
         let fw = 24, fh = 32;
         const candidatosFallback = ['Idle','Walk','Attack','Swing','Shoot','Hurt','Sleep','Hop','Charge','Strike','Rotate'];
         const existeCandidato = (nome) => {

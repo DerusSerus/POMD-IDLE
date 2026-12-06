@@ -85,7 +85,7 @@ class LobbyCena {
         }
     }
 
-    _aguardarImagem(imagem, timeoutMs = 2500) {
+    _aguardarImagem(imagem, timeoutMs = 8000, aoCarregarTardio = null) {
         if (!imagem) return Promise.resolve();
         if (imagem.complete && imagem.naturalWidth > 0) {
             return (typeof imagem.decode === "function")
@@ -98,23 +98,26 @@ class LobbyCena {
                 if (finalizado) return;
                 finalizado = true;
                 if (timer != null) clearTimeout(timer);
-                if (typeof imagem.removeEventListener === "function") {
-                    imagem.removeEventListener("load", onLoad);
-                    imagem.removeEventListener("error", concluir);
-                }
                 resolve();
             };
             const onLoad = () => {
-                if (typeof imagem.decode === "function") {
-                    imagem.decode().catch(() => {}).finally(concluir);
-                } else {
+                const posDecode = () => {
+                    if (finalizado && typeof aoCarregarTardio === "function") {
+                        try { aoCarregarTardio(); } catch (_) { }
+                    }
                     concluir();
+                };
+                if (typeof imagem.decode === "function") {
+                    imagem.decode().catch(() => {}).finally(posDecode);
+                } else {
+                    posDecode();
                 }
             };
+            const onError = () => concluir();
             const timer = (typeof setTimeout === "function") ? setTimeout(concluir, timeoutMs) : null;
             if (typeof imagem.addEventListener === "function") {
                 imagem.addEventListener("load", onLoad, { once: true });
-                imagem.addEventListener("error", concluir, { once: true });
+                imagem.addEventListener("error", onError, { once: true });
             } else {
                 concluir();
             }
@@ -124,18 +127,70 @@ class LobbyCena {
     aguardarImagensProntas() {
         const lista = Object.values(this.imagens || {});
         if (!lista.length) return Promise.resolve();
-        return Promise.all(lista.map(img => this._aguardarImagem(img)));
+        const redesenhar = () => { try { this.desenhar(); } catch (_) { } };
+        return Promise.all(lista.map(img => this._aguardarImagem(img, 8000, redesenhar)));
     }
 
     aguardarSpritesProntos(atores) {
         const lista = Array.isArray(atores) ? atores : (this.atores || []);
         if (!lista.length) return Promise.resolve();
-        return Promise.all(lista.map(ator => {
-            if (!ator) return Promise.resolve();
-            const folha = (ator.animationSheets && (ator.animationSheets.Idle || ator.animationSheets.Walk || ator.animationSheets.Attack))
-                || ator.sheetAtual || null;
-            return this._aguardarImagem(folha);
-        }));
+        const imagens = new Set();
+        for (const ator of lista) {
+            if (!ator) continue;
+            const sheets = ator.animationSheets || {};
+            const shadows = ator.shadowSheets || {};
+            const candidatas = [
+                sheets.Idle,
+                sheets.Walk,
+                ator.sheetAtual,
+                shadows.Idle,
+                shadows.Walk
+            ];
+            if (!sheets.Idle && !sheets.Walk && sheets.Attack) candidatas.push(sheets.Attack);
+            for (const img of candidatas) {
+                if (img) imagens.add(img);
+            }
+        }
+        if (!imagens.size) return Promise.resolve();
+        const redesenhar = () => {
+            try { this.desenhar(); } catch (_) { }
+            try {
+                const fallback = this.atores.length ? { lider: this.atores[0], aliados: this.atores.slice(1) } : null;
+                window.portraitRend?.atualizarMiniaturaLider?.(true, fallback);
+            } catch (_) { }
+        };
+        return Promise.all(Array.from(imagens).map(img => this._aguardarImagem(img, 8000, redesenhar)));
+    }
+
+    _aplicarDadosIniciaisLider(ator, nomePoke) {
+        if (!ator) return;
+        const nivelInicial = 5;
+        ator.nivel = nivelInicial;
+        ator.expAtual = 0;
+        let expProx = Math.floor(25 * nivelInicial + Math.pow(nivelInicial, 1.4));
+        let statsIniciais = null;
+        if (typeof window !== "undefined" && window.speciesData) {
+            if (typeof window.speciesData.expNecessariaEspecie === "function") {
+                const alvo = window.speciesData.expNecessariaEspecie(nomePoke, nivelInicial);
+                if (alvo !== null && alvo !== undefined) expProx = alvo;
+            }
+            if (typeof window.speciesData.statsDeEspecie === "function") {
+                statsIniciais = window.speciesData.statsDeEspecie(nomePoke, nivelInicial);
+            }
+        }
+        ator.expProximoNivel = Math.max(1, Math.trunc(Number(expProx) || 1));
+        ator.vidaMaximaBase = statsIniciais && Number.isFinite(Number(statsIniciais.hp))
+            ? Math.max(1, Math.trunc(Number(statsIniciais.hp)))
+            : 45;
+        ator.vidaMaximaExtra = 0;
+        ator.atkFisicoUsuario = statsIniciais ? statsIniciais.atk : 19;
+        ator.atkMagicoUsuario = statsIniciais ? statsIniciais.matk : 20;
+        ator.defFisicaAlvo = statsIniciais ? statsIniciais.def : 15;
+        ator.defMagicaAlvo = statsIniciais ? statsIniciais.mdef : 16;
+        ator.velocidade = statsIniciais ? (Number(statsIniciais.speed ?? statsIniciais.spe) || 10) : 10;
+        const hpMax = (typeof ator.obterVidaMaxima === "function") ? ator.obterVidaMaxima() : ator.vidaMaximaBase;
+        ator.hpAtual = hpMax;
+        ator.hpRemainder = 0;
     }
 
     _desenharImagem(chave, x, y, largura, altura) {
@@ -286,9 +341,12 @@ class LobbyCena {
             ator.atualizarDirecaoOlhar(0, 1);
             ator.definirAnimacao("Idle", { loop: true });
             // No login com checkpoint, replica nivel/HP/EXP no ator da casa para
-            // que os cards laterais nao mostrem valores genericos.
+            // que os cards laterais nao mostrem valores genericos. Sem checkpoint,
+            // o lider inicial nasce no nivel 5 canonico (mesma base de Player).
             if (item.dto) {
                 try { ator.aplicarSaveDTO(item.dto); } catch (_) { }
+            } else if (item.lider) {
+                this._aplicarDadosIniciaisLider(ator, item.nome);
             }
             ator._esperaLobby = 20 + indice * 12;
             ator._destinoLobby = null;
@@ -357,7 +415,12 @@ class LobbyCena {
             ator.destinoPixelY = y * 24;
             ator.estaAndando = true;
             ator.movendo = true;
-            ator.definirAnimacao("Walk", { loop: true });
+            const walkSheet = ator.animationSheets && ator.animationSheets.Walk;
+            if (walkSheet && walkSheet.complete && walkSheet.naturalWidth > 0) {
+                ator.definirAnimacao("Walk", { loop: true });
+            } else {
+                ator.definirAnimacao("Idle", { loop: true });
+            }
             ator._destinoLobby = { x, y };
             return;
         }
