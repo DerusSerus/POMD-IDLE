@@ -561,21 +561,30 @@ function summarizeFloorGen(fl) {
       });
     } else if (t === 'BlobWaterStep') {
       const terr = (st.Terrain && st.Terrain.Data && st.Terrain.Data.ID) ? String(st.Terrain.Data.ID) : 'water';
+      const blobsRange = st.Blobs || st.Amount || null;
       waterSteps.push({
         type: t,
         terrain: terr,
-        amountMin: num(st.Amount && st.Amount.Min, 2),
-        amountMax: num(st.Amount && st.Amount.Max, 4),
+        amountMin: num(blobsRange && blobsRange.Min, 2),
+        amountMax: num(blobsRange && blobsRange.Max, 4),
         sizeMin: num(st.AreaScale && st.AreaScale.Min, num(st.Size && st.Size.Min, 8)),
         sizeMax: num(st.AreaScale && st.AreaScale.Max, num(st.Size && st.Size.Max, 16))
       });
     } else if (t === 'PatternTerrainStep') {
       const terr = (st.Terrain && st.Terrain.Data && st.Terrain.Data.ID) ? String(st.Terrain.Data.ID) : 'water';
+      const maps = arrayLike(st.Maps).map((m) => ({
+        mapId: (m && m.Spawn && m.Spawn.MapID) ? String(m.Spawn.MapID) : '',
+        pattern: (m && m.Spawn) ? num(m.Spawn.Pattern, 0) : 0,
+        rate: num(m && m.Rate, 1)
+      })).filter(x => x.mapId);
       waterSteps.push({
         type: t,
         terrain: terr,
         amountMin: num(st.Amount && st.Amount.Min, 1),
-        amountMax: num(st.Amount && st.Amount.Max, 3)
+        amountMax: num(st.Amount && st.Amount.Max, 3),
+        includeHalls: !!st.IncludeHalls,
+        allowTerminal: st.AllowTerminal !== false,
+        maps
       });
     } else if (t === 'DueSpawnStep') {
       const sp = st.Spawn && st.Spawn.Amount ? st.Spawn.Amount : null;

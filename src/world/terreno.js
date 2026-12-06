@@ -87,6 +87,34 @@ class TerrenoEngine {
         };
         this.TIPOS = Object.keys(this.BLOCK);
         this.camada = [];
+
+        // Moldes canonicos extraidos de Data/Map/pattern_*.rsmap (PMDO).
+        // '#' = tile marcado para o padrao (!RoomTerrain.TileEquivalent); '.' = vazio.
+        this.PATTERN_MAPS = Object.freeze({
+            pattern_blob: ['.....', '.###.', '.###.', '.###.', '.....'],
+            pattern_blob_small: ['....', '.##.', '.##.', '....'],
+            pattern_bubble: ['.......', '..###..', '.#...#.', '.#...#.', '.#...#.', '..###..', '.......'],
+            pattern_checker: ['#.', '.#'],
+            pattern_checker_large: ['##..', '##..', '..##', '..##'],
+            pattern_crosshair: ['..#..', '..#..', '##.##', '..#..', '..#..'],
+            pattern_dither_fourth: ['.#', '..'],
+            pattern_dither_three_fourth: ['#.', '##'],
+            pattern_double_colon: ['.....', '.#.#.', '.....', '.#.#.', '.....'],
+            pattern_plus: ['.....', '..#..', '.###.', '..#..', '.....'],
+            pattern_slash: ['#.....', '.#....', '..#...', '...#..', '....#.', '.....#'],
+            pattern_squiggle: ['##..', '..##'],
+            pattern_teeth: ['.#....', '.#..#.', '.#..#.', '....#.'],
+            pattern_x: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+            pattern_x_repeat: ['.#...#', '..#.#.', '...#..', '..#.#.', '.#...#', '#.....']
+        });
+
+        // Fallback ponderado canonico (Tiny Tunnel) caso algum PatternTerrainStep nao declare maps
+        this.PATTERN_MAPS_DEFAULT = Object.freeze([
+            { mapId: 'pattern_dither_three_fourth', pattern: 0, rate: 20 },
+            { mapId: 'pattern_blob_small', pattern: 0, rate: 10 },
+            { mapId: 'pattern_plus', pattern: 0, rate: 5 },
+            { mapId: 'pattern_crosshair', pattern: 0, rate: 5 }
+        ]);
     }
 
     definirCamada(camada) {
@@ -243,15 +271,12 @@ class TerrenoEngine {
                     }
                 }
             } else if (step.type === 'PatternTerrainStep') {
-                const aMin = Math.max(1, Number(step.amountMin) || 1);
-                const aMax = Math.max(aMin, Number(step.amountMax) || aMin);
-                const qtd = aMin + Math.floor(rng() * (aMax - aMin + 1));
-                for (let i = 0; i < qtd && salas.length > 0; i++) {
-                    const sala = salas[Math.floor(rng() * salas.length)];
-                    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-                        pintarTile(sala.centroX + dx, sala.centroY + dy, tipo);
-                    }
-                }
+                this._aplicarPatternTerrainStep(step, tipo, {
+                    salas,
+                    camada,
+                    rng,
+                    pintarTile
+                });
             }
         }
 
@@ -259,8 +284,210 @@ class TerrenoEngine {
             if (p) pintarTile(p.x, p.y, 'water');
         }
 
+        // Garantia de conectividade terrestre (BlockType === 0):
+        // se algum waterStep/oasis cercou a sala ou isolou a escada/outra sala,
+        // restaura um corredor de 'floor' pelo menor caminho na matriz binaria.
+        if (spawnLider && Number.isInteger(spawnLider.x) && Number.isInteger(spawnLider.y) && matriz) {
+            if (camada[spawnLider.y] && camada[spawnLider.y][spawnLider.x] !== 'wall' && camada[spawnLider.y][spawnLider.x] !== 'unbreakable') {
+                if ((this.BLOCK[camada[spawnLider.y][spawnLider.x]] ?? 0) !== 0) camada[spawnLider.y][spawnLider.x] = 'floor';
+            }
+            const alvos = [];
+            if (escada && Number.isInteger(escada.x) && Number.isInteger(escada.y)) {
+                alvos.push({ x: escada.x, y: escada.y });
+            }
+            for (const s of salas) {
+                if (s && Number.isInteger(s.centroX) && Number.isInteger(s.centroY)) {
+                    alvos.push({ x: s.centroX, y: s.centroY });
+                }
+            }
+            const bfsTerrestre = () => {
+                const vis = new Uint8Array(w * h);
+                const fila = [spawnLider.x, spawnLider.y];
+                vis[spawnLider.y * w + spawnLider.x] = 1;
+                let head = 0;
+                while (head < fila.length) {
+                    const cx = fila[head++];
+                    const cy = fila[head++];
+                    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                        const nx = cx + dx, ny = cy + dy;
+                        if (nx <= 0 || ny <= 0 || nx >= w - 1 || ny >= h - 1) continue;
+                        const idx = ny * w + nx;
+                        if (vis[idx] || !ehPassavelChao(nx, ny)) continue;
+                        vis[idx] = 1;
+                        fila.push(nx, ny);
+                    }
+                }
+                return vis;
+            };
+            const abrirCaminhoNaMatriz = (ax, ay) => {
+                if (ax <= 0 || ay <= 0 || ax >= w - 1 || ay >= h - 1) return;
+                if (matriz[ay]?.[ax] !== 0) return;
+                const prev = new Int32Array(w * h).fill(-1);
+                const vis = new Uint8Array(w * h);
+                const startIdx = spawnLider.y * w + spawnLider.x;
+                const goalIdx = ay * w + ax;
+                const fila = [startIdx];
+                vis[startIdx] = 1;
+                let head = 0;
+                let achou = false;
+                while (head < fila.length) {
+                    const cur = fila[head++];
+                    if (cur === goalIdx) { achou = true; break; }
+                    const cx = cur % w, cy = (cur - cx) / w;
+                    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                        const nx = cx + dx, ny = cy + dy;
+                        if (nx <= 0 || ny <= 0 || nx >= w - 1 || ny >= h - 1) continue;
+                        if (matriz[ny]?.[nx] !== 0) continue;
+                        const nIdx = ny * w + nx;
+                        if (vis[nIdx]) continue;
+                        vis[nIdx] = 1;
+                        prev[nIdx] = cur;
+                        fila.push(nIdx);
+                    }
+                }
+                if (!achou) return;
+                for (let cur = goalIdx; cur !== -1; cur = prev[cur]) {
+                    const cx = cur % w, cy = (cur - cx) / w;
+                    if ((this.BLOCK[camada[cy][cx]] ?? 0) !== 0) camada[cy][cx] = 'floor';
+                }
+            };
+            let vis = bfsTerrestre();
+            for (const alvo of alvos) {
+                if (alvo.x <= 0 || alvo.y <= 0 || alvo.x >= w - 1 || alvo.y >= h - 1) continue;
+                if (matriz[alvo.y]?.[alvo.x] !== 0) continue;
+                if (!vis[alvo.y * w + alvo.x]) {
+                    abrirCaminhoNaMatriz(alvo.x, alvo.y);
+                    vis = bfsTerrestre();
+                }
+            }
+        }
+
         this.definirCamada(camada);
         return camada;
+    }
+
+    // Transposicao canonica de PMDC.LevelGen.PatternPlacerStep + PatternTerrainStep
+    // (PatternPlacerStep.cs:49-265): sorteia salas sem repeticao, escolhe molde ponderado
+    // por Rate em Data/Map/pattern_*.rsmap, aplica transposicao 50% e os 4 modos
+    // PatternExtend (0=Single, 1=Extrapolate, 2=Repeat1D, 3=Repeat2D).
+    _aplicarPatternTerrainStep(step, tipo, ctx) {
+        const { salas, camada, rng, pintarTile } = ctx;
+        if (!Array.isArray(salas) || !salas.length) return;
+
+        const aMin = Math.max(0, Number(step.amountMin) || 0);
+        const aMax = Math.max(aMin, Number(step.amountMax) || aMin);
+        // RandRange.Pick (RogueElements): [Min, Max) quando Max > Min; senao Min
+        const chosenAmount = (aMax > aMin)
+            ? (aMin + Math.floor(rng() * (aMax - aMin)))
+            : aMin;
+        if (chosenAmount <= 0) return;
+
+        const rawMaps = (Array.isArray(step.maps) && step.maps.length > 0)
+            ? step.maps
+            : this.PATTERN_MAPS_DEFAULT;
+        const poolMaps = rawMaps.filter(m => m && this.PATTERN_MAPS[m.mapId]);
+        if (!poolMaps.length) return;
+
+        let totalRate = 0;
+        for (const m of poolMaps) totalRate += Math.max(1, Number(m.rate) || 1);
+
+        const sortearMapa = () => {
+            let r = rng() * totalRate;
+            for (const m of poolMaps) {
+                r -= Math.max(1, Number(m.rate) || 1);
+                if (r <= 0) return m;
+            }
+            return poolMaps[poolMaps.length - 1];
+        };
+
+        const openRooms = salas.filter(s => s && Number.isFinite(s.x) && Number.isFinite(s.y) && s.w > 0 && s.h > 0);
+        const wrapMod = (v, m) => ((v % m) + m) % m;
+        const clamp = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+
+        for (let ii = 0; ii < chosenAmount && openRooms.length > 0; ii++) {
+            const randIndex = Math.floor(rng() * openRooms.length);
+            const room = openRooms.splice(randIndex, 1)[0];
+            const chosenPattern = sortearMapa();
+            const rows = this.PATTERN_MAPS[chosenPattern.mapId];
+            if (!rows || !rows.length) continue;
+
+            const origH = rows.length;
+            const origW = rows[0].length;
+            const transpose = (rng() < 0.5);
+            const sizeW = transpose ? origH : origW;
+            const sizeH = transpose ? origW : origH;
+
+            const templateAt = (tx, ty) => {
+                if (tx < 0 || ty < 0 || tx >= sizeW || ty >= sizeH) return false;
+                return transpose ? (rows[tx][ty] === '#') : (rows[ty][tx] === '#');
+            };
+
+            const roomCenterX = room.x + Math.trunc(room.w / 2);
+            const roomCenterY = room.y + Math.trunc(room.h / 2);
+            const rectX = roomCenterX - Math.trunc(sizeW / 2);
+            const rectY = roomCenterY - Math.trunc(sizeH / 2);
+            const endX = rectX + sizeW;
+            const endY = rectY + sizeH;
+            const mode = Number(chosenPattern.pattern) || 0;
+
+            const roomEndX = room.x + room.w;
+            const roomEndY = room.y + room.h;
+
+            for (let xx = room.x; xx < roomEndX; xx++) {
+                for (let yy = room.y; yy < roomEndY; yy++) {
+                    let marcado = false;
+                    if (mode === 0) {
+                        // Single
+                        if (xx >= rectX && xx < endX && yy >= rectY && yy < endY) {
+                            marcado = templateAt(xx - rectX, yy - rectY);
+                        }
+                    } else if (mode === 1) {
+                        // Extrapolate
+                        let accept = false;
+                        if (xx >= rectX && xx < endX && yy >= rectY && yy < endY) {
+                            accept = true;
+                        } else if (xx > rectX && xx < endX - 1) {
+                            accept = true;
+                        } else if (yy > rectY && yy < endY - 1) {
+                            accept = true;
+                        } else {
+                            let xDiff = -1;
+                            if (xx < rectX) xDiff = rectX - xx;
+                            else if (xx >= endX) xDiff = xx - endX + 1;
+                            let yDiff = -1;
+                            if (yy < rectY) yDiff = rectY - yy;
+                            else if (yy >= endY) yDiff = yy - endY + 1;
+                            if (xDiff === yDiff) accept = true;
+                        }
+                        if (accept) {
+                            const sx = clamp(xx, rectX, endX - 1) - rectX;
+                            const sy = clamp(yy, rectY, endY - 1) - rectY;
+                            marcado = templateAt(sx, sy);
+                        }
+                    } else if (mode === 2) {
+                        // Repeat1D
+                        const accept = !transpose
+                            ? (yy >= rectY && yy < endY)
+                            : (xx >= rectX && xx < endX);
+                        if (accept) {
+                            const sx = wrapMod(xx - rectX, sizeW);
+                            const sy = wrapMod(yy - rectY, sizeH);
+                            marcado = templateAt(sx, sy);
+                        }
+                    } else if (mode === 3) {
+                        // Repeat2D
+                        const sx = wrapMod(xx - rectX, sizeW);
+                        const sy = wrapMod(yy - rectY, sizeH);
+                        marcado = templateAt(sx, sy);
+                    }
+
+                    // MapTerrainStencil(Room=true, Wall=false, Blocked=false): so pinta sobre chao livre
+                    if (marcado && camada[yy] && camada[yy][xx] === 'floor') {
+                        pintarTile(xx, yy, tipo);
+                    }
+                }
+            }
+        }
     }
 
     // ========== Consultas de metadados por coordenada ==========

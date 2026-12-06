@@ -329,78 +329,112 @@ class Personagem {
             ? loader.obterCaminho(this.nome)
             : ('SpriteCollab/sprite/' + chave.padStart(4, '0'));
 
+        this._animPasta = pasta;
+        this._animCfg = cfg;
         this.sheetsByFile = Object.create(null);
+        this.shadowsByFile = Object.create(null);
         this.animationSheets = Object.create(null);
         this.nomesAnimacoes = Object.create(null);
         this.shadowSheets = Object.create(null);
 
-        // Resolve copyOf: a folha física é sempre a do alvo copyOf
-        const resolveMeta = (acao) => {
-            const meta = cfg[acao];
-            if (!meta) return { srcFile: acao, meta };
-            if (meta.copyOf) return { srcFile: meta.copyOf, meta };
-            return { srcFile: acao, meta };
-        };
-        const chavesRaw = Object.keys(cfg).filter(k => !k.startsWith('ShadowSize'));
-        const prioridade = ['Idle', 'Walk'];
-        const chaves = [
-            ...prioridade.filter(k => chavesRaw.includes(k)),
-            ...chavesRaw.filter(k => !prioridade.includes(k))
-        ];
+        // Pre-carga hibrida: baixa no spawn apenas o nucleo de gameplay presente nos sprites
+        // publicados (zero atraso/piscado em combate e zero 404 de animacoes de cutscene).
+        // Qualquer outra animacao declarada no AnimData.xml e carregada sob demanda (lazy)
+        // quando _setCurrentAction / definirAnimacaoParaGolpe realmente pedir.
+        const PRECARGA_GAMEPLAY = ['Idle', 'Walk', 'Attack', 'Hurt', 'Sleep', 'Hop', 'Double', 'Swing', 'Shoot'];
         let fw = 24, fh = 32;
-        const candidatosFallback = ['Idle','Walk','Attack','Swing','Shoot','Hurt','Sleep','Hop','Charge','Strike','Rotate'];
-        const existeCandidato = (nome) => {
-            if (!nome || !cfg[nome]) return null;
-            const r = resolveMeta(nome);
-            return r && r.srcFile ? r.srcFile : null;
-        };
-        for (const acao of chaves) {
-            const { srcFile, meta } = resolveMeta(acao);
-            const file = pasta ? `${pasta}/${srcFile}-Anim.png` : null;
-            const shadowFile = pasta ? `${pasta}/${srcFile}-Shadow.png` : null;
-            if (!file) continue;
-            const img = new Image();
-            const sh = shadowFile ? new Image() : null;
-            let fbIdxAnim = 0;
-            let fbIdxShadow = 0;
-            const tentarFallbackAnim = () => {
-                // Evita loop infinito de 404 quando a animacao declarada no AnimData.xml nao tem PNG no SpriteCollab.
-                while (fbIdxAnim < candidatosFallback.length) {
-                    const cand = candidatosFallback[fbIdxAnim++];
-                    const fbSrc = existeCandidato(cand);
-                    if (!fbSrc || fbSrc === srcFile) continue;
-                    img.src = `${pasta}/${fbSrc}-Anim.png`;
-                    if (sh) { fbIdxShadow = Math.max(0, fbIdxAnim - 1); sh.src = `${pasta}/${fbSrc}-Shadow.png`; }
-                    console.warn('[AnimData] ' + this.nome + ': ' + acao + ' (' + srcFile + ') ausente, fallback -> ' + fbSrc);
-                    return;
-                }
-            };
-            const tentarFallbackShadow = () => {
-                while (fbIdxShadow < candidatosFallback.length) {
-                    const cand = candidatosFallback[fbIdxShadow++];
-                    const fbSrc = existeCandidato(cand);
-                    if (!fbSrc || fbSrc === srcFile) continue;
-                    if (sh) sh.src = `${pasta}/${fbSrc}-Shadow.png`;
-                    return;
-                }
-            };
-            img.onerror = () => { img.onerror = null; tentarFallbackAnim(); };
-            if (sh) sh.onerror = () => { sh.onerror = null; tentarFallbackShadow(); };
-            img.src = file;
-            this.animationSheets[acao] = img;
-            this.nomesAnimacoes[acao] = acao;
-            if (sh) {
-                sh.src = shadowFile;
-                this.shadowSheets[acao] = sh;
+        for (const acao of PRECARGA_GAMEPLAY) {
+            if (!cfg[acao]) continue;
+            this._garantirFolhaAnimacao(acao);
+            const meta = cfg[acao];
+            if (meta && fw === 24 && fh === 32 && Number.isFinite(meta.width) && meta.width > 0 && Number.isFinite(meta.height) && meta.height > 0) {
+                fw = meta.width;
+                fh = meta.height;
             }
-            if (meta && !this.fw && Number.isFinite(meta.width) && meta.width > 0) fw = meta.width;
-            if (meta && !this.fh && Number.isFinite(meta.height) && meta.height > 0) fh = meta.height;
+        }
+        // Se a especie nao tinha nenhuma acao do nucleo (ex: sprite especial), garante a primeira disponivel.
+        if (!this.animationSheets.Idle && !this.animationSheets.Walk) {
+            const primeira = Object.keys(cfg).find(k => !k.startsWith('ShadowSize'));
+            if (primeira) this._garantirFolhaAnimacao(primeira);
         }
         this.fw = fw;
         this.fh = fh;
         this.shadowSize = Number.isFinite(Number(cfg && cfg.ShadowSize)) ? Number(cfg.ShadowSize) : 1;
         if (this.animationSheets.Idle) this.sheetAtual = this.animationSheets.Idle;
         else if (this.animationSheets.Walk) this.sheetAtual = this.animationSheets.Walk;
+    }
+
+    _garantirFolhaAnimacao(acao) {
+        if (!acao) return null;
+        if (this.animationSheets && this.animationSheets[acao]) return this.animationSheets[acao];
+        const cfg = this._animCfg || this.config;
+        const pasta = this._animPasta;
+        if (!cfg || !pasta || !cfg[acao]) return null;
+
+        const resolveMeta = (nome) => {
+            const m = cfg[nome];
+            if (!m) return { srcFile: nome, meta: null };
+            if (m.copyOf) return { srcFile: m.copyOf, meta: m };
+            return { srcFile: nome, meta: m };
+        };
+        const { srcFile } = resolveMeta(acao);
+        if (!srcFile) return null;
+
+        // Reaproveita o mesmo Image quando varias acoes apontam para o mesmo PNG (copyOf).
+        if (this.sheetsByFile && this.sheetsByFile[srcFile]) {
+            this.animationSheets[acao] = this.sheetsByFile[srcFile];
+            this.nomesAnimacoes[acao] = acao;
+            if (this.shadowsByFile && this.shadowsByFile[srcFile]) {
+                this.shadowSheets[acao] = this.shadowsByFile[srcFile];
+            }
+            return this.animationSheets[acao];
+        }
+
+        const candidatosFallback = ['Idle', 'Walk', 'Attack', 'Swing', 'Shoot', 'Hurt', 'Sleep', 'Hop', 'Charge', 'Strike', 'Rotate'];
+        const existeCandidato = (nome) => {
+            if (!nome || !cfg[nome]) return null;
+            const r = resolveMeta(nome);
+            return r && r.srcFile ? r.srcFile : null;
+        };
+
+        const file = `${pasta}/${srcFile}-Anim.png`;
+        const shadowFile = `${pasta}/${srcFile}-Shadow.png`;
+        const img = new Image();
+        const sh = new Image();
+        let fbIdxAnim = 0;
+        let fbIdxShadow = 0;
+        const tentarFallbackAnim = () => {
+            while (fbIdxAnim < candidatosFallback.length) {
+                const cand = candidatosFallback[fbIdxAnim++];
+                const fbSrc = existeCandidato(cand);
+                if (!fbSrc || fbSrc === srcFile) continue;
+                img.src = `${pasta}/${fbSrc}-Anim.png`;
+                if (sh) { fbIdxShadow = Math.max(0, fbIdxAnim - 1); sh.src = `${pasta}/${fbSrc}-Shadow.png`; }
+                return;
+            }
+        };
+        const tentarFallbackShadow = () => {
+            while (fbIdxShadow < candidatosFallback.length) {
+                const cand = candidatosFallback[fbIdxShadow++];
+                const fbSrc = existeCandidato(cand);
+                if (!fbSrc || fbSrc === srcFile) continue;
+                sh.src = `${pasta}/${fbSrc}-Shadow.png`;
+                return;
+            }
+        };
+        img.onerror = () => { img.onerror = null; tentarFallbackAnim(); };
+        sh.onerror = () => { sh.onerror = null; tentarFallbackShadow(); };
+        img.src = file;
+        sh.src = shadowFile;
+
+        if (!this.sheetsByFile) this.sheetsByFile = Object.create(null);
+        if (!this.shadowsByFile) this.shadowsByFile = Object.create(null);
+        this.sheetsByFile[srcFile] = img;
+        this.shadowsByFile[srcFile] = sh;
+        this.animationSheets[acao] = img;
+        this.nomesAnimacoes[acao] = acao;
+        this.shadowSheets[acao] = sh;
+        return img;
     }
 
     // ------------------------------------------------------------------------
@@ -963,7 +997,11 @@ class Personagem {
         this.acaoAtual = pose;
         this.animacaoLoop = this.currentAction.loop;
         if (grupo.width && grupo.height) { this.fw = grupo.width; this.fh = grupo.height; }
-        const frames = this.animationSheets[pose] || this.animationSheets[this._poseDeStatus('Idle')] || null;
+        const frames = this._garantirFolhaAnimacao(pose)
+            || this.animationSheets[pose]
+            || this._garantirFolhaAnimacao(this._poseDeStatus('Idle'))
+            || this.animationSheets[this._poseDeStatus('Idle')]
+            || null;
         if (frames) this.sheetAtual = frames;
         this.maxFrames = grupo.frames || 1;
         this.coluna = 0;
@@ -1046,14 +1084,16 @@ class Personagem {
         let nome = m[at] || 'Attack';
         // Fallback can�nico: se a pose n�o existe no sprite, usa a cadeia de Fallbacks do GFXParams
         let nomeAtual = nome;
+        const temAcao = (n) => Boolean((this.animationSheets && this.animationSheets[n]) || (this._animCfg && this._animCfg[n]));
         const cadeia = GFX_FALLBACKS_POR_INDICE[at];
         if (cadeia) {
             for (const fb of cadeia) {
-                if (this.animationSheets[nomeAtual]) break;
+                if (temAcao(nomeAtual)) break;
                 nomeAtual = fb;
             }
         }
-        if (!this.animationSheets[nomeAtual]) nomeAtual = this.animationSheets['Idle'] ? 'Idle' : 'Attack';
+        if (!temAcao(nomeAtual)) nomeAtual = temAcao('Idle') ? 'Idle' : 'Attack';
+        this._garantirFolhaAnimacao(nomeAtual);
         return this._setCurrentAction(nomeAtual, opcoes);
     }
 

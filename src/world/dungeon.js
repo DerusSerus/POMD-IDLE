@@ -199,6 +199,13 @@ class DungeonManager {
  const manifesto = window.TEMAS_MANIFEST;
  this.manifestoTemas = (manifesto && Array.isArray(manifesto.temas) && manifesto.temas.length > 0) ? manifesto : null;
 
+ // Autotiles canonicos de terrenos especiais (grass, water, water_poison, lava, pit, floor_cloud)
+ // gerados por tools/gerar_terrenos_tiles.cjs a partir de PMDO Data/AutoTile + Content/Tile.
+ const manifestoTer = (typeof window !== "undefined") ? window.TERRENOS_TILES_MANIFEST : null;
+ this.manifestoTerrenosTiles = (manifestoTer && manifestoTer.autotiles) ? manifestoTer : null;
+ this.cacheTerrenosTiles = {}; // autotileId -> { estado, img, meta }
+ this._terrenosAtivosPorTipo = {}; // cache por andar/tema: tipo -> autotileId
+
  if (!this.manifestoTemas) {
  // Sem manifesto de temas: caminho clássico do tileset.png original
  this.imgTileset.onload = () => {
@@ -420,6 +427,8 @@ class DungeonManager {
  this.canvasesParedes = tema.canvasesParedes;
  this.canvasesChao = tema.canvasesChao;
  this.temaAtual = id;
+ this._terrenosAtivosPorTipo = {};
+ this._precarregarTerrenosDoAndar();
  if (!this.tilesetCarregado) this.tilesetCarregado = true;
  this._aplicarPaletaHUDExterna(id, tema);
  }
@@ -563,6 +572,12 @@ class DungeonManager {
  this.colunasGrid = this.mapaAtual.largura || this.colunasGrid;
  this.linhasGrid = this.mapaAtual.altura || this.linhasGrid;
  this.seedLayout = this.mapaAtual.seed;
+ if (typeof window !== "undefined" && window.minimap && typeof window.minimap.reiniciar === "function") {
+  window.minimap.reiniciar();
+ }
+ if (typeof window !== "undefined" && window.visao && typeof window.visao.reiniciar === "function") {
+  window.visao.reiniciar();
+ }
  } else {
  // Fallback de segurança se MapGeneratorPMDO ainda não estiver carregado
  this.matrizTiles = Array.from({ length: altura }, (_, y) =>
@@ -630,7 +645,9 @@ class DungeonManager {
 
  // Aplica o tema de tileset do andar corrente (no-op sem manifesto):
  // rotação _legado (B1F) → 154 temas PMDO (B2F+) → repete no ciclo
+ this._terrenosAtivosPorTipo = {};
  this.aplicarTemaDoAndar((typeof window !== "undefined" && window.andarAtual) || 1);
+ this._precarregarTerrenosDoAndar();
 
  // Clima canonico do piso; sorteio de 30% so como fallback:
  this._aplicarClimaDoAndar();
@@ -953,6 +970,7 @@ class DungeonManager {
 
  // 2. Renderiza os blocos da masmorra com Autotiling Canônico PMDO
  // + variante decorativa da célula (SelectTileVariant 50/25/25)
+ const totalFrames60 = Math.floor((Date.now() || 0) * 0.06);
  for (let y = 0; y < this.linhasGrid; y++) {
  for (let x = 0; x < this.colunasGrid; x++) {
  const posX = x * tb;
@@ -968,7 +986,7 @@ class DungeonManager {
  ctx.drawImage(arr[this._indiceVariante(x, y, arr.length)], posX, posY, tb, tb);
  const tipoTerreno = this.terrenoTipo(x, y);
  if (tipoTerreno && tipoTerreno !== 'floor' && tipoTerreno !== 'wall' && tipoTerreno !== 'unbreakable') {
-  this._desenharTerrenoEspecial(ctx, tipoTerreno, x, y, posX, posY, tb);
+  this._desenharTerrenoEspecial(ctx, tipoTerreno, x, y, posX, posY, tb, totalFrames60);
  }
  }
  }
@@ -985,10 +1003,199 @@ class DungeonManager {
  ctx.restore();
  }
 
+ // =========================================================================
+ // AUTOTILING E RENDERIZACAO CANONICA DE TERRENOS ESPECIAIS DO PMDO
+ // (AutoTileAdjacent 47 mascaras + SelectTileVariant ReNoise + TileLayer 60fps)
+ // =========================================================================
+ resolverAutotileTerreno(tipo) {
+  if (!tipo) return null;
+  if (!this.manifestoTerrenosTiles && typeof window !== "undefined" && window.TERRENOS_TILES_MANIFEST && window.TERRENOS_TILES_MANIFEST.autotiles) {
+   this.manifestoTerrenosTiles = window.TERRENOS_TILES_MANIFEST;
+  }
+  const manifesto = this.manifestoTerrenosTiles;
+  if (!manifesto || !manifesto.autotiles) return null;
+  const reg = manifesto.autotiles;
+  const defaults = manifesto.defaults || {};
+
+  const andar = (typeof window !== "undefined" && Number(window.andarAtual) > 0) ? Number(window.andarAtual) : 1;
+  const zona = (typeof window !== "undefined" && window.zoneLoader?.zonaDoAndar) ? window.zoneLoader.zonaDoAndar(andar) : null;
+  const mapZona = (zona && typeof window !== "undefined" && window.zoneLoader?.terrenoTilesetsDoAndar)
+   ? window.zoneLoader.terrenoTilesetsDoAndar(zona, andar)
+   : null;
+
+  const cacheKey = `${this.temaAtual || ""}|${zona ? zona.id : ""}|${andar}|${tipo}`;
+  if (this._terrenosAtivosPorTipo && this._terrenosAtivosPorTipo[cacheKey]) {
+   return this._terrenosAtivosPorTipo[cacheKey];
+  }
+
+  let escolhido = null;
+  const temaAtivo = this.temaAtual && this.temaAtual !== "_legado" && this.temaAtual !== "_classico" ? this.temaAtual : null;
+
+  if (tipo === "grass") {
+   if (mapZona && mapZona.grass && reg[mapZona.grass]) {
+    escolhido = mapZona.grass;
+   } else if (defaults.grass && reg[defaults.grass]) {
+    escolhido = defaults.grass;
+   }
+  } else {
+   // 1. Mapeamento explicito da zona/andar quando casa com o tema ativo ou define
+   //    autotiles distintos por terreno (ex: sleeping_caldera: water != lava).
+   const secDistintos = mapZona
+    ? new Set([mapZona.water, mapZona.lava, mapZona.pit, mapZona.water_poison].filter(Boolean)).size > 1
+    : false;
+   if (mapZona && mapZona[tipo] && reg[mapZona[tipo]] && (secDistintos || (temaAtivo && mapZona.floor === temaAtivo))) {
+    escolhido = mapZona[tipo];
+   }
+
+   // 2. Secondary do tema visual ativo (bordas 100% casadas com o chao da tela),
+   //    desde que a categoria visual corresponda ao tipo do terreno.
+   if (!escolhido && temaAtivo) {
+    const candSec = temaAtivo + "_secondary";
+    const infoSec = reg[candSec];
+    if (infoSec) {
+     const compativel = (infoSec.cat === tipo)
+      || (tipo === "pit" && infoSec.cat === "floor_cloud")
+      || (tipo === "floor_cloud" && infoSec.cat === "pit");
+     if (compativel) escolhido = candSec;
+    }
+    if (!escolhido && mapZona && mapZona.secondary && reg[mapZona.secondary] && mapZona.floor === temaAtivo) {
+     const infoM = reg[mapZona.secondary];
+     if (infoM.cat === tipo || (tipo === "pit" && infoM.cat === "floor_cloud")) {
+      escolhido = mapZona.secondary;
+     }
+    }
+   }
+
+   // 3. Se a zona declarou um autotile cuja categoria visual bate com o terreno
+   if (!escolhido && mapZona && mapZona[tipo] && reg[mapZona[tipo]] && reg[mapZona[tipo]].cat === tipo) {
+    escolhido = mapZona[tipo];
+   }
+
+   // 4. Fallback canonico do PMDO por tipo de terreno
+   if (!escolhido && defaults[tipo] && reg[defaults[tipo]]) {
+    escolhido = defaults[tipo];
+   }
+  }
+
+  if (escolhido && this._terrenosAtivosPorTipo) {
+   this._terrenosAtivosPorTipo[cacheKey] = escolhido;
+  }
+  return escolhido;
+ }
+
+ _carregarAutotileTerreno(id) {
+  if (!id || !this.manifestoTerrenosTiles) return null;
+  if (this.cacheTerrenosTiles[id]) return this.cacheTerrenosTiles[id];
+
+  const versao = encodeURIComponent(this.manifestoTerrenosTiles.versao || "1");
+  const entry = { id, estado: "loading", img: null, meta: null };
+  this.cacheTerrenosTiles[id] = entry;
+
+  if (typeof Image === "undefined" || typeof fetch === "undefined") {
+   entry.estado = "error";
+   return entry;
+  }
+
+  let imgOk = false;
+  let metaOk = false;
+  const concluir = () => {
+   if (imgOk && metaOk && entry.estado === "loading") entry.estado = "ready";
+  };
+
+  const img = new Image();
+  img.onload = () => { entry.img = img; imgOk = true; concluir(); };
+  img.onerror = () => { entry.estado = "error"; };
+  img.src = "assets/tiles/terrenos/" + encodeURIComponent(id) + ".png?v=" + versao;
+
+  fetch("assets/tiles/terrenos/" + encodeURIComponent(id) + ".json?v=" + versao)
+   .then(r => (r.ok ? r.json() : null))
+   .then(j => {
+    if (j && j.masks) {
+     entry.meta = j;
+     metaOk = true;
+     concluir();
+    } else {
+     entry.estado = "error";
+    }
+   })
+   .catch(() => { entry.estado = "error"; });
+
+  return entry;
+ }
+
+ _precarregarTerrenosDoAndar() {
+  if (!this.manifestoTerrenosTiles) return;
+  const presentes = new Set();
+  if (typeof window !== "undefined" && window.terreno && Array.isArray(window.terreno.camada)) {
+   for (const linha of window.terreno.camada) {
+    if (!Array.isArray(linha)) continue;
+    for (const t of linha) {
+     if (t && t !== "floor" && t !== "wall" && t !== "unbreakable") presentes.add(t);
+    }
+   }
+  }
+  for (const tipo of presentes) {
+   const id = this.resolverAutotileTerreno(tipo);
+   if (id) this._carregarAutotileTerreno(id);
+  }
+ }
+
+ // Mascara 8-direcional canonica (Map.cs::CalculateTerrainAutotiles + AutoTileAdjacent.cs)
+ // Bit LIGADO = vizinho tem o mesmo terreno (ou fora do mapa = ligado).
+ _mascaraTerrenoEspecial(x, y, tipo) {
+  const mesmo = (nx, ny) => {
+   if (nx < 0 || ny < 0 || nx >= this.colunasGrid || ny >= this.linhasGrid) return true;
+   return this.terrenoTipo(nx, ny) === tipo;
+  };
+  let k = 0;
+  if (mesmo(x, y + 1)) k |= 0x01; // Baixo
+  if (mesmo(x - 1, y)) k |= 0x02; // Esquerda
+  if (mesmo(x, y - 1)) k |= 0x04; // Cima
+  if (mesmo(x + 1, y)) k |= 0x08; // Direita
+  if ((k & 0x03) === 0x03 && mesmo(x - 1, y + 1)) k |= 0x10; // SO
+  if ((k & 0x06) === 0x06 && mesmo(x - 1, y - 1)) k |= 0x20; // NO
+  if ((k & 0x0C) === 0x0C && mesmo(x + 1, y - 1)) k |= 0x40; // NE
+  if ((k & 0x09) === 0x09 && mesmo(x + 1, y + 1)) k |= 0x80; // SE
+  return k;
+ }
+
  /**
- * Desenha a sprite real da escada (24x24 = 1 SQM) no SQM marcado do andar.
- */
- _desenharTerrenoEspecial(ctx, tipo, gx, gy, px, py, tb) {
+  * Desenha o terreno especial (grass, water, water_poison, lava, pit, floor_cloud)
+  * usando os autotiles canonicos extraidos do PMDO (47 mascaras + variantes ReNoise
+  * + animacao de TileLayer a 60 FPS), com fallback procedural enquanto carrega.
+  */
+ _desenharTerrenoEspecial(ctx, tipo, gx, gy, px, py, tb, totalFrames60) {
+  const autotileId = this.resolverAutotileTerreno(tipo);
+  if (autotileId) {
+   const entry = this._carregarAutotileTerreno(autotileId);
+   if (entry && entry.estado === "ready" && entry.img && entry.meta) {
+    const masks = entry.meta.masks;
+    const cols = entry.meta.cols || 16;
+    const mask = this._mascaraTerrenoEspecial(gx, gy, tipo);
+    const vars = masks[String(mask)] || masks["255"];
+    if (vars && vars.length > 0) {
+     const vi = this._indiceVariante(gx, gy, vars.length);
+     const layers = vars[vi] || vars[0];
+     const tf = (totalFrames60 !== undefined) ? totalFrames60 : Math.floor((Date.now() || 0) * 0.06);
+     for (let li = 0; li < layers.length; li++) {
+      const layer = layers[li];
+      const frameLen = layer[0] || 60;
+      const frames = layer[1];
+      if (!frames || !frames.length) continue;
+      const fIdx = (frames.length === 1)
+       ? frames[0]
+       : frames[Math.floor(tf / frameLen) % frames.length];
+      if (fIdx < 0) continue;
+      const sx = (fIdx % cols) * 24;
+      const sy = Math.floor(fIdx / cols) * 24;
+      ctx.drawImage(entry.img, sx, sy, 24, 24, px, py, tb, tb);
+     }
+     return;
+    }
+   }
+  }
+
+  // Fallback procedural apenas enquanto o PNG/JSON ainda carrega ou sem manifesto
   const mesmo = (nx, ny) => this.terrenoTipo(nx, ny) === tipo;
   const fase = Math.floor((Date.now() || 0) / 420) % 4;
   const topo = !mesmo(gx, gy - 1);

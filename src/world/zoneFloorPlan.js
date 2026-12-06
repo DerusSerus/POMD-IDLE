@@ -17,7 +17,7 @@ class ZoneFloorPlan {
 
   async _ler() {
     try {
-      const r = await fetch('data/zone_floor_plan.json?v=20261205_b2');
+      const r = await fetch('data/zone_floor_plan.json?v=20261206_pattern_terrain_v1');
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       this.dados = await r.json();
       const mapa = {};

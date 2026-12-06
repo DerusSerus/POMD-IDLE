@@ -214,10 +214,10 @@ class Renderer {
         return dados;
     }
 
-    _obterGeometria(entidade) {
-        const largura = Math.max(1, entidade.fw || 24);
-        const altura = Math.max(1, entidade.fh || 32);
-        const imagem = entidade.sheetAtual;
+    _obterGeometria(entidade, imagemOverride = null, larguraOverride = null, alturaOverride = null, acaoOverride = null) {
+        const largura = Math.max(1, larguraOverride || entidade.fw || 24);
+        const altura = Math.max(1, alturaOverride || entidade.fh || 32);
+        const imagem = imagemOverride || entidade.sheetAtual;
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) return null;
 
         const colunasDisponiveis = Math.max(1, Math.floor(imagem.naturalWidth / largura));
@@ -226,7 +226,10 @@ class Renderer {
         const linha = Math.min(Math.max(0, entidade.linha || 0), linhasDisponiveis - 1);
         const srcX = coluna * largura;
         const srcY = linha * altura;
+        const acaoOriginal = entidade.acaoAtual;
+        if (acaoOverride) entidade.acaoAtual = acaoOverride;
         const quadro = this._obterDadosQuadro(entidade, largura, altura, coluna, linha);
+        if (acaoOverride) entidade.acaoAtual = acaoOriginal;
 
         // AnimData define o tamanho de cada frame, mas a origem da entidade
         // continua sendo o canto superior esquerdo do tile 24x24. SpriteCollab
@@ -496,11 +499,19 @@ class Renderer {
             if (!ehLider && !ehAliado && !vis.alvoVisivelParaEquipe(p, 'char')) return;
         }
         let imagem = p.sheetAtual;
+        let larguraOverride = null;
+        let alturaOverride = null;
+        let acaoOverride = null;
         if (!imagem || !imagem.complete || imagem.naturalWidth === 0) {
             const sheets = p.animationSheets || {};
-            const reserva = [sheets.Idle, sheets.Walk].find(img => img && img.complete && img.naturalWidth > 0);
-            if (reserva) {
-                imagem = reserva;
+            const acaoReserva = ['Idle', 'Walk'].find(a => sheets[a] && sheets[a].complete && sheets[a].naturalWidth > 0);
+            if (acaoReserva) {
+                imagem = sheets[acaoReserva];
+                acaoOverride = acaoReserva;
+                const cfg = p._animCfg || p.config || (typeof p.configFunc === 'function' ? p.configFunc() : null);
+                const metaRes = cfg && cfg[acaoReserva];
+                if (metaRes && Number.isFinite(metaRes.width) && metaRes.width > 0) larguraOverride = metaRes.width;
+                if (metaRes && Number.isFinite(metaRes.height) && metaRes.height > 0) alturaOverride = metaRes.height;
             } else {
                 this.ctx.fillStyle = "rgba(255, 204, 0, 0.4)";
                 this.ctx.fillRect(p.pixelX, p.pixelY, 24, 24);
@@ -508,7 +519,7 @@ class Renderer {
             }
         }
 
-        const geometria = this._obterGeometria(p);
+        const geometria = this._obterGeometria(p, imagem, larguraOverride, alturaOverride, acaoOverride);
         if (!geometria) return;
         this.ctx.save();
         this.ctx.globalAlpha = p.opacidadeVisual;

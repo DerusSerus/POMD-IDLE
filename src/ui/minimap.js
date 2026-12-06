@@ -93,6 +93,7 @@ class MiniMapManager {
     this.tilesRevelados = new Set();
     this.tilesHinted = new Set();
     this.refPlayerVisto = null;
+    this.refMapaVisto = null;
     this.ultimoGridX = null;
     this.ultimoGridY = null;
 
@@ -199,6 +200,7 @@ class MiniMapManager {
     this.tilesRevelados.clear();
     this.tilesHinted.clear();
     this.refPlayerVisto = null;
+    this.refMapaVisto = window.dungeon ? (window.dungeon.mapaAtual || null) : null;
     this.ultimoGridX = null;
     this.ultimoGridY = null;
     this.quadro = 0;
@@ -206,6 +208,9 @@ class MiniMapManager {
     const largura = window.dungeon?.colunasGrid || 42;
     const altura = window.dungeon?.linhasGrid || 32;
     this._configurarDimensoes(largura, altura);
+    if (this.ctx && this.canvas) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
   }
 
   _chave(x, y) { return x + ',' + y; }
@@ -257,13 +262,21 @@ class MiniMapManager {
 
   atualizar(dtMs) {
     const jogador = window.player || window.player;
-    if (!jogador || !window.dungeon || !window.jogoIniciado) return;
+    if (!jogador || !window.dungeon || !window.jogoIniciado || window.descendoAndar) return;
 
-    if (this.refPlayerVisto !== jogador) {
+    const mapaAtual = window.dungeon.mapaAtual || null;
+    const largAtual = window.dungeon.colunasGrid || 42;
+    const altAtual = window.dungeon.linhasGrid || 32;
+    const mudouMapa = (mapaAtual && this.refMapaVisto !== mapaAtual)
+      || this.larguraMapa !== largAtual
+      || this.alturaMapa !== altAtual;
+
+    if (this.refPlayerVisto !== jogador || mudouMapa) {
       // reiniciar() zera refPlayerVisto; atribuir antes criaria um loop que
       // apagaria os tiles explorados a cada quadro.
       this.reiniciar();
       this.refPlayerVisto = jogador;
+      this.refMapaVisto = mapaAtual;
     }
 
     // UpdateTileSight: a uniao do campo de visao da equipe marca Traversed.
@@ -310,7 +323,7 @@ class MiniMapManager {
     const membros = typeof visao.membrosEquipe === 'function'
       ? visao.membrosEquipe() : [window.player || window.player];
     for (const membro of membros) {
-      if (membro && !membro.estaMorring && visao.podeVer(membro, alvo, 'char')) return true;
+      if (membro && !(membro.estaMorrendo || membro.estaMorring) && visao.podeVer(membro, alvo, 'char')) return true;
     }
     return false;
   }
@@ -319,7 +332,14 @@ class MiniMapManager {
     if (!this.ctx || !this.canvas) return;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     const dungeon = window.dungeon;
-    if (!dungeon) return;
+    if (!dungeon || window.jogoIniciado === false || window.descendoAndar) return;
+
+    const mapaAtual = dungeon.mapaAtual || null;
+    if (mapaAtual && this.refMapaVisto !== mapaAtual) {
+      this.reiniciar();
+      this.refMapaVisto = mapaAtual;
+      return;
+    }
 
     // mapVis (Settings.cs:234) e aplicado uma vez por frame a todos os desenhos.
     this.ctx.globalAlpha = this.opacidade;
@@ -382,7 +402,7 @@ class MiniMapManager {
 
     // 3. Inimigos: cor da skin (normal vermelho, shiny magenta), sem raio fixo.
     for (const inimigo of (Array.isArray(window.listaInimigos) ? window.listaInimigos : [])) {
-      if (!inimigo || inimigo.estaMorring || this._ocultoPorCharge(inimigo)) continue;
+      if (!inimigo || inimigo.estaMorrendo || inimigo.estaMorring || this._ocultoPorCharge(inimigo)) continue;
       if (!this._algumMembroVe(inimigo)) continue;
       const ehMissao = !!(inimigo.alvoMissao || inimigo.ehAlvoMissao);
       const cor = ehMissao ? '#ffd700' : ((inimigo.shiny || inimigo.ehShiny) ? '#ff00ff' : '#ff0000');
@@ -391,7 +411,7 @@ class MiniMapManager {
 
     // 4. Aliados de mapa (verde) e convidados (laranja), quando presentes.
     for (const aliado of (Array.isArray(window.listaAliados) ? window.listaAliados : [])) {
-      if (!aliado || aliado.estaMorring || this._ocultoPorCharge(aliado)) continue;
+      if (!aliado || aliado.estaMorrendo || aliado.estaMorring || this._ocultoPorCharge(aliado)) continue;
       const convidado = !!(aliado.ehConvidado || aliado.guest || aliado.isGuest);
       const aliadoMapa = !!(aliado.allyTeam || aliado.ehAliadoMapa);
       if (!convidado && !aliadoMapa && !this._algumMembroVe(aliado)) continue;
@@ -401,7 +421,7 @@ class MiniMapManager {
 
     // 5. Lider: frame 0/1 alternado a cada 10 quadros, em branco.
     const lider = window.player || window.player;
-    if (lider && !lider.estaMorring && !this._ocultoPorCharge(lider)) {
+    if (lider && !(lider.estaMorrendo || lider.estaMorring) && !this._ocultoPorCharge(lider)) {
       this._desenharTile(3, this.frameLider, lider.gridX * this.escala, lider.gridY * this.escala, '#ffffff');
     }
     this.ctx.globalAlpha = 1;

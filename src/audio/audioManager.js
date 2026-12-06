@@ -128,10 +128,16 @@ class AudioManager {
     }
 
     async preparar() {
-        // Garante AudioContext criado/resumido, aguarda fetch+decode dos sons ativos e cria BlobURLs.
-        try { this._criarContexto(); } catch (_) {}
-        if (this._ctx && this._ctx.state === 'suspended') {
-            try { await this._ctx.resume(); } catch (_) {}
+        // Aguarda fetch dos sons ativos e cria BlobURLs. So cria/resume AudioContext
+        // se ja houve gesto do usuario, evitando o aviso de autoplay no boot da pagina.
+        const podeIniciarAudio = (typeof navigator === 'undefined')
+            || !navigator.userActivation
+            || navigator.userActivation.hasBeenActive === true;
+        if (podeIniciarAudio) {
+            try { this._criarContexto(); } catch (_) {}
+            if (this._ctx && this._ctx.state === 'suspended') {
+                try { await this._ctx.resume(); } catch (_) {}
+            }
         }
         const fetches = Object.values(this._rawFetchPromises || {});
         if (fetches.length) {
@@ -151,12 +157,15 @@ class AudioManager {
     }
 
     // =========================================================================
-    // FASE 2 â€” Desbloqueio: cria AudioContext na 1ª interação do usuário
+    // FASE 2 -- Desbloqueio: cria/resume AudioContext na 1a interacao do usuario
     // =========================================================================
     _registrarDesbloqueio() {
         const desbloquear = () => {
-            if (this._ctx) return;
-            this._criarContexto();
+            if (!this._ctx) {
+                this._criarContexto();
+            } else if (this._ctx.state === 'suspended') {
+                try { this._ctx.resume(); } catch (_) {}
+            }
             // Inicia a BGM de dungeon assim que o audio e desbloqueado
             this.tocarBGM("dungeon");
             document.removeEventListener("keydown",     desbloquear, true);

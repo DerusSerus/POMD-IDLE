@@ -739,15 +739,16 @@ window.visao = (() => {
     const cols = Number(dungeon.colunasGrid) || 42;
     const rows = Number(dungeon.linhasGrid) || 32;
 
-    // Viewport da camera + 1 tile de margem para bordas de vizinhos
-    let minX = 0, maxX = cols - 1, minY = 0, maxY = rows - 1;
+    // Viewport da camera + margem para cobrir toda a tela, inclusive fora dos limites do mapa
+    // (canonico DungeonScene.cs:1363-1376: percorre todo viewTileRect sem clampar em [0..cols/rows])
+    let minX = -9, maxX = cols + 9, minY = -7, maxY = rows + 7;
     if (foco && Number.isFinite(Number(foco.gridX)) && Number.isFinite(Number(foco.gridY))) {
       const cx = Number(foco.gridX) | 0;
       const cy = Number(foco.gridY) | 0;
-      minX = Math.max(-1, cx - 9);
-      maxX = Math.min(cols, cx + 9);
-      minY = Math.max(-1, cy - 7);
-      maxY = Math.min(rows, cy + 7);
+      minX = cx - 9;
+      maxX = cx + 9;
+      minY = cy - 7;
+      maxY = cy + 7;
     }
 
     const sightX = minX - 1;

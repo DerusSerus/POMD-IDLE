@@ -72,6 +72,7 @@ class ZoneLoader {
             this._lerItemSpawns().catch(() => null),
             this._lerTemasPorAndar().catch(() => null),
             this._lerTerrenosPorAndar().catch(() => null),
+            this._lerTerrenosTilesets().catch(() => null),
             this._lerFloorPlan().catch(() => null)
         ]);
         this._completoPronto = true;
@@ -144,6 +145,33 @@ class ZoneLoader {
         return this.carregandoTerrenosPorAndar;
     }
 
+    // Mapeamento canonico de autotiles por terreno (Data/Zone -> TextureMap/WaterTileset).
+    async _lerTerrenosTilesets() {
+        if (this.terrenosTilesets) return this.terrenosTilesets;
+        if (!this.carregandoTerrenosTilesets) {
+            this.carregandoTerrenosTilesets = fetch('data/zone_terrain_tilesets.json?v=20261206_terrenos_pmdo_v1')
+                .then(r => (r.ok ? r.json() : null))
+                .catch(() => null)
+                .then(j => {
+                    this.terrenosTilesets = (j && j.zonas) ? j.zonas : {};
+                    return this.terrenosTilesets;
+                });
+        }
+        return this.carregandoTerrenosTilesets;
+    }
+
+    terrenoTilesetsDoAndar(zona, andar) {
+        if (!zona || !this.terrenosTilesets) return null;
+        const ranges = this.terrenosTilesets[zona.id];
+        if (!Array.isArray(ranges) || !ranges.length) return null;
+        const piso = Math.max(0, (Number(andar) || 1) - 1);
+        for (const r of ranges) {
+            if (piso >= Number(r.min) && piso <= Number(r.max)) return r.map || null;
+        }
+        const ult = ranges[ranges.length - 1];
+        return (ult && ult.map) || null;
+    }
+
     // Plano canonico de GenSteps por zona/andar (B2): tipos/ranges por segmento.
     async _lerFloorPlan() {
         if (this.floorPlan) return this.floorPlan;
@@ -157,7 +185,7 @@ class ZoneLoader {
                     return this.floorPlan;
                 });
             } else {
-                this.carregandoFloorPlan = fetch('data/zone_floor_plan.json?v=20261205_b2')
+                this.carregandoFloorPlan = fetch('data/zone_floor_plan.json?v=20261206_pattern_terrain_v1')
                     .then(r => (r.ok ? r.json() : null))
                     .catch(() => null)
                     .then(j => {

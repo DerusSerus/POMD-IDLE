@@ -1,5 +1,21 @@
 ## [Nao Lancado] - 2026-12-06
 
+### Adicionado e Integrado (2026-12-06) -- Sprites Canonicas do PMDO para Grama Alta, Agua, Lava, Veneno, Abismo e Nuvens
+
+- `tools/gerar_terrenos_tiles.cjs`: novo extrator offline (leitura estrita de `third_party/PMDOSetup/PMDO/Data/AutoTile/`, `Content/Tile/*.tile` e `Data/Zone/*.json`) que decodifica e empacota todos os **162 autotiles canonicos de terrenos especiais do PMDO** (153 `*_secondary` de agua/lava/agua venenosa/abismo/nuvem por tema + 5 `tall_grass*` de grama alta + 4 especiais `chasm_cave_1_wall`, `drenched_bluff_isolated`, `poison_maze_wall`, `water_maze_wall`), preservando as 47 mascaras do `AutoTileAdjacent.cs`, variantes decorativas (`SelectTileVariant`/ReNoise) e todas as camadas animadas (`TileLayer.cs` com `Frames` e `FrameLength`).
+- `assets/tiles/terrenos/` e `data/zone_terrain_tilesets.json`: gerados 162 pares `<id>.png` + `<id>.json` (77.376 sprites 24x24 unicos deduplicados), manifesto leve `assets/tiles/terrenos/terrenos_manifest.js` (`window.TERRENOS_TILES_MANIFEST`) e mapeamento canonico por zona/andar (`MapDictTextureStep.TextureMap` e `MapTextureStep.WaterTileset` de 48 zonas).
+- `src/data/ZoneLoader.js`: carregamento assincrono de `data/zone_terrain_tilesets.json` e consulta `terrenoTilesetsDoAndar(zona, andar)`.
+- `src/world/dungeon.js`: `resolverAutotileTerreno(tipo)`, `_carregarAutotileTerreno(id)`, `_precarregarTerrenosDoAndar()` e `_mascaraTerrenoEspecial(x, y, tipo)` (8 direcoes com diagonais condicionadas aos cardeais, borda ligada, fallback `TilexFF`); `_desenharTerrenoEspecial()` renderiza grama alta, agua, agua venenosa, lava, abismo e nuvens com as sprites oficiais do PMDO, variantes ReNoise e animacao de camadas em 60 FPS (mantendo o desenho procedural apenas como fallback enquanto o PNG/JSON termina de carregar).
+- `jogo.html`: inclusao de `assets/tiles/terrenos/terrenos_manifest.js` antes de `dungeon.js` e atualizacao de cache-busting (`?v=20261206_terrenos_pmdo_v1`) para `ZoneLoader.js` e `dungeon.js`.
+- `tools/gerar_zone_floor_plan.cjs`, `data/zone_floor_plan.json`, `src/world/terreno.js`, `src/world/zoneFloorPlan.js` e `jogo.html`: transposicao canonica completa de `PMDC.LevelGen.PatternPlacerStep` + `PatternTerrainStep` (`PatternPlacerStep.cs` + os 15 moldes `Data/Map/pattern_*.rsmap`), substituindo a cruz fixa de 5 tiles pelo sorteio ponderado de moldes por `Rate` sem repetir sala, transposicao 50% e os 4 modos `PatternExtend` (`Single`, `Extrapolate`, `Repeat1D`, `Repeat2D`); tambem corrigida a extracao de `BlobWaterStep.Blobs` no gerador de planos (ex.: Tiny Tunnel B5F-B8F com 7-12 manchas de agua) e atualizado o cache-busting (`?v=20261206_pattern_terrain_v1`).
+
+### Otimizado e Corrigido (2026-12-06) -- Pre-carga Hibrida de Sprites, Fallback Sem Piscado e AudioContext Sob Gesto
+
+- `src/entities/entidades.js`: `_carregarAnimacoes()` agora faz pre-carga hibrida apenas do nucleo de gameplay (`Idle`, `Walk`, `Attack`, `Hurt`, `Sleep`, `Hop`, `Double`, `Swing`, `Shoot`) e reaproveita `Image` compartilhado via `copyOf`; animacoes extras/de cutscene (`Float`, `DeepBreath`, `Pull`, `Eat`, `Sit`, etc.) passaram para carga sob demanda (`_garantirFolhaAnimacao`) quando `_setCurrentAction()` ou `definirAnimacaoParaGolpe()` realmente pedirem, eliminando os 404 no GitHub Pages e reduzindo requisicoes no spawn.
+- `src/world/renderer.js`: `_obterGeometria()` e `desenharPersonagem()` corrigidos para aceitar imagem/dimensoes de reserva (`Idle`/`Walk`) quando `sheetAtual` ainda esta carregando, evitando qualquer piscado ou recorte errado em folhas carregadas sob demanda.
+- `src/audio/audioManager.js`: `preparar()` so instancia/resume `AudioContext` se ja houve ativacao do usuario (`navigator.userActivation.hasBeenActive`), adiando o desbloqueio para o 1o clique/tecla e removendo os avisos de autoplay no console.
+- `jogo.html`: cache-busting atualizado (`?v=20261206_anim_hibrido_v1`) para `entidades.js`, `renderer.js` e `audioManager.js`.
+
 ### Corrigido e Aprimorado (2026-12-06) -- Fog Canonica PMDO (Fov.cs + InCircleSightBounds + GetVisionLocs + Dark.png) e Filtro de Visibilidade na Mira
 
 - `src/world/visao.js` e `src/entities/entidades.js`: alinhamento 100% canonico com `Fov.cs`, `BaseMap.cs`, `Character.cs`, `CharAnimation.cs` e `DungeonScene.cs` (RogueEssence):

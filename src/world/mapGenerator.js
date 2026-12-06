@@ -247,13 +247,16 @@ class MapGeneratorPMDO {
             candidatos[j] = tmp;
         }
 
-        // Camada de terreno: quando houver waterSteps canônicos ou oasis, gera camada espacial;
-        // sem waterSteps, preserva gerarCamada(tiposTerreno, w, h) por compatibilidade com R2 2.2.
+        // Camada de terreno: para qualquer andar real com floorDef (inclusive LoadGen como
+        // Tiny Tunnel B9F e andares sem waterSteps), usa sempre gerarCamadaEspacial (floor/wall/unbreakable
+        // + waterSteps/oasis com NoChokepoint e conectividade garantida), evitando o xadrez legado
+        // gerarCamada que trancava corredores de 1 SQM com agua/pit. Sem floorDef, preserva
+        // gerarCamada(tiposTerreno, w, h) por compatibilidade com testes R2 2.2.
         let camadaTerreno = null;
         if (window.terreno) {
             const waterSteps = (floorDef && Array.isArray(floorDef.waterSteps) && floorDef.waterSteps.length)
                 ? floorDef.waterSteps : null;
-            if ((waterSteps || oasisCoords.length > 0) && typeof window.terreno.gerarCamadaEspacial === 'function') {
+            if ((floorDef || waterSteps || oasisCoords.length > 0) && typeof window.terreno.gerarCamadaEspacial === 'function') {
                 camadaTerreno = window.terreno.gerarCamadaEspacial({
                     largura: larguraTotal,
                     altura: alturaTotal,
