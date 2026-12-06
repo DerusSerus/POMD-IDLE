@@ -5,6 +5,14 @@ class GerenciadorControles {
  // Captura teclas mesmo quando o foco ficou em um bot?o do painel.
  document.addEventListener("keydown", (e) => this.capturarTeclado(e), true);
  document.addEventListener("keyup", (e) => this.soltarTeclado(e), true);
+ if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("blur", () => this.limparEstadoTeclado("blur"));
+ }
+ if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("visibilitychange", () => {
+   if (document.hidden) this.limparEstadoTeclado("visibility");
+  });
+ }
 
  // "Andar livremente" (inspira??o PMDO Run Mode): mant?m passos autom?ticos na dire??o
  // enquanto seguro, cancelando ao surgir nova amea?a/inimigo percebido, bloqueio ou input do jogador.
@@ -394,6 +402,7 @@ class GerenciadorControles {
 
  this.teclasPressionadas[e.key] = true;
  this.teclasPressionadas[chave] = true;
+ if (e.code) this.teclasPressionadas[String(e.code).toLowerCase()] = true;
 
  if (window.turnos.estadoAtual !== "AGUARDANDO_PLAYER" || !this.validarProntoParaAgir()) return;
 
@@ -474,6 +483,7 @@ class GerenciadorControles {
  let chave = e.key.toLowerCase();
  delete this.teclasPressionadas[e.key];
  delete this.teclasPressionadas[chave];
+ if (e.code) delete this.teclasPressionadas[String(e.code).toLowerCase()];
 
  if (this.corridaLivreAtiva) {
   const dir = this.obterDirecaoPressionada();
@@ -498,6 +508,20 @@ class GerenciadorControles {
  // virar para OUTRO inimigo elegível (o próximo da lista), não para o mesmo.
  window.alvoMiraAtual = null;
  }
+ }
+
+ limparEstadoTeclado(motivo = "blur") {
+  this.teclasPressionadas = {};
+  this.cancelarCorridaLivre(motivo);
+  if (this._altSegure) {
+   this._altSegure = false;
+   if (window.skillWheel) window.skillWheel.esconder();
+  }
+  const ator = window.obterAtorControlado?.() || window.player;
+  if (ator && ator.segurandoMira) {
+   ator.segurandoMira = false;
+   window.alvoMiraAtual = null;
+  }
  }
 
  // Verifica se o deslocamento (dx, dy) está alinhado com a direção (dirX, dirY): 8 vias
@@ -1203,6 +1227,8 @@ class GerenciadorControles {
  iniciarLoopMovimentoContinuo() {
  let atrasoCadencia = 0;
  const loop = () => {
+ requestAnimationFrame(loop);
+ try {
  const ator = window.obterAtorControlado?.() || window.player;
  if (!window.modoAutomatico && window.jogoIniciado && ator && this._hpDoAtor(ator) > 0) {
  if (!window.levelUpAberto && !window.menuPausaAberto && !window.menuBolsaAberto && !window.menuHabilidadesAberto && !window.menuGroundAberto && !ator.segurandoMira && window.turnos && window.turnos.estadoAtual === "AGUARDANDO_PLAYER" && this.validarProntoParaAgir()) {
@@ -1211,7 +1237,6 @@ class GerenciadorControles {
  if (window.statusEngine && typeof window.statusEngine.podeAgir === "function" && !window.statusEngine.podeAgir(ator, { silencioso: true }).pode) {
  this.cancelarCorridaLivre('status');
  atrasoCadencia = 0;
- requestAnimationFrame(loop);
  return;
  }
 
@@ -1219,7 +1244,6 @@ class GerenciadorControles {
   if (!dir.ativo) { this.cancelarCorridaLivre('sem_direcao'); }
   else {
    this.tentarPassoCorridaLivre();
-   requestAnimationFrame(loop);
    return;
   }
  }
@@ -1256,7 +1280,9 @@ class GerenciadorControles {
  }
  }
  }
- requestAnimationFrame(loop);
+ } catch (erroLoop) {
+  console.warn("[CONTROLES] Erro recuperado no loop de movimento continuo:", erroLoop);
+ }
  };
  requestAnimationFrame(loop);
  }
