@@ -1,0 +1,54 @@
+name: Publicar jogo no GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Montar pacote estatico do jogo
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html jogo.html .nojekyll _site/
+          if [ -f wiki.html ]; then cp wiki.html _site/; fi
+          cp -r src assets SpriteCollab _site/
+          mkdir -p _site/data
+          cp -r data/. _site/data/
+          rm -rf _site/data/reference _site/data/graphify-out
+          du -sh _site
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POMD Idle - Carregando</title>
+  <meta http-equiv="refresh" content="0; url=./jogo.html">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at center, #253d58 0%, #101b2b 72%);
+      color: #ffffff;
+      font-family: sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .caixa {
+      background: rgba(18, 42, 67, 0.96);
+      border: 3px solid #4a9ac0;
+      padding: 24px 28px;
+      max-width: 420px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      color: #ffe67a;
+    }
+    p {
+      margin: 0 0 16px 0;
+      font-size: 14px;
+      color: #d8ecf8;
+    }
+    a {
+      display: inline-block;
+      padding: 10px 18px;
+      background: #174b75;
+      color: #ffe67a;
+      text-decoration: none;
+      border: 2px solid #91d9e8;
+      font-weight: bold;
+    }
+    a:hover {
+      background: #21659c;
+    }
+  </style>
+  <script>
+    (function () {
+      var destino = './jogo.html' + window.location.search + window.location.hash;
+      window.location.replace(destino);
+    })();
+  </script>
+</head>
+<body>
+  <main class="caixa">
+    <h1>POMD Idle</h1>
+    <p>Redirecionando para o jogo...</p>
+    <a href="./jogo.html">Abrir o jogo</a>
+  </main>
+</body>
+</html>
