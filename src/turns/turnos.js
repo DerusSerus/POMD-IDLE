@@ -1209,7 +1209,10 @@ class TurnManager {
     if (window.regen && typeof window.regen.aplicarRegeneracaoRodada === "function") window.regen.aplicarRegeneracaoRodada();
     // Regenerator/Natural Cure (Data/Intrinsic): quando a contagio abaixa/HP cheio, o NPC e lider sentem o efeito no fim da rodada
     if (typeof window !== 'undefined' && window.abilities) {
-      const alvosRg = [window.player].concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : []).filter(a => a && !a.estaMorrendo && !a.dead);
+      const alvosRg = [window.player]
+        .concat(Array.isArray(window.listaAliados) ? window.listaAliados : [])
+        .concat(Array.isArray(window.listaInimigos) ? window.listaInimigos : [])
+        .filter(a => a && !a.estaMorrendo && !a.dead);
       for (const a of alvosRg) {
         // OnTurnEnds unificado em abilities.js: tickEndTurn (Dry Skin 1/8,
         // Slush Rush, clima) e tickRegenerator uma vez cada. Nao replicar

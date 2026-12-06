@@ -732,8 +732,11 @@ class StatusEngine {
   if (!opcoes.silencioso) window.hud?.enviarMensagemLog(' <b>' + alvo.nome + '</b> esta insone - nao consegue adormecer!');
   return { ok: false, motivo: "sleepless" };
  }
- // 1. Imunidade de tipo (TypeCheck + PreventStatusCheck)
- if (this._ehImune(alvo, id)) {
+ // 1. Imunidade de tipo (TypeCheck + PreventStatusCheck; Corrosion ignora Steel/Poison)
+ const ignoraTipoCorrosion = (id === "poison" || id === "poison_toxic")
+  && opcoes && opcoes.atacante && typeof window !== 'undefined' && window.abilities
+  && typeof window.abilities.hasCorrosion === 'function' && window.abilities.hasCorrosion(opcoes.atacante);
+ if (!ignoraTipoCorrosion && this._ehImune(alvo, id)) {
  if (!opcoes.silencioso) {
  window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> � imune a <b>${def.nomePt}</b>!`);
  }
@@ -802,6 +805,9 @@ class StatusEngine {
  alvo._atualizarBadgeStatus?.();
  if (!opcoes.silencioso) {
  window.hud?.enviarMensagemLog(` <b>${alvo.nome}</b> foi <span style="color:${def.cor}"><b>${def.nomePt.toUpperCase()}</b></span>!`);
+ }
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.onStatusAdded === 'function') {
+  try { window.abilities.onStatusAdded(alvo, id, opcoes); } catch (_) {}
  }
  return { ok: true };
  }
@@ -961,6 +967,8 @@ class StatusEngine {
  _bloqueadoPorSafeguard(alvo, id, opcoes = {}) {
   if (!alvo || !alvo.volateis || !alvo.volateis.safeguard) return false;
   if (opcoes && opcoes.infiltrator) return false;
+  if (opcoes && opcoes.atacante && typeof window !== 'undefined' && window.abilities
+   && typeof window.abilities.hasInfiltrator === 'function' && window.abilities.hasInfiltrator(opcoes.atacante)) return false;
   return statusTemEstado(id, "bad");
  }
 
@@ -1897,10 +1905,14 @@ class StatusEngine {
  }
 
  // Efeito Howe: envenena o alvo � usado pelo rodada de SkillLogic (em hits com status ligado)
- rolarStatusEmHit(atacante, alvo, spec) {
+ rolarStatusEmHit(atacante, alvo, spec, dadosGolpe) {
  if (!spec || !spec.status) return;
- if (Math.random() * 100 < (Number(spec.chance) || 0)) {
- this.aplicarStatus(alvo, spec.status, {});
+ let chance = Number(spec.chance) || 0;
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifySecondaryChance === 'function') {
+  try { chance = window.abilities.modifySecondaryChance(atacante, alvo, dadosGolpe || spec.dadosGolpe || {}, chance); } catch (_) {}
+ }
+ if (Math.random() * 100 < chance) {
+ this.aplicarStatus(alvo, spec.status, { atacante });
  }
  }
 
@@ -1908,6 +1920,12 @@ class StatusEngine {
  // Internos
  // =========================================================================
  _aplicarDanoStatus(alvo, dano, rotulo) {
+ if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.hasCharState === 'function') {
+  if (window.abilities.hasCharState(alvo, 'MagicGuardState')) return;
+  if (String(rotulo || '').toLowerCase().includes('queim') && window.abilities.hasCharState(alvo, 'HeatproofState')) {
+   dano = Math.max(1, Math.floor(Number(dano) / 2));
+  }
+ }
  const nomeAlvo = alvo.nome || "Alvo";
  window.hud?.enviarMensagemLog(`<b>${nomeAlvo}</b> sofreu <span style="color:#ff8888">${dano} de dano</span> (${rotulo}).`);
  // Reaproveita o fluxo de dano da entidade (inclui SFX/anima��o Hurt)

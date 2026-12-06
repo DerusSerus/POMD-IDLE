@@ -1,4 +1,4 @@
-﻿// --- MOTOR DE MATEMÃTICA E LÃ“GICA TÃTICA DE COMBATE PMD (SKILLLOGICJS) ---
+// --- MOTOR DE MATEMÃTICA E LÃ“GICA TÃTICA DE COMBATE PMD (SKILLLOGICJS) ---
  // RepeatHitEvent (canon PMDC, DamageModBattleEvent): antes do hit, o dano do
  // movimento e multiplicado por min(Maximum, Denominator + repeticoes) / Denominator.
  // repeticoes = usos consecutivos do MESMO golpe (Attack basico quebra a cadeia).
@@ -424,6 +424,7 @@ class SkillLogicEngine {
  nivelDefensor: (alvo && alvo.nivel) || 1,
  poderMagia: Number(dadosGolpe.basePower) || 0,
  idGolpe: dadosId,
+ dadosGolpe,
  ehBideDinamico: Number(dadosGolpe.ehBideDinamico) || 0,
  tipoAtaque: elementoPt,
  categoriaAtaque: Number(dadosGolpe.category) || 1,
@@ -468,11 +469,7 @@ class SkillLogicEngine {
   if (atacante && (atacante.statusAtual === 'focus_energy' || window.statusEngine?.temStatus?.(atacante, 'focus_energy'))) {
   pack.critBoost = (pack.critBoost || 0) + 2;
   }
-  // Super Luck (canonico: BoostCriticalEvent AddCrit=1): dobra a chance critica.
-  // Normalize (ChangeMoveElementEvent none->normal) ja e coberto por elementoSkillParaPt.
-  if (atacante && String(atacante.intrinsic || '').toLowerCase() === 'super_luck') {
-  pack.critBoost = (pack.critBoost || 0) + 1;
-  }
+  // Super Luck e Merciless sao aplicados uma unica vez via abilities.critBoostBonus em combate.js.
   const resultado = window.combate.calcularDanoFinal(pack);
   if (atacante) atacante._foulPlayTemp = false;
  // RepeatHitEvent: dano *= min(max, denom + repeticoes) / denom.

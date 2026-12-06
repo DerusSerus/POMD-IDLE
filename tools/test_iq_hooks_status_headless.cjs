@@ -135,8 +135,8 @@ if (hooks) {
     assert(window.regen.aplicarRegeneracao(alvo) === 1, 'sem quick_healer a regeneracao continua 1/16');
 
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    assert(html.includes('src/combat/statusEngine.js?v=20261129_iq_f3_terreno'),
+    assert(html.includes('src/combat/statusEngine.js?v=20261206_intrinsics_p1'),
         'jogo.html atualiza cache-busting de statusEngine.js');
-    assert(html.includes('src/combat/regen.js?v=20261129_iq_f3_status'),
+    assert(html.includes('src/combat/regen.js?v=20261206_p0_paridade'),
         'jogo.html atualiza cache-busting de regen.js');
 }

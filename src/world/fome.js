@@ -122,12 +122,32 @@
     return Array.from(todos).sort((a, b) => b - a);
   }
 
+  // Consome fracao de fome na escala canonica base 1000 (ex.: wall.json TeamHungerEvent = 800)
+  function consumirFracao(ator, unidades) {
+    if (!ator || typeof ator !== 'object') return 0;
+    const u = Math.max(0, Math.round(Number(unidades) || 0));
+    if (u <= 0) return lerAtual(ator);
+    const anterior = lerAtual(ator);
+    if (anterior <= 0) {
+      ator.belly = 0;
+      ator.barriga = 0;
+      return 0;
+    }
+    const restoAnterior = Math.max(0, Math.trunc(Number(ator.fullnessRemainder) || 0));
+    const acumulado = restoAnterior + u;
+    const pontosGastos = Math.floor(acumulado / DENOMINADOR_FOME);
+    ator.fullnessRemainder = acumulado % DENOMINADOR_FOME;
+    if (pontosGastos > 0) return aplicar(ator, -pontosGastos, { semHook: true });
+    return anterior;
+  }
+
   function limpar() {
     avisosEmitidos.clear();
   }
 
   window.fome = {
     aplicar,
+    consumirFracao,
     tickRodada,
     estaFaminto,
     lerAtual,

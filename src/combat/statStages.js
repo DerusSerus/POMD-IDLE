@@ -1,4 +1,4 @@
-﻿// =========================================================================
+// =========================================================================
 // MOTOR DE ESTÁGIOS DE ATRIBUTO (canônico PMDO)
 // Equivalente em JS aos statuses StackState + StatChangeState do RogueEssence/PMDC:
 // mod_attack (Red) · mod_defense (Green) · mod_special_attack (Purple)
@@ -78,10 +78,12 @@ class StatStageEngine {
  if (!alvo || !def) return { ok: false, motivo: 'invalido' };
  if (alvo.estaMorrendo) return { ok: false, motivo: 'morto' };
  const antes = this._obterBase(alvo, stat);
- // Hook de intrinsics (Keen Eye, Hyper Cutter, Clear Body, Big Pecks etc.)
- if (Number(delta) < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onBeforeStatStage === 'function') {
+ let deltaEfetivo = Number(delta) || 0;
+ // Hook de intrinsics (Contrary, Simple, Mirror Armor, Keen Eye, Hyper Cutter, Clear Body, Big Pecks etc.)
+ if (deltaEfetivo !== 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onBeforeStatStage === 'function') {
   try {
-   const r = window.abilities.onBeforeStatStage(alvo, stat, delta, opcoes);
+   const r = window.abilities.onBeforeStatStage(alvo, stat, deltaEfetivo, opcoes);
+   if (r && Number.isFinite(r.mult) && r.mult !== 1) deltaEfetivo = deltaEfetivo * r.mult;
    if (r && r.block) {
     if (!opcoes.silencioso && window.hud) window.hud.enviarMensagemLog(`<b>${String(alvo.nome || '').toUpperCase()}</b>: ${window.abilities.label ? window.abilities.label(r.reason) : r.reason} impediu a queda de status!`);
     return { ok: false, motivo: r.reason || 'ability', valor: antes, mudou: false };
@@ -89,7 +91,7 @@ class StatStageEngine {
   } catch (_) {}
  }
 
- const depois = Math.max(def.min, Math.min(def.max, antes + (Number(delta) || 0)));
+ const depois = Math.max(def.min, Math.min(def.max, antes + deltaEfetivo));
  if (depois === antes) {
  if (!opcoes.silencioso) {
  const limite = depois === def.max ? 'no máximo' : 'no mínimo';
@@ -100,8 +102,8 @@ class StatStageEngine {
  const m = this._mapa(alvo);
  m[stat] = depois;
  // Hook pos-mudanca de estagio (Defiant, Competitive etc.)
- if (Number(delta) < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onStatStageChanged === 'function') {
-  try { window.abilities.onStatStageChanged(alvo, stat, delta, antes, depois, opcoes); } catch (_) {}
+ if (deltaEfetivo < 0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.onStatStageChanged === 'function') {
+  try { window.abilities.onStatStageChanged(alvo, stat, deltaEfetivo, antes, depois, opcoes); } catch (_) {}
  }
  if (stat === 'spd') {
   // CountDownState 20 (mod_speed.json canônico): o estágio de Velocidade expira

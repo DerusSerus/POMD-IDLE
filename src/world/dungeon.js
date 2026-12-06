@@ -700,6 +700,22 @@ class DungeonManager {
  return [];
  }
 
+ obterTipoTerreno(x, y) {
+  return this.terrenoTipo(x, y);
+ }
+
+ // TerrainData.BlockDiagonal canonico: so wall e unbreakable bloqueiam quina diagonal e projeteis.
+ tileBloqueiaDiagonal(x, y) {
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
+  if (x < 0 || y < 0 || x >= this.colunasGrid || y >= this.linhasGrid) return true;
+  const tipo = this.terrenoTipo(x, y);
+  if (!tipo) return true;
+  if (typeof window !== "undefined" && window.terreno && typeof window.terreno.BLOCK_DIAGONAL === "object") {
+   return Boolean(window.terreno.BLOCK_DIAGONAL[tipo]);
+  }
+  return tipo === "wall" || tipo === "unbreakable";
+ }
+
  // TerrainData.BlockLight canonico (grass, wall, unbreakable = true; floor, water, lava, pit = false).
  tileBloqueiaLuz(x, y) {
   if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
@@ -712,7 +728,7 @@ class DungeonManager {
  }
 
  // Converte o tile para outro terreno (ChangeTerrainEvent/RemoveTerrainEvent/
- // ShatterTerrainEvent). Somente "floor" e "wall" existem neste motor;
+ // ShatterTerrainEvent). Atualiza tanto matrizTiles (0/1) quanto window.terreno.
  // "unbreakable" nunca pode ser alterado (equivale ao GenUnbreakable do PMDO).
  alterarTerreno(x, y, tipoDestino) {
  if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
@@ -720,9 +736,15 @@ class DungeonManager {
  if (x < 0 || x >= this.colunasGrid || y < 0 || y >= this.linhasGrid) return false;
  const atual = this.terrenoTipo(x, y);
  if (atual === "unbreakable") return false;
- const destino = (tipoDestino === "wall") ? 1 : 0;
- if (this.matrizTiles[y][x] === destino) return false;
- this.matrizTiles[y][x] = destino;
+ const tipoNorm = String(tipoDestino || "floor").toLowerCase();
+ const destinoMatriz = (tipoNorm === "wall") ? 1 : 0;
+ const mudouMatriz = this.matrizTiles[y][x] !== destinoMatriz;
+ const mudouTipo = atual !== tipoNorm;
+ if (!mudouMatriz && !mudouTipo) return false;
+ this.matrizTiles[y][x] = destinoMatriz;
+ if (typeof window !== "undefined" && window.terreno && typeof window.terreno.definirTipoEm === "function") {
+  window.terreno.definirTipoEm(x, y, tipoNorm);
+ }
  // A matriz do mapa e a mesma referencia; garante consistencia caso algum
  // andar tenha sido clonado pelo gerador.
  if (this.mapaAtual && this.mapaAtual.matriz && this.mapaAtual.matriz !== this.matrizTiles) {
@@ -769,17 +791,22 @@ class DungeonManager {
  }
 
  verificarChaoCaminhavel(x, y, ignorarAtor = null, ignorarPersonagens = false) {
+ const tipo = (typeof this.terrenoTipo === 'function') ? this.terrenoTipo(x, y) : null;
+ let passavelBase = this.isChao(x, y);
+ if (tipo && typeof window !== 'undefined' && window.terreno && typeof window.terreno.podePassarTipo === 'function') {
+  passavelBase = window.terreno.podePassarTipo(ignorarAtor, tipo);
+ }
  const ctxTerreno = {
-   tipo: (typeof this.terrenoTipo === 'function') ? this.terrenoTipo(x, y) : null,
-   podePassar: this.isChao(x, y)
+   tipo,
+   podePassar: passavelBase
  };
  if (typeof window !== 'undefined' && window.salasEspeciais && typeof window.salasEspeciais.ehTileBloqueado === 'function') {
   if (window.salasEspeciais.ehTileBloqueado(x, y)) return false;
  }
  if (typeof window !== 'undefined' && window.iqSkillsHooks
      && typeof window.iqSkillsHooks.aplicar === 'function') {
-  const ator = (typeof window.obterAtorControlado === 'function')
-    ? window.obterAtorControlado() || window.player : window.player;
+  const ator = ignorarAtor || ((typeof window.obterAtorControlado === 'function')
+    ? window.obterAtorControlado() || window.player : window.player);
   window.iqSkillsHooks.aplicar('terrenoPassagem', ator, ctxTerreno);
  }
  if (!ctxTerreno.podePassar) return false;
@@ -936,9 +963,13 @@ class DungeonManager {
  const arr = this.canvasesParedes[this.obterChaveAutotilingParede(x, y)] || rochaSolida;
  ctx.drawImage(arr[this._indiceVariante(x, y, arr.length)], posX, posY, tb, tb);
  } else {
- // Chão transitável de Areia Rosa
+ // Chão transitável ou terreno especial (water, water_poison, lava, pit, grass, floor_cloud)
  const arr = this.canvasesChao[this.obterChaveAutotilingChao(x, y)] || pisoCentro;
  ctx.drawImage(arr[this._indiceVariante(x, y, arr.length)], posX, posY, tb, tb);
+ const tipoTerreno = this.terrenoTipo(x, y);
+ if (tipoTerreno && tipoTerreno !== 'floor' && tipoTerreno !== 'wall' && tipoTerreno !== 'unbreakable') {
+  this._desenharTerrenoEspecial(ctx, tipoTerreno, x, y, posX, posY, tb);
+ }
  }
  }
  }
@@ -957,6 +988,71 @@ class DungeonManager {
  /**
  * Desenha a sprite real da escada (24x24 = 1 SQM) no SQM marcado do andar.
  */
+ _desenharTerrenoEspecial(ctx, tipo, gx, gy, px, py, tb) {
+  const mesmo = (nx, ny) => this.terrenoTipo(nx, ny) === tipo;
+  const fase = Math.floor((Date.now() || 0) / 420) % 4;
+  const topo = !mesmo(gx, gy - 1);
+  const baixo = !mesmo(gx, gy + 1);
+  const esq = !mesmo(gx - 1, gy);
+  const dir = !mesmo(gx + 1, gy);
+  const b = Math.max(2, Math.floor(tb / 8));
+
+  if (tipo === 'water' || tipo === 'water_poison') {
+   const corBase = tipo === 'water' ? '#1f5eb8' : '#6c2eb9';
+   const corBorda = tipo === 'water' ? '#123978' : '#401875';
+   const corBrilho = tipo === 'water' ? '#6ec4ff' : '#c47dff';
+   ctx.fillStyle = corBase;
+   ctx.fillRect(px, py, tb, tb);
+   ctx.fillStyle = corBorda;
+   if (topo) ctx.fillRect(px, py, tb, b);
+   if (baixo) ctx.fillRect(px, py + tb - b, tb, b);
+   if (esq) ctx.fillRect(px, py, b, tb);
+   if (dir) ctx.fillRect(px + tb - b, py, b, tb);
+   ctx.fillStyle = corBrilho;
+   const ox = ((gx * 5 + gy * 3 + fase * 2) % Math.max(4, tb - 10)) + 2;
+   const oy = ((gx * 3 + gy * 7) % Math.max(4, tb - 8)) + 3;
+   ctx.fillRect(px + ox, py + oy, 6, 2);
+   ctx.fillRect(px + ((ox + 9) % (tb - 6)), py + ((oy + 8) % (tb - 4)), 4, 2);
+  } else if (tipo === 'lava') {
+   ctx.fillStyle = '#c83e0b';
+   ctx.fillRect(px, py, tb, tb);
+   ctx.fillStyle = '#731a05';
+   if (topo) ctx.fillRect(px, py, tb, b);
+   if (baixo) ctx.fillRect(px, py + tb - b, tb, b);
+   if (esq) ctx.fillRect(px, py, b, tb);
+   if (dir) ctx.fillRect(px + tb - b, py, b, tb);
+   ctx.fillStyle = (fase % 2 === 0) ? '#ffb020' : '#ff7b00';
+   const ox = ((gx * 7 + gy * 5 + fase) % Math.max(4, tb - 10)) + 3;
+   const oy = ((gx * 5 + gy * 3) % Math.max(4, tb - 10)) + 3;
+   ctx.fillRect(px + ox, py + oy, 7, 3);
+   ctx.fillStyle = '#ffe66d';
+   ctx.fillRect(px + ox + 2, py + oy + 1, 3, 1);
+  } else if (tipo === 'pit') {
+   ctx.fillStyle = '#12131a';
+   ctx.fillRect(px, py, tb, tb);
+   ctx.fillStyle = '#2b2d3b';
+   if (topo) ctx.fillRect(px, py, tb, b + 1);
+   if (esq) ctx.fillRect(px, py, b, tb);
+   ctx.fillStyle = '#09090e';
+   ctx.fillRect(px + 4, py + 4, tb - 8, tb - 8);
+  } else if (tipo === 'grass') {
+   ctx.fillStyle = 'rgba(28, 118, 56, 0.72)';
+   ctx.fillRect(px, py, tb, tb);
+   ctx.fillStyle = '#43c963';
+   for (let i = 0; i < 4; i++) {
+    const gxOff = 3 + ((i * 5 + gx * 3) % (tb - 6));
+    const gyOff = 4 + ((i * 6 + gy * 5) % (tb - 8));
+    ctx.fillRect(px + gxOff, py + gyOff, 2, 5);
+    ctx.fillRect(px + gxOff + 2, py + gyOff + 2, 2, 3);
+   }
+  } else if (tipo === 'floor_cloud') {
+   ctx.fillStyle = 'rgba(235, 245, 255, 0.65)';
+   ctx.fillRect(px, py, tb, tb);
+   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+   ctx.fillRect(px + 3, py + 5, tb - 6, tb - 10);
+  }
+ }
+
  _desenharEscada(ctx) {
  if (!window.escadaGrid) return;
  const sobe = window.escadaGrid.direcao === "subir";

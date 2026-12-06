@@ -348,7 +348,23 @@ constructor() {
  if (!id || !window.dungeon) return false;
  const gx = Math.trunc(Number(x));
  const gy = Math.trunc(Number(y));
- if (!window.dungeon.isChao(gx, gy)) return false; // SQM de parede/escada: nao dropa em lugar impossivel
+ // Regras canonicas de TerrainData (ItemAllow / ItemLand):
+ // - wall/unbreakable (Forbid): nao permite dropar
+ // - pit/floor_cloud (Fall): cai no abismo e some
+ // - lava (Destroy): queima e some
+ if (typeof window !== 'undefined' && window.terreno && typeof window.terreno.avaliarPousoItem === 'function') {
+  const pouso = window.terreno.avaliarPousoItem(gx, gy);
+  if (pouso.acao === 'forbid') return false;
+  if (pouso.acao === 'fall' || pouso.acao === 'destroy') {
+   const dbLost = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
+   const nomeLost = dbLost ? ((dbLost.nomePt && dbLost.nomePt.trim()) || dbLost.nomeEn || id) : id;
+   const verbo = pouso.acao === 'destroy' ? 'queimou na lava' : 'caiu no abismo';
+   try { window.hud?.enviarMensagemLog?.(`<b>${nomeLost}</b> ${verbo} e desapareceu!`); } catch (_) {}
+   return false;
+  }
+ } else if (!window.dungeon.isChao(gx, gy)) {
+  return false; // SQM de parede/escada: nao dropa em lugar impossivel
+ }
  const db = (window.ITENS_PMDO && window.ITENS_PMDO[id]) || null;
  const item = { id: String(id), sprite: (db && db.sprite) || '', x: gx, y: gy, gridX: gx, gridY: gy };
  this.itens.push(item);
@@ -3270,9 +3286,14 @@ constructor() {
  ctx.save();
  ctx.imageSmoothingEnabled = false;
  for (const item of this.itens) {
+ const itemDraw = (typeof window !== 'undefined' && window.terreno && typeof window.terreno.itemDrawEm === 'function')
+  ? window.terreno.itemDrawEm(item.x, item.y)
+  : 0;
+ if (itemDraw === 2) continue; // TerrainData.TileItemDraw.Hide (wall/unbreakable)
  const img = this._obterImg(item.sprite);
  const dx = item.x * tb + Math.floor((tb - 16) / 2);
  const dy = item.y * tb + Math.floor((tb - 16) / 2);
+ ctx.globalAlpha = (itemDraw === 1) ? 0.65 : 1.0; // TerrainData.TileItemDraw.Transparent (water/grass/lava/pit)
  ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
  ctx.beginPath();
  ctx.ellipse(dx + 8, dy + 14, 7, 3, 0, 0, Math.PI * 2);

@@ -1,4 +1,4 @@
-﻿// NOTA 2026-11-12: arquivo renomeado de src/combat/hitbox.js → src/combat/attackArea.js
+// NOTA 2026-11-12: arquivo renomeado de src/combat/hitbox.js → src/combat/attackArea.js
 // (ERR_BLOCKED_BY_CLIENT em extensões anti-anúncio do navegador do usuário, que bloqueiam URLs com "hitbox").
 // Global continua `window.hitboxEngine`; classe segue `HitboxEngine`.
 // =========================================================================
@@ -328,8 +328,11 @@ function linhaCanonica(atacante, dirLinha, range, opts) {
  const dy = Number(v.dy) || 0;
  if (dx === 0 && dy === 0) return [];
  const isChao = (x, y) => {
-  if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
-  return !!window.dungeon.isChao(x, y);
+  if (typeof window === 'undefined' || !window.dungeon) return true;
+  // TerrainData.BlockDiagonal canonico: projeteis atravessam water/lava/pit/grass; so wall/unbreakable bloqueiam.
+  if (typeof window.dungeon.tileBloqueiaDiagonal === 'function') return !window.dungeon.tileBloqueiaDiagonal(x, y);
+  if (typeof window.dungeon.isChao === 'function') return !!window.dungeon.isChao(x, y);
+  return true;
  };
  const r = Math.max(0, Number(range) || 0);
  const lista = [];
@@ -800,8 +803,10 @@ explodeDelayDaFicha(ficha) {
 }
 
 _chaoDaExplosao(x, y) {
-  if (typeof window === 'undefined' || !window.dungeon || typeof window.dungeon.isChao !== 'function') return true;
-  return !!window.dungeon.isChao(x, y);
+  if (typeof window === 'undefined' || !window.dungeon) return true;
+  if (typeof window.dungeon.tileBloqueiaDiagonal === 'function') return !window.dungeon.tileBloqueiaDiagonal(x, y);
+  if (typeof window.dungeon.isChao === 'function') return !!window.dungeon.isChao(x, y);
+  return true;
  }
  _tileEhParede(x, y) { return !this._chaoDaExplosao(x, y); }
 

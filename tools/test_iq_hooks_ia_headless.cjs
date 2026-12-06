@@ -104,8 +104,8 @@ if (hooks) {
         'item_master habilita o uso do item equipado pela flag canonica');
 
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
-    assert(html.includes('src/entities/aiChoices.js?v=20261205_nucleo_a2'),
+    assert(html.includes('src/entities/aiChoices.js?v=20261206_ia_canonica'),
         'jogo.html atualiza cache-busting de aiChoices.js');
-    assert(html.includes('src/entities/pokemonai.js?v=20261205_cenarios_a6'),
+    assert(html.includes('src/entities/pokemonai.js?v=20261206_terrenos_p1'),
         'jogo.html atualiza cache-busting de pokemonai.js');
 }

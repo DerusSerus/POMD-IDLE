@@ -67,23 +67,34 @@ class CalculadoraCombate {
 
         // Os hooks de habilidade distinguem o ataque basico pelo campo idGolpe,
         // que vive no pacote de dano e nao na ficha da skill.
-        const dadosHabilidade = { ...(dadosCombate.dadosGolpe || {}), idGolpe: dadosCombate.idGolpe };
+        const dadosHabilidade = {
+            ...(dadosCombate.dadosGolpe || {}),
+            idGolpe: dadosCombate.idGolpe,
+            category: (dadosCombate.dadosGolpe?.category ?? dadosCombate.dadosGolpe?.categoria ?? dadosCombate.categoriaAtaque ?? 0)
+        };
+        const atkRef = dadosCombate.atacanteRef || (dadosCombate.intrinsicAtacante ? { intrinsic: dadosCombate.intrinsicAtacante } : null);
+        const intrAtacante = String(dadosCombate.intrinsicAtacante || (window.abilities?.intrinsicOf?.(atkRef)) || '').toLowerCase();
+
+        // Conversao de elemento por habilidade (Aerilate, Pixilate, Refrigerate, Galvanize, Normalize, Liquid Voice)
+        if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyMoveElement === 'function' && atkRef) {
+            try {
+                const novoTipo = window.abilities.modifyMoveElement(atkRef, dadosHabilidade, tipoAtaque);
+                if (novoTipo) tipoAtaque = novoTipo;
+            } catch (_) {}
+        } else if (intrAtacante === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
+            tipoAtaque = 'ELÉTRICO';
+        }
 
         // Hook de intrinsics: imunidades/absorcoes antes do calculo (Levitate, Flash Fire, Water/Volt Absorb, Lightning Rod, Dry Skin agua etc.)
+        const gravidadeAtiva = !!(window.mapStatus && typeof window.mapStatus.temGravidade === 'function' && window.mapStatus.temGravidade());
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyDamageTaken === 'function') {
-            const gravidadeAtiva = !!(window.mapStatus && typeof window.mapStatus.temGravidade === 'function' && window.mapStatus.temGravidade());
-            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, 1, { efetividade: 1, precheck: true, gravidade: gravidadeAtiva });
+            const pre = window.abilities.modifyDamageTaken(dadosCombate.alvoRef, atkRef, dadosHabilidade, tipoAtaque, 1, { efetividade: 1, precheck: true, gravidade: gravidadeAtiva });
             if (pre && pre.immune && !(gravidadeAtiva && String(tipoAtaque).toUpperCase() === 'TERRA' && window.abilities.intrinsicOf?.(dadosCombate.alvoRef) === 'levitate')) {
                 if (pre.msg && window.hud) window.hud.enviarMensagemLog(pre.msg);
                 return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!pre.absorbed };
             }
         }
         // Sand Veil / Snow Cloak sao aplicados uma unica vez em abilities.modifyAccuracy (SkillLogic.calcularPrecisaoEfetiva).
-        // Galvanize: Normal vira Eletrico
-        const intrAtacante = String(dadosCombate.intrinsicAtacante || (window.abilities?.intrinsicOf?.(dadosCombate.atacanteRef)) || '').toLowerCase();
-        if (intrAtacante === 'galvanize' && String(tipoAtaque).toUpperCase() === 'NORMAL') {
-            tipoAtaque = 'ELÉTRICO';
-        }
         const usaFisicoBase = dadosCombate.categoriaAtaque
             ? Number(dadosCombate.categoriaAtaque) === 1
             : tipoAtaque === "NORMAL";
@@ -106,15 +117,25 @@ class CalculadoraCombate {
 
         // Critico canonico (DirectDamageBattleEvent.cs:195-215):
         // Rolado ANTES dos estagios para que critico ignore debuffs de Atk e buffs de Def.
-        const bloqueiaCrit = !!(typeof window !== 'undefined' && window.abilities && typeof window.abilities.preventsCrit === 'function' && window.abilities.preventsCrit(dadosCombate.alvoRef));
-        let critBoost = Math.max(0, Math.min(4, Number(dadosCombate.critBoost) || 0));
+        const bloqueiaCrit = !!(typeof window !== 'undefined' && window.abilities && typeof window.abilities.preventsCrit === 'function'
+            && !(window.abilities.hasMoldBreaker && window.abilities.hasMoldBreaker(atkRef))
+            && window.abilities.preventsCrit(dadosCombate.alvoRef));
+        const bonusCritHab = (typeof window !== 'undefined' && window.abilities && typeof window.abilities.critBoostBonus === 'function' && atkRef)
+            ? Number(window.abilities.critBoostBonus(atkRef, dadosCombate.alvoRef)) || 0
+            : 0;
+        let critBoost = Math.max(0, Math.min(4, (Number(dadosCombate.critBoost) || 0) + bonusCritHab));
         const rolagemCritico = Math.random() * 12;
         let critico = !bloqueiaCrit && ((dadosCombate.critico === true) || (rolagemCritico < [0, 3, 4, 6, 12][critBoost]));
 
         // Estagios canonico PMDO: atacante multiplica Atk/SpAtk; defensor multiplica Def/SpDef.
+        // Unaware: atacante ignora estagios de Def do alvo; defensor ignora estagios de Atk do atacante.
         // Em critico: atkBoost = max(0, atkBoost) e defBoost = min(0, defBoost).
-        const estAtkBruto = usaFisicoAtk ? (Number(dadosCombate.estagioAtk) || 0) : (Number(dadosCombate.estagioSpAtk) || 0);
-        const estDefBruto = usaFisicoDef ? (Number(dadosCombate.estagioDef) || 0) : (Number(dadosCombate.estagioSpDef) || 0);
+        const atkUnaware = !!(typeof window !== 'undefined' && window.abilities && typeof window.abilities.isUnaware === 'function' && window.abilities.isUnaware(atkRef));
+        const defUnaware = !!(typeof window !== 'undefined' && window.abilities && typeof window.abilities.isUnaware === 'function'
+            && !(window.abilities.hasMoldBreaker && window.abilities.hasMoldBreaker(atkRef))
+            && window.abilities.isUnaware(dadosCombate.alvoRef));
+        const estAtkBruto = defUnaware ? 0 : (usaFisicoAtk ? (Number(dadosCombate.estagioAtk) || 0) : (Number(dadosCombate.estagioSpAtk) || 0));
+        const estDefBruto = atkUnaware ? 0 : (usaFisicoDef ? (Number(dadosCombate.estagioDef) || 0) : (Number(dadosCombate.estagioSpDef) || 0));
         if (typeof window !== "undefined" && window.statStageEngine) {
             const estAtk = critico ? Math.max(0, estAtkBruto) : estAtkBruto;
             const estDef = critico ? Math.min(0, estDefBruto) : estDefBruto;
@@ -195,6 +216,11 @@ class CalculadoraCombate {
 
         // Dry Skin fogo: tratado pelo hook de abilities.modifyDamageTaken.
 
+        // Scrappy / Mind's Eye (UserElementEffects -> ScrappyEvent): Normal/Lutador atingem Fantasma
+        if (M === 0.0 && typeof window !== 'undefined' && window.abilities && typeof window.abilities.modifyMatchup === 'function' && atkRef) {
+            try { M = window.abilities.modifyMatchup(atkRef, dadosCombate.alvoRef, tipoAtaque, M); } catch (_) {}
+        }
+
         // Imunidade: o golpe é neutralizado — dano 0 (PMDO IsNeutralized)
         if (M === 0.0) {
             return { valorDano: 0, multiplicador: 0.0, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true };
@@ -210,16 +236,17 @@ class CalculadoraCombate {
         // Tinted Lens e aplicado uma unica vez pelos hooks de habilidade (abilities.js).
 
         // Clima/terreno (PMDO canonico, MapStatusInfo.cs: MultiplyElementEvent 3/2 e 1/2).
+        const climaSuprimido = !!(typeof window !== "undefined" && window.abilities && typeof window.abilities.weatherSuppressed === "function" && window.abilities.weatherSuppressed());
         const climaMapa = (typeof window !== "undefined" && window.mapStatus)
             ? (typeof window.mapStatus.obterClima === "function" ? window.mapStatus.obterClima() : window.mapStatus.id)
             : null;
         if (climaMapa) {
             const td = String(climaMapa);
             const el = String(tipoAtaque).toUpperCase();
-            if (td === "sunny") {
+            if (!climaSuprimido && (td === "sunny" || td === "harsh_sun")) {
                 if (el === "FOGO") stab *= 3 / 2;
                 else if (el === "ÁGUA") stab *= 1 / 2;
-            } else if (td === "rain") {
+            } else if (!climaSuprimido && (td === "rain" || td === "heavy_rain")) {
                 if (el === "ÁGUA") stab *= 3 / 2;
                 else if (el === "FOGO") stab *= 1 / 2;
             } else if (td === "grassy_terrain") {
@@ -292,9 +319,10 @@ class CalculadoraCombate {
         let danoFinalLiquido = Math.floor(parcial * stab * M * multCrit);
         if (typeof window !== 'undefined' && window.abilities) {
             try {
-                const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(dadosCombate.atacanteRef, dadosCombate.alvoRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, stab }) : null;
+                const hustleAplicado = !!(usaFisicoAtk && intrAtacante === 'hustle');
+                const dealt = window.abilities.modifyDamageDealt ? window.abilities.modifyDamageDealt(atkRef, dadosCombate.alvoRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, stab, critico, hustleAplicado }) : null;
                 if (dealt && Number.isFinite(dealt.dano)) danoFinalLiquido = dealt.dano;
-                const taken = window.abilities.modifyDamageTaken ? window.abilities.modifyDamageTaken(dadosCombate.alvoRef, dadosCombate.atacanteRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, precheck: false }) : null;
+                const taken = window.abilities.modifyDamageTaken ? window.abilities.modifyDamageTaken(dadosCombate.alvoRef, atkRef, dadosHabilidade, tipoAtaque, danoFinalLiquido, { efetividade: M, precheck: false, critico, gravidade: gravidadeAtiva }) : null;
                 if (taken && taken.immune) return { valorDano: 0, multiplicador: 0.0, critico: false, isSuperEfetivo: false, isPoucoEfetivo: false, isImune: true, absorbed: !!taken.absorbed };
                 if (taken && Number.isFinite(taken.dano)) danoFinalLiquido = taken.dano;
             } catch (_) {}

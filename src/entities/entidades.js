@@ -255,6 +255,8 @@ class Personagem {
         this.destinoPixelY = this.pixelY;
         this.estaAndando = false;
         this.movendo = false;
+        this._visaoOrigemX = null;
+        this._visaoOrigemY = null;
         this.viradaPendente = null;
         this.travadoNoAtaque = false;
         this.alturaVoo = 0;
@@ -478,10 +480,20 @@ class Personagem {
                 aplicado = Math.max(0, this._hpAtualDe(this) - 1);
             }
         }
+        this._ultimoDanoRecebido = aplicado;
         this._setHP(this, this._hpAtualDe(this) - aplicado);
-        // AfterBeingHit canonico (Static/Poison Point/etc.): contato fisico + contagem
+        // AfterBeingHit canonico (Static/Poison Point/Anger Point/Justified/Pressure/Weak Armor/etc.)
         if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.afterBeingHit === 'function' && opcoes && opcoes.atacante) {
-            try { window.abilities.afterBeingHit(this, opcoes.atacante, { contact: opcoes.contact !== false }); } catch (_) {}
+            try {
+                window.abilities.afterBeingHit(this, opcoes.atacante, {
+                    contact: opcoes.contact !== false,
+                    dadosGolpe: opcoes.dadosGolpe || null,
+                    tipoAtaquePt: opcoes.tipoAtaquePt || null,
+                    dano: aplicado,
+                    critico: !!(opcoes.critico || (typeof window !== 'undefined' && window.ultimoCriticoCombate)),
+                    intrinsicDamage: !!opcoes.intrinsicDamage
+                });
+            } catch (_) {}
         }
         // HitCharAction canonico: o alvo mostra a pose Hurt (CharAnimHurt), salvo override.
         try {
@@ -561,6 +573,10 @@ class Personagem {
         this.alturaVoo = 0;
         this._investida = null;
         this._lungeVisual = null;
+        // OnDeaths de habilidades (Aftermath, Innards Out)
+        if (typeof window !== 'undefined' && window.abilities && typeof window.abilities.onDeath === 'function') {
+            try { window.abilities.onDeath(this, this._ultimoAtacante, { ultimoDano: this._ultimoDanoRecebido }); } catch (_) {}
+        }
         // MobSpawnItem: o monstro dropa o item que segurava ao morrer (canônico: NPC morto = loot)
         if (this.ehInimigo === true && this.equipadoItem) {
             try {
@@ -692,6 +708,8 @@ class Personagem {
         if (!opcoes.forcar && !this.podeMoverPara(nx, ny)) return false;
         const dx = nx - this.gridX;
         const dy = ny - this.gridY;
+        this._visaoOrigemX = this.gridX;
+        this._visaoOrigemY = this.gridY;
         this.atualizarDirecaoOlhar(dx, dy);
         this.gridX = nx;
         this.gridY = ny;
@@ -743,6 +761,8 @@ class Personagem {
         this.destinoPixelY = this.pixelY;
         this.estaAndando = false;
         this.movendo = false;
+        this._visaoOrigemX = null;
+        this._visaoOrigemY = null;
         this.viradaPendente = null;
         this._investida = null;
         this.rushPendente = null;
@@ -1194,6 +1214,8 @@ class Personagem {
                 this.pixelY = this.destinoPixelY;
                 this.estaAndando = false;
                 this.movendo = false;
+                this._visaoOrigemX = null;
+                this._visaoOrigemY = null;
                 // Nao trocar para Idle aqui: o CharAnimWalk canonico continua
                 // rodando no lugar ate WantsToEnd (ciclo inteiro da folha).
                 // _avancarAnimacao faz a troca quando actionTimeTicks fecha.
@@ -1237,6 +1259,10 @@ class Personagem {
                     } catch (_) {}
 
                 }
+                 // TerrainData.LandedOnTiles canonico (water apaga burn, water_poison envenena, lava queima, wall drena 800 fome)
+                 if (typeof window !== 'undefined' && window.terreno && typeof window.terreno.aplicarLandedOnTiles === 'function') {
+                     try { window.terreno.aplicarLandedOnTiles(this, this.gridX, this.gridY); } catch (_) {}
+                 }
                  // EffectTile.LandedOnTile -> TriggerUnderfootEvent -> QueueTrap:
                  // ao chegar no SQM, ativa a armadilha antes de processar a escada.
                  if (typeof window !== 'undefined' && window.trapEngine && typeof window.trapEngine.pisar === 'function') {
@@ -1523,9 +1549,21 @@ class Personagem {
             }
         }
         // Aplica o dano (pontua????o real)
-        const contatoFisico = acertou && fichaPendente && Number(fichaPendente.category) === 1;
+        const contatoSkill = (typeof window !== 'undefined' && window.abilities && typeof window.abilities.skillHasState === 'function' && fichaPendente)
+            ? window.abilities.skillHasState(fichaPendente, 'ContactState')
+            : false;
+        const contatoFisico = acertou && (contatoSkill || (fichaPendente && Number(fichaPendente.category) === 1));
         if (alvoVivoAntesDoGolpe && typeof t.receberDano === 'function' && danoEndure > 0) {
-            try { t.receberDano(danoEndure, { atacante: this, contact: contatoFisico, hitCharAction: fichaPendente ? fichaPendente.hitCharAction : null }); } catch (_) {}
+            try {
+                t.receberDano(danoEndure, {
+                    atacante: this,
+                    contact: contatoFisico,
+                    dadosGolpe: fichaPendente || null,
+                    tipoAtaquePt: elementoSkill || null,
+                    critico: !!(typeof window !== 'undefined' && window.ultimoCriticoCombate),
+                    hitCharAction: fichaPendente ? fichaPendente.hitCharAction : null
+                });
+            } catch (_) {}
             // acumula o dano realmente causado (canonico AfterBeingHits -> HPDrainEvent etc.)
             pend._danosTotais = (Number(pend._danosTotais) || 0) + danoEndure;
         }
@@ -1556,6 +1594,10 @@ class Personagem {
                     // AfterHittings dos helds (ex.: HitCounterEvent do sticky barb).
                     if (window.HeldSystem && typeof window.HeldSystem.afterHit === 'function') {
                         window.HeldSystem.afterHit(_ctxOH);
+                    }
+                    // AfterHittings de habilidades (Poison Touch, Stench, Frisk, Magician)
+                    if (window.abilities && typeof window.abilities.onMoveUsed === 'function') {
+                        window.abilities.onMoveUsed(this, fichaPendente || {}, t, { contact: !!contatoFisico });
                     }
                 }
             } catch (_) {}
@@ -1597,7 +1639,7 @@ class Personagem {
                     }
                 } catch (_) {}
             } else if (window.statusEngine && statusExtra) {
-                try { window.statusEngine.rolarStatusEmHit(this, t, statusExtra); } catch (_) {}
+                try { window.statusEngine.rolarStatusEmHit(this, t, statusExtra, fichaPendente); } catch (_) {}
                 if (t && !t.estaMorrendo) t.emoticonBumpUntil = Date.now() + 1600;
             }
         }
@@ -1656,6 +1698,10 @@ class Personagem {
                 // AfterActions dos helds (shell bell, life orb, orbs, sticky barb).
                 if (window.HeldSystem && typeof window.HeldSystem.afterAction === 'function') {
                     window.HeldSystem.afterAction(_ctxAA);
+                }
+                // AfterActions de habilidades (Drought, Drizzle, Sand Stream, Snow Warning, *_Surge, Healer, Solar Power, etc.)
+                if (window.abilities && typeof window.abilities.afterAction === 'function') {
+                    window.abilities.afterAction(this, _fichaAA || {}, { alvos: pend.alvos, danoTotal: pend._danosTotais });
                 }
             }
         } catch (_) {}
@@ -1936,10 +1982,11 @@ class InimigoSelvagem extends Personagem {
         this.specifiedSkills = Array.isArray(specifiedSkills) && specifiedSkills.length
             ? specifiedSkills.map(Number).filter(n => Number.isFinite(n) && n >= 0)
             : null;
-        // Intrinsic do spawn (PMDO "Intrinsic", ex.: Purrloin do tiny_tunnel nasce com Unburden).
-        // POMD IDLE ainda nao tem sistema de habilidades de inimigo: guardamos a habilidade
-        // canonica do spawn para referencia/log futuro, sem efeito em combate.
-        this.intrinsic = (typeof intrinsic === 'string' && intrinsic.trim()) ? intrinsic.trim().toLowerCase() : null;
+        // Intrinsic canonica (Gen 1-9): usa a explicita do spawn ou a primaria (i1) da especie no PMDO.
+        const intrSpawn = (typeof intrinsic === 'string' && intrinsic.trim()) ? intrinsic.trim().toLowerCase() : null;
+        this.intrinsic = intrSpawn || (typeof window !== 'undefined' && window.abilities && typeof window.abilities.speciesIntrinsics === 'function'
+            ? (window.abilities.speciesIntrinsics(this.nome)?.i1 || null)
+            : null);
         // SpawnFeatures do PMDO (MobSpawnWeak, MobSpawnMovesOff, MobSpawnItem, etc.)
         // - MobSpawnWeak: nasce com Fullness 35 e PP PELA METADE (teto). O sistema de fome
         //   de NPC nao existe no POMD IDLE, entao guardamos apenas fullness de referencia;

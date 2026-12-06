@@ -2862,14 +2862,18 @@ class PokemonAI {
     const respeitarPersonagens = !(opts && opts.respectPeers === false);
     const usarCanPass = !!(opts && opts.usarCanPassChar);
     const ignorarAliados = !!(opts && opts.ignorarAliadosNoCaminho);
-    if (!respeitarPersonagens) {
-     if (typeof mapa.isChao === 'function') {
-      if (!mapa.isChao(x, y)) return false;
-     } else if (!mapa.verificarChaoCaminhavel(x, y, ator, true)) {
-      return false;
+    const terrenoPassavelSemChar = () => {
+     if (typeof mapa.terrenoTipo === 'function' && typeof window !== 'undefined' && window.terreno && typeof window.terreno.podePassarTipo === 'function') {
+      const tp = mapa.terrenoTipo(x, y);
+      if (tp) return window.terreno.podePassarTipo(ator, tp);
      }
+     if (typeof mapa.isChao === 'function') return !!mapa.isChao(x, y);
+     return !!mapa.verificarChaoCaminhavel(x, y, ator, true);
+    };
+    if (!respeitarPersonagens) {
+     if (!terrenoPassavelSemChar()) return false;
     } else if (usarCanPass || ignorarAliados) {
-     if (typeof mapa.isChao === 'function' ? !mapa.isChao(x, y) : !mapa.verificarChaoCaminhavel(x, y, ator, true)) return false;
+     if (!terrenoPassavelSemChar()) return false;
      const ocupante = typeof mapa.obterAtorEm === 'function' ? mapa.obterAtorEm(x, y, ator) : null;
      if (ocupante && !ocupante.estaMorrendo) {
       if (ignorarAliados) {
@@ -3079,7 +3083,11 @@ class PokemonAI {
     if (dir.x !== 0 && dir.y !== 0) {
      const mapa = window.dungeon;
      const diagBloq = (dxOrt, dyOrt) => {
-      if (typeof mapa.isChao === 'function' && !mapa.isChao(dxOrt, dyOrt)) return true;
+      if (typeof mapa.tileBloqueiaDiagonal === 'function') {
+       if (mapa.tileBloqueiaDiagonal(dxOrt, dyOrt)) return true;
+      } else if (typeof mapa.isChao === 'function' && !mapa.isChao(dxOrt, dyOrt)) {
+       return true;
+      }
       return this.tileBloqueadoPorRestricaoMobility(dxOrt, dyOrt, atorAtual, plan);
      };
      if (diagBloq(atual.x + dir.x, atual.y) || diagBloq(atual.x, atual.y + dir.y)) continue;

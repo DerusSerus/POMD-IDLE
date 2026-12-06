@@ -1,4 +1,4 @@
-﻿// --- MINIMAPA CANONICO PMDO (DungeonScene.cs:1095-1286) ---
+// --- MINIMAPA CANONICO PMDO (DungeonScene.cs:1095-1286) ---
 // Quadrado lateral entre o canvas do jogo e o Dev Toolkit.
 //
 // Transposicao visual do desenho canonico:
@@ -342,6 +342,14 @@ class MiniMapManager {
         const py = y * this.escala;
 
         if (dungeon.isChao(x, y)) {
+          // MinimapColor canonica de Data/Terrain/*.json para terrenos especiais
+          if (typeof window !== 'undefined' && window.terreno && typeof window.terreno.minimapColorEm === 'function') {
+            const corTerreno = window.terreno.minimapColorEm(x, y);
+            if (corTerreno) {
+              this.ctx.fillStyle = corTerreno;
+              this.ctx.fillRect(px, py, this.escala, this.escala);
+            }
+          }
           const corBorda = descoberta === 2 ? explorado : naoExplorado;
           if (this._bloqueado(x, y - 1)) this._desenharTile(0, 0, px, py, corBorda);
           if (this._bloqueado(x, y + 1)) this._desenharTile(0, 1, px, py, corBorda);

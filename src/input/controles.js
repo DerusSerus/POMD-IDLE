@@ -127,15 +127,25 @@ class GerenciadorControles {
  }
  if (altAtivo) {
  // WASD / setas enquanto Alt está pressionado **USAM** a skill do slot 1-4 na hora
- // (canônico PMDO: não existe seleção persistente de skill — a tecla é a skill)
+ // (canônico PMDO DungeonScene.cs:502-510: slot vazio toca Menu/Cancel e não executa ação nem gasta turno)
  const mapaAlt = { 'w':'w','a':'a','s':'s','d':'d','arrowup':'w','arrowleft':'a','arrowdown':'s','arrowright':'d' };
  const dir = mapaAlt[chave];
  if (dir) {
  e.preventDefault();
+ if (e.repeat) return;
  const slot = { w: 0, a: 1, s: 2, d: 3 }[dir];
- const idSlot = (ator && typeof ator.obterSkillDoSlot === 'function')
- ? ator.obterSkillDoSlot(slot)
- : 0;
+ let idSlot = null;
+ if (ator && typeof ator.obterSkillDoSlot === 'function') {
+  const viaFn = Number(ator.obterSkillDoSlot(slot));
+  if (Number.isFinite(viaFn) && viaFn > 0) idSlot = viaFn;
+ } else if (ator && Array.isArray(ator.equipadas) && slot >= 0 && slot < ator.equipadas.length) {
+  const eq = ator.equipadas[slot];
+  if (eq !== null && eq !== undefined && Number(eq) > 0) idSlot = Number(eq);
+ }
+ if (idSlot === null) {
+  window.audio?.tocarSFX?.('cancelar');
+  return;
+ }
  this.executarAtaqueBasicoDirecional(idSlot);
  return;
  }
@@ -509,6 +519,10 @@ class GerenciadorControles {
   const l = ator.gridX, t0 = ator.gridY;
   const alinhados = window.listaInimigos.filter(e => {
   if (!e || e.estaMorrendo) return false;
+  if (e.opacidadeVisual !== undefined && e.opacidadeVisual <= 0) return false;
+  if (e.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[e.statusAtual]?.oculto) return false;
+  if (window.visao && typeof window.visao.alvoVisivelParaEquipe === 'function'
+      && !window.visao.alvoVisivelParaEquipe(e, 'char')) return false;
   if (e._shopkeeper && window.shopSystem && !window.shopSystem.thief) return false;
   const dx = e.gridX - l;
   const dy = e.gridY - t0;
@@ -1147,7 +1161,9 @@ class GerenciadorControles {
    window.hud?.enviarMensagemLog(`<b>${ator.nome}</b> esta preso!`);
    ator._presoMsgUntil = Date.now() + 1500;
   }
- } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)) {
+ } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY, ator)
+  && !(dx !== 0 && dy !== 0 && typeof window.dungeon?.tileBloqueiaDiagonal === 'function'
+    && (window.dungeon.tileBloqueiaDiagonal(ator.gridX + dx, ator.gridY) || window.dungeon.tileBloqueiaDiagonal(ator.gridX, ator.gridY + dy)))) {
  ator.definirDestinoGrid(proximoX, proximoY);
  window.turnos.registrarAcaoJogador(false, { walked: true, action: true, move: true });
  } else {
@@ -1216,17 +1232,19 @@ class GerenciadorControles {
  const proximoY = ator.gridY + dir.dy;
  const inimigoNoBloco = window.listaInimigos.find(enemy => enemy.gridX === proximoX && enemy.gridY === proximoY && !enemy.estaMorrendo);
  if (dir.dx !== 0 && dir.dy !== 0) {
- // Diagonal: o líder anda e vira o olhar na diagonal
+ // Diagonal: o líder anda e vira o olhar na diagonal (quina de wall/unbreakable bloqueia via BlockDiagonal)
  ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
- if (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dir.dx, ator.gridY + dir.dy)
- || this.obterAliadoParaTroca(ator.gridX + dir.dx, ator.gridY + dir.dy)) {
+ const quinaBloq = (typeof window.dungeon?.tileBloqueiaDiagonal === 'function')
+  && (window.dungeon.tileBloqueiaDiagonal(ator.gridX + dir.dx, ator.gridY) || window.dungeon.tileBloqueiaDiagonal(ator.gridX, ator.gridY + dir.dy));
+ if (!quinaBloq && (window.dungeon?.verificarChaoCaminhavel(ator.gridX + dir.dx, ator.gridY + dir.dy, ator)
+ || this.obterAliadoParaTroca(ator.gridX + dir.dx, ator.gridY + dir.dy))) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);
  this.executarRodadaJogo(dir.dx, dir.dy);
  }
  atrasoCadencia = 2;
  } else if (inimigoNoBloco) {
  ator.atualizarDirecaoOlhar(dir.dx, dir.dy);
- } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY)
+ } else if (window.dungeon?.verificarChaoCaminhavel(proximoX, proximoY, ator)
  || this.obterAliadoParaTroca(proximoX, proximoY)) {
  this.iniciarCorridaLivre(dir.dx, dir.dy);
  this.executarRodadaJogo(dir.dx, dir.dy);

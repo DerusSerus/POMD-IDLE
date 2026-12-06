@@ -264,7 +264,11 @@ class HUDManager {
  // Desenhado sobre o inimigo focado pelo Cycle Target sem interromper o feixe.
  // =========================================================================
  const alvoTravado = window.alvoMiraAtual;
- if (alvoTravado && !alvoTravado.estaMorrendo) {
+ const alvoVisivel = alvoTravado && !alvoTravado.estaMorrendo
+ && (alvoTravado.opacidadeVisual === undefined || alvoTravado.opacidadeVisual > 0)
+ && !(alvoTravado.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[alvoTravado.statusAtual]?.oculto)
+ && (!window.visao || typeof window.visao.alvoVisivelParaEquipe !== 'function' || window.visao.alvoVisivelParaEquipe(alvoTravado, 'char'));
+ if (alvoVisivel) {
  const pixelX = alvoTravado.gridX * 24;
  const pixelY = alvoTravado.gridY * 24;
 
@@ -314,6 +318,10 @@ class HUDManager {
 
  for (const inimigo of window.listaInimigos) {
  if (!inimigo || inimigo.estaMorrendo) continue;
+ if (inimigo.opacidadeVisual !== undefined && inimigo.opacidadeVisual <= 0) continue;
+ if (inimigo.statusAtual && window.STATUS_PMDO && window.STATUS_PMDO[inimigo.statusAtual]?.oculto) continue;
+ if (window.visao && typeof window.visao.alvoVisivelParaEquipe === 'function'
+     && !window.visao.alvoVisivelParaEquipe(inimigo, 'char')) continue;
 
  const distancia = Math.hypot(inimigo.gridX - atorMira.gridX, inimigo.gridY - atorMira.gridY);
  if (distancia > ALCANCE_VISAO_MIRA) continue;

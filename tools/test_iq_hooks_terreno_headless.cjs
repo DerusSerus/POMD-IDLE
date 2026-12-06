@@ -251,14 +251,14 @@ if (hooks) {
     const html = fs.readFileSync(path.join(ROOT, 'jogo.html'), 'utf8');
     assert(html.includes('src/core/iqSkillsHooks.js?v=20261129_iq_f3_backlog'),
         'jogo.html atualiza cache-busting de iqSkillsHooks.js');
-    assert(html.includes('src/world/dungeon.js?v=20261205_percepcao_a3'),
+    assert(html.includes('src/world/dungeon.js?v=20261206_terrenos_p1'),
         'jogo.html atualiza cache-busting de dungeon.js');
     assert(html.includes('src/world/trapEngine.js?v=20261129_iq_f3_terreno'),
         'jogo.html atualiza cache-busting de trapEngine.js');
-    assert(html.includes('src/entities/pokemonai.js?v=20261205_cenarios_a6'),
+    assert(html.includes('src/entities/pokemonai.js?v=20261206_terrenos_p1'),
         'jogo.html atualiza cache-busting de pokemonai.js');
-    assert(html.includes('src/entities/entidades.js?v=20261130_aliado_caido_v2'),
+    assert(html.includes('src/entities/entidades.js?v=20261206_fog_pmdo_canonico'),
         'jogo.html atualiza cache-busting de entidades.js');
-    assert(html.includes('src/combat/statusEngine.js?v=20261129_iq_f3_terreno'),
+    assert(html.includes('src/combat/statusEngine.js?v=20261206_intrinsics_p1'),
         'jogo.html atualiza cache-busting de statusEngine.js');
 }

@@ -44,12 +44,19 @@ const legado = { nome: 'Legado', barriga: 50 };
 window.fome.aplicar(legado, 3);
 assert(legado.belly === 53 && legado.barriga === 53, 'campo antigo barriga e lido e preservado');
 
+// Canonico PMDO (Universal.json): 80/1000 por rodada -> 1 ponto a cada 12,5 rodadas (13 rodadas -> 1 ponto, 25 rodadas -> 2 pontos).
+for (let i = 0; i < 12; i++) window.fome.tickRodada(ator);
+assert(ator.belly === 92 && ator.fullnessRemainder === 960, '12 rodadas acumulam 960/1000 sem perder ponto inteiro');
 window.fome.tickRodada(ator);
-assert(ator.belly === 84, 'fome passiva consome 8 por rodada');
+assert(ator.belly === 91 && ator.fullnessRemainder === 40, '13a rodada consome 1 ponto de barriga e guarda resto 40');
+for (let i = 0; i < 12; i++) window.fome.tickRodada(ator);
+assert(ator.belly === 90 && ator.fullnessRemainder === 0, '25 rodadas consomem exatamente 2 pontos (2000/1000)');
 window.fome.aplicar(ator, -1000);
 assert(ator.belly === 0 && ator.barriga === 0, 'a fome nunca passa de zero');
+assert(window.fome.estaFaminto(ator) === true, 'estaFaminto retorna true com barriga zerada');
 window.fome.aplicar(ator, 1000);
 assert(ator.belly === 100 && ator.barriga === 100, 'a fome nunca passa de cem');
+assert(window.fome.estaFaminto(ator) === false, 'estaFaminto retorna false com barriga cheia');
 
 const aviso = { nome: 'Aviso', belly: 21, barriga: 21 };
 window.fome.aplicar(aviso, -2);
