@@ -29,6 +29,8 @@ desktop.ini
 *.swp
 *.swo
 *~
+# Obsidian (vault local)
+.obsidian/
 # Ambientes e segredos locais
 .env
 .env.*
@@ -46,3 +48,7 @@ third_party/
 
 # Screenshots de teste na raiz (NAO dentro de assets/, data/, etc.)
 /*.png
+# Prototipos locais
+prototipos/
+# Lixeira local temporaria
+Trash/
